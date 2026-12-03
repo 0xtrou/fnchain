@@ -1,0 +1,14 @@
+{
+  "name": "gumpbox-api-platform",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.12.1",
+  "engines": {
+    "node": ">=22.6"
+  },
+  "scripts": {
+    "catalog:build": "node --experimental-strip-types --no-warnings scripts/build-catalog.ts",
+    "catalog:check": "node --experimental-strip-types --no-warnings scripts/build-catalog.ts --check",
+    "config:check": "node --experimental-strip-types --no-warnings scripts/check-config.ts"
+  }
+}
