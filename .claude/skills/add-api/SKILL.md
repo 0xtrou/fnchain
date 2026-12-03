@@ -1,0 +1,50 @@
+---
+name: add-api
+description: Implement one API from the catalog end to end (Rust types, logic, Worker route, golden vectors, metering, docs). Use when asked to build, implement or ship an API listed in docs/catalog/apis.json.
+---
+
+# Add an API
+
+Every API is a pure function: input → output ([ADR-0001](../../../docs/decisions/0001-functional-apis-only.md)). Our code is Rust ([ADR-0005](../../../docs/decisions/0005-stack-rust-backend-nextjs-frontend.md)).
+
+## 1. Find it in the catalog
+- Look up the entry in `docs/catalog/apis.json` by `id` (e.g. `solana.tx.decode`). Note `endpoint`, `chain`, `credit_tier`, `runtime`, `dependencies`.
+- Not in the catalog? Add it first with the `catalog-update` skill. Never ship an API that is not in the catalog.
+
+## 2. Define the types (crates/<chain>)
+- Request and response structs in `crates/<chain>/src/<area>/types.rs` with `serde::{Serialize, Deserialize}` and `schemars::JsonSchema`. Use `#[serde(deny_unknown_fields)]` on requests.
+- Amounts as strings of integers in the smallest unit (wei, lamports, nanoton, MIST, sats) plus a decimal string for display. Never floats for money.
+- Add a short `summary: Option<String>` to responses where it helps an agent.
+
+## 3. Write the logic (pure)
+- `crates/<chain>` has no network, clock or randomness. Inputs it needs from the chain (pool state, ALTs, IDL) are function parameters.
+- Must compile for `wasm32-unknown-unknown` when the runtime is `worker`: `cargo build -p <crate> --target wasm32-unknown-unknown`.
+- Reject key-like inputs (`forbidden_secret`) — see [ADR-0006](../../../docs/decisions/0006-non-custodial-no-private-keys.md).
+
+## 4. Golden vectors first
+- Put fixtures in `crates/<chain>/tests/vectors/<api-id>.json`: `[{ "name", "input", "output", "source" }]`. Source = spec, reference implementation or on-chain tx/account with its hash.
+- Write the test that loops over vectors before the implementation. Add property tests (`proptest`) for math: AMM, fees, Merkle.
+- Quotes must match on-chain results to the smallest unit (NFR-COR-2).
+
+## 5. Wire the route (workers/chain-<chain>)
+- Add the handler for the catalog `endpoint`. Parse → validate (schema) → call crate → serialize.
+- If it needs RPC, use `crates/rpc` (multi-provider, failover). Never call providers directly.
+- The gateway handles auth, credits and rate limit; the chain Worker trusts the gateway via service binding only.
+- Runtime not `worker`? Implement as a job (`workers/jobs`, `containers/*`) per [ADR-0007](../../../docs/decisions/0007-async-jobs-and-gpu.md): `202` + `job_id`, refund on failure.
+
+## 6. Metering and limits
+- Credits come from the API's `credit_tier` via `config/pricing/credit-tiers.json`. Do not hard-code numbers.
+- Check plan access: LITE cannot call `heavy`, `container`, `gpu` (`forbidden_tier`).
+- Apply benefit effects if relevant (e.g. `pnl_unlimited`, `wallet_x2`), from `config/pricing/benefits.json`.
+
+## 7. Verify
+```bash
+cargo fmt --all && cargo clippy --all-targets -- -D warnings && cargo test -p <crate>
+cargo build -p <worker> --target wasm32-unknown-unknown --release   # check size against budget
+pnpm catalog:check && pnpm config:check
+```
+Then call it locally with `wrangler dev` and confirm `X-Credits-Used` matches the tier.
+
+## 8. Document
+- Schema flows to OpenAPI and the TS SDK automatically; regenerate them.
+- If you learned a library quirk or measured a cost, add a line to `memory/learnings.md`.

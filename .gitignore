@@ -1,0 +1,32 @@
+# Rust
+target/
+**/*.rs.bk
+
+# Node / Next.js
+node_modules/
+.next/
+.open-next/
+out/
+*.tsbuildinfo
+.turbo/
+
+# Cloudflare
+.wrangler/
+.dev.vars*
+!.dev.vars.example
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Claude Code local settings
+.claude/settings.local.json

@@ -1,0 +1,518 @@
+<title>Crypto API Map</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a ranked catalogue for a founder choosing what to build
+   IDEA a sports-federation league table: one list, re-sorted three ways
+   PICTURE volume × compute map, every API a dot, coloured by where it runs
+   COLOUR sky band #4fb3e8, ink #10223a, orange #ff7a1a for the gold-mine corner
+   TYPE Outfit + Inter
+   LAYOUT laptop: sky band with title+figures left, map right; tabs + list below. phone: title, map, tabs, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e8f1f8);--mute:light-dark(#566579,#9fb2c4);--sky:light-dark(#4fb3e8,#123a5a);--skyink:light-dark(#0b2238,#e8f1f8);--line:light-dark(#dfe6ee,#23364a);--panel:light-dark(#f3f8fc,#102236);--acc:#ff7a1a;--w:#1f7ae0;--br:#8a4fd8;--q:#13a07a;--c:#d9a400;--g:#e0365a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+.topgrid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.topgrid{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:700}
+.lede{font-size:17px;max-width:34em;margin:14px 0 22px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px}
+.fg{background:color-mix(in srgb,var(--bg) 86%,transparent);color:var(--ink);border-radius:10px;padding:12px 14px}
+.fg b{display:block;font:600 30px/1 Outfit,sans-serif}
+.fg span{font-size:13px;color:var(--mute)}
+.mapbox{background:var(--bg);color:var(--ink);border-radius:12px;padding:14px;display:flex;flex-direction:column}
+.mapbox h3{font-size:17px;font-weight:600}
+.mapsub{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.fig{position:relative;min-height:360px;flex:1}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:Inter,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.hover{font-size:14px;min-height:2.6em;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.hover b{font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.tabs{display:flex;gap:4px;background:var(--panel);padding:4px;border-radius:10px;flex-wrap:wrap}
+.tabs a{padding:9px 14px;border-radius:7px;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;min-height:40px}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabs a:hover:not([aria-current]){background:var(--line)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:500 14px Inter,sans-serif;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#q{font:16px Inter,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:14em}
+.viewhead{display:grid;gap:4px;margin-bottom:12px}
+.viewhead h2{font-size:clamp(24px,3vw,32px)}
+.viewhead p{margin:0;color:var(--mute);font-size:15px;max-width:60em}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7.5em 7.5em 6.5em;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rk{font:600 15px Outfit,sans-serif;color:var(--mute);font-variant-numeric:tabular-nums}
+.nm{font-weight:600}
+.io{font-size:14px;color:var(--mute)}
+.ch{display:inline-block;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.meter{display:flex;gap:3px;align-items:center}
+.meter i{width:12px;height:8px;border-radius:2px;background:var(--line)}
+.meter.v i.on{background:var(--acc)}
+.meter.c i.on{background:var(--ink)}
+.mlab{font-size:12px;color:var(--mute);display:block;margin-top:3px;white-space:nowrap}
+.rt{font-size:13px;font-weight:600;white-space:nowrap}
+.rt i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.colhead{display:grid;grid-template-columns:2.2em minmax(0,1fr) 7.5em 7.5em 6.5em;gap:12px;font-size:13px;color:var(--mute);padding-bottom:6px}
+.grp{margin:30px 0 4px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.grp .n{font:700 30px/1 Outfit,sans-serif;color:var(--acc)}
+.grp h3{font-size:22px}
+.grp p{grid-column:2;margin:0;color:var(--mute);font-size:15px}
+.tier{margin:26px 0 2px;font:600 18px Outfit,sans-serif}
+.tier span{font:400 14px Inter,sans-serif;color:var(--mute);margin-left:8px}
+.empty{padding:30px 0;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:700px){.row,.colhead{grid-template-columns:1.8em minmax(0,1fr) 6.2em}.row .cm,.row .rtc,.colhead .cm,.colhead .rtc{display:none}.row .vmc .mlab{display:none}.row .io2{display:block}}
+.io2{display:none;font-size:13px;margin-top:4px}
+.pf{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);margin:-4px 0 8px}
+@media(min-width:800px){.pf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pfb{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:12px 14px;cursor:pointer;font:14px/1.45 Inter,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px}
+.pfb b{font:600 16px Outfit,sans-serif}
+.pfb span{grid-column:1;color:var(--mute)}
+.pfb em{grid-row:1/3;grid-column:2;font:700 26px/1 Outfit,sans-serif;font-style:normal;align-self:center}
+.pfb:hover{border-color:var(--mute)}
+.pfb[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--bg))}
+.pfb[aria-pressed=true] em{color:var(--acc)}
+.pfhint{font-size:13px;color:var(--mute);margin:0 0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:5px;font-size:12px}
+.tag{border-radius:4px;padding:1px 6px;background:var(--panel);color:var(--ink)}
+.tag.l{background:color-mix(in srgb,var(--br) 20%,var(--bg))}
+.tag.h{background:color-mix(in srgb,var(--acc) 22%,var(--bg));font-weight:600}
+.hr{font-size:13px;color:var(--mute);margin-top:3px}
+#pricing h3{font-size:20px}
+.bill{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 22px}
+.plans{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.plans{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.plan{position:relative;text-align:left;border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);color:var(--ink);cursor:pointer;font:15px/1.5 Inter,sans-serif}
+.plan:hover{border-color:var(--mute)}
+.plan[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.plan .pn{font:700 24px/1 Outfit,sans-serif;letter-spacing:.04em}
+.plan .pp{font:700 42px/1.1 Outfit,sans-serif;margin:10px 0 0;white-space:nowrap}
+.plan .pp small{font:400 15px Inter,sans-serif;color:var(--mute)}
+.plan s{color:var(--mute);font:400 16px Inter,sans-serif;margin-left:6px}
+.plan .eff{font-size:13px;color:var(--mute)}
+.plan ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:5px}
+.plan li::before{content:'✓';color:var(--q);font-weight:700;margin-right:8px}
+.plan .hl{font-weight:600}
+.badge{position:absolute;top:-11px;right:16px;background:var(--acc);color:#fff;font:600 12px Inter,sans-serif;padding:3px 10px;border-radius:999px}
+.pgrid{display:grid;gap:14px;margin-top:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.pgrid{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.sub{color:var(--mute);font-size:14px;margin:2px 0 12px}
+.bens{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(13.5em,1fr))}
+.ben{text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 12px;cursor:pointer;font:14px/1.4 Inter,sans-serif;display:grid;gap:2px}
+.ben b{font-weight:600;font-size:15px}
+.ben span{color:var(--mute);font-size:13px}
+.ben em{font-style:normal;font-size:12px;font-weight:600;color:var(--q)}
+.ben em.lock{color:var(--acc)}
+.ben[aria-pressed=true]{border-color:var(--q);box-shadow:inset 0 0 0 1px var(--q);background:color-mix(in srgb,var(--q) 10%,var(--bg))}
+.ben:disabled{opacity:.45;cursor:not-allowed}
+.gacha{display:flex;flex-direction:column}
+.pulls{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5em,1fr));gap:8px;min-height:120px;align-content:start}
+.cap{border-radius:10px;padding:10px;color:#fff;font-size:13px;line-height:1.35;display:grid;gap:4px;align-content:start}
+.cap b{font:600 12px Inter,sans-serif;opacity:.92}
+.cap.new{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.6) rotate(-6deg);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.cap.new{animation:none}}
+.cap.empty{background:transparent;border:1px dashed var(--mute);color:var(--mute);place-content:center;text-align:center;min-height:64px}
+.gbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.gbtn{font:600 16px Outfit,sans-serif;border:0;border-radius:10px;padding:11px 18px;background:var(--acc);color:#fff;cursor:pointer;min-height:44px}
+.gbtn.alt{background:var(--ink);color:var(--bg)}
+.gbtn:disabled{opacity:.4;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;font:14px Inter,sans-serif;min-height:44px}
+.pity{font-size:13px;color:var(--mute);margin-top:10px}
+.pbar{height:6px;background:var(--line);border-radius:3px;margin-top:4px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.sum{margin-top:14px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));align-items:end}
+.sum b{display:block;font:700 28px/1.1 Outfit,sans-serif;white-space:nowrap}
+.sum span{font-size:13px;color:var(--mute)}
+.sum .big b{color:var(--acc);font-size:34px}
+.odds{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.odds th,.odds td{text-align:left;padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.odds th{font-weight:600;color:var(--mute);font-size:13px}
+.odds td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.rules{display:grid;gap:14px;margin-top:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.rules{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.rules ul{margin:8px 0 0;padding-left:1.1em;display:grid;gap:6px;font-size:15px}
+</style>
+
+<section class="band top"><div class="wrap topgrid">
+  <div>
+    <h1>99 API crypto dạng hàm, xếp theo 3 cách</h1>
+    <p class="lede">Mỗi API là một hàm: đầu vào → đầu ra, không cần kho dữ liệu. Phủ EVM, Solana, TON, Sui và Bitcoin. Ô cam trên bản đồ là "mỏ vàng": nhiều lượt gọi mà gần như không tốn compute.</p>
+    <div class="figs" id="figs"></div>
+  </div>
+  <div class="mapbox">
+    <h3>Lượt gọi ước tính so với compute</h3>
+    <div class="mapsub">Mỗi chấm là một API, màu theo nơi chạy. Di chuột hoặc chạm để xem tên.</div>
+    <div class="fig" id="map"></div>
+    <div class="legend" id="legend"></div>
+    <div class="hover" id="hover">Mỏ vàng (góc trên trái) có <b id="goldn"></b> API, phần lớn chạy thẳng trên Worker.</div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="bar">
+    <nav class="tabs" aria-label="Cách xếp">
+      <a href="#volume" data-v="volume">1. Lượt gọi nhiều nhất</a>
+      <a href="#business" data-v="business">2. Nhóm business</a>
+      <a href="#compute" data-v="compute">3. Tốn compute nhất</a>
+      <a href="#pricing" data-v="pricing">4. Gói & gacha</a>
+    </nav>
+    <div class="filters">
+      <input id="q" type="search" placeholder="Tìm API…" aria-label="Tìm API">
+      <span id="chips" class="filters"></span>
+    </div>
+  </div>
+  <div class="pf" id="pf">
+    <button class="pfb" data-f="A" aria-pressed="false"><b>A. Cần ≥ 2 LLM provider</b><span>Có bước bắt buộc dùng LLM, nên gọi 2 provider để đối chiếu chéo và dự phòng.</span><em id="cA"></em></button>
+    <button class="pfb" data-f="B" aria-pressed="false"><b>B. Ghép ≥ 2 dịch vụ hạ tầng</b><span>Ngoài Worker phải gọi từ 2 dịch vụ trở lên: RPC, GPU, Container, Browser Run, lưu trữ, LLM…</span><em id="cB"></em></button>
+    <button class="pfb" data-f="C" aria-pressed="false"><b>C. Khó bị AI sao chép</b><span>Một người dùng AI viết code với 1 provider không dựng lại nổi trong một cuối tuần.</span><em id="cC"></em></button>
+  </div>
+  <p class="pfhint">Bật nhiều bộ lọc cùng lúc thì API phải thỏa tất cả. Con số là số API thỏa từng bộ lọc.</p>
+  <div id="view"></div>
+  <section id="pricing" hidden>
+    <div class="viewhead"><h2>3 gói, mỗi tháng chọn quà và quay thêm quà</h2><p>Gói nào cũng có credit, benefit tự chọn và lượt quay gacha.</p></div>
+    <div class="bill" id="bill"><button class="chip" data-y="0" aria-pressed="true">Trả theo tháng</button><button class="chip" data-y="1" aria-pressed="false">Trả theo năm: −20%, +1 ô benefit, lượt quay ×2</button></div>
+    <div class="plans" id="plans"></div>
+    <div class="pgrid">
+      <div class="panel"><h3>Chọn benefit <span class="ch" id="slotc"></span></h3><p class="sub">Đổi lựa chọn một lần mỗi tháng. Ô có khóa chỉ mở ở gói cao hơn.</p><div class="bens" id="bens"></div></div>
+      <div class="panel gacha"><h3>Máy gacha</h3><p class="sub" id="gsub"></p><div class="pulls" id="pulls"></div>
+        <div class="gbtns"><button class="gbtn" id="p1">Quay 1 lượt</button><button class="gbtn alt" id="pall">Quay hết</button><button class="lnk" id="greset">Sang tháng mới</button></div>
+        <div class="pity" id="pity"></div></div>
+    </div>
+    <div class="panel sum" id="sum"></div>
+    <div class="panel" style="margin-top:14px"><h3>Quà trong máy</h3><div class="scroll"><table class="odds" id="odds"></table></div></div>
+    <p class="note">Giá và giá trị benefit là đề xuất; "giá trị nhận được" tính theo giá niêm yết.</p>
+  </section>
+  <p class="note" id="listnote">Mức lượt gọi là ước tính tương đối theo nhu cầu thị trường (5 = hàng tỷ lượt/tháng toàn ngành, 1 = ngách), không phải số đo. Compute: 1 &lt; 5 ms CPU, 2 = 5–100 ms, 3 = 0,1–5 s hoặc file lớn, 4 = giây–phút trong container, 5 = cần GPU. Nơi chạy theo giới hạn Cloudflare hiện tại (Worker 128 MB RAM, tối đa 5 phút CPU; Container tối đa 4 vCPU / 12 GiB; không có GPU). Danh sách không gồm các ý tưởng detect và kho nhãn đã loại. Bộ lọc A, B, C là đánh giá của em theo cách triển khai thực tế: B đếm các dịch vụ phải gọi ngoài Worker (Queue và R2 không tính); C xét số provider cần ghép, độ rộng logic phải làm đúng và hạ tầng phải vận hành.</p>
+</div></section>
+
+<script>
+{
+const RT={W:['Worker','var(--w)'],BR:['Browser Run','var(--br)'],Q:['Queue + R2','var(--q)'],C:['Container','var(--c)'],G:['GPU ngoài','var(--g)']};
+const CH={E:'EVM',S:'Solana',T:'TON',U:'Sui',B:'BTC',X:'Đa chain'};
+const VL=['','Ngách','Thấp','Trung bình','Cao','Rất cao'];
+const CL=['','< 5 ms','5–100 ms','0,1–5 s','giây–phút','GPU'];
+const GR=[
+ ['tx','Giao dịch chạy được, không lỗi','Tiền đi đúng ngay lần đầu. Ví, app thanh toán, agent trả tiền vì mỗi tx lỗi là mất khách.'],
+ ['math','Toán giao dịch','Bot và agent cần tính giá, slippage, thanh lý trước mỗi lệnh. Gọi liên tục, trả theo lượt.'],
+ ['acct','Kế toán và vận hành tiền','Doanh nghiệp, quỹ, người nộp thuế. Trả theo năm, ít so giá, rời đi khó.'],
+ ['auth','Đăng nhập và mật mã','Mỗi lần đăng nhập hay xác thực là một lượt gọi. Là cửa vào của mọi app.'],
+ ['viz','Hình ảnh và lan truyền','Sàn, bot Telegram, app trading dùng để kéo người dùng mới. Gắn trực tiếp với tăng trưởng.'],
+ ['read','Đọc hiểu dữ liệu','Biến bytes thành JSON đọc được. Giá mỗi lượt thấp nhưng volume khổng lồ, là cửa vào cho agent.'],
+ ['dist','Phân phối và airdrop','Theo đợt, mỗi job lớn và trả tiền cao. Dự án launch, airdrop, NFT.'],
+ ['dev','Tiết kiệm thời gian dev','Bớt hàng giờ code tay. Bán gói tháng cho team dev.'],
+ ['vanity','Địa chỉ đẹp và định danh','Thương hiệu, tiết kiệm gas, cùng địa chỉ trên mọi chain. Ít lượt nhưng mỗi job giá cao.'],
+ ['sim','Mô phỏng và thực thi','Chạy máy ảo chain như một hàm, không cần node. Nền cho tool nâng cao.']
+];
+// [name, chains, io, group, volume, compute, runtime]
+const D=[
+['Intent → unsigned tx đa chain','X','{chain, from, to, token, amount} → tx sẵn sàng để ký','tx',5,1,'W'],
+['Solana: tx v0 tối ưu','S','instruction → tx có ALT, CU, priority fee, tự tách nếu > 1232 byte','tx',4,2,'W'],
+['Solana: chọn ALT','S','instruction + ALT có sẵn → bộ ALT tối thiểu, số byte tiết kiệm','tx',3,2,'W'],
+['Solana: gợi ý priority fee','S','mẫu phí gần đây + độ khẩn → mức phí theo percentile','tx',5,1,'W'],
+['Solana: đóng gói Jito bundle','S','danh sách tx + tip → bundle đúng format','tx',3,1,'W'],
+['Solana: tx multisig Squads','S','intent → proposal / vault tx Squads v4','tx',2,1,'W'],
+['Solana Pay / Blinks','S','yêu cầu thanh toán, spec action → URL, QR, actions.json','tx',3,1,'W'],
+['TON: payout hàng loạt','T','danh sách người nhận → batch message highload v3 + tổng phí','tx',3,2,'Q'],
+['TON: tính phí / TON đính kèm','T','loại thao tác + payload → amount, forward_ton_amount tối thiểu','tx',4,1,'W'],
+['TON: intent → message','T','intent ví v4/v5 → BOC + link TON Connect / ton://','tx',4,1,'W'],
+['Sui: intent → PTB','U','chuyển, swap, mint → PTB + BCS sẵn sàng để ký','tx',3,1,'W'],
+['Sui: kế hoạch gộp/tách coin','U','coin object + số cần trả → lệnh merge/split ít gas nhất','tx',3,1,'W'],
+['Sui: mua NFT trong Kiosk','U','listing + transfer policy → PTB thỏa mọi rule','tx',1,1,'W'],
+['ERC-4337: pack UserOperation','E','intent + account → userOp đã pack, hash, gas','tx',4,1,'W'],
+['Multicall / Safe batch / multisend','E','danh sách lệnh → calldata gộp','tx',3,1,'W'],
+['Chọn UTXO + PSBT','B','UTXO + đầu ra + mức phí → PSBT tối ưu','tx',3,2,'W'],
+['Ước tính phí L2','E','calldata → phí data L1 trên Arbitrum, OP, Base + bản nén','tx',3,1,'W'],
+['Link / QR thanh toán đa chain','X','số tiền, token, chain → EIP-681, BIP-21, Solana Pay, ton:// + QR','tx',3,1,'W'],
+['Decode calldata / tx EVM','E','tx thô → JSON: hàm, tham số, số đã chia decimals','read',5,1,'W'],
+['JSON → calldata','E','ABI + tham số → calldata đã encode','read',4,1,'W'],
+['Solana: decode tx','S','tx base64 → instruction đã decode (Jupiter, Raydium, pump.fun…)','read',5,1,'W'],
+['Solana: decode account','S','bytes + program → JSON (SPL, Token-2022, Metaplex, Anchor)','read',5,1,'W'],
+['Solana: JSON → instruction','S','tên lệnh + tham số + IDL → instruction','read',3,1,'W'],
+['TON: BOC / trace → JSON','T','BOC hoặc trace → message đã decode, luồng, bounce, phí','read',4,2,'W'],
+['Sui: encode / decode BCS','U','dữ liệu ↔ BCS theo struct Move','read',3,1,'W'],
+['RLP / SSZ encode-decode','E','dữ liệu ↔ RLP, SSZ','read',2,1,'W'],
+['Chuyển đổi địa chỉ','X','hex ↔ base58 ↔ bech32, TRON ↔ EVM, TON raw ↔ thân thiện','read',5,1,'W'],
+['Solana: PDA / ATA hàng loạt','S','seeds hoặc owner + mint → địa chỉ + bump','read',4,1,'W'],
+['TON: địa chỉ jetton wallet offline','T','owner + jetton master → địa chỉ jetton wallet, không cần RPC','read',4,1,'W'],
+['xpub → địa chỉ hàng loạt','B','xpub + path + khoảng index → hàng triệu địa chỉ','read',2,2,'Q'],
+['Verify chữ ký EVM','E','EIP-191 / 712 / 1271 → người ký, hợp lệ','auth',4,1,'W'],
+['Solana: verify SIWS','S','message + chữ ký ed25519 → địa chỉ, hợp lệ','auth',4,1,'W'],
+['TON: verify ton_proof','T','proof TON Connect + stateInit → địa chỉ, hợp lệ','auth',4,1,'W'],
+['Sui: verify chữ ký đa scheme','U','ed25519, secp256k1/r1, passkey, multisig, zkLogin → hợp lệ','auth',3,1,'W'],
+['BTC: verify BIP-322','B','message + chữ ký → địa chỉ, hợp lệ','auth',1,1,'W'],
+['Sui: zkLogin prover','U','JWT + ephemeral key + salt → ZK proof','auth',3,4,'C'],
+['Sui: địa chỉ zkLogin','U','JWT (iss, sub, aud) + salt → địa chỉ Sui','auth',3,1,'W'],
+['Sui: địa chỉ multisig','U','public key + trọng số + ngưỡng → địa chỉ','auth',1,1,'W'],
+['Timelock encryption','X','thông điệp + thời điểm → bản mã chỉ mở được sau đó (drand)','auth',1,2,'W'],
+['VRF ngẫu nhiên kiểm chứng','X','seed → số ngẫu nhiên + proof','auth',2,1,'W'],
+['Gộp chữ ký BLS','E','danh sách chữ ký → chữ ký gộp + verify','auth',1,2,'W'],
+['Verify proof (MPT, storage, ZK)','E','proof → hợp lệ hay không','auth',2,2,'W'],
+['ZK proving','X','circuit (Circom, Noir, SP1) + input → proof','auth',2,5,'G'],
+['AMM math EVM','E','state pool + lệnh → số nhận, price impact (v2/v3/v4, Curve, Balancer)','math',5,1,'W'],
+['Tối ưu chia lệnh','E','danh sách pool + số lượng → cách chia tối ưu','math',4,2,'W'],
+['Solana: quote CLMM / DLMM / curve','S','state Raydium, Orca, Meteora, pump.fun → số nhận','math',5,1,'W'],
+['Solana: phân bổ bin DLMM','S','chiến lược + range → lượng token mỗi bin','math',2,1,'W'],
+['Mô phỏng bonding curve','S','tham số curve + lệnh → giá, % đến lúc graduate','math',4,1,'W'],
+['TON: quote DEX','T','state STON.fi / DeDust → số nhận, phí','math',3,1,'W'],
+['Sui: quote DEX / DeepBook','U','state Cetus, Turbos, sổ lệnh → số nhận','math',3,1,'W'],
+['Giá thanh lý','E','tham số vị thế + công thức protocol → giá thanh lý','math',3,1,'W'],
+['Tối ưu range LP','E','chuỗi giá / độ biến động → range tối ưu, phí, IL (Monte Carlo)','math',2,3,'Q'],
+['Backtest LP','E','chuỗi giá + range + phí → lợi nhuận, IL, thời gian trong range','math',2,3,'Q'],
+['Định giá option / IV','X','quote thị trường → mặt phẳng IV, Greeks','math',2,2,'W'],
+['Solana: tính rent','S','cấu hình account / mint / extension → SOL rent-exempt','math',2,1,'W'],
+['CSV sàn → ledger','X','file xuất từ Binance, OKX, ví… → sổ cái thống nhất','acct',2,3,'Q'],
+['Ledger → báo cáo thuế','X','ledger + quốc gia + FIFO/HIFO → báo cáo thuế','acct',1,3,'Q'],
+['Đối soát','X','tx on-chain + sổ nội bộ → khớp, lệch, thiếu','acct',2,3,'Q'],
+['Hóa đơn → PDF + link thanh toán','X','thông tin hóa đơn → PDF + link + QR đa chain','acct',2,2,'BR'],
+['Sao kê portfolio PDF','X','tài sản + giao dịch → sao kê tháng','acct',2,3,'BR'],
+['Tx → chứng từ PDF','X','hash + dữ liệu → biên nhận, bút toán','acct',2,2,'BR'],
+['Tokenomics → lịch unlock','X','bảng vesting → timeline lưu hành + chart + CSV','acct',1,1,'W'],
+['Card PnL','X','dữ liệu lệnh + template → ảnh PNG để share','viz',5,2,'W'],
+['OHLCV → ảnh chart','X','dữ liệu nến + chỉ báo → PNG / SVG','viz',4,2,'W'],
+['Card ra mắt token','S','thông tin token mới → ảnh share cho bot Telegram','viz',3,2,'W'],
+['Trace → sơ đồ dòng tiền','X','danh sách transfer → SVG sankey / flow','viz',2,2,'W'],
+['Contract → sơ đồ','E','source → SVG kế thừa, call graph, storage','viz',1,2,'W'],
+['Media NFT → preview','X','SVG, video, GLB → WebP, ảnh động, SVG đã làm sạch','viz',3,3,'C'],
+['Merkle airdrop EVM','E','CSV hàng triệu dòng → root + proof từng ví','dist',2,3,'Q'],
+['Solana: merkle distributor','S','CSV → root + proof theo format Jito / Meteora','dist',2,3,'Q'],
+['Solana: cấu hình cây cNFT','S','số NFT → maxDepth, bufferSize, canopy + chi phí SOL','dist',1,1,'W'],
+['Solana: leaf hash / proof cNFT','S','dữ liệu cNFT + proof → hợp lệ','dist',3,1,'W'],
+['Proof of reserves (merkle-sum)','X','danh sách số dư → root + proof từng user','dist',1,3,'Q'],
+['Render NFT generative','X','layer + luật trait → 10k ảnh + metadata + CID','dist',1,4,'C'],
+['Pipeline metadata NFT','S','ảnh + trait → metadata Metaplex + bundle Arweave','dist',1,3,'C'],
+['Sui: Walrus file → blob ID','U','file → erasure coding → blob ID + phần đã mã hóa','dist',2,3,'C'],
+['File → CID / CAR','X','file lớn → CID, CAR sẵn sàng upload IPFS','dist',2,3,'Q'],
+['Logs → dataset','E','contract + event + khoảng block → Parquet / CSV đã decode','dist',2,3,'Q'],
+['ABI → SDK','E','ABI → client TypeScript, Python, Go, Rust có type','dev',2,2,'W'],
+['ABI → OpenAPI / REST','E','ABI + địa chỉ → spec OpenAPI + endpoint REST','dev',2,1,'W'],
+['NatSpec → docs','E','NatSpec → trang docs','dev',1,1,'W'],
+['Compile Solidity / Vyper','E','source + version → bytecode, ABI, storage layout','dev',2,3,'C'],
+['Decompile bytecode','E','bytecode → giả mã Solidity + ABI suy ra','dev',2,3,'C'],
+['Verify source ↔ bytecode','E','source + địa chỉ → khớp hay không','dev',2,3,'C'],
+['So sánh storage layout','E','implementation cũ + mới → xung đột slot','dev',1,2,'C'],
+['Tính storage slot','E','biến + mapping key → slot','dev',2,1,'W'],
+['Solana: IDL → SDK','S','Anchor IDL cũ ↔ mới ↔ Codama → SDK TS / Rust / Python','dev',2,2,'W'],
+['Solana: so sánh IDL khi upgrade','S','IDL cũ + mới → thay đổi phá layout account','dev',1,1,'W'],
+['TON: compile Tolk / FunC / Tact','T','source → BOC + wrapper TypeScript','dev',1,3,'C'],
+['Sui: compile Move + kiểm tra upgrade','U','package → bytecode, tương thích upgrade policy','dev',1,3,'C'],
+['Solana: build program Anchor','S','source → .so + IDL','dev',1,4,'C'],
+['Solana: verifiable build','S','repo + commit → hash, khớp program on-chain không','dev',1,4,'C'],
+['EVM như một hàm','E','bytecode + calldata + state → kết quả, trace, gas (revm WASM)','sim',3,2,'W'],
+['SVM như một hàm','S','account + .so + tx → kết quả, log, CU (LiteSVM)','sim',2,3,'C'],
+['TVM như một hàm','T','code + data + get-method → kết quả, gas (emulator WASM)','sim',2,2,'W'],
+['Vanity address (split-key)','X','pattern + public key của khách → phần bù để khách tự ghép','vanity',2,5,'G'],
+['CREATE2 salt (nhiều số 0, đẹp)','E','deployer + initcode hash + pattern → salt','vanity',1,5,'G'],
+['CREATE3 cùng địa chỉ mọi chain','E','deployer + pattern → salt cho địa chỉ đẹp trên mọi chain','vanity',1,4,'G'],
+['Địa chỉ hook Uniswap v4','E','flag quyền → salt (chỉ flag: rẻ; kèm số 0 đầu: cần GPU)','vanity',2,2,'W']
+].map((r,i)=>({id:i,name:r[0],ch:r[1],io:r[2],g:r[3],v:r[4],c:r[5],rt:r[6]}));
+
+// External services each API must call besides the Worker itself. 'LLM' means at least 2 LLM providers.
+const DL={RPC:'RPC node',GPU:'GPU thuê',BR:'Browser Run',CT:'Container',ST:'Mạng lưu trữ',LLM:'LLM × 2 provider',DR:'drand',JWKS:'Khóa JWKS Google/Apple',ABI:'Kho ABI / IDL',BND:'Bundler 4337',PRC:'Giá lịch sử'};
+const DEP={
+'Intent → unsigned tx đa chain':['RPC'],'Solana: tx v0 tối ưu':['RPC'],'Solana: chọn ALT':['RPC'],'Solana: tx multisig Squads':['RPC'],
+'TON: payout hàng loạt':['RPC'],'TON: tính phí / TON đính kèm':['RPC'],'TON: intent → message':['RPC'],'Sui: intent → PTB':['RPC'],
+'Sui: mua NFT trong Kiosk':['RPC'],'ERC-4337: pack UserOperation':['RPC','BND'],'Ước tính phí L2':['RPC'],
+'Decode calldata / tx EVM':['ABI'],'Solana: decode tx':['RPC','ABI'],'Solana: decode account':['ABI'],'TON: BOC / trace → JSON':['RPC'],
+'Verify chữ ký EVM':['RPC'],'TON: verify ton_proof':['RPC'],'Sui: verify chữ ký đa scheme':['RPC','JWKS'],
+'Sui: zkLogin prover':['CT','JWKS'],'Sui: địa chỉ zkLogin':['JWKS'],'Timelock encryption':['DR'],'Verify proof (MPT, storage, ZK)':['RPC'],'ZK proving':['GPU'],
+'CSV sàn → ledger':['LLM','RPC','PRC'],'Ledger → báo cáo thuế':['LLM','PRC'],'Đối soát':['LLM','RPC'],
+'Hóa đơn → PDF + link thanh toán':['BR'],'Sao kê portfolio PDF':['BR','RPC','PRC'],'Tx → chứng từ PDF':['BR','RPC','PRC'],'Tokenomics → lịch unlock':['LLM'],
+'Card ra mắt token':['RPC','ST'],'Trace → sơ đồ dòng tiền':['RPC'],'Media NFT → preview':['CT','ST'],
+'Render NFT generative':['CT','ST'],'Pipeline metadata NFT':['CT','ST'],'Sui: Walrus file → blob ID':['CT','ST'],'Logs → dataset':['RPC'],
+'ABI → OpenAPI / REST':['RPC'],'Compile Solidity / Vyper':['CT'],'Decompile bytecode':['CT'],'Verify source ↔ bytecode':['CT','RPC'],
+'So sánh storage layout':['CT'],'Sui: compile Move + kiểm tra upgrade':['CT'],'Solana: build program Anchor':['CT'],'TON: compile Tolk / FunC / Tact':['CT'],'Solana: verifiable build':['CT','RPC'],
+'SVM như một hàm':['CT'],'Vanity address (split-key)':['GPU'],'CREATE2 salt (nhiều số 0, đẹp)':['GPU'],'CREATE3 cùng địa chỉ mọi chain':['GPU']
+};
+// LLM is optional here (one provider is enough, e.g. a plain-language summary).
+const LLM1=new Set(['Decode calldata / tx EVM','Solana: decode tx','TON: BOC / trace → JSON','Decompile bytecode','NatSpec → docs','Trace → sơ đồ dòng tiền']);
+// Hard to copy for someone coding with AI on a single provider, and why.
+const HARD={
+'Sui: zkLogin prover':'Prover Groth16 nặng RAM và CPU, khóa JWKS của Google/Apple xoay vòng liên tục',
+'ZK proving':'Phải vận hành đội GPU; mỗi hệ proof (Circom, Noir, SP1) một toolchain riêng',
+'Vanity address (split-key)':'Kernel GPU tối ưu quyết định giá thành, cần đội GPU thuê',
+'CREATE2 salt (nhiều số 0, đẹp)':'Kernel GPU tối ưu và đội GPU; cạnh tranh bằng tốc độ hash',
+'CREATE3 cùng địa chỉ mọi chain':'Kernel GPU và kiểm tra địa chỉ trên nhiều chain',
+'CSV sàn → ledger':'Hàng chục format sàn đổi liên tục, cần LLM đối chiếu, giá lịch sử và RPC',
+'Ledger → báo cáo thuế':'Luật thuế từng nước, giá lịch sử và phân loại giao dịch',
+'Solana: quote CLMM / DLMM / curve':'Mỗi protocol một công thức, phải khớp từng lamport, protocol mới ra liên tục',
+'Tối ưu chia lệnh':'Thuật toán tối ưu trên nhiều loại pool; sai một chút là khách mất tiền',
+'Solana: decode tx':'Hàng trăm program, IDL đổi liên tục, cần RPC để giải ALT',
+'Solana: decode account':'Token-2022 nhiều extension và IDL của cả hệ sinh thái',
+'TON: BOC / trace → JSON':'TL-B của rất nhiều contract và indexer trace bất đồng bộ',
+'Sui: verify chữ ký đa scheme':'6 scheme chữ ký; zkLogin cần JWKS và epoch on-chain',
+'Verify source ↔ bytecode':'Mọi phiên bản solc và cài đặt compiler, cộng RPC',
+'Solana: verifiable build':'Toolchain tái lập được qua nhiều phiên bản, container và RPC'
+};
+D.forEach(d=>{d.dep=DEP[d.name]||[];d.llm=d.dep.includes('LLM')?2:LLM1.has(d.name)?1:0;d.hard=HARD[d.name]||'';});
+const depHtml=d=>{const t=d.dep.map(k=>`<span class="tag${k==='LLM'?' l':''}">${DL[k]}</span>`).join('')+(d.llm===1?'<span class="tag l">LLM tùy chọn</span>':'')+(d.hard?'<span class="tag h">Khó copy</span>':'');return (t?`<div class="tags">${t}</div>`:'')+(d.hard?`<div class="hr">${esc(d.hard)}</div>`:'');};
+
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const state={view:'volume',chain:'all',q:'',f:{A:false,B:false,C:false}};
+const vis=d=>(state.chain==='all'||d.ch===state.chain)&&(!state.q||(d.name+' '+d.io).toLowerCase().includes(state.q))&&(!state.f.A||d.llm>=2)&&(!state.f.B||d.dep.length>=2)&&(!state.f.C||!!d.hard);
+const gold=D.filter(d=>d.v>=4&&d.c<=2);
+
+document.getElementById('figs').innerHTML=[
+ [D.length,'API dạng hàm'],
+ [D.filter(d=>d.rt==='W').length,'chạy thẳng trên Worker'],
+ [gold.length,'trong "mỏ vàng"'],
+ [D.filter(d=>d.rt==='G').length,'cần GPU ngoài']
+].map(f=>`<div class="fg"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');
+document.getElementById('goldn').textContent=gold.length;
+document.getElementById('legend').innerHTML=Object.values(RT).map(r=>`<span><i style="background:${r[1]}"></i>${r[0]}</span>`).join('');
+
+const chips=document.getElementById('chips');
+chips.innerHTML=['all','E','S','T','U','B','X'].map(k=>`<button class="chip" data-c="${k}" aria-pressed="${k==='all'}">${k==='all'?'Tất cả':CH[k]}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;state.chain=b.dataset.c;chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));render();drawMap();});
+document.getElementById('q').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();render();drawMap();});
+const pf=document.getElementById('pf');
+const cnt={A:D.filter(d=>d.llm>=2).length,B:D.filter(d=>d.dep.length>=2).length,C:D.filter(d=>d.hard).length};
+['A','B','C'].forEach(k=>{document.getElementById('c'+k).textContent=cnt[k];});
+pf.addEventListener('click',e=>{const b=e.target.closest('.pfb');if(!b)return;const k=b.dataset.f;state.f[k]=!state.f[k];b.setAttribute('aria-pressed',state.f[k]);render();drawMap();});
+
+const meter=(n,cls)=>`<span class="meter ${cls}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+const row=(d,rank)=>`<div class="row" data-id="${d.id}"><span class="rk">${rank}</span><div><span class="nm">${esc(d.name)}</span><span class="ch">${CH[d.ch]}</span><div class="io">${esc(d.io)}</div>${depHtml(d)}<div class="io2"><span class="rt"><i style="background:${RT[d.rt][1]}"></i>${RT[d.rt][0]}</span> · compute ${CL[d.c]}</div></div><div class="vmc">${meter(d.v,'v')}<span class="mlab">${VL[d.v]}</span></div><div class="cm">${meter(d.c,'c')}<span class="mlab">${CL[d.c]}</span></div><div class="rtc rt"><i style="background:${RT[d.rt][1]}"></i>${RT[d.rt][0]}</div></div>`;
+const head=`<div class="colhead"><span>#</span><span>API: đầu vào → đầu ra</span><span>Lượt gọi</span><span class="cm">Compute</span><span class="rtc">Chạy ở</span></div>`;
+
+function render(){
+ const L=D.filter(vis),el=document.getElementById('view');
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===state.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ if(!L.length){el.innerHTML='<p class="empty">Không có API nào khớp bộ lọc.</p>';return;}
+ let h='';
+ if(state.view==='volume'){
+  const s=[...L].sort((a,b)=>b.v-a.v||a.c-b.c||a.name.localeCompare(b.name));
+  h=`<div class="viewhead"><h2>Lượt gọi nhiều nhất</h2><p>Decode, chuyển địa chỉ, quote giá và build tx đứng đầu: app nào cũng gọi chúng trên mỗi thao tác của người dùng. Cùng mức lượt gọi thì API rẻ chạy hơn xếp trước.</p></div>`+head;
+  let n=0;[5,4,3,2,1].forEach(t=>{const g=s.filter(d=>d.v===t);if(!g.length)return;h+=`<div class="tier">${VL[t]}<span>${g.length} API</span></div>`+g.map(d=>row(d,++n)).join('');});
+ }else if(state.view==='business'){
+  h=`<div class="viewhead"><h2>Nhóm theo giá trị business</h2><p>Nhóm xếp theo mức sẵn sàng trả tiền và độ cấp bách của người mua. Trong nhóm, API xếp theo lượt gọi.</p></div>`;
+  GR.forEach((g,i)=>{const items=L.filter(d=>d.g===g[0]).sort((a,b)=>b.v-a.v||a.c-b.c);if(!items.length)return;
+   h+=`<div class="grp"><span class="n">${i+1}</span><h3>${g[1]} <span class="ch">${items.length}</span></h3><p>${g[2]}</p></div>`+head+items.map((d,j)=>row(d,j+1)).join('');});
+ }else{
+  const s=[...L].sort((a,b)=>b.c-a.c||b.v-a.v||a.name.localeCompare(b.name));
+  h=`<div class="viewhead"><h2>Tốn compute nhất</h2><p>Phía trên cần GPU hoặc container và nên tính tiền theo job; phía dưới chỉ vài ms trên Worker và tính theo lượt gọi.</p></div>`+head;
+  let n=0;[5,4,3,2,1].forEach(t=>{const g=s.filter(d=>d.c===t);if(!g.length)return;h+=`<div class="tier">Compute ${CL[t]}<span>${g.length} API</span></div>`+g.map(d=>row(d,++n)).join('');});
+ }
+ el.innerHTML=h;
+}
+
+const mapEl=document.getElementById('map'),hover=document.getElementById('hover');
+function drawMap(){
+ const W=mapEl.clientWidth,H=mapEl.clientHeight,m={l:34,r:8,t:10,b:34};
+ const cw=(W-m.l-m.r)/5,chh=(H-m.t-m.b)/5;
+ const X=c=>m.l+(c-1)*cw,Y=v=>m.t+(5-v)*chh;
+ let s=`<rect x="${X(1)}" y="${Y(5)}" width="${cw*2}" height="${chh*2}" fill="var(--acc)" opacity=".14" rx="6"/>`;
+ for(let i=0;i<=5;i++){s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${m.t+i*chh}" y2="${m.t+i*chh}" stroke="var(--line)"/><line y1="${m.t}" y2="${H-m.b}" x1="${m.l+i*cw}" x2="${m.l+i*cw}" stroke="var(--line)"/>`;}
+ for(let i=1;i<=5;i++){s+=`<text x="${X(i)+cw/2}" y="${H-m.b+16}" font-size="12" text-anchor="middle" fill="var(--mute)">${W<520?i:CL[i]}</text><text x="${m.l-8}" y="${Y(i)+chh/2+4}" font-size="12" text-anchor="end" fill="var(--mute)">${i}</text>`;}
+ s+=`<text x="${m.l+(W-m.l-m.r)/2}" y="${H-4}" font-size="12" text-anchor="middle" fill="var(--mute)">compute →</text>`;
+ s+=`<text x="${X(1)+8}" y="${Y(5)+16}" font-size="13" font-weight="600" fill="var(--acc)">Mỏ vàng</text>`;
+ const cells={};D.forEach(d=>{(cells[d.c+'-'+d.v]??=[]).push(d);});
+ Object.values(cells).forEach(arr=>{
+  const n=arr.length,cols=Math.ceil(Math.sqrt(n*cw/chh)),rows=Math.ceil(n/cols);
+  const gap=Math.min((cw-16)/cols,(chh-26)/Math.max(rows,1),22),r=Math.max(3.5,Math.min(8,gap/2-1));
+  arr.forEach((d,k)=>{const cx=X(d.c)+cw/2+((k%cols)-(cols-1)/2)*gap,cy=Y(d.v)+chh/2+6+(Math.floor(k/cols)-(rows-1)/2)*gap;
+   s+=`<circle data-id="${d.id}" cx="${cx}" cy="${cy}" r="${r}" fill="${RT[d.rt][1]}" opacity="${vis(d)?1:.15}" stroke="var(--bg)" stroke-width="1.5" style="cursor:pointer"><title>${esc(d.name)}</title></circle>`;});
+ });
+ mapEl.innerHTML=`<svg role="img" aria-label="Bản đồ lượt gọi và compute">${s}</svg>`;
+}
+const show=t=>{const c=t.closest&&t.closest('circle');if(!c)return;const d=D[+c.dataset.id];hover.innerHTML=`<b>${esc(d.name)}</b> · ${CH[d.ch]} · ${RT[d.rt][0]}<br>${esc(d.io)}`;};
+mapEl.addEventListener('pointerover',e=>show(e.target));
+mapEl.addEventListener('click',e=>show(e.target));
+const mapRO=new ResizeObserver(drawMap);mapRO.observe(mapEl);
+
+// ---- Pricing + gacha ----
+const PL=[
+ {k:'LITE',p:29,cr:3e6,sl:1,pu:1,rps:50,scope:'API tức thì, nhẹ và PDF',g:-1},
+ {k:'PRO',p:149,cr:2e7,sl:3,pu:3,rps:250,scope:'Mọi API, kể cả job nặng',g:1},
+ {k:'MAX',p:599,cr:1e8,sl:5,pu:10,rps:1000,scope:'Mọi API, hàng đợi ưu tiên, SLA 99,95%',g:2}];
+const RAR=[['Thường',62,'#5f7389'],['Hiếm',28,'#1f6fd0'],['Sử thi',8,'#7c43c9'],['Huyền thoại',2,'#e8650c']];
+const POOL=[
+ [{t:'+3% credit tháng này',pct:.03},{t:'+100 nghìn credit',flat:1e5},{t:'Card PnL miễn phí 7 ngày',f:5},{t:'200 lượt PDF miễn phí',f:4}],
+ [{t:'+15% credit tháng này',pct:.15},{t:'+1 ô benefit tháng này',slot:1,f:15},{t:'Rate limit ×2 trong 14 ngày',f:8},{t:'1 báo cáo thuế miễn phí',f:49}],
+ [{t:'+50% credit tháng này',pct:.5},{t:'1 địa chỉ contract đẹp (mức vừa)',f:79},{t:'1 đợt Merkle airdrop miễn phí',f:99},{t:'Hàng đợi ưu tiên 30 ngày',f:40}],
+ [{t:'Giảm 50% tháng sau',half:1},{t:'Launch Pack miễn phí',f:499},{t:'Lên gói trên 1 tháng',up:1}]];
+// [id, name, description, list value $/month, lowest plan index]
+const BEN=[
+ ['pnl','Card PnL không giới hạn','Card PnL và chart ảnh không trừ credit',20,0],
+ ['wallet','Wallet ×2','Gấp đôi credit cho build tx, decode, verify chữ ký',25,0],
+ ['ton','TON payout 10k','10.000 người nhận payout mỗi tháng',30,0],
+ ['zk','zkLogin 2.000 proof','2.000 proof Sui mỗi tháng',20,0],
+ ['tax','Báo cáo thuế','1 ví mỗi tháng',49,0],
+ ['vanity','Địa chỉ đẹp','1 địa chỉ mức dễ mỗi tháng',19,0],
+ ['rate','Rate limit ×2','Gấp đôi request mỗi giây',15,0],
+ ['roll','Giữ credit dư 3 tháng','Credit chưa dùng không mất',10,0],
+ ['x402','Agent không phụ phí','Lượt gọi x402 tính theo giá gói',15,0],
+ ['logs','Log và retry 30 ngày','Lưu log, webhook tự thử lại',10,0],
+ ['merkle','Merkle airdrop','1 đợt mỗi tháng, đến 200 nghìn dòng',99,1],
+ ['prio','Hàng đợi ưu tiên','Job nặng chạy trước',40,1],
+ ['white','Card white-label','Card PnL mang logo riêng',50,1],
+ ['eng','Kỹ sư riêng','Nhóm Telegram với kỹ sư',200,2],
+ ['sla','SLA 99,99%','Cam kết uptime, có bồi hoàn',150,2]];
+const G={plan:1,y:false,picked:new Set(['pnl','wallet']),pulls:[{r:1,i:0}],pity:7,fresh:0};
+const pl=()=>{const b=PL[G.plan];return {...b,price:G.y?Math.round(b.p*.8):b.p,sl:b.sl+(G.y?1:0),pu:b.pu*(G.y?2:1)};};
+const fmtCr=n=>n>=1e6?(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' triệu':n.toLocaleString('vi-VN');
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+const itemOf=x=>POOL[x.r][x.i];
+const itemText=it=>it.up&&G.plan===2?'+100% credit tháng này':it.t;
+function itemVal(it,p){if(it.pct)return it.pct*p.price;if(it.flat)return it.flat/p.cr*p.price;if(it.half)return .5*p.price;if(it.up)return G.plan===2?p.price:PL[G.plan+1].p*(G.y?.8:1)-p.price;return it.f;}
+const bonusCr=p=>G.pulls.reduce((s,x)=>{const it=itemOf(x);return s+(it.pct?it.pct*p.cr:0)+(it.flat||0)+(it.up&&G.plan===2?p.cr:0);},0);
+const slotsTotal=p=>p.sl+G.pulls.filter(x=>itemOf(x).slot).length;
+function pullOne(){
+ const p=pl();if(G.pulls.length>=p.pu)return;
+ const a=new Uint32Array(2);crypto.getRandomValues(a);
+ const x=a[0]/4294967296*100;let r=0,acc=0;
+ for(let k=0;k<4;k++){acc+=RAR[k][1];if(x<acc){r=k;break;}}
+ G.pity++;if(G.pity>=50)r=3;
+ const best=Math.max(-1,...G.pulls.map(q=>q.r)),g=PL[G.plan].g;
+ if(G.pulls.length===p.pu-1&&g>=0&&Math.max(best,r)<g)r=g;
+ if(r===3)G.pity=0;
+ G.pulls.push({r,i:a[1]%POOL[r].length});
+}
+function renderPricing(){
+ const p=pl(),tot=slotsTotal(p);
+ [...G.picked].forEach(id=>{const b=BEN.find(x=>x[0]===id);if(b[4]>G.plan)G.picked.delete(id);});
+ while(G.picked.size>tot)G.picked.delete([...G.picked].pop());
+ document.querySelectorAll('#bill .chip').forEach(c=>c.setAttribute('aria-pressed',(c.dataset.y==='1')===G.y));
+ document.getElementById('plans').innerHTML=PL.map((b,i)=>{const pr=G.y?Math.round(b.p*.8):b.p,pu=b.pu*(G.y?2:1),sl=b.sl+(G.y?1:0);
+  return `<button class="plan" data-p="${i}" aria-pressed="${i===G.plan}">${i===1?'<span class="badge">Phổ biến nhất</span>':''}<div class="pn">${b.k}</div><div class="pp">${money(pr)}<small>/tháng</small>${G.y?`<s>${money(b.p)}</s>`:''}</div><div class="eff">≈ ${(pr/b.cr*1e6).toLocaleString('en-US',{maximumFractionDigits:1})} USD cho 1 triệu credit</div><ul><li class="hl">${fmtCr(b.cr)} credit mỗi tháng</li><li class="hl">${sl} benefit tự chọn</li><li class="hl">${pu} lượt gacha mỗi tháng</li>${b.g>=0?`<li>Chắc chắn ≥ 1 quà ${RAR[b.g][0]} mỗi tháng</li>`:''}<li>${b.rps.toLocaleString('en-US')} request/giây</li><li>${b.scope}</li></ul></button>`;}).join('');
+ document.getElementById('slotc').textContent=`${G.picked.size}/${tot}`;
+ document.getElementById('bens').innerHTML=BEN.map(b=>{const on=G.picked.has(b[0]),locked=b[4]>G.plan,dis=locked||(!on&&G.picked.size>=tot);
+  return `<button class="ben" data-b="${b[0]}" aria-pressed="${on}" ${dis?'disabled':''}><b>${b[1]}</b><span>${b[2]}</span>${locked?`<em class="lock">Mở ở ${PL[b[4]].k}</em>`:`<em>Trị giá ${money(b[3])}/tháng</em>`}</button>`;}).join('');
+ const left=p.pu-G.pulls.length;
+ document.getElementById('gsub').textContent=`Gói ${p.k}: ${p.pu} lượt mỗi tháng${PL[G.plan].g>=0?`, chắc chắn ≥ 1 quà ${RAR[PL[G.plan].g][0]}`:''}. Còn ${left} lượt.`;
+ document.getElementById('pulls').innerHTML=G.pulls.map((x,j)=>`<div class="cap${j>=G.fresh?' new':''}" style="background:${RAR[x.r][2]}"><b>${RAR[x.r][0]}</b>${esc(itemText(itemOf(x)))}</div>`).join('')+Array.from({length:Math.min(left,10)},()=>'<div class="cap empty">Chưa quay</div>').join('');
+ G.fresh=G.pulls.length;
+ document.getElementById('p1').disabled=left<=0;
+ const pa=document.getElementById('pall');pa.disabled=left<=1;pa.textContent=`Quay hết (${left})`;
+ document.getElementById('pity').innerHTML=`Bảo hiểm Huyền thoại: ${G.pity}/50 lượt<div class="pbar"><i style="width:${G.pity*2}%"></i></div>`;
+ const benV=[...G.picked].reduce((s,id)=>s+BEN.find(x=>x[0]===id)[3],0),gaV=G.pulls.reduce((s,x)=>s+itemVal(itemOf(x),p),0),bc=bonusCr(p),total=p.price+benV+gaV;
+ document.getElementById('sum').innerHTML=`<div><span>Anh trả</span><b>${money(p.price)}</b></div><div><span>Credit tháng này</span><b>${fmtCr(p.cr+bc)}</b><span>${bc?`gồm ${fmtCr(bc)} từ gacha`:'chưa có thưởng gacha'}</span></div><div><span>Benefit đã chọn</span><b>${money(benV)}</b></div><div><span>Quà gacha</span><b>${money(gaV)}</b></div><div class="big"><span>Giá trị nhận được</span><b>${money(total)}</b><span>gấp ${(total/p.price).toLocaleString('vi-VN',{maximumFractionDigits:1})} lần số tiền trả</span></div>`;
+ document.getElementById('odds').innerHTML='<tr><th>Độ hiếm</th><th>Tỉ lệ</th><th>Quà có thể ra</th></tr>'+RAR.map((r,k)=>`<tr><td><span class="dot" style="background:${r[2]}"></span>${r[0]}</td><td>${r[1]}%</td><td>${POOL[k].map(itemText).join(' · ')}</td></tr>`).join('');
+}
+document.getElementById('plans').addEventListener('click',e=>{const b=e.target.closest('.plan');if(!b)return;G.plan=+b.dataset.p;G.pulls=[];G.fresh=0;renderPricing();});
+document.getElementById('bill').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;G.y=b.dataset.y==='1';renderPricing();});
+document.getElementById('bens').addEventListener('click',e=>{const b=e.target.closest('.ben');if(!b||b.disabled)return;const id=b.dataset.b;G.picked.has(id)?G.picked.delete(id):G.picked.add(id);renderPricing();});
+document.getElementById('p1').addEventListener('click',()=>{pullOne();renderPricing();});
+document.getElementById('pall').addEventListener('click',()=>{const p=pl();while(G.pulls.length<p.pu)pullOne();renderPricing();});
+document.getElementById('greset').addEventListener('click',()=>{G.pulls=[];G.fresh=0;renderPricing();});
+
+function route(){
+ const h=location.hash.slice(1);state.view=['volume','business','compute','pricing'].includes(h)?h:'volume';
+ const pr=state.view==='pricing';
+ ['#pf','.pfhint','#view','#listnote','.bar .filters'].forEach(s=>{document.querySelector(s).hidden=pr;});
+ document.getElementById('pricing').hidden=!pr;
+ document.querySelectorAll('.tabs a').forEach(a=>{if(a.dataset.v===state.view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ if(pr){G.fresh=G.pulls.length;renderPricing();}else render();
+}
+window.addEventListener('hashchange',route);
+route();
+}
+</script>
