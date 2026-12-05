@@ -37,6 +37,7 @@ async function socialLinks(next: string): Promise<SocialLink[]> {
 /** The only texts `?error=` can show. Unknown keys show nothing. */
 const SIGNIN_ERRORS: Record<string, string> = {
   invalid_link: "This sign-in link is not valid or has expired. Request a new one.",
+  other_browser: "Sign-in links work only in the browser that asked for them. Open the link there, or request a new one here.",
   failed: "Could not sign you in. Try again.",
   cancelled: "Sign-in was cancelled.",
   expired: "Sign-in took too long. Try again.",

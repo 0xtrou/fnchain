@@ -4,7 +4,9 @@
 use crate::{AccountRow, db, email};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_identity_core::errors::{EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAX_LINKS_PER_HOUR};
+use snapfzz_identity_core::errors::{
+    EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAGIC_LINK_OTHER_BROWSER, MAX_LINKS_PER_HOUR,
+};
 use snapfzz_identity_core::{
     MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
 };
@@ -18,6 +20,16 @@ struct LinkInput {
     email: String,
     #[serde(default)]
     next: Option<String>,
+    /// A random value the web app keeps in an HttpOnly cookie of the browser that asks for
+    /// the link (DEC-049). Only its hash is stored; the link works only where it is presented.
+    browser: String,
+}
+
+/// A browser binding must be a long random value, not something a person could guess.
+fn browser_ok(b: &str) -> bool {
+    (32..=128).contains(&b.len())
+        && b.bytes()
+            .all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
 }
 
 /// Only same-site paths are allowed after sign-in (rules in the core).
@@ -32,6 +44,12 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
     let input: LinkInput = edge::read_small_json(req).await?;
     let email = normalize_email(&input.email)?;
     let next = safe_next(input.next);
+    if !browser_ok(&input.browser) {
+        return Err(ApiError::invalid(
+            "browser",
+            "Sign in from the Snapfzz website.",
+        ));
+    }
     if let Some(ip) = edge::client_ip(req)
         && let Err(retry) = edge::rate_limit(
             env,
@@ -64,8 +82,15 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
     let token = ids::base62(&edge::random::<32>()?);
     edge::d1::run(
         &db,
-        "INSERT INTO magic_link (hash, email, next, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)",
-        &[(&token_hash(&token)).into(), (&email).into(), (&next).into(), now.into(), (now + MAGIC_LINK_TTL_MS).into()],
+        "INSERT INTO magic_link (hash, email, next, created_at, expires_at, browser_hash) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        &[
+            (&token_hash(&token)).into(),
+            (&email).into(),
+            (&next).into(),
+            now.into(),
+            (now + MAGIC_LINK_TTL_MS).into(),
+            (&token_hash(&input.browser)).into(),
+        ],
     )
     .await?;
 
@@ -98,6 +123,9 @@ pub(crate) fn urlencode(s: &str) -> String {
 #[serde(deny_unknown_fields)]
 struct VerifyInput {
     token: String,
+    /// The binding cookie of the browser that opened the link, if it has one.
+    #[serde(default)]
+    browser: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -106,6 +134,7 @@ struct LinkRow {
     new_account: i64,
     expires_at: i64,
     used_at: Option<i64>,
+    browser_hash: Option<String>,
 }
 
 /// The account for a verified email, created on first sign-in. The flag says
@@ -133,6 +162,22 @@ pub(crate) async fn find_or_create_account(
     Ok((a, created))
 }
 
+/// Whether the browser opening a link is the one that asked for it. A link without a
+/// binding, issued before DEC-049, is refused like one opened elsewhere.
+fn same_browser(stored: Option<&str>, presented: Option<&str>) -> bool {
+    match (stored, presented) {
+        (Some(h), Some(b)) if browser_ok(b) => {
+            let want = token_hash(b);
+            h.len() == want.len()
+                && h.bytes()
+                    .zip(want.bytes())
+                    .fold(0u8, |acc, (x, y)| acc | (x ^ y))
+                    == 0
+        }
+        _ => false,
+    }
+}
+
 pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let input: VerifyInput = edge::read_small_json(req).await?;
     let db = db(env)?;
@@ -140,13 +185,18 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let hash = token_hash(input.token.trim());
     let link: Option<LinkRow> = edge::d1::first(
         &db,
-        "SELECT email, new_account, expires_at, used_at FROM magic_link WHERE hash = ?1",
+        "SELECT email, new_account, expires_at, used_at, browser_hash FROM magic_link WHERE hash = ?1",
         &[(&hash).into()],
     )
     .await?;
     let link = link.ok_or_else(|| ApiError::of(&MAGIC_LINK_INVALID))?;
     if link.used_at.is_some() || link.expires_at <= now {
         return Err(ApiError::of(&MAGIC_LINK_INVALID));
+    }
+    // Checked before the link is used up, so a mail scanner or another browser opening it
+    // does not spend it (DEC-049).
+    if !same_browser(link.browser_hash.as_deref(), input.browser.as_deref()) {
+        return Err(ApiError::of(&MAGIC_LINK_OTHER_BROWSER));
     }
     // Single use: only the request that flips used_at wins.
     let changed = edge::d1::run(
@@ -227,5 +277,18 @@ mod tests {
         assert_eq!(safe_next(Some("//evil.com".into())), "/app");
         assert_eq!(safe_next(Some("https://evil.com".into())), "/app");
         assert_eq!(urlencode("/app?x=1"), "/app%3Fx%3D1");
+    }
+
+    #[test]
+    fn a_link_works_only_in_the_browser_that_asked_for_it() {
+        let mine = "b".repeat(43);
+        let other = "c".repeat(43);
+        let stored = token_hash(&mine);
+        assert!(same_browser(Some(&stored), Some(&mine)));
+        assert!(!same_browser(Some(&stored), Some(&other)));
+        assert!(!same_browser(Some(&stored), None));
+        assert!(!same_browser(None, Some(&mine)));
+        assert!(!browser_ok("short"));
+        assert!(!browser_ok(&format!("{}!", "a".repeat(40))));
     }
 }

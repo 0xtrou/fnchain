@@ -48,6 +48,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`job_failed`](job_failed.md) | `job_failed` | 500 | yes | Job failed |
 | [`internal`](internal.md) | `internal` | 500 | yes | Internal error |
 | [`identity.magic_link_invalid`](identity.magic_link_invalid.md) | `unauthorized` | 401 | no | Sign-in link is not valid |
+| [`identity.magic_link_other_browser`](identity.magic_link_other_browser.md) | `unauthorized` | 401 | no | Sign-in link opened in another browser |
 | [`identity.too_many_keys`](identity.too_many_keys.md) | `conflict` | 409 | no | Too many API keys |
 | [`identity.email_rate_limited`](identity.email_rate_limited.md) | `rate_limited` | 429 | yes | Too many sign-in emails |
 | [`identity.invalid_token`](identity.invalid_token.md) | `unauthorized` | 401 | no | Access token is not valid |
