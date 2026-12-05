@@ -40,7 +40,7 @@ pub struct Wire<'a> {
 /// The audit record of a call (ADR-031): safe headers, redacted and capped bodies.
 pub fn exchange(w: &Wire<'_>) -> Exchange {
     Exchange {
-        method: w.method.to_ascii_uppercase(),
+        method: exchange::method(w.method),
         path: exchange::path_with_query(w.path, w.query),
         request: Message {
             headers: exchange::headers(
@@ -81,6 +81,7 @@ pub fn raw_event(f: &Finished<'_>) -> RawEvent {
         latency_ms: (f.now_ms - f.started_ms).max(0),
         exchange: f.exchange.clone(),
     }
+    .fit_queue()
 }
 
 /// Channel from the `X-Snapfzz-Channel` header sent by the MCP Worker or the x402
@@ -183,6 +184,70 @@ mod tests {
         });
         let json = serde_json::to_string(&ex).unwrap();
         assert!(json.len() < 110_000, "{} bytes", json.len());
+    }
+
+    #[test]
+    fn long_header_names_and_methods_cannot_break_the_queue_message() {
+        // Header names and the method are the client's, and were not cut.
+        let many: Vec<(String, String)> = (0..100)
+            .map(|i| (format!("x-{i}-{}", "n".repeat(8_000)), "v".into()))
+            .collect();
+        let method = "M".repeat(30_000);
+        let ex = exchange(&Wire {
+            method: &method,
+            path: "/p",
+            query: None,
+            request_headers: many,
+            request_body: b"{}",
+            response_headers: vec![],
+            response_body: &serde_json::json!({}),
+        });
+        let e = raw_event(&Finished {
+            request_id: "req_1",
+            started_ms: 1,
+            now_ms: 2,
+            account_id: "acc_1",
+            key_id: "key_1",
+            mode: Mode::Live,
+            api_id: "evm.tx.decode",
+            api_version: 1,
+            tier: "light",
+            status: 200,
+            error_code: None,
+            credits_list: 1,
+            pricing_version: "p1",
+            reservation_id: None,
+            channel: Channel::Http,
+            colo: "SIN",
+            exchange: Some(ex),
+        });
+        assert!(serde_json::to_vec(&e).unwrap().len() < 120_000);
+    }
+
+    #[test]
+    fn an_event_that_is_still_too_large_loses_headers_then_exchange() {
+        let mut e = raw_event(&Finished {
+            request_id: "req_1",
+            started_ms: 1,
+            now_ms: 2,
+            account_id: "acc_1",
+            key_id: "key_1",
+            mode: Mode::Live,
+            api_id: "a",
+            api_version: 1,
+            tier: "light",
+            status: 200,
+            error_code: None,
+            credits_list: 1,
+            pricing_version: "p1",
+            reservation_id: None,
+            channel: Channel::Http,
+            colo: "SIN",
+            exchange: Some(Exchange::default()),
+        });
+        e.exchange.as_mut().unwrap().request.body.text = "x".repeat(200_000);
+        let e = e.fit_queue();
+        assert!(e.exchange.is_none(), "the event still has to be counted");
     }
 
     #[test]
