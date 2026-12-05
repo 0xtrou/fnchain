@@ -13,12 +13,12 @@ export const chainLabels: Record<string, string> = {
 
 export const groupLabels: Record<string, string> = {
   tx: "Transactions",
-  math: "Trade math",
+  math: "Pricing math",
   acct: "Accounting",
-  auth: "Sign-in and crypto",
+  auth: "Sign-in and signatures",
   viz: "Images and sharing",
   read: "Reading data",
-  dist: "Airdrops and distribution",
+  dist: "Batch distribution",
   dev: "Developer tools",
   vanity: "Vanity addresses",
   sim: "Simulation",
