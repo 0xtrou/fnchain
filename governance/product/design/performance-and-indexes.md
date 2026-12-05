@@ -76,7 +76,7 @@ The cron is the single task registry in `packages/billing/core/src/tasks.rs` (DE
 | `feedback` | forever | none, low volume | documented |
 | AccountDO `usage_hour` | 48 h after flush (existing); `grant_ref` grows one row per grant | none for `grant_ref`, which is tiny | documented |
 
-Production caveat (MEM-018): Workers Free allows 5 cron triggers per account and the account uses them all, so the billing cron does not deploy there today. Until it does, the two daily cleanups and `billing.periods` do not run in production. Only the bounded deletes in the sign-in paths and the indexer prune still run.
+Production: the `*/15 * * * *` trigger on `snapfzz-billing-billing` is live (checked through the Cloudflare API on 2026-12-05, after `gumpbox-console` freed its slots, DEC-035). The daily cleanups run once the Worker with these tasks is deployed.
 
 ## 4. Hot path of one API call
 
@@ -129,7 +129,7 @@ Severity: High = wrong result or outage risk; Medium = cost or latency that grow
 | ID | Severity | Finding | Status |
 |---|---|---|---|
 | F-A1 | High | AccountDO is exported by the billing Worker (`script_name = snapfzz-billing-billing`), so a bad billing deploy or a billing outage takes down every API call (reserve fails). Webhooks, checkout, Odoo and cron share the Worker with the lease. | recommended: move `AccountDO` into its own small Worker that only holds the class |
-| F-A2 | High | The cron cannot deploy on Workers Free (MEM-018), so `billing.periods` (yearly month roll, lapses) and the cleanups do not run in production. | recommended: founder decision, section 6 |
+| F-A2 | — | Withdrawn: the billing cron is registered in production (DEC-035). MEM-018 records the earlier state. | resolved |
 | F-A3 | Medium | The usage queue consumer has `max_retries = 5` and no dead letter queue. A batch that fails five times is dropped, and those calls are never counted. The raw events are in R2 only if `archive` ran before the failure (it runs first, so usually yes). | recommended: add `dead_letter_queue` and a replay path from R2 |
 | F-A4 | Medium | Polar webhook handling checks `seen_event`, processes, then `record_event`. Two concurrent deliveries of one id both process. The effects are idempotent (ledger `ref`, `once` guards, `INSERT OR IGNORE`), so the result is right, but the guard is not atomic. | recommended (billing webhooks are being edited by another agent): claim the id first with `INSERT OR IGNORE` and release it on failure |
 | F-A5 | Medium | Outbound `edge::https` (nodes, Polar, Resend, JWKS, Odoo) has no timeout. The gateway caps a domain Worker call at 30 s (`UPSTREAM_TIMEOUT_MS`), and a failed call releases its reservation, but other callers can hang. | recommended: timeout inside `edge::https` |
@@ -141,10 +141,9 @@ Severity: High = wrong result or outage risk; Medium = cost or latency that grow
 
 ## 6. Decisions the founder needs to make
 
-1. **Cron on Workers Free.** Either move to Workers Paid, or free one of the 5 cron slots on the Cloudflare account. Until then `billing.periods` and both cleanup tasks do not run in production (F-A2).
-2. **Key cache TTL** (`KEY_CACHE_TTL_S`, 300 s). A longer TTL saves KV writes (1,000 per day on Free) but delays when a suspended account stops working (F-P6).
-3. **AccountDO in its own Worker** (F-A1): a deploy-structure change that needs a new ADR.
-4. **Raw event retention in R2**: how long to keep the NDJSON archive.
+1. **Key cache TTL** (`KEY_CACHE_TTL_S`, 300 s). A longer TTL saves KV writes (1,000 per day on Free) but delays when a suspended account stops working (F-P6).
+2. **AccountDO in its own Worker** (F-A1): a deploy-structure change that needs a new ADR.
+3. **Raw event retention in R2**: how long to keep the NDJSON archive.
 
 ## 7. Query inventory
 
