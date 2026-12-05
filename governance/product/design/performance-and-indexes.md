@@ -128,7 +128,7 @@ Severity: High = wrong result or outage risk; Medium = cost or latency that grow
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| F-A1 | High | AccountDO is exported by the billing Worker (`script_name = snapfzz-billing-billing`), so a bad billing deploy or a billing outage takes down every API call (reserve fails). Webhooks, checkout, Odoo and cron share the Worker with the lease. | recommended: move `AccountDO` into its own small Worker that only holds the class |
+| F-A1 | High | AccountDO is exported by the billing Worker (`script_name = snapfzz-billing-billing`), so a bad billing deploy or a billing outage takes down every API call (reserve fails). Webhooks, checkout, Odoo and cron share the Worker with the lease. | accepted, ADR-028 |
 | F-A2 | — | Withdrawn: the billing cron is registered in production (DEC-035). MEM-018 records the earlier state. | resolved |
 | F-A3 | Medium | The usage queue consumer has `max_retries = 5` and no dead letter queue. A batch that fails five times is dropped, and those calls are never counted. The raw events are in R2 only if `archive` ran before the failure (it runs first, so usually yes). | recommended: add `dead_letter_queue` and a replay path from R2 |
 | F-A4 | Medium | Polar webhook handling checks `seen_event`, processes, then `record_event`. Two concurrent deliveries of one id both process. The effects are idempotent (ledger `ref`, `once` guards, `INSERT OR IGNORE`), so the result is right, but the guard is not atomic. | recommended (billing webhooks are being edited by another agent): claim the id first with `INSERT OR IGNORE` and release it on failure |

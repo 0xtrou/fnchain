@@ -44,3 +44,4 @@ Template:
 | [ADR-025](ADR-025-api-versions-as-products.md) | Each major version of an API is a product (own price, docs, dates); at most three live; minor/patch stay backward compatible, checked by a schema lock | Accepted |
 | [ADR-026](ADR-026-one-time-feedback-urls.md) | One-time, signed feedback URL on every API response; new `feedback` domain | Accepted |
 | [ADR-027](ADR-027-api-engine-factory-builder.md) | API engine: every API version built with `ApiBuilder`, one `Engine` per domain used by Workers, golden-vector tests and docs | Accepted |
+| [ADR-028](ADR-028-account-do-in-its-own-worker.md) | `AccountDO` runs in its own Worker (`snapfzz-billing-account`), moved with `transferred_classes` | Accepted |

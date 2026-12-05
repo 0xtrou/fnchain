@@ -2,6 +2,7 @@
  * Production deploy (DEC-034). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
+ *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, DEC-040)
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
  *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
  *
@@ -35,6 +36,7 @@ interface WorkerCfg {
 interface Cfg {
   d1: Record<string, string>;
   kv: Record<string, string>;
+  r2_expire_days?: Record<string, number>;
   workers: WorkerCfg[];
   web: { name: string; dir: string; domains: string[]; vars: Record<string, string> };
 }
@@ -207,6 +209,16 @@ function deployWeb(): void {
   log(`deployed ${web.name} → ${web.domains.join(', ')}`);
 }
 
+/** Each bucket in r2_expire_days gets one rule that deletes objects after that many days. */
+function storage(): void {
+  for (const [bucket, days] of Object.entries(cfg.r2_expire_days ?? {})) {
+    const name = `expire-after-${days}d`;
+    if (wrangler(['r2', 'bucket', 'lifecycle', 'list', bucket]).includes(`Expire objects after ${days} days`)) continue;
+    wrangler(['r2', 'bucket', 'lifecycle', 'add', bucket, name, '', '--expire-days', String(days), '-y']);
+    log(`${bucket}: objects expire after ${days} days`);
+  }
+}
+
 function main(): void {
   for (const k of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
     if (!process.env[k]) throw new Error(`${k} is not set`);
@@ -214,6 +226,7 @@ function main(): void {
   mkdirSync(OUT, { recursive: true });
   const args = process.argv.slice(2);
   if (args[0] === 'migrate') return migrate();
+  if (args[0] === 'storage') return storage();
   const peppered = cfg.workers.some((w) => (w.secrets ?? []).includes('KEY_PEPPER') && existingSecrets(w.name).has('KEY_PEPPER'));
   const values = loadSecrets(peppered);
   if (args[0] === 'secrets') {
@@ -221,7 +234,10 @@ function main(): void {
     return;
   }
   const only = new Set(args);
-  if (only.size === 0) migrate();
+  if (only.size === 0) {
+    migrate();
+    storage();
+  }
   for (const w of cfg.workers) if (only.size === 0 || only.has(w.name)) deployWorker(w, values);
   if (only.size === 0 || only.has(cfg.web.name)) deployWeb();
   log('done');
