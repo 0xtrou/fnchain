@@ -180,6 +180,7 @@ async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
     }
     edge::error(
         &snapfzz_shared_core::ApiError::of(&snapfzz_shared_core::codes::ROUTE_NOT_FOUND),
+        DOMAIN,
         &rid,
     )
 }
