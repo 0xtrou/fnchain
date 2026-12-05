@@ -144,6 +144,10 @@ export type OAuthClientInfo = {
   client_id: string;
   client_name: string;
   verified: boolean;
+  /** `dcr` (registered itself) or `cimd` (identified by its metadata URL). */
+  client_kind?: string;
+  /** Shown above the buttons when set: the app is not vouched for. */
+  warning?: string | null;
   redirect_host: string;
   scopes: { id: string; label: string; description: string }[];
 };
