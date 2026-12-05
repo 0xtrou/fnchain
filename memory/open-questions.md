@@ -17,10 +17,8 @@ Resolve with the owner, then record the answer in an ADR and move it to "Resolve
 | Q-11 | The MCP OAuth authorization server has no Rust library on Workers. Write it in Rust (`workers/auth`, recommended) or allow `workers-oauth-provider` (TypeScript) as an exception to ADR-0005? | Requirements in `docs/design/agent-connect-oauth.md`. API-key auth works from day one either way. |
 | Q-13 | Default daily spend limit per agent on the consent screen ($5.00 drawn)? | Shown on the MCP and Connect artboards. |
 | Q-12 | Jobs: Cloudflare Workflows has no Rust API. Jobs on Queues + DO alarms in Rust, or a thin TS Workflow? | Needed before Phase 2 (ADR-0007). |
+| Q-14 | First promotion: year-end sale 15 Dec 2026 – 5 Jan 2027, 30% off the first year on yearly plans (proposed); second in crypto tax season (Feb – 15 Apr 2027) around `multi.tax.report`. Discount and dates? Goes in `config/pricing`, not code. | Before 15 Dec 2026. |
 
 ## Resolved
 - Market and language → ADR-0013 (international, English-first). Agent-first, MCP and search in Phase 1 → ADR-0012.
 - Stack → ADR-0005. Plans → ADR-0004. Payments direction → ADR-0011 (pending Q-1).
-
-## Q-14. First promotion (asked 2026-12-05)
-Proposed: a year-end sale, 15 Dec 2026 to 5 Jan 2027, 30% off the first year on yearly plans; a second one in crypto tax season (Feb to 15 Apr 2027) built around `multi.tax.report`. Needs the owner's discount and dates. Must live in `config/pricing`, not in code. Other dates: Bitcoin genesis day 3 Jan, Lunar New Year 6 Feb 2027.
