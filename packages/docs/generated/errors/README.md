@@ -49,3 +49,17 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.magic_link_invalid`](identity.magic_link_invalid.md) | `unauthorized` | 401 | no | Sign-in link is not valid |
 | [`identity.too_many_keys`](identity.too_many_keys.md) | `conflict` | 409 | no | Too many API keys |
 | [`identity.email_rate_limited`](identity.email_rate_limited.md) | `rate_limited` | 429 | yes | Too many sign-in emails |
+| [`identity.invalid_token`](identity.invalid_token.md) | `unauthorized` | 401 | no | Access token is not valid |
+| [`identity.oauth_invalid_request`](identity.oauth_invalid_request.md) | `invalid_input` | 400 | no | OAuth request is malformed |
+| [`identity.oauth_invalid_client`](identity.oauth_invalid_client.md) | `unauthorized` | 401 | no | OAuth client is not known |
+| [`identity.oauth_invalid_grant`](identity.oauth_invalid_grant.md) | `invalid_input` | 400 | no | Authorization code or refresh token is not valid |
+| [`identity.oauth_unsupported_grant_type`](identity.oauth_unsupported_grant_type.md) | `invalid_input` | 400 | no | Grant type is not supported |
+| [`identity.oauth_invalid_scope`](identity.oauth_invalid_scope.md) | `invalid_input` | 400 | no | Scope is not supported |
+| [`identity.oauth_invalid_redirect_uri`](identity.oauth_invalid_redirect_uri.md) | `invalid_input` | 400 | no | Redirect URI is not allowed |
+| [`identity.oauth_invalid_client_metadata`](identity.oauth_invalid_client_metadata.md) | `invalid_input` | 400 | no | Client metadata is not valid |
+| [`identity.oauth_client_unreachable`](identity.oauth_client_unreachable.md) | `invalid_input` | 400 | yes | Client metadata document could not be fetched |
+| [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
+| [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
+| [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
+| [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |
+| [`agents.invalid_arguments`](agents.invalid_arguments.md) | `invalid_input` | 400 | no | Tool arguments are not valid |

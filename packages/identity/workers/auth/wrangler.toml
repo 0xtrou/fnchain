@@ -9,6 +9,8 @@ command = "worker-build --release"
 [vars]
 ENVIRONMENT = "dev"
 WEB_ORIGIN = "http://127.0.0.1:3000"
+OAUTH_ISSUER = "http://127.0.0.1:8788"
+MCP_RESOURCE = "http://127.0.0.1:8792/mcp"
 
 [[d1_databases]]
 binding = "CORE"
