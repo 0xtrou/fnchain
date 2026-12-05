@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_gumpbox_workflows_root" name="Workflows" parent="gumpbox_admin.menu_gumpbox_root" sequence="60"/>
+  <menuitem id="menu_gumpbox_workflows" name="Workflows" parent="menu_gumpbox_workflows_root" action="action_gumpbox_workflow" sequence="10"/>
+  <menuitem id="menu_gumpbox_workflow_runs" name="Runs" parent="menu_gumpbox_workflows_root" action="action_gumpbox_workflow_run" sequence="20"/>
+</odoo>
