@@ -6,7 +6,7 @@ export const posts: Post[] = [
     title: "Introducing the Gumpbox MCP server",
     date: "2026-12-05",
     category: "Product",
-    summary: "Connect Claude, ChatGPT, Codex or any MCP client with one URL. Your agent searches 99 crypto APIs and calls the one it needs.",
+    summary: "Connect Claude, ChatGPT, Codex or any MCP client with one URL. Your agent searches 99 blockchain APIs and calls the one it needs.",
     body: [
       "Add one URL to your agent. It signs in once, then searches the catalog in plain language and calls the API it needs.",
       "Every call is metered in credits and charged only when it succeeds. You see each call in the dashboard, and when credits run low your agent sends you a payment link.",
