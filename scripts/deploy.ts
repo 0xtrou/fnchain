@@ -2,7 +2,7 @@
  * Production deploy (DEC-034). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
- *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, DEC-040)
+ *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, r2_expire_prefix; DEC-040, DEC-046)
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
  *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every Worker that uses it
  *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
@@ -43,7 +43,7 @@ interface Cfg {
   d1: Record<string, string>;
   kv: Record<string, string>;
   r2_expire_days?: Record<string, number>;
-  /** Shorter expiry for a prefix of a bucket, e.g. the audit log's request bodies (ADR-031). */
+  /** Expiry for one prefix of a bucket (DEC-046: raw events expire, audit objects are kept). */
   r2_expire_prefix?: Record<string, Record<string, number>>;
   workers: WorkerCfg[];
   web: { name: string; dir: string; domains: string[]; vars: Record<string, string> };

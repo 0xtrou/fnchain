@@ -17,13 +17,34 @@ pub fn valid_request_id(id: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// `audit/{account_id}/{yyyy}/{mm}/{dd}/{request_id}.json`, by the request's
+/// The account's folder in R2: the account id as a slug (lowercase ASCII letters,
+/// digits and single dashes), so every account has one readable, URL-safe prefix.
+/// Generated ids (`acc_` and a random string) map one to one.
+pub fn account_slug(account_id: &str) -> String {
+    let mut out = String::with_capacity(account_id.len());
+    for c in account_id.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(c.to_ascii_lowercase());
+        } else if !out.is_empty() && !out.ends_with('-') {
+            out.push('-');
+        }
+    }
+    let slug = out.trim_end_matches('-');
+    if slug.is_empty() {
+        "unknown".to_string()
+    } else {
+        slug.to_string()
+    }
+}
+
+/// `audit/{account slug}/{yyyy}/{mm}/{dd}/{request_id}.json`, by the request's
 /// start time. The same event always gives the same key, so a redelivery
 /// overwrites the object. Account ids come from the session, never the client.
 pub fn key(account_id: &str, ts_ms: i64, request_id: &str) -> String {
     let d = time::rfc3339(ts_ms);
     format!(
-        "audit/{account_id}/{}/{}/{}/{request_id}.json",
+        "audit/{}/{}/{}/{}/{request_id}.json",
+        account_slug(account_id),
         &d[0..4],
         &d[5..7],
         &d[8..10]
@@ -104,8 +125,16 @@ mod tests {
     fn key_has_account_day_and_request() {
         assert_eq!(
             key("acc_1", 1_800_000_000_000, "req_abc"),
-            "audit/acc_1/2027/01/15/req_abc.json"
+            "audit/acc-1/2027/01/15/req_abc.json"
         );
+    }
+
+    #[test]
+    fn account_slug_is_lowercase_and_url_safe() {
+        assert_eq!(account_slug("acc_9fK2xQ"), "acc-9fk2xq");
+        assert_eq!(account_slug("__Acc..1__"), "acc-1");
+        assert_eq!(account_slug("../x"), "x");
+        assert_eq!(account_slug("___"), "unknown");
     }
 
     #[test]
