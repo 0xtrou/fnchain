@@ -13,8 +13,12 @@ use snapfzz_shared_core::{ApiError, time};
 
 pub const DEFAULT_LIMIT: i64 = 50;
 pub const MAX_LIMIT: i64 = 100;
-/// Most values one filter takes.
-const MAX_VALUES: usize = 50;
+/// Most values one filter takes. D1 binds at most 100 parameters to a statement,
+/// and the API and key filters are the long ones: 40 + 40 plus the fixed ones
+/// (account, times, modes, channels, search, cursor, limit) stay under it.
+const MAX_VALUES: usize = 40;
+/// Most bound parameters in one statement of the log (D1 limit).
+pub const MAX_PARAMS: usize = 100;
 /// Longest search text.
 const MAX_SEARCH: usize = 200;
 /// Retention shown to clients, in days.
@@ -185,14 +189,22 @@ pub struct LogQuery {
 }
 
 fn values(params: &[(String, String)], name: &str) -> Result<Vec<String>, ApiError> {
-    let out: Vec<String> = params
+    let mut out: Vec<String> = Vec::new();
+    for v in params
         .iter()
         .filter(|(k, _)| k == name)
         .flat_map(|(_, v)| v.split(','))
         .map(str::trim)
         .filter(|v| !v.is_empty())
-        .map(str::to_string)
-        .collect();
+    {
+        // Repeats add nothing to an `IN` list, only bound parameters.
+        if !out.iter().any(|o| o == v) {
+            out.push(v.to_string());
+        }
+        if out.len() > MAX_VALUES {
+            break;
+        }
+    }
     if out.len() > MAX_VALUES {
         return Err(bad(name, "Too many values."));
     }
@@ -705,7 +717,10 @@ mod tests {
         assert_eq!(e.code(), "usage.invalid_filter");
         let long = "x".repeat(201);
         assert!(LogQuery::parse(&p(&[("q", &long)])).is_err());
-        let many = vec!["a"; 51].join(",");
+        let many = (0..=MAX_VALUES)
+            .map(|i| format!("a{i}"))
+            .collect::<Vec<_>>()
+            .join(",");
         assert!(LogQuery::parse(&p(&[("api", &many)])).is_err());
     }
 
@@ -874,5 +889,41 @@ mod tests {
         assert_eq!(d["request"]["method"], "POST");
         let none = detail_json(&r, None);
         assert!(none["request"].is_null() && none["response"].is_null());
+    }
+
+    #[test]
+    fn the_heaviest_query_binds_fewer_parameters_than_d1_allows() {
+        let list = |prefix: &str, n: usize| {
+            (0..n)
+                .map(|i| format!("{prefix}{i}"))
+                .collect::<Vec<_>>()
+                .join(",")
+        };
+        let first = LogQuery::parse(&p(&[("limit", "1")])).unwrap();
+        let rows = vec![row("req_a", 5, 1), row("req_b", 4, 1)];
+        let cursor = page(rows, &first).1.unwrap();
+        let apis = list("a.b.c", MAX_VALUES);
+        let keys = list("key_", MAX_VALUES);
+        let q = LogQuery::parse(&p(&[
+            ("mode", "live,test,live,test"),
+            ("channel", "http,mcp,x402,http"),
+            ("api", &apis),
+            ("key", &keys),
+            ("q", "x"),
+            ("from", "1"),
+            ("to", "2000000000000"),
+            ("cursor", &cursor),
+            ("limit", "1"),
+        ]))
+        .unwrap();
+        assert_eq!(q.modes.len(), 2, "repeats are dropped");
+        let sql = q.rows_sql("acc_1", 2_000_000_000_000);
+        assert!(
+            sql.args.len() <= MAX_PARAMS,
+            "{} parameters",
+            sql.args.len()
+        );
+        let too_many = list("a.b.c", MAX_VALUES + 1);
+        assert!(LogQuery::parse(&p(&[("api", &too_many)])).is_err());
     }
 }
