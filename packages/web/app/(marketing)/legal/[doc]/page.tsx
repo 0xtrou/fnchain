@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 type Section = { title: string; text?: string; placeholder?: string };
 const docs: Record<string, { title: string; sections: Section[] }> = {
@@ -36,7 +37,8 @@ export function generateStaticParams(): Params[] {
 }
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { doc } = await params;
-  return { title: docs[doc]?.title ?? "Legal" };
+  // The legal text is not final, so these pages stay out of search results and the sitemap.
+  return pageMetadata({ title: docs[doc]?.title ?? "Legal", description: "Snapfzz legal documents.", path: `/legal/${doc}`, noindex: true });
 }
 
 export default async function LegalPage({ params }: { params: Promise<Params> }) {

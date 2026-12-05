@@ -1,0 +1,68 @@
+import { h2, json, ol, p, table, ul } from "../build";
+import type { Post } from "../types";
+
+export const post: Post = {
+  slug: "every-major-version-of-an-api-is-a-product",
+  title: "Every major version of an API is a product",
+  description: "Pin an API version with the Snapfzz-Version header. Each major has its own price, docs and dates, and minor releases stay compatible.",
+  summary:
+    "Each major version of a Snapfzz API is a product with its own tier, docs page and lifecycle. Pin one with the Snapfzz-Version header or the version argument in MCP. Minor and patch releases must stay backward compatible, and a check enforces it. At most three majors of one API are live.",
+  date: "2026-12-02",
+  category: "Engineering",
+  tags: ["versions", "API design", "deprecation"],
+  related: ["how-we-test-every-api-with-golden-vectors", "errors-your-agent-can-act-on", "what-a-call-costs"],
+  sources: [
+    { title: "Semantic Versioning 2.0.0", url: "https://semver.org/" },
+    { title: "RFC 9745: the Deprecation HTTP response header field", url: "https://www.rfc-editor.org/rfc/rfc9745" },
+    { title: "RFC 8594: the Sunset HTTP header field", url: "https://www.rfc-editor.org/rfc/rfc8594" },
+    { title: "Snapfzz error: api_version_sunset", url: "/docs/errors/api_version_sunset" },
+    { title: "Snapfzz error: api_version_not_found", url: "/docs/errors/api_version_not_found" },
+  ],
+  body: [
+    h2("What is a version in Snapfzz?"),
+    p("A version is a major version: 1, 2, 3. Each major of an API is its own product. It has its own price (a credit tier in the catalog), its own docs page and its own dates for release, deprecation and retirement. The platform path stays `/v1` throughout."),
+    p("Inside a major, minor and patch releases ship as normal, as [Semantic Versioning](https://semver.org/) describes them: new things are added, nothing that a client relies on is removed."),
+    h2("How do I pin a version?"),
+    p("Send the major in the `Snapfzz-Version` header. `1` and `1.0.0` both work. Through MCP, use the `version` argument of `invoke_resource_action`."),
+    json({ headers: { "Snapfzz-Version": "1" }, route: "POST /v1/evm/tx/decode" }, "Pinning major 1"),
+    p("Without the header you get the default: the highest stable major, or if there is no stable one, the highest beta. Today every live API has a single major, 1, so pinning matters once a second one appears. Pin anyway if you rely on exact output, because the default moves when a new stable major is released."),
+    p("Every successful response says which version served it, in `X-Api-Version`, for example `evm.tx.batch@1.0.0`."),
+    h2("What are beta and stable?"),
+    table(
+      ["Status", "Meaning"],
+      ["`beta`", "May change freely. `evm.amm.quote` and `evm.liquidation.price` are beta."],
+      ["`stable`", "Covered by the compatibility check. Output and input do not break inside the major."],
+      ["`deprecated`", "Still served, with `Deprecation` and `Sunset` headers. It has a deprecation date and a retirement date."],
+      ["`sunset`", "Retired. Calls fail."],
+    ),
+    h2("How is compatibility enforced?"),
+    p("A lock file keeps the last released input and output schema of every stable or deprecated major. The generated docs check fails the release when:"),
+    ul(
+      "a schema changed but the minor version was not bumped;",
+      "an input property was removed or changed type;",
+      "a new input property is required;",
+      "an output property was removed or changed type.",
+    ),
+    p("The last three are breaking changes. They need a new major, not a minor. Beta majors are exempt, so they can change while the API finds its shape."),
+    h2("How are old versions retired?"),
+    ol(
+      "The version is marked deprecated with a date. Responses add a `Deprecation` header ([RFC 9745](https://www.rfc-editor.org/rfc/rfc9745)) and, when a retirement date is set, a `Sunset` header ([RFC 8594](https://www.rfc-editor.org/rfc/rfc8594)).",
+      "The retirement date is at least 90 days after the deprecation date. The catalog check enforces that gap.",
+      "After that date a call to the version fails with `api_version_sunset`, status 410, and the error carries the `sunset_at` date.",
+    ),
+    p("A major that does not exist fails with `api_version_not_found` (404), and a malformed header fails with `invalid_version` (400). None of these cost credits."),
+    h2("Why at most three live majors?"),
+    p("Every live major is code someone has to keep correct. Capping it at three bounds that work. A major is live until it is retired, so the cap covers stable, beta and deprecated versions together."),
+    h2("Why is each major priced on its own?"),
+    p("Because a new major can do different work. A version that does more may sit in a heavier tier, and an old version stays at its price. Raw usage events record the major, so usage and invoices can be split by version. See [what a call costs](/blog/what-a-call-costs)."),
+    h2("What should an agent do?"),
+    ul(
+      "Pin the major it was tested against.",
+      "Watch for the `Deprecation` and `Sunset` headers and tell its user.",
+      "Treat `api_version_sunset` as a signal to move to the next major, not to retry.",
+    ),
+    p("Docs for each major list its dates, tier and examples, and the examples are the golden vectors the release gate runs."),
+    h2("What does the catalog record for a version?"),
+    p("Each major has an entry with its number, its status, its credit tier, the day it was released, and, if they apply, the day it was deprecated and the day it is retired. The catalog is written before the code: a major is listed there first, and a check refuses a deprecated entry without its date or a retirement date that is too close."),
+  ],
+};

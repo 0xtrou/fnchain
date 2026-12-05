@@ -18,6 +18,7 @@
         "views/snapfzz_order_views.xml",
         "views/snapfzz_settlement_views.xml",
         "views/sale_order_views.xml",
+        "views/snapfzz_feedback_views.xml",
         "views/menu.xml",
     ],
     "post_init_hook": "post_init",

@@ -10,7 +10,7 @@
 //! - [`period`]: renewal and rollover.
 //! - [`gacha`] and [`rewards`]: draws and what their rewards do.
 //! - [`selection`]: benefit picks and pay suggestions.
-//! - [`paylink`], [`polar`]: signed pay links and payment webhooks.
+//! - [`paylink`], [`polar`], [`refund`]: signed pay links, payment webhooks and refunds.
 //! - [`view`]: the console API's JSON shapes.
 //! - [`tasks`]: the periodic tasks the single cron trigger runs (DEC-035).
 
@@ -22,6 +22,7 @@ pub mod paylink;
 pub mod period;
 pub mod polar;
 pub mod quote;
+pub mod refund;
 pub mod rewards;
 pub mod selection;
 pub mod tasks;

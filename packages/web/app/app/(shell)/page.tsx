@@ -3,12 +3,14 @@ import Link from "next/link";
 import { DayBars } from "@/components/DayBars";
 import { withSession } from "@/lib/api";
 import { planById } from "@/lib/config";
+import { creditsLabel, formatCredits } from "@/lib/credits";
 import { formatDay, formatIsoDay, formatNumber, formatTimeUtc } from "@/lib/pricing";
 import { failRate, pctChange, splitPeriods, sumDays } from "@/lib/usage";
 
 export const metadata: Metadata = { title: "Overview" };
 
-function Delta({ now, before, goodWhenUp }: { now: number; before: number; goodWhenUp: boolean }) {
+/** Change against the earlier period; `format` shows the earlier value (credits are millicredits). */
+function Delta({ now, before, goodWhenUp, format = formatNumber }: { now: number; before: number; goodWhenUp: boolean; format?: (n: number) => string }) {
   const p = pctChange(now, before);
   if (p === null) return <>No earlier data</>;
   const up = p >= 0;
@@ -17,7 +19,7 @@ function Delta({ now, before, goodWhenUp }: { now: number; before: number; goodW
       <b className={up === goodWhenUp ? "up" : "down"}>
         {up ? "▲" : "▼"} {Math.abs(p)}%
       </b>{" "}
-      from {formatNumber(before)} before
+      from {format(before)} before
     </>
   );
 }
@@ -59,12 +61,12 @@ export default async function Overview() {
       <section className="card figs m-2col" aria-label="Summary">
         <div className="fig">
           <span className="fl">Credits used</span>
-          <span className="fv">{formatNumber(now.credits)}</span>
-          <span className="fc"><Delta now={now.credits} before={before.credits} goodWhenUp={false} /></span>
+          <span className="fv">{formatCredits(now.credits)}</span>
+          <span className="fc"><Delta now={now.credits} before={before.credits} goodWhenUp={false} format={formatCredits} /></span>
         </div>
         <div className="fig">
           <span className="fl">Credits left</span>
-          <span className="fv">{formatNumber(billing.balance.total)}</span>
+          <span className="fv">{formatCredits(billing.balance.total)}</span>
           <span className="fc">
             {plan ? `of ${formatNumber(plan.credits_month)} a month` : "No plan"}
             {sub ? ` · renews ${formatIsoDay(sub.period_end)}` : ""}
@@ -107,7 +109,7 @@ export default async function Overview() {
                     <td>
                       <div className="row" style={{ gap: 10 }}>
                         <span className="meter" role="img" aria-label={`${Math.round((k.credits / keyTotal) * 100)}% of the top key`}><span style={{ width: `${(k.credits / keyTotal) * 100}%` }} /></span>
-                        <span className="num">{formatNumber(k.credits)}</span>
+                        <span className="num">{formatCredits(k.credits)}</span>
                       </div>
                     </td>
                   </tr>
@@ -132,7 +134,7 @@ export default async function Overview() {
                 {c.status >= 400 ? (
                   <div style={{ fontSize: 14, color: "var(--warn)" }}>Failed with {c.status}. Not charged.</div>
                 ) : (
-                  <div className="muted" style={{ fontSize: 14 }}>{formatNumber(c.credits)} {c.credits === 1 ? "credit" : "credits"} · {c.latency_ms} ms</div>
+                  <div className="muted" style={{ fontSize: 14 }}>{creditsLabel(c.credits)} · {c.latency_ms} ms</div>
                 )}
               </li>
             ))}

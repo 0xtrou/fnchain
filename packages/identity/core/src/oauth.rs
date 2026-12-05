@@ -7,6 +7,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::credits::MC_PER_CREDIT;
 use snapfzz_shared_core::{ApiError, ErrorDef, ids};
 use std::sync::OnceLock;
 
@@ -74,6 +75,16 @@ pub fn split_scopes(stored: &str) -> Vec<String> {
     stored.split_whitespace().map(str::to_string).collect()
 }
 
+/// The scopes in both lists, in the order of `a`. A token holds at most what its
+/// connection holds now, so narrowing a connection narrows its older tokens too.
+pub fn intersect_scopes(a: &str, b: &str) -> Vec<String> {
+    let allowed: Vec<&str> = b.split_whitespace().collect();
+    a.split_whitespace()
+        .filter(|s| allowed.contains(s))
+        .map(str::to_string)
+        .collect()
+}
+
 /// A URL split into the parts the redirect rules need.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Uri<'a> {
@@ -138,12 +149,24 @@ pub fn is_loopback_host(host: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "[::1]")
 }
 
+/// Printable ASCII without a backslash. Browsers and URL parsers read `\` as
+/// `/` and drop tabs and newlines, so a URL with any of these can name another
+/// host than the one our own split of the text finds.
+fn plain_url_text(u: &str) -> bool {
+    u.bytes().all(|b| (0x21..0x7f).contains(&b) && b != b'\\')
+}
+
 /// A registered or requested redirect must be https, or http on loopback, with
 /// no fragment and no credentials.
 pub fn check_redirect_syntax(uri: &str) -> Result<(), ApiError> {
     let bad = |m: &str| ApiError::new(&errors::OAUTH_INVALID_REDIRECT_URI, m.to_string());
     if uri.len() > 500 {
         return Err(bad("Redirect URI is too long."));
+    }
+    if !plain_url_text(uri) {
+        return Err(bad(
+            "Redirect URI may only use printable ASCII, without spaces or backslashes.",
+        ));
     }
     let u = parse_uri(uri).ok_or_else(|| bad("Redirect URI is not a valid URL."))?;
     if u.userinfo || u.fragment {
@@ -493,21 +516,44 @@ pub fn cimd_url_ok(url: &str) -> bool {
     let Some(u) = parse_uri(url) else {
         return false;
     };
-    if url.len() > 300 || u.scheme != "https" || u.userinfo || u.fragment || u.port.is_some() {
+    if url.len() > 300
+        || !plain_url_text(url)
+        || u.scheme != "https"
+        || u.userinfo
+        || u.fragment
+        || u.port.is_some()
+    {
         return false;
     }
     if u.path.len() < 2 || url.contains('?') {
         return false;
     }
     let h = u.host.to_ascii_lowercase();
-    let numeric = h.bytes().all(|b| b.is_ascii_digit() || b == b'.');
-    !(numeric
-        || h.starts_with('[')
-        || !h.contains('.')
+    // A real DNS name only. Hex, octal, short and decimal IPv4 forms all read as
+    // a name to a plain text check but as an address to the fetch.
+    !(!is_dns_name(&h)
         || h.ends_with(".local")
         || h.ends_with(".internal")
         || h.ends_with(".localhost")
         || h == "localhost")
+}
+
+/// A public DNS name: two or more labels of letters, digits and inner hyphens,
+/// ending in a letters-only top-level label (or a punycode one), never an IP.
+fn is_dns_name(h: &str) -> bool {
+    let labels: Vec<&str> = h.split('.').collect();
+    let label_ok = |l: &&str| {
+        (1..=63).contains(&l.len())
+            && !l.starts_with('-')
+            && !l.ends_with('-')
+            && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    };
+    let tld = labels.last().copied().unwrap_or("");
+    h.len() <= 253
+        && labels.len() >= 2
+        && labels.iter().all(label_ok)
+        && (tld.len() >= 2 && tld.bytes().all(|b| b.is_ascii_alphabetic())
+            || tld.starts_with("xn--"))
 }
 
 /// Metadata document for `client_id`: its own `client_id` field must equal the URL.
@@ -520,30 +566,30 @@ pub fn parse_cimd(client_id: &str, doc: &Value) -> Result<ClientMeta, ApiError> 
     parse_client_metadata(doc)
 }
 
-/// Credits in one USD cent, from the credit reference value in
-/// `packages/pricing/credit-tiers.json` (one credit is `credit_reference_usd`).
-pub fn credits_per_usd_cent() -> i64 {
+/// Millicredits in one USD cent, from `credit_reference_usd_cents` in
+/// `packages/pricing/credit-tiers.json` (one credit is that many cents, ADR-029).
+pub fn mc_per_usd_cent() -> i64 {
     static N: OnceLock<i64> = OnceLock::new();
     *N.get_or_init(|| {
         let v: Value = serde_json::from_str(include_str!("../../../pricing/credit-tiers.json"))
             .unwrap_or(Value::Null);
-        let usd = v
-            .get("credit_reference_usd")
-            .and_then(Value::as_f64)
-            .filter(|u| *u > 0.0)
-            .unwrap_or(1e-5);
-        (0.01 / usd).round() as i64
+        let cents = v
+            .get("credit_reference_usd_cents")
+            .and_then(Value::as_i64)
+            .filter(|c| *c > 0)
+            .unwrap_or(1);
+        (MC_PER_CREDIT / cents).max(1)
     })
 }
 
-/// A daily limit in USD cents as credits.
+/// A daily limit in USD cents as millicredits.
 pub fn daily_limit_credits(usd_cents: i64) -> i64 {
-    usd_cents.saturating_mul(credits_per_usd_cent())
+    usd_cents.saturating_mul(mc_per_usd_cent())
 }
 
-/// USD cents spent for credits (rounded down).
-pub fn credits_to_usd_cents(credits: i64) -> i64 {
-    credits / credits_per_usd_cent().max(1)
+/// USD cents spent for millicredits (rounded down).
+pub fn credits_to_usd_cents(mc: i64) -> i64 {
+    mc / mc_per_usd_cent()
 }
 
 #[cfg(test)]
@@ -563,6 +609,17 @@ mod tests {
             parse_scopes("admin").unwrap_err().code(),
             "identity.oauth_invalid_scope"
         );
+    }
+
+    #[test]
+    fn a_token_never_holds_more_than_its_connection() {
+        assert_eq!(
+            intersect_scopes("apis usage pay_links", "apis"),
+            vec!["apis"]
+        );
+        assert_eq!(intersect_scopes("apis", "apis usage"), vec!["apis"]);
+        assert!(intersect_scopes("usage", "apis").is_empty());
+        assert!(intersect_scopes("apis", "").is_empty());
     }
 
     #[test]
@@ -687,6 +744,52 @@ mod tests {
         }
     }
 
+    /// Browsers (and the WHATWG URL parser the fetch uses) read `\` as `/` and
+    /// accept hex, octal and short IPv4 forms, so a host check that only looks
+    /// at the raw text can be walked around.
+    #[test]
+    fn cimd_urls_resist_parser_differentials() {
+        for bad in [
+            "https://127.0.0.1\\.evil.com/c.json",
+            "https://localhost\\.evil.com/c.json",
+            "https://169.254.169.254\\.evil.com/c.json",
+            "https://0x7f.1/c.json",
+            "https://0x7f.0.0.1/c.json",
+            "https://0177.0.0.1/c.json",
+            "https://127.1/c.json",
+            "https://2130706433/c.json",
+            "https://exa mple.com/c.json",
+            "https://example.com./c.json",
+            "https://-a.example.com/c.json",
+            "https://a_b.example.com/c.json",
+            "https://caf\u{e9}.example.com/c.json",
+            "https://app.example.1/c.json",
+            "https://app.example.com/c\n.json",
+            "https://app.example.com/c.json\r",
+        ] {
+            assert!(!cimd_url_ok(bad), "{bad:?}");
+        }
+        assert!(cimd_url_ok("https://xn--caf-dma.example.com/c.json"));
+        assert!(cimd_url_ok("https://a-b.example.co.uk/oauth/c.json"));
+    }
+
+    #[test]
+    fn redirects_resist_parser_differentials() {
+        for bad in [
+            "https://good.com\\.evil.com/cb",
+            "https://evil.com\\@good.com/cb",
+            "https://good.com/cb\\..\\x",
+            "https://good.com/c b",
+            "https://good.com/c\tb",
+            "https://good.com/c\nb",
+            "https://good.com/caf\u{e9}",
+            "http://localhost\\.evil.com/cb",
+        ] {
+            assert!(check_redirect_syntax(bad).is_err(), "{bad:?}");
+            assert!(!redirect_allowed(&[bad.to_string()], bad), "{bad:?}");
+        }
+    }
+
     #[test]
     fn dcr_names_are_restricted() {
         for ok in [
@@ -748,7 +851,7 @@ mod tests {
 
     #[test]
     fn limits() {
-        assert_eq!(credits_per_usd_cent(), 1000);
+        assert_eq!(mc_per_usd_cent(), 1000);
         assert_eq!(daily_limit_credits(500), 500_000);
         assert_eq!(credits_to_usd_cents(2_999), 2);
     }

@@ -82,7 +82,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
             </div>
             <div className="row" style={{ gap: 16, flexWrap: "wrap" }}>
               <Clock endsAt={sale.endsAt} nowMs={nowMs} />
-              <button type="button" className="btn lime" onClick={() => setYearly(true)}>
+              <button type="button" className="btn brand" onClick={() => setYearly(true)}>
                 Get {sale.yearlyPct}% off
               </button>
             </div>
@@ -95,7 +95,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
           </a>
           <div role="group" aria-label="Billing period" className="seg">
             <button type="button" className={yearly ? "tg on" : "tg"} onClick={() => setYearly(true)} aria-pressed={yearly}>
-              Yearly <span className="tgb lime">{sale ? sale.yearlyPct : standardYearPct}% off</span>
+              Yearly <span className="tgb brand">{sale ? sale.yearlyPct : standardYearPct}% off</span>
             </button>
             <button type="button" className={yearly ? "tg" : "tg on"} onClick={() => setYearly(false)} aria-pressed={!yearly}>
               Monthly {sale && <span className="tgb amber">{sale.monthlyPct}% off</span>}
@@ -148,7 +148,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
                           : "Billed monthly"}
                     </span>
                   </div>
-                  <Link className="cta" href="/signin">
+                  <Link className="cta" href="/signin" prefetch={false}>
                     Get {p.name[0] + p.name.slice(1).toLowerCase()}
                   </Link>
                   <div className="stack" style={{ gap: 10 }}>
@@ -161,7 +161,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
                         </span>{" "}
                         monthly credits ≈ {p.calls} decode calls
                         <br />
-                        <span className="tag">Shared across API, MCP and CLI</span>
+                        <span className="tag">Shared across API and MCP</span>
                       </span>
                     </div>
                     <span className="sec">Each month</span>
@@ -183,18 +183,6 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
               </div>
             );
           })}
-        </div>
-
-        <div className="x402-box">
-          <div>
-            <b style={{ fontWeight: 600 }}>No account? Pay per call</b>
-            <div style={{ color: "#A3A3A3", fontSize: 14 }}>
-              Agents pay in USDC with x402 on instant and light APIs. About 10× the plan price per credit.
-            </div>
-          </div>
-          <Link className="lnk" href="/docs">
-            How x402 works ›
-          </Link>
         </div>
       </div>
     </section>

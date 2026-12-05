@@ -54,11 +54,10 @@ export function ConsentForm({ params, clientName, scopes, verified, warning, hos
         </div>
         <span className="hint">Calls stop when it is reached. You can change it later in Connected apps.</span>
       </fieldset>
-      {!verified && (
-        <p className="notice warn-box" role="note">
-          {warning ?? "This app is not verified."} After you allow, you go to <b className="mono">{host}</b>.
-        </p>
-      )}
+      {/* The destination is always shown. "Verified" says where the app's metadata is hosted, not who runs it. */}
+      <p className={verified ? "notice" : "notice warn-box"} role="note">
+        {!verified && `${warning ?? "This app is not verified."} `}After you allow, you go to <b className="mono">{host}</b>. Continue only if you started this connection.
+      </p>
       {error && <p className="form-error" role="alert">{error}</p>}
       <div className="consent-actions">
         <button type="button" className="btn" onClick={() => go("deny")} disabled={pending}>{pending && choice === "deny" ? "Cancelling…" : "Cancel"}</button>

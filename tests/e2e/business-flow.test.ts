@@ -17,9 +17,29 @@ const url = (n: Name) => `http://127.0.0.1:${PORTS[n]}`;
 
 const pricing = (f: string) => JSON.parse(readFileSync(join(ROOT, 'packages/pricing', f), 'utf8'));
 const plans = pricing('plans.json');
-const tiers: { id: string; credits: number }[] = pricing('credit-tiers.json').tiers;
+const tiers: { id: string; credits: string | null }[] = pricing('credit-tiers.json').tiers;
 const gacha = pricing('gacha.json');
-const INSTANT = tiers.find((t) => t.id === 'instant')?.credits ?? 0;
+
+/**
+ * Credits on the wire are decimal strings with up to three decimals (ADR-029); config holds whole
+ * credits as numbers. Both become integer millicredits here, so the test never does float math.
+ */
+const MC = 1000;
+function mc(c: string | number | null | undefined): number {
+  if (typeof c === 'number') return c * MC;
+  const m = /^(-?)(\d+)(?:\.(\d{1,3}))?$/.exec(c ?? '');
+  if (!m) throw new Error(`not a credit amount: ${JSON.stringify(c)}`);
+  const v = Number(m[2]) * MC + Number((m[3] ?? '').padEnd(3, '0'));
+  return m[1] ? -v : v;
+}
+/** Millicredits back to the credit string the platform sends. */
+const credits = (n: number): string => {
+  const sign = n < 0 ? '-' : '';
+  const a = Math.abs(n);
+  const frac = String(a % MC).padStart(3, '0').replace(/0+$/, '');
+  return `${sign}${Math.floor(a / MC)}${frac ? `.${frac}` : ''}`;
+};
+const INSTANT = mc(tiers.find((t) => t.id === 'instant')?.credits ?? '0');
 
 async function isUp(n: Name): Promise<boolean> {
   try {
@@ -81,7 +101,17 @@ async function newAccount(): Promise<Account> {
   return { email, session, testKey: await key('test'), liveKey: await key('live') };
 }
 
-const balance = async (a: Account) => (await http(url('billing'), '/v1/billing', { token: a.session })).json;
+/** `GET /v1/billing` with every balance amount turned into millicredits. */
+const balance = async (a: Account) => {
+  const j = (await http(url('billing'), '/v1/billing', { token: a.session })).json;
+  for (const b of [j.balance, j.test_balance]) {
+    for (const k of ['monthly', 'bonus', 'prepaid', 'total', 'overage_used'] as const) {
+      expect(typeof b[k]).toBe('string');
+      b[k] = mc(b[k]);
+    }
+  }
+  return j;
+};
 const callApi = (key: string, body: unknown, headers: Record<string, string> = {}) =>
   http(url('gateway'), '/v1/evm/tx/decode', { token: key, body, headers });
 
@@ -217,7 +247,7 @@ describe('business flow', () => {
     expect(p.json.plans.map((x: any) => x.id)).toEqual(['lite', 'pro', 'max']);
     for (const cfg of plans.plans) {
       const plan = p.json.plans.find((x: any) => x.id === cfg.id);
-      expect(plan.credits_month).toBe(cfg.credits_month);
+      expect(plan.credits_month).toBe(String(cfg.credits_month));
       expect(plan.price.month_usd_cents).toBe(cfg.price_usd_month * 100);
     }
     const q = await http(url('billing'), '/v1/billing/quote', { token: acct.session, body: { plan_id: 'pro', billing: 'month' } });
@@ -225,7 +255,7 @@ describe('business flow', () => {
     const pro = plans.plans.find((x: any) => x.id === 'pro');
     expect(q.json.list_usd_cents).toBe(pro.price_usd_month * 100);
     expect(q.json.total_usd_cents).toBeLessThanOrEqual(q.json.list_usd_cents);
-    expect(q.json.credits_month).toBe(pro.credits_month);
+    expect(q.json.credits_month).toBe(String(pro.credits_month));
     const year = await http(url('billing'), '/v1/billing/quote', { token: acct.session, body: { plan_id: 'pro', billing: 'year' } });
     expect(year.json.total_usd_cents).toBeLessThan(year.json.list_usd_cents);
     const bad = await http(url('billing'), '/v1/billing/quote', { token: acct.session, body: { plan_id: 'enterprise', billing: 'month' } });
@@ -244,13 +274,13 @@ describe('business flow', () => {
     const pro = plans.plans.find((x: any) => x.id === 'pro');
     expect(after.subscription.plan_id).toBe('pro');
     expect(after.subscription.status).toBe('active');
-    expect(after.balance.monthly).toBe(pro.credits_month);
-    expect(after.balance.total).toBeGreaterThanOrEqual(pro.credits_month);
+    expect(after.balance.monthly).toBe(mc(pro.credits_month));
+    expect(after.balance.total).toBeGreaterThanOrEqual(mc(pro.credits_month));
     const orders = await http(url('billing'), '/v1/billing/orders', { token: acct.session });
     expect(orders.json.orders.find((o: any) => o.id === co.json.order_id).status).toBe('paid');
     // the same webhook twice does not grant twice
     await payDevOrder(co.json.checkout_url).catch(() => undefined);
-    expect((await balance(acct)).balance.monthly).toBe(pro.credits_month);
+    expect((await balance(acct)).balance.monthly).toBe(mc(pro.credits_month));
   });
 
   // 5 ------------------------------------------------------------------------------------------
@@ -263,8 +293,9 @@ describe('business flow', () => {
     expect(r.json.call.function).toBe('transfer');
     expect(r.json.call.args[1].value).toBe('1000');
     expect(r.headers.get('x-api-version')).toBe('evm.tx.decode@1.0.0');
-    expect(r.headers.get('x-credits-used')).toBe(String(INSTANT));
-    expect(r.headers.get('x-credits-remaining')).toBe(String(creditsBefore - INSTANT));
+    expect(r.headers.get('x-credits-used')).toBe('0.001');
+    expect(r.headers.get('x-credits-used')).toBe(credits(INSTANT));
+    expect(r.headers.get('x-credits-remaining')).toBe(credits(creditsBefore - INSTANT));
     feedbackUrl = r.headers.get('x-feedback-url') ?? '';
     expect(feedbackUrl).toContain('/v1/feedback/');
     okRequestId = r.headers.get('x-request-id') ?? '';
@@ -281,7 +312,7 @@ describe('business flow', () => {
     expect(errorOf(r).code).toBe('evm.invalid_hex');
     expect(errorOf(r).feedback_url).toContain('/v1/feedback/');
     expect(r.headers.get('x-credits-used')).toBe('0');
-    expect(r.headers.get('x-credits-remaining')).toBe(String(before));
+    expect(r.headers.get('x-credits-remaining')).toBe(credits(before));
     expect((await balance(acct)).balance.total).toBe(before);
     const malformed = await callApi(acct.liveKey, { nope: true });
     failedCalls += 1;
@@ -351,7 +382,7 @@ describe('business flow', () => {
     expect(pull.pity_after).toBe(pull.rarity === 'legendary' ? 0 : pull.pity_before + 1);
     const after = await balance(acct);
     const e = reward.effect;
-    if (e.type === 'credits_flat') expect(after.balance.total - before.balance.total).toBe(e.value);
+    if (e.type === 'credits_flat') expect(after.balance.total - before.balance.total).toBe(mc(e.value));
     if (e.type === 'credits_pct') expect(after.balance.total).toBeGreaterThan(before.balance.total);
     if (e.type === 'benefit_slot') expect(after.benefits.slots).toBe(before.benefits.slots + e.value);
     if (e.type === 'benefit_trial') expect(after.benefits.trials.some((t: any) => t.benefit === e.benefit)).toBe(true);
@@ -367,21 +398,22 @@ describe('business flow', () => {
   // 10 -----------------------------------------------------------------------------------------
   step('10. buy a top-up', ['identity', 'billing'], async () => {
     const before = await balance(acct);
-    const credits = 5_000_000;
-    const t = await http(url('billing'), '/v1/billing/topup', { token: acct.session, body: { credits } });
+    const whole = plans.topup.suggested_credits as number;
+    const t = await http(url('billing'), '/v1/billing/topup', { token: acct.session, body: { credits: whole } });
     expect(t.status, t.text).toBe(200);
     expect(Number.isInteger(t.json.amount_usd_cents)).toBe(true);
     expect(t.json.amount_usd_cents).toBeGreaterThan(0);
     await payDevOrder(t.json.checkout_url);
     const after = await balance(acct);
-    expect(after.balance.prepaid - before.balance.prepaid).toBe(credits);
-    expect(after.balance.total - before.balance.total).toBe(credits);
+    expect(after.balance.prepaid - before.balance.prepaid).toBe(mc(whole));
+    expect(after.balance.total - before.balance.total).toBe(mc(whole));
+    expect(t.json.amount_usd_cents).toBe((whole * plans.topup.usd_cents_per_thousand_credits) / 1000);
   });
 
   // 11 -----------------------------------------------------------------------------------------
   step('11. no credits gives insufficient_credits with pay_url, and costs nothing', ['identity', 'billing', 'gateway', 'evm'], async () => {
     // A new account has no plan, so its live balance is empty. Test keys start with a grant of
-    // `test_mode.credits_month` (100,000): draining that over HTTP at 10 requests a second is too slow.
+    // `test_mode.credits_month` (100 credits, 100,000 instant calls): draining that over HTTP at 10 requests a second is too slow.
     const fresh = await newAccount();
     const r = await callApi(fresh.liveKey, { tx: TX });
     expect(r.status).toBe(402);
@@ -395,9 +427,9 @@ describe('business flow', () => {
     // the test key has its own balance and still works
     const test = await callApi(fresh.testKey, { tx: TX });
     expect(test.status, test.text).toBe(200);
-    expect(test.headers.get('x-credits-remaining')).toBe(String(plans.test_mode.credits_month - INSTANT));
+    expect(test.headers.get('x-credits-remaining')).toBe(credits(mc(plans.test_mode.credits_month) - INSTANT));
     const tb = await balance(fresh);
-    expect(tb.test_balance.total).toBe(plans.test_mode.credits_month - INSTANT);
+    expect(tb.test_balance.total).toBe(mc(plans.test_mode.credits_month) - INSTANT);
   });
 
   // 12 -----------------------------------------------------------------------------------------
@@ -412,7 +444,7 @@ describe('business flow', () => {
     }
     expect(usage.totals.calls).toBe(expectedCalls);
     expect(usage.totals.failed).toBe(failedCalls);
-    expect(usage.totals.credits).toBe(okCalls * INSTANT);
+    expect(mc(usage.totals.credits)).toBe(okCalls * INSTANT);
     const api = usage.by_api.find((x: any) => x.api_id === 'evm.tx.decode');
     expect(api.calls).toBe(expectedCalls);
     expect(usage.by_key.length).toBe(1);
@@ -420,7 +452,7 @@ describe('business flow', () => {
     const mine = calls.json.calls.find((c: any) => c.request_id === okRequestId);
     expect(mine.api_id).toBe('evm.tx.decode');
     expect(mine.status).toBe(200);
-    expect(mine.credits).toBe(INSTANT);
+    expect(mc(mine.credits)).toBe(INSTANT);
     // test traffic is a different ledger
     const testUsage = await http(url('usage'), '/v1/usage?days=1&mode=test', { token: acct.session });
     expect(testUsage.json.totals.calls).toBe(0);

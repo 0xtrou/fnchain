@@ -23,7 +23,8 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 ## 2. Conventions
 
 - JSON in and out. Times are RFC 3339 UTC strings.
-- **Credits** and **USD cents** are JSON integers. Never floats. A price of $29 is `2900`.
+- **USD cents** are JSON integers. Never floats. A price of $29 is `2900`.
+- **Credits** ([ADR-029](../../adrs/ADR-029-credit-redenominated-to-one-cent.md)): one credit is USD 0.01. Every credit amount in a response is a **credit string** with up to three decimals: `"2999.995"`, `"0.001"`, `"3000"`. Inputs (`credits`, `cap_credits`) take a whole number of credits (`5000`) or a credit string. The backend counts integer millicredits (1 credit = 1000 mc) and converts only at this edge.
 - Chain amounts (wei and so on) are decimal strings (rule 6), but the console API has none.
 - Errors use the FR-GW-5 shape with the status codes from the Phase 0 design §9:
   ```json
@@ -128,8 +129,8 @@ type ApiKey = { id: string; name: string; prefix: string; mode: "live" | "test";
 | `GET /v1/billing` | — | `200 BillingState` |
 | `POST /v1/billing/quote` | `{ "plan_id": "pro", "billing": "month" \| "year" }` | `200 Quote` |
 | `POST /v1/billing/checkout` | same as quote | `200 { "checkout_url": "…", "order_id": "ord_…", "quote": Quote }`. The web app redirects the browser to `checkout_url`. After payment the provider sends the person to `{WEB_ORIGIN}/app/billing?order=ord_…`. |
-| `POST /v1/billing/topup` | `{ "credits": 5000000 }` | `200 { "checkout_url": "…", "order_id": "…", "amount_usd_cents": 6000 }` |
-| `PUT /v1/billing/cap` | `{ "cap_credits": 1000000 }` or `{ "cap_credits": null }` | `200 BillingState` |
+| `POST /v1/billing/topup` | `{ "credits": 5000 }` (whole credits, in `topup.step_credits` steps) | `200 { "checkout_url": "…", "order_id": "…", "amount_usd_cents": 6000 }` |
+| `PUT /v1/billing/cap` | `{ "cap_credits": 1000 }` (whole credits) or `{ "cap_credits": null }` | `200 BillingState` |
 | `POST /v1/billing/cancel` | — | `200 BillingState` (`cancel_at_period_end: true`) |
 | `GET /v1/billing/orders` | — | `200 { "orders": [Order] }` |
 | `PUT /v1/benefits` | `{ "selected": ["wallet_x2", "rate_x2"] }` | `200 BillingState`. `403 forbidden_tier` for a benefit above the plan, `400 invalid_input` for too many. |
@@ -139,25 +140,26 @@ type ApiKey = { id: string; name: string; prefix: string; mode: "live" | "test";
 In local dev the billing Worker uses the `dev` payment provider: `checkout_url` is a page on the billing Worker (`/dev/checkout/{order_id}`) with a "Pay" button that completes the order through the same webhook code as Polar.
 
 ```ts
-type Plan = { id: "lite" | "pro" | "max"; name: string; credits_month: number; rate_limit_rps: number;
+type Credits = string; // "2999.995": up to three decimals, never a float
+type Plan = { id: "lite" | "pro" | "max"; name: string; credits_month: Credits; rate_limit_rps: number;
   benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null;
   tiers_allowed: string[]; priority_queue: boolean; sla: number | null;
-  overage_usd_cents_per_million_credits: number;
+  overage_usd_cents_per_thousand_credits: number;
   price: { month_usd_cents: number; year_usd_cents: number; year_per_month_usd_cents: number } };
 type Promotion = { id: string; name: string; starts_at: string; ends_at: string;
   offers: { billing: "month" | "year"; percent_off: number; duration_months: number }[] };
 type Pricing = { plans: Plan[]; annual: { discount_pct: number; extra_benefit_slots: number; gacha_pulls_multiplier: number };
-  tiers: { id: string; credits: number | null; quoted: boolean }[];
+  tiers: { id: string; credits: Credits | null; quoted: boolean }[];
   benefits: { id: string; name: string; description: string; min_plan: string; available: boolean }[];
   draws: { rarities: { id: string; name: string; weight: number; color: string }[];
     rewards: { id: string; rarity: string; name: string }[]; legendary_hard_pity: number };
   promotions: Promotion[] };
 
 type Quote = { plan_id: string; billing: "month" | "year"; list_usd_cents: number; discount_usd_cents: number;
-  total_usd_cents: number; promotion_id: string | null; promotion_months: number | null; credits_month: number };
+  total_usd_cents: number; promotion_id: string | null; promotion_months: number | null; credits_month: Credits };
 
 type Balance = { monthly: number; bonus: number; prepaid: number; total: number;
-  overage_used: number; cap_credits: number | null; period_end: string | null };
+  overage_used: Credits; cap_credits: Credits | null; period_end: string | null };
 type BillingState = {
   subscription: { plan_id: "lite" | "pro" | "max"; billing: "month" | "year"; status: "active" | "past_due" | "canceled";
     period_start: string; period_end: string; cancel_at_period_end: boolean } | null;
@@ -170,8 +172,8 @@ type DrawState = { pulls_available: number; pity: number; legendary_hard_pity: n
 type Pull = { id: string; created_at: string; rarity: string; reward: { id: string; name: string };
   pity_before: number; pity_after: number; guaranteed: boolean };
 type Order = { id: string; kind: "subscription" | "topup"; status: "pending" | "paid" | "failed";
-  plan_id: string | null; billing: string | null; credits: number | null; total_usd_cents: number; created_at: string };
-type PayLink = { token: string; kind: "upgrade" | "topup"; plan_id: string | null; credits: number | null;
+  plan_id: string | null; billing: string | null; credits: Credits | null; total_usd_cents: number; created_at: string };
+type PayLink = { token: string; kind: "upgrade" | "topup"; plan_id: string | null; credits: Credits | null;
   amount_usd_cents: number; account_email_hint: string; expires_at: string };
 ```
 
@@ -179,8 +181,8 @@ type PayLink = { token: string; kind: "upgrade" | "topup"; plan_id: string | nul
 
 | Method and path | Response |
 |---|---|
-| `GET /v1/usage?days=30&mode=live` | `200 { "days": [{ "date": "2026-12-05", "calls": 120, "failed": 3, "credits": 118 }], "by_api": [{ "api_id": "evm.tx.decode", "calls": 80, "credits": 80 }], "by_key": [{ "key_id": "key_…", "calls": 100, "credits": 98 }], "totals": { "calls": 120, "failed": 3, "credits": 118 } }` |
-| `GET /v1/usage/calls?limit=50&mode=live` | `200 { "calls": [{ "ts": "…", "request_id": "req_…", "api_id": "…", "key_id": "…", "status": 200, "credits": 1, "latency_ms": 12 }] }` |
+| `GET /v1/usage?days=30&mode=live` | `200 { "days": [{ "date": "2026-12-05", "calls": 120, "failed": 3, "credits": "0.118" }], "by_api": [{ "api_id": "evm.tx.decode", "calls": 80, "credits": "0.08" }], "by_key": [{ "key_id": "key_…", "calls": 100, "credits": "0.098" }], "totals": { "calls": 120, "failed": 3, "credits": "0.118" } }` |
+| `GET /v1/usage/calls?limit=50&mode=live` | `200 { "calls": [{ "ts": "…", "request_id": "req_…", "api_id": "…", "key_id": "…", "status": 200, "credits": "0.001", "latency_ms": 12 }] }` |
 
 Usage appears about one minute after the call (the indexer window). The balance in `GET /v1/billing` is live.
 
@@ -194,7 +196,7 @@ curl -s https://api.<domain>/v1/evm/tx/decode \
   -d '{"tx":"0x02f8…"}'
 ```
 
-Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining`.
+Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining` (credits, up to three decimals: `0.001`).
 
 ## 7. Admin API and webhooks (for the Odoo admin, ADR-023)
 
@@ -207,14 +209,14 @@ Used only by `packages/admin`. Not called by the web app.
 | `GET /v1/admin/accounts?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "accounts": [AdminAccount], "next_cursor": "…" \| null }` |
 | `GET /v1/admin/orders?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "orders": [AdminOrder], "next_cursor": "…" \| null }` |
 
-| `POST /v1/admin/payment-links` | `200 { "pay_url": "…", "expires_at": "…" }`. Body `{ "account_id": "acc_…", "plan_id": "pro", "billing": "year" }` for a plan, or `{ "account_id": "acc_…", "credits": 5000000 }` for a top-up. The Worker creates the Polar checkout. Used by Odoo's "Create payment link" button. |
+| `POST /v1/admin/payment-links` | `200 { "pay_url": "…", "expires_at": "…" }`. Body `{ "account_id": "acc_…", "plan_id": "pro", "billing": "year" }` for a plan, or `{ "account_id": "acc_…", "credits": 5000 }` (whole credits) for a top-up. The Worker creates the Polar checkout. Used by Odoo's "Create payment link" button. |
 
 ```ts
 type AdminAccount = { id: string; email: string; name: string | null; created_at: string;
   plan_id: "lite" | "pro" | "max" | null; billing: "month" | "year" | null; status: "active" | "past_due" | "canceled";
-  credits_left: number; keys_active: number; last_call_at: string | null;
+  credits_left: number; /* whole credits, rounded down: Odoo keeps integers */ keys_active: number; last_call_at: string | null;
   utm?: { source?: string; medium?: string; campaign?: string } };
-type AdminOrder = Order & { account_id: string };
+type AdminOrder = Omit<Order, "credits"> & { account_id: string; credits: number | null /* whole credits */ };
 type X402Settlement = { id: string; payer: string; chain: string; asset: string; calls: number;
   amount_usd_cents: number; day: string; tx: string | null };
 ```

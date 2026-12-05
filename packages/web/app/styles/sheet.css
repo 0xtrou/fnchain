@@ -1,0 +1,154 @@
+/* Sheet: every form with a submit button opens in one, centered (components/Sheet.tsx).
+   It springs in from slightly below, the backdrop blurs, the content follows in a short stagger,
+   and it leaves faster than it came. `.pay` is the payment sheet. */
+@property --sheet-ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+dialog.sheet {
+  inset: 0; margin: auto; padding: 0; width: min(520px, calc(100vw - 24px)); max-width: none;
+  height: fit-content; max-height: min(780px, calc(100dvh / var(--zoom) - 32px));
+  border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); overflow: hidden;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 40px 120px -24px rgba(0, 0, 0, 0.45), 0 16px 40px -16px rgba(0, 0, 0, 0.3);
+}
+dialog.sheet[open] { animation: sheet-in 460ms cubic-bezier(0.16, 1, 0.3, 1); }
+dialog.sheet[data-closing] { animation: sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+dialog.sheet::backdrop {
+  background: radial-gradient(1200px 600px at 50% 40%, rgba(255, 153, 0, 0.08), transparent 70%), rgba(8, 8, 8, 0.55);
+  backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%);
+  animation: fade-in 320ms var(--ease);
+}
+dialog.sheet[data-closing]::backdrop { animation: fade-out 200ms ease-in forwards; }
+
+/* A thin brand light along the top edge. */
+dialog.sheet::before {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: 1px; pointer-events: none; z-index: 2;
+  background: linear-gradient(90deg, transparent, var(--brand) 50%, transparent); opacity: 0.7;
+  animation: sheet-sweep 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sheet-inner { display: flex; flex-direction: column; max-height: inherit; position: relative; }
+.sheet-head { display: flex; align-items: flex-start; gap: 14px; padding: 22px 24px 14px; position: relative; }
+.sheet-title { flex: 1; min-width: 0; }
+dialog.sheet .sheet-head h2 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.015em; }
+.sheet-head p { font-size: 14px; margin-top: 4px; }
+.sheet-eyebrow { display: block; font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 2px; }
+.sheet-x { border-radius: 999px; }
+.sheet-x svg { transition: transform var(--t-base) var(--ease); }
+.sheet-x:hover svg { transform: rotate(90deg); }
+.sheet-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
+.sheet-foot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 16px 24px; border-top: 1px solid var(--line); background: var(--bg2); }
+.sheet-foot .form-error { margin-right: auto; font-size: 13px; }
+.sheet-note { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 24px 14px; background: var(--bg2); font-size: 12px; color: var(--faint); }
+
+/* Content follows the sheet in, one piece after another. */
+dialog.sheet[open]:not([data-closing]) :is(.sheet-head, .sheet-body > *, .sheet-foot) { animation: sheet-rise 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+dialog.sheet .sheet-head { animation-delay: 60ms !important; }
+dialog.sheet .sheet-body > :nth-child(1) { animation-delay: 110ms; }
+dialog.sheet .sheet-body > :nth-child(2) { animation-delay: 160ms; }
+dialog.sheet .sheet-body > :nth-child(3) { animation-delay: 210ms; }
+dialog.sheet .sheet-body > :nth-child(n + 4) { animation-delay: 260ms; }
+dialog.sheet .sheet-foot { animation-delay: 240ms !important; }
+
+/* Choices inside a sheet: the picked one lifts and its dot pops. */
+dialog.sheet .opt { transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), transform var(--t-base) var(--ease), background-color var(--t-base) var(--ease); }
+dialog.sheet .opt:not([disabled]):hover { transform: translateY(-1px); }
+dialog.sheet .opt[aria-pressed="true"] .dot { animation: dot-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* ---------- Payment sheet ---------- */
+dialog.sheet.pay {
+  width: min(560px, calc(100vw - 24px)); border: 1px solid transparent;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(from var(--sheet-ang), var(--line) 0deg, var(--line) 200deg, var(--brand) 260deg, #ffd27a 290deg, var(--brand) 320deg, var(--line) 360deg) border-box;
+  animation: sheet-in 520ms cubic-bezier(0.16, 1, 0.3, 1), sheet-spin 6s linear infinite;
+}
+dialog.sheet.pay[data-closing] { animation: sheet-out 200ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+dialog.sheet.pay::before { display: none; }
+
+/* The lit header: two slow brand glows over a fine grid. */
+dialog.sheet.pay .sheet-head { padding: 26px 24px 20px; overflow: hidden; border-bottom: 1px solid var(--line); isolation: isolate; }
+dialog.sheet.pay .sheet-head::before {
+  content: ""; position: absolute; inset: -60% -20%; z-index: -1;
+  background:
+    radial-gradient(40% 60% at 20% 30%, rgba(255, 153, 0, 0.28), transparent 70%),
+    radial-gradient(35% 55% at 80% 60%, rgba(255, 196, 0, 0.2), transparent 70%);
+  animation: sheet-aurora 9s ease-in-out infinite alternate;
+}
+dialog.sheet.pay .sheet-head::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.5;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(180deg, #000, transparent 90%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 90%);
+}
+dialog.sheet.pay .sheet-head h2 { font-size: 24px; line-height: 30px; letter-spacing: -0.025em; }
+dialog.sheet.pay .sheet-eyebrow { color: var(--ok); }
+.sheet-badge {
+  position: relative; width: 48px; height: 48px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: url("/brand/snapfzz-api.svg") center/114.3% no-repeat; /* the tile fills 448 of the 512 viewBox */
+  box-shadow: 0 8px 24px -6px rgba(255, 153, 0, 0.65);
+  animation: badge-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms backwards;
+}
+.sheet-badge::after { content: ""; position: absolute; inset: -4px; border-radius: 16px; border: 2px solid var(--brand); opacity: 0; animation: badge-ring 2.4s ease-out 0.8s infinite; }
+
+/* The picked plan or amount glows in brand colour. */
+dialog.sheet.pay .opt[aria-pressed="true"] {
+  border-color: var(--brand); box-shadow: inset 0 0 0 1px var(--brand), 0 10px 28px -14px rgba(255, 153, 0, 0.7);
+  background: linear-gradient(180deg, rgba(255, 153, 0, 0.08), transparent 70%), var(--bg);
+}
+dialog.sheet.pay .opt[aria-pressed="true"] .dot { border-color: var(--brand); }
+
+/* The price: the total grows, and pops again when it changes. */
+dialog.sheet.pay .quote { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: var(--bg2); }
+dialog.sheet.pay .quote .total { align-items: baseline; font-size: 15px; padding-top: 12px; margin-top: 6px; border-top-style: dashed; }
+dialog.sheet.pay .quote .total .num { font-size: 30px; line-height: 36px; letter-spacing: -0.03em; animation: total-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+dialog.sheet.pay .quote .total > :first-child { flex-wrap: wrap; row-gap: 4px; }
+.save-pill { white-space: nowrap; display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #0a0a0a; background: var(--brand); animation: badge-in 520ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
+
+/* The pay button: brand gradient, a light that sweeps across, an arrow that leans in. */
+.btn.pay-cta {
+  position: relative; overflow: hidden; border: 0; color: #0a0a0a; font-weight: 600;
+  background: linear-gradient(135deg, #ffc04d, var(--brand) 50%, #f07800);
+  box-shadow: 0 10px 28px -10px rgba(255, 153, 0, 0.8), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+}
+.btn.pay-cta::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.65) 50%, transparent 70%);
+  animation: cta-shine 3.2s ease-in-out 0.9s infinite;
+}
+.btn.pay-cta:not([disabled]):hover { filter: brightness(1.06); box-shadow: 0 14px 34px -10px rgba(255, 153, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.45) inset; }
+.btn.pay-cta svg { transition: transform var(--t-base) var(--ease); }
+.btn.pay-cta:not([disabled]):hover svg { transform: translateX(3px); }
+.btn.pay-cta[disabled] { filter: grayscale(0.6); opacity: 0.6; box-shadow: none; }
+.btn.pay-cta[disabled]::after { display: none; }
+
+@keyframes sheet-in { from { opacity: 0; transform: translateY(24px) scale(0.94); filter: blur(8px); } 60% { filter: blur(0); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes sheet-out { to { opacity: 0; transform: translateY(12px) scale(0.97); filter: blur(4px); } }
+@keyframes sheet-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-sweep { from { transform: scaleX(0); opacity: 0; } to { transform: none; opacity: 0.7; } }
+@keyframes sheet-spin { to { --sheet-ang: 360deg; } }
+@keyframes sheet-aurora { from { transform: translate3d(-4%, -2%, 0) rotate(0deg); } to { transform: translate3d(4%, 3%, 0) rotate(8deg); } }
+@keyframes badge-in { from { opacity: 0; transform: scale(0.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes badge-ring { from { opacity: 0.7; transform: scale(0.9); } to { opacity: 0; transform: scale(1.35); } }
+@keyframes total-pop { from { opacity: 0; transform: translateY(6px) scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes dot-pop { 0% { transform: scale(0.6); } 60% { transform: scale(1.2); } 100% { transform: none; } }
+@keyframes cta-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+@keyframes fade-out { to { opacity: 0; } }
+
+/* Phones: the sheet takes the whole screen and slides up; the footer stays at the bottom. */
+@media (max-width: 640px) {
+  dialog.sheet, dialog.sheet.pay {
+    width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: var(--card);
+  }
+  dialog.sheet[open], dialog.sheet.pay[open] { animation: sheet-up 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  dialog.sheet[data-closing], dialog.sheet.pay[data-closing] { animation: sheet-down 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .sheet-inner { height: 100%; max-height: none; }
+  .sheet-head { padding: calc(18px + env(safe-area-inset-top)) 18px 12px; }
+  dialog.sheet.pay .sheet-head { padding-top: calc(22px + env(safe-area-inset-top)); }
+  .sheet-body { padding: 4px 18px 18px; }
+  .sheet-foot { padding: 14px 18px; }
+  .sheet-foot .btn { flex: 1; }
+  .sheet-note { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .sheet-foot:last-child { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  dialog.sheet.pay .sheet-head h2 { font-size: 20px; line-height: 26px; }
+}
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { to { transform: translateY(100%); } }

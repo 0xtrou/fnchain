@@ -10,6 +10,21 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The local stack (scripts/dev.ts) serves the site on 127.0.0.1 as well as localhost.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // Signed-in and sign-in pages never belong in search results, whatever a page's own metadata says.
+  async headers() {
+    // These pages carry sessions, one-time tokens and consent buttons: never framed (clickjacking),
+    // never sending their URL on to another site (sign-in and pay links hold one-time tokens).
+    const noindex = [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+      { key: "Referrer-Policy", value: "no-referrer" },
+    ];
+    return ["/app", "/account", "/signin", "/auth", "/oauth", "/pay", "/mock"].flatMap((p) => [
+      { source: p, headers: noindex },
+      { source: `${p}/:path*`, headers: noindex },
+    ]);
+  },
 };
 
 export default config;

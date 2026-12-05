@@ -3,6 +3,7 @@
 use crate::live::Live;
 use crate::{apis, live, registry, versions};
 use serde_json::{Value, json};
+use snapfzz_shared_core::credits::{Credits, MC_PER_CREDIT};
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ErrorDef, ErrorType, VERSION, error::check_registry};
 use std::collections::BTreeMap;
@@ -120,7 +121,7 @@ fn error_page(owner: &str, d: &'static ErrorDef) -> String {
 fn pricing() -> String {
     let p = Pricing::get();
     let mut s = format!(
-        "# Pricing reference\n\n{}\nFrom `packages/pricing/*.json` (version `{}`).\n\n## Plans\n\n| | ",
+        "# Pricing reference\n\n{}\nFrom `packages/pricing/*.json` (version `{}`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).\n\n## Plans\n\n| | ",
         banner_md(),
         p.version
     );
@@ -143,9 +144,9 @@ fn pricing() -> String {
     s.push_str(&row("Price / month", &|x| {
         format!("${}", x.price_usd_month)
     }));
-    s.push_str(&row("Credits / month", &|x| group(x.credits_month)));
-    s.push_str(&row("Overage / 1M credits", &|x| {
-        format!("${}", x.overage_usd_per_million_credits)
+    s.push_str(&row("Credits / month", &|x| group_credits(x.credits_month)));
+    s.push_str(&row("Overage / 1,000 credits", &|x| {
+        format!("${}", x.overage_usd_per_thousand_credits)
     }));
     s.push_str(&row("Benefit slots", &|x| x.benefit_slots.to_string()));
     s.push_str(&row("Draws / month", &|x| x.gacha_pulls_month.to_string()));
@@ -161,7 +162,7 @@ fn pricing() -> String {
         p.annual.discount_pct(),
         p.annual.extra_benefit_slots,
         p.annual.gacha_pulls_multiplier,
-        group(p.test_mode.credits_month),
+        group_credits(p.test_mode.credits_month),
         p.test_mode.rate_limit_rps,
         p.test_mode.tiers_allowed.join(", ")
     ));
@@ -169,7 +170,7 @@ fn pricing() -> String {
         s.push_str(&format!(
             "| {} | {} |\n",
             t.label,
-            t.credits.map_or("quoted".into(), group)
+            t.credits.map_or("quoted".into(), group_credits)
         ));
     }
     s.push_str("\n## Benefits\n\n| Benefit | Min plan | Available |\n|---|---|---|\n");
@@ -194,6 +195,15 @@ fn pricing() -> String {
         p.gacha.pity.legendary_hard_pity
     ));
     s
+}
+
+/// Whole credits with thousands separators; fractions as they are (`0.005`).
+fn group_credits(c: Credits) -> String {
+    if c.is_whole() {
+        group(c.mc() / MC_PER_CREDIT)
+    } else {
+        c.to_string()
+    }
 }
 
 fn group(n: i64) -> String {

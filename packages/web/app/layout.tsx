@@ -1,16 +1,38 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION } from "@/lib/seo/metadata";
 import "./styles/base.css";
 import "./styles/marketing.css";
 import "./styles/dashboard.css";
 import "./styles/draws.css";
+import "./styles/motion.css";
+import "./styles/skeleton.css";
+import "./styles/sheet.css";
+import "./styles/chains.css";
+import "./styles/blog.css";
+import "./styles/status.css";
+import "./styles/home.css";
+import "./styles/bleed.css";
+import "./styles/logs.css";
+import "./styles/feedback.css";
 
 export const metadata: Metadata = {
-  title: { default: "Snapfzz API", template: "%s · Snapfzz API" },
-  description:
-    "Blockchain APIs for developers and AI agents. Decode, build, quote, verify and render on-chain data across EVM, Solana, TON, Sui and Bitcoin. Unsigned transactions only, no private keys.",
-  icons: { icon: "/brand/snapfzz-api-32.png", apple: "/brand/snapfzz-api-180.png" },
+  metadataBase: new URL(SITE_URL),
+  title: { default: "Snapfzz", template: "%s · Snapfzz" },
+  description: SITE_DESCRIPTION,
+  applicationName: "Snapfzz",
+  alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/brand/snapfzz-api-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/snapfzz-api.svg", type: "image/svg+xml" },
+    ],
+    apple: "/brand/snapfzz-api-180.png",
+  },
+  openGraph: { type: "website", siteName: "Snapfzz", locale: "en_US", url: SITE_URL, title: "Snapfzz", description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Snapfzz", description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

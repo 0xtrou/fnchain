@@ -8,6 +8,7 @@ use snapfzz_billing_core::entitlements::{effective_plan_id, in_force};
 use snapfzz_billing_core::errors::{BENEFIT_CHANGE_USED, INVALID_CAP};
 use snapfzz_billing_core::quote::Billing;
 use snapfzz_billing_core::selection::{slots, validate};
+use snapfzz_shared_core::credits::Credits;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_core::{ApiError, ApiResult, codes};
@@ -67,22 +68,25 @@ pub async fn billing_state(env: &Env, account: &str) -> ApiResult<Value> {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CapInput {
-    cap_credits: Option<i64>,
+    /// Whole credits; stored as millicredits.
+    cap_credits: Option<Credits>,
 }
 
 /// `PUT /v1/billing/cap`.
 pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
     let input: CapInput = edge::read_small_json(req).await?;
-    if input.cap_credits.is_some_and(|c| c < 0) {
+    if input
+        .cap_credits
+        .is_some_and(|c| c.mc() < 0 || !c.is_whole())
+    {
         return Err(ApiError::of(&INVALID_CAP).with_field("cap_credits"));
     }
     let db = push::db(env)?;
-    let mut s = store::subscription(&db, account)
+    store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
-    s.cap_credits = input.cap_credits;
-    s.updated_at = edge::now_ms();
-    store::save_subscription(&db, &s).await?;
+    let cap = input.cap_credits.map(Credits::mc);
+    store::set_cap(&db, account, cap, edge::now_ms()).await?;
     push::push_settings(env, account).await?;
     billing_state(env, account).await
 }
@@ -90,7 +94,7 @@ pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<V
 /// `POST /v1/billing/cancel`: the plan runs to the end of the paid period.
 pub async fn cancel(env: &Env, account: &str) -> ApiResult<Value> {
     let db = push::db(env)?;
-    let mut s = store::subscription(&db, account)
+    let s = store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
     if s.provider.as_deref() == Some(provider::POLAR)
@@ -98,9 +102,7 @@ pub async fn cancel(env: &Env, account: &str) -> ApiResult<Value> {
     {
         provider::polar_cancel(env, r).await?;
     }
-    s.cancel_at_period_end = 1;
-    s.updated_at = edge::now_ms();
-    store::save_subscription(&db, &s).await?;
+    store::set_cancel_at_period_end(&db, account, 1, edge::now_ms()).await?;
     push::push_settings(env, account).await?;
     if s.provider.as_deref() == Some(provider::DEV) {
         odoo::subscription_canceled(env, account).await;

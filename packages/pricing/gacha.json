@@ -47,11 +47,11 @@
     {
       "id": "credits_100k",
       "rarity": "common",
-      "name": "+100,000 credits",
-      "name_vi": "+100 nghìn credit",
+      "name": "+100 credits",
+      "name_vi": "+100 credit",
       "effect": {
         "type": "credits_flat",
-        "value": 100000
+        "value": 100
       }
     },
     {
@@ -211,7 +211,7 @@
       "id": "launch_pack",
       "name": "Launch Pack",
       "grants": [
-        { "type": "credits_flat", "value": 10000000 },
+        { "type": "credits_flat", "value": 10000 },
         { "type": "free_jobs", "api": "multi.tax.report", "jobs": 1 },
         { "type": "free_jobs", "api": "evm.merkle.distribution", "jobs": 1 },
         { "type": "benefit_trial", "benefit": "priority_queue", "days": 30 }

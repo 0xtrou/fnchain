@@ -4,11 +4,11 @@
 
 **Report contains something that looks like a secret.**
 
-The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report was not saved and the feedback link still works.
+The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report or reply was not saved. A feedback link still works after a rejected report.
 
 ## What to do
 
-Remove the secret from `message` and `expected`, then send the report again. Describe the problem without credentials.
+Remove the secret from `message`, `expected` or `body`, then send it again. Describe the problem without credentials.
 
 ## Details
 
@@ -28,7 +28,7 @@ Remove the secret from `message` and `expected`, then send the report again. Des
   "error": {
     "code": "feedback.secret_detected",
     "docs": "https://snapfzz.com/docs/errors/feedback.secret_detected",
-    "fix": "Remove the secret from `message` and `expected`, then send the report again. Describe the problem without credentials.",
+    "fix": "Remove the secret from `message`, `expected` or `body`, then send it again. Describe the problem without credentials.",
     "message": "Report contains something that looks like a secret",
     "request_id": "req_0190…",
     "retryable": false,

@@ -1,6 +1,6 @@
 # ADR-003 · One credit unit, priced by compute tier
 
-- Status: Accepted
+- Status: Superseded by ADR-029
 - Date: 2026-12-03
 
 ## Context

@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use snapfzz_billing_core::errors::{ADMIN_UNAUTHORIZED, UNKNOWN_PLAN};
 use snapfzz_billing_core::paylink::{self, PayClaims};
 use snapfzz_billing_core::quote::{Billing, quote_topup};
+use snapfzz_shared_core::credits::Credits;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::time::{parse_rfc3339, rfc3339};
 use snapfzz_shared_core::{ApiError, ApiResult};
@@ -83,7 +84,8 @@ struct LinkInput {
     account_id: String,
     plan_id: Option<String>,
     billing: Option<Billing>,
-    credits: Option<i64>,
+    /// Whole credits or a credit string; carried as millicredits.
+    credits: Option<Credits>,
 }
 
 /// `POST /v1/admin/payment-links`: a pay link for a plan or a top-up. The
@@ -95,7 +97,7 @@ pub async fn payment_link(req: &mut Request, env: &Env) -> ApiResult<Value> {
     push::account_info(env, &input.account_id).await?;
     let p = Pricing::get();
     let now = edge::now_ms();
-    let (kind, plan, billing, credits) = match (&input.plan_id, input.credits) {
+    let (kind, plan, billing, credits) = match (&input.plan_id, input.credits.map(Credits::mc)) {
         (Some(plan), None) => {
             p.plan(plan)
                 .ok_or_else(|| ApiError::of(&UNKNOWN_PLAN).with_field("plan_id"))?;

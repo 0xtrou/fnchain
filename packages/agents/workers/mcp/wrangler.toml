@@ -24,5 +24,13 @@ service = "snapfzz-identity-auth"
 binding = "GATEWAY"
 service = "snapfzz-gateway-gateway"
 
+# Same namespace as the gateway's: one count per address for identity lookups (MEM-028).
+[[ratelimits]]
+name = "LOOKUP_LIMIT"
+namespace_id = "7101"
+[ratelimits.simple]
+limit = 60
+period = 60
+
 [observability]
 enabled = true

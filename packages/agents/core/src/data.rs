@@ -2,6 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::Value;
+use snapfzz_shared_core::credits::Credits;
 
 /// Compiled in: `snapfzz-docs` writes it, `docs:check` keeps it equal to the code.
 #[cfg(not(feature = "dev-fixture"))]
@@ -59,8 +60,9 @@ pub struct Ver {
     pub status: String,
     #[serde(default)]
     pub credit_tier: String,
+    /// Credits per call, a credit string (`"0.001"`); `None` when quoted.
     #[serde(default)]
-    pub credits: Option<i64>,
+    pub credits: Option<Credits>,
     #[serde(default)]
     pub deprecated_at: Option<String>,
     #[serde(default)]

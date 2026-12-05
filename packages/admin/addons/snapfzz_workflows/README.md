@@ -54,10 +54,10 @@ Stage matching uses the stage names from `snapfzz_admin` ("New signup", "Key cre
 `low_credits` needs the monthly credits per plan. The addon cannot read `packages/pricing/plans.json` at runtime, so the values live in the system parameter `snapfzz.plan_credits`:
 
 ```json
-{"lite": 3000000, "pro": 20000000, "max": 100000000}
+{"lite": 3000, "pro": 20000, "max": 100000}
 ```
 
-**These mirror `credits_month` in `packages/pricing/plans.json` and must be updated together with it** (Settings, Technical, System Parameters). The seed is `noupdate`, so a module upgrade does not overwrite an edited value.
+**These mirror `credits_month` in `packages/pricing/plans.json` and must be updated together with it** (Settings, Technical, System Parameters). The seed is `noupdate`, so a module upgrade does not overwrite an edited value. Values are whole credits (one credit is USD 0.01, ADR-029). A database seeded before ADR-029 holds the old values (`3000000`, …) and must be edited by hand to the ones above; the platform sends `credits_left` and order `credits` as whole credits.
 
 ## Scheduler
 

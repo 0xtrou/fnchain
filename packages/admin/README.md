@@ -6,6 +6,7 @@ The internal ERP and CRM, for the team. Odoo Community 19 with one custom addon,
 - A mirror of platform accounts, orders and x402 settlements (read-only copies keyed by the platform id).
 - The sales process: products and pricelists generated from `packages/pricing`, sales orders and invoices created when a platform order is paid, and a "Create payment link" button on quotations ([ADR-024](../../governance/adrs/ADR-024-sales-in-odoo-prices-stay-in-config.md)).
 - A lead pipeline that follows the product funnel: New signup, Key created, First API call, Paid, Cancelled.
+- Feedback tickets (ADR-032): a mirror of the platform's tickets and messages, a 5-minute sync, and Reply and Close actions that call the platform first. Menu: Snapfzz, Feedback tickets.
 - The webhook endpoint (`/snapfzz/webhook`) and a 15-minute backfill cron. Contract: [console-api.md section 7](../../governance/product/design/console-api.md).
 - Nothing on Cloudflare. Odoo never writes to D1 and never holds a user session.
 
@@ -45,6 +46,9 @@ Open `http://127.0.0.1:8069` through Cloudflare Access, create the database, the
 | `snapfzz.webhook_secret` | the shared secret the platform signs events with |
 | `snapfzz.admin_api_base` | the Worker origin that serves `/v1/admin/*` |
 | `snapfzz.admin_token` | the service token (`SNAPFZZ_ADMIN_TOKEN` on the Workers) |
+| `snapfzz.feedback_api_base` | the API origin (for example `https://api.snapfzz.com`), which serves `/v1/admin/feedback/*` for feedback tickets. Uses `snapfzz.admin_token` too |
+
+To add feedback tickets to a running Odoo, apply `packages/feedback/migrations/0302_tickets.sql`, deploy the gateway and feedback Workers (the feedback Worker needs the `SNAPFZZ_ADMIN_TOKEN` secret), then upgrade the addon: `odoo -d <db> -u snapfzz_admin --stop-after-init`. Set `snapfzz.feedback_api_base`; the cron `Snapfzz: sync feedback tickets` fills the list. Replying needs the Sales manager group. The Odoo tests for tickets have not been written or run yet.
 
 ## Put it behind Cloudflare ([DEC-031](../../governance/decisions/DEC-031-odoo-stays-on-the-vps.md))
 Odoo stays on the VPS. Cloudflare sits in front so no inbound port is open.

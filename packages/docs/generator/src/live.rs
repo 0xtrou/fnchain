@@ -4,6 +4,7 @@
 use crate::registry;
 use serde_json::{Value, json};
 use snapfzz_shared_core::catalog::{ApiEntry, ApiVersion, Catalog, VersionStatus};
+use snapfzz_shared_core::credits::Credits;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::spec::ApiSpec;
 use snapfzz_shared_engine::verify_vectors;
@@ -17,8 +18,11 @@ pub struct Version {
 }
 
 impl Version {
-    pub fn credits(&self) -> Option<i64> {
-        Pricing::get().tier_credits(&self.cat.credit_tier)
+    /// Credits per call (a credit string in JSON); `None` when quoted.
+    pub fn credits(&self) -> Option<Credits> {
+        Pricing::get()
+            .tier(&self.cat.credit_tier)
+            .and_then(|t| t.credits)
     }
     pub fn status(&self) -> &'static str {
         match self.cat.status {

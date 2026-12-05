@@ -181,8 +181,10 @@ pub fn openapi(apis: &[Live]) -> Value {
                         "X-Request-Id": header("Request id, also in every log line."),
                         "X-Api-Version": header("The API and full version that answered: id@MAJOR.MINOR.PATCH."),
                         "X-Feedback-Url": header("One-time URL to report a problem with this response (ADR-026)."),
-                        "X-Credits-Used": { "schema": { "type": "integer" } },
-                        "X-Credits-Remaining": { "schema": { "type": "integer" } } },
+                        "X-Credits-Used": { "description": "Credits charged, up to three decimals (0.001).",
+                            "schema": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,3})?$" } },
+                        "X-Credits-Remaining": { "description": "Credits left, up to three decimals.",
+                            "schema": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]{1,3})?$" } } },
                     "content": { "application/json": { "schema": d.spec.output_schema, "examples": examples(d, false) } } },
                 "default": { "description": "Error. Never charged.",
                     "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
@@ -202,7 +204,7 @@ pub fn openapi(apis: &[Live]) -> Value {
     }
     json!({
         "openapi": "3.1.0",
-        "info": { "title": "Snapfzz API", "version": VERSION,
+        "info": { "title": "Snapfzz", "version": VERSION,
             "description": "Generated from code by snapfzz-docs. Do not edit." },
         "servers": [{ "url": "https://api.snapfzz.com" }],
         "security": [{ "bearer": [] }],
@@ -214,7 +216,7 @@ pub fn openapi(apis: &[Live]) -> Value {
 
 pub fn llms(apis: &[Live]) -> String {
     let mut s = format!(
-        "# Snapfzz API\n\n> Crypto APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
+        "# Snapfzz\n\n> Blockchain APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. One credit is USD 0.01; `X-Credits-Used` and `X-Credits-Remaining` are credits with up to three decimals (`0.001`). Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
     );
     if apis.is_empty() {
         s.push_str("No API is live yet.\n");

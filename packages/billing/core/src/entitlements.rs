@@ -219,7 +219,9 @@ pub fn build_settings(
         period_end: Some(sub.period_end),
         rps: rate_with_benefits(p, plan.rate_limit_rps, &benefits),
         tiers_allowed: plan.tiers_allowed.clone(),
-        overage_allowed: sub.status != "canceled",
+        // Overage is a debt billed when the period closes. A subscription whose
+        // payment failed keeps its plan for the grace period, but cannot add to it.
+        overage_allowed: sub.status == "active",
         cap_credits: sub.cap_credits,
         benefits,
         free_grants: live_free,
@@ -408,6 +410,11 @@ mod tests {
             build_settings(p, s.period_end + GRACE_MS, Some(&s), &[], &[], &[])
                 .plan_id
                 .is_none()
+        );
+        let late = build_settings(p, s.period_end + 1, Some(&s), &[], &[], &[]);
+        assert!(
+            late.plan_id.is_some() && !late.overage_allowed,
+            "a past-due plan runs through the grace period, without overage"
         );
         s.status = "canceled".into();
         let live = build_settings(p, s.period_end - 1, Some(&s), &[], &[], &[]);

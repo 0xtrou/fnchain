@@ -3,8 +3,9 @@
 Raw events to per-minute usage.
 
 - `core/`: pure aggregation (`aggregate`, `cells`, `ndjson`), range parsing, summary.
-- `workers/indexer` (`snapfzz-usage-indexer`): consumes Queue `snapfzz-raw-events`, writes NDJSON to R2 `RAW`, upserts D1 `usage_minute`. Idempotent on `event_id`.
-- `workers/read` (`snapfzz-usage-read`, port 8790): `GET /v1/usage`, `GET /v1/usage/calls` (console-api §5). Session resolved through identity.
-- `migrations/0200_usage.sql`: `usage_call`, `usage_minute`.
+- `workers/indexer` (`snapfzz-usage-indexer`): consumes Queue `snapfzz-raw-events`, writes NDJSON and one audit object per request to R2 `RAW`, fills D1 `usage_call` (slim log index, 30 days) and `usage_minute`. Idempotent on `event_id`.
+- `workers/read` (`snapfzz-usage-read`, port 8790): `GET /v1/usage`, `GET /v1/usage/calls` (console-api §5), `GET /v1/logs` and `GET /v1/logs/{request_id}` (audit log, ADR-031; reads R2 `RAW`). Session resolved through identity.
+- `core/src/logs.rs`, `audit.rs`: log filters, cursor, SQL and the R2 object (pure).
+- `migrations/0200_usage.sql`: `usage_call`, `usage_minute`; `0202_audit_log.sql`: log index columns.
 
 Credits in `usage_minute` are the list price of 2xx calls. Run: `bun run dev:stack`, then `bun run test:e2e`.

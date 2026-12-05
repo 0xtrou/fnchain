@@ -2,13 +2,16 @@
   "$comment": "Production resources and settings (DEC-033, DEC-034). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
   "d1": {
-    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd"
+    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd",
+    "snapfzz-status": "ed8cfd51-9ac5-4fcd-8aa8-b758e66048a8"
   },
   "kv": {
     "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
   },
-  "r2_expire_days": {
-    "snapfzz-raw": 400
+  "r2_expire_prefix": {
+    "snapfzz-raw": {
+      "raw/": 400
+    }
   },
   "workers": [
     {
@@ -65,6 +68,9 @@
       "secrets": [
         "INTERNAL_SECRET",
         "FEEDBACK_SECRET"
+      ],
+      "provided": [
+        "SNAPFZZ_ADMIN_TOKEN"
       ]
     },
     {
@@ -165,6 +171,27 @@
         "INTERNAL_SECRET",
         "KEY_PEPPER"
       ]
+    },
+    {
+      "name": "snapfzz-status-probe",
+      "dir": "packages/status/workers/probe",
+      "domains": [
+        "status.snapfzz.com"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "SITE_ORIGIN": "https://snapfzz.com",
+        "PLATFORM_ORIGIN": "https://platform.snapfzz.com",
+        "API_ORIGIN": "https://api.snapfzz.com",
+        "AUTH_ORIGIN": "https://auth.snapfzz.com",
+        "BILLING_ORIGIN": "https://billing.snapfzz.com",
+        "USAGE_ORIGIN": "https://usage.snapfzz.com",
+        "MCP_ORIGIN": "https://mcp.snapfzz.com"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ],
+      "warm": "https://status.snapfzz.com/v1/status"
     }
   ],
   "web": {
@@ -182,7 +209,8 @@
       "SNAPFZZ_READ_ORIGIN": "https://usage.snapfzz.com",
       "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
       "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
-      "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com"
+      "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com",
+      "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com"
     }
   }
 }

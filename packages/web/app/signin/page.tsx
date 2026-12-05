@@ -3,12 +3,12 @@ import Link from "next/link";
 import { SignInForm } from "@/components/SignInForm";
 import { SocialSignIn, type SocialLink } from "@/components/SocialSignIn";
 import { backend } from "@/lib/api";
-import { isMock, origin } from "@/lib/env";
+import { isMock } from "@/lib/env";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { safeNext } from "@/lib/safe-next";
 
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
 const PROVIDERS: { id: SocialLink["id"]; label: string }[] = [
   { id: "google", label: "Google" },
@@ -27,7 +27,7 @@ async function socialLinks(next: string): Promise<SocialLink[]> {
   const start = (id: string) =>
     isMock()
       ? `/mock/social/${id}${q}`
-      : `${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${id}/start${q}`;
+      : `/auth/social/${id}${q}`;
   return PROVIDERS.filter((p) => on[p.id]).map((p) => ({
     ...p,
     href: start(p.id),
@@ -37,11 +37,13 @@ async function socialLinks(next: string): Promise<SocialLink[]> {
 /** The only texts `?error=` can show. Unknown keys show nothing. */
 const SIGNIN_ERRORS: Record<string, string> = {
   invalid_link: "This sign-in link is not valid or has expired. Request a new one.",
+  other_browser: "Sign-in links work only in the browser that asked for them. Open the link there, or request a new one here.",
   failed: "Could not sign you in. Try again.",
   cancelled: "Sign-in was cancelled.",
   expired: "Sign-in took too long. Try again.",
   unavailable: "That sign-in option is not available right now.",
   no_email: "The provider did not share a verified email address.",
+  too_many: "Too many sign-in attempts. Try again in an hour.",
 };
 
 export default async function SignInPage({

@@ -77,7 +77,7 @@ fn redirect_with_cookie(to: &str, cookie: Option<&str>) -> Result<Response, ApiE
         .with_headers(h))
 }
 
-/// The key the sign-in page turns into a fixed text. Only these five exist, so
+/// The key the sign-in page turns into a fixed text. Only these six exist, so
 /// nothing a provider or a stranger sends is ever shown on the page.
 fn error_key(message: &str) -> &'static str {
     if message.contains("cancelled") {
@@ -86,6 +86,8 @@ fn error_key(message: &str) -> &'static str {
         "expired"
     } else if message.contains("not available") {
         "unavailable"
+    } else if message.contains("Too many") {
+        "too_many"
     } else if message.contains("email") {
         "no_email"
     } else {
@@ -132,6 +134,10 @@ fn get<'a>(pairs: &'a [(String, String)], key: &str) -> Option<&'a str> {
         .filter(|v| !v.is_empty())
 }
 
+/// Sign-ins one address may start per hour. Each start stores a row, and the
+/// route needs no sign-in, so without a limit anyone could fill the table.
+const MAX_STARTS_PER_IP_PER_HOUR: i64 = 30;
+
 /// `GET /v1/auth/social/{provider}/start?next=/path`
 pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, ApiError> {
     let p = Provider::parse(name).ok_or_else(|| ApiError::of(&codes::ROUTE_NOT_FOUND))?;
@@ -139,10 +145,24 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
         let msg = format!("{} sign-in is not available.", p.label());
         return to_signin_error(env, &msg);
     }
+    if let Some(ip) = edge::client_ip(req)
+        && edge::rate_limit(env, "social-ip", &ip, MAX_STARTS_PER_IP_PER_HOUR, 3600)
+            .await
+            .is_err()
+    {
+        return to_signin_error(env, "Too many sign-in attempts. Try again later.");
+    }
     let client_id = secret(env, &format!("{}_CLIENT_ID", p.as_str().to_uppercase()))
         .ok_or_else(|| ApiError::internal("client id"))?;
     let q = query(req);
     let next = safe_next(get(&q, "next").map(str::to_string));
+    // The web app's hash of its sign-in binding (DEC-049); the issued link carries it.
+    let Some(browser_hash) = get(&q, "browser")
+        .filter(|h| is_sha256_hex(h))
+        .map(str::to_string)
+    else {
+        return to_signin_error(env, "Sign-in request is not valid.");
+    };
     let now = edge::now_ms();
     let db = db(env)?;
 
@@ -157,8 +177,8 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
     .await?;
     edge::d1::run(
         &db,
-        "INSERT INTO social_state (hash, provider, verifier, nonce, next, created_at, expires_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO social_state (hash, provider, verifier, nonce, next, created_at, expires_at, browser_hash) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         &[
             (&token_hash(&state)).into(),
             p.as_str().into(),
@@ -167,6 +187,7 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
             (&next).into(),
             now.into(),
             (now + social::STATE_TTL_MS).into(),
+            (&browser_hash).into(),
         ],
     )
     .await?;
@@ -199,6 +220,10 @@ mod tests {
             error_key("The email address is not verified with the provider"),
             "no_email"
         );
+        assert_eq!(
+            error_key("Too many sign-in attempts. Try again later."),
+            "too_many"
+        );
         assert_eq!(error_key("<script>alert(1)</script>"), "failed");
         assert_eq!(error_key("The provider rejected the sign-in."), "failed");
     }
@@ -212,6 +237,12 @@ struct StateRow {
     next: String,
     expires_at: i64,
     used_at: Option<i64>,
+    browser_hash: Option<String>,
+}
+
+/// A lowercase SHA-256 hex digest, as the web app sends its binding hash.
+fn is_sha256_hex(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// Look up the state and use it up. Only the request that flips `used_at` wins.
@@ -225,7 +256,7 @@ async fn consume_state(
     let hash = token_hash(state);
     let row: Option<StateRow> = edge::d1::first(
         db,
-        "SELECT provider, verifier, nonce, next, expires_at, used_at FROM social_state WHERE hash = ?1",
+        "SELECT provider, verifier, nonce, next, expires_at, used_at, browser_hash FROM social_state WHERE hash = ?1",
         &[(&hash).into()],
     )
     .await?;
@@ -315,8 +346,8 @@ async fn complete(
     let token = ids::base62(&edge::random::<32>()?);
     edge::d1::run(
         &db,
-        "INSERT INTO magic_link (hash, email, next, created_at, expires_at, new_account) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO magic_link (hash, email, next, created_at, expires_at, new_account, browser_hash) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         &[
             (&token_hash(&token)).into(),
             (&account.email).into(),
@@ -324,6 +355,7 @@ async fn complete(
             now.into(),
             (now + MAGIC_LINK_TTL_MS).into(),
             i64::from(new_account).into(),
+            row.browser_hash.as_deref().into(),
         ],
     )
     .await?;

@@ -8,7 +8,7 @@ export function SiteFooter() {
           <div className="m-span stack" style={{ gap: 12 }}>
             <span className="logo">
               <span className="mark" aria-hidden="true" />
-              Snapfzz API
+              Snapfzz
             </span>
             <span className="muted" style={{ fontSize: 14, maxWidth: 240 }}>
               Blockchain APIs for developers and agents.
@@ -18,7 +18,6 @@ export function SiteFooter() {
             <b>Product</b>
             <Link href="/catalog">APIs</Link>
             <Link href="/docs">MCP server</Link>
-            <Link href="/docs#cli">CLI</Link>
             <Link href="/pricing">Pricing</Link>
           </div>
           <div className="fcol">
@@ -30,7 +29,8 @@ export function SiteFooter() {
           <div className="fcol">
             <b>Company</b>
             <Link href="/blog">Blog</Link>
-            <Link href="/signin">Sign in</Link>
+            <Link href="/status">Status</Link>
+            <Link href="/signin" prefetch={false}>Sign in</Link>
           </div>
           <div className="fcol">
             <b>Legal</b>

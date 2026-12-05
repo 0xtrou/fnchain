@@ -45,6 +45,81 @@ pub struct DecodedCall {
     pub matched_by: Option<String>,
 }
 
+/// Longest type or signature text accepted, in characters.
+pub const MAX_TYPE_TEXT: usize = 4096;
+/// Deepest nesting of arrays and tuples. Decoding and hashing recurse once per
+/// level, and a Worker has a 1 MiB stack, so unbounded depth is a crash.
+pub const MAX_TYPE_DEPTH: usize = 32;
+
+fn too_complex(msg: impl Into<String>, field: &str) -> ApiError {
+    ApiError::new(&errors::TYPE_TOO_COMPLEX, msg).with_field(field)
+}
+
+/// `Err` when the text is longer than [`MAX_TYPE_TEXT`].
+pub fn check_type_text(field: &str, text: &str) -> ApiResult<()> {
+    if text.len() > MAX_TYPE_TEXT {
+        return Err(too_complex(
+            format!("Type text is at most {MAX_TYPE_TEXT} characters."),
+            field,
+        ));
+    }
+    Ok(())
+}
+
+/// Whether `ty` nests deeper than `left` more levels. Stops at the limit, so it
+/// never recurses deeper than the limit itself.
+fn deeper_than(ty: &DynSolType, left: usize) -> bool {
+    match ty {
+        DynSolType::Array(inner) | DynSolType::FixedArray(inner, _) => {
+            left == 0 || deeper_than(inner, left - 1)
+        }
+        DynSolType::Tuple(items) => left == 0 || items.iter().any(|t| deeper_than(t, left - 1)),
+        DynSolType::CustomStruct { tuple, .. } => {
+            left == 0 || tuple.iter().any(|t| deeper_than(t, left - 1))
+        }
+        _ => false,
+    }
+}
+
+/// Parse a Solidity type with the text and depth limits.
+pub fn parse_type(field: &str, text: &str) -> ApiResult<DynSolType> {
+    check_type_text(field, text)?;
+    let ty: DynSolType = text.parse().map_err(|e| {
+        invalid_abi(format!(
+            "Bad type `{}`: {e}",
+            text.chars().take(80).collect::<String>()
+        ))
+        .with_field(field)
+    })?;
+    check_type_depth(field, &ty)?;
+    Ok(ty)
+}
+
+pub fn check_type_depth(field: &str, ty: &DynSolType) -> ApiResult<()> {
+    if deeper_than(ty, MAX_TYPE_DEPTH) {
+        return Err(too_complex(
+            format!("Types nest at most {MAX_TYPE_DEPTH} levels."),
+            field,
+        ));
+    }
+    Ok(())
+}
+
+/// Resolve a parameter's type, refusing text and nesting over the limits.
+/// Text is checked before anything is built from it.
+fn resolve_param(field: &str, p: &Param) -> ApiResult<DynSolType> {
+    fn text(field: &str, p: &Param) -> ApiResult<()> {
+        check_type_text(field, &p.ty)?;
+        p.components.iter().try_for_each(|c| text(field, c))
+    }
+    text(field, p)?;
+    let ty = p
+        .resolve()
+        .map_err(|e| invalid_abi(format!("Bad type: {e}")).with_field(field))?;
+    check_type_depth(field, &ty)?;
+    Ok(ty)
+}
+
 fn invalid_abi(msg: impl Into<String>) -> ApiError {
     ApiError::new(&errors::INVALID_ABI, msg)
 }
@@ -80,9 +155,7 @@ pub fn functions_from_abi(field: &str, abi: &Value) -> ApiResult<Vec<Function>> 
         let f: Function = serde_json::from_value(item.clone())
             .map_err(|e| invalid_abi(format!("Bad function fragment: {e}")).with_field(field))?;
         for p in &f.inputs {
-            p.resolve().map_err(|e| {
-                invalid_abi(format!("Bad type in {}: {e}", f.name)).with_field(field)
-            })?;
+            resolve_param(field, p)?;
         }
         out.push(f);
     }
@@ -92,11 +165,16 @@ pub fn functions_from_abi(field: &str, abi: &Value) -> ApiResult<Vec<Function>> 
 /// A function from a human-readable signature: `transfer(address,uint256)` or
 /// `function transfer(address to, uint256 amount) returns (bool)`.
 pub fn function_from_signature(field: &str, sig: &str) -> ApiResult<Function> {
-    let f = Function::parse(sig.trim())
-        .map_err(|e| invalid_abi(format!("Cannot parse signature: {e}")).with_field(field))?;
+    check_type_text(field, sig)?;
+    let f = Function::parse(sig.trim()).map_err(|e| {
+        invalid_abi(format!(
+            "Cannot parse signature: {}",
+            e.to_string().chars().take(200).collect::<String>()
+        ))
+        .with_field(field)
+    })?;
     for p in &f.inputs {
-        p.resolve()
-            .map_err(|e| invalid_abi(format!("Bad type: {e}")).with_field(field))?;
+        resolve_param(field, p)?;
     }
     Ok(f)
 }
@@ -285,9 +363,7 @@ pub fn encode_call(f: &Function, args: &[Value], field: &str) -> ApiResult<Vec<u
     }
     let mut values = Vec::with_capacity(args.len());
     for (i, (p, a)) in f.inputs.iter().zip(args).enumerate() {
-        let ty = p
-            .resolve()
-            .map_err(|e| invalid_abi(format!("Bad type: {e}")))?;
+        let ty = resolve_param(field, p)?;
         values.push(json_to_sol(&ty, a, &format!("{field}[{i}]"))?);
     }
     f.abi_encode_input(&values).map_err(|e| {

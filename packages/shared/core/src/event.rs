@@ -1,6 +1,7 @@
 //! The raw usage event: the only per-request write (ADR-015). The gateway
 //! sends one for every request, success or not; the indexer aggregates them.
 
+use crate::exchange::Exchange;
 use serde::{Deserialize, Serialize};
 
 /// Where a call came from.
@@ -10,6 +11,16 @@ pub enum Channel {
     Http,
     Mcp,
     X402,
+}
+
+impl Channel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Channel::Http => "http",
+            Channel::Mcp => "mcp",
+            Channel::X402 => "x402",
+        }
+    }
 }
 
 /// Key mode: live keys bill the account; test keys use the test balance.
@@ -64,9 +75,35 @@ pub struct RawEvent {
     #[serde(default)]
     pub colo: String,
     pub latency_ms: i64,
+    /// The request and response, redacted and capped (ADR-031). Absent on
+    /// events from before the audit log.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exchange: Option<Exchange>,
 }
 
+/// Most bytes of an event the gateway puts on the queue. A message is at most
+/// 128 KB, about 100 bytes of it metadata (MEM-024); a message the queue refuses
+/// would lose the whole event.
+pub const QUEUE_EVENT_LIMIT: usize = 120_000;
+
 impl RawEvent {
+    /// This event, made small enough for one queue message whatever the request
+    /// held: first without the headers, then without the exchange. The index row
+    /// and the usage numbers do not depend on either.
+    pub fn fit_queue(mut self) -> RawEvent {
+        let size = |e: &RawEvent| serde_json::to_vec(e).map_or(usize::MAX, |v| v.len());
+        if size(&self) > QUEUE_EVENT_LIMIT
+            && let Some(x) = self.exchange.as_mut()
+        {
+            x.request.headers.clear();
+            x.response.headers.clear();
+        }
+        if size(&self) > QUEUE_EVENT_LIMIT {
+            self.exchange = None;
+        }
+        self
+    }
+
     pub fn billable(&self) -> bool {
         (200..300).contains(&self.status)
     }

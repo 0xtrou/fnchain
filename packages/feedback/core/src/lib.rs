@@ -2,7 +2,8 @@
 //! Pure: the Worker supplies the secret, the clock and the database.
 
 pub mod errors;
-pub mod secrets;
+pub use snapfzz_shared_core::secrets;
+pub mod tickets;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -92,7 +93,12 @@ pub fn check_token(secret: &str, token: &str, now_ms: i64) -> Result<Claims, Api
     feedback::verify(secret, token, now_ms).map_err(token_error)
 }
 
-fn text(field: &str, raw: &str, max: usize, required: bool) -> Result<Option<String>, ApiError> {
+pub(crate) fn text(
+    field: &str,
+    raw: &str,
+    max: usize,
+    required: bool,
+) -> Result<Option<String>, ApiError> {
     let t = raw.trim();
     if t.is_empty() {
         return if required {

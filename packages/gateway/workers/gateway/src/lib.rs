@@ -9,7 +9,7 @@ mod keys;
 use call::{Failure, Success, Trace};
 use serde_json::{Value, json};
 use snapfzz_gateway_core::account::{credits_after, settle};
-use snapfzz_gateway_core::event::{Finished, channel, raw_event};
+use snapfzz_gateway_core::event::{Finished, Wire, channel, exchange, raw_event};
 use snapfzz_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
 use snapfzz_shared_core::event::Channel;
 use snapfzz_shared_core::pricing::Pricing;
@@ -42,9 +42,18 @@ fn reply(
     Ok(res)
 }
 
-/// `/v1/feedback/*` goes to the feedback Worker as it came in (ADR-026). It has
-/// no key, no credits and no feedback URL of its own.
+/// `/v1/feedback/*` and the team's `/v1/admin/feedback/*` (ADR-032) go to the feedback Worker as
+/// they came in (ADR-026). They have no key, no credits and no feedback URL of their own.
 async fn forward_feedback(req: Request, env: &Env, rid: &str) -> worker::Result<Response> {
+    // Any response, a 404 included, carries a feedback URL, so a submit needs no
+    // account: bound what one address can write to D1.
+    if req.method() == Method::Post
+        && let Err(e) = edge::limit_ip(env, "FEEDBACK_LIMIT", &req).await
+    {
+        let mut res = edge::error(&e, DOMAIN, rid)?;
+        add_cors(&mut res)?;
+        return Ok(res);
+    }
     let sent = match env.service("FEEDBACK") {
         Ok(f) => f.fetch_request(req).await.map_err(|e| e.to_string()),
         Err(e) => Err(e.to_string()),
@@ -88,6 +97,18 @@ struct Report {
     error_code: Option<String>,
     channel: Channel,
     colo: String,
+    /// What went over the wire, for the audit record (ADR-031).
+    wire: WireCopy,
+}
+
+/// The exchange as the gateway saw it, owned, before it is redacted.
+struct WireCopy {
+    method: String,
+    path: String,
+    query: Option<String>,
+    request_headers: Vec<(String, String)>,
+    response_headers: Vec<(String, String)>,
+    response_body: Value,
 }
 
 /// After the response: commit or release the reservation, then send the one
@@ -123,6 +144,15 @@ async fn settle_and_report(env: Env, r: Report) {
             );
         }
     }
+    let audit = exchange(&Wire {
+        method: &r.wire.method,
+        path: &r.wire.path,
+        query: r.wire.query.as_deref(),
+        request_headers: r.wire.request_headers.clone(),
+        request_body: &r.trace.request_body,
+        response_headers: r.wire.response_headers.clone(),
+        response_body: &r.wire.response_body,
+    });
     let ev = raw_event(&Finished {
         request_id: &r.rid,
         started_ms: r.started,
@@ -144,6 +174,7 @@ async fn settle_and_report(env: Env, r: Report) {
             .map(|h| h.reservation_id.as_str()),
         channel: r.channel,
         colo: &r.colo,
+        exchange: Some(audit),
     });
     let sent = match env.queue("EVENTS") {
         Ok(q) => q.send(&ev).await.map_err(|e| e.to_string()),
@@ -182,6 +213,7 @@ async fn api_call(
     let method = req.method().to_string();
     let path = req.path();
     let colo = req.cf().map(|c| c.colo()).unwrap_or_default();
+    let query = req.url().ok().and_then(|u| u.query().map(str::to_string));
 
     let mut trace = Trace::default();
     let outcome = call::run(&mut req, &env, &rid, &mut trace).await;
@@ -259,9 +291,13 @@ async fn api_call(
         "request",
         json!({ "method": method, "path": path, "api": trace.api_id, "api_version": trace.api_version,
                 "account_id": trace.account.as_ref().map(|a| a.account_id.as_str()),
-                "status": status, "code": error_code, "credits": credits_used,
+                "status": status, "code": error_code, "credits_mc": credits_used,
                 "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
+    let request_headers: Vec<(String, String)> = req.headers().entries().collect();
+    let res = reply(status, &body, &response_meta, retry_after)?;
+    // The headers as sent, so the record shows what the client received.
+    let response_headers: Vec<(String, String)> = res.headers().entries().collect();
     let report = Report {
         trace,
         rid,
@@ -270,9 +306,17 @@ async fn api_call(
         error_code,
         channel,
         colo,
+        wire: WireCopy {
+            method,
+            path,
+            query,
+            request_headers,
+            response_headers,
+            response_body: body,
+        },
     };
     ctx.wait_until(settle_and_report(env, report));
-    reply(status, &body, &response_meta, retry_after)
+    Ok(res)
 }
 
 #[event(fetch)]
@@ -294,7 +338,10 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
             add_cors(&mut res)?;
             Ok(res)
         }
-        _ if path == "/v1/feedback" || path.starts_with("/v1/feedback/") => {
+        _ if path == "/v1/feedback"
+            || path.starts_with("/v1/feedback/")
+            || path.starts_with("/v1/admin/feedback/") =>
+        {
             forward_feedback(req, &env, &rid).await
         }
         _ if path.starts_with("/v1/") => api_call(req, env, &ctx, rid, started).await,

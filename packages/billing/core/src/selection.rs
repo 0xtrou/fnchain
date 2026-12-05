@@ -65,6 +65,7 @@ pub enum PaySuggestion {
     /// No plan yet: the smallest plan.
     Upgrade { plan_id: String },
     /// A plan, short of credits: a top-up that covers the call.
+    /// Millicredits.
     Topup { credits: i64 },
 }
 
@@ -75,12 +76,14 @@ pub fn suggest(p: &Pricing, plan_id: Option<&str>, required: i64) -> PaySuggesti
         },
         Some(_) => {
             let t = &p.topup;
-            let stepped = (required + t.step_credits - 1) / t.step_credits * t.step_credits;
+            let step = t.step_credits.mc().max(1);
+            let stepped = (required + step - 1) / step * step;
             PaySuggestion::Topup {
                 credits: t
                     .suggested_credits
+                    .mc()
                     .max(stepped)
-                    .clamp(t.min_credits, t.max_credits),
+                    .clamp(t.min_credits.mc(), t.max_credits.mc()),
             }
         }
     }

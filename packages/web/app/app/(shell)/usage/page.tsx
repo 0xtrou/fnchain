@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DayBars } from "@/components/DayBars";
 import { withSession } from "@/lib/api";
 import { apiById } from "@/lib/config";
+import { formatCredits } from "@/lib/credits";
 import { formatDay, formatNumber, formatTimeUtc } from "@/lib/pricing";
 import { failRate } from "@/lib/usage";
 
@@ -45,10 +46,10 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
       </div>
 
       <section className="card figs m-2col" aria-label="Totals">
-        <div className="fig"><span className="fl">Credits used</span><span className="fv">{formatNumber(usage.totals.credits)}</span></div>
+        <div className="fig"><span className="fl">Credits used</span><span className="fv">{formatCredits(usage.totals.credits)}</span></div>
         <div className="fig"><span className="fl">Calls</span><span className="fv">{formatNumber(usage.totals.calls)}</span></div>
         <div className="fig"><span className="fl">Failed calls</span><span className="fv">{formatNumber(usage.totals.failed)}</span><span className="fc">{failRate(usage.totals)} · not charged</span></div>
-        <div className="fig"><span className="fl">Average per day</span><span className="fv">{formatNumber(Math.round(usage.totals.credits / Math.max(1, usage.days.length)))}</span><span className="fc">credits</span></div>
+        <div className="fig"><span className="fl">Average per day</span><span className="fv">{formatCredits(Math.round(usage.totals.credits / Math.max(1, usage.days.length)))}</span><span className="fc">credits</span></div>
       </section>
 
       <section className="card panel">
@@ -67,7 +68,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                   <tr key={a.api_id}>
                     <td>{apiById(a.api_id) ? <Link href={`/docs/api/${a.api_id}`} className="mono">{a.api_id}</Link> : <span className="mono">{a.api_id}</span>}</td>
                     <td className="r">{formatNumber(a.calls)}</td>
-                    <td><div className="row" style={{ gap: 10 }}><span className="meter"><span style={{ width: `${(a.credits / maxApi) * 100}%` }} /></span><span className="num">{formatNumber(a.credits)}</span></div></td>
+                    <td><div className="row" style={{ gap: 10 }}><span className="meter"><span style={{ width: `${(a.credits / maxApi) * 100}%` }} /></span><span className="num">{formatCredits(a.credits)}</span></div></td>
                   </tr>
                 ))}
                 {byApi.length === 0 && <tr><td colSpan={3} className="muted">No calls in this range.</td></tr>}
@@ -85,7 +86,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                   <tr key={k.key_id}>
                     <td><b style={{ fontWeight: 500 }}>{keyName(k.key_id)}</b></td>
                     <td className="r">{formatNumber(k.calls)}</td>
-                    <td><div className="row" style={{ gap: 10 }}><span className="meter"><span style={{ width: `${(k.credits / maxKey) * 100}%` }} /></span><span className="num">{formatNumber(k.credits)}</span></div></td>
+                    <td><div className="row" style={{ gap: 10 }}><span className="meter"><span style={{ width: `${(k.credits / maxKey) * 100}%` }} /></span><span className="num">{formatCredits(k.credits)}</span></div></td>
                   </tr>
                 ))}
                 {byKey.length === 0 && <tr><td colSpan={3} className="muted">No calls in this range.</td></tr>}
@@ -102,7 +103,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
             <thead><tr><th>Date</th><th className="r">Calls</th><th className="r">Failed</th><th className="r">Credits</th></tr></thead>
             <tbody>
               {recentDays.map((d) => (
-                <tr key={d.date}><td>{formatDay(new Date(d.date), true)}</td><td className="r">{formatNumber(d.calls)}</td><td className="r">{formatNumber(d.failed)}</td><td className="r">{formatNumber(d.credits)}</td></tr>
+                <tr key={d.date}><td>{formatDay(new Date(d.date), true)}</td><td className="r">{formatNumber(d.calls)}</td><td className="r">{formatNumber(d.failed)}</td><td className="r">{formatCredits(d.credits)}</td></tr>
               ))}
             </tbody>
           </table>
@@ -121,7 +122,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
                   <td><span className="mono">{c.api_id}</span></td>
                   <td>{keyName(c.key_id)}</td>
                   <td>{c.status < 400 ? <span className="badge ok">{c.status}</span> : <span className="badge bad">{c.status}</span>}</td>
-                  <td className="r">{formatNumber(c.credits)}</td>
+                  <td className="r">{formatCredits(c.credits)}</td>
                   <td className="r">{c.latency_ms} ms</td>
                 </tr>
               ))}

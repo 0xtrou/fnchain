@@ -1,10 +1,13 @@
 // SNAPFZZ_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
 // Draw odds, plan prices and the promotion come from the config packages, like the real service.
-import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards } from "../config";
+import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards, topup as topupConfig } from "../config";
+import { MC_PER_CREDIT, formatCredits, toMc } from "../credits";
 import { OAUTH_SCOPES } from "../oauth";
 import { now as envNow } from "../env";
 import { activePromotion, planPerks, planPrice } from "../pricing";
 import { ApiError } from "./errors";
+import { createFeedbackMock } from "./mock-feedback";
+import { createLogsMock } from "./mock-logs";
 import type {
   Account,
   ApiKey,
@@ -26,7 +29,9 @@ import type {
 } from "./types";
 
 export const MOCK_SESSION = "mock_session";
-const TOPUP_CENTS_PER_MILLION = 1200;
+// Every credit amount here is millicredits, like the backend (ADR-029). Cents per 1,000 credits
+// is cents per 1,000,000 mc.
+const TOPUP_CENTS_PER_MILLION_MC = topupConfig.usd_cents_per_thousand_credits;
 const DAY = 86_400_000;
 
 type MockOptions = { now?: () => Date; rng?: () => number };
@@ -41,7 +46,7 @@ type State = {
   orders: Order[];
   pulls: Pull[];
   payLinks: Map<string, PayLinkRecord>;
-  magic: Map<string, string>;
+  magic: Map<string, { email: string; browser: string }>;
   passkeys: Passkey[];
   seq: number;
   /** Rarity ranks dropped since the start of the month, for the monthly guarantee. */
@@ -158,7 +163,7 @@ export function createMock(opts: MockOptions = {}) {
       balance: {
         monthly: 11_204_310,
         bonus: 0,
-        prepaid: 1_000_000,
+        prepaid: 1_000_000, // millicredits: 1,000 credits
         total: 12_204_310,
         overage_used: 0,
         cap_credits: 30_000_000,
@@ -191,7 +196,7 @@ export function createMock(opts: MockOptions = {}) {
     kind: "topup",
     plan_id: null,
     credits: 5_000_000,
-    amount_usd_cents: 5 * TOPUP_CENTS_PER_MILLION,
+    amount_usd_cents: 5 * TOPUP_CENTS_PER_MILLION_MC,
     account_email_hint: "l***@acme.dev",
     expires_at: iso(2 * DAY),
     account_email: state.account.email,
@@ -257,7 +262,7 @@ export function createMock(opts: MockOptions = {}) {
         period_end: new Date(clock().getTime() + (billing === "year" ? 365 : 30) * DAY).toISOString(),
         cancel_at_period_end: false,
       };
-      b.balance.monthly = plan.credits_month;
+      b.balance.monthly = toMc(plan.credits_month);
       b.balance.total = b.balance.monthly + b.balance.bonus + b.balance.prepaid;
       b.benefits.slots = perks.slots;
       b.benefits.selected = b.benefits.selected.slice(0, perks.slots);
@@ -279,7 +284,7 @@ export function createMock(opts: MockOptions = {}) {
       total_usd_cents: price.total_cents,
       promotion_id: price.promotion_id,
       promotion_months: price.promotion_id ? price.discount_months : null,
-      credits_month: plan.credits_month,
+      credits_month: toMc(plan.credits_month),
     };
   }
 
@@ -323,7 +328,7 @@ export function createMock(opts: MockOptions = {}) {
     };
     state.pulls.unshift(pull);
     if (reward.effect.type === "credits_flat") {
-      const v = Number(reward.effect.value);
+      const v = toMc(Number(reward.effect.value));
       state.billing.balance.bonus += v;
       state.billing.balance.total += v;
     }
@@ -332,17 +337,21 @@ export function createMock(opts: MockOptions = {}) {
   }
 
   const backend: Backend = {
-    async magicLink({ email, next }) {
+    async magicLink({ email, next, browser }) {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
         throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a valid email address.", field: "email" });
       }
       const token = `mock-${nextId("ml")}`;
-      state.magic.set(token, email);
+      state.magic.set(token, { email, browser });
       const base = process.env.SNAPFZZ_WEB_ORIGIN?.replace(/\/$/, "") ?? "";
       return { sent: true, dev_link: `${base}/auth/callback?token=${token}&next=${encodeURIComponent(next ?? "/app")}` };
     },
-    async verify({ token }) {
-      const email = state.magic.get(token);
+    async verify({ token, browser }) {
+      const link = state.magic.get(token);
+      if (link && link.browser !== browser) {
+        throw new ApiError(401, { type: "unauthorized", code: "identity.magic_link_other_browser", message: "Open the link in the browser where you asked for it." });
+      }
+      const email = link?.email;
       if (!email) throw new ApiError(400, { type: "invalid_input", code: "invalid_token", message: "This sign-in link has expired. Request a new one." });
       state.magic.delete(token);
       state.account.email = email;
@@ -553,17 +562,23 @@ export function createMock(opts: MockOptions = {}) {
     },
     async topup(token, { credits }) {
       authed(token);
-      if (!Number.isInteger(credits) || credits < 100_000) {
-        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Top up at least 100,000 credits.", field: "credits" });
+      const [min, max, step] = [toMc(topupConfig.min_credits), toMc(topupConfig.max_credits), toMc(topupConfig.step_credits)];
+      if (!Number.isInteger(credits) || credits < min || credits > max || credits % step !== 0) {
+        throw new ApiError(400, {
+          type: "invalid_input",
+          code: "billing.topup_out_of_range",
+          message: `Top up between ${formatCredits(min)} and ${formatCredits(max)} credits, in steps of ${formatCredits(step)}.`,
+          field: "credits",
+        });
       }
-      const amount = Math.round((credits * TOPUP_CENTS_PER_MILLION) / 1_000_000);
+      const amount = Math.ceil((credits * TOPUP_CENTS_PER_MILLION_MC) / 1_000_000);
       const order: Order = { id: nextId("ord"), kind: "topup", status: "pending", plan_id: null, billing: null, credits, total_usd_cents: amount, created_at: iso() };
       state.orders.unshift(order);
       return { checkout_url: `/mock/checkout/${order.id}?return=${encodeURIComponent(`/app/billing?order=${order.id}`)}`, order_id: order.id, amount_usd_cents: amount };
     },
     async setCap(token, { cap_credits }) {
       authed(token);
-      if (cap_credits !== null && (!Number.isInteger(cap_credits) || cap_credits < 0)) {
+      if (cap_credits !== null && (!Number.isInteger(cap_credits) || cap_credits < 0 || cap_credits % MC_PER_CREDIT !== 0)) {
         throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a whole number of credits.", field: "cap_credits" });
       }
       state.billing.balance.cap_credits = cap_credits;
@@ -620,6 +635,8 @@ export function createMock(opts: MockOptions = {}) {
       const by_key = keys.map((k, i) => ({ key_id: k.id, calls: Math.round(totals.calls * (kw[i] ?? 0.1)), credits: Math.round(totals.credits * (kw[i] ?? 0.1)) }));
       return { days: series, by_api, by_key, totals };
     },
+    ...createFeedbackMock(clock, authed),
+    ...createLogsMock(clock, authed, () => state.keys),
     async usageCalls(token, { limit, mode }): Promise<{ calls: UsageCall[] }> {
       authed(token);
       const keys = mode === "test" ? state.keys.filter((k) => k.mode === "test") : liveKeys();
@@ -637,7 +654,7 @@ export function createMock(opts: MockOptions = {}) {
           api_id: api,
           key_id: keys[Math.floor(r() * keys.length)]?.id ?? "key_unknown",
           status: failed ? 422 : 200,
-          credits: failed ? 0 : (entry?.credits_per_call ?? 1),
+          credits: failed ? 0 : toMc(entry?.credits_per_call ?? "0.001"),
           latency_ms: 8 + Math.floor(r() * 90),
         });
         t -= Math.floor(20_000 + r() * 400_000);
@@ -664,9 +681,30 @@ export function createMock(opts: MockOptions = {}) {
 
 export type Mock = ReturnType<typeof createMock>;
 
-const g = globalThis as unknown as { __snapfzzMock?: Mock };
-/** Process-wide mock, kept across hot reloads in dev. */
+const g = globalThis as unknown as { __snapfzzMock?: Mock; __snapfzzMockShape?: string };
+/** The method names of this version of the mock. Hot reload keeps the old instance, which then lacks new methods. */
+const SHAPE = Object.keys(createMock().backend).join(",");
+/** Process-wide mock, kept across hot reloads in dev and rebuilt when the mock gained or lost a method. */
 export function getMock(): Mock {
-  g.__snapfzzMock ??= createMock({ now: envNow });
+  if (!g.__snapfzzMock || g.__snapfzzMockShape !== SHAPE) {
+    g.__snapfzzMock = createMock({ now: envNow });
+    g.__snapfzzMockShape = SHAPE;
+  }
   return g.__snapfzzMock;
+}
+
+/** Mock only: SNAPFZZ_MOCK_DELAY_MS makes every call wait, so loading skeletons can be seen and captured. Never set in production. */
+export function withMockDelay(api: Backend): Backend {
+  const ms = Number(process.env.SNAPFZZ_MOCK_DELAY_MS);
+  if (!Number.isFinite(ms) || ms <= 0) return api;
+  return new Proxy(api, {
+    get(target, key) {
+      const v = Reflect.get(target, key) as unknown;
+      if (typeof v !== "function") return v;
+      return async (...args: unknown[]) => {
+        await new Promise((r) => setTimeout(r, ms));
+        return (v as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
 }

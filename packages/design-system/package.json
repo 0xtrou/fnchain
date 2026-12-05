@@ -2,7 +2,7 @@
   "name": "@snapfzz-api/design-system",
   "version": "0.1.0",
   "private": true,
-  "description": "Snapfzz API brand marks and lockups, built from the Snapfzz platform mark (gumpbox-hq DEC-047).",
+  "description": "Snapfzz brand marks and lockups, built from the Snapfzz platform mark (gumpbox-hq DEC-047).",
   "exports": {
     "./brand/*": "./brand/*"
   }

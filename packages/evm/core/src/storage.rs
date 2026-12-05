@@ -86,9 +86,7 @@ fn overflow(field: &str) -> ApiError {
 }
 
 fn key_bytes(ty: &str, key: &Value, field: &str) -> ApiResult<Vec<u8>> {
-    let t: DynSolType = ty.parse().map_err(|e| {
-        ApiError::new(&errors::INVALID_ABI, format!("Bad key type `{ty}`: {e}")).with_field(field)
-    })?;
+    let t: DynSolType = abi::parse_type(field, ty)?;
     match t {
         DynSolType::String => match key {
             Value::String(s) => Ok(s.as_bytes().to_vec()),
@@ -187,6 +185,7 @@ pub fn slot_v1() -> Api {
             &errors::INVALID_HEX,
             &errors::INVALID_ADDRESS,
             &errors::INVALID_ABI,
+            &errors::TYPE_TOO_COMPLEX,
             &errors::ABI_ARGS_MISMATCH,
             &errors::FORBIDDEN_SECRET,
         ])

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_snapfzz_feedback_ticket_list" model="ir.ui.view">
+    <field name="name">snapfzz.feedback.ticket.list</field>
+    <field name="model">snapfzz.feedback.ticket</field>
+    <field name="arch" type="xml">
+      <list decoration-bf="ticket_status == 'open'" decoration-muted="ticket_status == 'closed'">
+        <field name="last_message_at"/>
+        <field name="ticket_status" widget="badge" decoration-warning="ticket_status == 'open'" decoration-success="ticket_status == 'answered'"/>
+        <field name="kind" widget="badge"/>
+        <field name="api_id"/>
+        <field name="account_id"/>
+        <field name="account_external_id" optional="hide"/>
+        <field name="last_author"/>
+        <field name="request_id" optional="hide"/>
+        <field name="reported_at" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_feedback_ticket_form" model="ir.ui.view">
+    <field name="name">snapfzz.feedback.ticket.form</field>
+    <field name="model">snapfzz.feedback.ticket</field>
+    <field name="arch" type="xml">
+      <form create="0" delete="0">
+        <header>
+          <button name="action_reply" string="Reply" type="object" class="btn-primary" invisible="ticket_status == 'closed'"/>
+          <button name="action_close" string="Close" type="object" invisible="ticket_status == 'closed'"/>
+          <button name="action_refresh" string="Refresh" type="object"/>
+          <field name="ticket_status" widget="statusbar" statusbar_visible="open,answered,closed"/>
+        </header>
+        <sheet>
+          <group>
+            <group string="Report">
+              <field name="kind"/>
+              <field name="api_id"/>
+              <field name="api_version"/>
+              <field name="http_status"/>
+              <field name="request_id"/>
+              <field name="agent"/>
+              <field name="reported_at"/>
+            </group>
+            <group string="Account">
+              <field name="account_id"/>
+              <field name="account_external_id"/>
+              <field name="external_id"/>
+              <field name="last_message_at"/>
+            </group>
+          </group>
+          <separator string="Conversation"/>
+          <field name="conversation" nolabel="1" readonly="1" widget="html"/>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_feedback_ticket_search" model="ir.ui.view">
+    <field name="name">snapfzz.feedback.ticket.search</field>
+    <field name="model">snapfzz.feedback.ticket</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="api_id"/>
+        <field name="request_id"/>
+        <field name="account_id"/>
+        <field name="account_external_id"/>
+        <filter name="open" string="Open" domain="[('ticket_status', '=', 'open')]"/>
+        <filter name="answered" string="Answered" domain="[('ticket_status', '=', 'answered')]"/>
+        <filter name="closed" string="Closed" domain="[('ticket_status', '=', 'closed')]"/>
+        <separator/>
+        <filter name="needs_reply" string="Waiting for us" domain="[('ticket_status', '!=', 'closed'), ('last_author', '!=', 'team')]"/>
+        <separator/>
+        <filter name="by_status" string="Status" context="{'group_by': 'ticket_status'}"/>
+        <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>
+        <filter name="by_api" string="API" context="{'group_by': 'api_id'}"/>
+        <filter name="by_day" string="Day" context="{'group_by': 'last_message_at:day'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_feedback_reply_form" model="ir.ui.view">
+    <field name="name">snapfzz.feedback.reply.form</field>
+    <field name="model">snapfzz.feedback.reply</field>
+    <field name="arch" type="xml">
+      <form>
+        <group>
+          <field name="ticket_id" readonly="1"/>
+          <field name="body" placeholder="Write the answer the account will read in Feedback."/>
+        </group>
+        <footer>
+          <button name="action_send" string="Send" type="object" class="btn-primary"/>
+          <button string="Cancel" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_snapfzz_feedback_ticket" model="ir.actions.act_window">
+    <field name="name">Feedback tickets</field>
+    <field name="res_model">snapfzz.feedback.ticket</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'search_default_needs_reply': 1}</field>
+  </record>
+</odoo>

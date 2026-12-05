@@ -2,6 +2,7 @@
  * Polar setup for production billing (FR-BL-1). Usage:
  *   bun scripts/polar-setup.ts            create or update products, discounts and the webhook
  *   bun scripts/polar-setup.ts --check    only show what would change
+ *   bun scripts/polar-setup.ts --sandbox  the same in the Polar sandbox, for the payment e2e test
  *
  * Needs SNAPFZZ_POLAR_API_KEY (an organization access token for the Snapfzz org), plus
  * CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to store the webhook secret on the billing Worker.
@@ -9,17 +10,25 @@
  * Everything is built from packages/pricing, so prices are never typed twice (ADR-010):
  * - one recurring product per plan and period (POLAR_PRODUCT_{PLAN}_{MONTH|YEAR});
  * - one pay-what-you-want product for top-ups, whose amount the checkout sets (POLAR_PRODUCT_TOPUP);
- * - one discount per promotion offer (POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR}).
+ * - one discount per promotion offer (POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR});
+ * - one custom benefit per plan and one for top-ups, whose note thanks the customer in Polar's
+ *   purchase email (words in scripts/polar-copy.ts).
  * Each object carries metadata.snapfzz_key, so a second run finds and updates it instead of
  * creating another. The ids go into deploy/production.json as billing Worker vars; they are not secrets.
  * The webhook signing secret goes straight to the Worker and is never printed or written to disk.
+ *
+ * --sandbox uses SNAPFZZ_POLAR_SANDBOX_API_KEY against sandbox-api.polar.sh, writes the ids to
+ * deploy/sandbox.json and creates no webhook endpoint: the e2e test receives sandbox events with
+ * `polar webhook listen`, which forwards them to the local billing Worker.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { planDescription, planNote, THANKS_TITLE, topupDescription, topupNote, type CopyPlan } from './polar-copy';
 
 const ROOT = resolve(import.meta.dir, '..');
-const API = 'https://api.polar.sh/v1';
+const SANDBOX = process.argv.includes('--sandbox');
+const API = SANDBOX ? 'https://sandbox-api.polar.sh/v1' : 'https://api.polar.sh/v1';
 const BILLING_WORKER = 'snapfzz-billing-billing';
 const WEBHOOK_URL = 'https://billing.snapfzz.com/v1/webhooks/polar';
 const WEBHOOK_EVENTS = [
@@ -28,11 +37,13 @@ const WEBHOOK_EVENTS = [
   'subscription.canceled',
   'subscription.uncanceled',
   'subscription.revoked',
+  'order.refunded',
   'subscription.past_due',
 ];
 const CHECK = process.argv.includes('--check');
-const TOKEN = process.env.SNAPFZZ_POLAR_API_KEY;
-if (!TOKEN) throw new Error('Set SNAPFZZ_POLAR_API_KEY');
+const TOKEN_ENV = SANDBOX ? 'SNAPFZZ_POLAR_SANDBOX_API_KEY' : 'SNAPFZZ_POLAR_API_KEY';
+const TOKEN = process.env[TOKEN_ENV];
+if (!TOKEN) throw new Error(`Set ${TOKEN_ENV}`);
 
 const log = (m: string) => console.log(`[polar] ${m}`);
 const readJson = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -42,6 +53,8 @@ interface Plan {
   name: string;
   price_usd_month: number;
   credits_month: number;
+  benefit_slots: number;
+  gacha_pulls_month: number;
 }
 interface Offer {
   billing: 'monthly' | 'yearly';
@@ -60,7 +73,7 @@ interface Promotion {
 const plansCfg = readJson('packages/pricing/plans.json');
 const plans: Plan[] = plansCfg.plans;
 const annualPct: number = Math.round(plansCfg.annual.discount * 100);
-const topup = plansCfg.topup as { min_credits: number; max_credits: number; suggested_credits: number; usd_cents_per_million_credits: number };
+const topup = plansCfg.topup as { min_credits: number; max_credits: number; suggested_credits: number; usd_cents_per_thousand_credits: number };
 const promotions: Promotion[] = readJson('packages/pricing/promotions.json').promotions;
 
 async function polar<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -88,12 +101,13 @@ const byKey = <T extends Keyed>(items: T[], key: string) => items.find((i) => i.
 
 const envKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '_');
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-const millions = (credits: number) => `${(credits / 1_000_000).toLocaleString('en-US')}M`;
+// Config amounts are whole credits; one credit is USD 0.01 (ADR-029).
+const grouped = (credits: number) => credits.toLocaleString('en-US');
 
 // ---- Products ------------------------------------------------------------------------------
 
 type Price = { amount_type: string; price_amount?: number; minimum_amount?: number; maximum_amount?: number; preset_amount?: number };
-type Product = Keyed & { recurring_interval: string | null; prices: (Price & { id: string; is_archived?: boolean })[]; is_archived: boolean };
+type Product = Keyed & { description?: string | null; recurring_interval: string | null; prices: (Price & { id: string; is_archived?: boolean })[]; is_archived: boolean };
 
 interface WantProduct {
   key: string;
@@ -102,7 +116,11 @@ interface WantProduct {
   description: string;
   interval: 'month' | 'year' | null;
   price: Price & { price_currency: 'usd' };
+  /** snapfzz_key of the thank-you benefit attached to the product. */
+  thanks: string;
 }
+
+const copyPlan = (p: Plan): CopyPlan => ({ name: p.name, credits: grouped(p.credits_month), perks: p.benefit_slots, draws: p.gacha_pulls_month });
 
 function wantedProducts(): WantProduct[] {
   const out: WantProduct[] = [];
@@ -111,37 +129,39 @@ function wantedProducts(): WantProduct[] {
     // Same arithmetic as quote_plan in packages/billing/core/src/quote.rs: list minus the annual percentage.
     const yearList = month * 12;
     const year = yearList - Math.floor((yearList * annualPct + 50) / 100);
-    const credits = millions(p.credits_month);
     out.push({
       key: `plan.${p.id}.month`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_MONTH`,
       name: `Snapfzz ${p.name} · monthly`,
-      description: `${p.name} plan, billed monthly. ${credits} credits a month for Snapfzz APIs.`,
+      description: planDescription(copyPlan(p), null),
       interval: 'month',
       price: { amount_type: 'fixed', price_amount: month, price_currency: 'usd' },
+      thanks: `thanks.plan.${p.id}`,
     });
     out.push({
       key: `plan.${p.id}.year`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_YEAR`,
       name: `Snapfzz ${p.name} · yearly`,
-      description: `${p.name} plan, billed yearly (${annualPct}% off). ${credits} credits a month for Snapfzz APIs.`,
+      description: planDescription(copyPlan(p), { percentOff: annualPct }),
       interval: 'year',
       price: { amount_type: 'fixed', price_amount: year, price_currency: 'usd' },
+      thanks: `thanks.plan.${p.id}`,
     });
   }
-  const perM = topup.usd_cents_per_million_credits;
+  const perK = topup.usd_cents_per_thousand_credits;
   out.push({
     key: 'topup',
     envVar: 'POLAR_PRODUCT_TOPUP',
     name: 'Snapfzz credits',
-    description: `Prepaid credits for Snapfzz APIs, ${usd(perM)} per million. They never expire.`,
+    description: topupDescription(usd(perK)),
     interval: null,
+    thanks: 'thanks.topup',
     price: {
       amount_type: 'custom',
       price_currency: 'usd',
-      minimum_amount: (topup.min_credits / 1_000_000) * perM,
-      maximum_amount: (topup.max_credits / 1_000_000) * perM,
-      preset_amount: (topup.suggested_credits / 1_000_000) * perM,
+      minimum_amount: (topup.min_credits * perK) / 1_000,
+      maximum_amount: (topup.max_credits * perK) / 1_000,
+      preset_amount: (topup.suggested_credits * perK) / 1_000,
     },
   });
   return out;
@@ -177,7 +197,8 @@ async function syncProducts(): Promise<Record<string, string>> {
     if (found.recurring_interval !== w.interval) throw new Error(`${w.key}: interval changed; archive ${found.id} in Polar and run again`);
     const live = found.prices.filter((p) => !p.is_archived);
     const current = live.length === 1 && samePrice(live[0], w.price);
-    if (current && found.name === w.name) {
+    // Descriptions name credit amounts (ADR-029), so a changed description is updated too; prices stay.
+    if (current && found.name === w.name && (found.description ?? '') === w.description) {
       log(`ok ${label}`);
       continue;
     }
@@ -194,6 +215,57 @@ async function syncProducts(): Promise<Record<string, string>> {
     log(`updated ${label}`);
   }
   return ids;
+}
+
+// ---- Thank-you benefits ----------------------------------------------------------------------
+
+type Benefit = Keyed & { type: string; description: string; properties?: { note?: string | null } };
+
+function wantedBenefits(): { key: string; note: string }[] {
+  return [...plans.map((p) => ({ key: `thanks.plan.${p.id}`, note: planNote() })), { key: 'thanks.topup', note: topupNote() }];
+}
+
+/** Creates or updates each thank-you benefit, then makes sure every product carries its own. */
+async function syncBenefits(productIds: Record<string, string>): Promise<void> {
+  const have = await listAll<Benefit>('/benefits/?type=custom');
+  const ids: Record<string, string> = {};
+  for (const w of wantedBenefits()) {
+    const found = byKey(have, w.key);
+    const body = { type: 'custom', description: THANKS_TITLE, properties: { note: w.note } };
+    if (found && found.description === THANKS_TITLE && (found.properties?.note ?? '') === w.note) {
+      ids[w.key] = found.id;
+      log(`ok benefit ${w.key}`);
+      continue;
+    }
+    if (CHECK) {
+      log(`${found ? 'would update' : 'would create'} benefit ${w.key}`);
+      if (found) ids[w.key] = found.id;
+      continue;
+    }
+    if (found) {
+      await polar('PATCH', `/benefits/${found.id}`, body);
+      ids[w.key] = found.id;
+      log(`updated benefit ${w.key}`);
+    } else {
+      const b = await polar<Benefit>('POST', '/benefits/', { ...body, visibility: 'public', metadata: { snapfzz_key: w.key } });
+      ids[w.key] = b.id;
+      log(`created benefit ${w.key} → ${b.id}`);
+    }
+  }
+  for (const w of wantedProducts()) {
+    const productId = productIds[w.envVar];
+    const benefitId = ids[w.thanks];
+    if (!productId || !benefitId) continue;
+    const product = await polar<{ benefits: { id: string }[] }>('GET', `/products/${productId}`);
+    const current = product.benefits.map((b) => b.id);
+    if (current.includes(benefitId)) continue;
+    if (CHECK) {
+      log(`would attach ${w.thanks} to ${w.envVar}`);
+      continue;
+    }
+    await polar('POST', `/products/${productId}/benefits`, { benefits: [...current, benefitId] });
+    log(`attached ${w.thanks} to ${w.envVar}`);
+  }
 }
 
 // ---- Discounts -----------------------------------------------------------------------------
@@ -300,15 +372,36 @@ async function syncWebhook(): Promise<void> {
 
 // ---- Main ----------------------------------------------------------------------------------
 
-const org = (await polar<{ items: { name: string; slug: string }[] }>('GET', '/organizations/')).items;
-if (org.length !== 1 || org[0].slug !== 'snapfzz') throw new Error(`the token must belong to the snapfzz organization only (got ${org.map((o) => o.slug).join(', ')})`);
-log(`organization ${org[0].name}`);
+const org = (await polar<{ items: { id: string; name: string; slug: string; avatar_url: string | null }[] }>('GET', '/organizations/')).items;
+if (org.length !== 1) throw new Error(`the token must belong to one organization (got ${org.map((o) => o.slug).join(', ')})`);
+if (!SANDBOX && org[0].slug !== 'snapfzz') throw new Error(`the production token must belong to the snapfzz organization (got ${org[0].slug})`);
+log(`organization ${org[0].name}${SANDBOX ? ' (sandbox)' : ''}`);
+
+/** The logo Polar shows at the top of its emails, on checkout and in the portal. */
+const LOGO = 'https://snapfzz.com/brand/snapfzz-api-512.png';
+if (org[0].avatar_url === LOGO) log('ok logo');
+else if (CHECK) log('would set logo');
+else {
+  await polar('PATCH', `/organizations/${org[0].id}`, { avatar_url: LOGO });
+  log('set logo');
+}
 
 const productIds = await syncProducts();
+await syncBenefits(productIds);
 const discountIds = await syncDiscounts(productIds);
-await syncWebhook();
+if (!SANDBOX) await syncWebhook();
 
-if (!CHECK) {
+if (!CHECK && SANDBOX) {
+  const path = join(ROOT, 'deploy/sandbox.json');
+  const out = {
+    $comment: 'Polar sandbox ids for the payment e2e test (scripts/polar-setup.ts --sandbox). Not secrets.',
+    POLAR_API_BASE: 'https://sandbox-api.polar.sh',
+    ...productIds,
+    ...discountIds,
+  };
+  writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
+  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to deploy/sandbox.json`);
+} else if (!CHECK) {
   const path = join(ROOT, 'deploy/production.json');
   const cfg = JSON.parse(readFileSync(path, 'utf8'));
   const billing = cfg.workers.find((w: { name: string }) => w.name === BILLING_WORKER);

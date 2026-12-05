@@ -46,7 +46,7 @@ On D1 an index adds one written row for each write that touches an indexed colum
 
 | Table | Indexes | Note |
 |---|---|---|
-| `usage_call` | 3 | one row plus 3 index rows per API call (4 rows written). `usage_call_ts` is only for the 7-day prune. |
+| `usage_call` | 4 | one row plus 4 index rows per API call (5 rows written). `usage_call_ts` is only for the 30-day prune; `usage_call_account_time` serves the audit log (ADR-031). |
 | `usage_minute` | 2 | one upsert per touched minute and account per queue batch |
 | `credit_ledger` | 2 | one upsert per account, mode and active hour |
 | `session`, `magic_link`, `oauth_token` | 2, 3, 5 | one row per sign-in or refresh; each expiry index adds one written row |
@@ -67,9 +67,9 @@ The cron is the single task registry in `packages/billing/core/src/tasks.rs` (DE
 | `webhook_event` (provider ids) | 30 days | `billing.cleanup` | added |
 | `webhook_event` (`internal` guards) | forever | none: deleting a `slots:`, `discount:`, `upgrade:`, `pulls:` or `lapse:` guard would let a retried step apply twice. A few rows per account and period. | documented |
 | `admin_outbox` | delivered + 7 days | `billing.cleanup` | added |
-| `usage_call` | 7 days | indexer `PRUNE`, every batch (existing) | existing |
+| `usage_call` | 30 days (ADR-031; was 7) | indexer `PRUNE`, every batch (existing) | existing |
 | `usage_minute` | 100 days (dashboard max is 90) | indexer deletes up to 200 old minutes of each account it indexes, every batch | added. An account that stops calling keeps its rows. |
-| raw events in R2 | forever | none. NDJSON, one object per batch, keyed by event ids. Add an R2 lifecycle rule when a retention is decided. | recommended |
+| raw events and audit objects in R2 | `raw/` 400 days (DEC-040), `audit/` kept (DEC-046) | prefix rules in `r2_expire_prefix`. Raw NDJSON: NDJSON, one object per batch, keyed by event ids. Add an R2 lifecycle rule when a retention is decided. | recommended |
 | `credit_ledger` | forever | none: a financial record | documented |
 | `benefit_trial`, `free_grant`, `draw`, `invoice`, `billing_order` | forever | none: their ids are idempotency keys or records | documented |
 | `oauth_client` (DCR) | forever | none. Registration is rate limited per day, so growth is bounded; deleting clients with no grant needs an index on `agent_grant(client_id)`. | recommended |

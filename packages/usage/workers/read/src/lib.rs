@@ -97,6 +97,99 @@ async fn recent_calls(req: &Request, env: &Env) -> Result<Value, ApiError> {
     Ok(usage::recent(&rows))
 }
 
+/// Run a statement the core built.
+async fn run<T: serde::de::DeserializeOwned>(
+    db: &worker::D1Database,
+    sql: &usage::logs::Sql,
+) -> Result<Vec<T>, ApiError> {
+    use usage::logs::Arg;
+    let params: Vec<edge::d1::P<'_>> = sql
+        .args
+        .iter()
+        .map(|a| match a {
+            Arg::S(s) => edge::d1::P::S(s),
+            Arg::I(i) => edge::d1::P::I(*i),
+        })
+        .collect();
+    edge::d1::all(db, &sql.text, &params).await
+}
+
+fn params(req: &Request) -> Vec<(String, String)> {
+    req.url()
+        .map(|u| {
+            u.query_pairs()
+                .map(|(k, v)| (k.into_owned(), v.into_owned()))
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+/// `GET /v1/logs` (ADR-031): one page of the account's calls, the total and
+/// the facet counts, all under the same filters. Seven reads sent together.
+async fn logs(req: &Request, env: &Env) -> Result<Value, ApiError> {
+    use usage::logs::{self, Facet, FacetRow, LogRow};
+    let query = logs::LogQuery::parse(&params(req))?;
+    let account = account_id(req, env).await?;
+    let db = env.d1("CORE").map_err(edge::internal("d1 binding CORE"))?;
+    let now = edge::now_ms();
+    let facet = |f: Facet| {
+        let db = &db;
+        let sql = query.facet_sql(f, &account, now);
+        async move { Ok::<_, ApiError>((f, run::<FacetRow>(db, &sql).await?)) }
+    };
+    let rows_sql = query.rows_sql(&account, now);
+    let count_sql = query.count_sql(&account, now);
+    let (rows, total, facets) = futures::try_join!(
+        run::<LogRow>(&db, &rows_sql),
+        run::<TotalRow>(&db, &count_sql),
+        futures::future::try_join_all(Facet::ALL.map(facet)),
+    )?;
+    let (rows, next) = logs::page(rows, &query);
+    let total = total.first().map_or(0, |t| t.count);
+    Ok(logs::list_json(&rows, next, total, &facets))
+}
+
+#[derive(serde::Deserialize)]
+struct TotalRow {
+    count: i64,
+}
+
+/// `GET /v1/logs/{request_id}`: the index row (checked against the session's
+/// account first), joined with the stored request and response from R2.
+async fn log_detail(req: &Request, env: &Env, request_id: &str) -> Result<Value, ApiError> {
+    use usage::logs::{self, LogRow};
+    if !usage::audit::valid_request_id(request_id) {
+        return Err(ApiError::of(&usage::errors::LOG_NOT_FOUND));
+    }
+    let account = account_id(req, env).await?;
+    let db = env.d1("CORE").map_err(edge::internal("d1 binding CORE"))?;
+    let rows: Vec<LogRow> = run(&db, &logs::detail_sql(&account, request_id)).await?;
+    let row = rows
+        .into_iter()
+        .next()
+        .ok_or_else(|| ApiError::of(&usage::errors::LOG_NOT_FOUND))?;
+    if row.has_exchange == 0 {
+        return Ok(logs::detail_json(&row, None));
+    }
+    // The key is made from the verified row, never from the request path alone.
+    let key = usage::audit::key(&account, row.ts, &row.request_id);
+    let bucket = env
+        .bucket("RAW")
+        .map_err(edge::internal("r2 binding RAW"))?;
+    let object = bucket
+        .get(&key)
+        .execute()
+        .await
+        .map_err(edge::internal("r2 get"))?;
+    let text = match object.as_ref().and_then(|o| o.body()) {
+        Some(body) => body.text().await.map_err(edge::internal("r2 body"))?,
+        None => return Err(ApiError::of(&usage::errors::LOG_EXPIRED)),
+    };
+    let stored: Value = serde_json::from_str(&text).map_err(edge::internal("audit json"))?;
+    let stored = usage::audit::public(stored);
+    Ok(logs::detail_json(&row, Some(&stored)))
+}
+
 #[event(fetch)]
 async fn fetch(req: Request, env: Env, _ctx: Context) -> worker::Result<Response> {
     let rid = edge::request_id(&req);
@@ -124,6 +217,10 @@ async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Respon
     match (req.method(), path.trim_end_matches('/')) {
         (Method::Get, "/v1/usage") => out(usage_summary(req, env).await?),
         (Method::Get, "/v1/usage/calls") => out(recent_calls(req, env).await?),
+        (Method::Get, "/v1/logs") => out(logs(req, env).await?),
+        (Method::Get, p) if p.starts_with("/v1/logs/") => {
+            out(log_detail(req, env, &p["/v1/logs/".len()..]).await?)
+        }
         (Method::Get, "/health") => {
             out(json!({ "ok": true, "version": snapfzz_shared_core::VERSION }))
         }
