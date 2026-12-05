@@ -7,6 +7,9 @@
   "kv": {
     "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
   },
+  "r2_expire_days": {
+    "snapfzz-raw": 400
+  },
   "workers": [
     {
       "name": "snapfzz-identity-auth",

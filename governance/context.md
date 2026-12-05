@@ -91,8 +91,8 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-039](decisions/DEC-039-infrastructure-wording.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- ADR: [ADR-028](adrs/ADR-028-account-do-in-its-own-worker.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-040](decisions/DEC-040-review-follow-ups.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
 - MEM: [MEM-019](memory/MEM-019-polar-production-setup.md).
 
 ## Open decisions (founder)
