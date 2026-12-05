@@ -41,7 +41,8 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 - [Founder] The internal admin is Odoo Community with the `snapfzz_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
 - Odoo runs on the VPS behind a Cloudflare Tunnel and Access, not on Cloudflare compute (DEC-031, MEM-016).
 - Five addons in `packages/admin` (admin, theme, sales UX, revenue, workflows). They were installed and tested on a real Odoo 19 test database (28 tests pass) but have never run against the real platform: the admin API and webhook sender on the Workers do not exist yet. Sales are managed in Odoo; price definitions stay in `packages/pricing` and are synced to Odoo products (ADR-024).
-- Open web items from the platform session: version picker per API (ADR-025) and a feedback reports page (ADR-026).
+- Audit log (ADR-031, DEC-045): the gateway puts the redacted request and response into the raw event; the indexer writes `audit/{account}/{yyyy}/{mm}/{dd}/{request}.json` to R2 and a slim index to `usage_call` (30 days); web `/app/logs` and `/app/logs/[id]` read `GET /v1/logs`. Needs migration `usage/0202_audit_log.sql` and the `RAW` R2 binding on `snapfzz-usage-read`; object retention (R2 rule on `audit/`) is still open. Not deployed.
+- Feedback tickets (ADR-032, DEC-045): the web has `/app/feedback`, a messenger-style page for reports and answers. The team answers from Odoo (`snapfzz.feedback.ticket`, 5-minute sync, Reply and Close). Needs migration `0302_tickets.sql`, `SNAPFZZ_ADMIN_TOKEN` on the feedback Worker and the Odoo parameter `snapfzz.feedback_api_base`; not deployed yet. Open web item: version picker per API (ADR-025).
 
 ## Architecture (ADR-014 to ADR-017)
 - **Workers:** one Worker per module. Chain Workers are stateless.

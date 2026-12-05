@@ -47,3 +47,5 @@ Template:
 | [ADR-028](ADR-028-account-do-in-its-own-worker.md) | `AccountDO` runs in its own Worker (`snapfzz-billing-account`), moved with `transferred_classes` | Accepted |
 | [ADR-029](ADR-029-credit-redenominated-to-one-cent.md) | One credit is USD 0.01; per-call prices are fractions (`0.001`); the code stores and computes integer millicredits; customers see credit strings | Accepted |
 | [ADR-030](ADR-030-uptime-probe-and-status-page.md) | Uptime probe on a Durable Object alarm (no cron), checks of public URLs into its own D1 `snapfzz-status`, public `GET /v1/status` and `/status` page | Accepted |
+| [ADR-032](ADR-032-feedback-tickets-as-conversations.md) | A feedback report is a ticket with a conversation: account replies from the dashboard, team replies from Odoo through admin-token endpoints, unread flag, three statuses | Accepted |
+| [ADR-031](ADR-031-audit-log-of-requests.md) | Audit log: the request and response ride in the one raw event (redacted, capped at 32 KB a body), one R2 object per request per account, D1 `usage_call` as a slim 30-day index, `GET /v1/logs` and `/v1/logs/{id}` | Accepted |
