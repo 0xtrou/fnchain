@@ -1,8 +1,10 @@
 //! Identity: who is calling. API keys for agents and apps, sessions for people.
 //! Pure: randomness and time are passed in.
 
+pub mod cbor;
 pub mod errors;
 pub mod oauth;
+pub mod passkey;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;

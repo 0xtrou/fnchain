@@ -5,8 +5,8 @@ Who is calling: people (sessions) and agents or apps (API keys).
 | | |
 |---|---|
 | Worker | `gbx-identity-auth` (`workers/auth`), public at `auth.<domain>` |
-| Stores | D1 `core`: `account`, `api_key`, `session`, `magic_link` (`migrations/`); KV `KEYS` (key cache for the gateway) |
-| Core | `gbx-identity-core`: key format and HMAC hashing, signed session tokens, magic-link tokens, email checks |
+| Stores | D1 `core`: `account`, `api_key`, `session`, `magic_link`, `passkey`, `passkey_challenge` (`migrations/`); KV `KEYS` (key cache for the gateway) |
+| Core | `gbx-identity-core`: key format and HMAC hashing, signed session tokens, magic-link tokens, email checks, WebAuthn checks (`passkey.rs`, `cbor.rs`) |
 | Errors | `identity.*` in `core/src/errors.rs` (knowledge base in `packages/docs/generated/errors/`) |
 | Contract | [`console-api.md`](../../governance/product/design/console-api.md) §3 |
 
@@ -29,3 +29,10 @@ Who is calling: people (sessions) and agents or apps (API keys).
 
 ## OAuth for agents
 `/.well-known/oauth-authorization-server`, `POST /oauth/register|token|revoke`, `GET /v1/oauth/authorize-info`, `POST /v1/oauth/authorize`, `GET|PATCH|DELETE /v1/connections`, internal `POST /internal/tokens/lookup`. PKCE S256 only, DCR and client metadata documents. Test: `AUTH=<url> bun packages/identity/tests/oauth-flow.ts`.
+
+## Passkeys
+`POST /v1/auth/passkey/options|verify` (sign-in with a discoverable credential, answers like `/v1/auth/verify`) and, with a session, `POST /v1/passkeys/options`, `POST|GET /v1/passkeys`, `DELETE /v1/passkeys/{id}` (contract in console-api.md §3.0).
+- `rp_id` is the host of `WEB_ORIGIN`, and the client origin must equal `WEB_ORIGIN` exactly. Run the web app on the origin you set (`http://localhost:3000` for passkeys in local dev; the default `127.0.0.1` also works as an RP id).
+- Challenges live in `passkey_challenge`, work once, last 5 minutes, and are spent even when the rest of the check fails. Registration challenges are bound to the account that asked.
+- ES256 (P-256) only, attestation `none`; the public key is stored as a SEC1 point. Checks: type, challenge, origin, rpIdHash, user presence, signature, and a sign count that must rise when either side is non-zero. User verification is requested (`preferred`) but not required.
+- Sign-in failures all answer `identity.passkey_invalid`; the reason is logged as `passkey_rejected`.
