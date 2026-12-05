@@ -21,10 +21,6 @@ const b64url = (b: Buffer) => b.toString("base64url");
 async function json(method: string, path: string, opts: { token?: string; body?: unknown; form?: Record<string, string>; internal?: boolean } = {}) {
   const headers: Record<string, string> = {};
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
-  if (opts.internal) {
-    const ts = Date.now();
-    headers["X-Gbx-Internal"] = `${ts}.${hmac(INTERNAL_SECRET, `${ts}\n${method}\n${path.split("?")[0]}`)}`;
-  }
   let body: string | undefined;
   if (opts.form) {
     headers["Content-Type"] = "application/x-www-form-urlencoded";
@@ -32,6 +28,13 @@ async function json(method: string, path: string, opts: { token?: string; body?:
   } else if (opts.body !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(opts.body);
+  }
+  if (opts.internal) {
+    // Same string as snapfzz_shared_core::internal: ts, METHOD, path, query, sha256(body).
+    const ts = Date.now();
+    const [p, q = ""] = path.split("?");
+    const digest = createHash("sha256").update(body ?? "").digest("hex");
+    headers["X-Snapfzz-Internal"] = `${ts}.${hmac(INTERNAL_SECRET, `${ts}\n${method.toUpperCase()}\n${p}\n${q}\n${digest}`)}`;
   }
   const res = await fetch(`${AUTH}${path}`, { method, headers, body });
   const text = await res.text();
@@ -54,7 +57,7 @@ const loginToken = new URL(link.body.dev_link).searchParams.get("token")!;
 const session = await json("POST", "/v1/auth/verify", { body: { token: loginToken } });
 const sessionToken: string = session.body.session_token;
 const accountId: string = session.body.account.id;
-check("signed in", session.status === 200 && sessionToken.startsWith("gbxs."));
+check("signed in", session.status === 200 && sessionToken.startsWith("snapfzzs."));
 
 // 2. Discovery documents.
 const meta = await json("GET", "/.well-known/oauth-authorization-server");
@@ -139,7 +142,7 @@ check("unknown client at the token endpoint is invalid_client", unknownTokenClie
 
 const tok = await json("POST", "/oauth/token", { form: tokenForm({ code: code3 }) });
 check("token exchange", tok.status === 200 && tok.body.token_type === "Bearer" && tok.body.expires_in === 3600 &&
-  tok.body.access_token.startsWith("gbxo_") && tok.body.refresh_token.startsWith("gbxr_") && tok.body.scope === "apis usage" &&
+  tok.body.access_token.startsWith("snapfzzo_") && tok.body.refresh_token.startsWith("snapfzzr_") && tok.body.scope === "apis usage" &&
   tok.headers.get("cache-control") === "no-store", tok.body);
 const access: string = tok.body.access_token;
 const refresh: string = tok.body.refresh_token;
@@ -151,7 +154,7 @@ check("tokens/lookup resolves the token to KeyInfo", looked.status === 200 && lo
   Object.keys(looked.body).sort().join() === "account_id,key_id,mode,revoked", looked.body);
 const noSig = await json("POST", "/internal/tokens/lookup", { body: { hash: hmac(KEY_PEPPER, access) } });
 check("tokens/lookup is internal only", noSig.status === 403 && noSig.body.error.code === "internal_only", noSig.body);
-const unknown = await lookup("gbxo_" + "A".repeat(43));
+const unknown = await lookup("snapfzzo_" + "A".repeat(43));
 check("unknown token is identity.invalid_token", unknown.status === 401 && unknown.body.error.code === "identity.invalid_token", unknown.body);
 
 // 7. Connections.
@@ -186,7 +189,7 @@ const rev = await json("POST", "/oauth/revoke", { form: { token: newAccess } });
 check("revoke answers 200", rev.status === 200);
 const afterRev = await lookup(newAccess);
 check("revoked token is revoked in KeyInfo", afterRev.status === 200 && afterRev.body.revoked === true, afterRev.body);
-const revUnknown = await json("POST", "/oauth/revoke", { form: { token: "gbxr_nothing" } });
+const revUnknown = await json("POST", "/oauth/revoke", { form: { token: "snapfzzr_nothing" } });
 check("revoking an unknown token still answers 200", revUnknown.status === 200);
 const afterRevRefresh = await json("POST", "/oauth/token", { form: { grant_type: "refresh_token", refresh_token: rf.body.refresh_token, client_id: clientId } });
 check("revoking the access token also kills its refresh token", afterRevRefresh.status === 400, afterRevRefresh.body);

@@ -1,4 +1,4 @@
-//! `gbx-docs`: writes every reference document from code (ADR-020).
+//! `snapfzz-docs`: writes every reference document from code (ADR-020).
 //!
 //! - `build` regenerates `packages/docs/generated/`.
 //! - `check` regenerates in memory and fails if any file differs, so a
@@ -36,7 +36,7 @@ fn main() {
     let (files, lock) = match render::all(&old_lock) {
         Ok(f) => f,
         Err(e) => {
-            eprintln!("gbx-docs: {e}");
+            eprintln!("snapfzz-docs: {e}");
             std::process::exit(1);
         }
     };
@@ -55,8 +55,8 @@ fn main() {
             }
             std::fs::write(&lock_path, lock_text(&lock)).expect("write lock");
             println!(
-                "gbx-docs {}: wrote {} files to packages/docs/generated",
-                gbx_shared_core::VERSION,
+                "snapfzz-docs {}: wrote {} files to packages/docs/generated",
+                snapfzz_shared_core::VERSION,
                 files.len()
             );
         }
@@ -69,13 +69,13 @@ fn main() {
             }
             if stale.is_empty() {
                 println!(
-                    "gbx-docs {}: {} generated files match the code",
-                    gbx_shared_core::VERSION,
+                    "snapfzz-docs {}: {} generated files match the code",
+                    snapfzz_shared_core::VERSION,
                     files.len()
                 );
             } else {
                 eprintln!(
-                    "gbx-docs: generated docs are out of date. Run `bun run docs:build` and commit:"
+                    "snapfzz-docs: generated docs are out of date. Run `bun run docs:build` and commit:"
                 );
                 for s in stale {
                     eprintln!("  {s}");
@@ -84,7 +84,7 @@ fn main() {
             }
         }
         other => {
-            eprintln!("usage: gbx-docs build|check (got {other})");
+            eprintln!("usage: snapfzz-docs build|check (got {other})");
             std::process::exit(2);
         }
     }

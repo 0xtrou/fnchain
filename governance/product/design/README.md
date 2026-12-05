@@ -7,13 +7,14 @@
 | UI design canvas: <https://claude.ai/artifact/7VPXk6KgGKYitfSfUVwfKo> (private to the owner) | Visual direction for the website and dashboard ([ADR-013](../../adrs/ADR-013-international-market-english-first.md)) | Full SaaS site, awaiting owner review. Marketing: Home, Pricing, Docs (Connect an agent), Blog, Legal (Terms), Sign in. App: Overview, Settings / API keys, Billing, Draws, Pay link. Shared components: Nav, Footer, App sidebar |
 | Canvas snapshot in the repo: [`packages/design-system/canvas/`](../../../packages/design-system/canvas/README.md) | Page files and `site.css` from the canvas, for `packages/web` | Snapshot 2026-12-05 |
 | Console API: [`console-api.md`](console-api.md) | Contract between `packages/web` and the auth, billing and read Workers | Draft for implementation |
+| Performance and indexes: [`performance-and-indexes.md`](performance-and-indexes.md) | D1 query inventory with plans, index changes, retention and cleanup, hot-path costs, performance and architecture findings | Living; `bun run sql:check` keeps the plans true |
 | Internal contracts: [`internal-contracts.md`](internal-contracts.md) | How the Workers call each other: ports, bindings, AccountDO protocol, raw events, feedback | Draft for implementation |
 | Architecture overview: <https://claude.ai/artifact/BBa38yjwdWRJDhQP284DTW> (private to the owner) | One page on the request path, Workers, billing, data placement, runtimes and capacity ([ADR-014](../../adrs/ADR-014-workers-per-module-and-split-data-stores.md) to [ADR-017](../../adrs/ADR-017-chain-runtimes-and-self-hosted-nodes.md)) | Published 2026-12-05 |
 
 Decisions behind these: [ADR-012](../../adrs/ADR-012-agent-first-mcp-and-llm-search.md) (agent-first, MCP + LLM search in Phase 1) and [ADR-013](../../adrs/ADR-013-international-market-english-first.md) (international, English-first).
 
 ## Brand
-- Logo: [`packages/design-system/brand/`](../../../packages/design-system/brand) holds the Gumpbox API mark (SVG master, PNG 16–1024) and the "Gumpbox / API" lockups for light and dark. It extends the Gumpbox Platform mark from gumpbox-hq (DEC-047): same slate tile, teal glow, cyan prompt and three dots; gold braces replace the bars.
+- Logo: [`packages/design-system/brand/`](../../../packages/design-system/brand) holds the Snapfzz API mark (SVG master, PNG 16–1024) and the "Snapfzz / API" lockups for light and dark. It extends the Snapfzz Platform mark from gumpbox-hq (DEC-047): same slate tile, teal glow, cyan prompt and three dots; gold braces replace the bars.
 - Themes: every site and app screen has light and dark mode, driven by CSS variables on `.site[data-theme]`. The pricing hero and the Draws page stay dark in both.
 - Mobile: one set of styles with a 640 px breakpoint (`site.css` `m-*` classes). The canvas has a 390 px board for every page. On phones the nav collapses to logo, "Get started" and a menu button; the app sidebar becomes a top bar.
 - Architecture: [`architecture.md`](architecture.md) — one Worker per module, write store A (AccountDO + D1 `core`), write store B (Basin Pipelines, Analytics Engine, Queue `ledger`), CQRS read shards. ADR-014, Proposed.

@@ -1,4 +1,4 @@
-//! `gbx-usage-indexer`: consumer of Queue `gbx-raw-events` (internal-contracts.md §7).
+//! `snapfzz-usage-indexer`: consumer of Queue `snapfzz-raw-events` (internal-contracts.md §7).
 //!
 //! For every batch of raw events it
 //! 1. writes the batch to R2 `RAW` as NDJSON (`raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson`,
@@ -10,18 +10,18 @@
 //! Steps 2 and 3 run in one D1 batch. Recomputing instead of adding makes the
 //! result the same however many times an event is delivered.
 
-use gbx_shared_core::event::RawEvent;
-use gbx_shared_edge as edge;
-use gbx_shared_edge::d1::P;
-use gbx_usage_core as usage;
 use serde_json::json;
+use snapfzz_shared_core::event::RawEvent;
+use snapfzz_shared_edge as edge;
+use snapfzz_shared_edge::d1::P;
+use snapfzz_usage_core as usage;
 use worker::{Context, Env, MessageBatch, Request, Response, Result, event};
 
 pub const DOMAIN: &str = "usage";
 
 const RECOMPUTE: &str = "INSERT INTO usage_minute (account_id, mode, api_id, api_version, key_id, minute, calls, ok, errors, credits) \
     SELECT account_id, mode, api_id, api_version, key_id, ?3, COUNT(*), SUM(ok), SUM(1 - ok), SUM(credits) \
-    FROM usage_call WHERE account_id = ?1 AND mode = ?2 AND minute = ?3 \
+    FROM usage_call WHERE account_id = ?1 AND mode = ?2 AND ts >= ?3 AND ts < ?3 + 60000 AND minute = ?3 \
     GROUP BY account_id, mode, api_id, api_version, key_id \
     ON CONFLICT(account_id, mode, api_id, api_version, key_id, minute) \
     DO UPDATE SET calls = excluded.calls, ok = excluded.ok, errors = excluded.errors, credits = excluded.credits";
@@ -31,6 +31,13 @@ const INSERT_CALL: &str = "INSERT OR IGNORE INTO usage_call \
     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
 const PRUNE: &str = "DELETE FROM usage_call WHERE event_id IN (SELECT event_id FROM usage_call WHERE ts < ?1 LIMIT 500)";
+
+/// Minutes past `usage::MINUTE_RETENTION_MS` of an account that has just been
+/// indexed: bounded, through `usage_minute_window`. An account with no new
+/// events keeps what it has; that is bounded by what it already had.
+const PRUNE_MINUTES: &str = "DELETE FROM usage_minute WHERE (account_id, mode, api_id, api_version, key_id, minute) IN \
+    (SELECT account_id, mode, api_id, api_version, key_id, minute FROM usage_minute \
+     WHERE account_id = ?1 AND mode = ?2 AND minute < ?3 LIMIT 200)";
 
 /// What one batch did, for the log line.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -45,7 +52,7 @@ pub struct Outcome {
 async fn archive(
     env: &Env,
     events: &[RawEvent],
-) -> std::result::Result<String, gbx_shared_core::ApiError> {
+) -> std::result::Result<String, snapfzz_shared_core::ApiError> {
     let first = events
         .iter()
         .map(|e| e.ts)
@@ -67,7 +74,7 @@ async fn index(
     env: &Env,
     events: &[RawEvent],
     now: i64,
-) -> std::result::Result<usize, gbx_shared_core::ApiError> {
+) -> std::result::Result<usize, snapfzz_shared_core::ApiError> {
     let db = env.d1("CORE").map_err(edge::internal("d1 binding CORE"))?;
     let mut stmts = Vec::with_capacity(events.len() * 2 + 1);
     for e in events {
@@ -99,6 +106,22 @@ async fn index(
             &[P::S(&c.account_id), P::S(c.mode.as_str()), P::I(c.minute)],
         )?);
     }
+    let mut accounts: Vec<(&str, &str)> = cells
+        .iter()
+        .map(|c| (c.account_id.as_str(), c.mode.as_str()))
+        .collect();
+    accounts.dedup();
+    for (account, mode) in accounts {
+        stmts.push(edge::d1::stmt(
+            &db,
+            PRUNE_MINUTES,
+            &[
+                P::S(account),
+                P::S(mode),
+                P::I(now - usage::MINUTE_RETENTION_MS),
+            ],
+        )?);
+    }
     stmts.push(edge::d1::stmt(
         &db,
         PRUNE,
@@ -112,7 +135,7 @@ async fn index(
 pub async fn process(
     env: &Env,
     received: Vec<RawEvent>,
-) -> std::result::Result<Outcome, gbx_shared_core::ApiError> {
+) -> std::result::Result<Outcome, snapfzz_shared_core::ApiError> {
     let mut out = Outcome {
         received: received.len(),
         ..Outcome::default()
@@ -174,12 +197,13 @@ async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
     if req.path() == "/health" {
         return edge::json(
             200,
-            &json!({ "ok": true, "version": gbx_shared_core::VERSION }),
+            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
             &rid,
         );
     }
     edge::error(
-        &gbx_shared_core::ApiError::of(&gbx_shared_core::codes::ROUTE_NOT_FOUND),
+        &snapfzz_shared_core::ApiError::of(&snapfzz_shared_core::codes::ROUTE_NOT_FOUND),
+        DOMAIN,
         &rid,
     )
 }

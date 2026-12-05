@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_snapfzz_workflow_user,snapfzz.workflow user,model_snapfzz_workflow,base.group_user,1,0,0,0
+access_snapfzz_workflow_agent,snapfzz.workflow agent,model_snapfzz_workflow,group_snapfzz_agent,1,1,1,0
+access_snapfzz_workflow_manager,snapfzz.workflow manager,model_snapfzz_workflow,sales_team.group_sale_manager,1,1,1,1
+access_snapfzz_workflow_run_user,snapfzz.workflow.run user,model_snapfzz_workflow_run,base.group_user,1,0,0,0
+access_snapfzz_workflow_run_agent,snapfzz.workflow.run agent,model_snapfzz_workflow_run,group_snapfzz_agent,1,1,1,0
+access_snapfzz_workflow_run_manager,snapfzz.workflow.run manager,model_snapfzz_workflow_run,sales_team.group_sale_manager,1,1,1,0
+access_snapfzz_workflow_run_line_user,snapfzz.workflow.run.line user,model_snapfzz_workflow_run_line,base.group_user,1,0,0,0
+access_snapfzz_workflow_run_line_agent,snapfzz.workflow.run.line agent,model_snapfzz_workflow_run_line,group_snapfzz_agent,1,1,1,0
+access_snapfzz_workflow_run_line_manager,snapfzz.workflow.run.line manager,model_snapfzz_workflow_run_line,sales_team.group_sale_manager,1,1,1,0
+access_snapfzz_agent_account,snapfzz.account agent,snapfzz_admin.model_snapfzz_account,group_snapfzz_agent,1,0,0,0
+access_snapfzz_agent_order,snapfzz.order agent,snapfzz_admin.model_snapfzz_order,group_snapfzz_agent,1,0,0,0
+access_snapfzz_agent_lead,crm.lead agent,crm.model_crm_lead,group_snapfzz_agent,1,0,0,0
+access_snapfzz_agent_stage,crm.stage agent,crm.model_crm_stage,group_snapfzz_agent,1,0,0,0
+access_snapfzz_agent_tag,crm.tag agent,sales_team.model_crm_tag,group_snapfzz_agent,1,0,0,0
+access_snapfzz_agent_template,mail.template agent,mail.model_mail_template,group_snapfzz_agent,1,0,0,0
+access_snapfzz_agent_activity,mail.activity agent,mail.model_mail_activity,group_snapfzz_agent,1,1,1,0

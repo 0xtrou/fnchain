@@ -14,10 +14,10 @@ export default async function HomePage() {
           <span className="dot-ok" />
           MCP server and CLI are available
         </Link>
-        <h1 className="h1">Crypto APIs for agents and developers</h1>
+        <h1 className="h1">Blockchain APIs for developers and agents</h1>
         <p className="lead">
-          Decode, build, quote, verify and render on EVM, Solana, TON, Sui and Bitcoin. Your agent finds the right API and calls it. You see
-          what it did and pay in one step.
+          Decode, build, quote, verify and render on-chain data across EVM, Solana, TON, Sui and Bitcoin. Each API takes an input and returns an
+          output. Your agent finds the right API and calls it, and you see every call and its cost.
         </p>
         <div className="cta-row">
           <Link className="btn dark" href="/signin">
@@ -35,7 +35,7 @@ export default async function HomePage() {
             <span className="eyebrow">Your agent</span>
             <pre className="code">
               <span className="c"># Add the server once</span>
-              {"\n"}claude mcp add --transport http gumpbox \{"\n"}  https://mcp.gumpbox.com/mcp{"\n\n"}
+              {"\n"}claude mcp add --transport http snapfzz \{"\n"}  https://mcp.snapfzz.com/mcp{"\n\n"}
               <span className="c"># Then ask in plain language</span>
               {"\n"}&gt; My Solana swap fails with &quot;transaction too large&quot;{"\n\n"}
               <span className="k">search_apis</span>
@@ -53,7 +53,7 @@ export default async function HomePage() {
               </div>
               <p style={{ fontSize: 16, lineHeight: "26px" }}>1,404 → 1,118 bytes with 1 lookup table. Compute units 212,000. Fee 0.000041 SOL.</p>
               <p className="muted" style={{ fontSize: 14 }}>
-                Unsigned transaction returned. Your wallet signs it.
+                Unsigned transaction returned. You sign it with your own wallet.
               </p>
             </div>
             <div className="card stat3">
@@ -81,7 +81,7 @@ export default async function HomePage() {
         <div className="wrap section">
           <div className="stack" style={{ gap: 12, maxWidth: 640 }}>
             <span className="eyebrow">How it works</span>
-            <h2 className="h2">Agents do the work. You stay in control.</h2>
+            <h2 className="h2">Agents call the APIs. You set the limits.</h2>
           </div>
           <div className="grid-auto">
             <div className="card step">
@@ -107,7 +107,7 @@ export default async function HomePage() {
         <div className="sec-head">
           <div>
             <span className="eyebrow">Features</span>
-            <h2 className="h2">Everything an agent needs to work on-chain</h2>
+            <h2 className="h2">Blockchain infrastructure for agents and developers</h2>
           </div>
           <Link className="btn" href="/docs">
             Read the docs
@@ -118,7 +118,7 @@ export default async function HomePage() {
             <h3 className="h3">
               {apis} APIs on {chains} chains
             </h3>
-            <p className="muted">Transactions, decoding, trade math, sign-in, rendering and more.</p>
+            <p className="muted">Transactions, decoding, pricing math, sign-in, rendering and more.</p>
           </div>
           <div>
             <h3 className="h3">Search in plain language</h3>
@@ -126,7 +126,7 @@ export default async function HomePage() {
           </div>
           <div>
             <h3 className="h3">No private keys</h3>
-            <p className="muted">We return unsigned transactions. Keys never leave your wallet.</p>
+            <p className="muted">We never accept, store or log private keys. APIs return unsigned transactions that you sign.</p>
           </div>
           <div>
             <h3 className="h3">Errors agents can act on</h3>

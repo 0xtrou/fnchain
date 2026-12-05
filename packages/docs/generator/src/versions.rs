@@ -9,9 +9,9 @@
 
 use crate::compat::{Side, breaking};
 use crate::live::Live;
-use gbx_shared_core::catalog::VersionStatus;
-use gbx_shared_core::spec::parse_semver;
 use serde_json::{Map, Value, json};
+use snapfzz_shared_core::catalog::VersionStatus;
+use snapfzz_shared_core::spec::parse_semver;
 
 pub const LOCK_PATH: &str = "versions.lock.json";
 

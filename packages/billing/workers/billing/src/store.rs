@@ -1,13 +1,13 @@
 //! D1 access for the billing tables (`migrations/0100_billing.sql`). Rows in,
 //! rows out; no business rules.
 
-use gbx_billing_core::entitlements::{FreeGrant, SubscriptionView, Trial};
-use gbx_billing_core::gacha::DrawState;
-use gbx_shared_core::ApiResult;
-use gbx_shared_core::time::rfc3339;
-use gbx_shared_edge::d1;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_billing_core::entitlements::{FreeGrant, SubscriptionView, Trial};
+use snapfzz_billing_core::gacha::DrawState;
+use snapfzz_shared_core::ApiResult;
+use snapfzz_shared_core::time::rfc3339;
+use snapfzz_shared_edge::d1;
 use worker::D1Database;
 
 #[derive(Debug, Clone, Deserialize)]
@@ -112,12 +112,26 @@ pub async fn save_subscription(db: &D1Database, s: &SubRow) -> ApiResult<()> {
     Ok(())
 }
 
-/// Subscriptions whose credit period ended, for the monthly job.
+/// Subscriptions whose credit period ended and that the monthly job can still
+/// act on: a yearly plan to move into its next month, or a plan that is no
+/// longer in force and has no `lapse` guard yet. Lapsed rows keep their old
+/// `period_end` for good, so without this filter the oldest `limit` of them
+/// would fill every run and starve the rest.
 pub async fn due_subscriptions(db: &D1Database, now: i64, limit: i64) -> ApiResult<Vec<SubRow>> {
     d1::all(
         db,
-        &format!("SELECT {SUB_COLUMNS} FROM subscription WHERE period_end <= ?1 ORDER BY period_end LIMIT ?2"),
-        &[now.into(), limit.into()],
+        &format!(
+            "SELECT {SUB_COLUMNS} FROM subscription WHERE period_end <= ?1 \
+             AND ((status = 'active' AND billing = 'year' AND period_end < paid_until) \
+                  OR status = 'canceled' OR (status = 'past_due' AND period_end <= ?3)) \
+             AND NOT EXISTS (SELECT 1 FROM webhook_event w WHERE w.id = 'lapse:' || account_id || ':' || period_end) \
+             ORDER BY period_end LIMIT ?2"
+        ),
+        &[
+            now.into(),
+            limit.into(),
+            (now - snapfzz_billing_core::entitlements::GRACE_MS).into(),
+        ],
     )
     .await
 }
@@ -275,6 +289,44 @@ pub async fn once(db: &D1Database, key: &str, now: i64) -> ApiResult<bool> {
     )
     .await?
         == 1)
+}
+
+/// How long provider webhook ids are kept: far past any provider's retry window.
+const WEBHOOK_RETENTION_MS: i64 = 30 * 86_400_000;
+/// How long delivered Odoo events are kept, for tracing a delivery.
+const OUTBOX_RETENTION_MS: i64 = 7 * 86_400_000;
+const CLEANUP_BATCH: i64 = 500;
+/// Two statements times twenty passes stays under the 50 queries a Workers Free invocation may run.
+const CLEANUP_PASSES: usize = 20;
+
+/// Delete webhook ids and delivered outbox rows past their retention, in
+/// batches. Rows with provider `internal` are once-only guards (draw effects,
+/// lapses) and stay: deleting one would let a retried step apply twice.
+pub async fn cleanup(db: &D1Database, now: i64) -> ApiResult<Value> {
+    let mut counts = serde_json::Map::new();
+    for (name, sql, cutoff) in [
+        (
+            "webhook_event",
+            "DELETE FROM webhook_event WHERE id IN (SELECT id FROM webhook_event WHERE provider <> 'internal' AND received_at < ?1 LIMIT 500)",
+            now - WEBHOOK_RETENTION_MS,
+        ),
+        (
+            "admin_outbox",
+            "DELETE FROM admin_outbox WHERE id IN (SELECT id FROM admin_outbox WHERE delivered_at IS NOT NULL AND delivered_at < ?1 LIMIT 500)",
+            now - OUTBOX_RETENTION_MS,
+        ),
+    ] {
+        let mut total = 0;
+        for _ in 0..CLEANUP_PASSES {
+            let n = d1::run(db, sql, &[cutoff.into()]).await?;
+            total += n;
+            if n < CLEANUP_BATCH {
+                break;
+            }
+        }
+        counts.insert(name.into(), json!(total));
+    }
+    Ok(Value::Object(counts))
 }
 
 pub async fn seen_event(db: &D1Database, id: &str) -> ApiResult<bool> {

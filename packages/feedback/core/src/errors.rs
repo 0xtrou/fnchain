@@ -1,6 +1,6 @@
 //! Feedback error codes (ADR-020, ADR-026).
 
-gbx_shared_core::errors! {
+snapfzz_shared_core::errors! {
     INVALID_TOKEN = "feedback.invalid_token", Unauthorized, retryable: false, since: "0.1.0",
         title: "Feedback link is not valid",
         description: "The token in the feedback URL is malformed, was not issued by us, or was altered.",

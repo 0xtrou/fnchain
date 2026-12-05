@@ -24,7 +24,7 @@
     {
       "id": "viz",
       "name_vi": "Hình ảnh và lan truyền",
-      "why_vi": "Sàn, bot Telegram, app trading dùng để kéo người dùng mới. Gắn trực tiếp với tăng trưởng."
+      "why_vi": "Sàn, bot Telegram, app ví dùng để kéo người dùng mới. Gắn trực tiếp với tăng trưởng."
     },
     {
       "id": "read",
@@ -33,8 +33,8 @@
     },
     {
       "id": "dist",
-      "name_vi": "Phân phối và airdrop",
-      "why_vi": "Theo đợt, mỗi job lớn và trả tiền cao. Dự án launch, airdrop, NFT."
+      "name_vi": "Phân phối theo lô",
+      "why_vi": "Theo đợt, mỗi job lớn và trả tiền cao. Dự án phát hành, phân phối theo danh sách, NFT."
     },
     {
       "id": "dev",
@@ -757,7 +757,7 @@
     },
     {
       "id": "multi.timelock.encrypt",
-      "endpoint": "POST /v1/crypto/timelock/encrypt, /decrypt",
+      "endpoint": "POST /v1/timelock/encrypt, /decrypt",
       "name_vi": "Timelock encryption",
       "chain": "multi",
       "io_vi": "thông điệp + thời điểm → bản mã chỉ mở được sau đó (drand)",
@@ -775,7 +775,7 @@
     },
     {
       "id": "multi.vrf",
-      "endpoint": "POST /v1/crypto/vrf/prove, /verify",
+      "endpoint": "POST /v1/vrf/prove, /verify",
       "name_vi": "VRF ngẫu nhiên kiểm chứng",
       "chain": "multi",
       "io_vi": "seed → số ngẫu nhiên + proof",
@@ -791,7 +791,7 @@
     },
     {
       "id": "evm.bls.aggregate",
-      "endpoint": "POST /v1/crypto/bls/aggregate",
+      "endpoint": "POST /v1/evm/bls/aggregate",
       "name_vi": "Gộp chữ ký BLS",
       "chain": "evm",
       "io_vi": "danh sách chữ ký → chữ ký gộp + verify",
@@ -1292,9 +1292,9 @@
       "credits_per_call": 50
     },
     {
-      "id": "evm.merkle.airdrop",
-      "endpoint": "POST /v1/evm/merkle/airdrop (job)",
-      "name_vi": "Merkle airdrop EVM",
+      "id": "evm.merkle.distribution",
+      "endpoint": "POST /v1/evm/merkle/distribution (job)",
+      "name_vi": "Merkle distribution EVM",
       "chain": "evm",
       "io_vi": "CSV hàng triệu dòng → root + proof từng ví",
       "group": "dist",

@@ -4,10 +4,10 @@
 use crate::account::Account;
 use crate::entitlements::{ActiveBenefit, FreeCounter};
 use crate::quote::{Billing, QuoteContext, quote_plan};
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::time::rfc3339;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::time::rfc3339;
 
 /// `GET /v1/pricing`: the three plans with prices at `now` (annual discount
 /// and any live promotion applied), tiers, benefits, odds and rewards.
@@ -145,7 +145,7 @@ impl StateView {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gbx_shared_core::time::parse_rfc3339;
+    use snapfzz_shared_core::time::parse_rfc3339;
 
     #[test]
     fn pricing_view_has_three_plans_with_computed_prices() {

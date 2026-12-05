@@ -1,6 +1,6 @@
 # Error codes
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Every error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls never cost credits (FR-CR-2).
 
@@ -8,7 +8,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 {
   "error": {
     "code": "invalid_input",
-    "docs": "https://gumpbox.com/docs/errors/invalid_input",
+    "docs": "https://snapfzz.com/docs/errors/invalid_input",
     "field": "tx",
     "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
     "message": "Field tx must be 0x-prefixed hex.",
@@ -32,6 +32,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`forbidden_tier`](forbidden_tier.md) | `forbidden_tier` | 403 | no | This plan cannot use this tier |
 | [`forbidden_benefit`](forbidden_benefit.md) | `forbidden_tier` | 403 | no | Benefit needs a higher plan |
 | [`forbidden`](forbidden.md) | `forbidden` | 403 | no | Not allowed |
+| [`forbidden_scope`](forbidden_scope.md) | `forbidden` | 403 | no | Connection lacks this scope |
 | [`internal_only`](internal_only.md) | `forbidden` | 403 | no | Internal endpoint |
 | [`route_not_found`](route_not_found.md) | `not_found` | 404 | no | No API at this path |
 | [`api_not_available`](api_not_available.md) | `not_found` | 404 | no | API is listed but not live yet |
@@ -58,10 +59,16 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.oauth_invalid_redirect_uri`](identity.oauth_invalid_redirect_uri.md) | `invalid_input` | 400 | no | Redirect URI is not allowed |
 | [`identity.oauth_invalid_client_metadata`](identity.oauth_invalid_client_metadata.md) | `invalid_input` | 400 | no | Client metadata is not valid |
 | [`identity.oauth_client_unreachable`](identity.oauth_client_unreachable.md) | `invalid_input` | 400 | yes | Client metadata document could not be fetched |
+| [`identity.passkey_invalid`](identity.passkey_invalid.md) | `unauthorized` | 401 | no | Passkey sign-in failed |
+| [`identity.passkey_registration_invalid`](identity.passkey_registration_invalid.md) | `invalid_input` | 400 | no | Passkey could not be added |
+| [`identity.passkey_already_registered`](identity.passkey_already_registered.md) | `conflict` | 409 | no | Passkey is already registered |
+| [`identity.too_many_passkeys`](identity.too_many_passkeys.md) | `conflict` | 409 | no | Too many passkeys |
+| [`identity.passkey_not_found`](identity.passkey_not_found.md) | `not_found` | 404 | no | No such passkey |
 | [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
 | [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |
 | [`billing.checkout_unavailable`](billing.checkout_unavailable.md) | `upstream_unavailable` | 503 | yes | Checkout is not available |
+| [`billing.daily_limit_reached`](billing.daily_limit_reached.md) | `rate_limited` | 429 | yes | Connection reached its daily limit |
 | [`billing.webhook_signature_invalid`](billing.webhook_signature_invalid.md) | `unauthorized` | 401 | no | Webhook signature is not valid |
 | [`billing.webhook_payload_invalid`](billing.webhook_payload_invalid.md) | `invalid_input` | 400 | no | Webhook payload is not understood |
 | [`billing.pay_link_invalid`](billing.pay_link_invalid.md) | `not_found` | 404 | no | Payment link is not valid |

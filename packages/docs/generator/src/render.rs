@@ -2,16 +2,16 @@
 
 use crate::live::Live;
 use crate::{apis, live, registry, versions};
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, ErrorDef, ErrorType, VERSION, error::check_registry};
 use serde_json::{Value, json};
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, ErrorDef, ErrorType, VERSION, error::check_registry};
 use std::collections::BTreeMap;
 
 pub type Files = BTreeMap<String, String>;
 
 pub fn banner_md() -> String {
     format!(
-        "<!-- Generated from code by gbx-docs {VERSION} (packages/docs). Do not edit: run `bun run docs:build`. -->\n"
+        "<!-- Generated from code by snapfzz-docs {VERSION} (packages/docs). Do not edit: run `bun run docs:build`. -->\n"
     )
 }
 
@@ -134,7 +134,7 @@ fn pricing() -> String {
     s.push_str(" |\n|---|");
     s.push_str(&"---|".repeat(p.plans.len()));
     s.push('\n');
-    let row = |label: &str, f: &dyn Fn(&gbx_shared_core::pricing::Plan) -> String| {
+    let row = |label: &str, f: &dyn Fn(&snapfzz_shared_core::pricing::Plan) -> String| {
         format!(
             "| {label} | {} |\n",
             p.plans.iter().map(f).collect::<Vec<_>>().join(" | ")

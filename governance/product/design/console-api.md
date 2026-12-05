@@ -10,15 +10,15 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 
 | Worker | Env var in `packages/web` | Local dev | Production |
 |---|---|---|---|
-| `gbx-identity-auth` | `GBX_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
-| `gbx-billing-billing` | `GBX_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
-| `gbx-usage-read` | `GBX_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
-| `gbx-gateway-gateway` (public API) | `GBX_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
+| `snapfzz-identity-auth` | `SNAPFZZ_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
+| `snapfzz-billing-billing` | `SNAPFZZ_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
+| `snapfzz-usage-read` | `SNAPFZZ_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
+| `snapfzz-gateway-gateway` (public API) | `SNAPFZZ_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
 
 - The web app calls these from **server code only** (route handlers, server actions, server components).
 - Signed-in calls send `Authorization: Bearer <session_token>`.
-- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `gbx_session`. The browser never sees the token in JavaScript.
-- `GBX_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
+- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `snapfzz_session`. The browser never sees the token in JavaScript.
+- `SNAPFZZ_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
 
 ## 2. Conventions
 
@@ -35,15 +35,52 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 
 | Method and path | Body | Response |
 |---|---|---|
-| `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev`, so local sign-in works without email. |
+| `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev` and `DEV_MODE=1`, so local sign-in works without email. Besides the 5 links an hour per email, one address may ask for 10 an hour (`429 identity.email_rate_limited`). `next` must be a same-site path: it is replaced by `/app` when it has a second leading slash, a backslash, a control or non-ASCII character, or is longer than 200 characters. |
 | `POST /v1/auth/verify` | `{ "token": "…" }` | `200 { "session_token": "…", "expires_at": "…", "account": Account, "new_account": true }` |
+| `GET /v1/auth/providers` | — | `200 { "providers": { "google": bool, "apple": bool, "x": bool } }`. A provider is `true` when all its secrets are set. The sign-in page shows only those buttons. |
+| `GET /v1/auth/social/{google\|apple\|x}/start?next=/app` | — | `302` to the provider's authorize URL (state, PKCE, nonce stored in D1 for 10 minutes, single use). Unknown provider: `404 route_not_found`. Provider not configured: `302` to `{WEB_ORIGIN}/signin?error=…`. |
+| `GET /v1/auth/social/{provider}/callback` (Apple also `POST`, form) | provider query or form | `302` to `{WEB_ORIGIN}/auth/callback?token=…&next=/app`; the page then calls `POST /v1/auth/verify` as for a magic link. Any failure: `302` to `{WEB_ORIGIN}/signin?error=<short message>`. |
 | `POST /v1/auth/logout` | — | `204` |
 | `PATCH /v1/me` | `{ "name": "Linh" }` or `{ "name": null }` | `200 { "account": Account }`. Added for the account page (`/app/account`). Name is at most 80 characters. |
 | `GET /v1/me` | — | `200 { "account": Account }` |
 | `GET /v1/keys` | — | `200 { "keys": [ApiKey] }` (newest first, revoked included) |
-| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "gbx_live_…" }`. `secret` is shown once. |
+| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "snapfzz_live_…" }`. `secret` is shown once. |
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
+
+### 3.0 Social sign-in
+Google, Apple and X only vouch for a verified email. The account is the one with that email (created on first sign-in), and the provider identity is linked in `social_identity (provider, subject)`. The callback issues a one-time `magic_link` token, so `POST /v1/auth/verify` is the only place a session starts; `new_account` is `true` there when the social sign-in created the account.
+
+- Google: OIDC. The `id_token` is checked against Google's JWKS (RS256) for `iss`, `aud`, `exp`, `nonce` and `email_verified`.
+- Apple: `form_post` response mode (the callback also accepts `POST`). The client secret is an ES256 JWT signed with the team's `.p8` key. The `id_token` is checked against Apple's JWKS. Apple's token endpoint does not document PKCE, so Apple gets state and nonce only.
+- X: OAuth 2.0 with PKCE and scopes `users.read tweet.read users.email`, then `GET /2/users/me?user.fields=confirmed_email`. No confirmed email means the sign-in fails. A failed social sign-in redirects to `/signin?error=<key>` with one of `cancelled`, `expired`, `unavailable`, `no_email`, `failed`; the web app owns the texts, and any other value shows nothing. Passkey sign-in requires user verification (`user_verification: "required"`; the authenticator data must carry the UV flag).
+
+Redirect URIs to register with each provider (`OAUTH_ISSUER` is the auth Worker's public origin; locally `http://127.0.0.1:8788`):
+
+| Provider | Console | Redirect URI |
+|---|---|---|
+| Google | Cloud console, OAuth client (Web application) | `{OAUTH_ISSUER}/v1/auth/social/google/callback` |
+| Apple | Developer account, Services ID, Sign in with Apple (Return URL; add the auth domain) | `{OAUTH_ISSUER}/v1/auth/social/apple/callback` |
+| X | Developer portal, app, User authentication settings (Web App, confidential client; request email permission) | `{OAUTH_ISSUER}/v1/auth/social/x/callback` |
+
+Secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID` (the Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (the `.p8` contents), `X_CLIENT_ID`, `X_CLIENT_SECRET`.
+
+### 3.0b Passkeys (WebAuthn)
+
+Sign-in with a discoverable passkey (no email needed), and passkey management for a signed-in person. All byte fields are base64url without padding. `rp_id` is the host of `WEB_ORIGIN`; the browser origin must equal `WEB_ORIGIN`. Only ES256 (P-256) passkeys are accepted; attestation is `none`. Challenges are stored server-side, work once and last 5 minutes.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `POST /v1/auth/passkey/options` | `{}` | `200 { "challenge", "rp_id", "timeout_ms": 60000, "user_verification": "preferred" }`. No `allowCredentials`: the browser picks a discoverable credential. |
+| `POST /v1/auth/passkey/verify` | `{ "id", "raw_id", "type": "public-key", "response": { "client_data_json", "authenticator_data", "signature", "user_handle" } }` | `200` the same as `POST /v1/auth/verify` (`new_account` is always `false`). `401 identity.passkey_invalid` for every failed check, so clients learn nothing about which one. |
+| `POST /v1/passkeys/options` | `{}` (session) | `200 { "challenge", "rp_id", "rp_name": "Snapfzz", "timeout_ms", "user_verification", "user": { "id", "name", "display_name" }, "exclude_credentials": ["<credential id>"] }` |
+| `POST /v1/passkeys` | `{ "name"?, "id", "raw_id", "type": "public-key", "response": { "client_data_json", "attestation_object", "transports"? } }` (session) | `201 { "passkey": Passkey }`. `400 identity.passkey_registration_invalid`, `409 identity.passkey_already_registered`, `409 identity.too_many_passkeys` (20 per account). `name` defaults to `Passkey`, at most 60 characters. |
+| `GET /v1/passkeys` | — (session) | `200 { "passkeys": [Passkey] }` (newest first) |
+| `DELETE /v1/passkeys/{id}` | — (session) | `200 { "deleted": true }`, or `404 identity.passkey_not_found` |
+
+```ts
+type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null };
+```
 
 ### 3.1 OAuth for MCP apps and connected apps
 
@@ -58,7 +95,9 @@ The MCP server (ADR-022) is an OAuth 2.1 resource server. When a client such as 
 | `DELETE /v1/connections/{id}` | — | `200 { "connection": Connection }` (with `revoked_at` set). Its tokens stop working at once. |
 
 ```ts
-type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean; redirect_host: string;
+type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean;
+  client_kind: "dcr" | "cimd"; warning: string | null; // set when the app registered itself: shown on the consent page
+  redirect_host: string;
   scopes: { id: string; label: string; description: string }[] };
 type Connection = { id: string; client_id: string; client_name: string; scopes: string[];
   daily_limit_usd_cents: number | null; spent_today_usd_cents: number;
@@ -151,7 +190,7 @@ The dashboard does not call it. The docs and the home page show examples against
 
 ```bash
 curl -s https://api.<domain>/v1/evm/tx/decode \
-  -H "Authorization: Bearer $GUMPBOX_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $SNAPFZZ_KEY" -H "Content-Type: application/json" \
   -d '{"tx":"0x02f8…"}'
 ```
 
@@ -161,7 +200,7 @@ Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining`.
 
 Used only by `packages/admin`. Not called by the web app.
 
-**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `GBX_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
+**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `SNAPFZZ_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
 
 | Method and path | Response |
 |---|---|
@@ -180,7 +219,7 @@ type X402Settlement = { id: string; payer: string; chain: string; asset: string;
   amount_usd_cents: number; day: string; tx: string | null };
 ```
 
-**Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
+**Webhook** (platform to Odoo): `POST {ODOO}/snapfzz/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Snapfzz-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
 
 | `type` | `data` |
 |---|---|

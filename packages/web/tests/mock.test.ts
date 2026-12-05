@@ -48,7 +48,7 @@ describe("keys", () => {
     const { backend } = make();
     const before = (await backend.listKeys(T)).keys.length;
     const { key, secret } = await backend.createKey(T, { name: "ci", mode: "test" });
-    expect(secret.startsWith("gbx_test_")).toBe(true);
+    expect(secret.startsWith("snapfzz_test_")).toBe(true);
     expect(key.prefix).toBe(secret.slice(0, 13));
     const list = (await backend.listKeys(T)).keys;
     expect(list.length).toBe(before + 1);

@@ -30,7 +30,7 @@ Design rule that follows: **the only per-request write is one append to the raw 
 | `read` | Read API for the dashboard (usage, logs, invoices, keys) | `app.` `/api/*` | — | D1 `read-*` (Sessions API), AccountDO `GET /state`, Analytics Engine SQL, Basin SQL |
 | `jobs` | Async jobs: queue consumers and job state | none | `JobDO`, R2, Queue `jobs` | `JobDO` |
 | `chain-evm`, `chain-solana`, `chain-ton`, `chain-sui`, `chain-bitcoin`, `util` | Pure functional APIs | none | — | RPC providers, bundle data |
-| `web` | Next.js site and dashboard (OpenNext) | `gumpbox.com`, `app.` | — | `read`, `auth`, `billing` |
+| `web` | Next.js site and dashboard (OpenNext) | `snapfzz.com`, `app.` | — | `read`, `auth`, `billing` |
 
 - Code for each Worker lives in its domain package ([ADR-019](../../adrs/ADR-019-packages-by-domain.md)):
   - `gateway` → `packages/gateway`;

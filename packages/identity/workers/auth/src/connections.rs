@@ -2,13 +2,13 @@
 //! (console-api.md §3.1), and the internal read billing uses for the limit.
 
 use crate::oauth::check_limit;
-use crate::token::cache_revoked;
+use crate::token::{cache_revoked, recache_grant};
 use crate::{db, session_account};
-use gbx_identity_core::oauth as o;
-use gbx_shared_core::{ApiError, codes, time};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::oauth as o;
+use snapfzz_shared_core::{ApiError, codes, time};
+use snapfzz_shared_edge as edge;
 use std::collections::HashMap;
 use worker::{Env, Request};
 
@@ -54,7 +54,7 @@ async fn spent_today(env: &Env, account_id: &str) -> HashMap<String, i64> {
     let rows: Vec<S> = match db(env) {
         Ok(d) => edge::d1::all(
             &d,
-            "SELECT key_id, SUM(credits) AS credits FROM usage_minute WHERE account_id = ?1 AND minute >= ?2 AND key_id LIKE 'agt\\_%' ESCAPE '\\' GROUP BY key_id",
+            "SELECT key_id, SUM(credits) AS credits FROM usage_minute WHERE account_id = ?1 AND mode = 'live' AND minute >= ?2 AND key_id >= 'agt_' AND key_id < 'agt`' GROUP BY key_id",
             &[account_id.into(), day_start.into()],
         )
         .await
@@ -99,7 +99,7 @@ struct Patch {
 
 pub async fn update(req: &mut Request, env: &Env, id: &str) -> Result<Value, ApiError> {
     let a = session_account(req, env).await?;
-    let input: Patch = edge::read_json(req).await?;
+    let input: Patch = edge::read_small_json(req).await?;
     let limit = check_limit(input.daily_limit_usd_cents)?;
     let mut g = own(env, &a.id, id).await?;
     if g.revoked_at.is_some() {
@@ -115,43 +115,51 @@ pub async fn update(req: &mut Request, env: &Env, id: &str) -> Result<Value, Api
     )
     .await?;
     g.daily_limit_usd_cents = limit;
+    recache_grant(env, id).await?;
     let spent = spent_today(env, &a.id).await;
     Ok(json!({ "connection": g.to_json(spent.get(id).copied().unwrap_or(0)) }))
 }
 
-/// Disconnect: the grant and all its tokens stop working at once (KV entries
-/// are rewritten as revoked).
+/// End a grant: the grant and every token it ever issued (the whole family of
+/// rotated pairs) stop working at once, and the gateway's cached entries are
+/// rewritten as revoked. Used by disconnect, and when a used authorization code
+/// or refresh token is presented again (L4).
+pub async fn revoke_family(env: &Env, grant_id: &str, account_id: &str) -> Result<i64, ApiError> {
+    let now = edge::now_ms();
+    edge::d1::run(
+        &db(env)?,
+        "UPDATE agent_grant SET revoked_at = ?2 WHERE id = ?1 AND revoked_at IS NULL",
+        &[grant_id.into(), now.into()],
+    )
+    .await?;
+    edge::d1::run(
+        &db(env)?,
+        "UPDATE oauth_token SET revoked_at = ?2 WHERE grant_id = ?1 AND revoked_at IS NULL",
+        &[grant_id.into(), now.into()],
+    )
+    .await?;
+    #[derive(Deserialize)]
+    struct H {
+        access_hash: String,
+    }
+    let live: Vec<H> = edge::d1::all(
+        &db(env)?,
+        "SELECT access_hash FROM oauth_token WHERE grant_id = ?1 AND access_expires_at > ?2",
+        &[grant_id.into(), now.into()],
+    )
+    .await?;
+    for h in live {
+        cache_revoked(env, &h.access_hash, account_id, grant_id).await?;
+    }
+    Ok(now)
+}
+
+/// Disconnect: the grant and all its tokens stop working at once.
 pub async fn disconnect(req: &Request, env: &Env, id: &str) -> Result<Value, ApiError> {
     let a = session_account(req, env).await?;
     let mut g = own(env, &a.id, id).await?;
     if g.revoked_at.is_none() {
-        let now = edge::now_ms();
-        edge::d1::run(
-            &db(env)?,
-            "UPDATE agent_grant SET revoked_at = ?2 WHERE id = ?1 AND revoked_at IS NULL",
-            &[id.into(), now.into()],
-        )
-        .await?;
-        edge::d1::run(
-            &db(env)?,
-            "UPDATE oauth_token SET revoked_at = ?2 WHERE grant_id = ?1 AND revoked_at IS NULL",
-            &[id.into(), now.into()],
-        )
-        .await?;
-        #[derive(Deserialize)]
-        struct H {
-            access_hash: String,
-        }
-        let live: Vec<H> = edge::d1::all(
-            &db(env)?,
-            "SELECT access_hash FROM oauth_token WHERE grant_id = ?1 AND access_expires_at > ?2",
-            &[id.into(), now.into()],
-        )
-        .await?;
-        for h in live {
-            cache_revoked(env, &h.access_hash, &g.account_id, id).await?;
-        }
-        g.revoked_at = Some(now);
+        g.revoked_at = Some(revoke_family(env, id, &g.account_id).await?);
     }
     let spent = spent_today(env, &a.id).await;
     Ok(json!({ "connection": g.to_json(spent.get(id).copied().unwrap_or(0)) }))

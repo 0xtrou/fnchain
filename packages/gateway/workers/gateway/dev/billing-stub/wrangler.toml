@@ -1,6 +1,6 @@
-# Dev only: stands in for gbx-billing-billing until the real AccountDO is wired.
+# Dev only: stands in for snapfzz-billing-account (the AccountDO Worker, ADR-028).
 # Never deployed. Started together with the gateway (see packages/gateway/README.md).
-name = "gbx-billing-billing"
+name = "snapfzz-billing-account"
 main = "index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -15,6 +15,6 @@ new_sqlite_classes = ["AccountDO"]
 
 # Collects the raw events so the smoke test can read them back.
 [[queues.consumers]]
-queue = "gbx-raw-events"
+queue = "snapfzz-raw-events"
 max_batch_size = 1
 max_batch_timeout = 1

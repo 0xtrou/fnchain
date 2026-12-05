@@ -1,5 +1,5 @@
 {
-  "name": "@gumpbox-api/web",
+  "name": "@snapfzz-api/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -16,10 +16,10 @@
     "deploy": "bun run sync:brand && opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
-    "@gumpbox-api/catalog": "workspace:*",
-    "@gumpbox-api/design-system": "workspace:*",
-    "@gumpbox-api/docs": "workspace:*",
-    "@gumpbox-api/pricing": "workspace:*",
+    "@snapfzz-api/catalog": "workspace:*",
+    "@snapfzz-api/design-system": "workspace:*",
+    "@snapfzz-api/docs": "workspace:*",
+    "@snapfzz-api/pricing": "workspace:*",
     "geist": "1.9.2",
     "next": "16.5.0",
     "react": "19.3.1",

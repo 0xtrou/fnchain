@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_snapfzz_account_user,snapfzz.account user,model_snapfzz_account,base.group_user,1,0,0,0
+access_snapfzz_account_manager,snapfzz.account manager,model_snapfzz_account,sales_team.group_sale_manager,1,1,1,1
+access_snapfzz_order_user,snapfzz.order user,model_snapfzz_order,base.group_user,1,0,0,0
+access_snapfzz_order_manager,snapfzz.order manager,model_snapfzz_order,sales_team.group_sale_manager,1,1,1,1
+access_snapfzz_event_manager,snapfzz.event manager,model_snapfzz_event,sales_team.group_sale_manager,1,0,0,0
+access_snapfzz_settlement_user,snapfzz.x402.settlement user,model_snapfzz_x402_settlement,base.group_user,1,0,0,0
+access_snapfzz_settlement_manager,snapfzz.x402.settlement manager,model_snapfzz_x402_settlement,sales_team.group_sale_manager,1,1,1,1

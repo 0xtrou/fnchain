@@ -1,9 +1,9 @@
 // Dev only. The one Worker with a port in the local MCP, OAuth and usage stack
 // (`wrangler dev` gives only the primary Worker a port). It forwards:
-//   /auth/*   -> gbx-identity-auth (prefix stripped)
-//   /usage/*  -> gbx-usage-read (prefix stripped)
-//   /mcp, /.well-known/oauth-protected-resource* -> gbx-agents-mcp
-//   POST /dev/events -> Queue gbx-raw-events (an array of raw events)
+//   /auth/*   -> snapfzz-identity-auth (prefix stripped)
+//   /usage/*  -> snapfzz-usage-read (prefix stripped)
+//   /mcp, /.well-known/oauth-protected-resource* -> snapfzz-agents-mcp
+//   POST /dev/events -> Queue snapfzz-raw-events (an array of raw events)
 // Never deployed.
 interface Env {
   AUTH: Fetcher;

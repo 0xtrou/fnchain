@@ -5,7 +5,7 @@
 //
 // Every step names the Workers it needs. A step whose Workers are not running is skipped and
 // says what it waits on, so the same file works on a partial stack and on the full one.
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'bun:test';
@@ -104,9 +104,11 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
   const internal = async (id: string, major: string, body: unknown, signed = true) => {
     const path = '/internal/call';
     const ts = Date.now();
-    const mac = createHmac('sha256', secrets.INTERNAL_SECRET ?? '').update(`${ts}\nPOST\n${path}`).digest('hex');
-    const headers: Record<string, string> = { 'X-Gbx-Api-Id': id, 'X-Gbx-Api-Version': major };
-    if (signed) headers['X-Gbx-Internal'] = `${ts}.${mac}`;
+    // Same message as snapfzz_shared_core::internal: ts, method, path, query, sha256(body).
+    const bodyHash = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+    const mac = createHmac('sha256', secrets.INTERNAL_SECRET ?? '').update(`${ts}\nPOST\n${path}\n\n${bodyHash}`).digest('hex');
+    const headers: Record<string, string> = { 'X-Snapfzz-Api-Id': id, 'X-Snapfzz-Api-Version': major };
+    if (signed) headers['X-Snapfzz-Internal'] = `${ts}.${mac}`;
     return http(url('evm'), path, { body, headers });
   };
 
@@ -197,7 +199,7 @@ describe('business flow', () => {
     for (const mode of ['test', 'live'] as const) {
       const r = await http(url('identity'), '/v1/keys', { token: acct.session, body: { name: `e2e ${mode}`, mode } });
       expect(r.status).toBe(201);
-      expect(r.json.secret.startsWith(`gbx_${mode}_`)).toBe(true);
+      expect(r.json.secret.startsWith(`snapfzz_${mode}_`)).toBe(true);
       expect(r.json.key.mode).toBe(mode);
       expect(r.json.key.prefix.length).toBeGreaterThan(4);
       if (mode === 'test') acct.testKey = r.json.secret;
@@ -291,22 +293,22 @@ describe('business flow', () => {
   });
 
   // 7 ------------------------------------------------------------------------------------------
-  step('7. Gumpbox-Version pins a version; an unknown one is api_version_not_found', ['identity', 'billing', 'gateway', 'evm'], async () => {
-    const pinned = await callApi(acct.liveKey, { tx: TX }, { 'Gumpbox-Version': '1' });
+  step('7. Snapfzz-Version pins a version; an unknown one is api_version_not_found', ['identity', 'billing', 'gateway', 'evm'], async () => {
+    const pinned = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': '1' });
     okCalls += 1;
     expect(pinned.status).toBe(200);
     expect(pinned.headers.get('x-api-version')).toBe('evm.tx.decode@1.0.0');
-    const full = await callApi(acct.liveKey, { tx: TX }, { 'Gumpbox-Version': '1.0.0' });
+    const full = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': '1.0.0' });
     okCalls += 1;
     expect(full.status).toBe(200);
     const before = (await balance(acct)).balance.total;
-    const missing = await callApi(acct.liveKey, { tx: TX }, { 'Gumpbox-Version': '9' });
+    const missing = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': '9' });
     failedCalls += 1;
     expect(missing.status).toBe(404);
     expect(errorOf(missing).code).toBe('api_version_not_found');
     expect(missing.headers.get('x-credits-used')).toBe('0');
     expect((await balance(acct)).balance.total).toBe(before);
-    const junk = await callApi(acct.liveKey, { tx: TX }, { 'Gumpbox-Version': 'latest' });
+    const junk = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': 'latest' });
     failedCalls += 1;
     expect(errorOf(junk).code).toBe('invalid_version');
   });

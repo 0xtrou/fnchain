@@ -12,6 +12,7 @@
 //! - [`selection`]: benefit picks and pay suggestions.
 //! - [`paylink`], [`polar`]: signed pay links and payment webhooks.
 //! - [`view`]: the console API's JSON shapes.
+//! - [`tasks`]: the periodic tasks the single cron trigger runs (DEC-035).
 
 pub mod account;
 pub mod entitlements;
@@ -23,6 +24,7 @@ pub mod polar;
 pub mod quote;
 pub mod rewards;
 pub mod selection;
+pub mod tasks;
 pub mod view;
 pub mod wallet;
 

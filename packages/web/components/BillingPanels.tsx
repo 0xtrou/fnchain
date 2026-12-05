@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { cancelSubscription, getQuote, saveCap, startCheckout, startTopup } from "@/app/app/actions";
 import type { BillingPeriod, Quote } from "@/lib/api/types";
 import { formatNumber, formatUsd } from "@/lib/pricing";
+import { Sheet } from "./Sheet";
 
 export type PlanOption = { id: string; name: string; credits: number; listMonthCents: number };
 
@@ -14,9 +15,12 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
   const [error, setError] = useState<string | null>(null);
   const [loading, startQuote] = useTransition();
   const [paying, startPay] = useTransition();
+  const [open, setOpen] = useState(false);
   const same = plan === currentPlan && billing === currentBilling;
+  const title = currentPlan ? "Change plan" : "Choose a plan";
 
   useEffect(() => {
+    if (!open) return;
     startQuote(async () => {
       const r = await getQuote(plan, billing);
       if (r.ok) {
@@ -27,7 +31,7 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
         setError(r.message);
       }
     });
-  }, [plan, billing]);
+  }, [plan, billing, open]);
 
   function pay() {
     startPay(async () => {
@@ -38,53 +42,65 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
 
   return (
     <section className="card panel" style={{ padding: 20 }} aria-labelledby="change-plan">
-      <div className="panel-head">
-        <h2 id="change-plan">{currentPlan ? "Change plan" : "Choose a plan"}</h2>
-        <div className="seg-l" role="group" aria-label="Billing period">
+      <div>
+        <h2 id="change-plan">{title}</h2>
+        <p className="muted" style={{ fontSize: 13 }}>{currentPlan ? "Move to another plan or billing period. You see the price before you pay." : "Pick a plan and a billing period. You see the price before you pay."}</p>
+      </div>
+      <div className="form-actions"><button type="button" className="btn dark" onClick={() => setOpen(true)}>{title}</button></div>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={title}
+        description={billing === "year" ? yearlyHint : "Billed every month."}
+        footer={
+          <>
+            {error && quote && <span className="form-error" role="alert">{error}</span>}
+            <button type="button" className="btn sm" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="btn dark sm" onClick={pay} disabled={!quote || paying || same}>
+              {same ? "Current plan" : paying ? "Opening checkout…" : "Continue to payment"}
+            </button>
+          </>
+        }
+      >
+        <div className="seg-l" role="group" aria-label="Billing period" style={{ alignSelf: "flex-start" }}>
           <button type="button" aria-pressed={billing === "year"} onClick={() => setBilling("year")}>Yearly</button>
           <button type="button" aria-pressed={billing === "month"} onClick={() => setBilling("month")}>Monthly</button>
         </div>
-      </div>
-      <p className="muted" style={{ fontSize: 13 }}>{billing === "year" ? yearlyHint : "Billed every month."}</p>
-      <div role="group" aria-label="Plan" className="plan-pick">
-        {plans.map((p) => (
-          <button key={p.id} type="button" className="opt" aria-pressed={plan === p.id} onClick={() => setPlan(p.id)}>
-            <span className="dot" />
-            <span className="stack">
-              <b style={{ fontWeight: 500, fontSize: 14 }}>{p.name[0] + p.name.slice(1).toLowerCase()}</b>
-              <span className="muted" style={{ fontSize: 13 }}>{formatNumber(p.credits)} credits a month</span>
-            </span>
-          </button>
-        ))}
-      </div>
-      <div className="quote" aria-live="polite" aria-busy={loading}>
-        {quote ? (
-          <>
-            <div className="line"><span className="muted">{billing === "year" ? "Yearly list price" : "Monthly list price"}</span><span className="num">{formatUsd(quote.list_usd_cents)}</span></div>
-            {quote.discount_usd_cents > 0 && (
-              <div className="line">
-                <span className="muted">{quote.promotion_id ? `Sale discount${quote.promotion_months && billing === "month" ? `, first ${quote.promotion_months} months` : ""}` : "Yearly discount"}</span>
-                <span className="num">−{formatUsd(quote.discount_usd_cents)}</span>
-              </div>
-            )}
-            <div className="line total"><span>Total today</span><span className="num">{formatUsd(quote.total_usd_cents)}</span></div>
-          </>
-        ) : (
-          <span className="muted">{error ?? "Getting your price…"}</span>
-        )}
-      </div>
-      {error && quote && <span className="form-error" role="alert">{error}</span>}
-      <div className="form-actions">
-        <button type="button" className="btn dark" onClick={pay} disabled={!quote || paying || same}>
-          {same ? "Current plan" : paying ? "Opening checkout…" : "Continue to payment"}
-        </button>
-      </div>
+        <div role="group" aria-label="Plan" className="plan-pick">
+          {plans.map((p) => (
+            <button key={p.id} type="button" className="opt" aria-pressed={plan === p.id} onClick={() => setPlan(p.id)}>
+              <span className="dot" />
+              <span className="stack">
+                <b style={{ fontWeight: 500, fontSize: 14 }}>{p.name[0] + p.name.slice(1).toLowerCase()}</b>
+                <span className="muted" style={{ fontSize: 13 }}>{formatNumber(p.credits)} credits a month</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className="quote" aria-live="polite" aria-busy={loading}>
+          {quote ? (
+            <>
+              <div className="line"><span className="muted">{billing === "year" ? "Yearly list price" : "Monthly list price"}</span><span className="num">{formatUsd(quote.list_usd_cents)}</span></div>
+              {quote.discount_usd_cents > 0 && (
+                <div className="line">
+                  <span className="muted">{quote.promotion_id ? `Sale discount${quote.promotion_months && billing === "month" ? `, first ${quote.promotion_months} months` : ""}` : "Yearly discount"}</span>
+                  <span className="num">−{formatUsd(quote.discount_usd_cents)}</span>
+                </div>
+              )}
+              <div className="line total"><span>Total today</span><span className="num">{formatUsd(quote.total_usd_cents)}</span></div>
+            </>
+          ) : (
+            <span className="muted">{error ?? "Getting your price…"}</span>
+          )}
+        </div>
+      </Sheet>
     </section>
   );
 }
 
 export function TopUp({ options }: { options: number[] }) {
   const [credits, setCredits] = useState(options[0] ?? 1_000_000);
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function go() {
@@ -99,16 +115,29 @@ export function TopUp({ options }: { options: number[] }) {
         <h2 id="topup">Add credits</h2>
         <p className="muted" style={{ fontSize: 13 }}>Prepaid credits never expire. You see the price at checkout.</p>
       </div>
-      <div role="group" aria-label="Amount" className="plan-pick">
-        {options.map((o) => (
-          <button key={o} type="button" className="opt" aria-pressed={credits === o} onClick={() => setCredits(o)}>
-            <span className="dot" />
-            <b style={{ fontWeight: 500, fontSize: 14 }} className="num">{formatNumber(o)}</b>
-          </button>
-        ))}
-      </div>
-      {error && <span className="form-error" role="alert">{error}</span>}
-      <div className="form-actions"><button type="button" className="btn dark" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : "Add credits"}</button></div>
+      <div className="form-actions"><button type="button" className="btn dark" onClick={() => { setError(null); setOpen(true); }}>Add credits</button></div>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Add credits"
+        description="Prepaid credits never expire. You see the price at checkout."
+        footer={
+          <>
+            {error && <span className="form-error" role="alert">{error}</span>}
+            <button type="button" className="btn sm" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="btn dark sm" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : "Continue to payment"}</button>
+          </>
+        }
+      >
+        <div role="group" aria-label="Amount" className="plan-pick">
+          {options.map((o) => (
+            <button key={o} type="button" className="opt" aria-pressed={credits === o} onClick={() => setCredits(o)}>
+              <span className="dot" />
+              <b style={{ fontWeight: 500, fontSize: 14 }} className="num">{formatNumber(o)} credits</b>
+            </button>
+          ))}
+        </div>
+      </Sheet>
     </section>
   );
 }
@@ -134,33 +163,40 @@ export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUse
       } else setError(r.message);
     });
   }
+  function edit() {
+    setValue(cap === null ? "" : String(cap));
+    setError(null);
+    setEditing(true);
+  }
   return (
     <section className="card panel" style={{ padding: 20 }}>
       <div className="panel-head">
         <h2>Spending cap</h2>
-        {!editing && <button type="button" className="linkbtn muted" style={{ width: "auto", fontSize: 13, padding: 0 }} onClick={() => setEditing(true)}>Edit</button>}
+        <button type="button" className="btn sm" onClick={edit}>Edit cap</button>
       </div>
-      {editing ? (
-        <form onSubmit={save} className="stack" style={{ gap: 12 }}>
-          <div className="field">
-            <label htmlFor="cap">Overage cap, in credits a month</label>
-            <input id="cap" className="input num" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="No cap" />
-            <span className="hint">Calls stop at the cap. Leave empty for no cap.</span>
-            {error && <span className="err" role="alert">{error}</span>}
-          </div>
-          <div className="form-actions">
-            <button type="button" className="btn sm" onClick={() => { setEditing(false); setError(null); setValue(cap === null ? "" : String(cap)); }}>Cancel</button>
+      <div>
+        {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatNumber(cap)}</span><span className="muted"> credits a month</span></>}
+      </div>
+      <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatNumber(overageUsed)} credits. Calls stop at the cap.</div>
+      <Sheet
+        open={editing}
+        onClose={() => setEditing(false)}
+        title="Spending cap"
+        description="Calls stop at the cap. Leave empty for no cap."
+        onSubmit={save}
+        footer={
+          <>
+            <button type="button" className="btn sm" onClick={() => setEditing(false)}>Cancel</button>
             <button type="submit" className="btn dark sm" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-          </div>
-        </form>
-      ) : (
-        <>
-          <div>
-            {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatNumber(cap)}</span><span className="muted"> credits a month</span></>}
-          </div>
-          <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatNumber(overageUsed)} credits. Calls stop at the cap.</div>
-        </>
-      )}
+          </>
+        }
+      >
+        <div className="field">
+          <label htmlFor="cap">Overage cap, in credits a month</label>
+          <input id="cap" className="input num" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="No cap" autoFocus aria-describedby={error ? "cap-err" : undefined} />
+          {error && <span id="cap-err" className="err" role="alert">{error}</span>}
+        </div>
+      </Sheet>
     </section>
   );
 }

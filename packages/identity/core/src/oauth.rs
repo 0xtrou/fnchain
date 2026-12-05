@@ -4,10 +4,10 @@
 use crate::errors;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
-use gbx_shared_core::{ApiError, ErrorDef, ids};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::{ApiError, ErrorDef, ids};
 use std::sync::OnceLock;
 
 /// A scope the person can grant (console-api.md §3.1).
@@ -261,9 +261,9 @@ pub fn valid_challenge(c: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-pub const CODE_PREFIX: &str = "gbxc_";
-pub const ACCESS_PREFIX: &str = "gbxo_";
-pub const REFRESH_PREFIX: &str = "gbxr_";
+pub const CODE_PREFIX: &str = "snapfzzc_";
+pub const ACCESS_PREFIX: &str = "snapfzzo_";
+pub const REFRESH_PREFIX: &str = "snapfzzr_";
 
 /// One-time authorization code.
 pub fn new_code(random: &[u8; 32]) -> String {
@@ -367,6 +367,124 @@ pub fn parse_client_metadata(doc: &Value) -> Result<ClientMeta, ApiError> {
         name,
         redirect_uris: uris,
     })
+}
+
+/// A spent refresh token presented this long after it was used is treated as
+/// stolen. Sooner than this, it is taken as a retry of a response that was lost.
+pub const REUSE_GRACE_MS: i64 = 10_000;
+
+/// Whether a rotated token (rotated at `rotated_at`) presented at `now` is a reuse.
+pub fn is_reuse(rotated_at: i64, now: i64) -> bool {
+    now - rotated_at > REUSE_GRACE_MS
+}
+
+/// Longest name a self-registered app may give itself.
+pub const MAX_CLIENT_NAME_CHARS: usize = 60;
+
+/// Names an unverified app may not use or imitate: ours, our providers, the AI
+/// products agents run in, and words that claim authority. Compared after
+/// [`squash`], so `Sn4pfzz`, `S n a p f z z` and `snapfzz-support` all match.
+const RESERVED_WORDS: [&str; 22] = [
+    "snapfzz",
+    "anthropic",
+    "claude",
+    "openai",
+    "chatgpt",
+    "polar",
+    "cloudflare",
+    "stripe",
+    "google",
+    "microsoft",
+    "github",
+    "apple",
+    "coinbase",
+    "binance",
+    "metamask",
+    "official",
+    "verified",
+    "support",
+    "security",
+    "admin",
+    "billing",
+    "payment",
+];
+
+/// Lowercase, undo the usual look-alike digits and symbols, keep letters and digits.
+pub fn squash(s: &str) -> String {
+    s.chars()
+        .filter_map(|c| {
+            let c = c.to_ascii_lowercase();
+            Some(match c {
+                '0' => 'o',
+                '1' | '!' | '|' => 'i',
+                '3' => 'e',
+                '4' | '@' => 'a',
+                '5' | '$' => 's',
+                '7' => 't',
+                c if c.is_ascii_lowercase() => c,
+                _ => return None,
+            })
+        })
+        .collect()
+}
+
+/// `a.bc` inside a name: it reads as a web address.
+fn looks_like_domain(name: &str) -> bool {
+    let b = name.as_bytes();
+    (1..b.len().saturating_sub(2)).any(|i| {
+        b[i] == b'.'
+            && b[i - 1].is_ascii_alphanumeric()
+            && b[i + 1].is_ascii_alphabetic()
+            && b[i + 2].is_ascii_alphabetic()
+    })
+}
+
+/// Why a self-chosen app name is refused, or `None` when it is fine: at most
+/// 60 characters, plain ASCII letters, digits, spaces and `- _ . ( ) + & '`,
+/// no web addresses, no reserved or look-alike brand words. Non-ASCII is
+/// refused because Cyrillic and Greek letters imitate Latin ones.
+pub fn client_name_problem(name: &str) -> Option<&'static str> {
+    let n = name.trim();
+    if n.chars().count() < 2 || n.chars().count() > MAX_CLIENT_NAME_CHARS {
+        return Some("`client_name` must be 2 to 60 characters.");
+    }
+    if !n.chars().all(|c| {
+        c.is_ascii_alphanumeric()
+            || matches!(c, ' ' | '-' | '_' | '.' | '(' | ')' | '+' | '&' | '\'')
+    }) {
+        return Some("`client_name` may only use letters, digits, spaces and - _ . ( ) + & '.");
+    }
+    let lower = n.to_ascii_lowercase();
+    if lower.contains("www.") || lower.contains("http") || looks_like_domain(&lower) {
+        return Some("`client_name` must not contain a web address.");
+    }
+    let squashed = squash(n);
+    if RESERVED_WORDS.iter().any(|w| squashed.contains(w)) {
+        return Some(
+            "`client_name` must not use or imitate the name of Snapfzz or of another service.",
+        );
+    }
+    None
+}
+
+/// The name of a self-registered (DCR) app, or `invalid_client_metadata`.
+pub fn dcr_name(doc: &Value) -> Result<String, ApiError> {
+    let Some(raw) = doc.get("client_name").and_then(Value::as_str) else {
+        return Ok("Unnamed app".to_string());
+    };
+    match client_name_problem(raw) {
+        Some(why) => Err(meta_err(why)),
+        None => Ok(raw.trim().to_string()),
+    }
+}
+
+/// The name shown for an app whose metadata document we fetched: its own name
+/// when it passes the same rules, otherwise the host that serves it.
+pub fn cimd_display_name(name: &str, client_id: &str) -> String {
+    if client_name_problem(name).is_none() {
+        return name.trim().to_string();
+    }
+    parse_uri(client_id).map_or_else(|| "Unnamed app".to_string(), |u| u.host.to_string())
 }
 
 /// A client metadata document must be a public https URL with a path and no
@@ -498,7 +616,7 @@ mod tests {
     #[test]
     fn forms_and_queries() {
         let f = parse_form(
-            "grant_type=authorization_code&code=gbxc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
+            "grant_type=authorization_code&code=snapfzzc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
         )
         .unwrap();
         assert_eq!(
@@ -521,9 +639,9 @@ mod tests {
     fn tokens() {
         let t = new_access_token(&[9u8; 32]);
         assert!(is_access_token(&t));
-        assert!(!is_access_token("gbx_live_x"));
-        assert!(new_code(&[1u8; 32]).starts_with("gbxc_"));
-        assert!(new_refresh_token(&[1u8; 32]).starts_with("gbxr_"));
+        assert!(!is_access_token("snapfzz_live_x"));
+        assert!(new_code(&[1u8; 32]).starts_with("snapfzzc_"));
+        assert!(new_refresh_token(&[1u8; 32]).starts_with("snapfzzr_"));
     }
 
     #[test]
@@ -567,6 +685,65 @@ mod tests {
         ] {
             assert!(!cimd_url_ok(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn dcr_names_are_restricted() {
+        for ok in [
+            "Cursor Agent",
+            "My Trading Bot v1.2",
+            "agent-7 (beta)",
+            "Acme & Co",
+        ] {
+            assert_eq!(client_name_problem(ok), None, "{ok}");
+        }
+        for bad in [
+            "",
+            "x",
+            &"a".repeat(61),
+            "Snapfzz",
+            "snapfzz support",
+            "Sn4pfzz Billing",
+            "S n a p f z z",
+            "Anthropic Claude Desktop",
+            "Cl@ude",
+            "Official Wallet",
+            "Verified by Snapfzz",
+            "https://evil.example/login",
+            "evil.example.com",
+            "go to www.evil.com",
+            "snapfzz.com",
+            "Snаpfzz",
+            "Ｓnapfzz",
+            "app\u{202e}gnp",
+            "app\nname",
+            "<b>app</b>",
+            "Payments",
+            "Admin Console",
+        ] {
+            assert!(client_name_problem(bad).is_some(), "{bad:?}");
+        }
+        assert!(dcr_name(&json!({ "client_name": "Snapfzz Support" })).is_err());
+        assert_eq!(dcr_name(&json!({})).unwrap(), "Unnamed app");
+        assert_eq!(
+            dcr_name(&json!({ "client_name": " My App " })).unwrap(),
+            "My App"
+        );
+    }
+
+    #[test]
+    fn fetched_metadata_names_fall_back_to_the_host() {
+        let id = "https://app.example.com/client.json";
+        assert_eq!(cimd_display_name("My App", id), "My App");
+        assert_eq!(cimd_display_name("Snapfzz Official", id), "app.example.com");
+        assert_eq!(cimd_display_name("https://x.io", id), "app.example.com");
+    }
+
+    #[test]
+    fn refresh_reuse_has_a_short_grace_for_lost_responses() {
+        assert!(!is_reuse(1_000, 1_000 + REUSE_GRACE_MS));
+        assert!(is_reuse(1_000, 1_000 + REUSE_GRACE_MS + 1));
+        assert!(!is_reuse(1_000, 900), "a clock step back is not a reuse");
     }
 
     #[test]

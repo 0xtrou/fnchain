@@ -1,16 +1,19 @@
-//! `gbx-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
+//! `snapfzz-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
 //! plus internal endpoints for the gateway and billing.
 
+mod cleanup;
 mod connections;
 mod email;
 mod keys;
 mod oauth;
+mod passkeys;
 mod signin;
+mod social;
 mod token;
 
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "identity";
@@ -29,7 +32,7 @@ impl AccountRow {
     pub fn to_json(&self) -> serde_json::Value {
         serde_json::json!({
             "id": self.id, "email": self.email, "name": self.name,
-            "created_at": gbx_shared_core::time::rfc3339(self.created_at),
+            "created_at": snapfzz_shared_core::time::rfc3339(self.created_at),
         })
     }
 }
@@ -43,7 +46,7 @@ pub fn db(env: &Env) -> Result<worker::D1Database, ApiError> {
 pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     let secret = edge::secret(env, "SESSION_SECRET")?;
-    let s = gbx_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
     let row: Option<AccountRow> = edge::d1::first(
         &db,
@@ -68,7 +71,10 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
     let started = edge::now_ms();
     let path = req.path();
     let method = req.method();
-    let result = route(&mut req, &env, &method, &path, &rid).await;
+    let result = match edge::check_environment(&env) {
+        Ok(()) => route(&mut req, &env, &method, &path, &rid).await,
+        Err(e) => Err(e),
+    };
     let status = match &result {
         Ok(r) => r.status_code(),
         Err(e) => e.status(),
@@ -80,7 +86,7 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
         serde_json::json!({ "method": method.to_string(), "path": path, "status": status, "code": code,
             "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
-    let mut res = edge::respond(result, &rid)?;
+    let mut res = edge::respond(result, DOMAIN, &rid)?;
     if path.starts_with("/oauth/") || path.starts_with("/.well-known/") {
         cors(&mut res)?;
     }
@@ -116,9 +122,10 @@ fn oauth_reply(
     };
     match r {
         Ok(v) => wrap(status, &v),
-        Err(e) if e.code().starts_with("identity.oauth") => {
-            wrap(e.status(), &gbx_identity_core::oauth::oauth_error_body(&e))
-        }
+        Err(e) if e.code().starts_with("identity.oauth") => wrap(
+            e.status(),
+            &snapfzz_identity_core::oauth::oauth_error_body(&e),
+        ),
         Err(e) => Err(e),
     }
 }
@@ -139,12 +146,30 @@ async fn route(
             out(200, signin::magic_link(req, env).await?)
         }
         (Method::Post, ["v1", "auth", "verify"]) => out(200, signin::verify(req, env).await?),
+        (Method::Get, ["v1", "auth", "providers"]) => out(200, social::providers(env)),
+        (Method::Get, ["v1", "auth", "social", p, "start"]) => social::start(req, env, p).await,
+        (Method::Get, ["v1", "auth", "social", p, "callback"])
+        | (Method::Post, ["v1", "auth", "social", p @ "apple", "callback"]) => {
+            social::callback(req, env, p).await
+        }
         (Method::Post, ["v1", "auth", "logout"]) => {
             signin::logout(req, env).await?;
             Ok(Response::empty()
                 .map_err(edge::internal("response"))?
                 .with_status(204))
         }
+        (Method::Post, ["v1", "auth", "passkey", "options"]) => {
+            out(200, passkeys::auth_options(req, env).await?)
+        }
+        (Method::Post, ["v1", "auth", "passkey", "verify"]) => {
+            out(200, passkeys::auth_verify(req, env).await?)
+        }
+        (Method::Post, ["v1", "passkeys", "options"]) => {
+            out(200, passkeys::register_options(req, env).await?)
+        }
+        (Method::Get, ["v1", "passkeys"]) => out(200, passkeys::list(req, env).await?),
+        (Method::Post, ["v1", "passkeys"]) => out(201, passkeys::register(req, env).await?),
+        (Method::Delete, ["v1", "passkeys", id]) => out(200, passkeys::delete(req, env, id).await?),
         (Method::Get, ["v1", "me"]) => {
             let a = session_account(req, env).await?;
             out(200, serde_json::json!({ "account": a.to_json() }))
@@ -153,10 +178,7 @@ async fn route(
         (Method::Post, ["v1", "keys"]) => out(201, keys::create(req, env).await?),
         (Method::Post, ["v1", "keys", id, "roll"]) => out(200, keys::roll(req, env, id).await?),
         (Method::Delete, ["v1", "keys", id]) => out(200, keys::revoke(req, env, id).await?),
-        (Method::Post, ["internal", "keys", "lookup"]) => {
-            edge::require_internal(req, env)?;
-            out(200, keys::lookup(req, env).await?)
-        }
+        (Method::Post, ["internal", "keys", "lookup"]) => out(200, keys::lookup(req, env).await?),
         (Method::Post, ["internal", "sessions", "verify"]) => {
             // Other Workers forward the dashboard's bearer token here.
             edge::require_internal(req, env)?;
@@ -204,8 +226,11 @@ async fn route(
         (Method::Delete, ["v1", "connections", id]) => {
             out(200, connections::disconnect(req, env, id).await?)
         }
-        (Method::Post, ["internal", "tokens", "lookup"]) => {
+        (Method::Post, ["internal", "cleanup"]) => {
             edge::require_internal(req, env)?;
+            out(200, cleanup::run(env).await?)
+        }
+        (Method::Post, ["internal", "tokens", "lookup"]) => {
             out(200, token::lookup(req, env).await?)
         }
         (Method::Get, ["internal", "connections", id]) => {
@@ -214,7 +239,7 @@ async fn route(
         }
         (Method::Get, ["health"]) => out(
             200,
-            serde_json::json!({ "ok": true, "version": gbx_shared_core::VERSION }),
+            serde_json::json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }

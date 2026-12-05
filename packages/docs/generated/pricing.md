@@ -1,8 +1,8 @@
 # Pricing reference
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
-From `packages/pricing/*.json` (version `97ba00f28029`).
+From `packages/pricing/*.json` (version `6d912cc325df`).
 
 ## Plans
 
@@ -44,7 +44,7 @@ Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100,000 credits a month,
 | Keep unused credits 3 months | lite | yes |
 | No agent markup | lite | not yet |
 | 30-day logs and retries | lite | not yet |
-| Merkle airdrop | pro | yes |
+| Merkle distribution | pro | yes |
 | Priority queue | pro | not yet |
 | White-label cards | pro | not yet |
 | Dedicated engineer | max | not yet |

@@ -1,6 +1,6 @@
 # `invalid_session`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Session is not valid.**
 
@@ -27,7 +27,7 @@ Sign in again.
 {
   "error": {
     "code": "invalid_session",
-    "docs": "https://gumpbox.com/docs/errors/invalid_session",
+    "docs": "https://snapfzz.com/docs/errors/invalid_session",
     "fix": "Sign in again.",
     "message": "Session is not valid",
     "request_id": "req_0190…",

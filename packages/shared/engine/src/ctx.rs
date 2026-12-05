@@ -3,8 +3,8 @@
 //! the golden-vector runner fills with recorded answers.
 
 use futures::future::LocalBoxFuture;
-use gbx_shared_core::{ApiError, codes};
 use serde_json::Value;
+use snapfzz_shared_core::{ApiError, codes};
 use std::rc::Rc;
 
 /// JSON-RPC to a chain node. `network` is the catalog chain or a named network

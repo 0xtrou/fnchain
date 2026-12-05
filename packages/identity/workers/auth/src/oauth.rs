@@ -3,23 +3,30 @@
 //! documents), and the consent endpoints the web app calls.
 
 use crate::{db, session_account};
-use gbx_identity_core::errors::{
-    AUTH_CODE_TTL_MS, MAX_DAILY_LIMIT_USD_CENTS, OAUTH_CLIENT_UNREACHABLE, OAUTH_INVALID_CLIENT,
-};
-use gbx_identity_core::oauth as o;
-use gbx_identity_core::token_hash;
-use gbx_shared_core::{ApiError, codes, ids};
-use gbx_shared_edge::{self as edge, d1::P};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use worker::{Env, Method, Request};
+use snapfzz_identity_core::errors::{
+    AUTH_CODE_TTL_MS, MAX_DAILY_LIMIT_USD_CENTS, OAUTH_CLIENT_UNREACHABLE, OAUTH_INVALID_CLIENT,
+};
+use snapfzz_identity_core::oauth as o;
+use snapfzz_identity_core::token_hash;
+use snapfzz_shared_core::{ApiError, codes, ids};
+use snapfzz_shared_edge::{self as edge, d1::P};
+use worker::{Env, Request};
 
 /// How long a fetched client metadata document is trusted.
 const CIMD_TTL_MS: i64 = 60 * 60 * 1000;
 /// Largest client metadata document we read.
 const CIMD_MAX_BYTES: usize = 64 * 1024;
+/// How long we wait for a client metadata document.
+const CIMD_TIMEOUT_MS: u64 = 3_000;
+/// Most client metadata documents fetched per hour, platform wide. Fetches
+/// only happen when a signed-in person starts an authorization.
+const MAX_CIMD_FETCH_PER_HOUR: i64 = 120;
 /// Most dynamic registrations per hour, platform wide.
 const MAX_DCR_PER_HOUR: i64 = 200;
+/// Most dynamic registrations per hour from one address.
+const MAX_DCR_PER_IP_PER_HOUR: i64 = 10;
 
 pub fn issuer(env: &Env) -> String {
     edge::var(env, "OAUTH_ISSUER").unwrap_or_else(|| "http://127.0.0.1:8788".into())
@@ -60,7 +67,11 @@ pub struct Client {
     pub name: String,
     pub redirect_uris: Vec<String>,
     /// True when the client id is an https URL whose host serves the document.
+    /// That says where the app is hosted, not who runs it: consent shows the
+    /// host, and a self-registered (`dcr`) app is shown as unverified.
     pub verified: bool,
+    /// `dcr` or `cimd`.
+    pub kind: String,
 }
 
 #[derive(Deserialize)]
@@ -76,6 +87,7 @@ impl ClientRow {
     fn into_client(self) -> Client {
         Client {
             verified: self.kind == "cimd",
+            kind: self.kind,
             id: self.id,
             name: self.name,
             redirect_uris: serde_json::from_str(&self.redirect_uris).unwrap_or_default(),
@@ -94,22 +106,38 @@ async fn stored_client(env: &Env, id: &str) -> Result<Option<ClientRow>, ApiErro
 
 async fn fetch_cimd(env: &Env, client_id: &str) -> Result<Client, ApiError> {
     let unreachable = |m: &str| ApiError::new(&OAUTH_CLIENT_UNREACHABLE, m.to_string());
-    let (status, text) = edge::https(
-        Method::Get,
+    // Every fetch is a request we make for a stranger's URL: bounded in number,
+    // time and size, and redirects are not followed.
+    #[derive(Deserialize)]
+    struct Count {
+        n: i64,
+    }
+    let recent: Option<Count> = edge::d1::first(
+        &db(env)?,
+        "SELECT COUNT(*) AS n FROM oauth_client WHERE kind = 'cimd' AND fetched_at > ?1",
+        &[(edge::now_ms() - 3_600_000).into()],
+    )
+    .await?;
+    if recent.map_or(0, |c| c.n) >= MAX_CIMD_FETCH_PER_HOUR {
+        return Err(ApiError::of(&codes::RATE_LIMITED).with("retry_after_s", 600));
+    }
+    let (status, bytes) = edge::https_get_limited(
         client_id,
-        &[("Accept", "application/json".into())],
-        None,
+        "application/json",
+        CIMD_MAX_BYTES,
+        CIMD_TIMEOUT_MS,
     )
     .await
-    .map_err(|_| unreachable("The client metadata document did not answer."))?;
-    if status != 200 || text.len() > CIMD_MAX_BYTES {
-        return Err(unreachable(
-            "The client metadata document is missing or too large.",
-        ));
+    .map_err(|_| {
+        unreachable("The client metadata document did not answer in time, or is too large.")
+    })?;
+    if status != 200 {
+        return Err(unreachable("The client metadata document is missing."));
     }
-    let doc: Value = serde_json::from_str(&text)
+    let doc: Value = serde_json::from_slice(&bytes)
         .map_err(|_| unreachable("The client metadata document is not JSON."))?;
-    let meta = o::parse_cimd(client_id, &doc)?;
+    let mut meta = o::parse_cimd(client_id, &doc)?;
+    meta.name = o::cimd_display_name(&meta.name, client_id);
     let uris = serde_json::to_string(&meta.redirect_uris).map_err(edge::internal("json"))?;
     edge::d1::run(
         &db(env)?,
@@ -123,10 +151,26 @@ async fn fetch_cimd(env: &Env, client_id: &str) -> Result<Client, ApiError> {
         name: meta.name,
         redirect_uris: meta.redirect_uris,
         verified: true,
+        kind: "cimd".into(),
     })
 }
 
-/// Resolve a `client_id`: a registered client, or an https client metadata URL
+/// A client that is already known, for the token endpoint. It never fetches
+/// anything and never writes: the endpoint has no sign-in, so a stranger must
+/// not be able to make us fetch a URL or store a row (M3). A client metadata
+/// URL is known once a signed-in person has started an authorization with it.
+pub async fn known_client(env: &Env, client_id: &str) -> Result<Client, ApiError> {
+    if client_id.is_empty() || client_id.len() > 300 {
+        return Err(ApiError::of(&OAUTH_INVALID_CLIENT));
+    }
+    stored_client(env, client_id)
+        .await?
+        .map(ClientRow::into_client)
+        .ok_or_else(|| ApiError::of(&OAUTH_INVALID_CLIENT))
+}
+
+/// Resolve a `client_id` for an authorization request, which has a signed-in
+/// person behind it: a registered client, or an https client metadata URL
 /// (fetched and cached for an hour; a stale copy is used when the fetch fails).
 pub async fn client(env: &Env, client_id: &str) -> Result<Client, ApiError> {
     let unknown = || ApiError::of(&OAUTH_INVALID_CLIENT);
@@ -156,8 +200,16 @@ pub async fn client(env: &Env, client_id: &str) -> Result<Client, ApiError> {
 
 /// `POST /oauth/register` (RFC 7591), public clients only.
 pub async fn register(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let doc: Value = edge::read_json(req).await?;
-    let meta = o::parse_client_metadata(&doc)?;
+    let doc: Value = edge::read_small_json(req).await?;
+    let mut meta = o::parse_client_metadata(&doc)?;
+    // A self-registered app picks its own name, so the name is held to rules (M4).
+    meta.name = o::dcr_name(&doc)?;
+    if let Some(ip) = edge::client_ip(req)
+        && let Err(retry) =
+            edge::rate_limit(env, "dcr-ip", &ip, MAX_DCR_PER_IP_PER_HOUR, 3600).await
+    {
+        return Err(ApiError::of(&codes::RATE_LIMITED).with("retry_after_s", retry));
+    }
     #[derive(Deserialize)]
     struct Count {
         n: i64,
@@ -243,7 +295,7 @@ async fn check(env: &Env, p: &AuthParams) -> Result<Checked, ApiError> {
     if p.resource.as_deref().is_some_and(|r| r != resource(env)) {
         return Err(ApiError::invalid(
             "resource",
-            "Tokens are only issued for the Gumpbox MCP server.",
+            "Tokens are only issued for the Snapfzz MCP server.",
         ));
     }
     let scopes = o::parse_scopes(&p.scope)?;
@@ -264,8 +316,18 @@ pub async fn authorize_info(req: &Request, env: &Env) -> Result<Value, ApiError>
         .iter()
         .filter(|s| c.scopes.contains(&s.id))
         .collect();
+    // An app that registered itself, or any app we know only by its own words,
+    // is not vouched for by us: the consent page says so.
+    let warning = if c.client.verified {
+        None
+    } else {
+        Some(
+            "This app registered itself. Snapfzz has not checked who runs it. Continue only if you started this connection.",
+        )
+    };
     Ok(json!({
         "client_id": c.client.id, "client_name": c.client.name, "verified": c.client.verified,
+        "client_kind": c.client.kind, "warning": warning,
         "redirect_host": o::redirect_host(&p.redirect_uri), "scopes": scopes,
     }))
 }
@@ -293,7 +355,7 @@ pub fn check_limit(v: Option<i64>) -> Result<Option<i64>, ApiError> {
 /// `POST /v1/oauth/authorize`
 pub async fn authorize(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let a = session_account(req, env).await?;
-    let d: Decision = edge::read_json(req).await?;
+    let d: Decision = edge::read_small_json(req).await?;
     let p = &d.params;
     let c = check(env, p).await?;
     let iss = issuer(env);

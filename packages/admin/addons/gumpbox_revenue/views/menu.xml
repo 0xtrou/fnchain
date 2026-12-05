@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-  <menuitem id="menu_gumpbox_revenue" name="Revenue" parent="gumpbox_admin.menu_gumpbox_root" sequence="50"/>
-  <menuitem id="menu_gumpbox_revenue_dashboard" name="Dashboard" parent="menu_gumpbox_revenue" action="action_gumpbox_revenue_dashboard" sequence="10"/>
-  <menuitem id="menu_gumpbox_revenue_net_new" name="Net new MRR" parent="menu_gumpbox_revenue" action="action_gumpbox_revenue_net_new" sequence="20"/>
-  <menuitem id="menu_gumpbox_revenue_churn" name="Churn" parent="menu_gumpbox_revenue" action="action_gumpbox_churn" sequence="30"/>
-  <menuitem id="menu_gumpbox_revenue_x402" name="x402 revenue" parent="menu_gumpbox_revenue" action="action_gumpbox_x402_revenue" sequence="40"/>
-</odoo>

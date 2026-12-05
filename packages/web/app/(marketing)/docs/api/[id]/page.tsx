@@ -25,7 +25,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
   const [method = "POST", rawPath = ""] = api.endpoint.split(" ");
   const sampleChain = api.chain === "multi" ? "evm" : api.chain;
   const path = rawPath.replace("{chain}", sampleChain);
-  const curl = `curl -s -X ${method} ${API_URL}${path} \\\n  -H "Authorization: Bearer $GUMPBOX_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ ... }'`;
+  const curl = `curl -s -X ${method} ${API_URL}${path} \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ ... }'`;
   const credits = api.credits_per_call;
   return (
     <DocsShell active="/docs/api">

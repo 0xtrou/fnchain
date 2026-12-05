@@ -5,13 +5,13 @@
 use crate::account::{self, Reserved};
 use crate::keys;
 use futures::future::{Either, select};
-use gbx_gateway_core::{CallPlan, KeyInfo, ReserveReply, ReserveRequest, meta, plan};
-use gbx_shared_core::catalog::Catalog;
-use gbx_shared_core::error::RemoteError;
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, codes, time};
-use gbx_shared_edge::{self as edge, InternalCall};
 use serde_json::{Map, Value};
+use snapfzz_gateway_core::{CallPlan, KeyInfo, ReserveReply, ReserveRequest, meta, plan};
+use snapfzz_shared_core::catalog::Catalog;
+use snapfzz_shared_core::error::RemoteError;
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, codes, time};
+use snapfzz_shared_edge::{self as edge, InternalCall};
 use std::time::Duration;
 use worker::{Delay, Env, Method, Request};
 
@@ -28,12 +28,17 @@ pub struct Trace {
     pub deprecation: Option<(String, Option<String>)>,
     /// Status of the domain Worker's answer; `None` when it never answered.
     pub upstream_status: Option<u16>,
+    /// The request carried a valid internal signature, which covers its body.
+    /// Only then is `X-Snapfzz-Channel` believed (the MCP Worker sets it).
+    pub internal_signed: bool,
 }
 
 /// A failed request: status and a FR-GW-5 body, from us or passed through.
 pub struct Failure {
     pub status: u16,
     pub body: Value,
+    /// Detail for the log when the client was given a generic message.
+    pub detail: Option<String>,
 }
 
 impl From<ApiError> for Failure {
@@ -41,6 +46,9 @@ impl From<ApiError> for Failure {
         Failure {
             status: e.status(),
             body: e.to_json(None),
+            detail: e
+                .hides_detail()
+                .then(|| format!("{}: {}", e.code(), e.message)),
         }
     }
 }
@@ -50,12 +58,59 @@ impl Failure {
     /// domain codes (`evm.invalid_hex`) and extras (`pay_url`) survive. A
     /// non-2xx answer without an error body is `upstream_unavailable`.
     fn remote(status: u16, body: Value) -> Failure {
-        if status >= 400 && RemoteError::parse(status, body.clone()).is_some() {
-            Failure { status, body }
-        } else {
-            ApiError::upstream(format!("upstream answered {status} without an error body")).into()
+        match well_formed(status, &body) {
+            Some(body) => Failure {
+                status,
+                body,
+                detail: None,
+            },
+            None => ApiError::upstream(format!(
+                "upstream answered {status} without a well-formed error body"
+            ))
+            .into(),
         }
     }
+}
+
+/// Largest error body passed through. Ours are a few hundred bytes.
+const MAX_ERROR_BODY: usize = 8 * 1024;
+
+/// An error body from one of our own Workers, or `None`. Only the FR-GW-5 shape
+/// is passed through: a known `type` whose status matches, a registry-style
+/// `code`, and a short `message`; anything else (an HTML page, a stack trace,
+/// a body from a provider that slipped through) becomes `upstream_unavailable`.
+/// `internal` and `upstream_unavailable` bodies get their generic message.
+pub fn well_formed(status: u16, body: &Value) -> Option<Value> {
+    if !(400..600).contains(&status) || body.to_string().len() > MAX_ERROR_BODY {
+        return None;
+    }
+    let remote = RemoteError::parse(status, body.clone())?;
+    let e = body.get("error")?.as_object()?;
+    let code_ok = !remote.code.is_empty()
+        && remote.code.len() <= 64
+        && remote
+            .code
+            .chars()
+            .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_' || c == '.');
+    let message_ok = e
+        .get("message")
+        .and_then(Value::as_str)
+        .is_some_and(|m| m.len() <= 1_000);
+    if !code_ok || !message_ok || remote.kind.status() != status {
+        return None;
+    }
+    let mut out = body.clone();
+    if remote.code == codes::INTERNAL.code || remote.code == codes::UPSTREAM_UNAVAILABLE.code {
+        let generic = if remote.code == codes::INTERNAL.code {
+            snapfzz_shared_core::error::PUBLIC_INTERNAL
+        } else {
+            snapfzz_shared_core::error::PUBLIC_UPSTREAM
+        };
+        out.get_mut("error")?
+            .as_object_mut()?
+            .insert("message".into(), generic.into());
+    }
+    Some(out)
 }
 
 pub struct Success {
@@ -68,13 +123,16 @@ fn header(req: &Request, name: &str) -> Option<String> {
     req.headers().get(name).ok().flatten()
 }
 
-/// The JSON input: the body for POST, the query string for GET.
-async fn input(req: &mut Request, method: &str) -> Result<Value, ApiError> {
-    if let Some(n) = header(req, "Content-Length").and_then(|l| l.parse::<usize>().ok())
-        && n > edge::MAX_BODY
-    {
-        return Err(ApiError::of(&codes::BODY_TOO_LARGE));
-    }
+/// The JSON input: the body for POST, the query string for GET. The body is
+/// read once, capped, and the internal signature (which covers it) is checked.
+async fn input(
+    req: &mut Request,
+    env: &Env,
+    method: &str,
+    t: &mut Trace,
+) -> Result<Value, ApiError> {
+    let raw = edge::read_body(req, edge::MAX_BODY).await?;
+    t.internal_signed = edge::internal_signed(req, env, &raw);
     if method.eq_ignore_ascii_case("GET") {
         let mut m = Map::new();
         if let Ok(u) = req.url() {
@@ -84,7 +142,7 @@ async fn input(req: &mut Request, method: &str) -> Result<Value, ApiError> {
         }
         return Ok(Value::Object(m));
     }
-    edge::read_json(req).await
+    edge::parse_json(&raw)
 }
 
 /// Forward to the domain Worker. A Worker that does not answer in time counts
@@ -103,15 +161,15 @@ async fn forward(
             path: "/internal/call".into(),
             body: Some(input),
             headers: vec![
-                ("X-Gbx-Api-Id", plan.api.id.clone()),
-                ("X-Gbx-Api-Version", plan.version.major.to_string()),
+                ("X-Snapfzz-Api-Id", plan.api.id.clone()),
+                ("X-Snapfzz-Api-Version", plan.version.major.to_string()),
                 ("X-Request-Id", rid.to_string()),
             ],
         },
     );
     let limit_ms = edge::var(env, "UPSTREAM_TIMEOUT_MS")
         .and_then(|v| v.parse::<u64>().ok())
-        .unwrap_or(gbx_gateway_core::UPSTREAM_TIMEOUT_MS);
+        .unwrap_or(snapfzz_gateway_core::UPSTREAM_TIMEOUT_MS);
     let timeout = Delay::from(Duration::from_millis(limit_ms));
     futures::pin_mut!(call, timeout);
     match select(call, timeout).await {
@@ -139,9 +197,11 @@ pub async fn run(
 
     let who = keys::authenticate(req, env).await?;
     t.account = Some(who.clone());
+    // A connection calls APIs only if the person granted it `apis`.
+    who.require_scope("apis")?;
 
     let today = time::date(edge::now_ms());
-    let wanted = header(req, "Gumpbox-Version");
+    let wanted = header(req, "Snapfzz-Version");
     let plan = plan::plan(matched, Pricing::get(), wanted.as_deref(), &today)?;
     t.api_version = plan.version.major;
     t.tier = plan.tier.to_string();
@@ -155,7 +215,7 @@ pub async fn run(
         )
         .into());
     }
-    let body = input(req, matched.api.method()).await?;
+    let body = input(req, env, matched.api.method(), t).await?;
 
     let held = account::reserve(
         env,
@@ -166,12 +226,16 @@ pub async fn run(
             api_version: plan.version.major,
             key_id: who.key_id.clone(),
             list_credits: plan.list_credits,
+            daily_limit_credits: who.daily_limit_credits,
         },
     )
     .await?;
     match held {
         Reserved::Held(r) => t.reservation = Some(r),
-        Reserved::Refused { status, body } => return Err(Failure::remote(status, body)),
+        Reserved::Refused { status, mut body } => {
+            who.redact_error(&mut body);
+            return Err(Failure::remote(status, body));
+        }
     }
 
     let reply = match forward(env, &plan, rid, body).await {

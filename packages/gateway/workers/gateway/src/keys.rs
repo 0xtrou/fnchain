@@ -1,11 +1,18 @@
 //! Step 3 of the lifecycle: key → account. KV first, identity on a miss.
 
-use gbx_gateway_core::KeyInfo;
-use gbx_gateway_core::auth::parse_authorization;
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_gateway_core::auth::parse_authorization;
+use snapfzz_gateway_core::{KeyInfo, NegativeCache};
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge as edge;
+use std::cell::RefCell;
 use worker::{Env, Method, Request};
+
+thread_local! {
+    /// Unknown credentials, per isolate (M2). Not in KV: a flood of random keys
+    /// would turn into a flood of KV writes.
+    static UNKNOWN: RefCell<NegativeCache> = RefCell::new(NegativeCache::default());
+}
 
 async fn cached(env: &Env, hash: &str) -> Option<KeyInfo> {
     let kv = env.kv("KEYS").ok()?;
@@ -51,10 +58,29 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError>
     let header = req.headers().get("Authorization").ok().flatten();
     let (key, mode) = parse_authorization(header.as_deref())?;
     let pepper = edge::secret(env, "KEY_PEPPER")?;
-    let hash = gbx_identity_core::key_hash(&pepper, &key);
-    let info = match cached(env, &hash).await {
+    let hash = snapfzz_identity_core::key_hash(&pepper, &key);
+    let now = edge::now_ms();
+    if UNKNOWN.with(|u| u.borrow_mut().is_known_bad(&hash, now)) {
+        return Err(ApiError::of(&codes::INVALID_KEY));
+    }
+    // An OAuth entry cached before scopes existed is looked up again.
+    let info = match cached(env, &hash).await.filter(|i| !i.is_stale_for(&key)) {
         Some(i) => i,
-        None => lookup(env, &hash, gbx_gateway_core::auth::is_access_token(&key)).await?,
+        None => match lookup(
+            env,
+            &hash,
+            snapfzz_gateway_core::auth::is_access_token(&key),
+        )
+        .await
+        {
+            Ok(i) => i,
+            Err(e) => {
+                if e.code() == codes::INVALID_KEY.code {
+                    UNKNOWN.with(|u| u.borrow_mut().remember(&hash, now));
+                }
+                return Err(e);
+            }
+        },
     };
     info.accept(mode)
 }

@@ -149,15 +149,15 @@
     },
     {
       "id": "merkle_monthly",
-      "name": "Merkle airdrop",
-      "description": "One airdrop a month, up to 200,000 rows",
-      "name_vi": "Merkle airdrop",
+      "name": "Merkle distribution",
+      "description": "One distribution list a month, up to 200,000 rows",
+      "name_vi": "Merkle distribution",
       "description_vi": "1 đợt mỗi tháng, đến 200 nghìn dòng",
       "list_value_usd_month": 99,
       "min_plan": "pro",
       "effect": {
         "type": "monthly_free_calls",
-        "api": "evm.merkle.airdrop",
+        "api": "evm.merkle.distribution",
         "calls": 1,
         "max_rows": 200000
       }
