@@ -7,6 +7,7 @@
 | UI design canvas: <https://claude.ai/artifact/7VPXk6KgGKYitfSfUVwfKo> (private to the owner) | Visual direction for the website and dashboard ([ADR-013](../../adrs/ADR-013-international-market-english-first.md)) | Full SaaS site, awaiting owner review. Marketing: Home, Pricing, Docs (Connect an agent), Blog, Legal (Terms), Sign in. App: Overview, Settings / API keys, Billing, Draws, Pay link. Shared components: Nav, Footer, App sidebar |
 | Canvas snapshot in the repo: [`packages/design-system/canvas/`](../../../packages/design-system/canvas/README.md) | Page files and `site.css` from the canvas, for `packages/web` | Snapshot 2026-12-05 |
 | Console API: [`console-api.md`](console-api.md) | Contract between `packages/web` and the auth, billing and read Workers | Draft for implementation |
+- [`internal-contracts.md`](internal-contracts.md): how the Workers call each other: ports, bindings, AccountDO protocol, raw events, feedback.
 | Architecture overview: <https://claude.ai/artifact/BBa38yjwdWRJDhQP284DTW> (private to the owner) | One page on the request path, Workers, billing, data placement, runtimes and capacity ([ADR-014](../../adrs/ADR-014-workers-per-module-and-split-data-stores.md) to [ADR-017](../../adrs/ADR-017-chain-runtimes-and-self-hosted-nodes.md)) | Published 2026-12-05 |
 
 Decisions behind these: [ADR-012](../../adrs/ADR-012-agent-first-mcp-and-llm-search.md) (agent-first, MCP + LLM search in Phase 1) and [ADR-013](../../adrs/ADR-013-international-market-english-first.md) (international, English-first).
