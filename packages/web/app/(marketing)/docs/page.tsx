@@ -22,6 +22,7 @@ const tabs: AgentTab[] = [
   { name: "Droid", cmd: `droid mcp add snapfzz ${u} --type http\ndroid mcp auth snapfzz`, note: "Factory Droid CLI." },
   { name: "Amp", cmd: `amp mcp add snapfzz ${u}`, note: "Sign-in opens on first use." },
   { name: "Cline", cmd: `cline mcp add snapfzz ${u} --transport http`, note: "Then choose Authorize in the MCP panel." },
+  { name: "All agents", cmd: "npx snapfzz mcp install", note: "Finds the agents on this machine and adds the server to each." },
 ];
 
 const oneClick = [
@@ -46,6 +47,7 @@ export default function DocsPage() {
         { id: "one-click", label: "Add in one click" },
         { id: "command", label: "Add with a command" },
         { id: "api-key", label: "Use an API key instead" },
+        { id: "cli", label: "CLI" },
         { id: "http", label: "HTTP and curl" },
       ]}
     >
@@ -92,6 +94,10 @@ export default function DocsPage() {
         For CI or machines without a browser. Create a key under <Link href="/app/keys" style={{ textDecoration: "underline" }}>API keys</Link> and send it as a header.
       </p>
       <pre className="code">{`claude mcp add --transport http snapfzz \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY"`}</pre>
+
+      <h2 id="cli" className="docs-h2">CLI</h2>
+      <p className="muted">The CLI installs the MCP server into every agent it finds on your machine.</p>
+      <pre className="code">npx snapfzz mcp install</pre>
 
       <h2 id="http" className="docs-h2">HTTP and curl</h2>
       <p className="muted">
