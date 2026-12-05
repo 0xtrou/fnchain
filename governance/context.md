@@ -5,7 +5,7 @@ One-page summary for every agent. Read it first, and update it when something du
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Credit redenominated to USD 0.01 with millicredits inside (DEC-042, ADR-029). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. Audit log and feedback tickets deployed (ADR-031, ADR-032, DEC-045, DEC-046); LLM crawlers allowed pending a Bot Management token (DEC-047). Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Credit redenominated to USD 0.01 with millicredits inside (DEC-042, ADR-029). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Snapfzz (https://snapfzz.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
@@ -94,9 +94,9 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-030](adrs/ADR-030-uptime-probe-and-status-page.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-044](decisions/DEC-044-public-uptime-page.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-023](memory/MEM-023-status-probe-limits.md).
+- ADR: [ADR-032](adrs/ADR-032-feedback-tickets-as-conversations.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-047](decisions/DEC-047-llm-crawlers-may-index-public-pages.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md).
 
 ## Open decisions (founder)
 | DEC | Question |
