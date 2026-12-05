@@ -21,8 +21,17 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 
 ## State
 - Building the MVP (DEC-020): EVM first, full business flow. Branch `claude/gifted-goldberg-4y7db7`.
-  - Done: Rust workspace, `packages/shared/core` (error registry, catalog, pricing, raw event, ids, internal auth, time, versions, feedback tokens), `packages/shared/engine` (API builder and engine, ADR-027), `packages/shared/edge` (Worker helpers, `serve`), `gbx-docs` generator with per-version docs and schema lock, husky gate, identity (auth Worker).
-  - UI: a separate session builds `packages/web` on branch `claude/web-ui-mvp` against [`console-api.md`](product/design/console-api.md).
+  - Done: the whole Phase 0 business flow, EVM first, in one PR ([#2](https://github.com/Gumpbox/gumpbox-api-platform/pull/2)):
+    - shared core, edge helpers and the API engine (ADR-027);
+    - identity (magic link, sessions, keys, OAuth for MCP apps);
+    - billing (AccountDO, plans, top-ups, dev and Polar checkout, webhooks, draws, benefits, pay links, ledger, Odoo admin API);
+    - gateway (keys, versions, reserve/commit/release, feedback URLs, raw events);
+    - feedback, usage (indexer and read), MCP (four tools);
+    - EVM: 9 APIs, v1;
+    - web wired to the real backend.
+  - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
+  - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
+  - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
 ## Admin (ADR-023, DEC-024, DEC-025)
@@ -81,7 +90,7 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 ## Chain heads
 - ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-030](decisions/DEC-030-api-engine.md). Open: DEC-001 to DEC-014, DEC-029 (email provider).
-- MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
+- MEM: [MEM-015](memory/MEM-015-local-dev-stack.md).
 
 ## Open decisions (founder)
 | DEC | Question |
