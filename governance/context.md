@@ -1,0 +1,90 @@
+# Gumpbox API Platform — Context
+
+One-page summary for every agent. Read it first, and update it when something durable changes. Facts are marked:
+- **[Founder]**: stated by the founder;
+- **[Research]**: has a source and a date;
+- **[Hypothesis]**: not verified.
+
+Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+
+## What it is
+- [Founder] A crypto API-as-a-service under Gumpbox (https://gumpbox.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
+- [Founder] **Credits and pricing:**
+  - credits under exactly three plans, LITE / PRO / MAX, each with chosen benefits and gacha pulls (ADR-004);
+  - x402 pay-per-call for agents.
+- [Founder] **First promotion:** the Year-end sale, 55% off yearly and 35% off monthly (DEC-017). Its assumptions are still open (DEC-014).
+- [Founder] **Agent-first:** agents use the service; people watch and pay.
+  - "Pay dễ dàng cho human, sử dụng dịch vụ dễ dàng cho agent."
+  - MCP, CLI and LLM search come first (ADR-012).
+  - Every flow works for an agent without a web page. Every payment is one step for a person: the agent hands them a `pay_url`.
+- [Founder] **International market:** the product and the repo are in English (ADR-013).
+
+## State
+- Design complete. No application code yet. Next: Phase 0 (foundation) in the [SRS](product/specs/SRS.md#7-release-plan).
+- Open PR: [Gumpbox/gumpbox-api-platform#1](https://github.com/Gumpbox/gumpbox-api-platform/pull/1) (design, architecture, billing, layout).
+
+## Architecture (ADR-014 to ADR-017)
+- **Workers:** one Worker per module. Chain Workers are stateless.
+- **Billing:**
+  - The gateway admits requests from credit leases.
+  - The only per-request write is one raw event to Basin Pipelines (Iceberg on R2).
+  - `indexer` aggregates the events every minute and settles idempotently.
+- **Data:**
+  - D1 is the record for user and transactional data, including the sharded credit ledger.
+  - The AccountDO is a cache that can be rebuilt.
+  - Write-once chain data is stored on R2 as Parquet.
+- **Runtimes:**
+  - revm in Workers;
+  - LiteSVM, solc, the TON emulator and toolchains in Containers;
+  - Sui simulation over provider gRPC;
+  - rust-bitcoin.
+- **Nodes:** no self-hosted nodes at launch. Provider RPC covers every API that reads chain state.
+- Full write-up: [`product/design/architecture.md`](product/design/architecture.md).
+
+## Founder preferences
+- [Founder] **Language:** writes in Vietnamese, addressed as "anh"; the agent is "em".
+- [Founder] **Answers:** short and concrete, with one recommendation, not a survey of options. Ask only when blocked.
+- [Founder] **Wording:** follow the `gumpbox-wording` skill in gumpbox-hq (DEC-037 there). The founder calls hype and filler "slop": no taglines, no marketing adjectives, short sentence-case labels.
+- [Founder] **Visual taste:**
+  - Rejected the Gumpbox console design system (yellow, Binance-style) as "xấu, taste khác", and a dark terminal-style site as "kỳ cục".
+  - Wants a normal SaaS site, with both light and dark mode.
+  - Reference: Tripo Studio for pricing and draws.
+  - The logo reuses the existing Gumpbox mark (gumpbox-hq DEC-047).
+  - Canvas: [`product/design/README.md`](product/design/README.md).
+- [Founder] **Product taste:**
+  - Functional APIs that scale with compute and logic. No detection, labelling or data moats (ADR-001).
+  - Wedges that an "LLM wrapper" can't easily copy.
+  - Attractive packaging: plans with chosen benefits and gacha.
+  - No extra rules, legal or game-theory text in the product UI ("rườm rà vừa limit").
+- [Founder] **Stack:** Rust backend, Next.js frontend, TypeScript (bun) for the rest. Cloudflare Workers is home (ADR-002, ADR-005).
+- [Founder] **Payments:** no US company, so no direct Stripe. Use a merchant of record, Polar first (ADR-011, DEC-001).
+- [Founder] **Billing:**
+  - Never a bottleneck: write every request raw, then aggregate (ADR-015).
+  - A failed call never costs credits, whatever the cause (FR-CR-2).
+- [Founder] **Data placement:** user and transactional data on D1; chain data on R2 to save money (ADR-016).
+  - A VPS (4 cores, 8 GB) is available for later. Database files never go on an `rclone mount`.
+- [Founder] **Code layout:** packages are split by domain or business, so that debugging stays in one folder (ADR-019).
+- [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
+
+## Chain heads
+- ADR: [ADR-019](adrs/ADR-019-packages-by-domain.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-019](decisions/DEC-019-packages-by-domain.md). Open: DEC-001 to DEC-014.
+- MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
+
+## Open decisions (founder)
+| DEC | Question |
+|---|---|
+| [DEC-001](decisions/DEC-001-polar-account-and-entity.md) | Polar approval and the entity name |
+| [DEC-002](decisions/DEC-002-product-domain-and-name.md) | Product domain and name |
+| [DEC-003](decisions/DEC-003-external-gpu-provider.md) | External GPU provider |
+| [DEC-004](decisions/DEC-004-rpc-providers.md) | RPC providers, two per chain |
+| [DEC-005](decisions/DEC-005-dashboard-auth.md) | Dashboard sign-in methods |
+| [DEC-006](decisions/DEC-006-zklogin-prover-fit.md) | Does the zkLogin prover fit a container? |
+| [DEC-007](decisions/DEC-007-final-prices-after-beta.md) | Final prices after beta |
+| [DEC-008](decisions/DEC-008-repository-license.md) | Repository license |
+| [DEC-009](decisions/DEC-009-ui-direction.md) | UI direction |
+| [DEC-010](decisions/DEC-010-agent-trial.md) | Agent self-serve trial |
+| [DEC-011](decisions/DEC-011-mcp-oauth-server-language.md) | MCP OAuth server in Rust or TypeScript |
+| [DEC-012](decisions/DEC-012-jobs-without-rust-workflows.md) | Jobs without a Rust Workflows API |
+| [DEC-013](decisions/DEC-013-agent-daily-spend-default.md) | Default daily spend per agent |
+| [DEC-014](decisions/DEC-014-year-end-sale-details.md) | Year-end sale assumptions |

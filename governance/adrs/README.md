@@ -1,0 +1,38 @@
+# Architecture Decision Records
+
+Short records of decisions that shape the platform. Read them before changing anything they cover. To add one, follow [`.claude/skills/write-adr/SKILL.md`](../../.claude/skills/write-adr/SKILL.md). Founder decisions and open questions are DEC records in [`../decisions/`](../decisions).
+
+| # | Decision | Status |
+|---|---|---|
+| [ADR-001](ADR-001-functional-apis-only.md) | Sell pure functional APIs only; no detection, labels or data moats | Accepted |
+| [ADR-002](ADR-002-cloudflare-primary-platform.md) | Cloudflare is the primary platform; GPU work runs outside | Accepted |
+| [ADR-003](ADR-003-credit-unit-and-compute-tiers.md) | One credit unit, priced by compute tier | Accepted |
+| [ADR-004](ADR-004-three-plans-benefits-gacha.md) | Exactly three plans (LITE/PRO/MAX) with chosen benefits and gacha | Accepted |
+| [ADR-005](ADR-005-stack-rust-backend-nextjs-frontend.md) | Rust backend, Next.js frontend, TypeScript for everything else | Accepted |
+| [ADR-006](ADR-006-non-custodial-no-private-keys.md) | Never touch private keys or custody funds | Accepted |
+| [ADR-007](ADR-007-async-jobs-and-gpu.md) | Async jobs on Queues/Workflows/Containers; quoted GPU jobs | Accepted |
+| [ADR-008](ADR-008-agent-channel-mcp-x402.md) | Agents reach us through MCP and x402 | Superseded by ADR-012 |
+| [ADR-009](ADR-009-monorepo-layout-chain-modules.md) | Monorepo with one crate and one Worker per chain | Accepted |
+| [ADR-010](ADR-010-catalog-and-config-as-source-of-truth.md) | `apis.json` and the pricing config (now `packages/pricing`) are the source of truth | Accepted |
+| [ADR-011](ADR-011-payments-polar-and-stablecoins.md) | Payments through Polar (merchant of record) plus direct stablecoins | Proposed |
+| [ADR-012](ADR-012-agent-first-mcp-and-llm-search.md) | Agent-first: MCP and LLM search ship with the MVP | Accepted |
+| [ADR-013](ADR-013-international-market-english-first.md) | International market, English-first product with its own look | Accepted |
+| [ADR-014](ADR-014-workers-per-module-and-split-data-stores.md) | One Worker per module; split write stores (accounts, indexing) and read path | Accepted |
+| [ADR-015](ADR-015-usage-billing-from-raw-events.md) | Usage billing from raw events: raw log per request, leases for admission, indexer aggregates and settles | Accepted |
+| [ADR-016](ADR-016-data-placement-d1-records-r2-chain-data.md) | Data placement: D1 is the record for user and transactional data (sharded ledger); R2 Parquet for chain data; VPS DBs on local disk | Accepted |
+| [ADR-017](ADR-017-chain-runtimes-and-self-hosted-nodes.md) | Chain runtimes (revm, LiteSVM, official TON emulator, Sui gRPC, rust-bitcoin); no self-hosted nodes and no indexer client at launch | Accepted |
+| [ADR-018](ADR-018-repo-layout-mirrors-gumpbox-hq.md) | Repository layout mirrors gumpbox-hq: `governance/` chains (ADR, DEC, MEM), `packages/` bun workspace | Accepted |
+| [ADR-019](ADR-019-packages-by-domain.md) | Packages are split by business domain: each holds its logic, Workers, containers, migrations and tests | Accepted |
+
+Template:
+
+```md
+# ADR-NNN · Title
+
+- Status: Proposed | Accepted | Superseded by ADR-NNN
+- Date: YYYY-MM-DD
+
+## Context
+## Decision
+## Consequences
+```

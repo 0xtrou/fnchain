@@ -1,0 +1,9 @@
+{
+  "name": "@gumpbox-api/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gumpbox API brand marks and lockups, built from the Gumpbox platform mark (gumpbox-hq DEC-047).",
+  "exports": {
+    "./brand/*": "./brand/*"
+  }
+}

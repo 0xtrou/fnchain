@@ -22,7 +22,7 @@
   <img alt="Multi-chain" src="https://img.shields.io/badge/multi--chain-22-10223a?style=flat-square">
 </p>
 
-[Catalog](docs/catalog/README.md) · [SRS](docs/srs/SRS.md) · [Decisions](docs/decisions/README.md) · [Pricing config](config/pricing) · [For agents](AGENTS.md)
+[Context](governance/context.md) · [Catalog](packages/catalog/README.md) · [SRS](governance/product/specs/SRS.md) · [ADRs](governance/adrs/README.md) · [Pricing config](packages/pricing) · [Rules for agents](CLAUDE.md)
 
 </div>
 
@@ -63,7 +63,7 @@ No datasets, no black-box scores, no keys. **Pure functions**: the same input al
 | 💎 **Addresses & identity** | split-key vanity, CREATE2 / CREATE3 salts, Uniswap v4 hook addresses | Brand and gas savings |
 | 🧪 **Simulation** | EVM / SVM / TVM as a function | Run a VM without a node |
 
-**23 "gold mine" APIs** (high demand, under 100 ms) ship first. Full list with endpoints, tiers and runtimes: **[docs/catalog](docs/catalog/README.md)**. Interactive explorer: open [`docs/catalog/explorer.html`](docs/catalog/explorer.html) in a browser.
+**23 "gold mine" APIs** (high demand, under 100 ms) ship first. Full list with endpoints, tiers and runtimes: **[packages/catalog](packages/catalog/README.md)**. Interactive explorer: open [`packages/catalog/explorer.html`](packages/catalog/explorer.html) in a browser.
 
 ## Pricing
 
@@ -93,7 +93,7 @@ Annual billing: **−20%**, **+1 benefit slot**, **×2 pulls**.
 | 🔥 Container | 500 | zkLogin proof, program build, NFT render |
 | 💎 GPU | quoted | vanity, CREATE2, ZK proving |
 
-Gacha odds: Common 62% · Rare 28% · Epic 8% · Legendary 2%, with a legendary guaranteed by pull 50. Rewards range from bonus credits to a free Launch Pack. All numbers live in [`config/pricing/`](config/pricing).
+Gacha odds: Common 62% · Rare 28% · Epic 8% · Legendary 2%, with a legendary guaranteed by pull 50. Rewards range from bonus credits to a free Launch Pack. All numbers live in [`packages/pricing/`](packages/pricing).
 
 AI agents can skip the account and **pay per call with x402**, or plug in through **MCP**.
 
@@ -104,29 +104,32 @@ flowchart LR
   APP[Apps & SDK] -->|API key| GW
   AGENT[AI agents] -->|MCP · x402| GW
   subgraph Cloudflare
-    GW[Gateway Worker<br/>Rust] --> DO[(Account DO<br/>credits · rate limit)]
-    GW --> CH[Chain Workers · Rust/WASM<br/>EVM · Solana · TON · Sui · BTC · util]
-    GW --> Q[[Queues · Workflows]]
-    Q --> CT[Containers<br/>Rust + toolchains]
-    Q --> BR[Browser Run]
-    Q --> R2[(R2)]
-    WEB[Next.js<br/>dashboard · docs · pricing] --> GW
+    GW[gateway · Rust] -- lease --> DO[(AccountDO<br/>live balance cache)]
+    GW -- 1 raw event per request --> RAW[(raw_events<br/>Basin Pipelines → R2)]
+    GW --> CH[chain Workers · Rust/WASM]
+    GW --> JOBS[[jobs · Queues + R2]]
+    JOBS --> CT[Containers]
+    IX[indexer · every minute] --> RAW
+    IX --> LEDGER[(D1 ledger<br/>record)]
+    IX --> DO
+    IX --> READ[(D1 read shards)]
+    WEB[Next.js · dashboard · docs] --> READ
   end
   CH --> RPC[(RPC providers)]
-  Q --> GPU[External GPU]
+  JOBS --> GPU[External GPU]
 ```
 
-- **Rust everywhere on the backend**: `workers-rs` Workers compiled to WASM, one per chain, behind a gateway that owns auth, credits and rate limits.
-- **Next.js** frontend on Cloudflare (OpenNext): dashboard, docs, pricing, gacha.
-- **TypeScript** for the SDK and all tooling.
-- Heavy work goes async: Queues and Workflows, Containers for native toolchains, Browser Run for PDFs, an external pool for GPU.
+- **One Worker per module**, written in Rust (`workers-rs`). Chain Workers are stateless.
+- **Billing:** the gateway admits requests from credit leases. Each request writes one raw event. The indexer aggregates the events every minute and settles idempotently. A failed call costs nothing.
+- **Data:** D1 is the record for users, keys, invoices and the credit ledger. The AccountDO is a cache that can be rebuilt. Chain data is stored on R2 as Parquet.
+- **Runtimes:** revm in Workers. LiteSVM, solc and the TON emulator in Containers. No self-hosted nodes at launch.
 
-Details: [SRS](docs/srs/SRS.md) · [ADR-0002](docs/decisions/0002-cloudflare-primary-platform.md) · [ADR-0005](docs/decisions/0005-stack-rust-backend-nextjs-frontend.md) · [ADR-0009](docs/decisions/0009-monorepo-layout-chain-modules.md)
+Details: [architecture](governance/product/design/architecture.md) · [SRS](governance/product/specs/SRS.md) · [ADR-014](governance/adrs/ADR-014-workers-per-module-and-split-data-stores.md) to [ADR-017](governance/adrs/ADR-017-chain-runtimes-and-self-hosted-nodes.md)
 
 ## Principles
 
-- **Functions, not datasets.** No labels, no detection scores. ([ADR-0001](docs/decisions/0001-functional-apis-only.md))
-- **Never your keys.** Unsigned transactions out, split-key vanity, nothing secret in. ([ADR-0006](docs/decisions/0006-non-custodial-no-private-keys.md))
+- **Functions, not datasets.** No labels, no detection scores. ([ADR-001](governance/adrs/ADR-001-functional-apis-only.md))
+- **Never your keys.** Unsigned transactions out, split-key vanity, nothing secret in. ([ADR-006](governance/adrs/ADR-006-non-custodial-no-private-keys.md))
 - **Exact to the last unit.** Golden vectors for every API; quotes match on-chain to the wei and lamport.
 - **Pay only for success.** Failed calls and jobs cost nothing.
 
@@ -134,6 +137,7 @@ Details: [SRS](docs/srs/SRS.md) · [ADR-0002](docs/decisions/0002-cloudflare-pri
 
 - [x] Product design: 99-API catalog, pricing, plans, benefits, gacha
 - [x] SRS, ADRs, memory and agent playbooks
+- [x] Architecture: Workers per module, raw-event billing, D1 ledger, chain runtimes (ADR-014 to ADR-017)
 - [ ] **Phase 0** — monorepo, gateway Worker, auth, credits ledger, Next.js shell
 - [ ] **Phase 1** — 16 MVP APIs, billing (Polar + stablecoins), benefits, gacha, TS SDK
 - [ ] **Phase 2** — async jobs, webhooks, PDFs, containers
@@ -143,30 +147,64 @@ Details: [SRS](docs/srs/SRS.md) · [ADR-0002](docs/decisions/0002-cloudflare-pri
 
 ## Repository
 
-```
-├── AGENTS.md              how agents (and humans) work here
-├── CLAUDE.md              Claude Code entry point (imports AGENTS.md)
-├── config/pricing/        plans · credit tiers · benefits · gacha (source of truth)
-├── docs/
-│   ├── srs/SRS.md         requirements (FR-*, NFR-*)
-│   ├── decisions/         ADRs 0001–0011
-│   └── catalog/           apis.json · generated table · explorer.html
-├── memory/                project memory for agents
-├── scripts/               TypeScript tooling
-└── .claude/skills/        playbooks: add-api, add-chain, catalog-update, pricing-config, write-adr, update-memory
+Same layout as Gumpbox/gumpbox-hq ([ADR-018](governance/adrs/ADR-018-repo-layout-mirrors-gumpbox-hq.md)).
+
+```text
+gumpbox-api-platform/
+├── CLAUDE.md · AGENTS.md         rules every agent loads (AGENTS.md points to CLAUDE.md)
+├── package.json · bun.lock       bun workspace root
+├── commitlint.config.ts          Conventional Commits, checked in CI
+├── .claude/skills/               playbooks: add-api, add-chain, catalog-update, pricing-config, write-adr, update-memory
+├── governance/
+│   ├── context.md                one-page summary: read first
+│   ├── glossary.md
+│   ├── adrs/                     ADR-### architecture and product decisions
+│   ├── decisions/                DEC-### founder decisions and open questions
+│   ├── memory/                   MEM-### facts and lessons
+│   ├── product/specs/            SRS
+│   ├── product/design/           architecture, Phase 0 design, agent connect, UI
+│   └── archive/
+└── packages/                      one package per business domain (ADR-019)
+    ├── catalog/                  @gumpbox-api/catalog: apis.json, generated table, explorer
+    ├── pricing/                  @gumpbox-api/pricing: plans, tiers, benefits, gacha, promotions
+    └── design-system/            @gumpbox-api/design-system: brand marks
 ```
 
-Application code (`apps/`, `workers/`, `crates/`, `containers/`, `packages/`) arrives with Phase 0.
+Phase 0 adds the platform domains: `gateway`, `identity`, `billing`, `usage`, `agents`, `web`. API domains come next: `evm`, `solana`, `ton`, `sui`, `bitcoin`, `util`.
+
+Each domain package holds its own pure Rust `core/`, its `workers/`, its `containers/`, its `migrations/` and its golden `vectors/`. One folder per domain keeps debugging in one place.
 
 ```bash
-pnpm catalog:build   # regenerate the catalog table from apis.json
-pnpm catalog:check   # fail if it is stale
-pnpm config:check    # validate pricing config
+bun install
 ```
+```bash
+bun run catalog:build   # regenerate the catalog table from apis.json
+bun run catalog:check   # fail if it is stale
+bun run config:check    # validate pricing config
+```
+
+### Where things moved (2026-12-05)
+
+| Old path | New path |
+|---|---|
+| `docs/decisions/NNNN-*.md` | `governance/adrs/ADR-NNN-*.md` |
+| `docs/srs/SRS.md` | `governance/product/specs/SRS.md` |
+| `docs/design/*.md` | `governance/product/design/*.md` |
+| `docs/design/brand/` | `packages/design-system/brand/` |
+| `docs/catalog/` | `packages/catalog/` |
+| `config/pricing/` | `packages/pricing/` |
+| `scripts/build-catalog.ts` | `packages/catalog/scripts/build.ts` |
+| `scripts/check-config.ts` | `packages/pricing/scripts/check.ts` |
+| `memory/learnings.md` | `governance/memory/MEM-001` … `MEM-014` |
+| `memory/open-questions.md` | `governance/decisions/DEC-001` … `DEC-014` (Open) |
+| `memory/owner-preferences.md`, `memory/README.md` | `governance/context.md` |
+| `memory/glossary.md` | `governance/glossary.md` |
+| `memory/project-history.md` | `governance/archive/project-history.md` |
+| `AGENTS.md` (rules) | `CLAUDE.md`; `AGENTS.md` now points to it |
 
 ## Contributing
 
-Start with [AGENTS.md](AGENTS.md). Every API begins as an entry in [`apis.json`](docs/catalog/apis.json) and ships with golden test vectors. Decisions go in [`docs/decisions/`](docs/decisions/README.md).
+Start with [CLAUDE.md](CLAUDE.md) and [governance/context.md](governance/context.md). Every API begins as an entry in [`apis.json`](packages/catalog/apis.json) and ships with golden test vectors. Decisions go in [`governance/adrs/`](governance/adrs/README.md) and [`governance/decisions/`](governance/decisions).
 
 ## License
 

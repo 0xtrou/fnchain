@@ -1,11 +1,11 @@
 ---
 name: catalog-update
-description: Add, change or remove an API in docs/catalog/apis.json and regenerate the catalog docs. Use whenever the list of APIs, their endpoints, tiers or runtimes changes.
+description: Add, change or remove an API in packages/catalog/apis.json and regenerate the catalog docs. Use whenever the list of APIs, their endpoints, tiers or runtimes changes.
 ---
 
 # Update the API catalog
 
-`docs/catalog/apis.json` is the source of truth ([ADR-0010](../../../docs/decisions/0010-catalog-and-config-as-source-of-truth.md)).
+`packages/catalog/apis.json` is the source of truth ([ADR-010](../../../governance/adrs/ADR-010-catalog-and-config-as-source-of-truth.md)).
 
 ## Fields
 | Field | Rule |
@@ -17,7 +17,7 @@ description: Add, change or remove an API in docs/catalog/apis.json and regenera
 | `group` | one of the ids in `groups` |
 | `volume` | 1–5 estimated market call volume (judgment) |
 | `compute` | 1–5 (1 <5 ms, 2 5–100 ms, 3 0.1–5 s, 4 container, 5 GPU) |
-| `credit_tier` | `instant`, `light`, `document`, `heavy`, `container`, `gpu` — must exist in `config/pricing/credit-tiers.json` |
+| `credit_tier` | `instant`, `light`, `document`, `heavy`, `container`, `gpu` — must exist in `packages/pricing/credit-tiers.json` |
 | `credits_per_call` | from the tier; `null` for `gpu` (quoted) |
 | `runtime` | `worker`, `browser-run`, `queue-r2`, `container`, `external-gpu` |
 | `dependencies` | services besides the Worker: `RPC`, `GPU`, `BR`, `CT`, `ST` (storage network), `LLM` (≥2 providers), `DR` (drand), `JWKS`, `ABI`, `BND` (4337 bundler), `PRC` (historical prices) |
@@ -28,7 +28,7 @@ Our backend is Rust: if the only good implementation is a non-Rust tool, the run
 
 ## Steps
 1. Edit `apis.json` (keep 2-space JSON).
-2. `pnpm catalog:build` to regenerate `docs/catalog/README.md`.
-3. `pnpm catalog:check && pnpm config:check`.
+2. `bun run catalog:build` to regenerate `packages/catalog/README.md`.
+3. `bun run catalog:check && bun run config:check`.
 4. `explorer.html` is a design-time snapshot: update it only if the owner wants the interactive view refreshed.
 5. If the change reflects a product decision (removing a group, new chain), write an ADR.
