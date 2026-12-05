@@ -150,7 +150,7 @@ Benefit, gacha, job, quote and webhook tables from SRS §6 arrive with their pha
 - **Transport:** MCP 2026-07-28 stateless Streamable HTTP at `POST /mcp`. JSON-RPC 2.0 by hand (`serde`). Implement `server/discover`, `tools/list`, `tools/call`; reply with plain JSON (no SSE needed for sync tools).
 - **Tools:** `search_apis`, `describe_api`, `call_api`, then one tool per catalog API (name = API id, `inputSchema` = the `schemars` schema). Deterministic order: meta-tools first, then catalog order.
 - **Calls go through the gateway** by service binding with the caller's credentials, so metering, limits and errors are identical to HTTP.
-- **Auth:** Phase 1 = API key (`Authorization: Bearer gbx_...`). OAuth 2.1 resource server (RFC 9728 metadata, audience check) follows; the authorization server may be a small TypeScript Worker using `workers-oauth-provider` (allowed exception to "Rust backend" only if the owner agrees: open question Q-11).
+- **Auth:** API key (`Authorization: Bearer gbx_...`) from day one; OAuth with CIMD + DCR, per-agent grants and daily limits as specified in [`agent-connect-oauth.md`](agent-connect-oauth.md). Where the authorization server runs is open question Q-11 (recommendation: Rust Worker `workers/auth`).
 - Tool results: `structuredContent` = the API JSON; `content[0].text` = the `summary` line, so the agent's context stays small.
 
 ## 9. Errors
@@ -194,6 +194,8 @@ Next.js 16 on Workers via OpenNext. The web app is for people to **watch and pay
 | 8 | `workers/mcp`: discover/list/call, three meta-tools + per-API tools via gateway | 6, 7 |
 | 9 | OpenAPI emitter, `/openapi.json`, `/llms.txt`, `/llms-full.txt`, error `.md` pages | 1, 2 |
 | 10 | `apps/web` shell: auth, keys, usage, balance | 4, 6 |
+| 11 | `workers/auth`: OAuth AS (CIMD, DCR, PKCE, refresh rotation), agent grants with daily limits, consent page, `/connect` page | 6, 10 |
+| 12 | `packages/cli` (`npx gumpbox`): login, search, describe, call, mcp install | 6, 7, 11 |
 
 PRs 2, 7 and 9 can run in parallel with 3–6.
 

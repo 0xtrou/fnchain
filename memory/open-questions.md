@@ -14,7 +14,8 @@ Resolve with the owner, then record the answer in an ADR and move it to "Resolve
 | Q-8 | License for this repository (private, source-available, MIT for the SDK only?). | README shows "TBD". |
 | Q-9 | Approve the UI direction (dark developer tool, Geist, lime accent) on the design canvas? | Link in `docs/design/README.md`. |
 | Q-10 | Agent trial: may an agent create a trial account by itself (`gumpbox init --agent`, test credits, a person claims it within 72 h)? Credit amount? | Pattern from Helius and Neon. Shown on the CLI flow artboard. |
-| Q-11 | The MCP OAuth authorization server has no Rust library on Workers. Allow a small TypeScript Worker (`workers-oauth-provider`) as an exception to ADR-0005, or write it in Rust? | Phase 1 ships API-key auth for MCP either way. |
+| Q-11 | The MCP OAuth authorization server has no Rust library on Workers. Write it in Rust (`workers/auth`, recommended) or allow `workers-oauth-provider` (TypeScript) as an exception to ADR-0005? | Requirements in `docs/design/agent-connect-oauth.md`. API-key auth works from day one either way. |
+| Q-13 | Default daily spend limit per agent on the consent screen ($5.00 drawn)? | Shown on the MCP and Connect artboards. |
 | Q-12 | Jobs: Cloudflare Workflows has no Rust API. Jobs on Queues + DO alarms in Rust, or a thin TS Workflow? | Needed before Phase 2 (ADR-0007). |
 
 ## Resolved
