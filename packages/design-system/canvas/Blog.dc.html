@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blog</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}.post{display:grid;grid-template-columns:160px minmax(0,1fr);gap:24px;padding:28px 0;border-top:1px solid var(--line)}.post:hover h3{text-decoration:underline}@media (max-width:640px){.post{grid-template-columns:minmax(0,1fr);gap:8px}}</style>
+</helmet>
+<div class="site" data-theme="{{ theme }}">
+<dc-import name="Nav" theme="{{ theme }}" on-toggle-theme="{{ toggleTheme }}" active="blog" hint-size="100%,100px"></dc-import>
+<section class="wrap" style="padding-top:72px;padding-bottom:96px;max-width:960px;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap"><div style="display:flex;flex-direction:column;gap:10px"><h1 class="h1" style="font-size:48px;line-height:54px">Blog</h1><p class="lead">Product news, engineering notes and the changelog.</p></div>
+<div role="group" aria-label="Filter" style="display:flex;gap:6px;flex-wrap:wrap"><a class="pill" href="#" style="color:var(--ink);border-color:var(--ink)">All</a><a class="pill" href="#">Product</a><a class="pill" href="#">Engineering</a><a class="pill" href="#">Changelog</a></div></div>
+
+<a href="#" class="card" style="padding:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:32px;align-items:center;background:var(--bg2)">
+<div style="display:flex;flex-direction:column;gap:12px"><span class="faint" style="font-size:13px">Product · 5 Dec 2026</span><h2 class="h2" style="font-size:30px;line-height:38px">Introducing the Gumpbox MCP server</h2><p class="muted" style="margin:0">Connect Claude, ChatGPT, Codex or any MCP client with one URL. Your agent searches 99 crypto APIs and calls the one it needs.</p></div>
+<pre class="code">&gt; search_apis "verify ethereum signature"
+  evm.sig.verify   1 credit
+
+&gt; call_api evm.sig.verify
+  Valid. Signer 0x71C7…976F</pre>
+</a>
+
+<div>
+<a href="#" class="post"><span class="faint" style="font-size:13px">4 Dec 2026<br>Engineering</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="h3">Why every API returns unsigned transactions</h3><p class="muted" style="margin:0;font-size:14px">We never hold keys. Here is how build, optimize and fee APIs hand the signing step back to your wallet.</p></div></a>
+<a href="#" class="post"><span class="faint" style="font-size:13px">3 Dec 2026<br>Engineering</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="h3">Finding the right API from a sentence</h3><p class="muted" style="margin:0;font-size:14px">How search combines keyword ranking with multilingual embeddings so agents load three tools instead of 99.</p></div></a>
+<a href="#" class="post"><span class="faint" style="font-size:13px">1 Dec 2026<br>Changelog</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="h3">December 2026</h3><p class="muted" style="margin:0;font-size:14px">CLI, payment links in errors, daily spend limits per agent.</p></div></a>
+<a href="#" class="post"><span class="faint" style="font-size:13px">28 Nov 2026<br>Product</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="h3">Pay per call with x402</h3><p class="muted" style="margin:0;font-size:14px">Agents without an account can pay in USDC for each call.</p></div></a>
+</div>
+
+<div class="card" style="padding:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><b style="font-weight:600">Get new posts by email</b><div class="muted" style="font-size:14px">About one email a month.</div></div><form style="display:flex;gap:8px;flex:1 1 320px;max-width:420px"><label for="em" class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email</label><input id="em" class="input" type="email" placeholder="you@company.com"><button type="button" class="btn dark">Subscribe</button></form></div>
+</section>
+<dc-import name="Footer" theme="{{ theme }}" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1650}}'>
+class Component extends DCLogic {
+  renderVals() { const theme = (this.state && this.state.theme) || (this.props.theme === 'dark' ? 'dark' : 'light'); return Object.assign({ theme, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }) }, this.baseVals()); } baseVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+# Console API (contract between `packages/web` and the Rust Workers)
+
+- Status: Draft for implementation (MVP, 2026-12-05)
+- Owners: `identity` (auth Worker), `billing` (billing Worker), `usage` (read Worker), `gateway` (public API)
+- Used by: `packages/web` (site and dashboard), the CLI later
+
+The web app is for people to **watch and pay** (ADR-012). Every screen in the dashboard reads and writes through the endpoints below. The web app never touches D1, KV or Durable Objects itself.
+
+## 1. Origins and auth
+
+| Worker | Env var in `packages/web` | Local dev | Production |
+|---|---|---|---|
+| `gbx-identity-auth` | `GBX_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
+| `gbx-billing-billing` | `GBX_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
+| `gbx-usage-read` | `GBX_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
+| `gbx-gateway-gateway` (public API) | `GBX_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
+
+- The web app calls these from **server code only** (route handlers, server actions, server components).
+- Signed-in calls send `Authorization: Bearer <session_token>`.
+- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `gbx_session`. The browser never sees the token in JavaScript.
+- `GBX_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
+
+## 2. Conventions
+
+- JSON in and out. Times are RFC 3339 UTC strings.
+- **Credits** and **USD cents** are JSON integers. Never floats. A price of $29 is `2900`.
+- Chain amounts (wei and so on) are decimal strings (rule 6), but the console API has none.
+- Errors use the FR-GW-5 shape with the status codes from the Phase 0 design §9:
+  ```json
+  { "error": { "code": "invalid_input", "message": "Name is required.", "field": "name", "request_id": "req_..." } }
+  ```
+  The web app shows `message` as is. `401 unauthorized` sends the person to sign in.
+
+## 3. Auth Worker (`identity`)
+
+| Method and path | Body | Response |
+|---|---|---|
+| `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev`, so local sign-in works without email. |
+| `POST /v1/auth/verify` | `{ "token": "…" }` | `200 { "session_token": "…", "expires_at": "…", "account": Account, "new_account": true }` |
+| `POST /v1/auth/logout` | — | `204` |
+| `GET /v1/me` | — | `200 { "account": Account }` |
+| `GET /v1/keys` | — | `200 { "keys": [ApiKey] }` (newest first, revoked included) |
+| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "gbx_live_…" }`. `secret` is shown once. |
+| `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
+| `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
+
+The magic link points to the web app: `{WEB_ORIGIN}/auth/callback?token=…&next=/app`. That page calls `POST /v1/auth/verify`, sets the cookie and redirects to `next`.
+
+```ts
+type Account = { id: string; email: string; name: string | null; created_at: string };
+type ApiKey = { id: string; name: string; prefix: string; mode: "live" | "test";
+  created_at: string; last_used_at: string | null; revoked_at: string | null };
+```
+
+## 4. Billing Worker (`billing`)
+
+### 4.1 Public (no session)
+| Method and path | Response |
+|---|---|
+| `GET /v1/pricing` | `200 Pricing`: the three plans with computed prices (annual discount and any live promotion applied), credit tiers, benefits, draw odds and rewards. It is built from `packages/pricing/*.json`. The web app MAY import those JSON files at build time instead, but prices shown at checkout come from `POST /v1/billing/quote`. |
+| `GET /v1/pay/{token}` | `200 PayLink`: what a `pay_url` is for (plan upgrade or top-up), the amount and the account email with the middle hidden (`a***@b.com`). `404` if it has expired. |
+| `POST /v1/pay/{token}/checkout` | `200 { "checkout_url": "…" }` |
+
+### 4.2 Signed in
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /v1/billing` | — | `200 BillingState` |
+| `POST /v1/billing/quote` | `{ "plan_id": "pro", "billing": "month" \| "year" }` | `200 Quote` |
+| `POST /v1/billing/checkout` | same as quote | `200 { "checkout_url": "…", "order_id": "ord_…", "quote": Quote }`. The web app redirects the browser to `checkout_url`. After payment the provider sends the person to `{WEB_ORIGIN}/app/billing?order=ord_…`. |
+| `POST /v1/billing/topup` | `{ "credits": 5000000 }` | `200 { "checkout_url": "…", "order_id": "…", "amount_usd_cents": 6000 }` |
+| `PUT /v1/billing/cap` | `{ "cap_credits": 1000000 }` or `{ "cap_credits": null }` | `200 BillingState` |
+| `POST /v1/billing/cancel` | — | `200 BillingState` (`cancel_at_period_end: true`) |
+| `GET /v1/billing/orders` | — | `200 { "orders": [Order] }` |
+| `PUT /v1/benefits` | `{ "selected": ["wallet_x2", "rate_x2"] }` | `200 BillingState`. `403 forbidden_tier` for a benefit above the plan, `400 invalid_input` for too many. |
+| `POST /v1/draws/pull` | `{ "count": 1 }` (1 up to the pulls available) | `200 { "pulls": [Pull], "draws": DrawState }` |
+| `GET /v1/draws/history` | — | `200 { "pulls": [Pull] }` (newest first, 100 max) |
+
+In local dev the billing Worker uses the `dev` payment provider: `checkout_url` is a page on the billing Worker (`/dev/checkout/{order_id}`) with a "Pay" button that completes the order through the same webhook code as Polar.
+
+```ts
+type Plan = { id: "lite" | "pro" | "max"; name: string; credits_month: number; rate_limit_rps: number;
+  benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null;
+  tiers_allowed: string[]; priority_queue: boolean; sla: number | null;
+  overage_usd_cents_per_million_credits: number;
+  price: { month_usd_cents: number; year_usd_cents: number; year_per_month_usd_cents: number } };
+type Promotion = { id: string; name: string; starts_at: string; ends_at: string;
+  offers: { billing: "month" | "year"; percent_off: number; duration_months: number }[] };
+type Pricing = { plans: Plan[]; annual: { discount_pct: number; extra_benefit_slots: number; gacha_pulls_multiplier: number };
+  tiers: { id: string; credits: number | null; quoted: boolean }[];
+  benefits: { id: string; name: string; description: string; min_plan: string; available: boolean }[];
+  draws: { rarities: { id: string; name: string; weight: number; color: string }[];
+    rewards: { id: string; rarity: string; name: string }[]; legendary_hard_pity: number };
+  promotions: Promotion[] };
+
+type Quote = { plan_id: string; billing: "month" | "year"; list_usd_cents: number; discount_usd_cents: number;
+  total_usd_cents: number; promotion_id: string | null; promotion_months: number | null; credits_month: number };
+
+type Balance = { monthly: number; bonus: number; prepaid: number; total: number;
+  overage_used: number; cap_credits: number | null; period_end: string | null };
+type BillingState = {
+  subscription: { plan_id: "lite" | "pro" | "max"; billing: "month" | "year"; status: "active" | "past_due" | "canceled";
+    period_start: string; period_end: string; cancel_at_period_end: boolean } | null;
+  balance: Balance;          // live keys
+  test_balance: Balance;     // test keys: a fixed monthly grant, no billing
+  benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
+  draws: DrawState;
+  free_calls: { scope: string; remaining: number; until: string | null }[] };
+type DrawState = { pulls_available: number; pity: number; legendary_hard_pity: number; guarantee: string | null };
+type Pull = { id: string; created_at: string; rarity: string; reward: { id: string; name: string };
+  pity_before: number; pity_after: number; guaranteed: boolean };
+type Order = { id: string; kind: "subscription" | "topup"; status: "pending" | "paid" | "failed";
+  plan_id: string | null; billing: string | null; credits: number | null; total_usd_cents: number; created_at: string };
+type PayLink = { token: string; kind: "upgrade" | "topup"; plan_id: string | null; credits: number | null;
+  amount_usd_cents: number; account_email_hint: string; expires_at: string };
+```
+
+## 5. Read Worker (`usage`)
+
+| Method and path | Response |
+|---|---|
+| `GET /v1/usage?days=30&mode=live` | `200 { "days": [{ "date": "2026-12-05", "calls": 120, "failed": 3, "credits": 118 }], "by_api": [{ "api_id": "evm.tx.decode", "calls": 80, "credits": 80 }], "by_key": [{ "key_id": "key_…", "calls": 100, "credits": 98 }], "totals": { "calls": 120, "failed": 3, "credits": 118 } }` |
+| `GET /v1/usage/calls?limit=50&mode=live` | `200 { "calls": [{ "ts": "…", "request_id": "req_…", "api_id": "…", "key_id": "…", "status": 200, "credits": 1, "latency_ms": 12 }] }` |
+
+Usage appears about one minute after the call (the indexer window). The balance in `GET /v1/billing` is live.
+
+## 6. Public API (gateway)
+
+The dashboard does not call it. The docs and the home page show examples against it:
+
+```bash
+curl -s https://api.<domain>/v1/evm/tx/decode \
+  -H "Authorization: Bearer $GUMPBOX_KEY" -H "Content-Type: application/json" \
+  -d '{"tx":"0x02f8…"}'
+```
+
+Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining`.
+
+## 7. Changes
+Change this contract in the same PR as the code on both sides.
