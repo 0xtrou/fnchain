@@ -15,6 +15,7 @@ Short records of decisions that shape the platform. Read them before changing an
 | [0009](0009-monorepo-layout-chain-modules.md) | Monorepo with one crate and one Worker per chain | Accepted |
 | [0010](0010-catalog-and-config-as-source-of-truth.md) | `apis.json` and `config/pricing` are the source of truth | Accepted |
 | [0011](0011-payments-polar-and-stablecoins.md) | Payments through Polar (merchant of record) plus direct stablecoins | Proposed |
+| [0015](0015-usage-billing-from-raw-events.md) | Usage billing from raw events: raw log per request, leases for admission, indexer aggregates and settles | Accepted |
 | [0012](0012-agent-first-mcp-and-llm-search.md) | Agent-first: MCP and LLM search ship with the MVP | Accepted |
 | [0013](0013-international-market-english-first.md) | International market, English-first product with its own look | Accepted |
 | [0014](0014-workers-per-module-and-split-data-stores.md) | One Worker per module; split write stores (accounts, indexing) and read path | Proposed |

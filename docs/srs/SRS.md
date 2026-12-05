@@ -146,8 +146,8 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 ### 3.4 Credits and metering
 - **FR-CR-1** Each API has a `credit_tier`; credits per call come from `config/pricing/credit-tiers.json`.
 - **FR-CR-2** Credits are debited **only on success** (2xx). Failed jobs are refunded.
-- **FR-CR-3** Balance checks and debits are atomic per account, implemented in an **Account Durable Object** (one per account) that also enforces rate limits.
-- **FR-CR-4** Every debit writes an append-only ledger entry (D1) and a usage event (Analytics Engine) with: account, key, api id, tier, credits, latency, status.
+- **FR-CR-3** Every request is written as a raw event (id = request id) to an append-only log before billing; the raw log is the source of truth for usage. Admission uses credit leases from an **Account Durable Object** (one per account), which never leases more than the balance plus the remaining cap, and enforces rate limits. ([ADR-0015](../decisions/0015-usage-billing-from-raw-events.md))
+- **FR-CR-4** An indexer aggregates raw events in 1-minute windows (deduplicated by event id, successful calls only), settles each account idempotently, and writes permanent billing tables; a daily reconciliation recomputes each day from the raw log. Raw events carry: account, key or agent grant, api id, tier, credits, pricing version, latency, status. Analytics Engine is for live dashboards only.
 - **FR-CR-5** Monthly grant on renewal: `credits_month` from the plan plus gacha credit rewards for that month.
 - **FR-CR-6** Overage is billed per million credits at the plan's `overage_usd_per_million_credits`. Customers can set a **hard spending cap**; at the cap, calls fail with `insufficient_credits`.
 - **FR-CR-7** Alerts by email and webhook at 80% and 100% of monthly credits and of the cap.

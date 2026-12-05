@@ -15,3 +15,4 @@
 - **Payments**: no US company, so no direct Stripe. Use a merchant of record (Polar first).
 - **Workflow**: hands the repo to other agents. Keep docs, memory and ADRs current so they can continue without the original conversation.
 - 2026-12-05: Wants both light and dark mode. Logo must reuse the existing Gumpbox mark (gumpbox-hq `design-system/brand`, DEC-047), not a new invented one.
+- 2026-12-05: Billing must never be a bottleneck: write every request raw, then an indexer crawls and aggregates events to bill correctly (ADR-0015). Each module is its own Worker; split write stores (accounts, indexing) and the read path (ADR-0014).
