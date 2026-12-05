@@ -15,3 +15,50 @@
   .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .proof .v { font-size: 32px; line-height: 36px; }
 }
+
+/* Agent demo (components/AgentDemo.tsx): a terminal where an agent types, calls Snapfzz and answers.
+   Every line keeps its space from the first frame (the full text sits invisible under the typed text),
+   so nothing below moves while it plays. The server renders the finished state. */
+.term { border: 1px solid var(--line); border-radius: 12px; background: var(--code); color: #e5e5e5; overflow: hidden; }
+.term-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 12px; color: #8f8f8f; }
+.term-bar i { width: 10px; height: 10px; border-radius: 999px; background: #3a3a3a; }
+.term-bar span { margin-left: 8px; font-family: var(--font-mono); }
+.term-body { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 21px; }
+.term-line { overflow-wrap: anywhere; }
+.term-line.c { color: #8f8f8f; }
+.term-body .k { color: #ff9900; }
+.term-line.prompt, .term-line.reply { display: grid; }
+.term-line.prompt > *, .term-line.reply > * { grid-area: 1 / 1; }
+.term-line .ghost { visibility: hidden; }
+.term-line.prompt { color: #fafafa; margin-top: 6px; }
+.term-line.reply { color: #d4d4d4; font-family: var(--font-sans); font-size: 14px; line-height: 22px; border-left: 2px solid var(--brand); padding-left: 10px; opacity: 0; transition: opacity var(--t-base) var(--ease); }
+.term-line.reply.on { opacity: 1; }
+.caret { display: inline-block; width: 7px; height: 15px; margin-left: 2px; vertical-align: -2px; background: #ff9900; animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+.term-line.thinking { color: #a3a3a3; display: flex; align-items: center; gap: 8px; opacity: 0; transition: opacity var(--t-fast) var(--ease); }
+.term-line.thinking.on { opacity: 1; background: linear-gradient(90deg, #8f8f8f 0%, #fafafa 50%, #8f8f8f 100%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: think-shine 1.2s linear infinite; }
+.spin-dot { width: 8px; height: 8px; border-radius: 999px; background: #ff9900; animation: pulse-dot 0.9s ease-in-out infinite; }
+@keyframes think-shine { to { background-position: -200% 0; } }
+@keyframes pulse-dot { 50% { transform: scale(0.6); opacity: 0.5; } }
+
+.tool { position: relative; padding: 8px 10px 8px 32px; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; background: rgba(255, 255, 255, 0.03); opacity: 0.25; transform: translateY(4px); transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease), border-color var(--t-base) var(--ease); overflow-wrap: anywhere; }
+.tool.on { opacity: 1; transform: none; border-color: rgba(255, 153, 0, 0.45); }
+.tool.done { border-color: rgba(255, 255, 255, 0.12); }
+.tool-args { color: #d4d4d4; }
+.tool-out { color: #8f8f8f; opacity: 0; transition: opacity var(--t-base) var(--ease); }
+.tool.done .tool-out { opacity: 1; }
+.tool-state { position: absolute; left: 10px; top: 12px; width: 13px; height: 13px; border-radius: 999px; border: 2px solid #3a3a3a; }
+.tool.on .tool-state { border-color: #ff9900 #ff9900 #3a3a3a #3a3a3a; animation: spin 0.7s linear infinite; }
+.tool.done .tool-state { border: 0; background: var(--brand); animation: check-pop 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.tool.done .tool-state::after { content: ""; position: absolute; left: 4px; top: 2px; width: 3px; height: 6px; border: solid #0a0a0a; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes check-pop { from { transform: scale(0.3); } to { transform: none; } }
+
+.agent-demo .demo-result { opacity: 0.35; transform: translateY(6px) scale(0.985); transition: opacity 360ms var(--ease), transform 360ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 360ms var(--ease); }
+.agent-demo .demo-result.on { opacity: 1; transform: none; box-shadow: 0 12px 32px -18px rgba(255, 153, 0, 0.55); }
+.agent-demo .demo-result.on .credit-pill { animation: check-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); border-color: var(--brand); }
+.agent-demo .hdr { opacity: 0.25; transition: opacity var(--t-base) var(--ease); }
+.agent-demo .hdr.on { opacity: 1; }
+.agent-demo > div { transition: opacity 400ms var(--ease); }
+.agent-demo.fading > div { opacity: 0.4; }
