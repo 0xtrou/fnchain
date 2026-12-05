@@ -51,7 +51,7 @@ fn pem(text: &str) -> Option<&'static str> {
 /// Our own credentials: API keys and session tokens.
 fn platform_keys(text: &str) -> Option<&'static str> {
     for t in tokens(text) {
-        for p in ["gbx_live_", "gbx_test_"] {
+        for p in ["snapfzz_live_", "snapfzz_test_"] {
             if let Some(rest) = t.strip_prefix(p)
                 && rest.len() >= 20
             {
@@ -59,8 +59,8 @@ fn platform_keys(text: &str) -> Option<&'static str> {
             }
         }
     }
-    text.contains("gbxs.").then(|| {
-        let after = text.split("gbxs.").nth(1).unwrap_or("");
+    text.contains("snapfzzs.").then(|| {
+        let after = text.split("snapfzzs.").nth(1).unwrap_or("");
         let n = after
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
@@ -196,7 +196,7 @@ mod tests {
 
     #[test]
     fn catches_secrets() {
-        let key = format!("gbx_live_{}", "A1".repeat(22));
+        let key = format!("snapfzz_live_{}", "A1".repeat(22));
         let cases = [
             "-----BEGIN PRIVATE KEY-----\nMIIE\n-----END PRIVATE KEY-----".to_string(),
             "-----BEGIN OPENSSH PRIVATE KEY-----".to_string(),
@@ -215,7 +215,7 @@ mod tests {
             assert!(detect(c).is_some(), "should reject: {c}");
         }
         assert!(
-            detect(&format!("gbxs.{}", "a".repeat(60))).is_some(),
+            detect(&format!("snapfzzs.{}", "a".repeat(60))).is_some(),
             "session token"
         );
     }
@@ -230,7 +230,7 @@ mod tests {
             "the output should have been shorter because the input only had two items and I expected a single number".into(),
             "Expected `chainId` to be 1 but got 10. The API said evm.tx.decode@1.0.0.".into(),
             "numbers [1, 2, 3, 4, 5] were returned in the wrong order".into(),
-            "an API key is required but gbx_live_ alone is not one".into(),
+            "an API key is required but snapfzz_live_ alone is not one".into(),
             "".into(),
         ];
         for c in &cases {

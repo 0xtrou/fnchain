@@ -1,5 +1,5 @@
 {
-  "name": "@gumpbox-api/catalog",
+  "name": "@snapfzz-api/catalog",
   "version": "0.1.0",
   "private": true,
   "description": "The API catalog: apis.json is the source of truth; README.md is generated from it (ADR-010).",

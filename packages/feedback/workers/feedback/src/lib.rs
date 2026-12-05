@@ -1,10 +1,10 @@
-//! `gbx-feedback-feedback` (ADR-026, internal-contracts §6): the one-time
+//! `snapfzz-feedback-feedback` (ADR-026, internal-contracts §6): the one-time
 //! feedback URL, the account's own reports, and an internal list for the team.
 
-use gbx_feedback_core::{DOMAIN, NewReport, ReportRow, Submission};
-use gbx_shared_core::{ApiError, codes, ids};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_feedback_core::{DOMAIN, NewReport, ReportRow, Submission};
+use snapfzz_shared_core::{ApiError, codes, ids};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 const COLS: &str = "id, request_id, account_id, api_id, api_version, status, kind, message, expected, agent, created_at";
@@ -18,7 +18,7 @@ fn db(env: &Env) -> Result<worker::D1Database, ApiError> {
 async fn submit(req: &mut Request, env: &Env, token: &str) -> Result<Value, ApiError> {
     let secret = edge::secret(env, "FEEDBACK_SECRET")?;
     let body: Submission = edge::read_json(req).await?;
-    let r: NewReport = gbx_feedback_core::prepare(&secret, token, &body, edge::now_ms())?;
+    let r: NewReport = snapfzz_feedback_core::prepare(&secret, token, &body, edge::now_ms())?;
     let id = ids::id("fbk", &edge::random::<16>()?);
     let changed = edge::d1::run(
         &db(env)?,
@@ -44,7 +44,9 @@ async fn submit(req: &mut Request, env: &Env, token: &str) -> Result<Value, ApiE
     )
     .await?;
     if changed == 0 {
-        return Err(ApiError::of(&gbx_feedback_core::errors::ALREADY_SUBMITTED));
+        return Err(ApiError::of(
+            &snapfzz_feedback_core::errors::ALREADY_SUBMITTED,
+        ));
     }
     edge::log(
         DOMAIN,
@@ -159,7 +161,7 @@ async fn route(
         |status: u16, v: Value| edge::json(status, &v, rid).map_err(edge::internal("response"));
     let paging = |req: &Request| {
         (
-            gbx_feedback_core::page_limit(query_param(req, "limit").as_deref()),
+            snapfzz_feedback_core::page_limit(query_param(req, "limit").as_deref()),
             query_param(req, "before").and_then(|b| b.parse::<i64>().ok()),
         )
     };
@@ -177,7 +179,7 @@ async fn route(
         }
         (Method::Get, ["health"]) => out(
             200,
-            json!({ "ok": true, "domain": DOMAIN, "version": gbx_shared_core::VERSION }),
+            json!({ "ok": true, "domain": DOMAIN, "version": snapfzz_shared_core::VERSION }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }

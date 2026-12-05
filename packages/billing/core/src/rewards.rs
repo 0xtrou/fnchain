@@ -1,8 +1,8 @@
 //! What a draw reward does (FR-GA-5): every effect type in `gacha.json`
 //! becomes one or more awards that the billing Worker applies.
 
-use gbx_shared_core::pricing::{Pricing, RewardEffect};
-use gbx_shared_core::time::add_months;
+use snapfzz_shared_core::pricing::{Pricing, RewardEffect};
+use snapfzz_shared_core::time::add_months;
 
 const DAY_MS: i64 = 86_400_000;
 

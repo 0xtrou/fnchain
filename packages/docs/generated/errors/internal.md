@@ -1,6 +1,6 @@
 # `internal`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Internal error.**
 
@@ -27,7 +27,7 @@ Retry. If it keeps failing, contact support with the request id.
 {
   "error": {
     "code": "internal",
-    "docs": "https://gumpbox.com/docs/errors/internal",
+    "docs": "https://platform.snapfzz.com/docs/errors/internal",
     "fix": "Retry. If it keeps failing, contact support with the request id.",
     "message": "Internal error",
     "request_id": "req_0190…",

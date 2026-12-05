@@ -4,12 +4,12 @@
 
 use crate::store::{self, OrderRow};
 use crate::{provider, push, webhooks};
-use gbx_billing_core::errors::{DEV_PAYMENTS_OFF, ORDER_NOT_PAYABLE};
-use gbx_billing_core::polar;
-use gbx_shared_core::time::rfc3339;
-use gbx_shared_core::{ApiError, ApiResult, codes};
-use gbx_shared_edge::{self as edge};
 use serde_json::{Value, json};
+use snapfzz_billing_core::errors::{DEV_PAYMENTS_OFF, ORDER_NOT_PAYABLE};
+use snapfzz_billing_core::polar;
+use snapfzz_shared_core::time::rfc3339;
+use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use snapfzz_shared_edge::{self as edge};
 use worker::{Env, Request, Response};
 
 fn require_dev(env: &Env) -> ApiResult<()> {
@@ -143,7 +143,7 @@ pub async fn renew(env: &Env, account: &str) -> ApiResult<Value> {
     let s = store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
-    let plan = gbx_shared_core::pricing::Pricing::get()
+    let plan = snapfzz_shared_core::pricing::Pricing::get()
         .plan(&s.plan_id)
         .map_or(0, |p| p.price_usd_month * 100);
     let n = edge::now_ms();

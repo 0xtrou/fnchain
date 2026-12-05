@@ -4,11 +4,11 @@
 use crate::oauth::check_limit;
 use crate::token::cache_revoked;
 use crate::{db, session_account};
-use gbx_identity_core::oauth as o;
-use gbx_shared_core::{ApiError, codes, time};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::oauth as o;
+use snapfzz_shared_core::{ApiError, codes, time};
+use snapfzz_shared_edge as edge;
 use std::collections::HashMap;
 use worker::{Env, Request};
 

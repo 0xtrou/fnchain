@@ -1,5 +1,5 @@
 //! The documented contract of one API version. Built only by the API engine
-//! (`gbx-shared-engine`, ADR-027) from an `ApiBuilder`; `packages/docs` turns
+//! (`snapfzz-shared-engine`, ADR-027) from an `ApiBuilder`; `packages/docs` turns
 //! it into the reference (ADR-020). Examples are the golden vectors, so every
 //! documented example is tested.
 

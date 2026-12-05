@@ -1,11 +1,11 @@
-//! `gbx-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
+//! `snapfzz-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
 //! The session is resolved by the auth Worker (`POST /internal/sessions/verify`);
 //! the account id always comes from that answer, never from the request.
 
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge::{self as edge, InternalCall};
-use gbx_usage_core as usage;
 use serde_json::{Value, json};
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge::{self as edge, InternalCall};
+use snapfzz_usage_core as usage;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "usage";
@@ -117,7 +117,9 @@ async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Respon
     match (req.method(), path.trim_end_matches('/')) {
         (Method::Get, "/v1/usage") => out(usage_summary(req, env).await?),
         (Method::Get, "/v1/usage/calls") => out(recent_calls(req, env).await?),
-        (Method::Get, "/health") => out(json!({ "ok": true, "version": gbx_shared_core::VERSION })),
+        (Method::Get, "/health") => {
+            out(json!({ "ok": true, "version": snapfzz_shared_core::VERSION }))
+        }
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }
 }

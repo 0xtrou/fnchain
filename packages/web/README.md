@@ -1,6 +1,6 @@
 # web
 
-The marketing site and the signed-in dashboard. Next.js 16 (App Router, TypeScript strict) on Cloudflare Workers through OpenNext. Worker name: `gbx-web-web`.
+The marketing site and the signed-in dashboard. Next.js 16 (App Router, TypeScript strict) on Cloudflare Workers through OpenNext. Worker name: `snapfzz-web-web`.
 
 ## Owns
 - Marketing: home, pricing, catalog browser, docs (connect an agent, API reference, errors), blog, legal, sign in.
@@ -12,30 +12,30 @@ The marketing site and the signed-in dashboard. Next.js 16 (App Router, TypeScri
 ```bash
 bun install                                   # once, at the repo root
 cp packages/web/.env.example packages/web/.env.local
-bun run --filter @gumpbox-api/web dev         # http://localhost:3000, GBX_MOCK=1, no backend needed
+bun run --filter @snapfzz-api/web dev         # http://localhost:3000, SNAPFZZ_MOCK=1, no backend needed
 ```
 Sign in with any email. In mock mode the page shows a `dev_link` to click. Try `/pay/demo-topup` and `/pay/demo-upgrade` for the pay link page.
 
 ```bash
-bun run --filter @gumpbox-api/web typecheck
-bun run --filter @gumpbox-api/web lint
-bun run --filter @gumpbox-api/web test        # pricing math, mock client
-bun run --filter @gumpbox-api/web build
-bun run --filter @gumpbox-api/web preview     # OpenNext build, runs on workerd (copy .env.example to .dev.vars first)
+bun run --filter @snapfzz-api/web typecheck
+bun run --filter @snapfzz-api/web lint
+bun run --filter @snapfzz-api/web test        # pricing math, mock client
+bun run --filter @snapfzz-api/web build
+bun run --filter @snapfzz-api/web preview     # OpenNext build, runs on workerd (copy .env.example to .dev.vars first)
 ```
 
 ## Environment
 | Variable | Meaning |
 |---|---|
-| `GBX_MOCK` | `1` answers every call from in-memory fixtures. Default in the examples. |
-| `GBX_AUTH_ORIGIN`, `GBX_BILLING_ORIGIN`, `GBX_READ_ORIGIN` | The Workers, see contract section 1. Used when `GBX_MOCK` is not `1`. |
-| `GBX_API_ORIGIN` | The public API. Docs only. |
-| `GBX_WEB_ORIGIN` | This site's origin. Used to build the mock `dev_link`. |
-| `GBX_NOW` | Optional RFC 3339 time. Pretend it is that moment, to preview the year-end sale before 15 Dec. |
+| `SNAPFZZ_MOCK` | `1` answers every call from in-memory fixtures. Default in the examples. |
+| `SNAPFZZ_AUTH_ORIGIN`, `SNAPFZZ_BILLING_ORIGIN`, `SNAPFZZ_READ_ORIGIN` | The Workers, see contract section 1. Used when `SNAPFZZ_MOCK` is not `1`. |
+| `SNAPFZZ_API_ORIGIN` | The public API. Docs only. |
+| `SNAPFZZ_WEB_ORIGIN` | This site's origin. Used to build the mock `dev_link`. |
+| `SNAPFZZ_NOW` | Optional RFC 3339 time. Pretend it is that moment, to preview the year-end sale before 15 Dec. |
 
 ## How it is built
 - `lib/api/`: one typed client (`http.ts`) over the auth, billing and read Workers, called from server code only. Errors become `ApiError` (ADR-020 shape); a 401 redirects to sign in. `mock.ts` implements the same `Backend` interface.
 - `lib/config.ts`: imports `packages/catalog` and `packages/pricing` JSON. `lib/pricing.ts` computes annual and promotion prices in integer cents. Nothing about prices, credits or odds is hard-coded.
 - The docs reference (errors, `llms.txt`, `openapi.json`) renders from `packages/docs/generated`; `scripts/sync-brand.ts` copies the brand marks and those files into `public/` on `dev` and `build`.
-- The session token lives in the HTTP-only `gbx_session` cookie. `middleware.ts` gates `/app/*`.
+- The session token lives in the HTTP-only `snapfzz_session` cookie. `middleware.ts` gates `/app/*`.
 - Styles are plain CSS in `app/styles/`, using the tokens from `packages/design-system/canvas/site.css`. Light and dark mode, 640 px mobile breakpoint. The draws page is dark in both themes.

@@ -4,10 +4,10 @@
 use crate::errors;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
-use gbx_shared_core::{ApiError, ErrorDef, ids};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::{ApiError, ErrorDef, ids};
 use std::sync::OnceLock;
 
 /// A scope the person can grant (console-api.md §3.1).
@@ -261,9 +261,9 @@ pub fn valid_challenge(c: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-pub const CODE_PREFIX: &str = "gbxc_";
-pub const ACCESS_PREFIX: &str = "gbxo_";
-pub const REFRESH_PREFIX: &str = "gbxr_";
+pub const CODE_PREFIX: &str = "snapfzzc_";
+pub const ACCESS_PREFIX: &str = "snapfzzo_";
+pub const REFRESH_PREFIX: &str = "snapfzzr_";
 
 /// One-time authorization code.
 pub fn new_code(random: &[u8; 32]) -> String {
@@ -498,7 +498,7 @@ mod tests {
     #[test]
     fn forms_and_queries() {
         let f = parse_form(
-            "grant_type=authorization_code&code=gbxc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
+            "grant_type=authorization_code&code=snapfzzc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
         )
         .unwrap();
         assert_eq!(
@@ -521,9 +521,9 @@ mod tests {
     fn tokens() {
         let t = new_access_token(&[9u8; 32]);
         assert!(is_access_token(&t));
-        assert!(!is_access_token("gbx_live_x"));
-        assert!(new_code(&[1u8; 32]).starts_with("gbxc_"));
-        assert!(new_refresh_token(&[1u8; 32]).starts_with("gbxr_"));
+        assert!(!is_access_token("snapfzz_live_x"));
+        assert!(new_code(&[1u8; 32]).starts_with("snapfzzc_"));
+        assert!(new_refresh_token(&[1u8; 32]).starts_with("snapfzzr_"));
     }
 
     #[test]

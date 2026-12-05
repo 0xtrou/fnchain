@@ -1,8 +1,8 @@
 //! AccountDO protocol (internal-contracts §3). Types only: the Durable Object
 //! lives in `packages/billing`.
 
-use gbx_shared_core::event::Mode;
 use serde::{Deserialize, Serialize};
+use snapfzz_shared_core::event::Mode;
 
 /// Object name: `{account_id}:{mode}`. Test keys have their own balance.
 pub fn object_name(account_id: &str, mode: Mode) -> String {

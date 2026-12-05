@@ -1,4 +1,4 @@
-// GBX_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
+// SNAPFZZ_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
 // Draw odds, plan prices and the promotion come from the config packages, like the real service.
 import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards } from "../config";
 import { OAUTH_SCOPES } from "../oauth";
@@ -86,7 +86,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_trading_bot",
         name: "trading-bot",
-        prefix: "gbx_live_8fK2",
+        prefix: "snapfzz_live_8fK2",
         mode: "live",
         created_at: iso(-23 * DAY),
         last_used_at: iso(-2 * 60_000),
@@ -95,7 +95,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_claude_code",
         name: "claude-code",
-        prefix: "gbx_live_Zp4w",
+        prefix: "snapfzz_live_Zp4w",
         mode: "live",
         created_at: iso(-12 * DAY),
         last_used_at: iso(-3 * 3_600_000),
@@ -104,7 +104,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_ci_tests",
         name: "ci-tests",
-        prefix: "gbx_test_q91X",
+        prefix: "snapfzz_test_q91X",
         mode: "test",
         created_at: iso(-3 * DAY),
         last_used_at: iso(-2 * DAY),
@@ -113,7 +113,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_old_script",
         name: "old-script",
-        prefix: "gbx_live_Lm07",
+        prefix: "snapfzz_live_Lm07",
         mode: "live",
         created_at: iso(-60 * DAY),
         last_used_at: iso(-30 * DAY),
@@ -212,7 +212,7 @@ export function createMock(opts: MockOptions = {}) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let s = "";
     for (let i = 0; i < 32; i++) s += chars[Math.floor(rng() * chars.length)];
-    return `gbx_${mode}_${s}`;
+    return `snapfzz_${mode}_${s}`;
   };
   const clone = <T>(v: T): T => structuredClone(v);
 
@@ -335,7 +335,7 @@ export function createMock(opts: MockOptions = {}) {
       }
       const token = `mock-${nextId("ml")}`;
       state.magic.set(token, email);
-      const base = process.env.GBX_WEB_ORIGIN?.replace(/\/$/, "") ?? "";
+      const base = process.env.SNAPFZZ_WEB_ORIGIN?.replace(/\/$/, "") ?? "";
       return { sent: true, dev_link: `${base}/auth/callback?token=${token}&next=${encodeURIComponent(next ?? "/app")}` };
     },
     async verify({ token }) {
@@ -618,9 +618,9 @@ export function createMock(opts: MockOptions = {}) {
 
 export type Mock = ReturnType<typeof createMock>;
 
-const g = globalThis as unknown as { __gbxMock?: Mock };
+const g = globalThis as unknown as { __snapfzzMock?: Mock };
 /** Process-wide mock, kept across hot reloads in dev. */
 export function getMock(): Mock {
-  g.__gbxMock ??= createMock({ now: envNow });
-  return g.__gbxMock;
+  g.__snapfzzMock ??= createMock({ now: envNow });
+  return g.__snapfzzMock;
 }

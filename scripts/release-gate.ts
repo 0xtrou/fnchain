@@ -24,8 +24,8 @@ const steps: Step[] = [
   { name: 'clippy', cmd: ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'], when: hasRust },
   { name: 'cargo test', cmd: ['cargo', 'test', '--workspace', '-q'], when: hasRust },
   { name: 'generated docs match the code', cmd: ['bun', 'run', 'docs:check'], when: hasRust },
-  { name: 'web typecheck', cmd: ['bun', 'run', '--filter', '@gumpbox-api/web', 'typecheck'], when: hasWeb },
-  { name: 'web tests', cmd: ['bun', 'run', '--filter', '@gumpbox-api/web', 'test'], when: hasWeb },
+  { name: 'web typecheck', cmd: ['bun', 'run', '--filter', '@snapfzz-api/web', 'typecheck'], when: hasWeb },
+  { name: 'web tests', cmd: ['bun', 'run', '--filter', '@snapfzz-api/web', 'test'], when: hasWeb },
 ];
 
 let failed = 0;

@@ -1,6 +1,6 @@
 # Dev only: the real MCP Worker inside the local stack. No [build]: run
 # `worker-build --release` in packages/agents/workers/mcp first.
-name = "gbx-agents-mcp"
+name = "snapfzz-agents-mcp"
 main = "../../workers/mcp/build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -12,12 +12,12 @@ OAUTH_ISSUER = "http://127.0.0.1:8792/auth"
 
 [[kv_namespaces]]
 binding = "KEYS"
-id = "gbx-keys"
+id = "snapfzz-keys"
 
 [[services]]
 binding = "AUTH"
-service = "gbx-identity-auth"
+service = "snapfzz-identity-auth"
 
 [[services]]
 binding = "GATEWAY"
-service = "gbx-gateway-gateway"
+service = "snapfzz-gateway-gateway"

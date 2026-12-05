@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_snapfzz_root" name="Snapfzz" sequence="5" web_icon="snapfzz_admin,static/description/icon.png"/>
+  <menuitem id="menu_snapfzz_leads" name="Lead pipeline" parent="menu_snapfzz_root" action="crm.crm_lead_action_pipeline" sequence="10"/>
+  <menuitem id="menu_snapfzz_accounts" name="Accounts" parent="menu_snapfzz_root" action="action_snapfzz_account" sequence="20"/>
+  <menuitem id="menu_snapfzz_orders" name="Orders" parent="menu_snapfzz_root" action="action_snapfzz_order" sequence="30"/>
+  <menuitem id="menu_snapfzz_x402" name="x402 payments" parent="menu_snapfzz_root" action="action_snapfzz_settlement" sequence="40"/>
+  <menuitem id="menu_snapfzz_events" name="Webhook events" parent="menu_snapfzz_root" action="action_snapfzz_event" sequence="90" groups="sales_team.group_sale_manager"/>
+</odoo>

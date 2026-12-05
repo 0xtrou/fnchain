@@ -1,6 +1,6 @@
 <div align="center">
 
-# Gumpbox API Platform
+# Snapfzz API Platform
 
 ### Crypto APIs that work like functions.
 **Input in, output out.** Decode, build, quote, verify and render across five chains, from one API.
@@ -32,7 +32,7 @@
 
 Every crypto team rewrites the same plumbing: decoding Borsh accounts, squeezing Solana transactions under 1232 bytes, computing TON forward fees, matching a CLMM quote to the last lamport, rendering a PnL card for Telegram. It's slow, it's easy to get wrong, and it's not their product.
 
-Gumpbox turns each of those jobs into **one HTTP call**:
+Snapfzz turns each of those jobs into **one HTTP call**:
 
 ```http
 POST /v1/solana/tx/decode
@@ -150,7 +150,7 @@ Details: [architecture](governance/product/design/architecture.md) · [SRS](gove
 Same layout as Gumpbox/gumpbox-hq ([ADR-018](governance/adrs/ADR-018-repo-layout-mirrors-gumpbox-hq.md)).
 
 ```text
-gumpbox-api-platform/
+snapfzz-api-platform/
 ├── CLAUDE.md · AGENTS.md         rules every agent loads (AGENTS.md points to CLAUDE.md)
 ├── package.json · bun.lock       bun workspace root
 ├── commitlint.config.ts          Conventional Commits, checked in CI
@@ -165,9 +165,9 @@ gumpbox-api-platform/
 │   ├── product/design/           architecture, Phase 0 design, agent connect, UI
 │   └── archive/
 └── packages/                      one package per business domain (ADR-019)
-    ├── catalog/                  @gumpbox-api/catalog: apis.json, generated table, explorer
-    ├── pricing/                  @gumpbox-api/pricing: plans, tiers, benefits, gacha, promotions
-    └── design-system/            @gumpbox-api/design-system: brand marks
+    ├── catalog/                  @snapfzz-api/catalog: apis.json, generated table, explorer
+    ├── pricing/                  @snapfzz-api/pricing: plans, tiers, benefits, gacha, promotions
+    └── design-system/            @snapfzz-api/design-system: brand marks
 ```
 
 Phase 0 adds the platform domains: `gateway`, `identity`, `billing`, `usage`, `agents`, `web`. API domains come next: `evm`, `solana`, `ton`, `sui`, `bitcoin`, `util`.
@@ -211,5 +211,5 @@ Start with [CLAUDE.md](CLAUDE.md) and [governance/context.md](governance/context
 TBD.
 
 <div align="center">
-<sub>Built by Gumpbox</sub>
+<sub>Built by Snapfzz</sub>
 </div>

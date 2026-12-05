@@ -16,7 +16,7 @@ function wrangler(cwd: string, args: string[]) {
 }
 
 for (const dir of ["../../../identity/workers/auth", "../../../feedback/workers/feedback"]) {
-  wrangler(resolve(here, dir), ["d1", "migrations", "apply", "gbx-core", "--local", "--persist-to", state]);
+  wrangler(resolve(here, dir), ["d1", "migrations", "apply", "snapfzz-core", "--local", "--persist-to", state]);
 }
 
 const key = (id: string, k: string, mode: string, revoked: boolean) =>
@@ -35,5 +35,5 @@ const sql = [
 mkdirSync(state, { recursive: true });
 const file = resolve(state, "seed.sql");
 writeFileSync(file, sql);
-wrangler(resolve(here, "../../../identity/workers/auth"), ["d1", "execute", "gbx-core", "--local", "--persist-to", state, "--file", file]);
+wrangler(resolve(here, "../../../identity/workers/auth"), ["d1", "execute", "snapfzz-core", "--local", "--persist-to", state, "--file", file]);
 console.log("seeded: account acc_dev, keys test/live/revoked, session ses_dev");

@@ -3,15 +3,15 @@
 use crate::store;
 use crate::{odoo, provider, push};
 use base64::Engine as _;
-use gbx_billing_core::errors::{ADMIN_UNAUTHORIZED, UNKNOWN_PLAN};
-use gbx_billing_core::paylink::{self, PayClaims};
-use gbx_billing_core::quote::{Billing, quote_topup};
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::time::{parse_rfc3339, rfc3339};
-use gbx_shared_core::{ApiError, ApiResult};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_billing_core::errors::{ADMIN_UNAUTHORIZED, UNKNOWN_PLAN};
+use snapfzz_billing_core::paylink::{self, PayClaims};
+use snapfzz_billing_core::quote::{Billing, quote_topup};
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::time::{parse_rfc3339, rfc3339};
+use snapfzz_shared_core::{ApiError, ApiResult};
+use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
 
 const B64: base64::engine::GeneralPurpose = base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -20,7 +20,7 @@ const ADMIN_LINK_TTL_MS: i64 = 7 * 24 * 60 * 60 * 1000;
 
 pub fn require_admin(req: &Request, env: &Env) -> ApiResult<()> {
     let expected =
-        edge::secret(env, "GBX_ADMIN_TOKEN").map_err(|_| ApiError::of(&ADMIN_UNAUTHORIZED))?;
+        edge::secret(env, "SNAPFZZ_ADMIN_TOKEN").map_err(|_| ApiError::of(&ADMIN_UNAUTHORIZED))?;
     let given = edge::bearer(req).unwrap_or_default();
     let same = !expected.is_empty()
         && given.len() == expected.len()

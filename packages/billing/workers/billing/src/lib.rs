@@ -1,4 +1,4 @@
-//! `gbx-billing-billing`: plans, checkout, payment webhooks, draws, benefits,
+//! `snapfzz-billing-billing`: plans, checkout, payment webhooks, draws, benefits,
 //! pay links, the admin API for Odoo, and the `AccountDO` Durable Object.
 //!
 //! One Worker serves the dashboard endpoints (`console-api.md` §4), the admin
@@ -21,10 +21,10 @@ mod webhooks;
 
 pub use do_account::AccountDO;
 
-use gbx_billing_core::view::pricing_view;
-use gbx_shared_core::{ApiError, ApiResult, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_billing_core::view::pricing_view;
+use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, ScheduleContext, ScheduledEvent, event};
 
 pub const DOMAIN: &str = "billing";
@@ -101,12 +101,12 @@ async fn route(
         (Method::Get, ["health"]) => ok(
             rid,
             200,
-            &json!({ "ok": true, "version": gbx_shared_core::VERSION }),
+            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
         ),
         (Method::Get, ["v1", "pricing"]) => ok(
             rid,
             200,
-            &pricing_view(gbx_shared_core::pricing::Pricing::get(), edge::now_ms()),
+            &pricing_view(snapfzz_shared_core::pricing::Pricing::get(), edge::now_ms()),
         ),
         (Method::Get, ["v1", "pay", token]) => ok(rid, 200, &pay::info(env, token).await?),
         (Method::Post, ["v1", "pay", token, "checkout"]) => {
@@ -187,7 +187,7 @@ async fn passthrough(
         .set("Content-Type", "application/json")
         .map_err(edge::internal("header"))?;
     headers
-        .set("X-Gbx-Account", &name)
+        .set("X-Snapfzz-Account", &name)
         .map_err(edge::internal("header"))?;
     let mut init = worker::RequestInit::new();
     init.with_method(method).with_headers(headers);

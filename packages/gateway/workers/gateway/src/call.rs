@@ -5,13 +5,13 @@
 use crate::account::{self, Reserved};
 use crate::keys;
 use futures::future::{Either, select};
-use gbx_gateway_core::{CallPlan, KeyInfo, ReserveReply, ReserveRequest, meta, plan};
-use gbx_shared_core::catalog::Catalog;
-use gbx_shared_core::error::RemoteError;
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, codes, time};
-use gbx_shared_edge::{self as edge, InternalCall};
 use serde_json::{Map, Value};
+use snapfzz_gateway_core::{CallPlan, KeyInfo, ReserveReply, ReserveRequest, meta, plan};
+use snapfzz_shared_core::catalog::Catalog;
+use snapfzz_shared_core::error::RemoteError;
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, codes, time};
+use snapfzz_shared_edge::{self as edge, InternalCall};
 use std::time::Duration;
 use worker::{Delay, Env, Method, Request};
 
@@ -103,15 +103,15 @@ async fn forward(
             path: "/internal/call".into(),
             body: Some(input),
             headers: vec![
-                ("X-Gbx-Api-Id", plan.api.id.clone()),
-                ("X-Gbx-Api-Version", plan.version.major.to_string()),
+                ("X-Snapfzz-Api-Id", plan.api.id.clone()),
+                ("X-Snapfzz-Api-Version", plan.version.major.to_string()),
                 ("X-Request-Id", rid.to_string()),
             ],
         },
     );
     let limit_ms = edge::var(env, "UPSTREAM_TIMEOUT_MS")
         .and_then(|v| v.parse::<u64>().ok())
-        .unwrap_or(gbx_gateway_core::UPSTREAM_TIMEOUT_MS);
+        .unwrap_or(snapfzz_gateway_core::UPSTREAM_TIMEOUT_MS);
     let timeout = Delay::from(Duration::from_millis(limit_ms));
     futures::pin_mut!(call, timeout);
     match select(call, timeout).await {
@@ -141,7 +141,7 @@ pub async fn run(
     t.account = Some(who.clone());
 
     let today = time::date(edge::now_ms());
-    let wanted = header(req, "Gumpbox-Version");
+    let wanted = header(req, "Snapfzz-Version");
     let plan = plan::plan(matched, Pricing::get(), wanted.as_deref(), &today)?;
     t.api_version = plan.version.major;
     t.tier = plan.tier.to_string();

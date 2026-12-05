@@ -2,25 +2,25 @@
   "$comment": "Production resources and settings (DEC-032, DEC-033). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
   "d1": {
-    "gbx-core": "7a9c3cef-8f2f-4e81-a658-6d464ef8ebe3"
+    "snapfzz-core": "7a9c3cef-8f2f-4e81-a658-6d464ef8ebe3"
   },
   "kv": {
-    "gbx-keys": "7f1f351a32fd400dbe91ba4a98b0170c"
+    "snapfzz-keys": "7f1f351a32fd400dbe91ba4a98b0170c"
   },
   "workers": [
     {
-      "name": "gbx-identity-auth",
+      "name": "snapfzz-identity-auth",
       "dir": "packages/identity/workers/auth",
       "domains": [
-        "auth.gumpbox.com"
+        "auth.snapfzz.com"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://platform.gumpbox.com",
-        "OAUTH_ISSUER": "https://auth.gumpbox.com",
-        "MCP_RESOURCE": "https://mcp.gumpbox.com/mcp",
+        "WEB_ORIGIN": "https://platform.snapfzz.com",
+        "OAUTH_ISSUER": "https://auth.snapfzz.com",
+        "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
         "EMAIL_API_URL": "https://api.resend.com/emails",
-        "EMAIL_FROM": "Gumpbox <no-reply@updates.gumpbox.com>"
+        "EMAIL_FROM": "Snapfzz <no-reply@snapfzz.com>"
       },
       "secrets": [
         "INTERNAL_SECRET",
@@ -32,7 +32,7 @@
       }
     },
     {
-      "name": "gbx-evm-chain",
+      "name": "snapfzz-evm-chain",
       "dir": "packages/evm/workers/chain",
       "domains": [],
       "vars": {
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "name": "gbx-feedback-feedback",
+      "name": "snapfzz-feedback-feedback",
       "dir": "packages/feedback/workers/feedback",
       "domains": [],
       "vars": {
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "name": "gbx-usage-indexer",
+      "name": "snapfzz-usage-indexer",
       "dir": "packages/usage/workers/indexer",
       "domains": [],
       "vars": {
@@ -64,10 +64,10 @@
       "secrets": []
     },
     {
-      "name": "gbx-usage-read",
+      "name": "snapfzz-usage-read",
       "dir": "packages/usage/workers/read",
       "domains": [
-        "usage.gumpbox.com"
+        "usage.snapfzz.com"
       ],
       "vars": {
         "ENVIRONMENT": "production"
@@ -77,20 +77,20 @@
       ]
     },
     {
-      "name": "gbx-billing-billing",
+      "name": "snapfzz-billing-billing",
       "dir": "packages/billing/workers/billing",
       "domains": [
-        "billing.gumpbox.com"
+        "billing.snapfzz.com"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://platform.gumpbox.com",
-        "BILLING_ORIGIN": "https://billing.gumpbox.com",
+        "WEB_ORIGIN": "https://platform.snapfzz.com",
+        "BILLING_ORIGIN": "https://billing.snapfzz.com",
         "POLAR_API_BASE": "https://api.polar.sh"
       },
       "secrets": [
         "INTERNAL_SECRET",
-        "GBX_ADMIN_TOKEN"
+        "SNAPFZZ_ADMIN_TOKEN"
       ],
       "provided": [
         "POLAR_ACCESS_TOKEN",
@@ -99,14 +99,14 @@
       ]
     },
     {
-      "name": "gbx-gateway-gateway",
+      "name": "snapfzz-gateway-gateway",
       "dir": "packages/gateway/workers/gateway",
       "domains": [
-        "api.gumpbox.com"
+        "api.snapfzz.com"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "API_ORIGIN": "https://api.gumpbox.com",
+        "API_ORIGIN": "https://api.snapfzz.com",
         "UPSTREAM_TIMEOUT_MS": "30000"
       },
       "secrets": [
@@ -116,15 +116,15 @@
       ]
     },
     {
-      "name": "gbx-agents-mcp",
+      "name": "snapfzz-agents-mcp",
       "dir": "packages/agents/workers/mcp",
       "domains": [
-        "mcp.gumpbox.com"
+        "mcp.snapfzz.com"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "MCP_RESOURCE": "https://mcp.gumpbox.com/mcp",
-        "OAUTH_ISSUER": "https://auth.gumpbox.com"
+        "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
+        "OAUTH_ISSUER": "https://auth.snapfzz.com"
       },
       "secrets": [
         "INTERNAL_SECRET",
@@ -133,18 +133,18 @@
     }
   ],
   "web": {
-    "name": "gbx-web-web",
+    "name": "snapfzz-web-web",
     "dir": "packages/web",
     "domains": [
-      "platform.gumpbox.com"
+      "platform.snapfzz.com"
     ],
     "vars": {
-      "GBX_MOCK": "0",
-      "GBX_AUTH_ORIGIN": "https://auth.gumpbox.com",
-      "GBX_BILLING_ORIGIN": "https://billing.gumpbox.com",
-      "GBX_READ_ORIGIN": "https://usage.gumpbox.com",
-      "GBX_API_ORIGIN": "https://api.gumpbox.com",
-      "GBX_WEB_ORIGIN": "https://platform.gumpbox.com"
+      "SNAPFZZ_MOCK": "0",
+      "SNAPFZZ_AUTH_ORIGIN": "https://auth.snapfzz.com",
+      "SNAPFZZ_BILLING_ORIGIN": "https://billing.snapfzz.com",
+      "SNAPFZZ_READ_ORIGIN": "https://usage.snapfzz.com",
+      "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
+      "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com"
     }
   }
 }

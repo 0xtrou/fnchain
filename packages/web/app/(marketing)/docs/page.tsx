@@ -5,29 +5,29 @@ import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
 import { API_URL, MCP_URL } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Connect an agent", description: "Add the Gumpbox MCP server, use the CLI, or call the HTTP API." };
+export const metadata: Metadata = { title: "Connect an agent", description: "Add the Snapfzz MCP server, use the CLI, or call the HTTP API." };
 
 const u = MCP_URL;
 const tabs: AgentTab[] = [
-  { name: "Claude Code", cmd: `claude mcp add --transport http gumpbox ${u}`, note: "Then run /mcp to sign in." },
-  { name: "Codex", cmd: `codex mcp add gumpbox --url ${u}\ncodex mcp login gumpbox`, note: "Works in the Codex CLI and IDE extension." },
-  { name: "Gemini CLI", cmd: `gemini mcp add --transport http gumpbox ${u}`, note: "Then run /mcp auth gumpbox." },
-  { name: "opencode", cmd: `opencode mcp add gumpbox --url ${u}`, note: "Sign-in opens on first use." },
-  { name: "Droid", cmd: `droid mcp add gumpbox ${u} --type http\ndroid mcp auth gumpbox`, note: "Factory Droid CLI." },
-  { name: "Amp", cmd: `amp mcp add gumpbox ${u}`, note: "Sign-in opens on first use." },
-  { name: "Cline", cmd: `cline mcp add gumpbox ${u} --transport http`, note: "Then choose Authorize in the MCP panel." },
-  { name: "All agents", cmd: "npx gumpbox mcp install", note: "Finds the agents on this machine and adds the server to each." },
+  { name: "Claude Code", cmd: `claude mcp add --transport http snapfzz ${u}`, note: "Then run /mcp to sign in." },
+  { name: "Codex", cmd: `codex mcp add snapfzz --url ${u}\ncodex mcp login snapfzz`, note: "Works in the Codex CLI and IDE extension." },
+  { name: "Gemini CLI", cmd: `gemini mcp add --transport http snapfzz ${u}`, note: "Then run /mcp auth snapfzz." },
+  { name: "opencode", cmd: `opencode mcp add snapfzz --url ${u}`, note: "Sign-in opens on first use." },
+  { name: "Droid", cmd: `droid mcp add snapfzz ${u} --type http\ndroid mcp auth snapfzz`, note: "Factory Droid CLI." },
+  { name: "Amp", cmd: `amp mcp add snapfzz ${u}`, note: "Sign-in opens on first use." },
+  { name: "Cline", cmd: `cline mcp add snapfzz ${u} --transport http`, note: "Then choose Authorize in the MCP panel." },
+  { name: "All agents", cmd: "npx snapfzz mcp install", note: "Finds the agents on this machine and adds the server to each." },
 ];
 
 const oneClick = [
-  { label: "Add to Claude", note: "web, desktop, mobile", href: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Gumpbox&connectorUrl=https%3A%2F%2Fmcp.gumpbox.com%2Fmcp" },
-  { label: "Add to Grok Build", note: "formerly Cursor", href: "cursor://anysphere.cursor-deeplink/mcp/install?name=gumpbox&config=eyJ1cmwiOiJodHRwczovL21jcC5ndW1wYm94LmNvbS9tY3AifQ%3D%3D" },
-  { label: "Add to VS Code", note: "Copilot", href: "https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522gumpbox%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.gumpbox.com%252Fmcp%2522%257D" },
-  { label: "Add to Goose", note: "", href: "goose://extension?url=https%3A%2F%2Fmcp.gumpbox.com%2Fmcp&type=streamable_http&id=gumpbox&name=Gumpbox" },
+  { label: "Add to Claude", note: "web, desktop, mobile", href: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Snapfzz&connectorUrl=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp" },
+  { label: "Add to Grok Build", note: "formerly Cursor", href: "cursor://anysphere.cursor-deeplink/mcp/install?name=snapfzz&config=eyJ1cmwiOiJodHRwczovL21jcC5ndW1wYm94LmNvbS9tY3AifQ%3D%3D" },
+  { label: "Add to VS Code", note: "Copilot", href: "https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522snapfzz%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.snapfzz.com%252Fmcp%2522%257D" },
+  { label: "Add to Goose", note: "", href: "goose://extension?url=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp&type=streamable_http&id=snapfzz&name=Snapfzz" },
 ];
 
 const curl = `curl -s ${API_URL}/v1/evm/tx/decode \\
-  -H "Authorization: Bearer $GUMPBOX_API_KEY" \\
+  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"tx":"0x02f8…"}'`;
 
@@ -48,7 +48,7 @@ export default function DocsPage() {
       <div className="stack" style={{ gap: 10 }}>
         <span className="faint" style={{ fontSize: 13 }}>Get started</span>
         <h1 className="docs-h1">Connect an agent</h1>
-        <p className="lead" style={{ fontSize: 17 }}>Add the Gumpbox MCP server to your agent. Sign in once in the browser and set a daily spend limit.</p>
+        <p className="lead" style={{ fontSize: 17 }}>Add the Snapfzz MCP server to your agent. Sign in once in the browser and set a daily spend limit.</p>
       </div>
 
       <h2 id="url" className="docs-h2">Server URL</h2>
@@ -84,11 +84,11 @@ export default function DocsPage() {
       <p className="muted">
         For CI or machines without a browser. Create a key under <Link href="/app/keys" style={{ textDecoration: "underline" }}>API keys</Link> and send it as a header.
       </p>
-      <pre className="code">{`claude mcp add --transport http gumpbox \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $GUMPBOX_API_KEY"`}</pre>
+      <pre className="code">{`claude mcp add --transport http snapfzz \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY"`}</pre>
 
       <h2 id="cli" className="docs-h2">CLI</h2>
       <p className="muted">The CLI installs the MCP server into every agent it finds on your machine.</p>
-      <pre className="code">npx gumpbox mcp install</pre>
+      <pre className="code">npx snapfzz mcp install</pre>
 
       <h2 id="http" className="docs-h2">HTTP and curl</h2>
       <p className="muted">

@@ -1,6 +1,6 @@
 //! Identity error codes (ADR-020).
 
-gbx_shared_core::errors! {
+snapfzz_shared_core::errors! {
     MAGIC_LINK_INVALID = "identity.magic_link_invalid", Unauthorized, retryable: false, since: "0.1.0",
         title: "Sign-in link is not valid",
         description: "The link expired (links last 15 minutes), was already used, or was not issued by us.",

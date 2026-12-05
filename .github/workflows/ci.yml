@@ -38,7 +38,7 @@ jobs:
       - name: Pricing config is valid
         run: bun run config:check
       - name: Odoo products match the pricing config
-        run: bun run --filter @gumpbox-api/admin products:check
+        run: bun run --filter @snapfzz-api/admin products:check
 
   web:
     runs-on: ubuntu-latest
@@ -49,12 +49,12 @@ jobs:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
       - name: Typecheck
-        run: bun run --filter @gumpbox-api/web typecheck
+        run: bun run --filter @snapfzz-api/web typecheck
       - name: Lint
-        run: bun run --filter @gumpbox-api/web lint
+        run: bun run --filter @snapfzz-api/web lint
       - name: Test
-        run: bun run --filter @gumpbox-api/web test
+        run: bun run --filter @snapfzz-api/web test
       - name: Build
-        run: bun run --filter @gumpbox-api/web build
+        run: bun run --filter @snapfzz-api/web build
         env:
-          GBX_MOCK: "1"
+          SNAPFZZ_MOCK: "1"

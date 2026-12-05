@@ -6,7 +6,7 @@ import path from "node:path";
 const src = path.join(import.meta.dir, "../../design-system/brand");
 const dest = path.join(import.meta.dir, "../public/brand");
 mkdirSync(dest, { recursive: true });
-for (const file of ["gumpbox-api.svg", "gumpbox-api-32.png", "gumpbox-api-180.png", "gumpbox-api-512.png"]) {
+for (const file of ["snapfzz-api.svg", "snapfzz-api-32.png", "snapfzz-api-180.png", "snapfzz-api-512.png"]) {
   cpSync(path.join(src, file), path.join(dest, file));
 }
 

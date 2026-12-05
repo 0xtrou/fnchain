@@ -37,7 +37,7 @@ pub enum PayLinkError {
 
 /// Key for pay links, derived from the internal secret so no new secret is needed.
 pub fn derive_key(internal_secret: &str) -> String {
-    hex::encode(mac(internal_secret, "gbx-pay-link-v1"))
+    hex::encode(mac(internal_secret, "snapfzz-pay-link-v1"))
 }
 
 fn mac(key: &str, data: &str) -> Vec<u8> {

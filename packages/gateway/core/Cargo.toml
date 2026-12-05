@@ -1,5 +1,5 @@
 [package]
-name = "gbx-gateway-core"
+name = "snapfzz-gateway-core"
 description = "Gateway logic: auth parsing, routing to domain bindings, credit and account protocol, response headers, raw events. Pure."
 edition.workspace = true
 version.workspace = true
@@ -8,6 +8,6 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-gbx-shared-core.workspace = true
+snapfzz-shared-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -1,4 +1,4 @@
-//! `gbx-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
+//! `snapfzz-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
 //!
 //! `POST /mcp` takes `initialize`, `tools/list` and `tools/call` and answers with
 //! `application/json` (no session, no server push). Unauthenticated requests get
@@ -9,10 +9,10 @@
 mod auth;
 mod gateway;
 
-use gbx_agents_core::{McpData, Step, dispatch, rpc};
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_agents_core::{McpData, Step, dispatch, rpc};
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "agents";
@@ -47,7 +47,7 @@ fn protected_resource(env: &Env) -> Value {
         "authorization_servers": [issuer(env)],
         "scopes_supported": ["apis", "usage", "pay_links"],
         "bearer_methods_supported": ["header"],
-        "resource_name": "Gumpbox API Platform",
+        "resource_name": "Snapfzz API Platform",
     })
 }
 
@@ -136,7 +136,7 @@ async fn route(
         }
         (Method::Get, "/health") => json_out(
             200,
-            &json!({ "ok": true, "version": gbx_shared_core::VERSION,
+            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION,
                 "resources": McpData::get().resources.len() }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),

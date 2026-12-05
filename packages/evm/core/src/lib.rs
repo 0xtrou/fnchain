@@ -23,7 +23,7 @@ pub mod tx;
 pub mod units;
 pub mod util;
 
-use gbx_shared_engine::Engine;
+use snapfzz_shared_engine::Engine;
 
 /// Every EVM API version this domain serves.
 pub fn engine() -> Engine {
@@ -42,7 +42,7 @@ pub fn engine() -> Engine {
 
 #[cfg(test)]
 mod tests {
-    use gbx_shared_engine::verify_vectors;
+    use snapfzz_shared_engine::verify_vectors;
 
     #[test]
     fn engine_builds_and_vectors_hold() {
@@ -62,7 +62,7 @@ mod tests {
 
     #[test]
     fn engine_matches_the_catalog() {
-        let problems = super::engine().check_catalog(gbx_shared_core::catalog::Catalog::get());
+        let problems = super::engine().check_catalog(snapfzz_shared_core::catalog::Catalog::get());
         assert!(problems.is_empty(), "{problems:?}");
     }
 }

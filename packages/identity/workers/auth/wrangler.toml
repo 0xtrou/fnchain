@@ -1,4 +1,4 @@
-name = "gbx-identity-auth"
+name = "snapfzz-identity-auth"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -14,13 +14,13 @@ MCP_RESOURCE = "http://127.0.0.1:8792/mcp"
 
 [[d1_databases]]
 binding = "CORE"
-database_name = "gbx-core"
+database_name = "snapfzz-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
 [[kv_namespaces]]
 binding = "KEYS"
-id = "gbx-keys"
+id = "snapfzz-keys"
 
 [observability]
 enabled = true

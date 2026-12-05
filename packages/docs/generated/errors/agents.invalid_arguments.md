@@ -1,6 +1,6 @@
 # `agents.invalid_arguments`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Tool arguments are not valid.**
 
@@ -27,7 +27,7 @@ Send the arguments listed in the tool's input schema. Failed calls cost no credi
 {
   "error": {
     "code": "agents.invalid_arguments",
-    "docs": "https://gumpbox.com/docs/errors/agents.invalid_arguments",
+    "docs": "https://platform.snapfzz.com/docs/errors/agents.invalid_arguments",
     "fix": "Send the arguments listed in the tool's input schema. Failed calls cost no credits.",
     "message": "Tool arguments are not valid",
     "request_id": "req_0190…",

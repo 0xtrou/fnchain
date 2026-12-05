@@ -1,4 +1,4 @@
-//! `gbx-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
+//! `snapfzz-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
 //! plus internal endpoints for the gateway and billing.
 
 mod connections;
@@ -8,9 +8,9 @@ mod oauth;
 mod signin;
 mod token;
 
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "identity";
@@ -29,7 +29,7 @@ impl AccountRow {
     pub fn to_json(&self) -> serde_json::Value {
         serde_json::json!({
             "id": self.id, "email": self.email, "name": self.name,
-            "created_at": gbx_shared_core::time::rfc3339(self.created_at),
+            "created_at": snapfzz_shared_core::time::rfc3339(self.created_at),
         })
     }
 }
@@ -43,7 +43,7 @@ pub fn db(env: &Env) -> Result<worker::D1Database, ApiError> {
 pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     let secret = edge::secret(env, "SESSION_SECRET")?;
-    let s = gbx_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
     let row: Option<AccountRow> = edge::d1::first(
         &db,
@@ -116,9 +116,10 @@ fn oauth_reply(
     };
     match r {
         Ok(v) => wrap(status, &v),
-        Err(e) if e.code().starts_with("identity.oauth") => {
-            wrap(e.status(), &gbx_identity_core::oauth::oauth_error_body(&e))
-        }
+        Err(e) if e.code().starts_with("identity.oauth") => wrap(
+            e.status(),
+            &snapfzz_identity_core::oauth::oauth_error_body(&e),
+        ),
         Err(e) => Err(e),
     }
 }
@@ -214,7 +215,7 @@ async fn route(
         }
         (Method::Get, ["health"]) => out(
             200,
-            serde_json::json!({ "ok": true, "version": gbx_shared_core::VERSION }),
+            serde_json::json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }

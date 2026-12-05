@@ -1,7 +1,7 @@
 //! The raw event the gateway sends to `EVENTS` after commit or release
 //! (ADR-015). It is the only per-request write.
 
-use gbx_shared_core::event::{Channel, Mode, RawEvent};
+use snapfzz_shared_core::event::{Channel, Mode, RawEvent};
 
 /// Everything known about a finished request.
 pub struct Finished<'a> {
@@ -44,7 +44,7 @@ pub fn raw_event(f: &Finished<'_>) -> RawEvent {
     }
 }
 
-/// Channel from the `X-Gbx-Channel` header sent by the MCP Worker or the x402
+/// Channel from the `X-Snapfzz-Channel` header sent by the MCP Worker or the x402
 /// path. Callers only trust it when the request carries a valid internal
 /// signature; everything else is plain HTTP.
 pub fn channel(header: Option<&str>, signed: bool) -> Channel {

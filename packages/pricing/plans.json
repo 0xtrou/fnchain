@@ -78,7 +78,7 @@
     "usd_cents_per_million_credits": 1200
   },
   "test_mode": {
-    "$comment": "Test keys (gbx_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
+    "$comment": "Test keys (snapfzz_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
     "credits_month": 100000,
     "rate_limit_rps": 10,
     "tiers_allowed": [

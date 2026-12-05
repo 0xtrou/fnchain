@@ -1,6 +1,6 @@
 # `evm.invalid_signature`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Signature is not valid.**
 
@@ -27,7 +27,7 @@ Send the 65-byte signature as 0x hex, with v as 0, 1, 27 or 28.
 {
   "error": {
     "code": "evm.invalid_signature",
-    "docs": "https://gumpbox.com/docs/errors/evm.invalid_signature",
+    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_signature",
     "fix": "Send the 65-byte signature as 0x hex, with v as 0, 1, 27 or 28.",
     "message": "Signature is not valid",
     "request_id": "req_0190…",

@@ -1,6 +1,6 @@
 # `identity.oauth_invalid_redirect_uri`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Redirect URI is not allowed.**
 
@@ -27,7 +27,7 @@ Use an https redirect URI or a loopback one.
 {
   "error": {
     "code": "identity.oauth_invalid_redirect_uri",
-    "docs": "https://gumpbox.com/docs/errors/identity.oauth_invalid_redirect_uri",
+    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_invalid_redirect_uri",
     "fix": "Use an https redirect URI or a loopback one.",
     "message": "Redirect URI is not allowed",
     "request_id": "req_0190…",

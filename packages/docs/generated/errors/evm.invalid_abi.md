@@ -1,6 +1,6 @@
 # `evm.invalid_abi`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **ABI or function signature is not valid.**
 
@@ -27,7 +27,7 @@ Send a JSON ABI array or one function fragment, or a signature such as "transfer
 {
   "error": {
     "code": "evm.invalid_abi",
-    "docs": "https://gumpbox.com/docs/errors/evm.invalid_abi",
+    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_abi",
     "fix": "Send a JSON ABI array or one function fragment, or a signature such as \"transfer(address,uint256)\". Name the function when the ABI has several.",
     "message": "ABI or function signature is not valid",
     "request_id": "req_0190…",
