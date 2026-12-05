@@ -39,6 +39,17 @@ export async function saveProfile(name: string) {
   if (r.ok) refresh();
   return r;
 }
+export async function saveConnectionLimit(id: string, cents: number | null) {
+  const r = await run((api, t) => api.updateConnection(t, id, { daily_limit_usd_cents: cents }));
+  if (r.ok) refresh();
+  return r;
+}
+export async function disconnectApp(id: string) {
+  const r = await run((api, t) => api.revokeConnection(t, id));
+  if (r.ok) refresh();
+  return r;
+}
+
 export async function createKey(name: string, mode: KeyMode) {
   const r = await run((api, t) => api.createKey(t, { name, mode }));
   if (r.ok) refresh();

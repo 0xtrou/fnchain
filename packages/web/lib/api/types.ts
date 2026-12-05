@@ -117,6 +117,37 @@ export type UsageCall = {
   latency_ms: number;
 };
 
+export type Connection = {
+  id: string;
+  client_id: string;
+  client_name: string;
+  scopes: string[];
+  daily_limit_usd_cents: number | null;
+  spent_today_usd_cents: number;
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
+export type OAuthParams = {
+  client_id: string;
+  redirect_uri: string;
+  scope: string;
+  state?: string;
+  code_challenge?: string;
+  code_challenge_method?: string;
+  response_type?: string;
+  resource?: string;
+};
+
+export type OAuthClientInfo = {
+  client_id: string;
+  client_name: string;
+  verified: boolean;
+  redirect_host: string;
+  scopes: { id: string; label: string; description: string }[];
+};
+
 export type KeyMode = "live" | "test";
 
 /** Everything the web app calls. The real client and the mock both implement this. */
@@ -131,6 +162,12 @@ export interface Backend {
   createKey(token: string, input: { name: string; mode: KeyMode }): Promise<{ key: ApiKey; secret: string }>;
   rollKey(token: string, id: string): Promise<{ key: ApiKey; secret: string }>;
   revokeKey(token: string, id: string): Promise<{ key: ApiKey }>;
+  // auth Worker: OAuth for MCP apps and connected apps
+  oauthInfo(token: string, params: OAuthParams): Promise<OAuthClientInfo>;
+  oauthDecide(token: string, input: OAuthParams & { decision: "allow" | "deny"; daily_limit_usd_cents: number | null }): Promise<{ redirect_url: string }>;
+  listConnections(token: string): Promise<{ connections: Connection[] }>;
+  updateConnection(token: string, id: string, input: { daily_limit_usd_cents: number | null }): Promise<{ connection: Connection }>;
+  revokeConnection(token: string, id: string): Promise<{ connection: Connection }>;
   // billing Worker, public
   payLink(pathToken: string): Promise<PayLink>;
   payCheckout(pathToken: string): Promise<{ checkout_url: string }>;

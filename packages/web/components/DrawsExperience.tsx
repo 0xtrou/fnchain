@@ -8,6 +8,44 @@ import type { DrawState, Pull } from "@/lib/api/types";
 export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; span: number; icon: string };
 export type RarityView = { id: string; name: string; weight: number; color: string; from: string; to: string; glow: string };
 
+type CardProps = { name: string; rarity: string; rarityLabel: string; icon: string; r: RarityView; stars: number; big?: boolean };
+
+function GameCard({ name, rarityLabel, icon, r, stars, big, rarity }: CardProps) {
+  return (
+    <div className={`gcard r-${rarity}${big ? " big" : ""}`} style={{ "--c1": r.from, "--c2": r.to, "--glow": r.glow } as React.CSSProperties}>
+      <div className="gframe">
+        <div className="gtop">
+          <span className="grar">{rarityLabel}</span>
+          <span className="gstars" aria-hidden="true">{"★".repeat(stars)}</span>
+        </div>
+        <div className="gart">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d={icon} />
+          </svg>
+        </div>
+        <div className="gname">{name}</div>
+      </div>
+      <i className="gshine" aria-hidden="true" />
+    </div>
+  );
+}
+
+function FlipCard({ delay, children }: { delay: number; children: React.ReactNode }) {
+  const [up, setUp] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setUp(true), delay);
+    return () => clearTimeout(t);
+  }, [delay]);
+  return (
+    <div className={up ? "flip up" : "flip"}>
+      <div className="flip-in">
+        <div className="gback" aria-hidden="true"><span className="mark" style={{ width: 56, height: 56, borderRadius: 14 }} /></div>
+        <div className="gfront">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 export function DrawsExperience({
   tiles,
   rarities,
@@ -30,6 +68,7 @@ export function DrawsExperience({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const doneRef = useRef<HTMLButtonElement>(null);
+  const starsOf = (id: string) => Math.max(1, rarities.findIndex((x) => x.id === id) + 1);
   const byId = Object.fromEntries(rarities.map((r) => [r.id, r]));
   const label = Object.fromEntries(tiles.map((t) => [t.id, t.name]));
   const rarityLabel = Object.fromEntries(rarities.map((r) => [r.id, r.name]));
@@ -78,27 +117,17 @@ export function DrawsExperience({
 
       <div className="wrap draws-body">
         <div className="draws-board">
-          <div className="draws-grid m-2col">
-            <div className="draws-title m-span">
+          <div className="draws-title">
               <span className="mark" aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 9 }} />
               <h1 className="dh">Monthly<br /><span>draws</span></h1>
               <span className="draws-sub">Extra credits, free jobs and perk trials. Rewards apply to your account right away.</span>
-            </div>
+          </div>
+          <div className="draws-cards">
             {tiles.map((t) => {
               const r = byId[t.rarity]!;
               return (
-                <div
-                  key={t.id}
-                  className={`tile${spinning === t.id ? " spin" : ""}`}
-                  style={{ gridColumn: `span ${t.span}`, background: `linear-gradient(140deg,${r.from},${r.to})`, boxShadow: `0 0 34px ${r.glow}, inset 0 1px 0 rgba(255,255,255,.25)` }}
-                >
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ opacity: 0.9 }}>
-                    <path d={t.icon} />
-                  </svg>
-                  <div className="stack" style={{ gap: 4 }}>
-                    <span className="rk">{t.rarityLabel}</span>
-                    <b>{t.name}</b>
-                  </div>
+                <div key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`}>
+                  <GameCard name={t.name} rarity={t.rarity} rarityLabel={t.rarityLabel} icon={t.icon} r={r} stars={starsOf(t.rarity)} />
                 </div>
               );
             })}
@@ -144,29 +173,22 @@ export function DrawsExperience({
 
       {results && best && bestR && (
         <div className="draws-overlay" onKeyDown={(e) => e.key === "Escape" && setResults(null)}>
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Draw result"
-            className="draws-result"
-            style={{ background: `radial-gradient(260px 200px at 50% 20%, ${bestR.glow},#0d1530 70%)`, borderColor: bestR.color, boxShadow: `0 0 80px ${bestR.glow}` }}
-          >
-            <span className="rk" style={{ color: bestR.from, fontSize: 13 }}>{best.rarityLabel}</span>
-            <div className="gem" style={{ background: `linear-gradient(135deg,${bestR.from},${bestR.to})`, boxShadow: `0 0 50px ${bestR.glow}` }}>
-              <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d={tiles.find((t) => t.id === best.reward.id)?.icon ?? "M12 5v14M5 12h14"} />
-              </svg>
+          <div role="dialog" aria-modal="true" aria-label="Draw result" className="draws-result" style={{ "--glow": bestR.glow, "--c1": bestR.from } as React.CSSProperties}>
+            <div className={results.length > 1 ? "result-cards many" : "result-cards"} aria-live="polite">
+              {results.map((p, i) => {
+                const r = byId[p.rarity]!;
+                const t = tiles.find((x) => x.id === p.reward.id);
+                return (
+                  <FlipCard key={p.id} delay={500 + i * 280}>
+                    <GameCard name={p.rewardName} rarity={p.rarity} rarityLabel={p.rarityLabel} icon={t?.icon ?? "M12 5v14M5 12h14"} r={r} stars={starsOf(p.rarity)} big={results.length === 1} />
+                  </FlipCard>
+                );
+              })}
             </div>
-            <b style={{ fontSize: 24, lineHeight: "30px", fontWeight: 700 }}>{best.rewardName}</b>
-            {results.length > 1 && (
-              <ul className="multi">
-                {results.map((p) => (
-                  <li key={p.id}><span className="d" style={{ background: byId[p.rarity]?.color }} />{p.rewardName}<span className="r">{p.rarityLabel}</span></li>
-                ))}
-              </ul>
-            )}
-            <span style={{ color: "#A3A3A3", fontSize: 14 }}>Added to your account.</span>
-            <button ref={doneRef} type="button" className="db go" style={{ width: "100%" }} onClick={() => setResults(null)}>Done</button>
+            <p className="result-note">
+              {results.length === 1 ? `${best.rarityLabel}: ${best.rewardName}` : `Best: ${best.rarityLabel}, ${best.rewardName}`}. Added to your account.
+            </p>
+            <button ref={doneRef} type="button" className="db go" style={{ width: "100%", maxWidth: 320 }} onClick={() => setResults(null)}>Done</button>
           </div>
         </div>
       )}
