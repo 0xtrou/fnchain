@@ -133,6 +133,18 @@
       "type": "forbidden"
     },
     {
+      "code": "forbidden_scope",
+      "description": "The OAuth connection was approved without the scope this call needs: `apis` to call APIs, `usage` to see credit balances, `pay_links` to receive payment links.",
+      "docs": "https://snapfzz.com/docs/errors/forbidden_scope",
+      "fix": "Disconnect the app and connect it again, approving the scope.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Connection lacks this scope",
+      "type": "forbidden"
+    },
+    {
       "code": "internal_only",
       "description": "This endpoint only answers other Snapfzz Workers (signed internal header).",
       "docs": "https://snapfzz.com/docs/errors/internal_only",
@@ -551,6 +563,18 @@
       "status": 503,
       "title": "Checkout is not available",
       "type": "upstream_unavailable"
+    },
+    {
+      "code": "billing.daily_limit_reached",
+      "description": "The person who connected this app set a daily spending limit, and this call would take today's credits past it. Days are UTC. Calls that cost no credits still work.",
+      "docs": "https://snapfzz.com/docs/errors/billing.daily_limit_reached",
+      "fix": "Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the account owner to raise the limit under Connections.",
+      "owner": "billing",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Connection reached its daily limit",
+      "type": "rate_limited"
     },
     {
       "code": "billing.webhook_signature_invalid",
