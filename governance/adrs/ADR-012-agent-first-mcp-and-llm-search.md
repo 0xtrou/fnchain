@@ -1,6 +1,6 @@
 # ADR-012 · Agent-first: MCP and LLM search ship with the MVP
 
-- Status: Accepted
+- Status: Accepted. Point 3 (meta-tools) superseded by [ADR-022](ADR-022-mcp-four-discovery-tools.md).
 - Date: 2026-12-05
 - Supersedes: [ADR-008](ADR-008-agent-channel-mcp-x402.md)
 

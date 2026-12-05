@@ -22,7 +22,7 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 - Reject key-like inputs (`forbidden_secret`) — see [ADR-006](../../../governance/adrs/ADR-006-non-custodial-no-private-keys.md).
 
 ## 4. Golden vectors first
-- Put fixtures in `packages/<chain>/core/tests/vectors/<api-id>.json`: `[{ "name", "input", "output", "source" }]`. Source = spec, reference implementation or on-chain tx/account with its hash.
+- Put fixtures in `packages/<chain>/vectors/<api-id>.json` (ADR-019): `[{ "name", "input", "output", "source" }]`. Source = spec, reference implementation or on-chain tx/account with its hash.
 - Write the test that loops over vectors before the implementation. Add property tests (`proptest`) for math: AMM, fees, Merkle.
 - Quotes must match on-chain results to the smallest unit (NFR-COR-2).
 
@@ -41,10 +41,13 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 ```bash
 cargo fmt --all && cargo clippy --all-targets -- -D warnings && cargo test -p <crate>
 cargo build -p <worker> --target wasm32-unknown-unknown --release   # check size against budget
-bun run catalog:check && bun run config:check
+bun run gate   # the release gate: lines, comments, fmt, clippy, tests, catalog, pricing, docs
 ```
 Then call it locally with `wrangler dev` and confirm `X-Credits-Used` matches the tier.
 
-## 8. Document
-- Schema flows to OpenAPI and the TS SDK automatically; regenerate them.
+## 8. Errors, spec and docs (ADR-020, ADR-022)
+- Every error the API can return is a registered code: declare domain codes with `gbx_shared_core::errors!` in `packages/<chain>/core/src/errors.rs` (`<chain>.<name>`, title, description, fix, retryable, since). Build errors only with `ApiError::new(&errors::X, msg)`.
+- Declare the live API as an `ApiSpec` in `packages/<chain>/core/src/spec.rs` (summary, description, input and output types, domain errors, golden vectors as examples), and list the crate in `packages/docs/generator/src/registry.rs` if it is new.
+- `bun run docs:build` regenerates the error pages, OpenAPI, API page, `llms.txt` and the MCP data (`mcp.json`). The API appears in MCP as resource `<chain>.<area>`, action `<action>`. Commit the generated files: the release gate runs `docs:check`.
+- No file of 1,000 lines or more, no TODO-style markers (ADR-021).
 - If you learned a library quirk or measured a cost, add a MEM note in `governance/memory/` (see `update-memory`).

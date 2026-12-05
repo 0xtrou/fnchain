@@ -5,7 +5,7 @@ One-page summary for every agent. Read it first, and update it when something du
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Gumpbox (https://gumpbox.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
@@ -20,8 +20,10 @@ Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC
 - [Founder] **International market:** the product and the repo are in English (ADR-013).
 
 ## State
-- Design complete. No application code yet. Next: Phase 0 (foundation) in the [SRS](product/specs/SRS.md#7-release-plan).
-- Open PR: [Gumpbox/gumpbox-api-platform#1](https://github.com/Gumpbox/gumpbox-api-platform/pull/1) (design, architecture, billing, layout).
+- Building the MVP (DEC-020): EVM first, full business flow. Branch `claude/gifted-goldberg-4y7db7`.
+  - Done: Rust workspace, `packages/shared/core` (error registry, catalog, pricing, raw event, ids, internal auth, time, `ApiSpec`), `gbx-docs` generator, husky gate.
+  - UI: a separate session builds `packages/web` on branch `claude/web-ui-mvp` against [`console-api.md`](product/design/console-api.md).
+- PR #1 (design and layout) merged into main on 2026-12-05.
 
 ## Architecture (ADR-014 to ADR-017)
 - **Workers:** one Worker per module. Chain Workers are stateless.
@@ -64,11 +66,14 @@ Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC
 - [Founder] **Data placement:** user and transactional data on D1; chain data on R2 to save money (ADR-016).
   - A VPS (4 cores, 8 GB) is available for later. Database files never go on an `rclone mount`.
 - [Founder] **Code layout:** packages are split by domain or business, so that debugging stays in one folder (ADR-019).
+- [Founder] **Errors and docs:** every error has a stable code with a knowledge-base page; reference docs are generated from code and never drift (ADR-020).
+- [Founder] **Release gate:** no dependence on CI. A husky `pre-merge-commit` hook gates merges into main. Files stay under 1,000 lines. No TODO-style comments: "Fuck bullshit comments" (ADR-021).
+- [Founder] **MCP:** four discovery tools, after Seitrace MCP (ADR-022).
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-019](adrs/ADR-019-packages-by-domain.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-019](decisions/DEC-019-packages-by-domain.md). Open: DEC-001 to DEC-014.
+- ADR: [ADR-022](adrs/ADR-022-mcp-four-discovery-tools.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-023](decisions/DEC-023-mcp-four-tools.md). Open: DEC-001 to DEC-014.
 - MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
 
 ## Open decisions (founder)

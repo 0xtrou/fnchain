@@ -36,3 +36,6 @@ Template:
 ## Decision
 ## Consequences
 ```
+| [ADR-020](ADR-020-error-codes-and-docs-from-code.md) | Error codes (`type` + `code`) from registries in code; OpenAPI, API pages, error knowledge base, `llms.txt` and pricing tables generated from code and checked | Accepted |
+| [ADR-021](ADR-021-local-release-gate.md) | Husky release gate on merge into main (not CI); files under 1,000 lines; no unfinished-code markers | Accepted |
+| [ADR-022](ADR-022-mcp-four-discovery-tools.md) | MCP server: four tools (`list_resources`, `list_resource_actions`, `get_resource_action_schema`, `invoke_resource_action`), data generated from code | Accepted |

@@ -16,14 +16,18 @@
       "gacha_pulls_month": 1,
       "gacha_monthly_guarantee": null,
       "rate_limit_rps": 50,
-      "tiers_allowed": ["instant", "light", "document"],
+      "tiers_allowed": [
+        "instant",
+        "light",
+        "document"
+      ],
       "priority_queue": false,
       "sla": null
     },
     {
       "id": "pro",
       "name": "PRO",
-      "highlight": "Phổ biến nhất",
+      "highlight": "Most popular",
       "price_usd_month": 149,
       "credits_month": 20000000,
       "overage_usd_per_million_credits": 9,
@@ -31,9 +35,17 @@
       "gacha_pulls_month": 3,
       "gacha_monthly_guarantee": "rare",
       "rate_limit_rps": 250,
-      "tiers_allowed": ["instant", "light", "document", "heavy", "container", "gpu"],
+      "tiers_allowed": [
+        "instant",
+        "light",
+        "document",
+        "heavy",
+        "container",
+        "gpu"
+      ],
       "priority_queue": false,
-      "sla": 99.9
+      "sla": 99.9,
+      "highlight_vi": "Phổ biến nhất"
     },
     {
       "id": "max",
@@ -45,9 +57,26 @@
       "gacha_pulls_month": 10,
       "gacha_monthly_guarantee": "epic",
       "rate_limit_rps": 1000,
-      "tiers_allowed": ["instant", "light", "document", "heavy", "container", "gpu"],
+      "tiers_allowed": [
+        "instant",
+        "light",
+        "document",
+        "heavy",
+        "container",
+        "gpu"
+      ],
       "priority_queue": true,
       "sla": 99.95
     }
-  ]
+  ],
+  "test_mode": {
+    "$comment": "Test keys (gbx_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
+    "credits_month": 100000,
+    "rate_limit_rps": 10,
+    "tiers_allowed": [
+      "instant",
+      "light",
+      "document"
+    ]
+  }
 }

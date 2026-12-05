@@ -2,18 +2,27 @@
   "name": "gumpbox-api-platform",
   "private": true,
   "description": "Gumpbox API Platform: governance records and the packages the platform is built from (bun workspace, ADR-018).",
-  "workspaces": ["packages/*"],
+  "workspaces": [
+    "packages/*"
+  ],
   "packageManager": "bun@1.4.4",
   "scripts": {
+    "prepare": "husky",
     "catalog:build": "bun run --filter @gumpbox-api/catalog build",
     "catalog:check": "bun run --filter @gumpbox-api/catalog check",
     "config:check": "bun run --filter @gumpbox-api/pricing check",
-    "commitlint": "commitlint --from origin/main --verbose"
+    "docs:build": "cargo run -q -p gbx-docs -- build",
+    "docs:check": "cargo run -q -p gbx-docs -- check",
+    "lines:check": "bun scripts/check-lines.ts",
+    "gate": "bun scripts/release-gate.ts",
+    "commitlint": "commitlint --from origin/main --verbose",
+    "comments:check": "bun scripts/check-comments.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "19.8.1",
     "@commitlint/config-conventional": "19.8.1",
     "@types/bun": "1.2.21",
+    "husky": "9.1.7",
     "typescript": "5.9.2"
   }
 }

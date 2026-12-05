@@ -150,14 +150,14 @@ Benefit, gacha, job, quote and webhook tables from SRS §6 arrive with their pha
 - **Index build** (`packages/agents/scripts/build-search-index.ts`, CI): for each API, a document = `id + name_en + summary_en + tags + example_intents + chain + group`. Calls Workers AI `@cf/baai/bge-m3` over REST once per catalog change; writes `packages/agents/core/search/index.bin` (BM25 postings + f32 vectors, 99 × 1024 ≈ 400 KB). Committed artifact, checked by `bun run search:check` like the catalog README.
 - **Query** (`packages/agents/core::search`, pure Rust): BM25 score + cosine score on the query embedding, fused with reciprocal-rank fusion; filters by chain/tier; returns top k with a one-line reason.
 - **Query embedding** via the `Ai` binding in the gateway/MCP Worker. Timeout 300 ms → fall back to BM25 only.
-- **Endpoints:** `GET /v1/search?q=&chain=&limit=` (free, keyless allowed, rate-limited) and MCP `search_apis`.
+- **Endpoints:** `GET /v1/search?q=&chain=&limit=` (free, keyless allowed, rate-limited) and MCP `list_resources(query)` (ADR-022).
 - **Quality gate:** `packages/agents/core/search/tests/intents.json` — 100+ `{query, expected_api}` pairs (English, plus some Vietnamese); CI asserts top-3 hit rate ≥ 90%.
 - No LLM generation in the request path: search is embeddings + BM25 only, so it stays cheap and deterministic.
 
 ## 8. MCP server (`packages/agents/workers/mcp`)
 
-- **Transport:** MCP 2026-07-28 stateless Streamable HTTP at `POST /mcp`. JSON-RPC 2.0 by hand (`serde`). Implement `server/discover`, `tools/list`, `tools/call`; reply with plain JSON (no SSE needed for sync tools).
-- **Tools:** `search_apis`, `describe_api`, `call_api`, then one tool per catalog API (name = API id, `inputSchema` = the `schemars` schema). Deterministic order: meta-tools first, then catalog order.
+- **Transport:** MCP 2026-07-28 stateless Streamable HTTP at `POST /mcp`. JSON-RPC 2.0 by hand (`serde`). Implement `initialize`, `tools/list`, `tools/call`; reply with plain JSON (no SSE needed for sync tools).
+- **Tools:** exactly four, per [ADR-022](../../adrs/ADR-022-mcp-four-discovery-tools.md): `list_resources`, `list_resource_actions`, `get_resource_action_schema`, `invoke_resource_action`. Data from `packages/docs/generated/mcp.json` (generated from code, ADR-020).
 - **Calls go through the gateway** by service binding with the caller's credentials, so metering, limits and errors are identical to HTTP.
 - **Auth:** API key (`Authorization: Bearer gbx_...`) from day one; OAuth with CIMD + DCR, per-agent grants and daily limits as specified in [`agent-connect-oauth.md`](agent-connect-oauth.md). Where the authorization server runs is open question Q-11 (recommendation: Rust Worker `packages/identity/workers/auth`).
 - Tool results: `structuredContent` = the API JSON; `content[0].text` = the `summary` line, so the agent's context stays small.
