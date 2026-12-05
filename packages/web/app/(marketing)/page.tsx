@@ -177,7 +177,7 @@ export default async function HomePage() {
             <Link className="btn" href="/docs" style={{ background: "#FFFFFF", color: "#0A0A0A", borderColor: "#FFFFFF" }}>
               Read the guide
             </Link>
-            <Link className="btn lime" href="/signin">
+            <Link className="btn brand" href="/signin">
               Get started
             </Link>
           </div>

@@ -1,6 +1,6 @@
 /* Snapfzz API site — shared styles for every artboard */
-.site{--bg:#FFFFFF;--bg2:#FAFAFA;--bg3:#F2F2F2;--card:#FFFFFF;--line:#EAEAEA;--line2:#D4D4D4;--ink:#0A0A0A;--on-ink:#FFFFFF;--muted:#5C5C5C;--faint:#8F8F8F;--brand:#C8F031;--ok:#15803D;--bad:#B91C1C;--warn:#A16207;--band:#0A0A0A;--code:#0A0A0A;color-scheme:light}
-.site[data-theme="dark"]{--bg:#0A0A0A;--bg2:#111111;--bg3:#1C1C1C;--card:#111111;--line:#232323;--line2:#363636;--ink:#EDEDED;--on-ink:#0A0A0A;--muted:#A1A1A1;--faint:#737373;--ok:#4ADE80;--bad:#F87171;--warn:#FBBF24;--band:#161616;--code:#161616;color-scheme:dark}
+.site{--bg:#FFFFFF;--bg2:#FAFAFA;--bg3:#F2F2F2;--card:#FFFFFF;--line:#EAEAEA;--line2:#D4D4D4;--ink:#0A0A0A;--on-ink:#FFFFFF;--muted:#5C5C5C;--faint:#8F8F8F;--brand:#FF9900;--ok:#C2410C;--bad:#B91C1C;--warn:#854D0E;--band:#0A0A0A;--code:#0A0A0A;color-scheme:light}
+.site[data-theme="dark"]{--bg:#0A0A0A;--bg2:#111111;--bg3:#1C1C1C;--card:#111111;--line:#232323;--line2:#363636;--ink:#EDEDED;--on-ink:#0A0A0A;--muted:#A1A1A1;--faint:#737373;--ok:#FF9900;--bad:#F87171;--warn:#FACC15;--band:#161616;--code:#161616;color-scheme:dark}
 .site{background:var(--bg);color:var(--ink);font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:15px;line-height:24px;-webkit-font-smoothing:antialiased}
 .site a{color:var(--ink);text-decoration:none}
 .wrap{max-width:1200px;margin:0 auto;padding:0 32px;box-sizing:border-box;width:100%}
@@ -18,7 +18,7 @@
 .h3{margin:0;font-size:18px;line-height:26px;font-weight:600}
 .lead{margin:0;font-size:18px;line-height:30px;color:var(--muted)}
 .code{margin:0;font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;line-height:22px;background:var(--code);color:#E5E5E5;border:1px solid var(--line);border-radius:10px;padding:16px 18px;white-space:pre-wrap;word-break:break-word}
-.code .c{color:#8F8F8F}.code .k{color:#C8F031}
+.code .c{color:#8F8F8F}.code .k{color:#ff9900}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--muted);background:var(--bg)}
 .mark{width:28px;height:28px;background:url("snapfzz-api.svg") center/100% no-repeat;display:inline-block;flex:none}
 .side a{display:block;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:14px;line-height:20px}
