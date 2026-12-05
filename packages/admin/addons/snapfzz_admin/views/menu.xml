@@ -5,5 +5,6 @@
   <menuitem id="menu_snapfzz_accounts" name="Accounts" parent="menu_snapfzz_root" action="action_snapfzz_account" sequence="20"/>
   <menuitem id="menu_snapfzz_orders" name="Orders" parent="menu_snapfzz_root" action="action_snapfzz_order" sequence="30"/>
   <menuitem id="menu_snapfzz_x402" name="x402 payments" parent="menu_snapfzz_root" action="action_snapfzz_settlement" sequence="40"/>
+  <menuitem id="menu_snapfzz_feedback" name="Feedback tickets" parent="menu_snapfzz_root" action="action_snapfzz_feedback_ticket" sequence="50"/>
   <menuitem id="menu_snapfzz_events" name="Webhook events" parent="menu_snapfzz_root" action="action_snapfzz_event" sequence="90" groups="sales_team.group_sale_manager"/>
 </odoo>
