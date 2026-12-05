@@ -120,54 +120,108 @@ function migrate(configDir: string): void {
   if (files.length === 0) log('no migrations found');
 }
 
-type Group = { port: number; workers: Worker[] };
+const ROUTER_PORT = Number(process.env.GBX_DEV_ROUTER_PORT ?? 8780);
+const CONFIGS = join(STATE, 'configs');
+/** `gbx-identity-auth` -> `identity`: the key the proxy and router use for a Worker. */
+const targetOf = (w: Worker) => w.name.split('-')[1] ?? w.name;
 
-/** Queue consumers have no port: they run in the same wrangler process as the Worker that
- *  produces to their queue, because local queues live inside one process. */
-function groupWorkers(workers: Worker[]): { groups: Group[]; notes: string[] } {
-  const toml = (w: Worker) => readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8');
-  const queues = (t: string, kind: 'producers' | 'consumers') => {
-    const out: string[] = [];
-    const re = new RegExp(`\\[\\[queues\\.${kind}\\]\\]([\\s\\S]*?)(?=\\n\\[|$)`, 'g');
-    for (const m of t.matchAll(re)) {
-      const q = /queue\s*=\s*"([^"]+)"/.exec(m[1]);
-      if (q) out.push(q[1]);
-    }
-    return out;
-  };
-  const groups: Group[] = workers.filter((w) => w.port !== null).map((w) => ({ port: w.port as number, workers: [w] }));
-  const notes: string[] = [];
-  for (const c of workers.filter((w) => w.port === null)) {
-    const wanted = queues(toml(c), 'consumers');
-    const host = groups.find((g) => g.workers.some((w) => queues(toml(w), 'producers').some((q) => wanted.includes(q))));
-    if (host) host.workers.push(c);
-    else notes.push(`${c.name}: no producer for its queue is running, so it would receive nothing; skipped`);
-  }
-  return { groups, notes };
+/** A dev copy of a Worker's wrangler.toml for the shared session: absolute `main`, no `[build]`
+ *  (wrangler runs every [build] in the primary's directory, so the Workers are built here). */
+function sessionConfig(w: Worker): string {
+  const dir = join(ROOT, w.dir);
+  let text = readFileSync(join(dir, 'wrangler.toml'), 'utf8');
+  text = text.replace(/^main\s*=\s*"([^"]+)"/m, (_m, main: string) => `main = "${resolve(dir, main)}"`);
+  text = text.replace(/^\[build\][\s\S]*?(?=^\[|(?![\s\S]))/m, '');
+  const out = join(CONFIGS, w.name);
+  mkdirSync(out, { recursive: true });
+  writeFileSync(join(out, 'wrangler.toml'), text);
+  writeFileSync(join(out, '.dev.vars'), readFileSync(join(dir, '.dev.vars'), 'utf8'), { mode: 0o600 });
+  return join(out, 'wrangler.toml');
 }
 
-function startGroup(g: Group, index: number): { name: string; pid: number; logFile: string } {
-  const primary = g.workers[0];
-  const logFile = join(LOGS, `${primary.name}.log`);
-  // In a multi-config run wrangler runs every [build] command in the primary's directory, so the
-  // other Workers of the group are built here, in their own.
-  for (const w of g.workers.slice(1)) {
-    log(`building ${w.name}`);
-    const b = spawnSync('worker-build', ['--release'], { cwd: join(ROOT, w.dir), encoding: 'utf8' });
-    if (b.status !== 0) throw new Error(`worker-build failed for ${w.name}:\n${b.stderr}`);
-  }
+function routerConfig(workers: Worker[]): string {
+  const out = join(CONFIGS, 'router');
+  mkdirSync(out, { recursive: true });
+  const services = workers
+    .filter((w) => w.port !== null)
+    .map((w) => `[[services]]\nbinding = "T_${targetOf(w).toUpperCase()}"\nservice = "${w.name}"\n`)
+    .join('\n');
+  const text = `name = "gbx-dev-router"\nmain = "${join(ROOT, 'scripts/dev-router/index.ts')}"\ncompatibility_date = "2026-12-01"\nworkers_dev = false\n\n${services}`;
+  writeFileSync(join(out, 'wrangler.toml'), text);
+  return join(out, 'wrangler.toml');
+}
+
+/** Build every Rust Worker in its own directory, a few at a time. */
+async function buildAll(workers: Worker[]): Promise<void> {
+  const queue = workers.filter((w) => /^\[build\]/m.test(readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8')));
+  const run = async () => {
+    for (let w = queue.shift(); w; w = queue.shift()) {
+      log(`building ${w.name}`);
+      const code = await new Promise<number>((done) => {
+        const c = spawn('worker-build', ['--release'], { cwd: join(ROOT, w.dir), stdio: 'ignore' });
+        c.on('exit', (n) => done(n ?? 1));
+      });
+      if (code !== 0) throw new Error(`worker-build failed for ${w.name} (run it in ${w.dir} to see why)`);
+    }
+  };
+  await Promise.all([run(), run(), run()]);
+}
+
+function startSession(workers: Worker[]): { name: string; pid: number; logFile: string } {
+  const logFile = join(LOGS, 'wrangler.log');
   const fd = openSync(logFile, 'w');
-  const args = ['wrangler', 'dev', ...g.workers.flatMap((w) => ['-c', join(ROOT, w.dir, 'wrangler.toml')]),
-    '--port', String(g.port), '--ip', '127.0.0.1', '--persist-to', PERSIST, '--inspector-port', String(9330 + index)];
+  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w))];
+  const args = ['wrangler', 'dev', ...configs.flatMap((c) => ['-c', c]), '--port', String(ROUTER_PORT), '--ip', '127.0.0.1',
+    '--persist-to', PERSIST, '--inspector-port', '9330'];
   const child = spawn('bunx', args, {
-    cwd: join(ROOT, primary.dir),
+    cwd: STATE,
     detached: true,
     stdio: ['ignore', fd, fd],
     env: { ...process.env, WRANGLER_SEND_METRICS: 'false', CI: '1' },
   });
   child.unref();
   closeSync(fd);
-  return { name: g.workers.map((w) => w.name).join('+'), pid: child.pid ?? 0, logFile };
+  return { name: 'wrangler-session', pid: child.pid ?? 0, logFile };
+}
+
+/** One listener per contract port, forwarding to the router with the target Worker named. */
+function startProxy(workers: Worker[]): { name: string; pid: number; logFile: string } {
+  const logFile = join(LOGS, 'proxy.log');
+  const fd = openSync(logFile, 'w');
+  const map = workers.filter((w) => w.port !== null).map((w) => `${w.port}=${targetOf(w)}`).join(',');
+  const child = spawn('bun', [join(ROOT, 'scripts/dev.ts'), 'proxy', map], { cwd: ROOT, detached: true, stdio: ['ignore', fd, fd] });
+  child.unref();
+  closeSync(fd);
+  return { name: 'proxy', pid: child.pid ?? 0, logFile };
+}
+
+function runProxy(map: string): void {
+  for (const entry of map.split(',').filter(Boolean)) {
+    const [port, target] = entry.split('=');
+    Bun.serve({
+      port: Number(port),
+      hostname: '127.0.0.1',
+      idleTimeout: 120,
+      fetch(req) {
+        const u = new URL(req.url);
+        const headers = new Headers(req.headers);
+        headers.set('x-gbx-dev-target', target);
+        headers.delete('accept-encoding');
+        return fetch(`http://127.0.0.1:${ROUTER_PORT}${u.pathname}${u.search}`, {
+          method: req.method,
+          headers,
+          body: req.body,
+          redirect: 'manual',
+        }).then((r) => {
+          const h = new Headers(r.headers);
+          h.delete('content-encoding');
+          h.delete('content-length');
+          return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h });
+        }).catch((e) => Response.json({ error: { code: 'upstream_unavailable', message: String(e) } }, { status: 502 }));
+      },
+    });
+  }
+  console.log(`[proxy] ${map}`);
 }
 
 function startWeb(): { name: string; pid: number; logFile: string } {
@@ -196,8 +250,8 @@ function startWeb(): { name: string; pid: number; logFile: string } {
 
 async function answers(port: number): Promise<boolean> {
   try {
-    await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1500) });
-    return true;
+    const r = await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(1500) });
+    return r.status < 500;
   } catch {
     return false;
   }
@@ -248,6 +302,13 @@ async function start(): Promise<void> {
     else if (pick(w)) present.push(w);
   }
   if (present.length === 0) throw new Error('no Worker to start');
+  // The gateway's AccountDO binding needs a script named gbx-billing-billing. Until the real
+  // billing Worker is in the checkout, the gateway's own dev stub stands in for it.
+  const stub = 'packages/gateway/workers/gateway/dev/billing-stub';
+  if (!present.some((w) => w.name === 'gbx-billing-billing') && present.some((w) => w.name === 'gbx-gateway-gateway') && hasConfig(stub)) {
+    log(`gbx-billing-billing is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
+    present.push({ name: 'gbx-billing-billing', dir: stub, port: null, web: false });
+  }
 
   if (existsSync(PIDS)) {
     log('a stack is already recorded; stopping it first');
@@ -264,13 +325,15 @@ async function start(): Promise<void> {
   if (configHost) migrate(configHost.dir);
   else log('no Worker binds gbx-core; no migrations applied');
 
-  const { groups, notes } = groupWorkers(present);
-  for (const n of notes) log(n);
-  for (const port of [...groups.map((g) => g.port), ...(withWeb ? [WEB_PORT] : [])]) {
+  const ports = [ROUTER_PORT, ...present.flatMap((w) => (w.port === null ? [] : [w.port])), ...(withWeb ? [WEB_PORT] : [])];
+  for (const port of ports) {
     if (await answers(port)) throw new Error(`port ${port} is already in use by another process; stop it (or run \`bun run dev:stop\`) and try again`);
   }
-  const started = groups.map((g, i) => startGroup(g, i));
-  const waiting = groups.map((g, i) => ({ port: g.port, ...started[i] }));
+  await buildAll(present);
+  const session = startSession(present);
+  const proxy = startProxy(present);
+  const started = [session, proxy];
+  const waiting = [{ port: ROUTER_PORT, ...session }, ...present.filter((w) => w.port !== null).map((w) => ({ port: w.port as number, ...proxy, name: w.name }))];
   if (withWeb) {
     if (existsSync(join(ROOT, 'node_modules'))) {
       const web = startWeb();
@@ -320,6 +383,7 @@ async function start(): Promise<void> {
 if (import.meta.main) {
   const cmd = process.argv[2];
   if (cmd === 'stop') stop();
+  else if (cmd === 'proxy') runProxy(process.argv[3] ?? '');
   else
     start().catch((e) => {
       console.error(`[dev] ${e instanceof Error ? e.message : e}`);
