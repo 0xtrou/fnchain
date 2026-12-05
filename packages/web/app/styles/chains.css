@@ -1,0 +1,21 @@
+/* Supported chains section on the home page. */
+.chain-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.chain-card { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.chain-card.live { grid-column: 1 / -1; }
+.chain-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.chain-status { font-size: 12px; font-weight: 600; line-height: 20px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); }
+.chain-status.live { background: var(--brand); border-color: var(--brand); color: #0a0a0a; }
+.chain-counts { display: flex; gap: 32px; margin: 0; }
+.chain-counts dt { font-size: 12px; color: var(--faint); }
+.chain-counts dd { margin: 0; font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: baseline; gap: 6px; font-size: 13px; line-height: 20px; padding: 4px 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); }
+.chip .mono { font-size: 11px; }
+.chip.test { border-style: dashed; color: var(--muted); }
+.faq { display: flex; flex-direction: column; border-top: 1px solid var(--line); max-width: 800px; }
+.faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+.faq summary { cursor: pointer; font-weight: 500; font-size: 16px; line-height: 24px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--faint); font-weight: 400; }
+.faq details[open] summary::after { content: "\2212"; }
+.faq details p { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 26px; }
