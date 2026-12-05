@@ -45,6 +45,23 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
 
+### 3.0 Passkeys (WebAuthn)
+
+Sign-in with a discoverable passkey (no email needed), and passkey management for a signed-in person. All byte fields are base64url without padding. `rp_id` is the host of `WEB_ORIGIN`; the browser origin must equal `WEB_ORIGIN`. Only ES256 (P-256) passkeys are accepted; attestation is `none`. Challenges are stored server-side, work once and last 5 minutes.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `POST /v1/auth/passkey/options` | `{}` | `200 { "challenge", "rp_id", "timeout_ms": 60000, "user_verification": "preferred" }`. No `allowCredentials`: the browser picks a discoverable credential. |
+| `POST /v1/auth/passkey/verify` | `{ "id", "raw_id", "type": "public-key", "response": { "client_data_json", "authenticator_data", "signature", "user_handle" } }` | `200` the same as `POST /v1/auth/verify` (`new_account` is always `false`). `401 identity.passkey_invalid` for every failed check, so clients learn nothing about which one. |
+| `POST /v1/passkeys/options` | `{}` (session) | `200 { "challenge", "rp_id", "rp_name": "Snapfzz", "timeout_ms", "user_verification", "user": { "id", "name", "display_name" }, "exclude_credentials": ["<credential id>"] }` |
+| `POST /v1/passkeys` | `{ "name"?, "id", "raw_id", "type": "public-key", "response": { "client_data_json", "attestation_object", "transports"? } }` (session) | `201 { "passkey": Passkey }`. `400 identity.passkey_registration_invalid`, `409 identity.passkey_already_registered`, `409 identity.too_many_passkeys` (20 per account). `name` defaults to `Passkey`, at most 60 characters. |
+| `GET /v1/passkeys` | — (session) | `200 { "passkeys": [Passkey] }` (newest first) |
+| `DELETE /v1/passkeys/{id}` | — (session) | `200 { "deleted": true }`, or `404 identity.passkey_not_found` |
+
+```ts
+type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null };
+```
+
 ### 3.1 OAuth for MCP apps and connected apps
 
 The MCP server (ADR-022) is an OAuth 2.1 resource server. When a client such as Claude or ChatGPT connects, its authorization request lands on the web app at `/oauth/authorize?client_id&redirect_uri&scope&state&code_challenge&code_challenge_method&response_type&resource`. The page signs the person in if needed, shows what the app asks for, lets them set a daily spend limit, and sends the browser back to the app. The auth Worker validates `client_id`, `redirect_uri` and PKCE, and issues the code. The web app only passes values through.

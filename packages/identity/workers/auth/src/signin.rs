@@ -147,17 +147,28 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
             (a, created)
         }
     };
+    issue_session(env, &db, &account, new_account, now).await
+}
+
+/// Check the account is active, create its session row and sign the token.
+/// Shared by every sign-in method.
+pub async fn issue_session(
+    env: &Env,
+    db: &worker::D1Database,
+    account: &AccountRow,
+    new_account: bool,
+    now: i64,
+) -> Result<Value, ApiError> {
     if account.status != "active" {
         return Err(ApiError::new(
             &codes::FORBIDDEN,
             "This account is suspended.",
         ));
     }
-
     let sid = ids::id("ses", &edge::random::<16>()?);
     let exp = now + SESSION_TTL_MS;
     edge::d1::run(
-        &db,
+        db,
         "INSERT INTO session (id, account_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)",
         &[(&sid).into(), P::S(&account.id), now.into(), exp.into()],
     )
