@@ -1,6 +1,6 @@
 # 0014. One Worker per module; split write stores and read path
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context
@@ -53,4 +53,4 @@ Details in [`docs/design/architecture.md`](../design/architecture.md).
   - there is no Pipelines or DO-restore API in Rust (HTTP ingest and a TypeScript admin script instead);
   - credit leases need property tests.
 - Hyperdrive + Postgres is not used for now.
-- Owner approval needed: Q-15.
+- Approved by the owner on 2026-12-05 (Q-15).
