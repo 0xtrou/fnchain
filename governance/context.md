@@ -5,7 +5,7 @@ One-page summary for every agent. Read it first, and update it when something du
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Gumpbox (https://gumpbox.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
@@ -63,11 +63,12 @@ Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC
   - A failed call never costs credits, whatever the cause (FR-CR-2).
 - [Founder] **Data placement:** user and transactional data on D1; chain data on R2 to save money (ADR-016).
   - A VPS (4 cores, 8 GB) is available for later. Database files never go on an `rclone mount`.
+- [Founder] **Code layout:** packages are split by domain or business, so that debugging stays in one folder (ADR-019).
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-018](adrs/ADR-018-repo-layout-mirrors-gumpbox-hq.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-018](decisions/DEC-018-repo-layout-like-gumpbox-hq.md). Open: DEC-001 to DEC-014.
+- ADR: [ADR-019](adrs/ADR-019-packages-by-domain.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-019](decisions/DEC-019-packages-by-domain.md). Open: DEC-001 to DEC-014.
 - MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
 
 ## Open decisions (founder)

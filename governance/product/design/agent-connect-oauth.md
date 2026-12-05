@@ -48,7 +48,7 @@ Needed to work with every client above:
 - An approved consent creates an **agent grant**: `agent_grant(id, account_id, client_id, client_name, created_by, daily_limit_credits, created_at, revoked_at)`. Access tokens are opaque random strings (hashed in KV like API keys, FR-GW-2) that resolve to `{account_id, agent_grant_id}`. Refresh tokens are stored hashed in D1.
 - The gateway treats an agent grant like an API key with its own **daily limit**, enforced in the AccountDO (`reserve` checks the grant's spend today). The dashboard "Agents" list is the set of grants plus named API keys.
 - `/mcp` accepts either an OAuth access token or `Authorization: Bearer gbx_live_…`. Keys in query strings are rejected.
-- **Where the AS runs:** open question Q-11. Recommendation: a small Rust Worker `packages/workers/auth` (the flows above are a few hundred lines; no library needed for CIMD/DCR/PKCE with `sha2` and `serde`). The consent page itself is a Next.js route that posts to it. Fallback if time is short: Cloudflare's `workers-oauth-provider` (TypeScript) as an exception to ADR-005.
+- **Where the AS runs:** open question Q-11. Recommendation: a small Rust Worker `packages/identity/workers/auth` (the flows above are a few hundred lines; no library needed for CIMD/DCR/PKCE with `sha2` and `serde`). The consent page itself is a Next.js route that posts to it. Fallback if time is short: Cloudflare's `workers-oauth-provider` (TypeScript) as an exception to ADR-005.
 
 ## 5. API key fallback, per client
 | Client | Header value from env |

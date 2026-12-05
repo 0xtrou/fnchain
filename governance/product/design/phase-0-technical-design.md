@@ -15,7 +15,7 @@
 | Rust | stable ≥ 1.91, edition 2024, target `wasm32-unknown-unknown` |
 | Workers SDK | `worker` 0.9.x (features: `d1`, `queue`), built with `worker-build` |
 | Schemas | `serde`, `schemars` 1.x (JSON Schema 2020-12, which MCP tool schemas also use) |
-| OpenAPI | our own small emitter in `packages/crates/core/openapi.rs` that wraps the `schemars` output into OpenAPI 3.1 (no `utoipa`/`aide`: one schema source for HTTP, MCP and SDK) |
+| OpenAPI | our own small emitter in `packages/shared/core/openapi.rs` that wraps the `schemars` output into OpenAPI 3.1 (no `utoipa`/`aide`: one schema source for HTTP, MCP and SDK) |
 | Errors | `thiserror` in crates; one `ApiError` at the Worker edge |
 | Hashing | `sha2`, `hmac`; randomness `getrandom` with the wasm feature |
 | Frontend | Next.js 16 (App Router) + `@opennextjs/cloudflare` 1.20.x, Node runtime |
@@ -26,23 +26,30 @@ Release profile for every Worker crate: `lto = true`, `codegen-units = 1`, `opt-
 ## 2. Repository layout created in Phase 0
 
 ```
-Cargo.toml                 workspace: packages/workers/*, packages/crates/*, packages/containers/*; shared [profile.release]
-rust-toolchain.toml        channel = "stable", targets = ["wasm32-unknown-unknown"]
-package.json               bun workspace: packages/* (Rust folders have no package.json, ADR-018)
-packages/crates/core/               ApiError, ids, credits, catalog + pricing loaders, schema → OpenAPI, search index
-packages/crates/gateway-logic/      pure logic of the gateway (routing table, key parsing, rate math) — native-testable
-packages/workers/gateway/           Rust Worker: HTTP edge
-packages/workers/account/           Rust Worker hosting the AccountDO class (SQLite-backed)
-packages/workers/util/              Rust Worker with the stub API `util.echo` (removed after Phase 1)
-packages/workers/mcp/               Rust Worker: MCP server (stateless Streamable HTTP)
-packages/web/                  Next.js: site, docs, dashboard
-packages/sdk-ts/           generated later (Phase 1)
-packages/tools/build-search-index.ts   @gumpbox-api/tools: embeddings for search (§7)
-packages/tools/gen-openapi.ts          runs the Rust emitter binary, writes packages/web/public/openapi.json
-packages/db/migrations/    numbered D1 SQL migrations (core, ledger, read shards)
+Cargo.toml                          workspace: packages/*/core, packages/*/workers/*, packages/*/containers/*, packages/shared/*
+rust-toolchain.toml                 channel = "stable", targets = ["wasm32-unknown-unknown"]
+package.json                        bun workspace: packages/* (Rust-only folders have no package.json)
+packages/shared/core/               ApiError, ids, money, catalog + pricing loaders, schema → OpenAPI
+packages/shared/rpc/                multi-provider RPC client
+packages/gateway/core/              routing table, key parsing, rate math (native-testable)
+packages/gateway/workers/gateway/   HTTP edge
+packages/identity/core/             key generation and hashing
+packages/identity/migrations/       D1 core: account, api_key, agent_grant
+packages/billing/core/              lease and settlement math
+packages/billing/workers/account/   AccountDO (SQLite-backed)
+packages/billing/migrations/        D1 ledger; D1 core: subscription, order, invoice
+packages/usage/core/                metering: pricing applied to aggregated usage
+packages/util/workers/util/         stub API `util.echo` (removed after Phase 1)
+packages/agents/core/               search (BM25 + embeddings)
+packages/agents/workers/mcp/        MCP server (stateless Streamable HTTP)
+packages/agents/scripts/build-search-index.ts   embeddings for search (§7)
+packages/web/                       Next.js: site, docs, dashboard
+packages/sdk-ts/                    generated later (Phase 1); scripts/gen-openapi.ts writes packages/web/public/openapi.json
 ```
 
-`packages/crates/*` never depend on `worker`; only `packages/workers/*` do. That keeps all logic testable with plain `cargo test`.
+Every domain folder has a `README.md` that lists what it owns: APIs, stores, Workers, alerts, how to debug it ([ADR-019](../../adrs/ADR-019-packages-by-domain.md)).
+
+`core/` crates and `packages/shared/*` never depend on `worker`; only `workers/*` crates do. That keeps all logic testable with plain `cargo test`.
 
 ## 3. Request lifecycle (gateway)
 
@@ -70,7 +77,7 @@ sequenceDiagram
 Rules:
 - **Routing table** is generated at build time from `apis.json`: `(method, path pattern) → (api_id, worker binding, credit_tier, runtime)`. Unknown route → `404 not_found`. `{chain}` routes (e.g. `multi.tx.build`) dispatch on the path segment.
 - **Service bindings use fetch**, not Workers RPC (experimental in `workers-rs`). Internal requests carry `X-Gbx-Internal: <hmac>` so chain Workers reject direct calls; chain Workers have no public route.
-- **Credits charged = tier credits** from `credit-tiers.json`, after benefit effects (FR-CR-9) computed in `packages/crates/core::metering`. Free calls (search, docs, `GET /v1/jobs/*`) skip the DO.
+- **Credits charged = tier credits** from `credit-tiers.json`, after benefit effects (FR-CR-9) computed in `packages/usage/core::metering`. Free calls (search, docs, `GET /v1/jobs/*`) skip the DO.
 - `X-Credits-Remaining` comes from the DO reply to `reserve` minus the charge (no second round trip).
 - **Commit/release is fire-and-forget** after the response. If it never arrives, the reservation expires after 60 s and is released by the DO alarm, so a lost commit under-charges rather than over-charges (FR-CR-2).
 
@@ -113,7 +120,7 @@ All money-like values are `INTEGER` credits (rule 6).
 D1 holds accounts, keys, subscriptions and the durable ledger. Hot balances stay in the DO. Use the D1 Sessions API for dashboard reads after writes.
 
 ```sql
--- packages/db/migrations/0001_init.sql
+-- packages/identity/migrations/0001_init.sql (identity tables; billing tables in packages/billing/migrations/)
 CREATE TABLE account (id TEXT PRIMARY KEY, email TEXT UNIQUE NOT NULL, name TEXT,
   country TEXT, status TEXT NOT NULL DEFAULT 'active', created_at TEXT NOT NULL);
 CREATE TABLE api_key (id TEXT PRIMARY KEY, account_id TEXT NOT NULL REFERENCES account(id),
@@ -140,19 +147,19 @@ Benefit, gacha, job, quote and webhook tables from SRS §6 arrive with their pha
 
 ## 7. Search ("search with LLM") — built in Phase 0, used by MCP and the site
 
-- **Index build** (`packages/tools/build-search-index.ts`, CI): for each API, a document = `id + name_en + summary_en + tags + example_intents + chain + group`. Calls Workers AI `@cf/baai/bge-m3` over REST once per catalog change; writes `packages/crates/core/search/index.bin` (BM25 postings + f32 vectors, 99 × 1024 ≈ 400 KB). Committed artifact, checked by `bun run search:check` like the catalog README.
-- **Query** (`packages/crates/core::search`, pure Rust): BM25 score + cosine score on the query embedding, fused with reciprocal-rank fusion; filters by chain/tier; returns top k with a one-line reason.
+- **Index build** (`packages/agents/scripts/build-search-index.ts`, CI): for each API, a document = `id + name_en + summary_en + tags + example_intents + chain + group`. Calls Workers AI `@cf/baai/bge-m3` over REST once per catalog change; writes `packages/agents/core/search/index.bin` (BM25 postings + f32 vectors, 99 × 1024 ≈ 400 KB). Committed artifact, checked by `bun run search:check` like the catalog README.
+- **Query** (`packages/agents/core::search`, pure Rust): BM25 score + cosine score on the query embedding, fused with reciprocal-rank fusion; filters by chain/tier; returns top k with a one-line reason.
 - **Query embedding** via the `Ai` binding in the gateway/MCP Worker. Timeout 300 ms → fall back to BM25 only.
 - **Endpoints:** `GET /v1/search?q=&chain=&limit=` (free, keyless allowed, rate-limited) and MCP `search_apis`.
-- **Quality gate:** `packages/crates/core/search/tests/intents.json` — 100+ `{query, expected_api}` pairs (English, plus some Vietnamese); CI asserts top-3 hit rate ≥ 90%.
+- **Quality gate:** `packages/agents/core/search/tests/intents.json` — 100+ `{query, expected_api}` pairs (English, plus some Vietnamese); CI asserts top-3 hit rate ≥ 90%.
 - No LLM generation in the request path: search is embeddings + BM25 only, so it stays cheap and deterministic.
 
-## 8. MCP server (`packages/workers/mcp`)
+## 8. MCP server (`packages/agents/workers/mcp`)
 
 - **Transport:** MCP 2026-07-28 stateless Streamable HTTP at `POST /mcp`. JSON-RPC 2.0 by hand (`serde`). Implement `server/discover`, `tools/list`, `tools/call`; reply with plain JSON (no SSE needed for sync tools).
 - **Tools:** `search_apis`, `describe_api`, `call_api`, then one tool per catalog API (name = API id, `inputSchema` = the `schemars` schema). Deterministic order: meta-tools first, then catalog order.
 - **Calls go through the gateway** by service binding with the caller's credentials, so metering, limits and errors are identical to HTTP.
-- **Auth:** API key (`Authorization: Bearer gbx_...`) from day one; OAuth with CIMD + DCR, per-agent grants and daily limits as specified in [`agent-connect-oauth.md`](agent-connect-oauth.md). Where the authorization server runs is open question Q-11 (recommendation: Rust Worker `packages/workers/auth`).
+- **Auth:** API key (`Authorization: Bearer gbx_...`) from day one; OAuth with CIMD + DCR, per-agent grants and daily limits as specified in [`agent-connect-oauth.md`](agent-connect-oauth.md). Where the authorization server runs is open question Q-11 (recommendation: Rust Worker `packages/identity/workers/auth`).
 - Tool results: `structuredContent` = the API JSON; `content[0].text` = the `summary` line, so the agent's context stays small.
 
 ## 9. Errors
@@ -167,7 +174,7 @@ FR-GW-5 shape, extended per ADR-012:
 ```
 `pay_url` is a short-lived (24 h) signed checkout link tied to the account: plan upgrade or top-up, amount prefilled, card (Polar) or USDC. The person pays without signing in again; the account balance updates through the AccountDO `grant` call, so the agent's next request succeeds.
 
-Status map: `invalid_input` 400 · `unauthorized` 401 · `insufficient_credits` 402 · `forbidden_tier` / `forbidden_secret` 403 · `not_found` 404 · `rate_limited` 429 (+ `Retry-After`, `retry_after_s`) · `upstream_unavailable` 503 · `internal` 500. Each code has a `.md` page generated from `packages/crates/core/errors.rs` doc comments.
+Status map: `invalid_input` 400 · `unauthorized` 401 · `insufficient_credits` 402 · `forbidden_tier` / `forbidden_secret` 403 · `not_found` 404 · `rate_limited` 429 (+ `Retry-After`, `retry_after_s`) · `upstream_unavailable` 503 · `internal` 500. Each code has a `.md` page generated from `packages/shared/core/errors.rs` doc comments.
 
 ## 10. Observability
 
@@ -186,17 +193,17 @@ Next.js 16 on Workers via OpenNext. The web app is for people to **watch and pay
 
 | # | PR | Depends on |
 |---|---|---|
-| 1 | Cargo + bun workspaces, toolchain files, CI skeleton, `packages/crates/core` with `ApiError` + catalog/pricing loaders (`include_str!`) | — |
+| 1 | Cargo + bun workspaces, toolchain files, CI skeleton, `packages/shared/core` with `ApiError` + catalog/pricing loaders (`include_str!`) | — |
 | 2 | Catalog: add `summary_en`, `name_en`, `tags`, `example_intents` to `apis.json` for all 99 APIs; extend `check-config.ts` | — |
-| 3 | `packages/workers/util` with `util.echo` stub + golden vector; internal HMAC header | 1 |
-| 4 | D1 migrations 0001, key generation/hash in `packages/crates/core`, admin script to create an account + test key | 1 |
-| 5 | `packages/workers/account` AccountDO: reserve/commit/release/grant, alarm flush, property tests on spend order | 1, 4 |
-| 6 | `packages/workers/gateway`: routing table, auth + KV, validation, DO metering, headers, errors, Analytics Engine | 3, 4, 5 |
-| 7 | Search: index build script, `packages/crates/core::search`, `GET /v1/search`, intents test set | 2 |
-| 8 | `packages/workers/mcp`: discover/list/call, three meta-tools + per-API tools via gateway | 6, 7 |
+| 3 | `packages/util/workers/util` with `util.echo` stub + golden vector; internal HMAC header | 1 |
+| 4 | D1 migrations 0001, key generation/hash in `packages/identity/core`, admin script to create an account + test key | 1 |
+| 5 | `packages/billing/workers/account` AccountDO: reserve/commit/release/grant, alarm flush, property tests on spend order | 1, 4 |
+| 6 | `packages/gateway/workers/gateway`: routing table, auth + KV, validation, DO metering, headers, errors, Analytics Engine | 3, 4, 5 |
+| 7 | Search: index build script, `packages/agents/core::search`, `GET /v1/search`, intents test set | 2 |
+| 8 | `packages/agents/workers/mcp`: discover/list/call, three meta-tools + per-API tools via gateway | 6, 7 |
 | 9 | OpenAPI emitter, `/openapi.json`, `/llms.txt`, `/llms-full.txt`, error `.md` pages | 1, 2 |
 | 10 | `packages/web` shell: auth, keys, usage, balance | 4, 6 |
-| 11 | `packages/workers/auth`: OAuth AS (CIMD, DCR, PKCE, refresh rotation), agent grants with daily limits, consent page, `/connect` page | 6, 10 |
+| 11 | `packages/identity/workers/auth`: OAuth AS (CIMD, DCR, PKCE, refresh rotation), agent grants with daily limits, consent page, `/connect` page | 6, 10 |
 | 12 | `packages/cli` (`npx gumpbox`): login, search, describe, call, mcp install | 6, 7, 11 |
 
 PRs 2, 7 and 9 can run in parallel with 3–6.

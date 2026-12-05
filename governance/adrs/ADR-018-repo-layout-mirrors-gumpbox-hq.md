@@ -1,6 +1,6 @@
 # ADR-018 · Repository layout mirrors gumpbox-hq
 
-- Status: Accepted
+- Status: Accepted. The code folders under `packages/` are superseded by [ADR-019](ADR-019-packages-by-domain.md) (split by domain).
 - Date: 2026-12-05
 - Supersedes:
   - the folder layout in [ADR-009](ADR-009-monorepo-layout-chain-modules.md); its rule of one crate and one Worker per chain stands;

@@ -164,15 +164,15 @@ gumpbox-api-platform/
 │   ├── product/specs/            SRS
 │   ├── product/design/           architecture, Phase 0 design, agent connect, UI
 │   └── archive/
-└── packages/
+└── packages/                      one package per business domain (ADR-019)
     ├── catalog/                  @gumpbox-api/catalog: apis.json, generated table, explorer
     ├── pricing/                  @gumpbox-api/pricing: plans, tiers, benefits, gacha, promotions
     └── design-system/            @gumpbox-api/design-system: brand marks
 ```
 
-Application code arrives with Phase 0 under `packages/`:
-- `web/` and `sdk-ts/` (TypeScript);
-- `workers/*`, `crates/*` and `containers/*` (Rust).
+Phase 0 adds the platform domains: `gateway`, `identity`, `billing`, `usage`, `agents`, `web`. API domains come next: `evm`, `solana`, `ton`, `sui`, `bitcoin`, `util`.
+
+Each domain package holds its own pure Rust `core/`, its `workers/`, its `containers/`, its `migrations/` and its golden `vectors/`. One folder per domain keeps debugging in one place.
 
 ```bash
 bun install

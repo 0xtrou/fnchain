@@ -22,6 +22,7 @@ Short records of decisions that shape the platform. Read them before changing an
 | [ADR-016](ADR-016-data-placement-d1-records-r2-chain-data.md) | Data placement: D1 is the record for user and transactional data (sharded ledger); R2 Parquet for chain data; VPS DBs on local disk | Accepted |
 | [ADR-017](ADR-017-chain-runtimes-and-self-hosted-nodes.md) | Chain runtimes (revm, LiteSVM, official TON emulator, Sui gRPC, rust-bitcoin); no self-hosted nodes and no indexer client at launch | Accepted |
 | [ADR-018](ADR-018-repo-layout-mirrors-gumpbox-hq.md) | Repository layout mirrors gumpbox-hq: `governance/` chains (ADR, DEC, MEM), `packages/` bun workspace | Accepted |
+| [ADR-019](ADR-019-packages-by-domain.md) | Packages are split by business domain: each holds its logic, Workers, containers, migrations and tests | Accepted |
 
 Template:
 
