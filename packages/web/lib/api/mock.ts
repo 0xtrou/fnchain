@@ -354,7 +354,7 @@ export function createMock(opts: MockOptions = {}) {
       return { providers: { google: true, apple: true, x: true } };
     },
     async passkeyLoginOptions() {
-      return { challenge: nextId("chal"), rp_id: "localhost", timeout_ms: 60_000, user_verification: "preferred" };
+      return { challenge: nextId("chal"), rp_id: "localhost", timeout_ms: 60_000, user_verification: "required" };
     },
     async passkeyLoginVerify({ id }) {
       const pk = state.passkeys.find((p) => p.id === id);
@@ -370,7 +370,7 @@ export function createMock(opts: MockOptions = {}) {
         rp_id: "localhost",
         rp_name: "Snapfzz",
         timeout_ms: 60_000,
-        user_verification: "preferred",
+        user_verification: "required",
         user: { id: Buffer.from(a.id).toString("base64url"), name: a.email, display_name: a.name ?? a.email },
         exclude_credentials: state.passkeys.map((p) => p.id),
       };
