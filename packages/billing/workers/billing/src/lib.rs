@@ -117,7 +117,9 @@ async fn route(
         }
 
         (Method::Get, ["dev", "checkout", id]) => dev::page(req, env, id).await,
-        (Method::Post, ["dev", "checkout", id] | ["dev", "checkout", id, "pay"]) => dev::pay(req, env, id).await,
+        (Method::Post, ["dev", "checkout", id] | ["dev", "checkout", id, "pay"]) => {
+            dev::pay(req, env, id).await
+        }
 
         (Method::Get, ["v1", "admin", "orders"]) => ok(rid, 200, &admin::orders(req, env).await?),
         (Method::Post, ["v1", "admin", "payment-links"]) => {
