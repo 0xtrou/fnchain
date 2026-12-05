@@ -320,7 +320,7 @@ pub async fn renewal_paid(
     fulfil_order(env, order, sub.provider_ref.clone()).await
 }
 
-fn hex_id(s: &str) -> String {
+pub fn hex_id(s: &str) -> String {
     use sha2::{Digest, Sha256};
     hex::encode(&Sha256::digest(s.as_bytes())[..10])
 }

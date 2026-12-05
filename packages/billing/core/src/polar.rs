@@ -132,8 +132,22 @@ pub enum PaymentEvent {
     SubscriptionActive {
         subscription: String,
     },
+    /// A payment was refunded, in part or in full.
+    OrderRefunded(Box<RefundedOrder>),
     /// An event type billing does not act on.
     Ignored(String),
+}
+
+/// A refunded order, as far as billing needs it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RefundedOrder {
+    pub provider_order: String,
+    pub order_id: Option<String>,
+    pub account_id: Option<String>,
+    /// The total refunded so far, before tax, in cents.
+    pub refunded_cents: i64,
+    pub net_cents: Option<i64>,
+    pub subscription: Option<String>,
 }
 
 fn s(v: &Value, ptr: &str) -> Option<String> {
@@ -186,6 +200,18 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
                 subscription: s(&data, "/subscription_id").or_else(|| s(&data, "/subscription/id")),
             }))
         }
+        "order.refunded" => PaymentEvent::OrderRefunded(Box::new(RefundedOrder {
+            provider_order: s(&data, "/id").ok_or("order has no id")?,
+            order_id: s(&data, "/metadata/order_id"),
+            account_id: s(&data, "/metadata/account_id")
+                .or_else(|| s(&data, "/customer/external_id")),
+            refunded_cents: data
+                .get("refunded_amount")
+                .and_then(Value::as_i64)
+                .ok_or("order has no refunded amount")?,
+            net_cents: data.get("net_amount").and_then(Value::as_i64),
+            subscription: s(&data, "/subscription_id").or_else(|| s(&data, "/subscription/id")),
+        })),
         "subscription.canceled" => PaymentEvent::SubscriptionCanceled {
             subscription: sub_id().ok_or("subscription has no id")?,
             at_period_end: data
@@ -208,6 +234,14 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
         },
         other => PaymentEvent::Ignored(other.to_string()),
     })
+}
+
+/// Whether a `subscription.active`, `.past_due` or `.uncanceled` event may
+/// change a subscription. A revoked subscription (`canceled`) never comes
+/// back: a late or retried event must not undo the revocation, and a person
+/// who buys again gets a new subscription through a new order.
+pub fn may_revive(current_status: &str) -> bool {
+    current_status != "canceled"
 }
 
 /// Why a paid order is not granted.
@@ -575,5 +609,34 @@ mod tests {
         );
         assert!(parse_event(b"not json").is_err());
         assert!(parse_event(b"{}").is_err());
+    }
+
+    #[test]
+    fn refund_event_is_parsed() {
+        let body = serde_json::to_vec(&json!({
+            "type": "order.refunded",
+            "data": { "id": "po_1", "refunded_amount": 600, "net_amount": 1200,
+                "metadata": { "order_id": "ord_1", "account_id": "acc_1" }, "subscription_id": "sub_1" }
+        }))
+        .unwrap_or_default();
+        assert_eq!(
+            parse_event(&body),
+            Ok(PaymentEvent::OrderRefunded(Box::new(RefundedOrder {
+                provider_order: "po_1".into(),
+                order_id: Some("ord_1".into()),
+                account_id: Some("acc_1".into()),
+                refunded_cents: 600,
+                net_cents: Some(1200),
+                subscription: Some("sub_1".into()),
+            })))
+        );
+        assert!(parse_event(br#"{"type":"order.refunded","data":{"id":"po_1"}}"#).is_err());
+    }
+
+    #[test]
+    fn a_revoked_subscription_stays_revoked() {
+        assert!(!may_revive("canceled"));
+        assert!(may_revive("active"));
+        assert!(may_revive("past_due"));
     }
 }

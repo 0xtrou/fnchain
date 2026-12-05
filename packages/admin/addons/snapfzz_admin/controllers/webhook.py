@@ -15,7 +15,7 @@ class SnapfzzWebhook(http.Controller):
         secret = request.env["ir.config_parameter"].sudo().get_param("snapfzz.webhook_secret") or ""
         given = request.httprequest.headers.get("X-Snapfzz-Signature", "")
         expected = "sha256=" + hmac.new(secret.encode(), raw, hashlib.sha256).hexdigest()
-        if not secret or not hmac.compare_digest(given, expected):
+        if not secret or not hmac.compare_digest(given.encode(), expected.encode()):
             return request.make_json_response({"error": "invalid_signature"}, status=401)
         try:
             event = json.loads(raw)
