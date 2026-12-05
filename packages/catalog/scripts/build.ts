@@ -29,6 +29,17 @@ interface Api {
   hard_to_copy: string | null;
   credit_tier: string;
   credits_per_call: number | null;
+  versions?: Version[];
+}
+
+// ADR-023: each major version is a product with its own tier and dates.
+interface Version {
+  major: number;
+  status: 'beta' | 'stable' | 'deprecated' | 'sunset';
+  credit_tier: string;
+  released_at: string;
+  deprecated_at: string | null;
+  sunset_at: string | null;
 }
 
 interface Catalog {
@@ -58,6 +69,36 @@ for (const a of apis) {
     if (!(a[k] >= 1 && a[k] <= 5)) errors.push(`${a.id}: ${k} must be 1..5`);
   }
 }
+const MAX_LIVE = 3;
+const NOTICE_DAYS = 90;
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+const tiers = new Set(
+  (JSON.parse(readFileSync(join(root, '../pricing/credit-tiers.json'), 'utf8')) as { tiers: { id: string }[] }).tiers.map((t) => t.id),
+);
+for (const a of apis) {
+  const vs = a.versions ?? [];
+  const majors = vs.map((v) => v.major);
+  if (new Set(majors).size !== majors.length) errors.push(`${a.id}: duplicate major version`);
+  if (majors.some((m, i) => i > 0 && m <= majors[i - 1]!)) errors.push(`${a.id}: versions must be listed in ascending major order`);
+  const live = vs.filter((v) => v.status !== 'sunset');
+  if (live.length > MAX_LIVE) errors.push(`${a.id}: ${live.length} live versions; at most ${MAX_LIVE} (ADR-023)`);
+  for (const v of vs) {
+    const tag = `${a.id}@${v.major}`;
+    if (!Number.isInteger(v.major) || v.major < 1) errors.push(`${tag}: major must be a positive whole number`);
+    if (!['beta', 'stable', 'deprecated', 'sunset'].includes(v.status)) errors.push(`${tag}: unknown status ${v.status}`);
+    if (!tiers.has(v.credit_tier)) errors.push(`${tag}: unknown credit_tier ${v.credit_tier}`);
+    for (const k of ['released_at', 'deprecated_at', 'sunset_at'] as const) {
+      const d = v[k];
+      if (d !== null && d !== undefined && !DATE.test(d)) errors.push(`${tag}: ${k} must be YYYY-MM-DD`);
+    }
+    if ((v.status === 'deprecated' || v.status === 'sunset') && !v.deprecated_at) errors.push(`${tag}: ${v.status} needs deprecated_at`);
+    if (v.status === 'sunset' && !v.sunset_at) errors.push(`${tag}: sunset needs sunset_at`);
+    if (v.deprecated_at && v.sunset_at) {
+      const days = (Date.parse(v.sunset_at) - Date.parse(v.deprecated_at)) / 86_400_000;
+      if (days < NOTICE_DAYS) errors.push(`${tag}: sunset_at must be at least ${NOTICE_DAYS} days after deprecated_at`);
+    }
+  }
+}
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
@@ -81,6 +122,7 @@ Every planned functional API (input → output). [\`apis.json\`](./apis.json) is
 | Runtime | \`worker\`, \`browser-run\`, \`queue-r2\`, \`container\`, \`external-gpu\` |
 | Deps | External services besides the Worker. \`LLM\` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
+| Versions | Live major versions and their status ([ADR-023](../../governance/adrs/ADR-023-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
 
 **${apis.length} APIs** · ${apis.filter((a) => a.runtime === 'worker').length} run directly on Workers · ${apis.filter((a) => a.volume >= 4 && a.compute <= 2).length} in the "gold mine" (volume ≥ 4, compute ≤ 2) · ${apis.filter((a) => a.hard_to_copy).length} hard to copy
 
@@ -91,12 +133,13 @@ groups.forEach((g, i) => {
     .filter((a) => a.group === g.id)
     .sort((a, b) => b.volume - a.volume || a.compute - b.compute);
   md += `## ${i + 1}. ${g.name_vi} (\`${g.id}\`)\n\n${g.why_vi}\n\n`;
-  md += '| ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy |\n';
-  md += '|---|---|---|---|---|---|---|---|---|---|---|\n';
+  md += '| ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |\n';
+  md += '|---|---|---|---|---|---|---|---|---|---|---|---|\n';
   for (const a of list) {
     const deps = a.dependencies.join(', ') || '—';
     const hard = a.hard_to_copy ? `✅ ${cell(a.hard_to_copy)}` : '—';
-    md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name_vi)} | ${a.chain} | ${cell(a.io_vi)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? 'quoted'} | ${a.runtime} | ${deps} | ${hard} |\n`;
+    const vers = (a.versions ?? []).filter((v) => v.status !== 'sunset').map((v) => `v${v.major} ${v.status}`).join(', ') || '—';
+    md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name_vi)} | ${a.chain} | ${cell(a.io_vi)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? 'quoted'} | ${a.runtime} | ${deps} | ${hard} | ${vers} |\n`;
   }
   md += '\n';
 });

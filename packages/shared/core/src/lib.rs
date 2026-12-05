@@ -5,6 +5,7 @@
 pub mod catalog;
 pub mod error;
 pub mod event;
+pub mod feedback;
 pub mod ids;
 pub mod internal;
 pub mod pricing;

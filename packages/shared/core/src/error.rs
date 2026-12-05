@@ -30,6 +30,7 @@ pub enum ErrorType {
     ForbiddenTier,
     Forbidden,
     NotFound,
+    Gone,
     Conflict,
     RateLimited,
     JobFailed,
@@ -38,13 +39,14 @@ pub enum ErrorType {
 }
 
 impl ErrorType {
-    pub const ALL: [ErrorType; 11] = [
+    pub const ALL: [ErrorType; 12] = [
         ErrorType::InvalidInput,
         ErrorType::Unauthorized,
         ErrorType::InsufficientCredits,
         ErrorType::ForbiddenTier,
         ErrorType::Forbidden,
         ErrorType::NotFound,
+        ErrorType::Gone,
         ErrorType::Conflict,
         ErrorType::RateLimited,
         ErrorType::JobFailed,
@@ -59,6 +61,7 @@ impl ErrorType {
             ErrorType::InsufficientCredits => 402,
             ErrorType::ForbiddenTier | ErrorType::Forbidden => 403,
             ErrorType::NotFound => 404,
+            ErrorType::Gone => 410,
             ErrorType::Conflict => 409,
             ErrorType::RateLimited => 429,
             ErrorType::JobFailed | ErrorType::Internal => 500,
@@ -74,6 +77,7 @@ impl ErrorType {
             ErrorType::ForbiddenTier => "forbidden_tier",
             ErrorType::Forbidden => "forbidden",
             ErrorType::NotFound => "not_found",
+            ErrorType::Gone => "gone",
             ErrorType::Conflict => "conflict",
             ErrorType::RateLimited => "rate_limited",
             ErrorType::JobFailed => "job_failed",
@@ -205,6 +209,18 @@ pub mod codes {
             title: "API is listed but not live yet",
             description: "The API is in the catalog but its implementation has not shipped.",
             fix: "Check the catalog for live APIs. No credits were charged.";
+        API_VERSION_NOT_FOUND = "api_version_not_found", NotFound, retryable: false, since: "0.1.0",
+            title: "No such version of this API",
+            description: "The `Gumpbox-Version` header (or MCP `version`) names a major version this API does not have.",
+            fix: "Remove the header to get the default version, or pick a live major from the API reference.";
+        API_VERSION_SUNSET = "api_version_sunset", Gone, retryable: false, since: "0.1.0",
+            title: "This version of the API has been retired",
+            description: "The major version you pinned passed its sunset date (ADR-023). Deprecated versions announce it in the Sunset header.",
+            fix: "Move to a live major version. The API reference lists each version's changes.";
+        INVALID_VERSION = "invalid_version", InvalidInput, retryable: false, since: "0.1.0",
+            title: "Version header is not valid",
+            description: "`Gumpbox-Version` must be a major version number such as `2` or `2.0.0`.",
+            fix: "Send a whole number, or leave the header out.";
         NOT_FOUND = "not_found", NotFound, retryable: false, since: "0.1.0",
             title: "Resource not found",
             description: "The key, order, link or other resource does not exist or belongs to another account.",
