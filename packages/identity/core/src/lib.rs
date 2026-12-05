@@ -8,6 +8,7 @@ mod no_random;
 pub mod oauth;
 pub mod passkey;
 pub mod social;
+pub mod social_cookie;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;

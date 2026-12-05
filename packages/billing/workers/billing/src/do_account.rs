@@ -97,6 +97,11 @@ impl AccountDO {
              flushed_credits INTEGER NOT NULL DEFAULT 0, flushed_calls INTEGER NOT NULL DEFAULT 0)",
             "CREATE TABLE IF NOT EXISTS key_day (key_id TEXT NOT NULL, day INTEGER NOT NULL, credits INTEGER NOT NULL, \
              PRIMARY KEY (key_id, day))",
+            "CREATE INDEX IF NOT EXISTS key_day_day ON key_day(day)",
+            // Credits held per connection, so the daily limit sums an index range instead of
+            // parsing every open reservation on every call.
+            "CREATE TABLE IF NOT EXISTS reservation_hold (id TEXT PRIMARY KEY, key_id TEXT NOT NULL, credits INTEGER NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS reservation_hold_key ON reservation_hold(key_id, credits)",
         ] {
             self.exec(q, vec![])?;
         }
@@ -167,12 +172,17 @@ impl AccountDO {
 
     /// Credits held by open reservations of a connection.
     fn held_by(&self, key_id: &str) -> ApiResult<i64> {
-        let rows: Vec<JsonRow> = self.rows("SELECT json FROM reservation", vec![])?;
-        Ok(rows
-            .iter()
-            .filter_map(|r| serde_json::from_str::<Reservation>(&r.json).ok())
-            .filter(|r| r.key_id == key_id)
-            .fold(0i64, |n, r| n.saturating_add(r.credits)))
+        let rows: Vec<Count> = self.rows(
+            "SELECT COALESCE(SUM(credits), 0) AS n FROM reservation_hold WHERE key_id = ?",
+            vec![key_id.into()],
+        )?;
+        Ok(rows.first().map_or(0, |r| r.n))
+    }
+
+    /// Remove an open reservation and its hold.
+    fn drop_reservation(&self, id: &str) -> ApiResult<()> {
+        self.exec("DELETE FROM reservation WHERE id = ?", vec![id.into()])?;
+        self.exec("DELETE FROM reservation_hold WHERE id = ?", vec![id.into()])
     }
 
     /// Refuse a call that would take a connection past its daily limit.
@@ -290,6 +300,12 @@ impl AccountDO {
                     "INSERT OR REPLACE INTO reservation (id, expires_at, json) VALUES (?, ?, ?)",
                     vec![r.id.clone().into(), r.expires_at.into(), json.into()],
                 )?;
+                if r.key_id.starts_with("agt_") {
+                    self.exec(
+                        "INSERT OR REPLACE INTO reservation_hold (id, key_id, credits) VALUES (?, ?, ?)",
+                        vec![r.id.clone().into(), r.key_id.clone().into(), r.credits.into()],
+                    )?;
+                }
                 self.save(&a)?;
                 self.wake_by(r.expires_at).await?;
                 Ok(
@@ -351,10 +367,7 @@ impl AccountDO {
             .ok_or_else(|| ApiError::of(&RESERVATION_NOT_FOUND))?;
         let mut a = self.load(test, now)?;
         let charged = a.commit(&r, b.status, now);
-        self.exec(
-            "DELETE FROM reservation WHERE id = ?",
-            vec![b.reservation_id.into()],
-        )?;
+        self.drop_reservation(&b.reservation_id)?;
         if (200..300).contains(&b.status) {
             if charged > 0 && r.key_id.starts_with("agt_") {
                 self.exec(
@@ -384,10 +397,7 @@ impl AccountDO {
         let mut a = self.load(test, now)?;
         if let Some(r) = self.reservation(&b.reservation_id)? {
             a.release(&r, now);
-            self.exec(
-                "DELETE FROM reservation WHERE id = ?",
-                vec![b.reservation_id.into()],
-            )?;
+            self.drop_reservation(&b.reservation_id)?;
             self.save(&a)?;
         }
         Ok(json!({ "remaining": a.remaining(now) }))
@@ -468,10 +478,7 @@ impl AccountDO {
             for row in &expired {
                 if let Ok(r) = serde_json::from_str::<Reservation>(&row.json) {
                     a.release(&r, now);
-                    self.exec(
-                        "DELETE FROM reservation WHERE id = ?",
-                        vec![r.id.clone().into()],
-                    )?;
+                    self.drop_reservation(&r.id)?;
                     edge::log(
                         DOMAIN,
                         "reservation_expired",

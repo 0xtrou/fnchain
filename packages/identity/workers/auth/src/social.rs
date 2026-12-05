@@ -14,6 +14,7 @@ use snapfzz_identity_core::social::{
     self, APPLE_JWKS_URL, APPLE_TOKEN_URL, AuthorizeParams, GOOGLE_JWKS_URL, GOOGLE_TOKEN_URL,
     Identity, JWKS_TTL_S, Jwk, Provider, SocialError, X_ME_URL, X_TOKEN_URL,
 };
+use snapfzz_identity_core::social_cookie::{clear_state_cookie, cookie_matches, set_state_cookie};
 use snapfzz_identity_core::{MAGIC_LINK_TTL_MS, token_hash};
 use snapfzz_shared_core::{ApiError, codes, ids};
 use snapfzz_shared_edge::{self as edge, d1::P};
@@ -54,12 +55,21 @@ fn web_origin(env: &Env) -> String {
 }
 
 fn redirect(to: &str) -> Result<Response, ApiError> {
-    // Built by hand: Response::redirect has immutable headers, and the edge adds its own afterwards.
+    redirect_with_cookie(to, None)
+}
+
+/// A 302, optionally setting a cookie. Built by hand: Response::redirect has
+/// immutable headers, and the edge adds its own afterwards.
+fn redirect_with_cookie(to: &str, cookie: Option<&str>) -> Result<Response, ApiError> {
     let url = Url::parse(to).map_err(edge::internal("redirect url"))?;
     let h = worker::Headers::new();
     h.set("Location", url.as_str())
         .and_then(|_| h.set("Cache-Control", "no-store"))
         .and_then(|_| h.set("Referrer-Policy", "no-referrer"))
+        .and_then(|_| match cookie {
+            Some(c) => h.append("Set-Cookie", c),
+            None => Ok(()),
+        })
         .map_err(edge::internal("header"))?;
     Ok(Response::empty()
         .map_err(edge::internal("redirect"))?
@@ -173,7 +183,7 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
             code_challenge: &challenge,
         },
     );
-    redirect(&url)
+    redirect_with_cookie(&url, Some(&set_state_cookie(&state)))
 }
 
 #[cfg(test)]
@@ -248,18 +258,23 @@ pub async fn callback(req: &mut Request, env: &Env, name: &str) -> Result<Respon
             .map_err(|_| ApiError::of(&codes::INVALID_INPUT))?;
         params.extend(social::parse_form(&String::from_utf8_lossy(&body)));
     }
-    match complete(env, p, &params).await {
+    let cookie = req.headers().get("Cookie").ok().flatten();
+    let clear = clear_state_cookie();
+    match complete(env, p, &params, cookie.as_deref()).await {
         Ok((token, next)) => {
             edge::log(
                 DOMAIN,
                 "social_signin",
                 json!({ "provider": p.as_str(), "ok": true }),
             );
-            redirect(&format!(
-                "{}/auth/callback?token={token}&next={}",
-                web_origin(env),
-                urlencode(&next)
-            ))
+            redirect_with_cookie(
+                &format!(
+                    "{}/auth/callback?token={token}&next={}",
+                    web_origin(env),
+                    urlencode(&next)
+                ),
+                Some(&clear),
+            )
         }
         Err(Failure(message)) => {
             edge::log(
@@ -267,7 +282,10 @@ pub async fn callback(req: &mut Request, env: &Env, name: &str) -> Result<Respon
                 "social_signin",
                 json!({ "provider": p.as_str(), "ok": false, "cause": message }),
             );
-            to_signin_error(env, &message)
+            redirect_with_cookie(
+                &format!("{}/signin?error={}", web_origin(env), error_key(&message)),
+                Some(&clear),
+            )
         }
     }
 }
@@ -276,10 +294,15 @@ async fn complete(
     env: &Env,
     p: Provider,
     params: &[(String, String)],
+    cookie: Option<&str>,
 ) -> Result<(String, String), Failure> {
     let db = db(env)?;
     let now = edge::now_ms();
     let state = get(params, "state").ok_or(Failure("Sign-in request is not valid.".into()))?;
+    // Login CSRF: the answer must come back to the browser that started the sign-in.
+    if !cookie_matches(cookie, state) {
+        return Err(Failure("Sign-in request is not valid.".into()));
+    }
     let row = consume_state(&db, state, p, now).await?;
     if get(params, "error").is_some() {
         return Err(Failure("Sign-in was cancelled.".into()));
