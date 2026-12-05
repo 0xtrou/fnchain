@@ -58,6 +58,22 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.oauth_invalid_redirect_uri`](identity.oauth_invalid_redirect_uri.md) | `invalid_input` | 400 | no | Redirect URI is not allowed |
 | [`identity.oauth_invalid_client_metadata`](identity.oauth_invalid_client_metadata.md) | `invalid_input` | 400 | no | Client metadata is not valid |
 | [`identity.oauth_client_unreachable`](identity.oauth_client_unreachable.md) | `invalid_input` | 400 | yes | Client metadata document could not be fetched |
+| [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
+| [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
+| [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |
+| [`billing.checkout_unavailable`](billing.checkout_unavailable.md) | `upstream_unavailable` | 503 | yes | Checkout is not available |
+| [`billing.webhook_signature_invalid`](billing.webhook_signature_invalid.md) | `unauthorized` | 401 | no | Webhook signature is not valid |
+| [`billing.webhook_payload_invalid`](billing.webhook_payload_invalid.md) | `invalid_input` | 400 | no | Webhook payload is not understood |
+| [`billing.pay_link_invalid`](billing.pay_link_invalid.md) | `not_found` | 404 | no | Payment link is not valid |
+| [`billing.too_many_benefits`](billing.too_many_benefits.md) | `invalid_input` | 400 | no | More benefits than slots |
+| [`billing.benefit_unavailable`](billing.benefit_unavailable.md) | `invalid_input` | 400 | no | Benefit cannot be picked yet |
+| [`billing.benefit_change_used`](billing.benefit_change_used.md) | `conflict` | 409 | no | Benefits already changed this period |
+| [`billing.invalid_cap`](billing.invalid_cap.md) | `invalid_input` | 400 | no | Spending cap is not valid |
+| [`billing.admin_unauthorized`](billing.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`billing.reservation_not_found`](billing.reservation_not_found.md) | `not_found` | 404 | no | Reservation not found |
+| [`billing.invalid_grant`](billing.invalid_grant.md) | `invalid_input` | 400 | no | Grant is not valid |
+| [`billing.dev_payments_off`](billing.dev_payments_off.md) | `not_found` | 404 | no | Dev payments are off |
+| [`billing.order_not_payable`](billing.order_not_payable.md) | `conflict` | 409 | no | Order cannot be paid |
 | [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
 | [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |

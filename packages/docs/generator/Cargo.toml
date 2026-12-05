@@ -14,6 +14,7 @@ path = "src/main.rs"
 [dependencies]
 gbx-shared-core.workspace = true
 gbx-identity-core.workspace = true
+gbx-billing-core.workspace = true
 gbx-usage-core.workspace = true
 gbx-agents-core.workspace = true
 gbx-evm-core.workspace = true

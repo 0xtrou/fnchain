@@ -1393,10 +1393,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "gbx-billing-billing"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "gbx-billing-core",
+ "gbx-shared-core",
+ "gbx-shared-edge",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
+name = "gbx-billing-core"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "gbx-shared-core",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "gbx-docs"
 version = "0.1.0"
 dependencies = [
  "gbx-agents-core",
+ "gbx-billing-core",
  "gbx-evm-core",
  "gbx-feedback-core",
  "gbx-identity-core",
