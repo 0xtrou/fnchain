@@ -49,12 +49,12 @@ pub struct KeyInfo {
 
 const COLS: &str = "id, account_id, name, prefix, mode, created_at, last_used_at, revoked_at";
 
-async fn cache(env: &Env, hash: &str, info: &KeyInfo) -> Result<(), ApiError> {
+pub async fn cache(env: &Env, hash: &str, info: &KeyInfo, ttl_s: u64) -> Result<(), ApiError> {
     let kv = env.kv("KEYS").map_err(edge::internal("kv binding KEYS"))?;
     let v = serde_json::to_string(info).map_err(edge::internal("json"))?;
     kv.put(&format!("key:{hash}"), v)
         .map_err(edge::internal("kv put"))?
-        .expiration_ttl(KEY_CACHE_TTL_S)
+        .expiration_ttl(ttl_s)
         .execute()
         .await
         .map_err(edge::internal("kv put"))
@@ -186,6 +186,7 @@ async fn revoke_row(env: &Env, row: &KeyRow) -> Result<i64, ApiError> {
                 mode,
                 revoked: true,
             },
+            KEY_CACHE_TTL_S,
         )
         .await?;
     }
@@ -247,7 +248,7 @@ pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
         mode: Mode::parse(&row.mode).unwrap_or(Mode::Live),
         revoked: row.revoked_at.is_some() || row.status != "active",
     };
-    cache(env, &input.hash, &info).await?;
+    cache(env, &input.hash, &info, KEY_CACHE_TTL_S).await?;
     if !info.revoked {
         edge::d1::run(
             &db(env)?,

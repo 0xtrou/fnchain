@@ -1371,14 +1371,38 @@ dependencies = [
 ]
 
 [[package]]
+name = "gbx-agents-core"
+version = "0.1.0"
+dependencies = [
+ "gbx-shared-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "gbx-agents-mcp"
+version = "0.1.0"
+dependencies = [
+ "gbx-agents-core",
+ "gbx-identity-core",
+ "gbx-shared-core",
+ "gbx-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
 name = "gbx-docs"
 version = "0.1.0"
 dependencies = [
+ "gbx-agents-core",
  "gbx-evm-core",
  "gbx-feedback-core",
  "gbx-identity-core",
  "gbx-shared-core",
  "gbx-shared-engine",
+ "gbx-usage-core",
  "serde_json",
 ]
 
@@ -1518,6 +1542,41 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+]
+
+[[package]]
+name = "gbx-usage-core"
+version = "0.1.0"
+dependencies = [
+ "gbx-shared-core",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "gbx-usage-indexer"
+version = "0.1.0"
+dependencies = [
+ "gbx-shared-core",
+ "gbx-shared-edge",
+ "gbx-usage-core",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "gbx-usage-read"
+version = "0.1.0"
+dependencies = [
+ "gbx-shared-core",
+ "gbx-shared-edge",
+ "gbx-usage-core",
+ "serde",
+ "serde_json",
+ "worker",
 ]
 
 [[package]]

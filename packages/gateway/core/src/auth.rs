@@ -22,6 +22,13 @@ pub fn key_mode(key: &str) -> Option<Mode> {
     (rest.len() == 43 && rest.bytes().all(|b| b.is_ascii_alphanumeric())).then_some(mode)
 }
 
+/// A well-formed OAuth access token: `gbxo_` plus 43 base62 characters.
+pub fn is_access_token(token: &str) -> bool {
+    token
+        .strip_prefix("gbxo_")
+        .is_some_and(|r| r.len() == 43 && r.bytes().all(|b| b.is_ascii_alphanumeric()))
+}
+
 /// The key from an `Authorization` header. No header is `missing_key`;
 /// anything that is not a well-formed key is `invalid_key`.
 pub fn parse_authorization(header: Option<&str>) -> Result<(String, Mode), ApiError> {
@@ -40,7 +47,13 @@ pub fn parse_authorization(header: Option<&str>) -> Result<(String, Mode), ApiEr
                 "Send the key as `Authorization: Bearer gbx_live_...`.",
             )
         })?;
-    let mode = key_mode(token).ok_or_else(|| ApiError::of(&codes::INVALID_KEY))?;
+    // OAuth access tokens (`gbxo_`, issued for MCP apps) are always live; identity
+    // resolves them like keys. The mode check in `accept` still applies.
+    let mode = if is_access_token(token) {
+        Mode::Live
+    } else {
+        key_mode(token).ok_or_else(|| ApiError::of(&codes::INVALID_KEY))?
+    };
     Ok((token.to_string(), mode))
 }
 
@@ -70,6 +83,9 @@ mod tests {
         assert_eq!(k, key("gbx_live_"));
         let (_, m) = parse_authorization(Some(&format!("bearer {}", key("gbx_test_")))).unwrap();
         assert_eq!(m, Mode::Test);
+        let (t, m) = parse_authorization(Some(&format!("Bearer {}", key("gbxo_")))).unwrap();
+        assert_eq!((t, m), (key("gbxo_"), Mode::Live));
+        assert!(parse_authorization(Some("Bearer gbxo_short")).is_err());
     }
 
     #[test]

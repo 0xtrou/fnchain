@@ -1,0 +1,2 @@
+# Local dev only. Production values are Worker secrets (wrangler secret put).
+INTERNAL_SECRET=dev-internal-secret

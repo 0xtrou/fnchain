@@ -33,6 +33,7 @@ gbx-shared-engine = { path = "packages/shared/engine" }
 gbx-identity-core = { path = "packages/identity/core" }
 gbx-billing-core = { path = "packages/billing/core" }
 gbx-usage-core = { path = "packages/usage/core" }
+gbx-agents-core = { path = "packages/agents/core" }
 gbx-gateway-core = { path = "packages/gateway/core" }
 gbx-feedback-core = { path = "packages/feedback/core" }
 gbx-evm-core = { path = "packages/evm/core" }

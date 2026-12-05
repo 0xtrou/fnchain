@@ -2,6 +2,7 @@
 //! Pure: randomness and time are passed in.
 
 pub mod errors;
+pub mod oauth;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
