@@ -312,7 +312,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "bitcoin.psbt.build",
@@ -380,7 +390,17 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.calldata.encode",
@@ -396,7 +416,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.tx.decode",
@@ -499,7 +529,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.address.convert",
@@ -581,7 +621,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.sig.verify",
@@ -805,7 +855,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.route.split",
@@ -917,7 +977,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.lp.optimize",
@@ -1529,7 +1599,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": 1,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.idl.sdk",
@@ -1756,7 +1836,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": 5,
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-05",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     }
   ]
 }

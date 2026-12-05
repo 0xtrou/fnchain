@@ -16,6 +16,7 @@ gbx-shared-core.workspace = true
 gbx-identity-core.workspace = true
 gbx-usage-core.workspace = true
 gbx-agents-core.workspace = true
+gbx-evm-core.workspace = true
 gbx-feedback-core.workspace = true
 gbx-shared-engine.workspace = true
 serde_json.workspace = true

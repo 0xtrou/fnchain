@@ -1,0 +1,78 @@
+[
+  {
+    "input": {
+      "collateral_amount": "2000000000000000000",
+      "collateral_decimals": 18,
+      "current_price": "2500",
+      "debt_amount": "3000000000",
+      "debt_decimals": 6,
+      "liquidation_threshold_bps": 8250
+    },
+    "name": "two-eth-against-usdc",
+    "output": {
+      "drop_to_liquidation_bps": "2727",
+      "health_factor": "1.3750",
+      "liquidation_price": "1818.181818181818181818",
+      "summary": "Liquidation at 1818.181818181818181818 debt tokens per collateral token."
+    },
+    "source": "2 ETH at 82.5% threshold against 3000 USDC: 3000 / (2 * 0.825) = 1818.1818...; health at 2500 is 1.375. Hand-computed."
+  },
+  {
+    "input": {
+      "collateral_amount": "2000000000000000000",
+      "collateral_decimals": 18,
+      "debt_amount": "3000000000",
+      "debt_decimals": 6,
+      "liquidation_threshold_bps": 8250
+    },
+    "name": "no-current-price",
+    "output": {
+      "liquidation_price": "1818.181818181818181818",
+      "summary": "Liquidation at 1818.181818181818181818 debt tokens per collateral token."
+    },
+    "source": "Same position without a current price."
+  },
+  {
+    "input": {
+      "collateral_amount": "1000000000000000000",
+      "collateral_decimals": 18,
+      "current_price": "3000",
+      "debt_amount": "3000000000",
+      "debt_decimals": 6,
+      "liquidation_threshold_bps": 8000
+    },
+    "name": "already-liquidatable",
+    "output": {
+      "drop_to_liquidation_bps": "0",
+      "health_factor": "0.8000",
+      "liquidation_price": "3750.000000000000000000",
+      "summary": "Liquidation at 3750.000000000000000000 debt tokens per collateral token."
+    },
+    "source": "1 ETH at 80% threshold, 3000 USDC debt, price 3000: health 0.8."
+  },
+  {
+    "error": "evm.invalid_position",
+    "input": {
+      "collateral_amount": "1",
+      "collateral_decimals": 18,
+      "debt_amount": "0",
+      "debt_decimals": 6,
+      "liquidation_threshold_bps": 8000
+    },
+    "name": "zero-debt",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_number",
+    "input": {
+      "collateral_amount": "1",
+      "collateral_decimals": 18,
+      "current_price": "1e5",
+      "debt_amount": "1",
+      "debt_decimals": 6,
+      "liquidation_threshold_bps": 8000
+    },
+    "name": "bad-price",
+    "source": "Input check."
+  }
+]
