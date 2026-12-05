@@ -9,7 +9,7 @@ import "./styles/draws.css";
 export const metadata: Metadata = {
   title: { default: "Snapfzz API", template: "%s · Snapfzz API" },
   description:
-    "Crypto APIs for agents and developers. Decode, build, quote, verify and render on EVM, Solana, TON, Sui and Bitcoin.",
+    "Blockchain APIs for developers and AI agents. Decode, build, quote, verify and render on-chain data across EVM, Solana, TON, Sui and Bitcoin. Unsigned transactions only, no private keys.",
   icons: { icon: "/brand/snapfzz-api-32.png", apple: "/brand/snapfzz-api-180.png" },
 };
 

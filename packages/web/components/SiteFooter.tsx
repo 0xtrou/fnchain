@@ -11,7 +11,7 @@ export function SiteFooter() {
               Snapfzz API
             </span>
             <span className="muted" style={{ fontSize: 14, maxWidth: 240 }}>
-              Crypto APIs for agents and developers.
+              Blockchain APIs for developers and agents.
             </span>
           </div>
           <div className="fcol">
