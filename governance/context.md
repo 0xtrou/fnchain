@@ -5,7 +5,7 @@ One-page summary for every agent. Read it first, and update it when something du
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Gumpbox (https://gumpbox.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
@@ -20,8 +20,25 @@ Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC
 - [Founder] **International market:** the product and the repo are in English (ADR-013).
 
 ## State
-- Design complete. No application code yet. Next: Phase 0 (foundation) in the [SRS](product/specs/SRS.md#7-release-plan).
-- Open PR: [Gumpbox/gumpbox-api-platform#1](https://github.com/Gumpbox/gumpbox-api-platform/pull/1) (design, architecture, billing, layout).
+- Building the MVP (DEC-020): EVM first, full business flow. Branch `claude/gifted-goldberg-4y7db7`.
+  - Done: the whole Phase 0 business flow, EVM first, in one PR ([#2](https://github.com/Gumpbox/gumpbox-api-platform/pull/2)):
+    - shared core, edge helpers and the API engine (ADR-027);
+    - identity (magic link, sessions, keys, OAuth for MCP apps);
+    - billing (AccountDO, plans, top-ups, dev and Polar checkout, webhooks, draws, benefits, pay links, ledger, Odoo admin API);
+    - gateway (keys, versions, reserve/commit/release, feedback URLs, raw events);
+    - feedback, usage (indexer and read), MCP (four tools);
+    - EVM: 9 APIs, v1;
+    - web wired to the real backend.
+  - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
+  - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
+  - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
+- PR #1 (design and layout) merged into main on 2026-12-05.
+
+## Admin (ADR-023, DEC-024, DEC-025)
+- [Founder] The internal admin is Odoo Community with the `gumpbox_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
+- Odoo runs on the VPS behind a Cloudflare Tunnel and Access, not on Cloudflare compute (DEC-031, MEM-016).
+- Five addons in `packages/admin` (admin, theme, sales UX, revenue, workflows). They were installed and tested on a real Odoo 19 test database (28 tests pass) but have never run against the real platform: the admin API and webhook sender on the Workers do not exist yet. Sales are managed in Odoo; price definitions stay in `packages/pricing` and are synced to Odoo products (ADR-024).
+- Open web items from the platform session: version picker per API (ADR-025) and a feedback reports page (ADR-026).
 
 ## Architecture (ADR-014 to ADR-017)
 - **Workers:** one Worker per module. Chain Workers are stateless.
@@ -64,12 +81,18 @@ Last updated: 2026-12-05. The repo was reorganized to the gumpbox-hq layout (DEC
 - [Founder] **Data placement:** user and transactional data on D1; chain data on R2 to save money (ADR-016).
   - A VPS (4 cores, 8 GB) is available for later. Database files never go on an `rclone mount`.
 - [Founder] **Code layout:** packages are split by domain or business, so that debugging stays in one folder (ADR-019).
+- [Founder] **Errors and docs:** every error has a stable code with a knowledge-base page; reference docs are generated from code and never drift (ADR-020).
+- [Founder] **Release gate:** no dependence on CI. A husky `pre-merge-commit` hook gates merges into main. Files stay under 1,000 lines. No TODO-style comments: "Fuck bullshit comments" (ADR-021).
+- [Founder] **MCP:** four discovery tools, after Seitrace MCP (ADR-022).
+- [Founder] **Versions:** each major (1.0.0, 2.0.0, 3.0.0) is a product with its own price, docs and dates; at most three live; minor and patch stay backward compatible (ADR-025).
+- [Founder] **Feedback:** every response carries a one-time feedback URL agents can post to at once (ADR-026).
+- [Founder] **Engine:** build APIs with a factory/builder abstraction, like an engine (ADR-027).
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-019](adrs/ADR-019-packages-by-domain.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-019](decisions/DEC-019-packages-by-domain.md). Open: DEC-001 to DEC-014.
-- MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
+- ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-031](decisions/DEC-031-odoo-stays-on-the-vps.md). Open: DEC-001 to DEC-014, DEC-029 (email provider).
+- MEM: [MEM-017](memory/MEM-017-local-dev-stack.md).
 
 ## Open decisions (founder)
 | DEC | Question |

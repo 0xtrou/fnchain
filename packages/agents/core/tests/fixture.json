@@ -1,0 +1,99 @@
+{
+  "version": "0.1.0",
+  "resources": [
+    {
+      "name": "evm.tx",
+      "description": "evm.tx: decode, simulate",
+      "actions": [
+        {
+          "name": "decode",
+          "api_id": "evm.tx.decode",
+          "summary": "Decode a raw EVM transaction",
+          "description": "Parses a signed or unsigned transaction into its fields.",
+          "method": "POST",
+          "path": "/v1/evm/tx/decode",
+          "default_major": 2,
+          "major": 2, "version": "2.1.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+          "input_schema": { "type": "object", "properties": { "tx": { "type": "string" } }, "required": ["tx"] },
+          "output_schema": { "type": "object" },
+          "example": { "input": { "tx": "0x02" }, "output": { "type": 2 } },
+          "errors": ["evm.invalid_hex"],
+          "versions": [
+            { "major": 1, "version": "1.4.0", "status": "deprecated", "credit_tier": "instant", "credits": 1,
+              "deprecated_at": "2026-12-01", "sunset_at": "2027-06-01",
+              "input_schema": { "type": "object", "properties": { "raw": { "type": "string" } } },
+              "output_schema": { "type": "object" }, "example": null, "errors": [] },
+            { "major": 2, "version": "2.1.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+              "input_schema": { "type": "object", "properties": { "tx": { "type": "string" } }, "required": ["tx"] },
+              "output_schema": { "type": "object" },
+              "example": { "input": { "tx": "0x02" }, "output": { "type": 2 } }, "errors": ["evm.invalid_hex"] }
+          ]
+        },
+        {
+          "name": "simulate",
+          "api_id": "evm.tx.simulate",
+          "summary": "Simulate a transaction against current state",
+          "description": "Runs the transaction in revm and returns logs and gas.",
+          "method": "POST",
+          "path": "/v1/evm/tx/simulate",
+          "default_major": 1,
+          "versions": [
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "light", "credits": 5,
+              "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "evm.abi",
+      "description": "evm.abi: encode",
+      "actions": [
+        {
+          "name": "encode",
+          "api_id": "evm.abi.encode",
+          "summary": "ABI-encode call data",
+          "description": "Encodes a function call.",
+          "method": "POST",
+          "path": "/v1/evm/abi/encode",
+          "default_major": 1,
+          "versions": [
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+              "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "multi.tx",
+      "description": "multi.tx: build",
+      "actions": [
+        {
+          "name": "build",
+          "api_id": "multi.tx.build",
+          "summary": "Build an unsigned transaction from an intent",
+          "description": "Intent to unsigned transaction on any supported chain.",
+          "method": "POST",
+          "path": "/v1/{chain}/tx/build",
+          "default_major": 1,
+          "versions": [
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+              "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
+          ]
+        },
+        {
+          "name": "lookup",
+          "api_id": "multi.tx.lookup",
+          "summary": "Look up a transaction",
+          "description": "Reads one transaction.",
+          "method": "GET",
+          "path": "/v1/multi/tx/lookup",
+          "default_major": 1,
+          "versions": [
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+              "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
+          ]
+        }
+      ]
+    }
+  ]
+}

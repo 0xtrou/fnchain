@@ -1,0 +1,3 @@
+# Block files of 1,000 lines or more, and unfinished-code markers (DEC-022).
+bun scripts/check-lines.ts --staged
+bun scripts/check-comments.ts --staged

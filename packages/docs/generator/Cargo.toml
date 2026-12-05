@@ -1,0 +1,23 @@
+[package]
+name = "gbx-docs"
+description = "Generates the error knowledge base, OpenAPI, API reference, llms.txt and pricing tables from code (ADR-020)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "gbx-docs"
+path = "src/main.rs"
+
+[dependencies]
+gbx-shared-core.workspace = true
+gbx-identity-core.workspace = true
+gbx-billing-core.workspace = true
+gbx-usage-core.workspace = true
+gbx-agents-core.workspace = true
+gbx-evm-core.workspace = true
+gbx-feedback-core.workspace = true
+gbx-shared-engine.workspace = true
+serde_json.workspace = true

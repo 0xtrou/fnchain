@@ -1,0 +1,39 @@
+name = "gbx-billing-billing"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+ENVIRONMENT = "dev"
+WEB_ORIGIN = "http://127.0.0.1:3000"
+BILLING_ORIGIN = "http://127.0.0.1:8789"
+POLAR_API_BASE = "https://sandbox-api.polar.sh"
+
+# Yearly plans move into their next month, and lapsed plans stop paying out
+# credits. The Odoo outbox is flushed here too.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "CORE"
+database_name = "gbx-core"
+database_id = "00000000-0000-0000-0000-00000000c0re"
+migrations_dir = "../../migrations"
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "AccountDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AccountDO"]
+
+[[services]]
+binding = "AUTH"
+service = "gbx-identity-auth"
+
+[observability]
+enabled = true

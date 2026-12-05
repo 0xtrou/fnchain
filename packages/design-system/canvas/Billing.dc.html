@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Billing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}.chip{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}</style>
+</helmet>
+<div class="site" data-theme="{{ theme }}" style="display:flex;flex-wrap:wrap;min-height:1000px">
+<div class="m-full" style="flex:0 0 auto;display:flex"><dc-import name="AppSide" theme="{{ theme }}" on-toggle-theme="{{ toggleTheme }}" active="billing" hint-size="240px,900px"></dc-import></div>
+<main class="m-pad" style="flex:999 1 640px;min-width:0;padding:28px 32px 48px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box;max-width:1100px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><h1 style="margin:0;font-size:24px;line-height:32px;font-weight:600">Billing</h1><a class="btn dark sm" href="Pay.dc.html">Add credits</a></div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px">
+<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:14px;font-weight:600">Plan</h2><a href="Pricing.dc.html" class="muted" style="font-size:13px">Change plan</a></div>
+<div><span style="font-size:28px;line-height:34px;font-weight:600">Pro</span><span class="muted"> · $149.00 a month</span></div>
+<div class="muted" style="font-size:14px">Renews 1 Jan 2027 · Visa ending 4242</div>
+<div style="display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;font-size:13px"><span class="muted">Monthly credits</span><span class="num">8,795,690 of 20,000,000 used</span></div><div style="height:6px;background:var(--bg3);border-radius:9px"><div style="width:44%;height:6px;background:var(--ink);border-radius:9px"></div></div></div>
+</section>
+<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:14px;font-weight:600">Spending cap</h2><a href="#" class="muted" style="font-size:13px">Edit</a></div>
+<div><span style="font-size:28px;line-height:34px;font-weight:600" class="num">$300.00</span><span class="muted"> a month</span></div>
+<div class="muted" style="font-size:14px">Overage so far $0.00. Calls stop at the cap. Alerts at 80% and 100%.</div>
+<div class="muted" style="font-size:14px">Prepaid credits: <b class="num" style="color:var(--ink);font-weight:500">1,000,000</b>, never expire</div>
+</section>
+</div>
+
+<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:14px;font-weight:600">Perks <span class="muted" style="font-weight:400">· December, 3 of 3</span></h2><a href="#" class="muted" style="font-size:13px">Change perks</a></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">Wallet ×2</span><span class="chip">Rate limit ×2</span><span class="chip">x402 at plan price</span></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:14px;flex-wrap:wrap"><div><b style="font-weight:500">Draws</b><div class="muted" style="font-size:14px">2 left this month · Legendary within 31 draws</div></div><a class="btn sm" href="Draw.dc.html">Open draws</a></div>
+</section>
+
+<section class="card">
+<div class="tbl-head"><div><h2>Invoices</h2><p>Billed by our merchant of record</p></div><a href="#" class="btn sm">Download all</a></div>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Date</th><th>Description</th><th>Method</th><th class="r">Amount</th><th>Status</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Download</span></th></tr></thead><tbody>
+<tr><td>3 Dec 2026</td><td>Top-up · 1,000,000 credits</td><td>USDC</td><td class="r">$10.00</td><td><span class="badge ok">Paid</span></td><td class="r"><a href="#" class="btn sm" aria-label="Download PDF">PDF</a></td></tr>
+<tr><td>1 Dec 2026</td><td>Pro · December</td><td>Visa 4242</td><td class="r">$149.00</td><td><span class="badge ok">Paid</span></td><td class="r"><a href="#" class="btn sm" aria-label="Download PDF">PDF</a></td></tr>
+<tr><td>1 Nov 2026</td><td>Pro · November</td><td>Visa 4242</td><td class="r">$149.00</td><td><span class="badge ok">Paid</span></td><td class="r"><a href="#" class="btn sm" aria-label="Download PDF">PDF</a></td></tr>
+</tbody></table></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { const theme = (this.state && this.state.theme) || (this.props.theme === 'dark' ? 'dark' : 'light'); return Object.assign({ theme, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }) }, this.baseVals()); } baseVals() { return {}; } }
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+//! Step 3 of the lifecycle: key → account. KV first, identity on a miss.
+
+use gbx_gateway_core::KeyInfo;
+use gbx_gateway_core::auth::parse_authorization;
+use gbx_shared_core::{ApiError, codes};
+use gbx_shared_edge as edge;
+use serde_json::{Value, json};
+use worker::{Env, Method, Request};
+
+async fn cached(env: &Env, hash: &str) -> Option<KeyInfo> {
+    let kv = env.kv("KEYS").ok()?;
+    // A value that does not parse counts as a miss; identity rewrites it.
+    kv.get(&format!("key:{hash}"))
+        .json::<KeyInfo>()
+        .await
+        .ok()
+        .flatten()
+}
+
+async fn lookup(env: &Env, hash: &str, oauth: bool) -> Result<KeyInfo, ApiError> {
+    let path = if oauth {
+        "/internal/tokens/lookup"
+    } else {
+        "/internal/keys/lookup"
+    };
+    let reply = edge::call(
+        env,
+        edge::InternalCall {
+            binding: "AUTH",
+            method: Method::Post,
+            path: path.into(),
+            body: Some(json!({ "hash": hash })),
+            headers: vec![],
+        },
+    )
+    .await?;
+    let code = reply.body.pointer("/error/code");
+    if reply.status == 401
+        || code == Some(&Value::from("invalid_key"))
+        || code == Some(&Value::from("identity.invalid_token"))
+    {
+        return Err(ApiError::of(&codes::INVALID_KEY));
+    }
+    serde_json::from_value(reply.into_result()?)
+        .map_err(|e| ApiError::upstream(format!("identity sent an unexpected key record: {e}")))
+}
+
+/// The account behind the request's Bearer key. Revoked and unknown keys are
+/// `invalid_key`; no header is `missing_key`.
+pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError> {
+    let header = req.headers().get("Authorization").ok().flatten();
+    let (key, mode) = parse_authorization(header.as_deref())?;
+    let pepper = edge::secret(env, "KEY_PEPPER")?;
+    let hash = gbx_identity_core::key_hash(&pepper, &key);
+    let info = match cached(env, &hash).await {
+        Some(i) => i,
+        None => lookup(env, &hash, gbx_gateway_core::auth::is_access_token(&key)).await?,
+    };
+    info.accept(mode)
+}

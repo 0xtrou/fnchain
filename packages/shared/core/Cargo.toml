@@ -1,0 +1,18 @@
+[package]
+name = "gbx-shared-core"
+description = "Core types for every Gumpbox Worker: errors and their registry, catalog, pricing, raw events, ids, internal auth, version."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+sha2.workspace = true
+hmac.workspace = true
+hex.workspace = true
+base64.workspace = true
+schemars.workspace = true

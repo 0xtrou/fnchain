@@ -1,0 +1,206 @@
+//! Magic-link sign-in and sessions. A new email creates its account on first
+//! sign-in.
+
+use crate::{AccountRow, db, email};
+use gbx_identity_core::errors::{EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAX_LINKS_PER_HOUR};
+use gbx_identity_core::{
+    MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
+};
+use gbx_shared_core::{ApiError, codes, ids, time};
+use gbx_shared_edge::{self as edge, d1::P};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use worker::{Env, Request};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct LinkInput {
+    email: String,
+    #[serde(default)]
+    next: Option<String>,
+}
+
+/// Only same-site paths are allowed after sign-in.
+fn safe_next(next: Option<String>) -> String {
+    match next {
+        Some(n) if n.starts_with('/') && !n.starts_with("//") && n.len() <= 200 => n,
+        _ => "/app".into(),
+    }
+}
+
+pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
+    let input: LinkInput = edge::read_json(req).await?;
+    let email = normalize_email(&input.email)?;
+    let next = safe_next(input.next);
+    let db = db(env)?;
+    let now = edge::now_ms();
+
+    #[derive(Deserialize)]
+    struct Count {
+        n: i64,
+    }
+    let recent: Option<Count> = edge::d1::first(
+        &db,
+        "SELECT COUNT(*) AS n FROM magic_link WHERE email = ?1 AND created_at > ?2",
+        &[(&email).into(), (now - 3_600_000).into()],
+    )
+    .await?;
+    if recent.map_or(0, |c| c.n) >= MAX_LINKS_PER_HOUR {
+        return Err(ApiError::of(&EMAIL_RATE_LIMITED).with("retry_after_s", 600));
+    }
+
+    let token = ids::base62(&edge::random::<32>()?);
+    edge::d1::run(
+        &db,
+        "INSERT INTO magic_link (hash, email, next, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5)",
+        &[(&token_hash(&token)).into(), (&email).into(), (&next).into(), now.into(), (now + MAGIC_LINK_TTL_MS).into()],
+    )
+    .await?;
+
+    let web = edge::var(env, "WEB_ORIGIN").unwrap_or_else(|| "http://127.0.0.1:3000".into());
+    let link = format!(
+        "{web}/auth/callback?token={token}&next={}",
+        urlencode(&next)
+    );
+    let dev = edge::var(env, "ENVIRONMENT").as_deref() == Some("dev");
+    if dev {
+        return Ok(json!({ "sent": true, "dev_link": link }));
+    }
+    email::send_sign_in(env, &email, &link).await?;
+    Ok(json!({ "sent": true }))
+}
+
+fn urlencode(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VerifyInput {
+    token: String,
+}
+
+#[derive(Deserialize)]
+struct LinkRow {
+    email: String,
+    expires_at: i64,
+    used_at: Option<i64>,
+}
+
+pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
+    let input: VerifyInput = edge::read_json(req).await?;
+    let db = db(env)?;
+    let now = edge::now_ms();
+    let hash = token_hash(input.token.trim());
+    let link: Option<LinkRow> = edge::d1::first(
+        &db,
+        "SELECT email, expires_at, used_at FROM magic_link WHERE hash = ?1",
+        &[(&hash).into()],
+    )
+    .await?;
+    let link = link.ok_or_else(|| ApiError::of(&MAGIC_LINK_INVALID))?;
+    if link.used_at.is_some() || link.expires_at <= now {
+        return Err(ApiError::of(&MAGIC_LINK_INVALID));
+    }
+    // Single use: only the request that flips used_at wins.
+    let changed = edge::d1::run(
+        &db,
+        "UPDATE magic_link SET used_at = ?2 WHERE hash = ?1 AND used_at IS NULL",
+        &[(&hash).into(), now.into()],
+    )
+    .await?;
+    if changed != 1 {
+        return Err(ApiError::of(&MAGIC_LINK_INVALID));
+    }
+
+    let existing: Option<AccountRow> = edge::d1::first(
+        &db,
+        "SELECT id, email, name, status, created_at FROM account WHERE email = ?1",
+        &[(&link.email).into()],
+    )
+    .await?;
+    let (account, new_account) = match existing {
+        Some(a) => (a, false),
+        None => {
+            let id = ids::id("acc", &edge::random::<12>()?);
+            edge::d1::run(
+                &db,
+                "INSERT INTO account (id, email, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO NOTHING",
+                &[(&id).into(), (&link.email).into(), now.into()],
+            )
+            .await?;
+            let a: Option<AccountRow> = edge::d1::first(
+                &db,
+                "SELECT id, email, name, status, created_at FROM account WHERE email = ?1",
+                &[(&link.email).into()],
+            )
+            .await?;
+            let a = a.ok_or_else(|| ApiError::internal("account insert lost"))?;
+            let created = a.id == id;
+            (a, created)
+        }
+    };
+    if account.status != "active" {
+        return Err(ApiError::new(
+            &codes::FORBIDDEN,
+            "This account is suspended.",
+        ));
+    }
+
+    let sid = ids::id("ses", &edge::random::<16>()?);
+    let exp = now + SESSION_TTL_MS;
+    edge::d1::run(
+        &db,
+        "INSERT INTO session (id, account_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)",
+        &[(&sid).into(), P::S(&account.id), now.into(), exp.into()],
+    )
+    .await?;
+    let secret = edge::secret(env, "SESSION_SECRET")?;
+    let token = sign_session(
+        &secret,
+        &Session {
+            sid,
+            account_id: account.id.clone(),
+            exp,
+        },
+    );
+    Ok(json!({
+        "session_token": token, "expires_at": time::rfc3339(exp),
+        "account": account.to_json(), "new_account": new_account,
+    }))
+}
+
+pub async fn logout(req: &Request, env: &Env) -> Result<(), ApiError> {
+    let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
+    let secret = edge::secret(env, "SESSION_SECRET")?;
+    let s = gbx_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let db = db(env)?;
+    edge::d1::run(
+        &db,
+        "UPDATE session SET revoked_at = ?2 WHERE id = ?1 AND revoked_at IS NULL",
+        &[(&s.sid).into(), edge::now_ms().into()],
+    )
+    .await?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn next_paths() {
+        assert_eq!(safe_next(None), "/app");
+        assert_eq!(safe_next(Some("/app/keys".into())), "/app/keys");
+        assert_eq!(safe_next(Some("//evil.com".into())), "/app");
+        assert_eq!(safe_next(Some("https://evil.com".into())), "/app");
+        assert_eq!(urlencode("/app?x=1"), "/app%3Fx%3D1");
+    }
+}
