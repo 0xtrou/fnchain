@@ -69,9 +69,7 @@ export function Sheet({
     <>
       <header className="sheet-head">
         {pay && (
-          <span className="sheet-badge" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z" /></svg>
-          </span>
+          <span className="sheet-badge" aria-hidden="true" />
         )}
         <div className="sheet-title">
           {eyebrow && <span className="sheet-eyebrow">{eyebrow}</span>}

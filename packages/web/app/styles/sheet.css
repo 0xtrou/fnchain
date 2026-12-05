@@ -82,9 +82,9 @@ dialog.sheet.pay .sheet-head::after {
 dialog.sheet.pay .sheet-head h2 { font-size: 24px; line-height: 30px; letter-spacing: -0.025em; }
 dialog.sheet.pay .sheet-eyebrow { color: var(--ok); }
 .sheet-badge {
-  position: relative; width: 44px; height: 44px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
-  color: #0a0a0a; background: linear-gradient(135deg, #ffc04d, var(--brand) 55%, #f07800);
-  box-shadow: 0 8px 24px -6px rgba(255, 153, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.5) inset;
+  position: relative; width: 48px; height: 48px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
+  background: url("/brand/snapfzz-api.svg") center/114.3% no-repeat; /* the tile fills 448 of the 512 viewBox */
+  box-shadow: 0 8px 24px -6px rgba(255, 153, 0, 0.65);
   animation: badge-in 700ms cubic-bezier(0.34, 1.56, 0.64, 1) 120ms backwards;
 }
 .sheet-badge::after { content: ""; position: absolute; inset: -4px; border-radius: 16px; border: 2px solid var(--brand); opacity: 0; animation: badge-ring 2.4s ease-out 0.8s infinite; }
@@ -133,11 +133,22 @@ dialog.sheet.pay .quote .total > :first-child { flex-wrap: wrap; row-gap: 4px; }
 @keyframes cta-shine { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 @keyframes fade-out { to { opacity: 0; } }
 
+/* Phones: the sheet takes the whole screen and slides up; the footer stays at the bottom. */
 @media (max-width: 640px) {
-  dialog.sheet, dialog.sheet.pay { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); border-radius: 18px; }
-  .sheet-head { padding: 18px 18px 12px; }
+  dialog.sheet, dialog.sheet.pay {
+    width: 100vw; height: 100dvh; max-height: none; border: 0; border-radius: 0; background: var(--card);
+  }
+  dialog.sheet[open], dialog.sheet.pay[open] { animation: sheet-up 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+  dialog.sheet[data-closing], dialog.sheet.pay[data-closing] { animation: sheet-down 220ms cubic-bezier(0.4, 0, 1, 1) forwards; }
+  .sheet-inner { height: 100%; max-height: none; }
+  .sheet-head { padding: calc(18px + env(safe-area-inset-top)) 18px 12px; }
+  dialog.sheet.pay .sheet-head { padding-top: calc(22px + env(safe-area-inset-top)); }
   .sheet-body { padding: 4px 18px 18px; }
   .sheet-foot { padding: 14px 18px; }
   .sheet-foot .btn { flex: 1; }
+  .sheet-note { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .sheet-foot:last-child { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   dialog.sheet.pay .sheet-head h2 { font-size: 20px; line-height: 26px; }
 }
+@keyframes sheet-up { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-down { to { transform: translateY(100%); } }
