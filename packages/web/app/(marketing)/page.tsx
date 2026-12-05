@@ -168,9 +168,10 @@ export default async function HomePage() {
       <section className="wrap" style={{ paddingBottom: 96 }}>
         <AgentDemo
           prompt="What does this USDC transaction do? 0x02f8b0…"
+          server="snapfzz"
           toolCalls={[
-            { name: "list_resources", args: 'query "decode a transaction"', result: "evm.tx" },
-            { name: "invoke_resource_action", args: "evm.tx decode", result: `200 · ${decodeCredits} credits` },
+            { name: "list_resources", args: 'query: "decode a transaction"', result: "evm.tx (top match)" },
+            { name: "invoke_resource_action", args: 'resource: "evm.tx", action: "decode", payload: {…}', result: `200 · ${decodeCredits} credits` },
           ]}
           api="evm.tx.decode"
           credits={decodeCredits}
