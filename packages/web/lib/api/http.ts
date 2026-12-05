@@ -1,7 +1,7 @@
 // Real client: one small typed wrapper per Worker (auth, billing, read). Server code only.
 import { creditString, toMc, toMcOrNull } from "../credits";
 import { errorFromResponse } from "./errors";
-import type { Backend, Balance, BillingState, Order, PayLink, Quote, Usage, UsageCall } from "./types";
+import type { Backend, Balance, BillingState, LogDetail, LogList, LogQuery, LogRow, Order, PayLink, Quote, Usage, UsageCall } from "./types";
 
 // The wire carries credit strings (ADR-029); the app holds millicredits. These convert replies.
 type Wire = string | number;
@@ -28,6 +28,16 @@ const usageMc = (u: { days: { credits: Wire }[]; by_api: { credits: Wire }[]; by
   return { days: u.days.map(c), by_api: u.by_api.map(c), by_key: u.by_key.map(c), totals: c(u.totals) } as Usage;
 };
 const callsMc = (r: { calls: (Omit<UsageCall, "credits"> & { credits: Wire })[] }) => ({ calls: r.calls.map((x) => ({ ...x, credits: toMc(x.credits) })) });
+
+type WireLog = Omit<LogRow, "credits"> & { credits: Wire };
+const logMc = (r: WireLog): LogRow => ({ ...r, credits: toMc(r.credits) });
+const logQuery = (q: LogQuery): string => {
+  const p = new URLSearchParams();
+  for (const k of ["api", "status", "key", "channel", "mode"] as const) if (q[k]?.length) p.set(k, q[k].join(","));
+  for (const k of ["q", "sort", "dir", "cursor"] as const) if (q[k]) p.set(k, q[k]);
+  for (const k of ["from", "to", "limit"] as const) if (q[k] !== undefined) p.set(k, String(q[k]));
+  return p.size > 0 ? `?${p}` : "";
+};
 
 type Init = { method?: string; token?: string; body?: unknown };
 
@@ -110,6 +120,14 @@ export function createHttpBackend(o: Origins): Backend {
     feedbackSetStatus: (token, id, body) => gateway(`/v1/feedback/tickets/${enc(id)}/status`, { method: "POST", token, body }),
     feedbackRead: (token, id) => gateway(`/v1/feedback/tickets/${enc(id)}/read`, { method: "POST", token }),
 
+    logs: async (token, q) => {
+      const r = await read<Omit<LogList, "rows"> & { rows: WireLog[] }>(`/v1/logs${logQuery(q)}`, { token });
+      return { ...r, rows: r.rows.map(logMc) };
+    },
+    logDetail: async (token, id) => {
+      const r = await read<Omit<LogDetail, "log"> & { log: WireLog & LogDetail["log"] }>(`/v1/logs/${enc(id)}`, { token });
+      return { ...r, log: { ...r.log, credits: toMc(r.log.credits as unknown as Wire) } };
+    },
     usageCalls: async (token, q) => callsMc(await read(`/v1/usage/calls?limit=${q.limit}&mode=${q.mode}`, { token })),
   };
 }

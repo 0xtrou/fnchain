@@ -15,6 +15,7 @@ import "./styles/blog.css";
 import "./styles/status.css";
 import "./styles/home.css";
 import "./styles/bleed.css";
+import "./styles/logs.css";
 import "./styles/feedback.css";
 
 export const metadata: Metadata = {
