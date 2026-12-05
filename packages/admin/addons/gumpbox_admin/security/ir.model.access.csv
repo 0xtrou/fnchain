@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gumpbox_account_user,gumpbox.account user,model_gumpbox_account,base.group_user,1,0,0,0
+access_gumpbox_account_manager,gumpbox.account manager,model_gumpbox_account,sales_team.group_sale_manager,1,1,1,1
+access_gumpbox_order_user,gumpbox.order user,model_gumpbox_order,base.group_user,1,0,0,0
+access_gumpbox_order_manager,gumpbox.order manager,model_gumpbox_order,sales_team.group_sale_manager,1,1,1,1
+access_gumpbox_event_manager,gumpbox.event manager,model_gumpbox_event,sales_team.group_sale_manager,1,0,0,0
