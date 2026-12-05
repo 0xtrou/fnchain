@@ -26,3 +26,6 @@ Who is calling: people (sessions) and agents or apps (API keys).
 ## Debug
 - Logs: one JSON line per request with `domain: "identity"`, path, status, error code, request id.
 - `wrangler d1 execute gbx-core --local --command "SELECT * FROM api_key"`.
+
+## OAuth for agents
+`/.well-known/oauth-authorization-server`, `POST /oauth/register|token|revoke`, `GET /v1/oauth/authorize-info`, `POST /v1/oauth/authorize`, `GET|PATCH|DELETE /v1/connections`, internal `POST /internal/tokens/lookup`. PKCE S256 only, DCR and client metadata documents. Test: `AUTH=<url> bun packages/identity/tests/oauth-flow.ts`.

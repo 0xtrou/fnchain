@@ -81,7 +81,7 @@ check("get_resource_action_schema resolves the schemas", schema.structuredConten
 const v1 = await tool(key, "get_resource_action_schema", { resource: "evm.tx", action: "decode", version: 1 });
 check("schema for an older version", v1.structuredContent.major === 1 && v1.structuredContent.status === "deprecated", v1);
 const missing = await tool(key, "get_resource_action_schema", { resource: "evm.nope", action: "x" });
-check("unknown resource is a tool error", missing.isError === true && missing.structuredContent.error.code === "agents.unknown_resource", missing);
+check("unknown resource is a tool error", missing.isError === true && missing.structuredContent.code === "agents.unknown_resource", missing);
 
 // 3. Invoke reaches the (stub) gateway with the caller's credential and the mcp channel.
 const inv = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { tx: "0x02" } });
@@ -93,9 +93,9 @@ check("_meta carries feedback url and credits", inv._meta.feedback_url.includes(
 const inv1 = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: {}, version: "v1" });
 check("version is sent as Gumpbox-Version", inv1.structuredContent.seen.version === "1", inv1);
 const credits = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { fail: "credits" } });
-check("a gateway error comes back as isError with pay_url and feedback", credits.isError === true && credits.structuredContent.error.pay_url !== undefined && credits._meta.feedback_url.includes("fb.") && credits._meta.credits_used === 0, credits);
+check("a gateway error comes back as isError with pay_url and feedback", credits.isError === true && credits.structuredContent.pay_url !== undefined && credits._meta.feedback_url.includes("fb.") && credits._meta.credits_used === 0, credits);
 const bad2 = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { fail: "input" } });
-check("a domain error keeps its code", bad2.isError === true && bad2.structuredContent.error.code === "evm.invalid_hex", bad2);
+check("a domain error keeps its code", bad2.isError === true && bad2.structuredContent.code === "evm.invalid_hex", bad2);
 const chain = await tool(key, "invoke_resource_action", { resource: "multi.tx", action: "build", payload: { chain: "solana" } });
 check("{chain} is filled from the payload", chain.structuredContent.seen.path === "/v1/solana/tx/build", chain);
 const batch = await api("POST", "/mcp", { token: key, body: [{ jsonrpc: "2.0", id: 91, method: "ping" }, { jsonrpc: "2.0", method: "notifications/initialized" }, { jsonrpc: "2.0", id: 92, method: "tools/list" }] });

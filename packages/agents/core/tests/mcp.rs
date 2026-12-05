@@ -17,9 +17,7 @@ fn call(d: &McpData, tool: &str, args: Value) -> Value {
 }
 
 fn error_code(r: &Value) -> &str {
-    r["structuredContent"]["error"]["code"]
-        .as_str()
-        .unwrap_or("")
+    r["structuredContent"]["code"].as_str().unwrap_or("")
 }
 
 #[test]
@@ -185,10 +183,7 @@ fn list_actions_and_unknown_resource() {
     );
     assert_eq!(miss["isError"], true);
     assert_eq!(error_code(&miss), "agents.unknown_resource");
-    assert_eq!(
-        miss["structuredContent"]["error"]["did_you_mean"][0],
-        "evm.tx"
-    );
+    assert_eq!(miss["structuredContent"]["did_you_mean"][0], "evm.tx");
     assert_eq!(
         error_code(&call(&d, "list_resource_actions", json!({}))),
         "agents.invalid_arguments"
@@ -282,7 +277,7 @@ fn invoke_plans_a_normal_api_call() {
     )
     .unwrap_err();
     assert_eq!(error_code(&e), "agents.invalid_arguments");
-    assert_eq!(e["structuredContent"]["error"]["field"], "payload.chain");
+    assert_eq!(e["structuredContent"]["field"], "payload.chain");
 
     let p = plan(&d, json!({ "resource": "multi.tx", "action": "lookup", "payload": { "hash": "0xa b", "n": 3, "skip": { "x": 1 } } })).unwrap();
     assert_eq!(p.method, "GET");
@@ -349,7 +344,7 @@ fn invoke_result_carries_summary_meta_and_errors() {
     };
     let r = tools::invoke_result(&p, &fail);
     assert_eq!(r["isError"], true);
-    assert_eq!(r["structuredContent"]["error"]["pay_url"], "https://pay/x");
+    assert_eq!(r["structuredContent"]["pay_url"], "https://pay/x");
     assert_eq!(
         r["_meta"]["feedback_url"],
         "https://api.example/v1/feedback/fb.y"
@@ -369,8 +364,5 @@ fn invoke_result_carries_summary_meta_and_errors() {
     };
     let r = tools::invoke_result(&p, &junk);
     assert_eq!(r["isError"], true);
-    assert_eq!(
-        r["structuredContent"]["error"]["code"],
-        "upstream_unavailable"
-    );
+    assert_eq!(r["structuredContent"]["code"], "upstream_unavailable");
 }
