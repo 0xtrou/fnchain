@@ -46,6 +46,14 @@ Open `http://127.0.0.1:8069` through Cloudflare Access, create the database, the
 | `gumpbox.admin_api_base` | the Worker origin that serves `/v1/admin/*` |
 | `gumpbox.admin_token` | the service token (`GBX_ADMIN_TOKEN` on the Workers) |
 
+## Put it behind Cloudflare ([DEC-031](../../governance/decisions/DEC-031-odoo-stays-on-the-vps.md))
+Odoo stays on the VPS. Cloudflare sits in front so no inbound port is open.
+1. In Cloudflare Zero Trust, create a Tunnel and add a public hostname (for example `admin.<domain>`) that points to `http://odoo:8069`. Put the tunnel token in `.env` as `CLOUDFLARE_TUNNEL_TOKEN`.
+2. Start it: `docker compose --env-file .env --profile tunnel up -d`. Odoo itself stays bound to `127.0.0.1:8069`.
+3. Create a Cloudflare Access application for the hostname. Allow the team by email. Add a second policy, **Service Auth**, for a service token.
+4. The platform and the agents are not people, so they use the service token: the webhook sender and the Admin API client send `CF-Access-Client-Id` and `CF-Access-Client-Secret` with every request to `/gumpbox/webhook` and `/jsonrpc`. The webhook is still checked by its HMAC signature in Odoo.
+This setup is written from the Cloudflare docs and has not been tried on a real tunnel.
+
 ## Check
 ```bash
 bun run --filter @gumpbox-api/admin check            # compiles the Python and parses every XML file
