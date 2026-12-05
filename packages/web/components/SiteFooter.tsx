@@ -29,6 +29,7 @@ export function SiteFooter() {
           <div className="fcol">
             <b>Company</b>
             <Link href="/blog">Blog</Link>
+            <Link href="/status">Status</Link>
             <Link href="/signin">Sign in</Link>
           </div>
           <div className="fcol">
