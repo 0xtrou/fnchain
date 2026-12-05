@@ -66,7 +66,8 @@ function loadSecrets(): Record<string, string> {
 /** `.dev.vars` for one Worker: the shared secrets, RPC node URLs from the environment, and any
  *  key its own `.dev.vars.example` adds (with the example's value). */
 function writeDevVars(dir: string, secrets: Record<string, string>): void {
-  const vars: Record<string, string> = { ...secrets };
+  // Dev mode is explicit and lives only in .dev.vars, which is never deployed.
+  const vars: Record<string, string> = { ...secrets, ENVIRONMENT: 'dev', DEV_MODE: '1' };
   const example = join(ROOT, dir, '.dev.vars.example');
   if (existsSync(example)) {
     for (const line of readFileSync(example, 'utf8').split('\n')) {
