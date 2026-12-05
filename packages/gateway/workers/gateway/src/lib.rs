@@ -45,6 +45,15 @@ fn reply(
 /// `/v1/feedback/*` and the team's `/v1/admin/feedback/*` (ADR-032) go to the feedback Worker as
 /// they came in (ADR-026). They have no key, no credits and no feedback URL of their own.
 async fn forward_feedback(req: Request, env: &Env, rid: &str) -> worker::Result<Response> {
+    // Any response, a 404 included, carries a feedback URL, so a submit needs no
+    // account: bound what one address can write to D1.
+    if req.method() == Method::Post
+        && let Err(e) = edge::limit_ip(env, "FEEDBACK_LIMIT", &req).await
+    {
+        let mut res = edge::error(&e, DOMAIN, rid)?;
+        add_cors(&mut res)?;
+        return Ok(res);
+    }
     let sent = match env.service("FEEDBACK") {
         Ok(f) => f.fetch_request(req).await.map_err(|e| e.to_string()),
         Err(e) => Err(e.to_string()),

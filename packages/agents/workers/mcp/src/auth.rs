@@ -79,6 +79,9 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<Caller, ApiError> 
             info: live(info, is_token)?,
         });
     }
+    // Unknown credentials are all different, so a flood of random keys would
+    // reach identity every time: limit what one address can cause.
+    edge::limit_ip(env, "LOOKUP_LIMIT", req).await?;
     let path = if is_token {
         "/internal/tokens/lookup"
     } else {
