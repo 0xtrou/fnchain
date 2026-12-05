@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { PricingHero, type HeroPlan } from "@/components/PricingHero";
 import { Check } from "@/components/Icons";
@@ -8,7 +9,11 @@ import { apisLine, decodeCalls, perkLine, planColors, planTaglines, slaLine } fr
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { currentSale, planPrices } from "@/lib/sale";
 
-export const metadata: Metadata = { title: "Pricing", description: "Three plans. Credits are charged only when a call succeeds." };
+export const metadata: Metadata = pageMetadata({
+  title: "Pricing",
+  description: "Three plans with monthly credits, perks and draws. Credits are charged only when a call succeeds, and failed calls are free.",
+  path: "/pricing",
+});
 
 const cap = (s: string) => s[0] + s.slice(1).toLowerCase();
 
@@ -115,7 +120,7 @@ export default async function PricingPage() {
                   ),
                 )}
               />
-              <Row label="MCP server and CLI" cells={plans.map((p) => <Yes key={p.id} />)} />
+              <Row label="MCP server" cells={plans.map((p) => <Yes key={p.id} />)} />
               <Row label="Agent spend limits and payment links" cells={plans.map((p) => <Yes key={p.id} />)} />
               <tr className="grp"><th scope="colgroup">Perks and draws</th><td /><td className="p" /><td /></tr>
               <Row label="Perks each month" cells={plans.map((p) => <span key={p.id} className="num">{per(p).perks}</span>)} />
@@ -207,7 +212,7 @@ export default async function PricingPage() {
           </details>
         )}
         <details className="card"><summary>What happens when I run out of credits?</summary><p>Calls continue at the overage rate up to the spending cap you set. Your agent can also send you a payment link to top up.</p></details>
-        <details className="card"><summary>Which payment methods do you accept?</summary><p>Cards, Apple Pay and Google Pay. USDC and USDT get 5% extra credits.</p></details>
+        <details className="card"><summary>Which payment methods do you accept?</summary><p>Cards, through our payment partner Polar.</p></details>
         <details className="card"><summary>Can I change plans?</summary><p>Upgrades apply now and are prorated. Downgrades apply at the end of the period.</p></details>
       </section>
     </>

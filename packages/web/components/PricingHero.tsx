@@ -161,7 +161,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
                         </span>{" "}
                         monthly credits ≈ {p.calls} decode calls
                         <br />
-                        <span className="tag">Shared across API, MCP and CLI</span>
+                        <span className="tag">Shared across API and MCP</span>
                       </span>
                     </div>
                     <span className="sec">Each month</span>
@@ -183,18 +183,6 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
               </div>
             );
           })}
-        </div>
-
-        <div className="x402-box">
-          <div>
-            <b style={{ fontWeight: 600 }}>No account? Pay per call</b>
-            <div style={{ color: "#A3A3A3", fontSize: 14 }}>
-              Agents pay in USDC with x402 on instant and light APIs. About 10× the plan price per credit.
-            </div>
-          </div>
-          <Link className="lnk" href="/docs">
-            How x402 works ›
-          </Link>
         </div>
       </div>
     </section>

@@ -18,7 +18,6 @@ export function SiteFooter() {
             <b>Product</b>
             <Link href="/catalog">APIs</Link>
             <Link href="/docs">MCP server</Link>
-            <Link href="/docs#cli">CLI</Link>
             <Link href="/pricing">Pricing</Link>
           </div>
           <div className="fcol">

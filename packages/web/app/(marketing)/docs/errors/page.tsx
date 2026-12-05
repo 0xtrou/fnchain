@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { DocsShell } from "@/components/DocsShell";
 import { errorDocs } from "@/lib/errors-docs";
 
-export const metadata: Metadata = { title: "Errors", description: "Every error code, what it means and what to do." };
+export const metadata: Metadata = pageMetadata({
+  title: "Error codes",
+  description: "Every Snapfzz error code, what it means, whether to retry and what to do. Failed calls never cost credits.",
+  path: "/docs/errors",
+});
 
 export default function ErrorsIndex() {
   return (
