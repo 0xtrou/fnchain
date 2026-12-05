@@ -118,7 +118,7 @@ sequenceDiagram
 ### 3.3 Indexer: crawl and aggregate
 - **Window:** 1 minute by event time. A window closes at `now − 5 min` (allowed lateness).
 - **Every minute,** for each newly closed window:
-  1. Run `SELECT account_id, api_id, key_id, COUNT(DISTINCT event_id), … GROUP BY …` on successful events only (FR-CR-2).
+  1. Run `SELECT account_id, api_id, key_id, COUNT(DISTINCT event_id), … GROUP BY …` on successful (2xx) events only; failed calls cost nothing (FR-CR-2).
   2. Apply pricing in `crates/core::metering` with the event's `pricing_version`. That covers benefit effects (FR-CR-9) and free calls. The result is deterministic: rerunning a window gives the same numbers.
 - **Settle:** `POST /settle` to each AccountDO with `ref = usage:{account}:{minute}`. It is idempotent: replays and reruns are no-ops. The DO charges the actual credits and closes the leases used in that window, returning what was not spent.
 - **Write read models:** to the D1 read shards and the Iceberg `usage_minute` billing table. Invoices and overage (FR-CR-6) are computed from `usage_minute`.
