@@ -46,12 +46,13 @@ async function call<T>(base: string, path: string, init: Init = {}): Promise<T> 
   return (await res.json()) as T;
 }
 
-export type Origins = { auth: string; billing: string; read: string };
+export type Origins = { auth: string; billing: string; read: string; api: string };
 
 export function createHttpBackend(o: Origins): Backend {
   const auth = <T>(path: string, init?: Init) => call<T>(o.auth, path, init);
   const bill = <T>(path: string, init?: Init) => call<T>(o.billing, path, init);
   const read = <T>(path: string, init?: Init) => call<T>(o.read, path, init);
+  const gateway = <T>(path: string, init?: Init) => call<T>(o.api, path, init);
   const enc = encodeURIComponent;
 
   return {
@@ -100,6 +101,15 @@ export function createHttpBackend(o: Origins): Backend {
     drawHistory: (token) => bill("/v1/draws/history", { token }),
 
     usage: async (token, q) => usageMc(await read(`/v1/usage?days=${q.days}&mode=${q.mode}`, { token })),
+    feedbackTickets: (token, q) => {
+      const p = new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined && v !== "") as [string, string][]);
+      return gateway(`/v1/feedback/tickets${p.size > 0 ? `?${p}` : ""}`, { token });
+    },
+    feedbackTicket: (token, id) => gateway(`/v1/feedback/tickets/${enc(id)}`, { token }),
+    feedbackReply: (token, id, body) => gateway(`/v1/feedback/tickets/${enc(id)}/messages`, { method: "POST", token, body }),
+    feedbackSetStatus: (token, id, body) => gateway(`/v1/feedback/tickets/${enc(id)}/status`, { method: "POST", token, body }),
+    feedbackRead: (token, id) => gateway(`/v1/feedback/tickets/${enc(id)}/read`, { method: "POST", token }),
+
     usageCalls: async (token, q) => callsMc(await read(`/v1/usage/calls?limit=${q.limit}&mode=${q.mode}`, { token })),
   };
 }

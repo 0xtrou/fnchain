@@ -123,6 +123,35 @@ export type UsageCall = {
   latency_ms: number;
 };
 
+export type TicketKind = "bug" | "wrong_result" | "docs" | "error_message" | "feature" | "idea" | "other";
+export type TicketStatus = "open" | "answered" | "closed";
+export type TicketAuthor = "agent" | "account" | "team";
+/** A feedback ticket (ADR-032): the agent's report plus the conversation after it. */
+export type Ticket = {
+  id: string;
+  request_id: string;
+  api_id: string | null;
+  api_version: number;
+  http_status: number;
+  kind: TicketKind;
+  status: TicketStatus;
+  agent: string | null;
+  created_at: string;
+  last_message_at: string;
+  last_author: TicketAuthor;
+  preview: string;
+  /** The team replied and the account has not opened the ticket since. */
+  unread: boolean;
+};
+export type TicketMessage = { id: string; author: TicketAuthor; body: string; expected: string | null; created_at: string };
+export type TicketQuery = { status?: TicketStatus; kind?: TicketKind; api?: string; q?: string; cursor?: string; limit?: number };
+export type TicketList = {
+  tickets: Ticket[];
+  next_cursor: string | null;
+  counts: { status: Partial<Record<TicketStatus, number>>; kind: Partial<Record<TicketKind, number>> };
+};
+export type TicketThread = { ticket: Ticket; messages: TicketMessage[] };
+
 export type Connection = {
   id: string;
   client_id: string;
@@ -226,4 +255,10 @@ export interface Backend {
   // read Worker
   usage(token: string, input: { days: number; mode: KeyMode }): Promise<Usage>;
   usageCalls(token: string, input: { limit: number; mode: KeyMode }): Promise<{ calls: UsageCall[] }>;
+  // gateway (feedback Worker behind it), signed in
+  feedbackTickets(token: string, query: TicketQuery): Promise<TicketList>;
+  feedbackTicket(token: string, id: string): Promise<TicketThread>;
+  feedbackReply(token: string, id: string, input: { body: string }): Promise<TicketThread>;
+  feedbackSetStatus(token: string, id: string, input: { status: "open" | "closed" }): Promise<TicketThread>;
+  feedbackRead(token: string, id: string): Promise<{ ok: boolean }>;
 }

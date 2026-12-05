@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { backend, sessionToken } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import { SESSION_COOKIE } from "@/lib/api/session";
-import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, Pull, Quote } from "@/lib/api/types";
+import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, Pull, Quote, TicketThread } from "@/lib/api/types";
 import { toMc } from "@/lib/credits";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string; field?: string };
@@ -131,4 +131,21 @@ export async function logout() {
   }
   (await cookies()).delete(SESSION_COOKIE);
   redirect("/");
+}
+
+// Feedback tickets (ADR-032). They only change the Feedback page, so only that page is refreshed.
+export async function replyToTicket(id: string, body: string): Promise<Result<TicketThread>> {
+  const r = await run((api, t) => api.feedbackReply(t, id, { body }));
+  if (r.ok) revalidatePath("/app/feedback");
+  return r;
+}
+export async function setTicketStatus(id: string, status: "open" | "closed"): Promise<Result<TicketThread>> {
+  const r = await run((api, t) => api.feedbackSetStatus(t, id, { status }));
+  if (r.ok) revalidatePath("/app/feedback");
+  return r;
+}
+export async function markTicketRead(id: string) {
+  const r = await run((api, t) => api.feedbackRead(t, id));
+  if (r.ok) revalidatePath("/app/feedback");
+  return r;
 }
