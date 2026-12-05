@@ -5,6 +5,8 @@ import "./styles/base.css";
 import "./styles/marketing.css";
 import "./styles/dashboard.css";
 import "./styles/draws.css";
+import "./styles/motion.css";
+import "./styles/skeleton.css";
 
 export const metadata: Metadata = {
   title: { default: "Snapfzz API", template: "%s · Snapfzz API" },

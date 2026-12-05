@@ -5,6 +5,7 @@ import { cancelSubscription, getQuote, saveCap, startCheckout, startTopup } from
 import type { BillingPeriod, Quote } from "@/lib/api/types";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
+import { QuoteSkeleton } from "./Skeleton";
 
 export type PlanOption = { id: string; name: string; credits: number; listMonthCents: number };
 
@@ -90,7 +91,7 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
               <div className="line total"><span>Total today</span><span className="num">{formatUsd(quote.total_usd_cents)}</span></div>
             </>
           ) : (
-            <span className="muted">{error ?? "Getting your price…"}</span>
+            error ? <span className="muted">{error}</span> : <QuoteSkeleton />
           )}
         </div>
       </Sheet>

@@ -670,3 +670,19 @@ export function getMock(): Mock {
   g.__snapfzzMock ??= createMock({ now: envNow });
   return g.__snapfzzMock;
 }
+
+/** Mock only: SNAPFZZ_MOCK_DELAY_MS makes every call wait, so loading skeletons can be seen and captured. Never set in production. */
+export function withMockDelay(api: Backend): Backend {
+  const ms = Number(process.env.SNAPFZZ_MOCK_DELAY_MS);
+  if (!Number.isFinite(ms) || ms <= 0) return api;
+  return new Proxy(api, {
+    get(target, key) {
+      const v = Reflect.get(target, key) as unknown;
+      if (typeof v !== "function") return v;
+      return async (...args: unknown[]) => {
+        await new Promise((r) => setTimeout(r, ms));
+        return (v as (...a: unknown[]) => unknown).apply(target, args);
+      };
+    },
+  });
+}
