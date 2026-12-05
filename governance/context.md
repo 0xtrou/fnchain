@@ -27,7 +27,8 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 
 ## Admin (ADR-023, DEC-024, DEC-025)
 - [Founder] The internal admin is Odoo Community with the `gumpbox_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
-- The addon compiles but has never been installed on a running Odoo. Try it on a test database before relying on it.
+- Five addons in `packages/admin` (admin, theme, sales UX, revenue, workflows). They were installed and tested on a real Odoo 19 test database (28 tests pass) but have never run against the real platform: the admin API and webhook sender on the Workers do not exist yet. Sales are managed in Odoo; price definitions stay in `packages/pricing` and are synced to Odoo products (ADR-024).
+- Open web items from the platform session: version picker per API (ADR-025) and a feedback reports page (ADR-026).
 
 ## Architecture (ADR-014 to ADR-017)
 - **Workers:** one Worker per module. Chain Workers are stateless.
@@ -81,7 +82,7 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 ## Chain heads
 - ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-030](decisions/DEC-030-api-engine.md). Open: DEC-001 to DEC-014, DEC-029 (email provider).
-- MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
+- MEM: [MEM-015](memory/MEM-015-odoo-19-addon-gotchas.md).
 
 ## Open decisions (founder)
 | DEC | Question |
