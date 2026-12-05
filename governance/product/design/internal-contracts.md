@@ -69,4 +69,5 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 - Read Worker serves `console-api.md` §5 from `usage_minute`.
 
 ## 8. Changes
+- 2026-12-05: billing's `POST /internal/billing/run-periods` became `POST /internal/tasks/{task_id}` (plus `GET /internal/tasks`); the one cron trigger runs tasks by id (DEC-035).
 - 2026-12-05: billing Worker added `expires_at` and `renew` to `/grant`, the settings shape above, and `POST /internal/do/{account}/{live|test}/{call}` (signed) which forwards any call of §3 to the DO. Billing also serves `GET /v1/billing/ledger` and `/invoices` (signed in).- 2026-12-05: first version, for the MVP agents.

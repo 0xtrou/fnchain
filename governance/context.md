@@ -31,7 +31,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
     - web wired to the real backend.
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
-  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): web on `platform.snapfzz.com`, API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); the billing cron is not registered until the account moves to Workers Paid. The old `gbx-*` Workers, D1 `gbx-core`, KV `gbx-keys`, queue and R2 still exist without routes.
+  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): web on `platform.snapfzz.com`, API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); the platform runs one cron trigger on billing that runs tasks by `task_id` (DEC-035). The old `gbx-*` resources and `gumpbox-console` were deleted. The Snapfzz landing (`0xtrou/snapfzz-landing`) is served as static files on `snapfzz.com` by the `snapfzz-landing` Worker.
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
@@ -92,7 +92,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 
 ## Chain heads
 - ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-034](decisions/DEC-034-rebrand-to-snapfzz.md). Open: DEC-001, DEC-003 to DEC-014.
+- DEC: [DEC-035](decisions/DEC-035-one-cron-many-tasks.md). Open: DEC-001, DEC-003 to DEC-014.
 - MEM: [MEM-018](memory/MEM-018-production-deploy-facts.md).
 
 ## Open decisions (founder)
