@@ -108,6 +108,8 @@ All money-like values are `INTEGER` credits (rule 6).
 
 ## 5. D1 schema (control plane)
 
+> Superseded in part by [`architecture.md`](architecture.md) (ADR-0014, Proposed): `credit_ledger` moves out of D1 into the AccountDO ledger and an Iceberg copy; read models live in D1 read shards.
+
 D1 holds accounts, keys, subscriptions and the durable ledger. Hot balances stay in the DO. Use the D1 Sessions API for dashboard reads after writes.
 
 ```sql
