@@ -72,7 +72,7 @@ struct CapInput {
 
 /// `PUT /v1/billing/cap`.
 pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
-    let input: CapInput = edge::read_json(req).await?;
+    let input: CapInput = edge::read_small_json(req).await?;
     if input.cap_credits.is_some_and(|c| c < 0) {
         return Err(ApiError::of(&INVALID_CAP).with_field("cap_credits"));
     }
@@ -116,7 +116,7 @@ struct BenefitsInput {
 
 /// `PUT /v1/benefits`. Picks change once per period; the first pick is free.
 pub async fn set_benefits(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
-    let input: BenefitsInput = edge::read_json(req).await?;
+    let input: BenefitsInput = edge::read_small_json(req).await?;
     let db = push::db(env)?;
     let now = edge::now_ms();
     let p = Pricing::get();

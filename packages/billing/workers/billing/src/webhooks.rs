@@ -1,10 +1,13 @@
 //! Payment webhooks. One handler for Polar and for the dev provider.
 
+use crate::provider;
 use crate::store::{self, SubRow};
 use crate::{fulfil, odoo, push};
 use serde_json::{Value, json};
 use snapfzz_billing_core::errors::{WEBHOOK_PAYLOAD_INVALID, WEBHOOK_SIGNATURE_INVALID};
-use snapfzz_billing_core::polar::{self, PaidOrder, PaymentEvent, Reason};
+use snapfzz_billing_core::polar::{self, Expected, Mismatch, PaidOrder, PaymentEvent, Reason};
+use snapfzz_billing_core::quote::{Billing, renewal_floor_cents};
+use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult};
 use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
@@ -17,10 +20,7 @@ pub async fn polar_http(req: &mut Request, env: &Env) -> ApiResult<Value> {
         h("webhook-timestamp"),
         h("webhook-signature"),
     );
-    let body = req
-        .bytes()
-        .await
-        .map_err(|e| ApiError::new(&WEBHOOK_PAYLOAD_INVALID, e.to_string()))?;
+    let body = edge::read_body(req, edge::MAX_SMALL_BODY).await?;
     process_polar(env, &id, &ts, &sig, &body).await
 }
 
@@ -42,7 +42,7 @@ pub async fn process_polar(
     }
     let event = polar::parse_event(body).map_err(|e| ApiError::new(&WEBHOOK_PAYLOAD_INVALID, e))?;
     let (ty, result) = match event {
-        PaymentEvent::OrderPaid(o) => ("order.paid", order_paid(env, o).await?),
+        PaymentEvent::OrderPaid(o) => ("order.paid", order_paid(env, id, *o).await?),
         PaymentEvent::SubscriptionCanceled {
             subscription,
             at_period_end,
@@ -71,22 +71,31 @@ pub async fn process_polar(
     Ok(result)
 }
 
-async fn order_paid(env: &Env, o: PaidOrder) -> ApiResult<Value> {
+/// A payment that does not match what we quoted is not granted. It is logged
+/// and recorded as a `payment_mismatch` webhook event, for review.
+async fn mismatch(
+    env: &Env,
+    event_id: &str,
+    o: &PaidOrder,
+    order_id: Option<&str>,
+    m: Mismatch,
+) -> ApiResult<Value> {
+    let db = push::db(env)?;
+    edge::log(
+        "billing",
+        "payment_mismatch",
+        json!({ "reason": m.code(), "order_id": order_id, "provider_order": o.provider_order,
+            "event_id": event_id, "paid_net_cents": o.net_cents, "currency": o.currency,
+            "detail": format!("{m:?}") }),
+    );
+    store::record_event(&db, "polar", event_id, "payment_mismatch", edge::now_ms()).await?;
+    Ok(json!({ "payment_mismatch": m.code(), "granted": false }))
+}
+
+async fn order_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value> {
     let db = push::db(env)?;
     if o.reason == Reason::SubscriptionCycle {
-        let sub = match &o.subscription {
-            Some(r) => store::subscription_by_provider(&db, r).await?,
-            None => None,
-        };
-        let sub = match (sub, &o.account_id) {
-            (Some(s), _) => Some(s),
-            (None, Some(a)) => store::subscription(&db, a).await?,
-            _ => None,
-        };
-        return match sub {
-            Some(s) => fulfil::renewal_paid(env, &s, &o.provider_order, o.amount_usd_cents).await,
-            None => Ok(json!({ "ignored": "renewal for an unknown subscription" })),
-        };
+        return cycle_paid(env, event_id, o).await;
     }
     let order = match &o.order_id {
         Some(id) => store::order(&db, id).await?,
@@ -95,23 +104,95 @@ async fn order_paid(env: &Env, o: PaidOrder) -> ApiResult<Value> {
     let Some(order) = order else {
         return Ok(json!({ "ignored": "order is not ours" }));
     };
-    if o.account_id
-        .as_deref()
-        .is_some_and(|a| a != order.account_id)
-    {
-        return Err(ApiError::new(
-            &WEBHOOK_PAYLOAD_INVALID,
-            "Order belongs to another account.",
-        ));
+    let oid = Some(order.id.as_str());
+    // The account must be named, and be the one the order belongs to.
+    if o.account_id.as_deref() != Some(order.account_id.as_str()) {
+        return mismatch(env, event_id, &o, oid, Mismatch::Metadata("account_id")).await;
     }
-    if o.amount_usd_cents != order.total_usd_cents {
-        edge::log(
-            "billing",
-            "amount_differs",
-            json!({ "order_id": order.id, "quoted": order.total_usd_cents, "paid": o.amount_usd_cents }),
+    if order.provider == provider::DEV && !provider::dev_enabled(env) {
+        return mismatch(env, event_id, &o, oid, Mismatch::Metadata("provider")).await;
+    }
+    let product = if order.provider == provider::DEV {
+        None
+    } else {
+        let p = provider::expected_product(
+            env,
+            &order.kind,
+            order.plan_id.as_deref().unwrap_or_default(),
+            order.billing.as_deref().unwrap_or_default(),
         );
+        if p.is_none() {
+            return mismatch(env, event_id, &o, oid, Mismatch::Product).await;
+        }
+        p
+    };
+    let expected = Expected {
+        kind: &order.kind,
+        plan_id: order.plan_id.as_deref(),
+        billing: order.billing.as_deref(),
+        credits: order.credits,
+        total_usd_cents: order.total_usd_cents,
+        product_id: product.as_deref(),
+        checkout_ref: order.provider_ref.as_deref(),
+    };
+    match polar::check_order(&o, &expected) {
+        Ok(0) => {}
+        Ok(extra) => edge::log(
+            "billing",
+            "payment_over_quote",
+            json!({ "order_id": order.id, "extra_cents": extra }),
+        ),
+        Err(m) => return mismatch(env, event_id, &o, oid, m).await,
     }
     fulfil::fulfil_order(env, order, o.subscription).await
+}
+
+/// A subscription cycle has no order of ours: the subscription is found by the
+/// provider's reference, and the payment must reach the price the pricing
+/// config gives for its plan and period.
+async fn cycle_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value> {
+    let db = push::db(env)?;
+    let sub = match &o.subscription {
+        Some(r) => store::subscription_by_provider(&db, r).await?,
+        None => None,
+    };
+    let sub = match (sub, &o.account_id) {
+        (Some(s), _) => Some(s),
+        (None, Some(a)) => store::subscription(&db, a).await?,
+        _ => None,
+    };
+    let Some(s) = sub else {
+        return Ok(json!({ "ignored": "renewal for an unknown subscription" }));
+    };
+    let other_account = o.account_id.as_deref().is_some_and(|a| a != s.account_id);
+    let other_sub = matches!((&o.subscription, &s.provider_ref), (Some(a), Some(b)) if a != b);
+    if other_account || other_sub {
+        return mismatch(env, event_id, &o, None, Mismatch::Metadata("subscription")).await;
+    }
+    let is_dev = s.provider.as_deref() == Some(provider::DEV);
+    if is_dev && !provider::dev_enabled(env) {
+        return mismatch(env, event_id, &o, None, Mismatch::Metadata("provider")).await;
+    }
+    let floor = Billing::parse(&s.billing).and_then(|b| {
+        renewal_floor_cents(Pricing::get(), &s.plan_id, b, s.promotion_id.as_deref())
+    });
+    let Some(floor) = floor else {
+        return mismatch(env, event_id, &o, None, Mismatch::Metadata("plan_id")).await;
+    };
+    let product = if is_dev {
+        None
+    } else {
+        let p = provider::expected_product(env, "subscription", &s.plan_id, &s.billing);
+        if p.is_none() {
+            return mismatch(env, event_id, &o, None, Mismatch::Product).await;
+        }
+        p
+    };
+    let paid = match polar::check_renewal(&o, floor, product.as_deref()) {
+        Ok(extra) => floor + extra,
+        Err(m) => return mismatch(env, event_id, &o, None, m).await,
+    };
+    fulfil::renewal_paid(env, &s, &o.provider_order, paid).await
 }
 
 async fn find(env: &Env, subscription: &str) -> ApiResult<Option<SubRow>> {

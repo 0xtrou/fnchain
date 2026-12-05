@@ -90,7 +90,7 @@ struct LinkInput {
 /// checkout itself is created when the person opens the link.
 pub async fn payment_link(req: &mut Request, env: &Env) -> ApiResult<Value> {
     require_admin(req, env)?;
-    let input: LinkInput = edge::read_json(req).await?;
+    let input: LinkInput = edge::read_small_json(req).await?;
     // The account must exist.
     push::account_info(env, &input.account_id).await?;
     let p = Pricing::get();
