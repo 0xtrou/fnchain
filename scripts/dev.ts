@@ -5,6 +5,10 @@
 //   bun run dev:stop              stop a detached stack
 //   bun scripts/dev.ts --no-web   skip the Next.js app
 //   bun scripts/dev.ts --only gateway,identity   start a subset (names or packages)
+//   bun scripts/dev.ts --polar-sandbox  billing pays through the Polar sandbox instead of the dev
+//                                 provider: ids from deploy/sandbox.json, token from
+//                                 SNAPFZZ_POLAR_SANDBOX_API_KEY, webhook secret from
+//                                 SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET (payment e2e test)
 //
 // The Worker list comes from governance/product/design/internal-contracts.md §1.
 // A Worker whose package is not in this checkout is skipped with a message.
@@ -65,9 +69,20 @@ function loadSecrets(): Record<string, string> {
 
 /** `.dev.vars` for one Worker: the shared secrets, RPC node URLs from the environment, and any
  *  key its own `.dev.vars.example` adds (with the example's value). */
-function writeDevVars(dir: string, secrets: Record<string, string>): void {
+/** Billing vars that point the local stack at the Polar sandbox (`--polar-sandbox`). */
+function polarSandboxVars(): Record<string, string> {
+  const token = process.env.SNAPFZZ_POLAR_SANDBOX_API_KEY;
+  const secret = process.env.SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET;
+  if (!token || !secret) throw new Error('--polar-sandbox needs SNAPFZZ_POLAR_SANDBOX_API_KEY and SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET');
+  const ids: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.json'), 'utf8'));
+  const vars: Record<string, string> = { POLAR_ACCESS_TOKEN: token, POLAR_WEBHOOK_SECRET: secret, DEV_PAYMENTS: '0' };
+  for (const [k, v] of Object.entries(ids)) if (/^POLAR_[A-Z0-9_]+$/.test(k)) vars[k] = v;
+  return vars;
+}
+
+function writeDevVars(dir: string, secrets: Record<string, string>, extra: Record<string, string> = {}): void {
   // Dev mode is explicit and lives only in .dev.vars, which is never deployed.
-  const vars: Record<string, string> = { ...secrets, ENVIRONMENT: 'dev', DEV_MODE: '1' };
+  const vars: Record<string, string> = { ...secrets, ...extra, ENVIRONMENT: 'dev', DEV_MODE: '1' };
   const example = join(ROOT, dir, '.dev.vars.example');
   if (existsSync(example)) {
     for (const line of readFileSync(example, 'utf8').split('\n')) {
@@ -321,7 +336,9 @@ async function start(): Promise<void> {
   mkdirSync(LOGS, { recursive: true });
 
   const secrets = loadSecrets();
-  for (const w of present) writeDevVars(w.dir, secrets);
+  const sandbox = argv.includes('--polar-sandbox') ? polarSandboxVars() : {};
+  for (const w of present) writeDevVars(w.dir, secrets, w.name === 'snapfzz-billing-billing' ? sandbox : {});
+  if (argv.includes('--polar-sandbox')) log('billing pays through the Polar sandbox (deploy/sandbox.json)');
   log(`wrote .dev.vars for ${present.length} Workers from one set of dev secrets (.dev-state/secrets.json)`);
 
   const configHost = present.find((w) => /snapfzz-core/.test(readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8')));
