@@ -38,6 +38,7 @@ snapfzz-agents-core = { path = "packages/agents/core" }
 snapfzz-gateway-core = { path = "packages/gateway/core" }
 snapfzz-feedback-core = { path = "packages/feedback/core" }
 snapfzz-evm-core = { path = "packages/evm/core" }
+snapfzz-status-core = { path = "packages/status/core" }
 alloy-primitives = { version = "1.7", default-features = false, features = ["std", "k256"] }
 alloy-rlp = { version = "0.3", default-features = false, features = ["std"] }
 alloy-dyn-abi = { version = "1.7", default-features = false, features = ["std", "eip712"] }

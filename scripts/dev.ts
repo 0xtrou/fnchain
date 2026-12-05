@@ -17,6 +17,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { CORE_DB, databaseOf } from './d1-databases';
 
 const ROOT = resolve(import.meta.dir, '..');
 const STATE = join(ROOT, '.dev-state');
@@ -102,20 +103,21 @@ function wrangler(args: string[], cwd: string): { ok: boolean; out: string; stdo
   return { ok: r.status === 0, out: `${r.stdout}${r.stderr}`, stdout: r.stdout };
 }
 
-/** Every domain's migrations, in number order, into the shared local D1 `snapfzz-core`. */
-function migrate(configDir: string): void {
+/** Every domain's migrations, in number order, into its local D1 (`snapfzz-core`, or the
+ *  database scripts/d1-databases.ts names). `configDir` is a Worker that binds that database. */
+function migrate(db: string, configDir: string): void {
   const files: { n: number; name: string; path: string }[] = [];
   const pkgs = join(ROOT, 'packages');
   for (const p of readdirSync(pkgs)) {
     const dir = join(pkgs, p, 'migrations');
-    if (!existsSync(dir)) continue;
+    if (!existsSync(dir) || databaseOf(p) !== db) continue;
     for (const f of readdirSync(dir)) {
       const m = /^(\d+)_.*\.sql$/.exec(f);
       if (m) files.push({ n: Number(m[1]), name: `${p}/${f}`, path: join(dir, f) });
     }
   }
   files.sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
-  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'snapfzz-core', '--local', '--persist-to', PERSIST, ...extra], join(ROOT, configDir));
+  const exec = (extra: string[]) => wrangler(['d1', 'execute', db, '--local', '--persist-to', PERSIST, ...extra], join(ROOT, configDir));
   exec(['--command', 'CREATE TABLE IF NOT EXISTS _dev_migrations (name TEXT PRIMARY KEY)']);
   const done = new Set<string>();
   const rows = exec(['--json', '--command', 'SELECT name FROM _dev_migrations']);
@@ -131,9 +133,9 @@ function migrate(configDir: string): void {
     const r = exec(['--file', f.path]);
     if (!r.ok) throw new Error(`migration ${f.name} failed:\n${r.out}`);
     exec(['--command', `INSERT INTO _dev_migrations (name) VALUES ('${f.name}')`]);
-    log(`applied ${f.name}`);
+    log(`${db}: applied ${f.name}`);
   }
-  if (files.length === 0) log('no migrations found');
+  if (files.length === 0) log(`${db}: no migrations found`);
 }
 
 const ROUTER_PORT = Number(process.env.SNAPFZZ_DEV_ROUTER_PORT ?? 8780);
@@ -258,6 +260,7 @@ function startWeb(): { name: string; pid: number; logFile: string } {
       SNAPFZZ_BILLING_ORIGIN: origin(8789),
       SNAPFZZ_READ_ORIGIN: origin(8790),
       SNAPFZZ_API_ORIGIN: origin(8787),
+      SNAPFZZ_STATUS_ORIGIN: origin(8794),
       SNAPFZZ_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
     },
   });
@@ -341,9 +344,12 @@ async function start(): Promise<void> {
   if (argv.includes('--polar-sandbox')) log('billing pays through the Polar sandbox (deploy/sandbox.json)');
   log(`wrote .dev.vars for ${present.length} Workers from one set of dev secrets (.dev-state/secrets.json)`);
 
-  const configHost = present.find((w) => /snapfzz-core/.test(readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8')));
-  if (configHost) migrate(configHost.dir);
-  else log('no Worker binds snapfzz-core; no migrations applied');
+  const dbs = new Set([CORE_DB, ...readdirSync(join(ROOT, 'packages')).map(databaseOf)]);
+  for (const db of dbs) {
+    const host = present.find((w) => readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8').includes(`database_name = "${db}"`));
+    if (host) migrate(db, host.dir);
+    else log(`no Worker binds ${db}; its migrations are not applied`);
+  }
 
   const ports = [ROUTER_PORT, ...present.flatMap((w) => (w.port === null ? [] : [w.port])), ...(withWeb ? [WEB_PORT] : [])];
   for (const port of ports) {

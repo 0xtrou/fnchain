@@ -3089,6 +3089,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "snapfzz-status-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-status-probe"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "snapfzz-status-core",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
 name = "snapfzz-usage-core"
 version = "0.1.0"
 dependencies = [

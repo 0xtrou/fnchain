@@ -1,0 +1,21 @@
+[package]
+name = "snapfzz-status-probe"
+description = "Status Worker: a Durable Object alarm checks every user-facing component once a minute and stores the results in D1 snapfzz-status; GET /v1/status serves the public view (ADR-030)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-status-core.workspace = true
+worker.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true

@@ -46,3 +46,4 @@ Template:
 | [ADR-027](ADR-027-api-engine-factory-builder.md) | API engine: every API version built with `ApiBuilder`, one `Engine` per domain used by Workers, golden-vector tests and docs | Accepted |
 | [ADR-028](ADR-028-account-do-in-its-own-worker.md) | `AccountDO` runs in its own Worker (`snapfzz-billing-account`), moved with `transferred_classes` | Accepted |
 | [ADR-029](ADR-029-credit-redenominated-to-one-cent.md) | One credit is USD 0.01; per-call prices are fractions (`0.001`); the code stores and computes integer millicredits; customers see credit strings | Accepted |
+| [ADR-030](ADR-030-uptime-probe-and-status-page.md) | Uptime probe on a Durable Object alarm (no cron), checks of public URLs into its own D1 `snapfzz-status`, public `GET /v1/status` and `/status` page | Accepted |

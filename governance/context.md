@@ -33,6 +33,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
   - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): public site on `snapfzz.com`, signed-in product and sign-in on `platform.snapfzz.com` (DEC-037), API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); Polar products, discounts and webhook are set up in the Snapfzz org by `scripts/polar-setup.ts` (MEM-019); the platform runs one cron trigger on billing that runs tasks by `task_id` (DEC-035). `AccountDO` runs in its own Worker `snapfzz-billing-account` since 2026-12-05 (ADR-028, MEM-020). The old `gbx-*` resources and `gumpbox-console` were deleted.
+  - Status page (DEC-044, ADR-030): `snapfzz-status-probe` checks 7 public URLs once a minute from a Durable Object alarm into its own D1 `snapfzz-status`; `snapfzz.com/status` and a landing strip show the measured data. Built and run locally on 2026-12-05; not deployed yet (needs `snapfzz-status` created and `status.snapfzz.com`).
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
@@ -92,9 +93,9 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-028](adrs/ADR-028-account-do-in-its-own-worker.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-043](decisions/DEC-043-https-on-every-host.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-021](memory/MEM-021-polar-sandbox-payment-e2e.md).
+- ADR: [ADR-030](adrs/ADR-030-uptime-probe-and-status-page.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-044](decisions/DEC-044-public-uptime-page.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- MEM: [MEM-023](memory/MEM-023-status-probe-limits.md).
 
 ## Open decisions (founder)
 | DEC | Question |
