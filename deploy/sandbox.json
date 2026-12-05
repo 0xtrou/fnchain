@@ -1,0 +1,13 @@
+{
+  "$comment": "Polar sandbox ids for the payment e2e test (scripts/polar-setup.ts --sandbox). Not secrets.",
+  "POLAR_API_BASE": "https://sandbox-api.polar.sh",
+  "POLAR_PRODUCT_LITE_MONTH": "97ec2691-d95f-4f85-b1fb-cc2c1cbc23b6",
+  "POLAR_PRODUCT_LITE_YEAR": "299a934c-142f-4182-8c05-5b307a82a627",
+  "POLAR_PRODUCT_PRO_MONTH": "f27e9659-a03d-4b07-869b-c5a67a1a7c71",
+  "POLAR_PRODUCT_PRO_YEAR": "b4f202da-b406-4fd2-aa20-8a00061e112b",
+  "POLAR_PRODUCT_MAX_MONTH": "2f6fbd3f-d44b-4e24-b0a1-10ffa485c6c6",
+  "POLAR_PRODUCT_MAX_YEAR": "dc5536e7-31ac-4f1f-884e-47ab8a99e52e",
+  "POLAR_PRODUCT_TOPUP": "60ade6b1-aca4-4103-9a2b-843171dbddf9",
+  "POLAR_DISCOUNT_YEAR_END_2026_YEAR": "4a960cf2-0607-4bdb-a5b3-651b3040cf4a",
+  "POLAR_DISCOUNT_YEAR_END_2026_MONTH": "a411e1bb-e7e0-44b2-901f-72d5bcd89860"
+}

@@ -2,6 +2,7 @@
  * Polar setup for production billing (FR-BL-1). Usage:
  *   bun scripts/polar-setup.ts            create or update products, discounts and the webhook
  *   bun scripts/polar-setup.ts --check    only show what would change
+ *   bun scripts/polar-setup.ts --sandbox  the same in the Polar sandbox, for the payment e2e test
  *
  * Needs SNAPFZZ_POLAR_API_KEY (an organization access token for the Snapfzz org), plus
  * CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to store the webhook secret on the billing Worker.
@@ -13,13 +14,18 @@
  * Each object carries metadata.snapfzz_key, so a second run finds and updates it instead of
  * creating another. The ids go into deploy/production.json as billing Worker vars; they are not secrets.
  * The webhook signing secret goes straight to the Worker and is never printed or written to disk.
+ *
+ * --sandbox uses SNAPFZZ_POLAR_SANDBOX_API_KEY against sandbox-api.polar.sh, writes the ids to
+ * deploy/sandbox.json and creates no webhook endpoint: the e2e test receives sandbox events with
+ * `polar webhook listen`, which forwards them to the local billing Worker.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dir, '..');
-const API = 'https://api.polar.sh/v1';
+const SANDBOX = process.argv.includes('--sandbox');
+const API = SANDBOX ? 'https://sandbox-api.polar.sh/v1' : 'https://api.polar.sh/v1';
 const BILLING_WORKER = 'snapfzz-billing-billing';
 const WEBHOOK_URL = 'https://billing.snapfzz.com/v1/webhooks/polar';
 const WEBHOOK_EVENTS = [
@@ -31,8 +37,9 @@ const WEBHOOK_EVENTS = [
   'subscription.past_due',
 ];
 const CHECK = process.argv.includes('--check');
-const TOKEN = process.env.SNAPFZZ_POLAR_API_KEY;
-if (!TOKEN) throw new Error('Set SNAPFZZ_POLAR_API_KEY');
+const TOKEN_ENV = SANDBOX ? 'SNAPFZZ_POLAR_SANDBOX_API_KEY' : 'SNAPFZZ_POLAR_API_KEY';
+const TOKEN = process.env[TOKEN_ENV];
+if (!TOKEN) throw new Error(`Set ${TOKEN_ENV}`);
 
 const log = (m: string) => console.log(`[polar] ${m}`);
 const readJson = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -301,14 +308,25 @@ async function syncWebhook(): Promise<void> {
 // ---- Main ----------------------------------------------------------------------------------
 
 const org = (await polar<{ items: { name: string; slug: string }[] }>('GET', '/organizations/')).items;
-if (org.length !== 1 || org[0].slug !== 'snapfzz') throw new Error(`the token must belong to the snapfzz organization only (got ${org.map((o) => o.slug).join(', ')})`);
-log(`organization ${org[0].name}`);
+if (org.length !== 1) throw new Error(`the token must belong to one organization (got ${org.map((o) => o.slug).join(', ')})`);
+if (!SANDBOX && org[0].slug !== 'snapfzz') throw new Error(`the production token must belong to the snapfzz organization (got ${org[0].slug})`);
+log(`organization ${org[0].name}${SANDBOX ? ' (sandbox)' : ''}`);
 
 const productIds = await syncProducts();
 const discountIds = await syncDiscounts(productIds);
-await syncWebhook();
+if (!SANDBOX) await syncWebhook();
 
-if (!CHECK) {
+if (!CHECK && SANDBOX) {
+  const path = join(ROOT, 'deploy/sandbox.json');
+  const out = {
+    $comment: 'Polar sandbox ids for the payment e2e test (scripts/polar-setup.ts --sandbox). Not secrets.',
+    POLAR_API_BASE: 'https://sandbox-api.polar.sh',
+    ...productIds,
+    ...discountIds,
+  };
+  writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
+  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to deploy/sandbox.json`);
+} else if (!CHECK) {
   const path = join(ROOT, 'deploy/production.json');
   const cfg = JSON.parse(readFileSync(path, 'utf8'));
   const billing = cfg.workers.find((w: { name: string }) => w.name === BILLING_WORKER);

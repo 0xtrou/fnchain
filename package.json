@@ -20,7 +20,8 @@
     "sql:check": "bun scripts/check-sql-plans.ts",
     "dev:stack": "bun scripts/dev.ts",
     "dev:stop": "bun scripts/dev.ts stop",
-    "test:e2e": "bun test tests/e2e"
+    "test:e2e": "bun test tests/e2e",
+    "test:payments": "bun scripts/test-payments.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "19.8.1",
