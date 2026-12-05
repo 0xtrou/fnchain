@@ -2,7 +2,10 @@
 //! Pure: randomness and time are passed in.
 
 pub mod errors;
+#[cfg(target_arch = "wasm32")]
+mod no_random;
 pub mod oauth;
+pub mod social;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;

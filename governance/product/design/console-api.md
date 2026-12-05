@@ -37,6 +37,9 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 |---|---|---|
 | `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev`, so local sign-in works without email. |
 | `POST /v1/auth/verify` | `{ "token": "…" }` | `200 { "session_token": "…", "expires_at": "…", "account": Account, "new_account": true }` |
+| `GET /v1/auth/providers` | — | `200 { "providers": { "google": bool, "apple": bool, "x": bool } }`. A provider is `true` when all its secrets are set. The sign-in page shows only those buttons. |
+| `GET /v1/auth/social/{google\|apple\|x}/start?next=/app` | — | `302` to the provider's authorize URL (state, PKCE, nonce stored in D1 for 10 minutes, single use). Unknown provider: `404 route_not_found`. Provider not configured: `302` to `{WEB_ORIGIN}/signin?error=…`. |
+| `GET /v1/auth/social/{provider}/callback` (Apple also `POST`, form) | provider query or form | `302` to `{WEB_ORIGIN}/auth/callback?token=…&next=/app`; the page then calls `POST /v1/auth/verify` as for a magic link. Any failure: `302` to `{WEB_ORIGIN}/signin?error=<short message>`. |
 | `POST /v1/auth/logout` | — | `204` |
 | `PATCH /v1/me` | `{ "name": "Linh" }` or `{ "name": null }` | `200 { "account": Account }`. Added for the account page (`/app/account`). Name is at most 80 characters. |
 | `GET /v1/me` | — | `200 { "account": Account }` |
@@ -44,6 +47,23 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 | `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "gbx_live_…" }`. `secret` is shown once. |
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
+
+### 3.0 Social sign-in
+Google, Apple and X only vouch for a verified email. The account is the one with that email (created on first sign-in), and the provider identity is linked in `social_identity (provider, subject)`. The callback issues a one-time `magic_link` token, so `POST /v1/auth/verify` is the only place a session starts; `new_account` is `true` there when the social sign-in created the account.
+
+- Google: OIDC. The `id_token` is checked against Google's JWKS (RS256) for `iss`, `aud`, `exp`, `nonce` and `email_verified`.
+- Apple: `form_post` response mode (the callback also accepts `POST`). The client secret is an ES256 JWT signed with the team's `.p8` key. The `id_token` is checked against Apple's JWKS. Apple's token endpoint does not document PKCE, so Apple gets state and nonce only.
+- X: OAuth 2.0 with PKCE and scopes `users.read tweet.read users.email`, then `GET /2/users/me?user.fields=confirmed_email`. No confirmed email means the sign-in fails with a message.
+
+Redirect URIs to register with each provider (`OAUTH_ISSUER` is the auth Worker's public origin; locally `http://127.0.0.1:8788`):
+
+| Provider | Console | Redirect URI |
+|---|---|---|
+| Google | Cloud console, OAuth client (Web application) | `{OAUTH_ISSUER}/v1/auth/social/google/callback` |
+| Apple | Developer account, Services ID, Sign in with Apple (Return URL; add the auth domain) | `{OAUTH_ISSUER}/v1/auth/social/apple/callback` |
+| X | Developer portal, app, User authentication settings (Web App, confidential client; request email permission) | `{OAUTH_ISSUER}/v1/auth/social/x/callback` |
+
+Secrets: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID` (the Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (the `.p8` contents), `X_CLIENT_ID`, `X_CLIENT_SECRET`.
 
 ### 3.1 OAuth for MCP apps and connected apps
 

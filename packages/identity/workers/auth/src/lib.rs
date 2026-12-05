@@ -6,6 +6,7 @@ mod email;
 mod keys;
 mod oauth;
 mod signin;
+mod social;
 mod token;
 
 use gbx_shared_core::{ApiError, codes};
@@ -139,6 +140,12 @@ async fn route(
             out(200, signin::magic_link(req, env).await?)
         }
         (Method::Post, ["v1", "auth", "verify"]) => out(200, signin::verify(req, env).await?),
+        (Method::Get, ["v1", "auth", "providers"]) => out(200, social::providers(env)),
+        (Method::Get, ["v1", "auth", "social", p, "start"]) => social::start(req, env, p).await,
+        (Method::Get, ["v1", "auth", "social", p, "callback"])
+        | (Method::Post, ["v1", "auth", "social", p @ "apple", "callback"]) => {
+            social::callback(req, env, p).await
+        }
         (Method::Post, ["v1", "auth", "logout"]) => {
             signin::logout(req, env).await?;
             Ok(Response::empty()
