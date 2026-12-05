@@ -26,4 +26,4 @@ bun run test:e2e
 Single Worker: `worker-build --release` then `bunx wrangler dev` in `workers/billing` (needs `.dev.vars`, see `.dev.vars.example`).
 
 ## Polar settings
-Products and discounts are looked up from environment variables: `POLAR_PRODUCT_{PLAN}_{MONTH|YEAR}`, `POLAR_PRODUCT_TOPUP`, `POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR}`. Secrets: `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`.
+Products and discounts are looked up from environment variables: `POLAR_PRODUCT_{PLAN}_{MONTH|YEAR}`, `POLAR_PRODUCT_TOPUP`, `POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR}`. Secrets: `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`. `bun scripts/polar-setup.ts` creates or updates the products, discounts and webhook in the Snapfzz Polar organization from `packages/pricing`, writes their ids to `deploy/production.json`, and sets `POLAR_WEBHOOK_SECRET` on the Worker. `POLAR_ACCESS_TOKEN` comes from `SNAPFZZ_POLAR_API_KEY` at deploy. Run it again after any price or promotion change.

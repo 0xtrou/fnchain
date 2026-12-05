@@ -1,0 +1,318 @@
+/**
+ * Polar setup for production billing (FR-BL-1). Usage:
+ *   bun scripts/polar-setup.ts            create or update products, discounts and the webhook
+ *   bun scripts/polar-setup.ts --check    only show what would change
+ *
+ * Needs SNAPFZZ_POLAR_API_KEY (an organization access token for the Snapfzz org), plus
+ * CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to store the webhook secret on the billing Worker.
+ *
+ * Everything is built from packages/pricing, so prices are never typed twice (ADR-010):
+ * - one recurring product per plan and period (POLAR_PRODUCT_{PLAN}_{MONTH|YEAR});
+ * - one pay-what-you-want product for top-ups, whose amount the checkout sets (POLAR_PRODUCT_TOPUP);
+ * - one discount per promotion offer (POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR}).
+ * Each object carries metadata.snapfzz_key, so a second run finds and updates it instead of
+ * creating another. The ids go into deploy/production.json as billing Worker vars; they are not secrets.
+ * The webhook signing secret goes straight to the Worker and is never printed or written to disk.
+ */
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+const ROOT = resolve(import.meta.dir, '..');
+const API = 'https://api.polar.sh/v1';
+const BILLING_WORKER = 'snapfzz-billing-billing';
+const WEBHOOK_URL = 'https://billing.snapfzz.com/v1/webhooks/polar';
+const WEBHOOK_EVENTS = [
+  'order.paid',
+  'subscription.active',
+  'subscription.canceled',
+  'subscription.uncanceled',
+  'subscription.revoked',
+  'subscription.past_due',
+];
+const CHECK = process.argv.includes('--check');
+const TOKEN = process.env.SNAPFZZ_POLAR_API_KEY;
+if (!TOKEN) throw new Error('Set SNAPFZZ_POLAR_API_KEY');
+
+const log = (m: string) => console.log(`[polar] ${m}`);
+const readJson = (p: string) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
+
+interface Plan {
+  id: string;
+  name: string;
+  price_usd_month: number;
+  credits_month: number;
+}
+interface Offer {
+  billing: 'monthly' | 'yearly';
+  percent_off: number;
+  duration_months: number;
+}
+interface Promotion {
+  id: string;
+  name: string;
+  starts_at: string;
+  ends_at: string;
+  plans: string[];
+  offers: Offer[];
+}
+
+const plansCfg = readJson('packages/pricing/plans.json');
+const plans: Plan[] = plansCfg.plans;
+const annualPct: number = Math.round(plansCfg.annual.discount * 100);
+const topup = plansCfg.topup as { min_credits: number; max_credits: number; suggested_credits: number; usd_cents_per_million_credits: number };
+const promotions: Promotion[] = readJson('packages/pricing/promotions.json').promotions;
+
+async function polar<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${method} ${path} → ${res.status}: ${text}`);
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+type Keyed = { id: string; name: string; metadata?: Record<string, unknown> };
+async function listAll<T extends Keyed>(path: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let page = 1; ; page++) {
+    const sep = path.includes('?') ? '&' : '?';
+    const r = await polar<{ items: T[]; pagination: { max_page: number } }>('GET', `${path}${sep}limit=100&page=${page}`);
+    out.push(...r.items);
+    if (page >= r.pagination.max_page) return out;
+  }
+}
+const byKey = <T extends Keyed>(items: T[], key: string) => items.find((i) => i.metadata?.snapfzz_key === key);
+
+const envKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
+const millions = (credits: number) => `${(credits / 1_000_000).toLocaleString('en-US')}M`;
+
+// ---- Products ------------------------------------------------------------------------------
+
+type Price = { amount_type: string; price_amount?: number; minimum_amount?: number; maximum_amount?: number; preset_amount?: number };
+type Product = Keyed & { recurring_interval: string | null; prices: (Price & { id: string; is_archived?: boolean })[]; is_archived: boolean };
+
+interface WantProduct {
+  key: string;
+  envVar: string;
+  name: string;
+  description: string;
+  interval: 'month' | 'year' | null;
+  price: Price & { price_currency: 'usd' };
+}
+
+function wantedProducts(): WantProduct[] {
+  const out: WantProduct[] = [];
+  for (const p of plans) {
+    const month = p.price_usd_month * 100;
+    // Same arithmetic as quote_plan in packages/billing/core/src/quote.rs: list minus the annual percentage.
+    const yearList = month * 12;
+    const year = yearList - Math.floor((yearList * annualPct + 50) / 100);
+    const credits = millions(p.credits_month);
+    out.push({
+      key: `plan.${p.id}.month`,
+      envVar: `POLAR_PRODUCT_${envKey(p.id)}_MONTH`,
+      name: `Snapfzz ${p.name} · monthly`,
+      description: `${p.name} plan, billed monthly. ${credits} credits a month for Snapfzz APIs.`,
+      interval: 'month',
+      price: { amount_type: 'fixed', price_amount: month, price_currency: 'usd' },
+    });
+    out.push({
+      key: `plan.${p.id}.year`,
+      envVar: `POLAR_PRODUCT_${envKey(p.id)}_YEAR`,
+      name: `Snapfzz ${p.name} · yearly`,
+      description: `${p.name} plan, billed yearly (${annualPct}% off). ${credits} credits a month for Snapfzz APIs.`,
+      interval: 'year',
+      price: { amount_type: 'fixed', price_amount: year, price_currency: 'usd' },
+    });
+  }
+  const perM = topup.usd_cents_per_million_credits;
+  out.push({
+    key: 'topup',
+    envVar: 'POLAR_PRODUCT_TOPUP',
+    name: 'Snapfzz credits',
+    description: `Prepaid credits for Snapfzz APIs, ${usd(perM)} per million. They never expire.`,
+    interval: null,
+    price: {
+      amount_type: 'custom',
+      price_currency: 'usd',
+      minimum_amount: (topup.min_credits / 1_000_000) * perM,
+      maximum_amount: (topup.max_credits / 1_000_000) * perM,
+      preset_amount: (topup.suggested_credits / 1_000_000) * perM,
+    },
+  });
+  return out;
+}
+
+const samePrice = (have: Price, want: Price) =>
+  have.amount_type === want.amount_type &&
+  (['price_amount', 'minimum_amount', 'maximum_amount', 'preset_amount'] as const).every((k) => (have[k] ?? null) === (want[k] ?? null));
+
+async function syncProducts(): Promise<Record<string, string>> {
+  const have = await listAll<Product>('/products/?is_archived=false');
+  const ids: Record<string, string> = {};
+  for (const w of wantedProducts()) {
+    const found = byKey(have, w.key);
+    const label = `${w.envVar} (${w.name}, ${w.price.price_amount !== undefined ? usd(w.price.price_amount) : 'custom'})`;
+    if (!found) {
+      if (CHECK) {
+        log(`would create ${label}`);
+        continue;
+      }
+      const p = await polar<Product>('POST', '/products/', {
+        name: w.name,
+        description: w.description,
+        recurring_interval: w.interval,
+        prices: [w.price],
+        metadata: { snapfzz_key: w.key },
+      });
+      ids[w.envVar] = p.id;
+      log(`created ${label} → ${p.id}`);
+      continue;
+    }
+    ids[w.envVar] = found.id;
+    if (found.recurring_interval !== w.interval) throw new Error(`${w.key}: interval changed; archive ${found.id} in Polar and run again`);
+    const live = found.prices.filter((p) => !p.is_archived);
+    const current = live.length === 1 && samePrice(live[0], w.price);
+    if (current && found.name === w.name) {
+      log(`ok ${label}`);
+      continue;
+    }
+    if (CHECK) {
+      log(`would update ${label}`);
+      continue;
+    }
+    // Sending a price without an id replaces the old one; existing subscriptions keep their price.
+    await polar('PATCH', `/products/${found.id}`, {
+      name: w.name,
+      description: w.description,
+      prices: current ? live.map((p) => ({ id: p.id })) : [w.price],
+    });
+    log(`updated ${label}`);
+  }
+  return ids;
+}
+
+// ---- Discounts -----------------------------------------------------------------------------
+
+type Discount = Keyed & { basis_points?: number; duration: string; duration_in_months?: number | null; starts_at: string | null; ends_at: string | null };
+
+/**
+ * Polar applies a discount to the product's own price, while promotions are a percentage of the
+ * monthly list price (promotions.json). The yearly product is already annualPct off, so its discount
+ * is the remainder: 1 - (1 - offer) / (1 - annual).
+ */
+function basisPoints(o: Offer): number {
+  if (o.billing === 'monthly') return o.percent_off * 100;
+  const bps = Math.round(10_000 * (1 - (100 - o.percent_off) / (100 - annualPct)));
+  if (bps <= 0) throw new Error(`a yearly offer of ${o.percent_off}% is not more than the ${annualPct}% annual discount`);
+  return bps;
+}
+
+async function syncDiscounts(productIds: Record<string, string>): Promise<Record<string, string>> {
+  const have = await listAll<Discount>('/discounts/');
+  const ids: Record<string, string> = {};
+  for (const pr of promotions) {
+    if (Date.parse(pr.ends_at) <= Date.now()) continue;
+    for (const o of pr.offers) {
+      const period = o.billing === 'monthly' ? 'MONTH' : 'YEAR';
+      const envVar = `POLAR_DISCOUNT_${envKey(pr.id)}_${period}`;
+      const key = `promo.${pr.id}.${o.billing}`;
+      const products = pr.plans.map((p) => productIds[`POLAR_PRODUCT_${envKey(p)}_${period}`]).filter(Boolean);
+      // Monthly offers last duration_months renewals; a yearly offer covers the one yearly payment.
+      const body = {
+        name: `${pr.name} · ${o.billing} ${o.percent_off}% off`,
+        type: 'percentage',
+        basis_points: basisPoints(o),
+        duration: o.billing === 'monthly' ? 'repeating' : 'once',
+        ...(o.billing === 'monthly' ? { duration_in_months: o.duration_months } : {}),
+        starts_at: pr.starts_at,
+        ends_at: pr.ends_at,
+        products,
+        metadata: { snapfzz_key: key },
+      };
+      const found = byKey(have, key);
+      const same =
+        found &&
+        found.basis_points === body.basis_points &&
+        found.duration === body.duration &&
+        (found.duration_in_months ?? null) === (body.duration_in_months ?? null) &&
+        Date.parse(found.starts_at ?? '') === Date.parse(body.starts_at) &&
+        Date.parse(found.ends_at ?? '') === Date.parse(body.ends_at);
+      if (found && same) {
+        ids[envVar] = found.id;
+        log(`ok ${envVar}`);
+        continue;
+      }
+      if (CHECK) {
+        log(`${found ? 'would update' : 'would create'} ${envVar} (${body.basis_points / 100}% of the product price)`);
+        if (found) ids[envVar] = found.id;
+        continue;
+      }
+      if (found) {
+        const { type: _type, ...patch } = body;
+        await polar('PATCH', `/discounts/${found.id}`, patch);
+        ids[envVar] = found.id;
+        log(`updated ${envVar}`);
+      } else {
+        const d = await polar<Discount>('POST', '/discounts/', body);
+        ids[envVar] = d.id;
+        log(`created ${envVar} → ${d.id}`);
+      }
+    }
+  }
+  return ids;
+}
+
+// ---- Webhook -------------------------------------------------------------------------------
+
+type Endpoint = { id: string; url: string; events: string[]; format: string; secret?: string };
+
+function putWorkerSecret(name: string, value: string): void {
+  const r = spawnSync('bunx', ['wrangler', 'secret', 'put', name, '--name', BILLING_WORKER], {
+    cwd: ROOT,
+    input: value,
+    encoding: 'utf8',
+    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+  });
+  if (r.status !== 0) throw new Error(`wrangler secret put ${name} failed:\n${r.stdout}${r.stderr}`);
+}
+
+async function syncWebhook(): Promise<void> {
+  const have = (await polar<{ items: Endpoint[] }>('GET', '/webhooks/endpoints?limit=100')).items;
+  const found = have.find((e) => e.url === WEBHOOK_URL);
+  if (found) {
+    const missing = WEBHOOK_EVENTS.filter((e) => !found.events.includes(e));
+    if (missing.length === 0 && found.format === 'raw') return log(`ok webhook ${WEBHOOK_URL}`);
+    if (CHECK) return log(`would update webhook events (${missing.join(', ')})`);
+    await polar('PATCH', `/webhooks/endpoints/${found.id}`, { events: WEBHOOK_EVENTS, format: 'raw' });
+    return log('updated webhook events');
+  }
+  if (CHECK) return log(`would create webhook ${WEBHOOK_URL} and set POLAR_WEBHOOK_SECRET on ${BILLING_WORKER}`);
+  const e = await polar<Endpoint>('POST', '/webhooks/endpoints', { url: WEBHOOK_URL, format: 'raw', events: WEBHOOK_EVENTS });
+  if (!e.secret) throw new Error(`webhook ${e.id} created but Polar returned no secret; rotate it in Polar and set POLAR_WEBHOOK_SECRET`);
+  putWorkerSecret('POLAR_WEBHOOK_SECRET', e.secret);
+  log(`created webhook ${e.id}; POLAR_WEBHOOK_SECRET set on ${BILLING_WORKER}`);
+}
+
+// ---- Main ----------------------------------------------------------------------------------
+
+const org = (await polar<{ items: { name: string; slug: string }[] }>('GET', '/organizations/')).items;
+if (org.length !== 1 || org[0].slug !== 'snapfzz') throw new Error(`the token must belong to the snapfzz organization only (got ${org.map((o) => o.slug).join(', ')})`);
+log(`organization ${org[0].name}`);
+
+const productIds = await syncProducts();
+const discountIds = await syncDiscounts(productIds);
+await syncWebhook();
+
+if (!CHECK) {
+  const path = join(ROOT, 'deploy/production.json');
+  const cfg = JSON.parse(readFileSync(path, 'utf8'));
+  const billing = cfg.workers.find((w: { name: string }) => w.name === BILLING_WORKER);
+  billing.vars = { ...billing.vars, ...productIds, ...discountIds };
+  writeFileSync(path, `${JSON.stringify(cfg, null, 2)}\n`);
+  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to deploy/production.json; run bun scripts/deploy.ts ${BILLING_WORKER}`);
+}
