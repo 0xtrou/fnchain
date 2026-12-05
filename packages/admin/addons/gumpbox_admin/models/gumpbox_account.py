@@ -22,6 +22,7 @@ EVENT_STAGE = {
     "order.paid": "paid",
     "subscription.canceled": "cancelled",
 }
+# x402 payers have no account, so they never enter the lead pipeline.
 
 
 class GumpboxAccount(models.Model):
@@ -127,6 +128,9 @@ class GumpboxAccount(models.Model):
             return False
         seen.create({"event_id": event["id"], "type": event["type"], "payload": str(event)[:4000]})
         data = event.get("data") or {}
+        if event["type"] == "x402.settled":
+            self.env["gumpbox.x402.settlement"].upsert_from_payload(data["settlement"])
+            return True
         if event["type"] == "order.paid":
             account = self.upsert_from_payload(data["account"])
             self.env["gumpbox.order"].upsert_from_payload(data["order"], account)

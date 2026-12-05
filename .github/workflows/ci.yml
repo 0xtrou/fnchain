@@ -37,6 +37,8 @@ jobs:
         run: bun run catalog:check
       - name: Pricing config is valid
         run: bun run config:check
+      - name: Odoo products match the pricing config
+        run: bun run --filter @gumpbox-api/admin products:check
 
   web:
     runs-on: ubuntu-latest

@@ -168,12 +168,16 @@ Used only by `packages/admin`. Not called by the web app.
 | `GET /v1/admin/accounts?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "accounts": [AdminAccount], "next_cursor": "…" \| null }` |
 | `GET /v1/admin/orders?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "orders": [AdminOrder], "next_cursor": "…" \| null }` |
 
+| `POST /v1/admin/payment-links` | `200 { "pay_url": "…", "expires_at": "…" }`. Body `{ "account_id": "acc_…", "plan_id": "pro", "billing": "year" }` for a plan, or `{ "account_id": "acc_…", "credits": 5000000 }` for a top-up. The Worker creates the Polar checkout. Used by Odoo's "Create payment link" button. |
+
 ```ts
 type AdminAccount = { id: string; email: string; name: string | null; created_at: string;
   plan_id: "lite" | "pro" | "max" | null; billing: "month" | "year" | null; status: "active" | "past_due" | "canceled";
   credits_left: number; keys_active: number; last_call_at: string | null;
   utm?: { source?: string; medium?: string; campaign?: string } };
 type AdminOrder = Order & { account_id: string };
+type X402Settlement = { id: string; payer: string; chain: string; asset: string; calls: number;
+  amount_usd_cents: number; day: string; tx: string | null };
 ```
 
 **Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
@@ -185,6 +189,7 @@ type AdminOrder = Order & { account_id: string };
 | `usage.first_call` | `{ "account": AdminAccount }` |
 | `order.paid` | `{ "account": AdminAccount, "order": AdminOrder }` |
 | `subscription.canceled` | `{ "account": AdminAccount }` |
+| `x402.settled` | `{ "settlement": X402Settlement }`. One event per payer and day: the platform aggregates the calls a wallet paid for with x402 (ADR-015). No account is involved. |
 
 Each event moves the account's lead in the CRM pipeline: New signup, Key created, First API call, Paid, Cancelled.
 

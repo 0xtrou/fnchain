@@ -6,6 +6,8 @@
   "scripts": {
     "check": "python3 -m compileall -q addons && python3 -c \"import glob,xml.dom.minidom as m;[m.parse(f) for f in glob.glob('addons/**/*.xml',recursive=True)]\"",
     "up": "docker compose --env-file .env up -d",
-    "down": "docker compose down"
+    "down": "docker compose down",
+    "products:build": "bun scripts/export-products.ts",
+    "products:check": "bun scripts/export-products.ts --check"
   }
 }

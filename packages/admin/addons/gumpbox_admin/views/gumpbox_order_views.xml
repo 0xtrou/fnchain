@@ -14,6 +14,9 @@
         <field name="credits"/>
         <field name="amount"/>
         <field name="status" widget="badge"/>
+        <field name="sale_order_id"/>
+        <field name="invoice_id"/>
+        <field name="sale_error"/>
       </list>
     </field>
   </record>
@@ -27,6 +30,7 @@
         <field name="account_id"/>
         <filter name="paid" string="Paid" domain="[('status', '=', 'paid')]"/>
         <filter name="pending" string="Pending" domain="[('status', '=', 'pending')]"/>
+        <filter name="errors" string="Booking errors" domain="[('sale_error', '!=', False)]"/>
         <group string="Group by">
           <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>
           <filter name="by_month" string="Month" context="{'group_by': 'ordered_at:month'}"/>
