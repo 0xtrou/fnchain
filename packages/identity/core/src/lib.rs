@@ -17,6 +17,61 @@ use sha2::{Digest, Sha256};
 use snapfzz_shared_core::event::Mode;
 use snapfzz_shared_core::{ApiError, codes, ids};
 
+#[cfg(test)]
+mod next_tests {
+    use super::safe_next;
+
+    #[test]
+    fn only_same_site_paths_pass() {
+        assert_eq!(safe_next(None), "/app");
+        assert_eq!(safe_next(Some("/app/keys?x=1#y")), "/app/keys?x=1#y");
+        for bad in [
+            "//evil.com",
+            "/\\evil.com",
+            "/\\/evil.com",
+            "/app\\x",
+            "/\t/evil.com",
+            "/\n/evil.com",
+            "/\r/evil.com",
+            "/ /evil.com",
+            "/\u{0}",
+            "/\u{7f}",
+            "/caf\u{e9}",
+            "/\u{202e}",
+            "https://evil.com",
+            "javascript:alert(1)",
+            "app",
+            "",
+        ] {
+            assert_eq!(safe_next(Some(bad)), "/app", "{bad:?}");
+        }
+        assert_eq!(safe_next(Some(&format!("/{}", "a".repeat(200)))), "/app");
+        assert_eq!(safe_next(Some(&format!("/{}", "a".repeat(199)))).len(), 200);
+    }
+}
+
+/// Longest `next` path kept after sign-in.
+pub const MAX_NEXT_LEN: usize = 200;
+
+/// Where to send a person after sign-in: only a same-site path. Anything that a
+/// browser could read as another site is replaced by `/app`: a second leading
+/// slash, a backslash (browsers treat `/\` like `//`), control characters
+/// (tabs and newlines are stripped by URL parsers, so `/\t/evil.com` becomes
+/// `//evil.com`), and non-ASCII.
+pub fn safe_next(next: Option<&str>) -> String {
+    match next {
+        Some(n)
+            if n.starts_with('/')
+                && !n.starts_with("//")
+                && n.len() <= MAX_NEXT_LEN
+                && n.bytes().all(|b| (0x21..0x7f).contains(&b) && b != b'\\') =>
+        {
+            n.to_string()
+        }
+        _ => "/app".into(),
+    }
+}
+
 /// Visible prefix length shown in the dashboard (`snapfzz_live_AbC`).
 pub const PREFIX_LEN: usize = 16;
 /// Session lifetime: 12 hours. The web app checks `/v1/me` on every page, so

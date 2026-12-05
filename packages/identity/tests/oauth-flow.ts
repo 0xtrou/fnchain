@@ -21,10 +21,6 @@ const b64url = (b: Buffer) => b.toString("base64url");
 async function json(method: string, path: string, opts: { token?: string; body?: unknown; form?: Record<string, string>; internal?: boolean } = {}) {
   const headers: Record<string, string> = {};
   if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
-  if (opts.internal) {
-    const ts = Date.now();
-    headers["X-Snapfzz-Internal"] = `${ts}.${hmac(INTERNAL_SECRET, `${ts}\n${method}\n${path.split("?")[0]}`)}`;
-  }
   let body: string | undefined;
   if (opts.form) {
     headers["Content-Type"] = "application/x-www-form-urlencoded";
@@ -32,6 +28,13 @@ async function json(method: string, path: string, opts: { token?: string; body?:
   } else if (opts.body !== undefined) {
     headers["Content-Type"] = "application/json";
     body = JSON.stringify(opts.body);
+  }
+  if (opts.internal) {
+    // Same string as snapfzz_shared_core::internal: ts, METHOD, path, query, sha256(body).
+    const ts = Date.now();
+    const [p, q = ""] = path.split("?");
+    const digest = createHash("sha256").update(body ?? "").digest("hex");
+    headers["X-Snapfzz-Internal"] = `${ts}.${hmac(INTERNAL_SECRET, `${ts}\n${method.toUpperCase()}\n${p}\n${q}\n${digest}`)}`;
   }
   const res = await fetch(`${AUTH}${path}`, { method, headers, body });
   const text = await res.text();

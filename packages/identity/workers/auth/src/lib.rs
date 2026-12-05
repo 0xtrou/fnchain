@@ -70,7 +70,10 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
     let started = edge::now_ms();
     let path = req.path();
     let method = req.method();
-    let result = route(&mut req, &env, &method, &path, &rid).await;
+    let result = match edge::check_environment(&env) {
+        Ok(()) => route(&mut req, &env, &method, &path, &rid).await,
+        Err(e) => Err(e),
+    };
     let status = match &result {
         Ok(r) => r.status_code(),
         Err(e) => e.status(),
@@ -82,7 +85,7 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
         serde_json::json!({ "method": method.to_string(), "path": path, "status": status, "code": code,
             "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
-    let mut res = edge::respond(result, &rid)?;
+    let mut res = edge::respond(result, DOMAIN, &rid)?;
     if path.starts_with("/oauth/") || path.starts_with("/.well-known/") {
         cors(&mut res)?;
     }
@@ -174,10 +177,7 @@ async fn route(
         (Method::Post, ["v1", "keys"]) => out(201, keys::create(req, env).await?),
         (Method::Post, ["v1", "keys", id, "roll"]) => out(200, keys::roll(req, env, id).await?),
         (Method::Delete, ["v1", "keys", id]) => out(200, keys::revoke(req, env, id).await?),
-        (Method::Post, ["internal", "keys", "lookup"]) => {
-            edge::require_internal(req, env)?;
-            out(200, keys::lookup(req, env).await?)
-        }
+        (Method::Post, ["internal", "keys", "lookup"]) => out(200, keys::lookup(req, env).await?),
         (Method::Post, ["internal", "sessions", "verify"]) => {
             // Other Workers forward the dashboard's bearer token here.
             edge::require_internal(req, env)?;
@@ -226,7 +226,6 @@ async fn route(
             out(200, connections::disconnect(req, env, id).await?)
         }
         (Method::Post, ["internal", "tokens", "lookup"]) => {
-            edge::require_internal(req, env)?;
             out(200, token::lookup(req, env).await?)
         }
         (Method::Get, ["internal", "connections", id]) => {

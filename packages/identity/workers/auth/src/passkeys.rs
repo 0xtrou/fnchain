@@ -101,13 +101,31 @@ fn rejected(why: &str) -> ApiError {
     ApiError::of(&PASSKEY_INVALID)
 }
 
+/// Sign-in challenges one address may ask for per hour. Each one is a stored
+/// row, so an open endpoint would let anyone fill the table.
+const MAX_AUTH_OPTIONS_PER_IP_PER_HOUR: i64 = 120;
+
 pub async fn auth_options(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let _: Value = edge::read_json(req).await?;
+    if let Some(ip) = edge::client_ip(req)
+        && let Err(retry) = edge::rate_limit(
+            env,
+            "passkey-ip",
+            &ip,
+            MAX_AUTH_OPTIONS_PER_IP_PER_HOUR,
+            3600,
+        )
+        .await
+    {
+        return Err(
+            ApiError::of(&snapfzz_shared_core::codes::RATE_LIMITED).with("retry_after_s", retry)
+        );
+    }
+    let _: Value = edge::read_small_json(req).await?;
     let (_, rp_id) = relying_party(env)?;
     let challenge = new_challenge(&db(env)?, "auth", None, edge::now_ms()).await?;
     Ok(json!({
         "challenge": challenge, "rp_id": rp_id,
-        "timeout_ms": TIMEOUT_MS, "user_verification": "preferred",
+        "timeout_ms": TIMEOUT_MS, "user_verification": "required",
     }))
 }
 
@@ -142,7 +160,7 @@ struct LoginRow {
 }
 
 pub async fn auth_verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: AssertionInput = edge::read_json(req).await?;
+    let input: AssertionInput = edge::read_small_json(req).await?;
     if input.kind != "public-key" || input.id != input.raw_id {
         return Err(ApiError::invalid(
             "type",
@@ -223,7 +241,7 @@ struct CredentialRow {
 
 pub async fn register_options(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let a = session_account(req, env).await?;
-    let _: Value = edge::read_json(req).await?;
+    let _: Value = edge::read_small_json(req).await?;
     let (_, rp_id) = relying_party(env)?;
     let db = db(env)?;
     let challenge = new_challenge(&db, "register", Some(&a.id), edge::now_ms()).await?;
@@ -235,7 +253,7 @@ pub async fn register_options(req: &mut Request, env: &Env) -> Result<Value, Api
     .await?;
     Ok(json!({
         "challenge": challenge, "rp_id": rp_id, "rp_name": "Snapfzz",
-        "timeout_ms": TIMEOUT_MS, "user_verification": "preferred",
+        "timeout_ms": TIMEOUT_MS, "user_verification": "required",
         "user": {
             "id": b64(a.id.as_bytes()),
             "name": a.email,
@@ -296,7 +314,7 @@ struct Count {
 
 pub async fn register(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let a = session_account(req, env).await?;
-    let input: RegisterInput = edge::read_json(req).await?;
+    let input: RegisterInput = edge::read_small_json(req).await?;
     if input.kind != "public-key" || input.id != input.raw_id {
         return Err(ApiError::invalid(
             "type",
