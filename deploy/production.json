@@ -3,7 +3,7 @@
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
   "d1": {
     "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd",
-    "snapfzz-status": ""
+    "snapfzz-status": "ed8cfd51-9ac5-4fcd-8aa8-b758e66048a8"
   },
   "kv": {
     "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
