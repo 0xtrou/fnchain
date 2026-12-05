@@ -24,6 +24,8 @@ Details in [`docs/design/architecture.md`](../design/architecture.md) §3.
    - A daily reconciliation recomputes each day from the raw log and posts any difference as an adjustment.
 4. Analytics Engine is for live dashboards only and is never used for billing.
 
+> [ADR-0016](0016-data-placement-d1-records-r2-chain-data.md) moves the ledger record to D1 `ledger`: one usage row per account per hour. The AccountDO becomes a cache that can be rebuilt.
+
 ## Consequences
 - Request-path throughput is bounded by Pipelines ingest (1 GB/s per stream), not by D1 or a Durable Object.
 - Billing totals settle about 6 minutes after the call. The cap is still never overspent, because leases are taken from the balance first. An account near zero may be refused slightly early while leases are out.

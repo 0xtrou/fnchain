@@ -17,3 +17,4 @@
 - 2026-12-05: Wants both light and dark mode. Logo must reuse the existing Gumpbox mark (gumpbox-hq `design-system/brand`, DEC-047), not a new invented one.
 - 2026-12-05: Billing must never be a bottleneck: write every request raw, then an indexer crawls and aggregates events to bill correctly (ADR-0015). Each module is its own Worker; split write stores (accounts, indexing) and the read path (ADR-0014).
 - 2026-12-05: A failed call never costs credits, whatever the cause (any non-2xx, including invalid input and timeouts). Failed jobs are refunded in full. x402 payments settle only on success (FR-CR-2).
+- 2026-12-05: User and transactional data (important) lives in D1. Write-once chain data goes to S3-compatible storage (R2) to save money. The owner can provide one VPS (4 cores, 8 GB RAM) and likes `rclone mount`. Database files stay on local disk, never on the mount (ADR-0016).
