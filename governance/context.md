@@ -31,7 +31,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
     - web wired to the real backend.
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
-  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): public site on `snapfzz.com`, signed-in product and sign-in on `platform.snapfzz.com` (DEC-037), API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); Polar products, discounts and webhook are set up in the Snapfzz org by `scripts/polar-setup.ts` (MEM-019); the platform runs one cron trigger on billing that runs tasks by `task_id` (DEC-035). The old `gbx-*` resources and `gumpbox-console` were deleted.
+  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): public site on `snapfzz.com`, signed-in product and sign-in on `platform.snapfzz.com` (DEC-037), API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); Polar products, discounts and webhook are set up in the Snapfzz org by `scripts/polar-setup.ts` (MEM-019); the platform runs one cron trigger on billing that runs tasks by `task_id` (DEC-035). `AccountDO` runs in its own Worker `snapfzz-billing-account` since 2026-12-05 (ADR-028, MEM-020). The old `gbx-*` resources and `gumpbox-console` were deleted.
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
@@ -93,7 +93,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 ## Chain heads
 - ADR: [ADR-028](adrs/ADR-028-account-do-in-its-own-worker.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-040](decisions/DEC-040-review-follow-ups.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-019](memory/MEM-019-polar-production-setup.md).
+- MEM: [MEM-020](memory/MEM-020-durable-object-transfer-and-deploy-secrets.md).
 
 ## Open decisions (founder)
 | DEC | Question |
