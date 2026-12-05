@@ -150,3 +150,46 @@ describe("usage", () => {
     expect(u.totals.calls).toBe(u.days.reduce((a, d) => a + d.calls, 0));
   });
 });
+
+describe("connected apps and OAuth", () => {
+  const params = { client_id: "claude", redirect_uri: "https://claude.ai/api/mcp/auth_callback", scope: "apis usage", state: "s1" };
+  test("consent info names the client and flags unknown clients", async () => {
+    const { backend } = make();
+    const known = await backend.oauthInfo(T, params);
+    expect(known.client_name).toBe("Claude");
+    expect(known.verified).toBe(true);
+    expect(known.redirect_host).toBe("claude.ai");
+    expect(known.scopes.map((x) => x.id)).toEqual(["apis", "usage"]);
+    const unknown = await backend.oauthInfo(T, { ...params, client_id: "shady-app" });
+    expect(unknown.verified).toBe(false);
+  });
+  test("allow returns a code and state, and adds a connection with the limit", async () => {
+    const { backend } = make();
+    const before = (await backend.listConnections(T)).connections.length;
+    const r = await backend.oauthDecide(T, { ...params, client_id: "codex", decision: "allow", daily_limit_usd_cents: 2500 });
+    const url = new URL(r.redirect_url);
+    expect(url.searchParams.get("code")).toBeTruthy();
+    expect(url.searchParams.get("state")).toBe("s1");
+    const list = (await backend.listConnections(T)).connections;
+    expect(list.length).toBe(before + 1);
+    expect(list.find((c) => c.client_id === "codex")?.daily_limit_usd_cents).toBe(2500);
+  });
+  test("deny redirects with access_denied and adds nothing", async () => {
+    const { backend } = make();
+    const before = (await backend.listConnections(T)).connections.length;
+    const r = await backend.oauthDecide(T, { ...params, decision: "deny", daily_limit_usd_cents: null });
+    expect(new URL(r.redirect_url).searchParams.get("error")).toBe("access_denied");
+    expect((await backend.listConnections(T)).connections.length).toBe(before);
+  });
+  test("change the limit and disconnect", async () => {
+    const { backend } = make();
+    const id = (await backend.listConnections(T)).connections[0]!.id;
+    expect((await backend.updateConnection(T, id, { daily_limit_usd_cents: null })).connection.daily_limit_usd_cents).toBeNull();
+    expect((await backend.revokeConnection(T, id)).connection.revoked_at).not.toBeNull();
+  });
+  test("a bad redirect uri is rejected", async () => {
+    const { backend } = make();
+    const err = await backend.oauthInfo(T, { ...params, redirect_uri: "not a url" }).catch((e) => e);
+    expect(err.field).toBe("redirect_uri");
+  });
+});

@@ -45,6 +45,27 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
 
+### 3.1 OAuth for MCP apps and connected apps
+
+The MCP server (ADR-022) is an OAuth 2.1 resource server. When a client such as Claude or ChatGPT connects, its authorization request lands on the web app at `/oauth/authorize?client_id&redirect_uri&scope&state&code_challenge&code_challenge_method&response_type&resource`. The page signs the person in if needed, shows what the app asks for, lets them set a daily spend limit, and sends the browser back to the app. The auth Worker validates `client_id`, `redirect_uri` and PKCE, and issues the code. The web app only passes values through.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /v1/oauth/authorize-info?{params}` | — | `200 OAuthClientInfo`. `400 invalid_input` with `field: "redirect_uri"` when the redirect is not allowed. |
+| `POST /v1/oauth/authorize` | the same params plus `{ "decision": "allow" \| "deny", "daily_limit_usd_cents": 500 \| null }` | `200 { "redirect_url": "…?code=…&state=…" }`, or `…?error=access_denied&state=…` for `deny`. The web app redirects the browser to it. |
+| `GET /v1/connections` | — | `200 { "connections": [Connection] }` (newest first, disconnected included) |
+| `PATCH /v1/connections/{id}` | `{ "daily_limit_usd_cents": 500 \| null }` | `200 { "connection": Connection }` |
+| `DELETE /v1/connections/{id}` | — | `200 { "connection": Connection }` (with `revoked_at` set). Its tokens stop working at once. |
+
+```ts
+type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean; redirect_host: string;
+  scopes: { id: string; label: string; description: string }[] };
+type Connection = { id: string; client_id: string; client_name: string; scopes: string[];
+  daily_limit_usd_cents: number | null; spent_today_usd_cents: number;
+  created_at: string; last_used_at: string | null; revoked_at: string | null };
+```
+Scopes: `apis` (search and call APIs), `usage` (read usage and balance), `pay_links` (create payment links). The daily limit is checked by the gateway before each call and returns `insufficient_credits`-class errors with a `pay_url` when reached (DEC-013).
+
 The magic link points to the web app: `{WEB_ORIGIN}/auth/callback?token=…&next=/app`. That page calls `POST /v1/auth/verify`, sets the cookie and redirects to `next`.
 
 ```ts

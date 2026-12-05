@@ -137,3 +137,5 @@ dialog.modal .actions { display: flex; gap: 8px; justify-content: flex-end; marg
   .tbl th:first-child, .tbl td:first-child { padding-left: 20px; }
   .tbl th:last-child, .tbl td:last-child { padding-right: 20px; }
 }
+.hint { font-size: 13px; color: var(--muted); }
+.consent-limit legend { padding: 0; margin-bottom: 8px; }

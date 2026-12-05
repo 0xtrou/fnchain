@@ -38,6 +38,12 @@ export function createHttpBackend(o: Origins): Backend {
     rollKey: (token, id) => auth(`/v1/keys/${enc(id)}/roll`, { method: "POST", token }),
     revokeKey: (token, id) => auth(`/v1/keys/${enc(id)}`, { method: "DELETE", token }),
 
+    oauthInfo: (token, p) => auth(`/v1/oauth/authorize-info?${new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][])}`, { token }),
+    oauthDecide: (token, body) => auth("/v1/oauth/authorize", { method: "POST", token, body }),
+    listConnections: (token) => auth("/v1/connections", { token }),
+    updateConnection: (token, id, body) => auth(`/v1/connections/${enc(id)}`, { method: "PATCH", token, body }),
+    revokeConnection: (token, id) => auth(`/v1/connections/${enc(id)}`, { method: "DELETE", token }),
+
     payLink: (t) => bill(`/v1/pay/${enc(t)}`),
     payCheckout: (t) => bill(`/v1/pay/${enc(t)}/checkout`, { method: "POST" }),
 

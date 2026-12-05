@@ -1,6 +1,7 @@
 // GBX_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
 // Draw odds, plan prices and the promotion come from the config packages, like the real service.
 import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards } from "../config";
+import { OAUTH_SCOPES } from "../oauth";
 import { now as envNow } from "../env";
 import { activePromotion, planPerks, planPrice } from "../pricing";
 import { ApiError } from "./errors";
@@ -8,6 +9,7 @@ import type {
   Account,
   ApiKey,
   Backend,
+  Connection,
   BillingPeriod,
   BillingState,
   DrawState,
@@ -33,6 +35,7 @@ type PayLinkRecord = PayLink & { account_email: string };
 type State = {
   account: Account;
   keys: ApiKey[];
+  connections: Connection[];
   billing: BillingState;
   orders: Order[];
   pulls: Pull[];
@@ -42,6 +45,15 @@ type State = {
   /** Rarity ranks dropped since the start of the month, for the monthly guarantee. */
   monthBest: number;
 };
+
+const KNOWN_CLIENTS: Record<string, { name: string }> = {
+  claude: { name: "Claude" },
+  chatgpt: { name: "ChatGPT" },
+  codex: { name: "Codex" },
+  cursor: { name: "Grok Build" },
+  vscode: { name: "VS Code" },
+};
+const knownClient = (id: string) => KNOWN_CLIENTS[id];
 
 const rarityRank = (id: string) => Math.max(0, rarities.findIndex((r) => r.id === id));
 
@@ -106,6 +118,30 @@ export function createMock(opts: MockOptions = {}) {
         created_at: iso(-60 * DAY),
         last_used_at: iso(-30 * DAY),
         revoked_at: iso(-29 * DAY),
+      },
+    ],
+    connections: [
+      {
+        id: "con_claude_code",
+        client_id: "claude",
+        client_name: "Claude Code",
+        scopes: ["apis", "usage", "pay_links"],
+        daily_limit_usd_cents: 500,
+        spent_today_usd_cents: 112,
+        created_at: iso(-12 * DAY),
+        last_used_at: iso(-4 * 60_000),
+        revoked_at: null,
+      },
+      {
+        id: "con_chatgpt",
+        client_id: "chatgpt",
+        client_name: "ChatGPT",
+        scopes: ["apis", "usage"],
+        daily_limit_usd_cents: 200,
+        spent_today_usd_cents: 40,
+        created_at: iso(-5 * DAY),
+        last_used_at: iso(-2 * 3_600_000),
+        revoked_at: null,
       },
     ],
     billing: {
@@ -322,6 +358,73 @@ export function createMock(opts: MockOptions = {}) {
       }
       state.account.name = trimmed || null;
       return { account: clone(state.account) };
+    },
+    async oauthInfo(token, p) {
+      authed(token);
+      const info = knownClient(p.client_id);
+      let host = "";
+      try {
+        host = new URL(p.redirect_uri).host;
+      } catch {
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_redirect_uri", message: "The app sent an invalid redirect address.", field: "redirect_uri" });
+      }
+      const wanted = p.scope.split(/[\s,]+/).filter(Boolean);
+      const scopes = OAUTH_SCOPES.filter((x) => wanted.length === 0 || wanted.includes(x.id));
+      return { client_id: p.client_id, client_name: info?.name ?? p.client_id, verified: Boolean(info), redirect_host: host, scopes };
+    },
+    async oauthDecide(token, input) {
+      authed(token);
+      let url: URL;
+      try {
+        url = new URL(input.redirect_uri);
+      } catch {
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_redirect_uri", message: "The app sent an invalid redirect address.", field: "redirect_uri" });
+      }
+      if (input.state) url.searchParams.set("state", input.state);
+      if (input.decision === "deny") {
+        url.searchParams.set("error", "access_denied");
+        return { redirect_url: url.toString() };
+      }
+      const info = knownClient(input.client_id);
+      const existing = state.connections.find((c) => c.client_id === input.client_id && !c.revoked_at);
+      if (existing) {
+        existing.daily_limit_usd_cents = input.daily_limit_usd_cents;
+      } else {
+        state.connections.unshift({
+          id: nextId("con"),
+          client_id: input.client_id,
+          client_name: info?.name ?? input.client_id,
+          scopes: input.scope.split(/[\s,]+/).filter(Boolean),
+          daily_limit_usd_cents: input.daily_limit_usd_cents,
+          spent_today_usd_cents: 0,
+          created_at: iso(),
+          last_used_at: null,
+          revoked_at: null,
+        });
+      }
+      url.searchParams.set("code", `mock_code_${nextId("c")}`);
+      return { redirect_url: url.toString() };
+    },
+    async listConnections(token) {
+      authed(token);
+      return { connections: clone([...state.connections].sort((a, b) => b.created_at.localeCompare(a.created_at))) };
+    },
+    async updateConnection(token, id, { daily_limit_usd_cents }) {
+      authed(token);
+      const c = state.connections.find((x) => x.id === id && !x.revoked_at);
+      if (!c) throw new ApiError(404, { type: "not_found", code: "not_found", message: "App not found." });
+      if (daily_limit_usd_cents !== null && (!Number.isInteger(daily_limit_usd_cents) || daily_limit_usd_cents < 0)) {
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a whole amount.", field: "daily_limit_usd_cents" });
+      }
+      c.daily_limit_usd_cents = daily_limit_usd_cents;
+      return { connection: clone(c) };
+    },
+    async revokeConnection(token, id) {
+      authed(token);
+      const c = state.connections.find((x) => x.id === id);
+      if (!c) throw new ApiError(404, { type: "not_found", code: "not_found", message: "App not found." });
+      c.revoked_at ??= iso();
+      return { connection: clone(c) };
     },
     async listKeys(token) {
       authed(token);
