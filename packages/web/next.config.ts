@@ -10,6 +10,14 @@ const config: NextConfig = {
   poweredByHeader: false,
   // The local stack (scripts/dev.ts) serves the site on 127.0.0.1 as well as localhost.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // Signed-in and sign-in pages never belong in search results, whatever a page's own metadata says.
+  async headers() {
+    const noindex = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+    return ["/app", "/account", "/signin", "/auth", "/oauth", "/pay", "/mock"].flatMap((p) => [
+      { source: p, headers: noindex },
+      { source: `${p}/:path*`, headers: noindex },
+    ]);
+  },
 };
 
 export default config;
