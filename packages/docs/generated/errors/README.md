@@ -67,3 +67,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.invalid_hook_flags`](evm.invalid_hook_flags.md) | `invalid_input` | 400 | no | Hook permission flags are not valid |
 | [`evm.salt_not_found`](evm.salt_not_found.md) | `invalid_input` | 400 | no | No salt found within the iteration limit |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
+| [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
+| [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
+| [`feedback.secret_detected`](feedback.secret_detected.md) | `invalid_input` | 400 | no | Report contains something that looks like a secret |
