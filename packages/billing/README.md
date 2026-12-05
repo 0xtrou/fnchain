@@ -12,7 +12,7 @@ Signed in (dashboard bearer token, checked through identity): `GET /v1/billing`,
 Admin (`SNAPFZZ_ADMIN_TOKEN`): `GET /v1/admin/orders`, `POST /v1/admin/payment-links`.
 Internal (signed): `POST /internal/do/{account}/{live|test}/{call}` forwards to `AccountDO`; `GET /internal/tasks` and `POST /internal/tasks/{task_id}` list and run the periodic tasks.
 
-Scheduled tasks (DEC-035): the platform has one cron trigger, `*/15 * * * *` on this Worker. Each tick runs the tasks of `core/src/tasks.rs` that are due, by `task_id` (`billing.periods`, `billing.odoo_flush`). A new periodic job is a new entry there, never a new cron trigger; a task for another domain calls that domain's Worker with a signed internal request.
+Scheduled tasks (DEC-035): the platform has one cron trigger, `*/15 * * * *` on this Worker. Each tick runs the tasks of `core/src/tasks.rs` that are due, by `task_id` (`billing.periods`, `billing.odoo_flush`, and daily `billing.cleanup` and `identity.cleanup`). A new periodic job is a new entry there, never a new cron trigger; a task for another domain calls that domain's Worker with a signed internal request.
 Dev (`DEV_PAYMENTS=1`): `GET /dev/checkout/{order}`, `POST /dev/checkout/{order}/pay`, `POST /dev/renew`.
 
 ## Payments

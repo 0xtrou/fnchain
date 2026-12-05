@@ -125,7 +125,7 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
     let nonce = ids::base62(&edge::random::<16>()?);
     edge::d1::run(
         &db,
-        "DELETE FROM social_state WHERE expires_at < ?1",
+        "DELETE FROM social_state WHERE hash IN (SELECT hash FROM social_state WHERE expires_at < ?1 LIMIT 100)",
         &[(now - 3_600_000).into()],
     )
     .await?;

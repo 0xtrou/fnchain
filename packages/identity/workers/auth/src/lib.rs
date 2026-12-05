@@ -1,6 +1,7 @@
 //! `snapfzz-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
 //! plus internal endpoints for the gateway and billing.
 
+mod cleanup;
 mod connections;
 mod email;
 mod keys;
@@ -224,6 +225,10 @@ async fn route(
         }
         (Method::Delete, ["v1", "connections", id]) => {
             out(200, connections::disconnect(req, env, id).await?)
+        }
+        (Method::Post, ["internal", "cleanup"]) => {
+            edge::require_internal(req, env)?;
+            out(200, cleanup::run(env).await?)
         }
         (Method::Post, ["internal", "tokens", "lookup"]) => {
             edge::require_internal(req, env)?;

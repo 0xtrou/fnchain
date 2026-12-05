@@ -40,7 +40,7 @@ async fn new_challenge(
 ) -> Result<String, ApiError> {
     edge::d1::run(
         db,
-        "DELETE FROM passkey_challenge WHERE expires_at < ?1",
+        "DELETE FROM passkey_challenge WHERE challenge IN (SELECT challenge FROM passkey_challenge WHERE expires_at < ?1 LIMIT 100)",
         &[(now - 3_600_000).into()],
     )
     .await?;

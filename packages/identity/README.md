@@ -12,7 +12,7 @@ Who is calling: people (sessions) and agents or apps (API keys).
 
 ## Endpoints
 - Public: `POST /v1/auth/passkey/options`, `POST /v1/auth/passkey/verify`, `GET|POST /v1/passkeys`, `POST /v1/passkeys/options`, `DELETE /v1/passkeys/{id}`, `GET /v1/auth/providers`, `GET /v1/auth/social/{google|apple|x}/start`, `GET|POST /v1/auth/social/{provider}/callback` (POST is Apple's `form_post`), `POST /v1/auth/magic-link`, `POST /v1/auth/verify`, `POST /v1/auth/logout`, `GET /v1/me`, `GET|POST /v1/keys`, `POST /v1/keys/{id}/roll`, `DELETE /v1/keys/{id}`.
-- Internal (signed `X-Snapfzz-Internal`): `POST /internal/keys/lookup` (gateway cache miss), `GET /internal/accounts/{id}` (billing).
+- Internal (signed `X-Snapfzz-Internal`): `POST /internal/keys/lookup` (gateway cache miss), `GET /internal/accounts/{id}` (billing), `POST /internal/cleanup` (billing's daily `identity.cleanup` task: deletes expired sessions, links, codes, tokens and challenges).
 
 ## Rules
 - Keys are `snapfzz_live_` / `snapfzz_test_` + 43 base62 characters. Only `HMAC-SHA256(KEY_PEPPER, key)` is stored. The secret is shown once.

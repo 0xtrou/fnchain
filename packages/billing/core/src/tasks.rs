@@ -27,6 +27,16 @@ pub const TASKS: &[TaskSpec] = &[
         id: "billing.odoo_flush",
         every_min: 15,
     },
+    // Delete provider webhook ids and delivered Odoo events past their retention.
+    TaskSpec {
+        id: "billing.cleanup",
+        every_min: 24 * 60,
+    },
+    // Ask the auth Worker to delete expired sessions, links, codes, tokens and challenges.
+    TaskSpec {
+        id: "identity.cleanup",
+        every_min: 24 * 60,
+    },
 ];
 
 /// The task with this id.
@@ -101,6 +111,17 @@ mod tests {
     #[test]
     fn due_at_keeps_run_order() {
         let ids: Vec<_> = due_at(0).map(|t| t.id).collect();
+        // The epoch is a daily tick too, so the daily tasks follow the 15-minute ones.
+        assert_eq!(
+            ids,
+            vec![
+                "billing.periods",
+                "billing.odoo_flush",
+                "billing.cleanup",
+                "identity.cleanup"
+            ]
+        );
+        let ids: Vec<_> = due_at(TICK_MIN * MIN).map(|t| t.id).collect();
         assert_eq!(ids, vec!["billing.periods", "billing.odoo_flush"]);
     }
 }

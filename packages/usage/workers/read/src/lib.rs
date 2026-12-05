@@ -55,27 +55,31 @@ async fn usage_summary(req: &Request, env: &Env) -> Result<Value, ApiError> {
     let since = range.since_ms(now);
     let mode = range.mode.as_str();
     let args = [account.as_str().into(), mode.into(), since.into()];
-    let days: Vec<usage::DayRow> = edge::d1::all(
-        &db,
-        "SELECT CAST(minute / 86400000 AS INTEGER) AS day, SUM(calls) AS calls, SUM(errors) AS errors, SUM(credits) AS credits \
-         FROM usage_minute WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY day",
-        &args,
-    )
-    .await?;
-    let by_api: Vec<usage::GroupRow> = edge::d1::all(
-        &db,
-        "SELECT api_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
-         WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY api_id",
-        &args,
-    )
-    .await?;
-    let by_key: Vec<usage::GroupRow> = edge::d1::all(
-        &db,
-        "SELECT key_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
-         WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY key_id",
-        &args,
-    )
-    .await?;
+    // Three reads of the same index range, sent together instead of one after another.
+    let (days, by_api, by_key): (
+        Vec<usage::DayRow>,
+        Vec<usage::GroupRow>,
+        Vec<usage::GroupRow>,
+    ) = futures::try_join!(
+        edge::d1::all(
+            &db,
+            "SELECT CAST(minute / 86400000 AS INTEGER) AS day, SUM(calls) AS calls, SUM(errors) AS errors, SUM(credits) AS credits \
+                 FROM usage_minute WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY day",
+            &args,
+        ),
+        edge::d1::all(
+            &db,
+            "SELECT api_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
+                 WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY api_id",
+            &args,
+        ),
+        edge::d1::all(
+            &db,
+            "SELECT key_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
+                 WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY key_id",
+            &args,
+        ),
+    )?;
     Ok(usage::summary(&range, now, &days, &by_api, &by_key))
 }
 

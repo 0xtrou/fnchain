@@ -3102,6 +3102,7 @@ dependencies = [
 name = "snapfzz-usage-read"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "serde",
  "serde_json",
  "snapfzz-shared-core",
