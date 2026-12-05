@@ -20,7 +20,7 @@ A single unit, the **credit** (about USD 0.00001 at list price). Each API belong
 
 Values live in `config/pricing/credit-tiers.json`; each API's tier lives in `docs/catalog/apis.json`.
 
-Rules: charge only on success; refund failed jobs; return `X-Credits-Used` and `X-Credits-Remaining` on every metered response.
+Rules: charge only on success (2xx); a failed call costs nothing, whatever the cause; refund failed jobs; return `X-Credits-Used` and `X-Credits-Remaining` on every metered response.
 
 ## Consequences
 - Instant-tier gross margin is above 90% on Workers; container tier stays profitable at 500 credits for typical job lengths.

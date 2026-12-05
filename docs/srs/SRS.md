@@ -145,7 +145,7 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 
 ### 3.4 Credits and metering
 - **FR-CR-1** Each API has a `credit_tier`; credits per call come from `config/pricing/credit-tiers.json`.
-- **FR-CR-2** Credits are debited **only on success** (2xx). Failed jobs are refunded.
+- **FR-CR-2** Credits are debited **only on success** (2xx). A call that fails costs nothing, whatever the cause: invalid input, upstream or RPC error, timeout, internal error, rate limit or rejection (owner, 2026-12-05). Failed jobs are refunded in full.
 - **FR-CR-3** Every request is written as a raw event (id = request id) to an append-only log before billing; the raw log is the source of truth for usage. Admission uses credit leases from an **Account Durable Object** (one per account), which never leases more than the balance plus the remaining cap, and enforces rate limits. ([ADR-0015](../decisions/0015-usage-billing-from-raw-events.md))
 - **FR-CR-4** An indexer aggregates raw events in 1-minute windows (deduplicated by event id, successful calls only), settles each account idempotently, and writes permanent billing tables; a daily reconciliation recomputes each day from the raw log. Raw events carry: account, key or agent grant, api id, tier, credits, pricing version, latency, status. Analytics Engine is for live dashboards only.
 - **FR-CR-5** Monthly grant on renewal: `credits_month` from the plan plus gacha credit rewards for that month.
@@ -201,7 +201,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-AG-0** Agents are the primary user: every API is discoverable through `search_apis` / `GET /v1/search`, described by `describe_api`, and callable by `call_api`, from the MCP server, the CLI and HTTP ([ADR-0012](../decisions/0012-agent-first-mcp-and-llm-search.md)). Design: [`docs/design/phase-0-technical-design.md`](../design/phase-0-technical-design.md).
 - **FR-AG-1** A remote **MCP server** (Rust, on Workers) exposes catalog APIs as tools, generated from `apis.json` and the Rust schemas. Tool names use the API id (`solana.tx.decode`).
 - **FR-AG-2** MCP authenticates with an API key or OAuth; calls are metered like HTTP calls.
-- **FR-AG-3** **x402** pay-per-call for keyless requests on `instant` and `light` tiers: the gateway answers `402` with a USDC payment requirement, verifies payment, then serves the call. x402 price is roughly 10× plan price per credit; the response includes a hint to subscribe.
+- **FR-AG-3** **x402** pay-per-call for keyless requests on `instant` and `light` tiers: the gateway answers `402` with a USDC payment requirement, verifies payment, serves the call, and settles the payment only if the call succeeds (2xx); a failed call is not charged. x402 price is roughly 10× plan price per credit; the response includes a hint to subscribe.
 
 ### 3.9 Frontend (Next.js)
 - **FR-UI-1** Marketing site with catalog browser (from `apis.json`), pricing page with the three plans, benefit picker preview and gacha odds.
