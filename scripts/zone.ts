@@ -1,0 +1,54 @@
+/**
+ * Zone settings for snapfzz.com (DEC-043), from deploy/zone.json.
+ *   bun scripts/zone.ts          show what differs from the file
+ *   bun scripts/zone.ts apply    set every setting that differs
+ * Needs CLOUDFLARE_API_TOKEN with Zone Settings edit on the zone.
+ */
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
+interface ZoneCfg { zone: string; settings: Record<string, Json> }
+interface CfResponse<T> { success: boolean; errors: { message: string }[]; result: T }
+
+const ROOT = resolve(import.meta.dir, '..');
+const cfg: ZoneCfg = JSON.parse(readFileSync(join(ROOT, 'deploy/zone.json'), 'utf8'));
+const token = process.env.CLOUDFLARE_API_TOKEN;
+if (!token) throw new Error('CLOUDFLARE_API_TOKEN is not set');
+const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+const log = (m: string) => console.log(`[zone] ${m}`);
+
+async function cf<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`https://api.cloudflare.com/client/v4${path}`, { ...init, headers });
+  const body = (await res.json()) as CfResponse<T>;
+  if (!body.success) throw new Error(`${path}: ${body.errors.map((e) => e.message).join('; ')}`);
+  return body.result;
+}
+
+/** Keys and values in canonical order, so two settings compare equal when they mean the same. */
+function canonical(v: Json): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v && typeof v === 'object') return `{${Object.keys(v).sort().map((k) => `${k}:${canonical(v[k] ?? null)}`).join(',')}}`;
+  return JSON.stringify(v);
+}
+
+async function main(): Promise<void> {
+  const apply = process.argv[2] === 'apply';
+  const zones = await cf<{ id: string }[]>(`/zones?name=${encodeURIComponent(cfg.zone)}`);
+  const id = zones[0]?.id;
+  if (!id) throw new Error(`zone ${cfg.zone} not found`);
+  let drift = 0;
+  for (const [name, want] of Object.entries(cfg.settings)) {
+    const have = (await cf<{ value: Json }>(`/zones/${id}/settings/${name}`)).value;
+    if (canonical(have) === canonical(want)) continue;
+    drift++;
+    log(`${name}: ${canonical(have)} → ${canonical(want)}`);
+    if (apply) {
+      await cf(`/zones/${id}/settings/${name}`, { method: 'PATCH', body: JSON.stringify({ value: want }) });
+      log(`${name}: set`);
+    }
+  }
+  log(drift === 0 ? 'zone matches deploy/zone.json' : apply ? 'applied' : `${drift} setting(s) differ; run with apply`);
+}
+
+await main();
