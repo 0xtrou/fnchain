@@ -43,6 +43,8 @@ interface Cfg {
   d1: Record<string, string>;
   kv: Record<string, string>;
   r2_expire_days?: Record<string, number>;
+  /** Shorter expiry for a prefix of a bucket, e.g. the audit log's request bodies (ADR-031). */
+  r2_expire_prefix?: Record<string, Record<string, number>>;
   workers: WorkerCfg[];
   web: { name: string; dir: string; domains: string[]; vars: Record<string, string> };
 }
@@ -289,6 +291,15 @@ function storage(): void {
     if (wrangler(['r2', 'bucket', 'lifecycle', 'list', bucket]).includes(`Expire objects after ${days} days`)) continue;
     wrangler(['r2', 'bucket', 'lifecycle', 'add', bucket, name, '', '--expire-days', String(days), '-y']);
     log(`${bucket}: objects expire after ${days} days`);
+  }
+  for (const [bucket, prefixes] of Object.entries(cfg.r2_expire_prefix ?? {})) {
+    const rules = wrangler(['r2', 'bucket', 'lifecycle', 'list', bucket]);
+    for (const [prefix, days] of Object.entries(prefixes)) {
+      const name = `expire-${prefix.replace(/[^a-z0-9]+/gi, '')}-after-${days}d`;
+      if (rules.includes(name)) continue;
+      wrangler(['r2', 'bucket', 'lifecycle', 'add', bucket, name, prefix, '--expire-days', String(days), '-y']);
+      log(`${bucket}: ${prefix} expires after ${days} days`);
+    }
   }
 }
 

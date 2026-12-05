@@ -26,7 +26,7 @@ DEC-045 asks for an audit log: a signed-in account sees its own API requests wit
 ## Consequences
 - Costs per request: one more queue payload (up to about 100 KB, one message), one R2 write per request in the indexer, one more D1 index row (usage_call has 4 indexes, 5 rows written per call). Queue operations are unchanged.
 - The table can be filtered for 30 days. Sorting by a column other than time reads the account's rows in the window and sorts them; filters are cheap, large accounts sort slowly. If it hurts, add a covering index per sort or limit the window.
-- **Retention of the objects is not enforced yet.** The bucket rule is 400 days (`r2_expire_days`), so audit objects outlive the 30-day index. They cannot be opened after 30 days, but they exist. A prefix rule that expires `audit/` after 31 days is a deploy step (the lifecycle command takes a prefix); decide the object retention before launch.
+- **Audit objects expire after 31 days.** `deploy/production.json` `r2_expire_prefix` gives `audit/` in `snapfzz-raw` its own lifecycle rule (`bun scripts/deploy.ts storage`), one day past the 30-day index, so request and response bodies are not kept longer than they can be read. The rest of the bucket keeps its 400-day rule.
 - Bodies are stored for every call, success or failure, so the redaction above is part of the product's privacy story. Account deletion does not remove audit objects yet.
 - A cut body is not valid JSON; the page shows it as text with a note.
 - Mock mode (`SNAPFZZ_MOCK=1`) answers `/app/logs` from `lib/api/mock-logs.ts`.
