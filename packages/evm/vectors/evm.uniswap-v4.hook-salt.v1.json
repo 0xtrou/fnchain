@@ -1,0 +1,104 @@
+[
+  {
+    "input": {
+      "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "flags": [
+        "beforeSwap"
+      ],
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "name": "before-swap",
+    "output": {
+      "address": "0xBD99E7c484e74c4e3f6031B1A33A7C12669f0080",
+      "flag_bits": "0x0080",
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "iterations": 17390,
+      "salt": "0x00000000000000000000000000000000000000000000000000000000000043ed",
+      "salt_number": "17389",
+      "summary": "Salt 17389 gives 0xBD99E7c484e74c4e3f6031B1A33A7C12669f0080 after 17390 tries."
+    },
+    "source": "CREATE2 per EIP-1014 (keccak256(0xff . deployer . salt . init_code_hash)); flag bits from Uniswap v4 Hooks.sol (beforeSwap = 1<<7). Salt and address cross-checked with an independent keccak implementation."
+  },
+  {
+    "input": {
+      "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "flags": [
+        "beforeSwap",
+        "beforeSwapReturnDelta"
+      ],
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "name": "swap-with-return-delta",
+    "output": {
+      "address": "0xBdF240c8AF5B1318AA1a21d780F967AD69d58088",
+      "flag_bits": "0x0088",
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "iterations": 12819,
+      "salt": "0x0000000000000000000000000000000000000000000000000000000000003212",
+      "salt_number": "12818",
+      "summary": "Salt 12818 gives 0xBdF240c8AF5B1318AA1a21d780F967AD69d58088 after 12819 tries."
+    },
+    "source": "As above, beforeSwap | beforeSwapReturnDelta = 0x0088."
+  },
+  {
+    "input": {
+      "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "flags": [
+        "afterSwap"
+      ],
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "start_salt": "50000"
+    },
+    "name": "continue-from-salt",
+    "output": {
+      "address": "0x022f42c1B0bf8fa7370Ca4FAb5B6BBd86b898040",
+      "flag_bits": "0x0040",
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "iterations": 36269,
+      "salt": "0x00000000000000000000000000000000000000000000000000000000000150fc",
+      "salt_number": "86268",
+      "summary": "Salt 86268 gives 0x022f42c1B0bf8fa7370Ca4FAb5B6BBd86b898040 after 36269 tries."
+    },
+    "source": "A search can start at any salt."
+  },
+  {
+    "error": "evm.invalid_hook_flags",
+    "input": {
+      "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "flags": [
+        "beforeSwapp"
+      ],
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "name": "unknown-flag",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_hook_flags",
+    "input": {
+      "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "flags": [
+        "afterSwapReturnDelta"
+      ],
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "name": "delta-without-base",
+    "source": "Hooks.sol: a return-delta flag needs its base flag."
+  },
+  {
+    "error": "evm.salt_not_found",
+    "input": {
+      "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+      "flags": [
+        "beforeInitialize",
+        "afterInitialize",
+        "beforeSwap",
+        "afterSwap"
+      ],
+      "init_code_hash": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "max_iterations": 5
+    },
+    "name": "no-salt-in-few-tries",
+    "source": "Each try has a 1 in 16384 chance; five tries for four flags fail."
+  }
+]
