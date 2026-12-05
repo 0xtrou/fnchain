@@ -60,7 +60,8 @@ pub fn definitions() -> Value {
 /// The MCP tool result for an error: `isError` with the FR-GW-5 body.
 pub fn error_result(e: &ApiError) -> Value {
     let text = format!("{} {}", e.message, e.def.fix);
-    json!({ "content": [{ "type": "text", "text": text }], "isError": true, "structuredContent": e.to_json(None) })
+    let structured = e.to_json(None).get("error").cloned().unwrap_or(Value::Null);
+    json!({ "content": [{ "type": "text", "text": text }], "isError": true, "structuredContent": structured })
 }
 
 /// The MCP tool result for a success.
@@ -364,11 +365,10 @@ pub fn invoke_result(plan: &InvokePlan, reply: &GatewayReply) -> Value {
             .pointer("/error/fix")
             .and_then(Value::as_str)
             .unwrap_or("");
-        let structured = if reply.body.get("error").is_some() {
-            reply.body.clone()
-        } else {
-            json!({ "error": { "type": "upstream_unavailable", "code": "upstream_unavailable", "message": msg, "fix": fix } })
-        };
+        // The error object itself (type, code, message, fix, docs, pay_url, …), flat (ADR-022).
+        let structured = reply.body.get("error").cloned().unwrap_or_else(
+            || json!({ "type": "upstream_unavailable", "code": "upstream_unavailable", "message": msg, "fix": fix }),
+        );
         json!({ "content": [{ "type": "text", "text": format!("{msg} {fix}").trim() }], "isError": true, "structuredContent": structured })
     };
     res["_meta"] = meta;
