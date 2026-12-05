@@ -59,14 +59,17 @@ fn platform_keys(text: &str) -> Option<&'static str> {
             }
         }
     }
-    text.contains("snapfzzs.").then(|| {
-        let after = text.split("snapfzzs.").nth(1).unwrap_or("");
-        let n = after
-            .chars()
-            .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
-            .count();
-        (n >= 40).then_some("session token")
-    })?
+    // Every occurrence counts: a short decoy in front of a real token hides nothing.
+    text.split("snapfzzs.")
+        .skip(1)
+        .any(|after| {
+            let n = after
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
+                .count();
+            n >= 40
+        })
+        .then_some("session token")
 }
 
 /// BIP32 extended private key: `xprv…`, `yprv…`, `zprv…`, `tprv…`.
@@ -106,11 +109,11 @@ fn keyword_then_key(text: &str) -> Option<&'static str> {
         let mut from = 0;
         while let Some(i) = lower[from..].find(w) {
             let start = from + i + w.len();
-            let window: String = text
-                .chars()
-                .skip(lower[..start].chars().count())
-                .take(80)
-                .collect();
+            // `lower` has the byte layout of `text`, and `start` follows an ASCII
+            // word, so it is a character boundary. Slicing keeps the scan linear:
+            // counting characters from the start for every hit made a body of
+            // repeated "seed" quadratic.
+            let window: String = text[start..].chars().take(80).collect();
             if tokens(&window).any(looks_like_key) {
                 return Some("private key");
             }
@@ -153,26 +156,47 @@ fn byte_array(text: &str) -> Option<&'static str> {
     (run >= 64).then_some("secret key bytes")
 }
 
-/// A run of lowercase words (3 to 8 letters each, none of them everyday
-/// function words) that is exactly 12, 15, 18, 21 or 24 long, or any run of 12
-/// or more when the text says it is a recovery phrase.
+/// Whether a token is a word a recovery phrase could hold: 3 to 8 letters, not
+/// an everyday function word.
+fn phrase_word(w: &str) -> bool {
+    (3..=8).contains(&w.len())
+        && w.chars().all(|c| c.is_ascii_alphabetic())
+        && !PROSE_WORDS.contains(&w.to_ascii_lowercase().as_str())
+}
+
+/// `1`, `2.`, `3)`, `4:`: the numbering of a written-out phrase.
+fn list_number(w: &str) -> bool {
+    let n = w.trim_end_matches(['.', ')', ':']);
+    !n.is_empty() && n.len() <= 2 && n.chars().all(|c| c.is_ascii_digit())
+}
+
+/// A run of words (3 to 8 letters each, none of them everyday function words)
+/// that is exactly 12, 15, 18, 21 or 24 long, or any run of 12 or more when the
+/// text says it is a recovery phrase. Words may be split by spaces, line breaks,
+/// commas, semicolons or bars, numbered, quoted, or in any letter case: one
+/// word per line is still a phrase.
 fn mnemonic(text: &str) -> Option<&'static str> {
     let mut runs: Vec<usize> = Vec::new();
-    for line in text.lines() {
-        let mut run = 0usize;
-        for w in line.split_whitespace() {
-            let word = (3..=8).contains(&w.len())
-                && w.chars().all(|c| c.is_ascii_lowercase())
-                && !PROSE_WORDS.contains(&w);
-            if word {
-                run += 1;
-            } else {
-                runs.push(run);
-                run = 0;
-            }
+    let mut run = 0usize;
+    let parts = text.split(|c: char| c.is_whitespace() || matches!(c, ',' | ';' | '|'));
+    for part in parts.filter(|p| !p.is_empty()) {
+        let w = part.trim_matches(|c: char| {
+            matches!(
+                c,
+                '"' | '\'' | '(' | ')' | '[' | ']' | '{' | '}' | '.' | ':'
+            )
+        });
+        if list_number(part) {
+            continue;
         }
-        runs.push(run);
+        if phrase_word(w) {
+            run += 1;
+        } else {
+            runs.push(run);
+            run = 0;
+        }
     }
+    runs.push(run);
     let lower = text.to_ascii_lowercase();
     let says_phrase = [
         "mnemonic",
@@ -242,5 +266,46 @@ mod tests {
     fn prose_with_many_short_words_is_fine() {
         let sentence = "please check whether response includes fields named gas limit price nonce value data chain id";
         assert_eq!(detect(sentence), None);
+    }
+
+    const PHRASE: [&str; 12] = [
+        "abandon", "ability", "about", "above", "absent", "absorb", "abstract", "absurd",
+        "accident", "account", "accuse", "achieve",
+    ];
+
+    #[test]
+    fn phrases_split_in_other_ways_are_caught() {
+        let numbered: Vec<String> = PHRASE
+            .iter()
+            .enumerate()
+            .map(|(i, w)| format!("{}. {w}", i + 1))
+            .collect();
+        let cases = [
+            PHRASE.join("\n"),
+            PHRASE.join(", "),
+            PHRASE.join(";"),
+            PHRASE.join(" | "),
+            PHRASE.map(|w| format!("\"{w}\"")).join(", "),
+            PHRASE.map(|w| w.to_uppercase()).join(" "),
+            numbered.join("\n"),
+            format!("{}\n{}", PHRASE[..6].join(" "), PHRASE[6..].join(" ")),
+        ];
+        for c in &cases {
+            assert!(detect(c).is_some(), "should reject: {c}");
+        }
+    }
+
+    #[test]
+    fn every_session_token_is_checked() {
+        let real = format!("snapfzzs.{}", "a".repeat(60));
+        assert!(detect(&format!("snapfzzs.x and then {real}")).is_some());
+    }
+
+    #[test]
+    fn many_keywords_cost_linear_time() {
+        let body = "seed ".repeat(50_000);
+        let t = std::time::Instant::now();
+        assert_eq!(detect(&body), None);
+        assert!(t.elapsed().as_secs() < 2, "took {:?}", t.elapsed());
     }
 }
