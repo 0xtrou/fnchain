@@ -29,6 +29,7 @@ getrandom = { version = "0.3", features = ["wasm_js"] }
 futures = "0.3"
 gbx-shared-core = { path = "packages/shared/core" }
 gbx-shared-edge = { path = "packages/shared/edge" }
+gbx-shared-engine = { path = "packages/shared/engine" }
 gbx-identity-core = { path = "packages/identity/core" }
 gbx-billing-core = { path = "packages/billing/core" }
 gbx-usage-core = { path = "packages/usage/core" }

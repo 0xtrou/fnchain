@@ -169,6 +169,42 @@
       "type": "not_found"
     },
     {
+      "code": "api_version_not_found",
+      "description": "The `Gumpbox-Version` header (or MCP `version`) names a major version this API does not have.",
+      "docs": "https://gumpbox.com/docs/errors/api_version_not_found",
+      "fix": "Remove the header to get the default version, or pick a live major from the API reference.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "No such version of this API",
+      "type": "not_found"
+    },
+    {
+      "code": "api_version_sunset",
+      "description": "The major version you pinned passed its sunset date (ADR-023). Deprecated versions announce it in the Sunset header.",
+      "docs": "https://gumpbox.com/docs/errors/api_version_sunset",
+      "fix": "Move to a live major version. The API reference lists each version's changes.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 410,
+      "title": "This version of the API has been retired",
+      "type": "gone"
+    },
+    {
+      "code": "invalid_version",
+      "description": "`Gumpbox-Version` must be a major version number such as `2` or `2.0.0`.",
+      "docs": "https://gumpbox.com/docs/errors/invalid_version",
+      "fix": "Send a whole number, or leave the header out.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Version header is not valid",
+      "type": "invalid_input"
+    },
+    {
       "code": "not_found",
       "description": "The key, order, link or other resource does not exist or belongs to another account.",
       "docs": "https://gumpbox.com/docs/errors/not_found",
@@ -326,6 +362,10 @@
     {
       "status": 404,
       "type": "not_found"
+    },
+    {
+      "status": 410,
+      "type": "gone"
     },
     {
       "status": 409,

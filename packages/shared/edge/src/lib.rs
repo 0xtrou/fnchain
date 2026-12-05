@@ -266,6 +266,8 @@ pub fn log(domain: &str, event: &str, fields: Value) {
 }
 
 /// D1 helpers: typed parameters and error mapping.
+pub mod serve;
+
 pub mod d1 {
     use gbx_shared_core::ApiError;
     use serde::de::DeserializeOwned;

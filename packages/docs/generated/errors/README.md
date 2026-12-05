@@ -35,6 +35,9 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`internal_only`](internal_only.md) | `forbidden` | 403 | no | Internal endpoint |
 | [`route_not_found`](route_not_found.md) | `not_found` | 404 | no | No API at this path |
 | [`api_not_available`](api_not_available.md) | `not_found` | 404 | no | API is listed but not live yet |
+| [`api_version_not_found`](api_version_not_found.md) | `not_found` | 404 | no | No such version of this API |
+| [`api_version_sunset`](api_version_sunset.md) | `gone` | 410 | no | This version of the API has been retired |
+| [`invalid_version`](invalid_version.md) | `invalid_input` | 400 | no | Version header is not valid |
 | [`not_found`](not_found.md) | `not_found` | 404 | no | Resource not found |
 | [`conflict`](conflict.md) | `conflict` | 409 | no | Conflicts with the current state |
 | [`no_pulls_left`](no_pulls_left.md) | `conflict` | 409 | no | No draws left |
