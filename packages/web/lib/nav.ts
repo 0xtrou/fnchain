@@ -9,6 +9,7 @@ export const consoleGroups: NavGroup[] = [
       { href: "/app/keys", label: "API keys", icon: "key" },
       { href: "/app/connections", label: "Connected apps", icon: "apps" },
       { href: "/app/usage", label: "Usage", icon: "usage" },
+      { href: "/app/logs", label: "Logs", icon: "book" },
       { href: "/app/feedback", label: "Feedback", icon: "feedback" },
     ],
   },

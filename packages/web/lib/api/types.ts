@@ -189,6 +189,51 @@ export type OAuthClientInfo = {
 
 export type KeyMode = "live" | "test";
 
+// Audit log (ADR-031): the account's requests with their request and response.
+export type LogChannel = "http" | "mcp" | "x402";
+export type LogSort = "ts" | "latency_ms" | "credits" | "status" | "api_id" | "request_id" | "method" | "path" | "key" | "channel" | "mode";
+export type LogRow = {
+  request_id: string;
+  ts: string;
+  mode: KeyMode;
+  method: string;
+  path: string;
+  api_id: string;
+  api_version: number;
+  key_id: string;
+  status: number;
+  error_code: string | null;
+  credits: Mc;
+  latency_ms: number;
+  channel: LogChannel;
+  has_exchange: boolean;
+};
+export type LogFacet = { value: string; count: number }[];
+export type LogFacets = { api: LogFacet; status: LogFacet; key: LogFacet; channel: LogFacet; mode: LogFacet };
+export type LogList = { rows: LogRow[]; next_cursor: string | null; total: number; facets: LogFacets; retention_days: number };
+/** Filters as the read Worker takes them. Lists are sent comma-separated; `from` and `to` are Unix ms. */
+export type LogQuery = {
+  q?: string;
+  api?: string[];
+  status?: string[];
+  key?: string[];
+  channel?: string[];
+  mode?: string[];
+  from?: number;
+  to?: number;
+  sort?: LogSort;
+  dir?: "asc" | "desc";
+  cursor?: string;
+  limit?: number;
+};
+export type LogBody = { text: string; bytes: number; truncated?: boolean; redacted?: boolean };
+export type LogMessage = { method?: string; path?: string; status?: number; headers: Record<string, string>; body: LogBody };
+export type LogDetail = {
+  log: LogRow & { tier?: string; colo?: string; pricing_version?: string };
+  request: LogMessage | null;
+  response: LogMessage | null;
+};
+
 export type SocialProvider = "google" | "apple" | "x";
 export type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null };
 /** WebAuthn options from the auth Worker; byte fields are base64url. */
@@ -255,6 +300,8 @@ export interface Backend {
   // read Worker
   usage(token: string, input: { days: number; mode: KeyMode }): Promise<Usage>;
   usageCalls(token: string, input: { limit: number; mode: KeyMode }): Promise<{ calls: UsageCall[] }>;
+  logs(token: string, query: LogQuery): Promise<LogList>;
+  logDetail(token: string, id: string): Promise<LogDetail>;
   // gateway (feedback Worker behind it), signed in
   feedbackTickets(token: string, query: TicketQuery): Promise<TicketList>;
   feedbackTicket(token: string, id: string): Promise<TicketThread>;

@@ -7,6 +7,7 @@ import { now as envNow } from "../env";
 import { activePromotion, planPerks, planPrice } from "../pricing";
 import { ApiError } from "./errors";
 import { createFeedbackMock } from "./mock-feedback";
+import { createLogsMock } from "./mock-logs";
 import type {
   Account,
   ApiKey,
@@ -631,6 +632,7 @@ export function createMock(opts: MockOptions = {}) {
       return { days: series, by_api, by_key, totals };
     },
     ...createFeedbackMock(clock, authed),
+    ...createLogsMock(clock, authed, () => state.keys),
     async usageCalls(token, { limit, mode }): Promise<{ calls: UsageCall[] }> {
       authed(token);
       const keys = mode === "test" ? state.keys.filter((k) => k.mode === "test") : liveKeys();
