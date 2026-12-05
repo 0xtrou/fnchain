@@ -140,7 +140,7 @@ impl Account {
         Account {
             test: true,
             wallet: Wallet {
-                monthly: p.test_mode.credits_month,
+                monthly: p.test_mode.credits_month.mc(),
                 ..Wallet::default()
             },
             settings: Settings::test(p),
@@ -157,7 +157,7 @@ impl Account {
             && now >= end
         {
             let (_, next) = month_bounds(now);
-            self.wallet.renew(p.test_mode.credits_month, None, now);
+            self.wallet.renew(p.test_mode.credits_month.mc(), None, now);
             self.test_period_end = Some(next);
         }
         self.wallet.expire(now);

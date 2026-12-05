@@ -6,6 +6,7 @@ use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::{FreeGrant, SubscriptionView, Trial};
 use snapfzz_billing_core::gacha::DrawState;
 use snapfzz_shared_core::ApiResult;
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_edge::d1;
 use worker::D1Database;
@@ -160,11 +161,12 @@ pub struct OrderRow {
 }
 
 impl OrderRow {
-    /// The console's `Order`.
+    /// The console's `Order`. `credits` is stored in millicredits and shown as
+    /// a credit string.
     pub fn json(&self) -> Value {
         json!({
             "id": self.id, "kind": self.kind, "status": self.status, "plan_id": self.plan_id,
-            "billing": self.billing, "credits": self.credits, "total_usd_cents": self.total_usd_cents,
+            "billing": self.billing, "credits": self.credits.map(credits_str), "total_usd_cents": self.total_usd_cents,
             "created_at": rfc3339(self.created_at),
         })
     }

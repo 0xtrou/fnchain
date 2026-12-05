@@ -1,11 +1,13 @@
 //! JSON shapes of the console API (`console-api.md` §4) built from config and
-//! account state, so the Worker only serialises them.
+//! account state, so the Worker only serialises them. Account state counts
+//! millicredits; every credit amount leaves here as a credit string (ADR-029).
 
 use crate::account::Account;
 use crate::entitlements::{ActiveBenefit, FreeCounter};
 use crate::quote::{Billing, QuoteContext, quote_plan};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::time::rfc3339;
 
@@ -28,7 +30,7 @@ pub fn pricing_view(p: &Pricing, now: i64) -> Value {
                 "benefit_slots": pl.benefit_slots, "gacha_pulls_month": pl.gacha_pulls_month,
                 "gacha_monthly_guarantee": pl.gacha_monthly_guarantee,
                 "tiers_allowed": pl.tiers_allowed, "priority_queue": pl.priority_queue, "sla": pl.sla,
-                "overage_usd_cents_per_million_credits": pl.overage_usd_per_million_credits * 100,
+                "overage_usd_cents_per_thousand_credits": pl.overage_usd_per_thousand_credits * 100,
                 "price": {
                     "month_usd_cents": price(Billing::Month),
                     "year_usd_cents": year,
@@ -75,7 +77,7 @@ pub fn pricing_view(p: &Pricing, now: i64) -> Value {
         "topup": {
             "min_credits": p.topup.min_credits, "max_credits": p.topup.max_credits,
             "step_credits": p.topup.step_credits, "suggested_credits": p.topup.suggested_credits,
-            "usd_cents_per_million_credits": p.topup.usd_cents_per_million_credits,
+            "usd_cents_per_thousand_credits": p.topup.usd_cents_per_thousand_credits,
         },
     })
 }
@@ -124,11 +126,12 @@ pub fn state_view(a: &Account, now: i64, reservations: i64) -> StateView {
 }
 
 impl StateView {
-    /// The console's `Balance`.
+    /// The console's `Balance`, in credit strings.
     pub fn balance(&self) -> Value {
         json!({
-            "monthly": self.monthly, "bonus": self.bonus, "prepaid": self.prepaid, "total": self.total,
-            "overage_used": self.overage_used, "cap_credits": self.cap_credits,
+            "monthly": credits_str(self.monthly), "bonus": credits_str(self.bonus),
+            "prepaid": credits_str(self.prepaid), "total": credits_str(self.total),
+            "overage_used": credits_str(self.overage_used), "cap_credits": self.cap_credits.map(credits_str),
             "period_end": self.period_end.map(rfc3339),
         })
     }
@@ -156,9 +159,13 @@ mod tests {
         assert_eq!(v["plans"][1]["price"]["year_usd_cents"], 143_040);
         assert_eq!(v["plans"][1]["price"]["year_per_month_usd_cents"], 11_920);
         assert_eq!(
-            v["plans"][0]["overage_usd_cents_per_million_credits"],
+            v["plans"][0]["overage_usd_cents_per_thousand_credits"],
             1_200
         );
+        assert_eq!(v["plans"][0]["credits_month"], "3000");
+        assert_eq!(v["tiers"][0]["credits"], "0.001");
+        assert_eq!(v["tiers"][5]["credits"], Value::Null);
+        assert_eq!(v["topup"]["min_credits"], "1000");
         let unavailable: Vec<_> = v["benefits"]
             .as_array()
             .unwrap()
@@ -190,6 +197,7 @@ mod tests {
             (10, 7, 5, 22, 2)
         );
         assert_eq!(state_view(&a, 100, 0).total, 15, "the lot expired");
-        assert_eq!(s.balance()["total"], 22);
+        assert_eq!(s.balance()["total"], "0.022");
+        assert_eq!(s.balance()["cap_credits"], "0");
     }
 }

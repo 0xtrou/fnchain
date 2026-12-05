@@ -39,10 +39,15 @@ export class AccountDO extends DurableObject {
         const credits = Number(body.list_credits ?? 0);
         const balance = await this.balance();
         if (balance < credits) {
-          return failure(402, "insufficient_credits", "insufficient_credits", `This call needs ${credits} credits; ${balance} remain.`, {
+          // Amounts here are millicredits; the client sees credit strings, as from the real AccountDO.
+          const cr = (mc: number) => {
+            const frac = String(Math.abs(mc) % 1000).padStart(3, "0").replace(/0+$/, "");
+            return `${mc < 0 ? "-" : ""}${Math.floor(Math.abs(mc) / 1000)}${frac ? `.${frac}` : ""}`;
+          };
+          return failure(402, "insufficient_credits", "insufficient_credits", `This call needs ${cr(credits)} credits; ${cr(balance)} remain.`, {
             pay_url: "http://127.0.0.1:3000/pay/ps_dev",
-            credits_required: credits,
-            credits_remaining: balance,
+            credits_required: cr(credits),
+            credits_remaining: cr(balance),
           });
         }
         const id = `res_${crypto.randomUUID().replaceAll("-", "")}`;

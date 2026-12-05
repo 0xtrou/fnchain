@@ -28,7 +28,8 @@ interface Api {
   llm: 'none' | 'optional' | 'multi-provider';
   hard_to_copy: string | null;
   credit_tier: string;
-  credits_per_call: number | null;
+  /** Credits per call as a decimal string ("0.001"), from the tier (ADR-029). `null` when quoted. */
+  credits_per_call: string | null;
   versions?: Version[];
 }
 
@@ -72,10 +73,16 @@ for (const a of apis) {
 const MAX_LIVE = 3;
 const NOTICE_DAYS = 90;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const tiers = new Set(
-  (JSON.parse(readFileSync(join(root, '../pricing/credit-tiers.json'), 'utf8')) as { tiers: { id: string }[] }).tiers.map((t) => t.id),
+const tierCredits = new Map(
+  (JSON.parse(readFileSync(join(root, '../pricing/credit-tiers.json'), 'utf8')) as { tiers: { id: string; credits: string | null }[] }).tiers.map(
+    (t) => [t.id, t.credits] as const,
+  ),
 );
+const tiers = new Set(tierCredits.keys());
 for (const a of apis) {
+  if (tierCredits.has(a.credit_tier) && a.credits_per_call !== tierCredits.get(a.credit_tier)) {
+    errors.push(`${a.id}: credits_per_call must be ${JSON.stringify(tierCredits.get(a.credit_tier))}, the ${a.credit_tier} tier price`);
+  }
   const vs = a.versions ?? [];
   const majors = vs.map((v) => v.major);
   if (new Set(majors).size !== majors.length) errors.push(`${a.id}: duplicate major version`);
@@ -118,7 +125,7 @@ Every planned functional API (input → output). [\`apis.json\`](./apis.json) is
 |---|---|
 | Volume | Estimated relative market call volume. 5 = billions of calls/month industry-wide, 1 = niche. A judgment, not a measurement. |
 | Compute | 1 <5 ms CPU · 2 5–100 ms · 3 0.1–5 s or large files · 4 seconds–minutes in a container · 5 needs GPU |
-| Credits | Credits per call from the tier table in [ADR-003](../../governance/adrs/ADR-003-credit-unit-and-compute-tiers.md). GPU jobs are quoted per job. |
+| Credits | Credits per call from the tier table in [ADR-029](../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md); one credit is USD 0.01. GPU jobs are quoted per job. |
 | Runtime | \`worker\`, \`browser-run\`, \`queue-r2\`, \`container\`, \`external-gpu\` |
 | Deps | External services besides the Worker. \`LLM\` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |

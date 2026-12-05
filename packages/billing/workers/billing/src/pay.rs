@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use snapfzz_billing_core::errors::PAY_LINK_INVALID;
 use snapfzz_billing_core::paylink::{self, PayClaims};
 use snapfzz_billing_core::quote::{Billing, quote_topup};
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_core::{ApiError, ApiResult};
 use snapfzz_shared_edge as edge;
@@ -34,7 +35,7 @@ pub async fn info(env: &Env, token: &str) -> ApiResult<Value> {
             snapfzz_shared_core::pricing::Pricing::get(),
             c.credits.unwrap_or(0),
         )?;
-        out["credits"] = json!(q.credits);
+        out["credits"] = json!(credits_str(q.credits));
         out["amount_usd_cents"] = json!(q.amount_usd_cents);
     } else {
         let input = plan_input(&c)?;

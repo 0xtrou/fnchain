@@ -13,17 +13,17 @@
           "method": "POST",
           "path": "/v1/evm/tx/decode",
           "default_major": 2,
-          "major": 2, "version": "2.1.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+          "major": 2, "version": "2.1.0", "status": "stable", "credit_tier": "instant", "credits": "0.001",
           "input_schema": { "type": "object", "properties": { "tx": { "type": "string" } }, "required": ["tx"] },
           "output_schema": { "type": "object" },
           "example": { "input": { "tx": "0x02" }, "output": { "type": 2 } },
           "errors": ["evm.invalid_hex"],
           "versions": [
-            { "major": 1, "version": "1.4.0", "status": "deprecated", "credit_tier": "instant", "credits": 1,
+            { "major": 1, "version": "1.4.0", "status": "deprecated", "credit_tier": "instant", "credits": "0.001",
               "deprecated_at": "2026-12-01", "sunset_at": "2027-06-01",
               "input_schema": { "type": "object", "properties": { "raw": { "type": "string" } } },
               "output_schema": { "type": "object" }, "example": null, "errors": [] },
-            { "major": 2, "version": "2.1.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+            { "major": 2, "version": "2.1.0", "status": "stable", "credit_tier": "instant", "credits": "0.001",
               "input_schema": { "type": "object", "properties": { "tx": { "type": "string" } }, "required": ["tx"] },
               "output_schema": { "type": "object" },
               "example": { "input": { "tx": "0x02" }, "output": { "type": 2 } }, "errors": ["evm.invalid_hex"] }
@@ -38,7 +38,7 @@
           "path": "/v1/evm/tx/simulate",
           "default_major": 1,
           "versions": [
-            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "light", "credits": 5,
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "light", "credits": "0.005",
               "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
           ]
         }
@@ -57,7 +57,7 @@
           "path": "/v1/evm/abi/encode",
           "default_major": 1,
           "versions": [
-            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": "0.001",
               "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
           ]
         }
@@ -76,7 +76,7 @@
           "path": "/v1/{chain}/tx/build",
           "default_major": 1,
           "versions": [
-            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": "0.001",
               "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
           ]
         },
@@ -89,7 +89,7 @@
           "path": "/v1/multi/tx/lookup",
           "default_major": 1,
           "versions": [
-            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": 1,
+            { "major": 1, "version": "1.0.0", "status": "stable", "credit_tier": "instant", "credits": "0.001",
               "input_schema": { "type": "object" }, "output_schema": { "type": "object" }, "example": null, "errors": [] }
           ]
         }

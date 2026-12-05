@@ -67,7 +67,7 @@ interface Promotion {
 const plansCfg = readJson('packages/pricing/plans.json');
 const plans: Plan[] = plansCfg.plans;
 const annualPct: number = Math.round(plansCfg.annual.discount * 100);
-const topup = plansCfg.topup as { min_credits: number; max_credits: number; suggested_credits: number; usd_cents_per_million_credits: number };
+const topup = plansCfg.topup as { min_credits: number; max_credits: number; suggested_credits: number; usd_cents_per_thousand_credits: number };
 const promotions: Promotion[] = readJson('packages/pricing/promotions.json').promotions;
 
 async function polar<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -95,12 +95,13 @@ const byKey = <T extends Keyed>(items: T[], key: string) => items.find((i) => i.
 
 const envKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '_');
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
-const millions = (credits: number) => `${(credits / 1_000_000).toLocaleString('en-US')}M`;
+// Config amounts are whole credits; one credit is USD 0.01 (ADR-029).
+const grouped = (credits: number) => credits.toLocaleString('en-US');
 
 // ---- Products ------------------------------------------------------------------------------
 
 type Price = { amount_type: string; price_amount?: number; minimum_amount?: number; maximum_amount?: number; preset_amount?: number };
-type Product = Keyed & { recurring_interval: string | null; prices: (Price & { id: string; is_archived?: boolean })[]; is_archived: boolean };
+type Product = Keyed & { description?: string | null; recurring_interval: string | null; prices: (Price & { id: string; is_archived?: boolean })[]; is_archived: boolean };
 
 interface WantProduct {
   key: string;
@@ -118,7 +119,7 @@ function wantedProducts(): WantProduct[] {
     // Same arithmetic as quote_plan in packages/billing/core/src/quote.rs: list minus the annual percentage.
     const yearList = month * 12;
     const year = yearList - Math.floor((yearList * annualPct + 50) / 100);
-    const credits = millions(p.credits_month);
+    const credits = grouped(p.credits_month);
     out.push({
       key: `plan.${p.id}.month`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_MONTH`,
@@ -136,19 +137,19 @@ function wantedProducts(): WantProduct[] {
       price: { amount_type: 'fixed', price_amount: year, price_currency: 'usd' },
     });
   }
-  const perM = topup.usd_cents_per_million_credits;
+  const perK = topup.usd_cents_per_thousand_credits;
   out.push({
     key: 'topup',
     envVar: 'POLAR_PRODUCT_TOPUP',
     name: 'Snapfzz credits',
-    description: `Prepaid credits for Snapfzz APIs, ${usd(perM)} per million. They never expire.`,
+    description: `Prepaid credits for Snapfzz APIs, ${usd(perK)} per 1,000 credits. They never expire.`,
     interval: null,
     price: {
       amount_type: 'custom',
       price_currency: 'usd',
-      minimum_amount: (topup.min_credits / 1_000_000) * perM,
-      maximum_amount: (topup.max_credits / 1_000_000) * perM,
-      preset_amount: (topup.suggested_credits / 1_000_000) * perM,
+      minimum_amount: (topup.min_credits * perK) / 1_000,
+      maximum_amount: (topup.max_credits * perK) / 1_000,
+      preset_amount: (topup.suggested_credits * perK) / 1_000,
     },
   });
   return out;
@@ -184,7 +185,8 @@ async function syncProducts(): Promise<Record<string, string>> {
     if (found.recurring_interval !== w.interval) throw new Error(`${w.key}: interval changed; archive ${found.id} in Polar and run again`);
     const live = found.prices.filter((p) => !p.is_archived);
     const current = live.length === 1 && samePrice(live[0], w.price);
-    if (current && found.name === w.name) {
+    // Descriptions name credit amounts (ADR-029), so a changed description is updated too; prices stay.
+    if (current && found.name === w.name && (found.description ?? '') === w.description) {
       log(`ok ${label}`);
       continue;
     }

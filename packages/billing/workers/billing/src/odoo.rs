@@ -7,6 +7,7 @@ use hmac::{Hmac, Mac};
 use serde_json::{Value, json};
 use sha2::Sha256;
 use snapfzz_shared_core::ApiResult;
+use snapfzz_shared_core::credits::MC_PER_CREDIT;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_edge as edge;
 use worker::{Env, Method};
@@ -23,9 +24,10 @@ pub async fn admin_account(env: &Env, account_id: &str) -> ApiResult<Value> {
     let info = push::account_info(env, account_id).await?;
     let a = info.get("account").cloned().unwrap_or(Value::Null);
     let sub = store::subscription(&db, account_id).await?;
+    // Odoo keeps whole credits (integer fields): millicredits rounded down.
     let credits = push::live_state(env, account_id)
         .await
-        .map_or(0, |s| s.total);
+        .map_or(0, |s| s.total.div_euclid(MC_PER_CREDIT));
     let (keys, last) = store::key_stats(&db, account_id).await;
     Ok(json!({
         "id": a.get("id"), "email": a.get("email"), "name": a.get("name"), "created_at": a.get("created_at"),
@@ -36,9 +38,11 @@ pub async fn admin_account(env: &Env, account_id: &str) -> ApiResult<Value> {
     }))
 }
 
+/// `AdminOrder`: the console `Order` with whole credits, as Odoo stores them.
 pub fn admin_order(o: &OrderRow) -> Value {
     let mut v = o.json();
     v["account_id"] = json!(o.account_id);
+    v["credits"] = json!(o.credits.map(|c| c.div_euclid(MC_PER_CREDIT)));
     v
 }
 

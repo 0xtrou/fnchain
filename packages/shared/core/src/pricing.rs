@@ -1,6 +1,7 @@
 //! Pricing config (`packages/pricing/*.json`) compiled into the binary
 //! (ADR-010: prices, credits and odds come only from config).
 
+use crate::credits::Credits;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::sync::OnceLock;
@@ -15,7 +16,8 @@ const PROMOTIONS_JSON: &str = include_str!("../../../pricing/promotions.json");
 pub struct Tier {
     pub id: String,
     pub label: String,
-    pub credits: Option<i64>,
+    /// Credits per call (`"0.001"` in config); `None` for quoted tiers.
+    pub credits: Option<Credits>,
     #[serde(default)]
     pub quoted: bool,
 }
@@ -25,8 +27,9 @@ pub struct Plan {
     pub id: String,
     pub name: String,
     pub price_usd_month: i64,
-    pub credits_month: i64,
-    pub overage_usd_per_million_credits: i64,
+    pub credits_month: Credits,
+    /// Overage price in whole USD per 1,000 credits.
+    pub overage_usd_per_thousand_credits: i64,
     pub benefit_slots: i64,
     pub gacha_pulls_month: i64,
     pub gacha_monthly_guarantee: Option<String>,
@@ -54,7 +57,7 @@ impl Annual {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestMode {
-    pub credits_month: i64,
+    pub credits_month: Credits,
     pub rate_limit_rps: i64,
     pub tiers_allowed: Vec<String>,
 }
@@ -62,13 +65,13 @@ pub struct TestMode {
 /// Prepaid credit top-ups (`plans.json` `topup`).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Topup {
-    pub min_credits: i64,
-    pub max_credits: i64,
+    pub min_credits: Credits,
+    pub max_credits: Credits,
     /// Credits are bought in whole steps, so every amount is exact in cents.
-    pub step_credits: i64,
-    pub suggested_credits: i64,
-    /// The credit price: USD cents per million credits.
-    pub usd_cents_per_million_credits: i64,
+    pub step_credits: Credits,
+    pub suggested_credits: Credits,
+    /// The credit price: USD cents per 1,000 credits (= per 1,000,000 mc).
+    pub usd_cents_per_thousand_credits: i64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -149,7 +152,7 @@ pub enum RewardEffect {
         value: f64,
     },
     CreditsFlat {
-        value: i64,
+        value: Credits,
     },
     BenefitTrial {
         benefit: String,
@@ -317,9 +320,9 @@ impl Pricing {
     pub fn tier(&self, id: &str) -> Option<&Tier> {
         self.tiers.iter().find(|t| t.id == id)
     }
-    /// Credits per call for a tier; `None` for quoted tiers.
-    pub fn tier_credits(&self, id: &str) -> Option<i64> {
-        self.tier(id).and_then(|t| t.credits)
+    /// Millicredits per call for a tier; `None` for quoted tiers.
+    pub fn tier_mc(&self, id: &str) -> Option<i64> {
+        self.tier(id).and_then(|t| t.credits).map(Credits::mc)
     }
     pub fn plan(&self, id: &str) -> Option<&Plan> {
         self.plans.iter().find(|p| p.id == id)
@@ -349,14 +352,18 @@ mod tests {
     fn loads() {
         let p = Pricing::get();
         assert_eq!(p.plans.len(), 3);
-        assert_eq!(p.tier_credits("instant"), Some(1));
-        assert_eq!(p.tier_credits("gpu"), None);
+        assert_eq!(p.tier_mc("instant"), Some(1));
+        assert_eq!(p.tier_mc("container"), Some(500));
+        assert_eq!(p.tier_mc("gpu"), None);
+        assert_eq!(p.plan("lite").unwrap().credits_month.mc(), 3_000_000);
+        assert_eq!(p.test_mode.credits_month.mc(), 100_000);
         assert_eq!(p.gacha.rarities.iter().map(|r| r.weight).sum::<i64>(), 100);
         assert_eq!(p.version.len(), 12);
         assert_eq!(p.annual.discount_pct(), 20);
         assert!(p.benefit("wallet_x2").unwrap().effect.implemented());
         assert_eq!(RewardEffect::bps(0.15), 1500);
-        assert_eq!(p.topup.usd_cents_per_million_credits, 1200);
+        assert_eq!(p.topup.usd_cents_per_thousand_credits, 1200);
+        assert_eq!(p.topup.min_credits.to_string(), "1000");
         assert!(p.bundle("launch_pack").is_some());
     }
 }

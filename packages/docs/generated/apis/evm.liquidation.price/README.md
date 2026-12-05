@@ -16,4 +16,4 @@ Each major version is its own product, with its own price, docs and support date
 
 | Version | Status | Tier | Credits | Released | Deprecated | Sunset |
 |---|---|---|---|---|---|---|
-| [v1](v1.md) (1.0.0) | beta | `instant` | 1 | 2026-12-05 | - | - |
+| [v1](v1.md) (1.0.0) | beta | `instant` | 0.001 | 2026-12-05 | - | - |

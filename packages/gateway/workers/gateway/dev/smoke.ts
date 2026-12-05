@@ -22,9 +22,18 @@ interface Api {
 const root = resolve(import.meta.dir, "../../../..");
 const catalog = JSON.parse(readFileSync(resolve(root, "catalog/apis.json"), "utf8")) as { apis: Api[] };
 const tiers = JSON.parse(readFileSync(resolve(root, "pricing/credit-tiers.json"), "utf8")) as {
-  tiers: { id: string; credits: number | null }[];
+  tiers: { id: string; credits: string | null }[];
 };
-const price = (tier: string) => tiers.tiers.find((t) => t.id === tier)?.credits ?? 0;
+/** Tier price in millicredits: config holds credit strings ("0.005", ADR-029). */
+const price = (tier: string) => {
+  const [whole = "0", frac = ""] = (tiers.tiers.find((t) => t.id === tier)?.credits ?? "0").split(".");
+  return Number(whole) * 1000 + Number(frac.padEnd(3, "0"));
+};
+/** Millicredits as the credit string the gateway sends in `X-Credits-*`. */
+const cr = (mc: number) => {
+  const frac = String(Math.abs(mc) % 1000).padStart(3, "0").replace(/0+$/, "");
+  return `${mc < 0 ? "-" : ""}${Math.floor(Math.abs(mc) / 1000)}${frac ? `.${frac}` : ""}`;
+};
 
 const api = catalog.apis.find((a) => a.chain === "evm" && a.versions?.length && !a.endpoint.includes("(job"));
 if (!api?.versions) throw new Error("no EVM API with versions in packages/catalog/apis.json");
@@ -89,9 +98,9 @@ let balance = 100;
   const { res, json, h } = first;
   check("success 200 and echo", res.status === 200 && json.echo?.hello === "world", json);
   check("X-Api-Version", (h("x-api-version") ?? "").startsWith(`${api.id}@${defaultVersion.major}`), h("x-api-version"));
-  check("X-Credits-Used is the version's tier price", h("x-credits-used") === String(cost), h("x-credits-used"));
+  check("X-Credits-Used is the version's tier price", h("x-credits-used") === cr(cost), h("x-credits-used"));
   balance -= cost;
-  check("X-Credits-Remaining", h("x-credits-remaining") === String(balance), h("x-credits-remaining"));
+  check("X-Credits-Remaining", h("x-credits-remaining") === cr(balance), h("x-credits-remaining"));
   check("X-Feedback-Url", (h("x-feedback-url") ?? "").startsWith(`${GATEWAY}/v1/feedback/fb.`), h("x-feedback-url"));
   check("CORS on responses", h("access-control-allow-origin") === "*");
   check("no Deprecation on the current version", h("deprecation") === null);
@@ -105,7 +114,7 @@ for (const [fail, status, code] of [
 ] as const) {
   const r = await call({ fail });
   check(`upstream ${fail} -> ${status} ${code}`, r.res.status === status && r.json.error.code === code, r.json);
-  check(`  charged nothing, balance back to ${balance}`, r.h("x-credits-used") === "0" && r.h("x-credits-remaining") === String(balance), [r.h("x-credits-used"), r.h("x-credits-remaining")]);
+  check(`  charged nothing, balance back to ${balance}`, r.h("x-credits-used") === "0" && r.h("x-credits-remaining") === cr(balance), [r.h("x-credits-used"), r.h("x-credits-remaining")]);
   check("  error has feedback_url and request_id", !!r.json.error.feedback_url && r.json.error.request_id === r.rid);
 }
 {
@@ -123,7 +132,7 @@ for (const [fail, status, code] of [
     const d = await call({ v: "old" }, { headers: { "snapfzz-version": String(deprecated.major) } });
     check("pinned deprecated major still served", d.res.status === 200 && (d.h("x-api-version") ?? "").includes(`@${deprecated.major}`), d.json);
     check("Deprecation and Sunset headers", !!d.h("deprecation") && (deprecated.sunset_at ? !!d.h("sunset") : true), [d.h("deprecation"), d.h("sunset")]);
-    check("deprecated major priced by its own tier", d.h("x-credits-used") === String(price(deprecated.credit_tier)), d.h("x-credits-used"));
+    check("deprecated major priced by its own tier", d.h("x-credits-used") === cr(price(deprecated.credit_tier)), d.h("x-credits-used"));
     balance -= price(deprecated.credit_tier);
   }
 }

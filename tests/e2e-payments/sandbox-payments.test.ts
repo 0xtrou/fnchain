@@ -19,9 +19,18 @@ const ON = process.env.SNAPFZZ_PAYMENTS_E2E === '1';
 const PORTS = { gateway: 8787, identity: 8788, billing: 8789 } as const;
 const url = (n: keyof typeof PORTS) => `http://127.0.0.1:${PORTS[n]}`;
 const plans = JSON.parse(readFileSync(join(ROOT, 'packages/pricing/plans.json'), 'utf8')).plans as { id: string; credits_month: number }[];
-const tiers = JSON.parse(readFileSync(join(ROOT, 'packages/pricing/credit-tiers.json'), 'utf8')).tiers as { id: string; credits: number }[];
-const PRO = plans.find((p) => p.id === 'pro')?.credits_month ?? 0;
-const INSTANT = tiers.find((t) => t.id === 'instant')?.credits ?? 0;
+const tiers = JSON.parse(readFileSync(join(ROOT, 'packages/pricing/credit-tiers.json'), 'utf8')).tiers as { id: string; credits: string | null }[];
+/** Credit strings (`"2999.995"`, ADR-029) and whole-credit config numbers as integer millicredits. */
+function mc(c: string | number | null | undefined): number {
+  if (typeof c === 'number') return c * 1000;
+  const m = /^(-?)(\d+)(?:\.(\d{1,3}))?$/.exec(c ?? '');
+  if (!m) throw new Error(`not a credit amount: ${JSON.stringify(c)}`);
+  const v = Number(m[2]) * 1000 + Number((m[3] ?? '').padEnd(3, '0'));
+  return m[1] ? -v : v;
+}
+const PRO = mc(plans.find((p) => p.id === 'pro')?.credits_month ?? 0);
+const INSTANT = mc(tiers.find((t) => t.id === 'instant')?.credits ?? '0');
+const TOPUP = 1_000;
 const TX = '0x02f8b001078459682f008506fc23ac0082fde894a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4880b844a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e8c080a0494b0c0692c06f6b5cf7110f6b0dbe9b9c92677b9b47dc1bf5dd84df5b5713c5a0594c74aba079c68cf42a60541fd3eac9992e0f0d66e051881968c7824353c43c';
 
 type Reply = { status: number; json: any; text: string };
@@ -61,7 +70,12 @@ async function newAccount(): Promise<Account> {
   const key = (await http(url('identity'), '/v1/keys', { token: session, body: { name: 'payments e2e', mode: 'live' } })).json.secret as string;
   return { session, key };
 }
-const billing = async (a: Account) => (await http(url('billing'), '/v1/billing', { token: a.session })).json;
+/** `GET /v1/billing` with the live balance in millicredits. */
+const billing = async (a: Account) => {
+  const j = (await http(url('billing'), '/v1/billing', { token: a.session })).json;
+  for (const k of ['monthly', 'bonus', 'prepaid', 'total', 'overage_used'] as const) j.balance[k] = mc(j.balance[k]);
+  return j;
+};
 const callApi = (key: string, tx: string) =>
   fetch(`${url('gateway')}/v1/evm/tx/decode`, { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ tx }) });
 
@@ -92,7 +106,7 @@ describe.skipIf(!ON)('payments through the Polar sandbox', () => {
   test('2. a call spends credits; a failed call is free', async () => {
     const ok = await callApi(a.key, TX);
     expect(ok.status).toBe(200);
-    expect(ok.headers.get('x-credits-used')).toBe(String(INSTANT));
+    expect(mc(ok.headers.get('x-credits-used'))).toBe(INSTANT);
     const bad = await callApi(a.key, '0xzz');
     expect(bad.status).toBe(400);
     expect(bad.headers.get('x-credits-used') ?? '0').toBe('0');
@@ -103,15 +117,15 @@ describe.skipIf(!ON)('payments through the Polar sandbox', () => {
     monthly = b.balance.monthly;
   }, 60_000);
 
-  test('3. top-up of 1,000,000 credits adds prepaid credits', async () => {
-    const t = await http(url('billing'), '/v1/billing/topup', { token: a.session, body: { credits: 1_000_000 } });
+  test('3. top-up of 1,000 credits adds prepaid credits', async () => {
+    const t = await http(url('billing'), '/v1/billing/topup', { token: a.session, body: { credits: TOPUP } });
     expect(t.status, t.text).toBe(200);
     const c = await checkoutOf(t.json.checkout_url);
     expect(c.total_amount).toBe(t.json.amount_usd_cents ?? c.total_amount);
     await payCheckout(t.json.checkout_url);
     const b = await until('the prepaid credits', async () => {
       const s = await billing(a);
-      return s.balance.prepaid === 1_000_000 ? s : undefined;
+      return s.balance.prepaid === mc(TOPUP) ? s : undefined;
     });
     expect(b.balance.monthly).toBe(monthly);
   }, 240_000);

@@ -4,6 +4,7 @@ use crate::data::{Action, McpData, Resource, Ver, search};
 use crate::errors;
 use serde_json::{Map, Value, json};
 use snapfzz_shared_core::catalog::{CHAINS, parse_major};
+use snapfzz_shared_core::credits::Credits;
 use snapfzz_shared_core::{ApiError, ErrorDef};
 
 pub const LIST_RESOURCES: &str = "list_resources";
@@ -315,11 +316,11 @@ pub struct GatewayReply {
     pub sunset: Option<String>,
 }
 
-fn number_or_text(v: &Option<String>) -> Value {
-    match v {
-        Some(s) => s.parse::<i64>().map_or_else(|_| json!(s), |n| json!(n)),
-        None => Value::Null,
-    }
+/// An `X-Credits-*` header as a credit string (`"0.001"`), or null.
+fn credits_or_null(v: &Option<String>) -> Value {
+    v.as_deref()
+        .and_then(Credits::parse)
+        .map_or(Value::Null, |c| json!(c))
 }
 
 /// Turn the gateway's answer into the tool result (ADR-022 §1, ADR-026):
@@ -336,8 +337,8 @@ pub fn invoke_result(plan: &InvokePlan, reply: &GatewayReply) -> Value {
     });
     let mut meta = json!({
         "api_id": plan.api_id, "status": reply.status, "request_id": reply.request_id,
-        "api_version": reply.api_version, "credits_used": number_or_text(&reply.credits_used),
-        "credits_remaining": number_or_text(&reply.credits_remaining), "feedback_url": feedback,
+        "api_version": reply.api_version, "credits_used": credits_or_null(&reply.credits_used),
+        "credits_remaining": credits_or_null(&reply.credits_remaining), "feedback_url": feedback,
     });
     for (k, v) in [
         ("deprecation", &reply.deprecation),

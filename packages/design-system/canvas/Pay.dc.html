@@ -32,9 +32,9 @@ class Component extends DCLogic {
   constructor(p){ super(p); this.state = { opt: 't10', pay: 'card' }; }
   baseVals() {
     const O = [
-      { id: 't10', title: 'Top up 1,000,000 credits', sub: 'Never expire', price: '$10.00' },
-      { id: 't50', title: 'Top up 5,000,000 credits', sub: 'Never expire', price: '$50.00' },
-      { id: 'max', title: 'Upgrade to Max', sub: '100M credits a month, prorated today', price: '$599.00 /month' }
+      { id: 't10', title: 'Top up 1,000 credits', sub: 'Never expire', price: '$10.00' },
+      { id: 't50', title: 'Top up 5,000 credits', sub: 'Never expire', price: '$50.00' },
+      { id: 'max', title: 'Upgrade to Max', sub: '100,000 credits a month, prorated today', price: '$599.00 /month' }
     ];
     const M = [ { id: 'card', title: 'Card', sub: 'Apple Pay, Google Pay' }, { id: 'usdc', title: 'USDC or USDT', sub: '+5% credits' } ];
     const o = O.find(x => x.id === this.state.opt);

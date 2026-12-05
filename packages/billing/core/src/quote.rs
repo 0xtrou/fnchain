@@ -61,6 +61,7 @@ pub struct PlanQuote {
     pub total_usd_cents: i64,
     pub promotion_id: Option<String>,
     pub promotion_months: Option<i64>,
+    /// Millicredits granted each month.
     pub credits_month: i64,
     /// Part of `discount_usd_cents` that comes from a won next-invoice discount.
     pub next_invoice_discount_usd_cents: i64,
@@ -141,7 +142,7 @@ pub fn quote_plan(
             Billing::Year => 12,
             Billing::Month => o.duration_months,
         }),
-        credits_month: plan.credits_month,
+        credits_month: plan.credits_month.mc(),
         next_invoice_discount_usd_cents: next,
     })
 }
@@ -172,13 +173,17 @@ pub fn renewal_floor_cents(
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TopupQuote {
+    /// Millicredits bought.
     pub credits: i64,
     pub amount_usd_cents: i64,
 }
 
+/// A top-up of `credits` millicredits: inside the config limits and a whole
+/// number of steps.
 pub fn quote_topup(p: &Pricing, credits: i64) -> ApiResult<TopupQuote> {
     let t = &p.topup;
-    if credits < t.min_credits || credits > t.max_credits || credits % t.step_credits != 0 {
+    let step = t.step_credits.mc().max(1);
+    if credits < t.min_credits.mc() || credits > t.max_credits.mc() || credits % step != 0 {
         return Err(ApiError::new(
             &TOPUP_OUT_OF_RANGE,
             format!(
@@ -187,12 +192,13 @@ pub fn quote_topup(p: &Pricing, credits: i64) -> ApiResult<TopupQuote> {
             ),
         )
         .with_field("credits")
-        .with("min_credits", t.min_credits)
-        .with("max_credits", t.max_credits)
-        .with("step_credits", t.step_credits));
+        .with("min_credits", t.min_credits.to_string())
+        .with("max_credits", t.max_credits.to_string())
+        .with("step_credits", t.step_credits.to_string()));
     }
-    // Ceiling, so a step never costs a fraction of a cent less than list.
-    let amount = (credits * t.usd_cents_per_million_credits + 999_999) / 1_000_000;
+    // Cents per 1,000 credits is cents per 1,000,000 mc. Ceiling, so a step
+    // never costs a fraction of a cent less than list.
+    let amount = (credits * t.usd_cents_per_thousand_credits + 999_999) / 1_000_000;
     Ok(TopupQuote {
         credits,
         amount_usd_cents: amount,

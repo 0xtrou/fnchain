@@ -8,6 +8,7 @@ use serde_json::{Value, json};
 use snapfzz_billing_core::errors::{DEV_PAYMENTS_OFF, ORDER_NOT_PAYABLE};
 use snapfzz_billing_core::polar;
 use snapfzz_billing_core::quote::{Billing, renewal_floor_cents};
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_core::{ApiError, ApiResult, codes};
@@ -54,7 +55,7 @@ pub async fn page(req: &Request, env: &Env, order_id: &str) -> ApiResult<Respons
         .ok_or_else(|| ApiError::of(&codes::NOT_FOUND))?;
     let back = safe_return(query(req, "return"), env);
     let what = match o.kind.as_str() {
-        "topup" => format!("{} credits", o.credits.unwrap_or(0)),
+        "topup" => format!("{} credits", credits_str(o.credits.unwrap_or(0))),
         _ => format!(
             "{} plan, billed by the {}",
             o.plan_id.clone().unwrap_or_default().to_uppercase(),

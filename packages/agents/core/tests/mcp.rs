@@ -175,7 +175,7 @@ fn list_actions_and_unknown_resource() {
     assert_eq!(a[0]["default_version"], 2);
     assert_eq!(a[0]["versions"], json!([1, 2]));
     assert_eq!(a[1]["tier"], "light");
-    assert_eq!(a[1]["credits"], 5);
+    assert_eq!(a[1]["credits"], "0.005");
     let miss = call(
         &d,
         "list_resource_actions",
@@ -308,8 +308,8 @@ fn invoke_result_carries_summary_meta_and_errors() {
         body: json!({ "summary": "Type 2 transfer of 1 ETH", "type": 2 }),
         request_id: Some("req_1".into()),
         api_version: Some("evm.tx.decode@2.1.0".into()),
-        credits_used: Some("1".into()),
-        credits_remaining: Some("999".into()),
+        credits_used: Some("0.001".into()),
+        credits_remaining: Some("2999.995".into()),
         feedback_url: Some("https://api.example/v1/feedback/fb.x".into()),
         ..GatewayReply::default()
     };
@@ -321,8 +321,8 @@ fn invoke_result_carries_summary_meta_and_errors() {
         r["_meta"]["feedback_url"],
         "https://api.example/v1/feedback/fb.x"
     );
-    assert_eq!(r["_meta"]["credits_used"], 1);
-    assert_eq!(r["_meta"]["credits_remaining"], 999);
+    assert_eq!(r["_meta"]["credits_used"], "0.001");
+    assert_eq!(r["_meta"]["credits_remaining"], "2999.995");
     assert_eq!(r["_meta"]["api_version"], "evm.tx.decode@2.1.0");
 
     let no_summary = GatewayReply {
@@ -349,7 +349,7 @@ fn invoke_result_carries_summary_meta_and_errors() {
         r["_meta"]["feedback_url"],
         "https://api.example/v1/feedback/fb.y"
     );
-    assert_eq!(r["_meta"]["credits_used"], 0);
+    assert_eq!(r["_meta"]["credits_used"], "0");
     assert!(
         r["content"][0]["text"]
             .as_str()

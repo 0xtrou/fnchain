@@ -8,7 +8,7 @@
     <field name="list_price">29</field>
     <field name="sale_ok">True</field>
     <field name="purchase_ok">False</field>
-    <field name="description_sale">3,000,000 credits a month</field>
+    <field name="description_sale">3,000 credits a month</field>
   </record>
   <record id="product_lite_year" model="product.template">
     <field name="name">Lite (yearly)</field>
@@ -17,7 +17,7 @@
     <field name="list_price">278.4</field>
     <field name="sale_ok">True</field>
     <field name="purchase_ok">False</field>
-    <field name="description_sale">3,000,000 credits a month</field>
+    <field name="description_sale">3,000 credits a month</field>
   </record>
   <record id="product_pro_month" model="product.template">
     <field name="name">Pro (monthly)</field>
@@ -26,7 +26,7 @@
     <field name="list_price">149</field>
     <field name="sale_ok">True</field>
     <field name="purchase_ok">False</field>
-    <field name="description_sale">20,000,000 credits a month</field>
+    <field name="description_sale">20,000 credits a month</field>
   </record>
   <record id="product_pro_year" model="product.template">
     <field name="name">Pro (yearly)</field>
@@ -35,7 +35,7 @@
     <field name="list_price">1430.4</field>
     <field name="sale_ok">True</field>
     <field name="purchase_ok">False</field>
-    <field name="description_sale">20,000,000 credits a month</field>
+    <field name="description_sale">20,000 credits a month</field>
   </record>
   <record id="product_max_month" model="product.template">
     <field name="name">Max (monthly)</field>
@@ -44,7 +44,7 @@
     <field name="list_price">599</field>
     <field name="sale_ok">True</field>
     <field name="purchase_ok">False</field>
-    <field name="description_sale">100,000,000 credits a month</field>
+    <field name="description_sale">100,000 credits a month</field>
   </record>
   <record id="product_max_year" model="product.template">
     <field name="name">Max (yearly)</field>
@@ -53,7 +53,7 @@
     <field name="list_price">5750.4</field>
     <field name="sale_ok">True</field>
     <field name="purchase_ok">False</field>
-    <field name="description_sale">100,000,000 credits a month</field>
+    <field name="description_sale">100,000 credits a month</field>
   </record>
   <record id="product_topup" model="product.template">
     <field name="name">Credit top-up</field>

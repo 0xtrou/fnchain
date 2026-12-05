@@ -3,6 +3,7 @@
 
 use serde_json::Value;
 use snapfzz_shared_core::catalog::{ApiVersion, VersionStatus};
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::feedback::{self, Claims};
 use snapfzz_shared_core::time;
 
@@ -12,8 +13,9 @@ pub struct ResponseMeta {
     pub request_id: String,
     /// `id@semver` of the version that answered; only on success.
     pub api_version: Option<String>,
+    /// Millicredits; the headers carry credit strings (`0.001`, ADR-029).
     pub credits_used: i64,
-    /// Unknown until the account has been reached.
+    /// Millicredits. Unknown until the account has been reached.
     pub credits_remaining: Option<i64>,
     pub feedback_url: String,
     /// `Deprecation` and `Sunset` values for deprecated versions.
@@ -24,14 +26,14 @@ impl ResponseMeta {
     pub fn headers(&self) -> Vec<(&'static str, String)> {
         let mut h = vec![
             ("X-Request-Id", self.request_id.clone()),
-            ("X-Credits-Used", self.credits_used.to_string()),
+            ("X-Credits-Used", credits_str(self.credits_used)),
             ("X-Feedback-Url", self.feedback_url.clone()),
         ];
         if let Some(v) = &self.api_version {
             h.push(("X-Api-Version", v.clone()));
         }
         if let Some(r) = self.credits_remaining {
-            h.push(("X-Credits-Remaining", r.to_string()));
+            h.push(("X-Credits-Remaining", credits_str(r)));
         }
         if let Some((deprecation, sunset)) = &self.deprecation {
             h.push(("Deprecation", deprecation.clone()));
@@ -171,7 +173,7 @@ mod tests {
             request_id: "req_1".into(),
             api_version: Some("evm.tx.batch@1.0.0".into()),
             credits_used: 1,
-            credits_remaining: Some(99),
+            credits_remaining: Some(2_999_995),
             feedback_url: "https://api/v1/feedback/fb.x".into(),
             deprecation: Some(("true".into(), Some("Fri, 01 Jan 2027 00:00:00 GMT".into()))),
         };
@@ -179,8 +181,8 @@ mod tests {
         let get = |k: &str| h.iter().find(|(n, _)| *n == k).map(|(_, v)| v.as_str());
         assert_eq!(get("X-Request-Id"), Some("req_1"));
         assert_eq!(get("X-Api-Version"), Some("evm.tx.batch@1.0.0"));
-        assert_eq!(get("X-Credits-Used"), Some("1"));
-        assert_eq!(get("X-Credits-Remaining"), Some("99"));
+        assert_eq!(get("X-Credits-Used"), Some("0.001"));
+        assert_eq!(get("X-Credits-Remaining"), Some("2999.995"));
         assert_eq!(get("Deprecation"), Some("true"));
         assert!(get("Sunset").is_some());
         let bare = ResponseMeta {

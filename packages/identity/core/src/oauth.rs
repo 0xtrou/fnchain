@@ -7,6 +7,7 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::credits::MC_PER_CREDIT;
 use snapfzz_shared_core::{ApiError, ErrorDef, ids};
 use std::sync::OnceLock;
 
@@ -520,30 +521,30 @@ pub fn parse_cimd(client_id: &str, doc: &Value) -> Result<ClientMeta, ApiError> 
     parse_client_metadata(doc)
 }
 
-/// Credits in one USD cent, from the credit reference value in
-/// `packages/pricing/credit-tiers.json` (one credit is `credit_reference_usd`).
-pub fn credits_per_usd_cent() -> i64 {
+/// Millicredits in one USD cent, from `credit_reference_usd_cents` in
+/// `packages/pricing/credit-tiers.json` (one credit is that many cents, ADR-029).
+pub fn mc_per_usd_cent() -> i64 {
     static N: OnceLock<i64> = OnceLock::new();
     *N.get_or_init(|| {
         let v: Value = serde_json::from_str(include_str!("../../../pricing/credit-tiers.json"))
             .unwrap_or(Value::Null);
-        let usd = v
-            .get("credit_reference_usd")
-            .and_then(Value::as_f64)
-            .filter(|u| *u > 0.0)
-            .unwrap_or(1e-5);
-        (0.01 / usd).round() as i64
+        let cents = v
+            .get("credit_reference_usd_cents")
+            .and_then(Value::as_i64)
+            .filter(|c| *c > 0)
+            .unwrap_or(1);
+        (MC_PER_CREDIT / cents).max(1)
     })
 }
 
-/// A daily limit in USD cents as credits.
+/// A daily limit in USD cents as millicredits.
 pub fn daily_limit_credits(usd_cents: i64) -> i64 {
-    usd_cents.saturating_mul(credits_per_usd_cent())
+    usd_cents.saturating_mul(mc_per_usd_cent())
 }
 
-/// USD cents spent for credits (rounded down).
-pub fn credits_to_usd_cents(credits: i64) -> i64 {
-    credits / credits_per_usd_cent().max(1)
+/// USD cents spent for millicredits (rounded down).
+pub fn credits_to_usd_cents(mc: i64) -> i64 {
+    mc / mc_per_usd_cent()
 }
 
 #[cfg(test)]
@@ -748,7 +749,7 @@ mod tests {
 
     #[test]
     fn limits() {
-        assert_eq!(credits_per_usd_cent(), 1000);
+        assert_eq!(mc_per_usd_cent(), 1000);
         assert_eq!(daily_limit_credits(500), 500_000);
         assert_eq!(credits_to_usd_cents(2_999), 2);
     }
