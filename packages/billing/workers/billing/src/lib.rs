@@ -36,7 +36,10 @@ async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Respo
     let started = edge::now_ms();
     let path = req.path();
     let method = req.method();
-    let result = route(&mut req, &env, &method, &path, &rid).await;
+    let result = match edge::check_environment(&env) {
+        Ok(()) => route(&mut req, &env, &method, &path, &rid).await,
+        Err(e) => Err(e),
+    };
     let status = match &result {
         Ok(r) => r.status_code(),
         Err(e) => e.status(),
@@ -45,15 +48,15 @@ async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Respo
     edge::log(
         DOMAIN,
         "request",
-        json!({ "method": method.to_string(), "path": path, "status": status, "code": code,
-            "request_id": rid, "latency_ms": edge::now_ms() - started }),
+        json!({ "method": method.to_string(), "path": edge::loggable_path(&path), "status": status,
+            "code": code, "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
     // Events queued by this request go out after the response.
     let env2 = env.clone();
     ctx.wait_until(async move {
         let _ = odoo::flush(&env2).await;
     });
-    edge::respond(result, &rid)
+    edge::respond(result, DOMAIN, &rid)
 }
 
 /// The platform's only cron trigger: runs the tasks due on this tick (DEC-035).
@@ -133,7 +136,6 @@ async fn route(
             ok(rid, 200, &json!({ "task_id": task_id, "result": out }))
         }
         (_, ["internal", "do", account, mode, call @ ..]) => {
-            edge::require_internal(req, env)?;
             passthrough(req, env, account, mode, call, method.clone()).await
         }
 
@@ -160,9 +162,11 @@ async fn passthrough(
     if mode != "live" && mode != "test" {
         return Err(ApiError::invalid("mode", "Use live or test."));
     }
+    // The signature covers the body, so it is checked when the body is read.
     let body: Option<Value> = if method == Method::Post {
-        Some(edge::read_json(req).await?)
+        Some(edge::read_internal_json(req, env, edge::MAX_SMALL_BODY).await?)
     } else {
+        edge::require_internal(req, env)?;
         None
     };
     let path = format!("/{}", call.join("/"));
@@ -223,7 +227,7 @@ async fn signed_in(
             ok(rid, 200, &checkout::checkout_json(&url, &order, Some(&q)))
         }
         (Method::Post, ["v1", "billing", "topup"]) => {
-            let input: checkout::TopupInput = edge::read_json(req).await?;
+            let input: checkout::TopupInput = edge::read_small_json(req).await?;
             let order = checkout::topup_order(env, &db, acc, input.credits, "dashboard").await?;
             let url = checkout::start(
                 env,

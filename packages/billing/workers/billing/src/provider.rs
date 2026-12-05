@@ -13,8 +13,10 @@ use worker::{Env, Method};
 pub const DEV: &str = "dev";
 pub const POLAR: &str = "polar";
 
+/// The dev provider needs dev mode (`ENVIRONMENT=dev` and `DEV_MODE=1`) and
+/// `DEV_PAYMENTS=1`. An unknown environment counts as not dev.
 pub fn dev_enabled(env: &Env) -> bool {
-    edge::var(env, "DEV_PAYMENTS").as_deref() == Some("1")
+    edge::dev_mode(env).unwrap_or(false) && edge::var(env, "DEV_PAYMENTS").as_deref() == Some("1")
 }
 
 /// The provider new checkouts use.
@@ -79,6 +81,19 @@ fn env_key(s: &str) -> String {
         .collect()
 }
 
+/// The env var that holds the Polar product for a purchase.
+fn product_var(kind: &str, plan: &str, billing: &str) -> String {
+    match kind {
+        "subscription" => format!("POLAR_PRODUCT_{}_{}", env_key(plan), env_key(billing)),
+        _ => "POLAR_PRODUCT_TOPUP".to_string(),
+    }
+}
+
+/// The Polar product a payment for this purchase must be for.
+pub fn expected_product(env: &Env, kind: &str, plan: &str, billing: &str) -> Option<String> {
+    edge::var(env, &product_var(kind, plan, billing)).filter(|v| !v.is_empty())
+}
+
 fn unavailable(message: impl Into<String>) -> ApiError {
     ApiError::new(&CHECKOUT_UNAVAILABLE, message)
 }
@@ -92,17 +107,12 @@ async fn polar_checkout(
     let token = edge::secret(env, "POLAR_ACCESS_TOKEN")
         .map_err(|_| unavailable("Polar is not configured."))?;
     let base = edge::var(env, "POLAR_API_BASE").unwrap_or_else(|| "https://api.polar.sh".into());
-    let (product_var, billing) = match order.kind.as_str() {
-        "subscription" => {
-            let plan = order.plan_id.clone().unwrap_or_default();
-            let billing = order.billing.clone().unwrap_or_default();
-            (
-                format!("POLAR_PRODUCT_{}_{}", env_key(&plan), env_key(&billing)),
-                billing,
-            )
-        }
-        _ => ("POLAR_PRODUCT_TOPUP".to_string(), String::new()),
-    };
+    let billing = order.billing.clone().unwrap_or_default();
+    let product_var = product_var(
+        &order.kind,
+        order.plan_id.as_deref().unwrap_or_default(),
+        &billing,
+    );
     let product = edge::var(env, &product_var)
         .filter(|v| !v.is_empty())
         .ok_or_else(|| unavailable(format!("No Polar product is set for {product_var}.")))?;
@@ -111,6 +121,8 @@ async fn polar_checkout(
         "external_customer_id": order.account_id,
         "customer_email": email,
         "success_url": success_url,
+        // Prices and discounts are chosen by the quote, never typed at checkout.
+        "allow_discount_codes": false,
         "metadata": {
             "order_id": order.id, "account_id": order.account_id, "kind": order.kind,
             "plan_id": order.plan_id, "billing": order.billing, "credits": order.credits,
@@ -169,8 +181,19 @@ async fn polar_checkout(
     Ok((id, url))
 }
 
+/// A Polar id as it sits in a URL path: letters, digits, `-` and `_`, nothing else.
+fn safe_ref(r: &str) -> bool {
+    !r.is_empty()
+        && r.len() <= 64
+        && r.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
 /// Ask Polar to cancel a subscription at the end of its period.
 pub async fn polar_cancel(env: &Env, subscription_ref: &str) -> ApiResult<()> {
+    if !safe_ref(subscription_ref) {
+        return Err(unavailable("The subscription reference is not valid."));
+    }
     let token = edge::secret(env, "POLAR_ACCESS_TOKEN")
         .map_err(|_| unavailable("Polar is not configured."))?;
     let base = edge::var(env, "POLAR_API_BASE").unwrap_or_else(|| "https://api.polar.sh".into());
@@ -195,5 +218,28 @@ pub async fn polar_cancel(env: &Env, subscription_ref: &str) -> ApiResult<()> {
         Err(unavailable(format!(
             "Polar refused the cancellation ({status})."
         )))
+    }
+}
+
+#[cfg(test)]
+mod ref_tests {
+    use super::safe_ref;
+
+    #[test]
+    fn only_plain_ids_go_into_a_polar_path() {
+        assert!(safe_ref("0b6a4f1e-1d2c-4e0a-9f3b-aaaaaaaaaaaa"));
+        assert!(safe_ref("sub_123"));
+        for bad in [
+            "",
+            "../customers",
+            "a/b",
+            "a?x=1",
+            "a#b",
+            "a b",
+            "a%2e",
+            &"a".repeat(65),
+        ] {
+            assert!(!safe_ref(bad), "{bad:?}");
+        }
     }
 }

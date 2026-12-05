@@ -60,7 +60,7 @@ pub fn quote_json(q: &PlanQuote) -> Value {
 }
 
 pub async fn read_plan_input(req: &mut Request) -> ApiResult<PlanInput> {
-    edge::read_json(req).await
+    edge::read_small_json(req).await
 }
 
 /// Create a pending order for a plan.
