@@ -12,14 +12,14 @@ use snapfzz_shared_core::{ApiError, codes, ids, time};
 use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
 
-/// KV cache lifetime for a key lookup. KV keeps entries at least 60 seconds,
-/// so this is the shortest lag a stale entry can have in another location
-/// after a revoke (L3).
-pub const KEY_CACHE_TTL_S: u64 = 60;
+/// KV cache lifetime for a key lookup (DEC-040). A revoke overwrites the entry
+/// with a tombstone at once; in other locations a stale entry can last up to
+/// this long. 300 s keeps KV writes inside the Workers Free daily limit.
+pub const KEY_CACHE_TTL_S: u64 = 300;
 
 /// A revoked key is written over its cache entry, and stays for longer than
 /// any live entry could, so a stale "valid" entry cannot outlast it.
-pub const TOMBSTONE_TTL_S: u64 = 300;
+pub const TOMBSTONE_TTL_S: u64 = 600;
 
 #[derive(Debug, Deserialize)]
 struct KeyRow {
