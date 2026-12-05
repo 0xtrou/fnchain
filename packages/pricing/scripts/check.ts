@@ -9,7 +9,7 @@ const load = <T>(p: string): T => JSON.parse(readFileSync(join(root, p), 'utf8')
 
 interface Tier { id: string; credits: number | null; quoted?: boolean }
 interface Plan { id: string; benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null; tiers_allowed: string[] }
-interface Benefit { id: string; min_plan: string }
+interface Benefit { id: string; min_plan: string; name: string; effect?: { type: string; api?: string; apis?: string[] } }
 interface Rarity { id: string; weight: number }
 interface Offer { billing: string; percent_off: number; duration_months: number }
 interface Promotion { id: string; starts_at: string; ends_at: string; plans: string[]; offers: Offer[] }
@@ -47,7 +47,18 @@ for (const p of plans) {
   for (const t of p.tiers_allowed) if (!tierIds.has(t)) errors.push(`plan ${p.id}: unknown tier ${t}`);
   if (p.gacha_monthly_guarantee && !rarityIds.includes(p.gacha_monthly_guarantee)) errors.push(`plan ${p.id}: unknown rarity ${p.gacha_monthly_guarantee}`);
 }
-for (const b of benefits) if (!planIds.includes(b.min_plan)) errors.push(`benefit ${b.id}: unknown min_plan ${b.min_plan}`);
+const benefitEffects = new Set(['free_apis', 'credits_multiplier', 'rate_multiplier', 'monthly_free_calls', 'monthly_quota', 'rollover', 'x402_plan_price', 'retention_days', 'priority_queue', 'white_label', 'service', 'sla']);
+for (const b of benefits) {
+  if (!planIds.includes(b.min_plan)) errors.push(`benefit ${b.id}: unknown min_plan ${b.min_plan}`);
+  if (!b.name) errors.push(`benefit ${b.id}: missing English name`);
+  if (!b.effect) errors.push(`benefit ${b.id}: missing effect`);
+  else {
+    if (!benefitEffects.has(b.effect.type)) errors.push(`benefit ${b.id}: unknown effect type ${b.effect.type}`);
+    for (const api of [...(b.effect.apis ?? []), ...(b.effect.api ? [b.effect.api] : [])]) {
+      if (!apiIds.has(api)) errors.push(`benefit ${b.id}: unknown api ${api}`);
+    }
+  }
+}
 
 const weight = gacha.rarities.reduce((s, r) => s + r.weight, 0);
 if (Math.abs(weight - 100) > 1e-9) errors.push(`gacha: rarity weights sum to ${weight}, expected 100`);

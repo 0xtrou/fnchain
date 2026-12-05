@@ -1,0 +1,40 @@
+[workspace]
+resolver = "3"
+members = [
+  "packages/shared/*",
+  "packages/*/core",
+  "packages/docs/generator",
+
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "UNLICENSED"
+publish = false
+rust-version = "1.91"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1.2"
+thiserror = "2"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+base64 = "0.22"
+worker = { version = "0.9", features = ["d1", "queue"] }
+getrandom = { version = "0.3", features = ["wasm_js"] }
+futures = "0.3"
+gbx-shared-core = { path = "packages/shared/core" }
+gbx-identity-core = { path = "packages/identity/core" }
+gbx-billing-core = { path = "packages/billing/core" }
+gbx-usage-core = { path = "packages/usage/core" }
+gbx-gateway-core = { path = "packages/gateway/core" }
+gbx-evm-core = { path = "packages/evm/core" }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "z"
+panic = "abort"

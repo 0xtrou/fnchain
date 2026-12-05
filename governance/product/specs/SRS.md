@@ -109,11 +109,12 @@ flowchart LR
 - **FR-GW-2** Authentication by API key in `Authorization: Bearer <key>`. Keys are random 32-byte secrets with a public prefix (`gbx_live_`, `gbx_test_`); only a hash is stored.
 - **FR-GW-3** Requests without a key MAY be served through x402 (FR-AG-3).
 - **FR-GW-4** Every response carries `X-Request-Id`; metered responses also carry `X-Credits-Used` and `X-Credits-Remaining`.
-- **FR-GW-5** Errors use one JSON shape:
+- **FR-GW-5** Errors use one JSON shape ([ADR-020](../../adrs/ADR-020-error-codes-and-docs-from-code.md)):
   ```json
-  { "error": { "code": "invalid_input", "message": "human readable", "field": "tx", "request_id": "req_..." } }
+  { "error": { "type": "invalid_input", "code": "evm.invalid_hex", "message": "human readable", "field": "tx",
+    "fix": "what to do next", "docs": "https://gumpbox.com/docs/errors/evm.invalid_hex", "retryable": false, "request_id": "req_..." } }
   ```
-  Codes: `invalid_input`, `unauthorized`, `forbidden_tier`, `insufficient_credits`, `rate_limited`, `upstream_unavailable`, `job_failed`, `not_found`, `internal`.
+  `type` is the broad class and sets the HTTP status. `code` is the exact, stable reason, declared in code with `errors!`; each code has a generated knowledge-base page. The list of types and codes is generated: [`packages/docs/generated/errors/`](../../../packages/docs/generated/errors/README.md).
 - **FR-GW-6** Every endpoint validates input against its JSON Schema (generated from the Rust types, see FR-DOC-1) and rejects with `invalid_input` before any work.
 - **FR-GW-7** Rate limits per plan (`rate_limit_rps` in `plans.json`), enforced per account, returning `429` with `Retry-After`.
 - **FR-GW-8** Requests are routed to per-chain Workers through service bindings, so no single Worker exceeds the size and startup limits.
@@ -198,8 +199,8 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-GA-7** Odds and reward lists shown in the UI are rendered from the same config the server uses.
 
 ### 3.8 Agent channel
-- **FR-AG-0** Agents are the primary user: every API is discoverable through `search_apis` / `GET /v1/search`, described by `describe_api`, and callable by `call_api`, from the MCP server, the CLI and HTTP ([ADR-012](../../adrs/ADR-012-agent-first-mcp-and-llm-search.md)). Design: [`governance/product/design/phase-0-technical-design.md`](../design/phase-0-technical-design.md).
-- **FR-AG-1** A remote **MCP server** (Rust, on Workers) exposes catalog APIs as tools, generated from `apis.json` and the Rust schemas. Tool names use the API id (`solana.tx.decode`).
+- **FR-AG-0** Agents are the primary user: every live API is discoverable and callable through four MCP tools: `list_resources` (with optional `query` search, shared with `GET /v1/search`), `list_resource_actions`, `get_resource_action_schema` and `invoke_resource_action` ([ADR-022](../../adrs/ADR-022-mcp-four-discovery-tools.md)). The CLI and HTTP offer the same steps.
+- **FR-AG-1** A remote **MCP server** (Rust, on Workers) exposes exactly those four tools. Resource = `<chain>.<area>`, action = the last part of the API id. Its data (`packages/docs/generated/mcp.json`) is generated from the Rust specs and schemas (ADR-020).
 - **FR-AG-2** MCP authenticates with an API key or OAuth; calls are metered like HTTP calls.
 - **FR-AG-3** **x402** pay-per-call for keyless requests on `instant` and `light` tiers: the gateway answers `402` with a USDC payment requirement, verifies payment, serves the call, and settles the payment only if the call succeeds (2xx); a failed call is not charged. x402 price is roughly 10× plan price per credit; the response includes a hint to subscribe.
 
@@ -217,7 +218,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-BL-3** Failed payment: 7-day grace period, then downgrade to read-only dashboard; API calls return `insufficient_credits`.
 
 ### 3.11 SDK and documentation
-- **FR-DOC-1** JSON Schemas are generated from Rust types (`schemars`); an OpenAPI 3.1 document is generated from them in CI.
+- **FR-DOC-1** JSON Schemas are generated from Rust types (`schemars`). The OpenAPI 3.1 document, API pages, error knowledge base, `llms.txt` and pricing tables are generated from code by `gbx-docs` into `packages/docs/generated/`, and the release gate blocks a merge into main when they differ from the code ([ADR-020](../../adrs/ADR-020-error-codes-and-docs-from-code.md), [ADR-021](../../adrs/ADR-021-local-release-gate.md)).
 - **FR-DOC-2** A TypeScript SDK (`packages/sdk-ts`) is generated from the OpenAPI document and published to npm.
 - **FR-DOC-3** `packages/catalog/README.md` is regenerated from `apis.json` (`bun run catalog:build`); CI fails if stale.
 
