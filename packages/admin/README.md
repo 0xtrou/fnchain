@@ -3,20 +3,33 @@
 The internal ERP and CRM, for the team. Odoo Community 19 with one custom addon, `gumpbox_admin` ([ADR-023](../../governance/adrs/ADR-023-admin-on-odoo.md), [DEC-024](../../governance/decisions/DEC-024-admin-on-odoo.md)).
 
 ## Owns
-- A mirror of platform accounts and orders (read-only copies keyed by the platform id).
-- A lead pipeline that follows the product funnel: New signup, Key created, First API call, Paid, Cancelled. It uses Odoo's CRM, so the team gets the kanban pipeline, activities, contacts and email marketing without custom screens.
+- A mirror of platform accounts, orders and x402 settlements (read-only copies keyed by the platform id).
+- The sales process: products and pricelists generated from `packages/pricing`, sales orders and invoices created when a platform order is paid, and a "Create payment link" button on quotations ([ADR-024](../../governance/adrs/ADR-024-sales-in-odoo-prices-stay-in-config.md)).
+- A lead pipeline that follows the product funnel: New signup, Key created, First API call, Paid, Cancelled.
 - The webhook endpoint (`/gumpbox/webhook`) and a 15-minute backfill cron. Contract: [console-api.md section 7](../../governance/product/design/console-api.md).
 - Nothing on Cloudflare. Odoo never writes to D1 and never holds a user session.
+
+## Addons
+Install in this order from Apps. Each is a separate addon so one concern changes in one place.
+
+| Addon | What it does |
+|---|---|
+| `gumpbox_admin` | Account, order and x402 mirrors, sales documents, signed webhook, backfill cron, pipeline stages, products and pricelists |
+| `gumpbox_theme` | Brand colors, Geist fonts, white navbar with the Gumpbox mark, centered sign-in card, browser title. Light only. Tokens are the `$gbx-*` variables in `static/src/scss/primary_variables.scss` |
+| `gumpbox_sales_ux` | Salesforce Lightning-style screens on CRM and Sales: path bar, highlights row, tabbed record page, pipeline cards, list filters, Sales home. See its README |
+| `gumpbox_revenue` | MRR, ARR, churn, net new MRR, plan mix, top-up and x402 revenue, one snapshot a day. Odoo Community has no Subscriptions app, so this is ours. Definitions in its README |
+| `gumpbox_workflows` | Auditable rules the agents run (stuck signups, dunning, churn follow-up, low credits). Every seed rule starts as a dry run. Agents call it over `/jsonrpc` as a user in the `Gumpbox Agent` group. `gumpbox.plan_credits` mirrors `packages/pricing/plans.json` and must be updated with it |
 
 ## Layout
 ```
 docker-compose.yml        Odoo 19 and Postgres 16 for the VPS
 .env.example              ODOO_DB_PASSWORD, ODOO_MASTER_PASSWORD (copy to .env, never commit)
-addons/gumpbox_admin/
-  models/                 gumpbox.account, gumpbox.order, gumpbox.event
-  controllers/webhook.py  signed webhook receiver
-  data/                   pipeline stages, UTM source, cron, system parameters
-  views/ security/        list and form views, menu, access rules
+scripts/export-products.ts  writes data/products.xml from packages/pricing (CI checks it is current)
+addons/gumpbox_admin/     mirrors, sales documents, webhook, cron, stages, products
+addons/gumpbox_theme/     look and feel
+addons/gumpbox_sales_ux/  Lightning-style CRM and quotation screens
+addons/gumpbox_revenue/   MRR and churn
+addons/gumpbox_workflows/ agent-run rules and the run log
 ```
 
 ## Run on the VPS
@@ -35,14 +48,24 @@ Open `http://127.0.0.1:8069` through Cloudflare Access, create the database, the
 
 ## Check
 ```bash
-bun run --filter @gumpbox-api/admin check    # compiles the Python and parses every XML file
+bun run --filter @gumpbox-api/admin check            # compiles the Python and parses every XML file
+bun run --filter @gumpbox-api/admin products:check   # products.xml matches packages/pricing
 ```
+The static check does not prove the addons load. They were also installed on a real Odoo 19 database (the official nightly source, Postgres 16) and their Odoo tests were run:
+```bash
+odoo -d test --addons-path=<odoo>/addons,packages/admin/addons \
+  -i gumpbox_admin,gumpbox_theme,gumpbox_revenue,gumpbox_sales_ux,gumpbox_workflows \
+  --test-enable --test-tags /gumpbox_revenue,/gumpbox_workflows --stop-after-init
+```
+Result on 2026-12-05: install and upgrade clean, 28 tests, 0 failures. Odoo 19 rejects `<group string>` inside search views and `<delete>` of an already deleted id on upgrade; both are fixed here.
 
 ## Status
-Written without a running Odoo (the authoring sandbox has no Docker daemon). It compiles and the XML is well formed, but it has not been installed. Install it on a test database first and fix what Odoo reports. The platform side (admin endpoints, webhook sender) belongs to the backend work and does not exist yet.
+Installed and exercised on a test database with the platform webhook events replayed (accounts, a paid subscription, a top-up, an x402 settlement, a cancellation): sales orders and invoices were created, leads moved through the funnel, the revenue dashboard drew, and the screens loaded without browser errors. It has not run against the real platform, because the admin API and the webhook sender do not exist yet; they belong to the backend work.
 
 ## Scope
 Customers, leads, orders and money only. No HR modules and no physical-goods modules ([DEC-025](../../governance/decisions/DEC-025-odoo-scope-no-hr-agentic-workflow.md)). The team is agentic workflows, so agents operate Odoo through its external API and automated actions.
 
 ## Not here yet
-Accounting and invoices. The merchant of record (Polar) invoices customers, so Odoo records orders and revenue first. Journal entries come when the founder asks for them.
+- Full accounting reports and bank reconciliation (Enterprise only, or an OCA module).
+- The platform side of the contract: `GET /v1/admin/accounts|orders`, `POST /v1/admin/payment-links` and the webhook sender.
+- A longer-than-3-months monthly promotion cannot be expressed in an Odoo pricelist; the platform enforces the duration.
