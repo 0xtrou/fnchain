@@ -6,11 +6,16 @@
 //!
 //! Sources:
 //! - error registries (`errors!` in each crate) → error knowledge base;
-//! - API specs (`ApiSpec` in each domain core) + catalog → OpenAPI, API pages, `llms.txt`;
+//! - API engines (ADR-027) + catalog → per-version API pages, OpenAPI,
+//!   `llms.txt`, MCP data and `versions.lock.json` (ADR-025);
 //! - pricing config → pricing tables.
 
+mod apis;
+mod compat;
+mod live;
 mod registry;
 mod render;
+mod versions;
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -21,7 +26,14 @@ fn out_dir() -> PathBuf {
 
 fn main() {
     let mode = std::env::args().nth(1).unwrap_or_else(|| "build".into());
-    let files = match render::all() {
+    let lock_path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join(versions::LOCK_PATH);
+    let old_lock: serde_json::Value = std::fs::read_to_string(&lock_path)
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_else(|| serde_json::json!({}));
+    let (files, lock) = match render::all(&old_lock) {
         Ok(f) => f,
         Err(e) => {
             eprintln!("gbx-docs: {e}");
@@ -41,6 +53,7 @@ fn main() {
                 }
                 std::fs::write(&p, body).expect("write file");
             }
+            std::fs::write(&lock_path, lock_text(&lock)).expect("write lock");
             println!(
                 "gbx-docs {}: wrote {} files to packages/docs/generated",
                 gbx_shared_core::VERSION,
@@ -48,7 +61,12 @@ fn main() {
             );
         }
         "check" => {
-            let stale = diff(&dir, &files);
+            let mut stale = diff(&dir, &files);
+            if std::fs::read_to_string(&lock_path).ok().as_deref()
+                != Some(lock_text(&lock).as_str())
+            {
+                stale.push(format!("changed: ../{}", versions::LOCK_PATH));
+            }
             if stale.is_empty() {
                 println!(
                     "gbx-docs {}: {} generated files match the code",
@@ -70,6 +88,12 @@ fn main() {
             std::process::exit(2);
         }
     }
+}
+
+fn lock_text(lock: &serde_json::Value) -> String {
+    let mut s = serde_json::to_string_pretty(lock).unwrap_or_default();
+    s.push('\n');
+    s
 }
 
 fn diff(dir: &Path, files: &BTreeMap<String, String>) -> Vec<String> {
