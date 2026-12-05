@@ -16,6 +16,9 @@
 .sk-bars { align-items: flex-end; }
 .sk-bars > .sk { flex: 1; min-width: 4px; border-radius: 3px 3px 0 0; }
 @media (max-width: 640px) { .sk-bars > .sk { min-width: 0; } .conn .sk.conn-btn { margin-left: 56px; } }
-.sk-pcard { aspect-ratio: 5 / 7; width: 100%; border-radius: 14px; background-color: #1a1a1a; }
-.sk-pcard::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent); }
+.sk-pcard { aspect-ratio: 5 / 7; width: 100%; border-radius: 14px; }
 @media (prefers-reduced-motion: reduce) { .sk::after, .sk-t::after { animation: none; display: none; } }
+/* A real .btn painted over: same width as its label in every layout. */
+.btn.sk-btn { background-color: var(--sk); border-color: transparent; color: transparent; position: relative; clip-path: inset(0 round 8px); pointer-events: none; user-select: none; }
+.btn.sk-btn::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--sk-hi), transparent); animation: sk-shimmer 1.4s var(--ease, ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .btn.sk-btn::after { animation: none; display: none; } }

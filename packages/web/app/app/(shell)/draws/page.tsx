@@ -6,13 +6,6 @@ import { guaranteeLabels, rarityName, rewardName } from "@/lib/labels";
 
 export const metadata: Metadata = { title: "Draws" };
 
-// Rarity colours for the dark board: [light, dark, glow].
-const palette: Record<string, [string, string, string]> = {
-  common: ["#7d93ab", "#3b4b5d", "rgba(95,115,137,.45)"],
-  rare: ["#4f9bff", "#1f4fd0", "rgba(31,111,208,.6)"],
-  epic: ["#b07cff", "#6a2fc0", "rgba(124,67,201,.65)"],
-  legendary: ["#ffc46b", "#e8650c", "rgba(232,101,12,.75)"],
-};
 const iconFor: Record<string, string> = {
   credits_pct_3: "M5 19 19 5M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   credits_100k: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10M9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 1.6-3 .8-3 1.9 1.3 1.8 3 1.8 3-.8 3-1.8",
@@ -50,16 +43,14 @@ export default async function DrawsPage() {
   }, "/app/draws");
 
   const rarityViews: RarityView[] = rarities.map((r) => {
-    const p = palette[r.id] ?? ["#888", "#444", "rgba(128,128,128,.4)"];
-    return { id: r.id, name: rarityName(r.id), weight: r.weight, color: r.color, from: p[0], to: p[1], glow: p[2] };
+    return { id: r.id, name: rarityName(r.id), weight: r.weight, color: r.color };
   });
-  // Rarer rewards get wider tiles. Config order is kept.
+  // Config order is kept.
   const tiles: TileView[] = rewards.map((r, i) => ({
     id: r.id,
     name: rewardName(r.id),
     rarity: r.rarity,
     rarityLabel: rarityName(r.rarity),
-    span: r.rarity === "legendary" || r.rarity === "epic" || (r.rarity === "rare" && r.id.startsWith("credits")) ? 2 : 1,
     icon: iconFor[r.id] ?? "M12 5v14M5 12h14",
     kind: kindOf[String(r.effect.type)] ?? "Reward",
     no: i + 1,
