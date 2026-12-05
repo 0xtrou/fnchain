@@ -24,11 +24,21 @@ async function socialLinks(next: string): Promise<SocialLink[]> {
     .catch(() => null);
   if (!on) return [];
   const q = `?next=${encodeURIComponent(next)}`;
-  const start = (id: string) => (isMock() ? `/mock/social/${id}${q}` : `${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${id}/start${q}`);
-  return PROVIDERS.filter((p) => on[p.id]).map((p) => ({ ...p, href: start(p.id) }));
+  const start = (id: string) =>
+    isMock()
+      ? `/mock/social/${id}${q}`
+      : `${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${id}/start${q}`;
+  return PROVIDERS.filter((p) => on[p.id]).map((p) => ({
+    ...p,
+    href: start(p.id),
+  }));
 }
 
-export default async function SignInPage({ searchParams }: { searchParams: Promise<{ next?: string; error?: string }> }) {
+export default async function SignInPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string; error?: string }>;
+}) {
   const sp = await searchParams;
   const next = safeNext(sp.next);
   const links = await socialLinks(next);
@@ -38,17 +48,37 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <Logo />
         <ThemeToggle />
       </div>
-      <div className="card center-card">
-        <h1 style={{ fontSize: 24, lineHeight: "32px", fontWeight: 600, textAlign: "center" }}>Sign in or create an account</h1>
-        <SocialSignIn links={links} next={next} />
-        <div className="auth-or">or</div>
-        <SignInForm next={next} initialError={sp.error} />
-      </div>
-      <p className="muted" style={{ fontSize: 13, textAlign: "center", maxWidth: 400 }}>
-        By continuing you agree to the{" "}
-        <Link href="/legal/terms" style={{ textDecoration: "underline" }}>Terms</Link> and{" "}
-        <Link href="/legal/privacy" style={{ textDecoration: "underline" }}>Privacy policy</Link>.
-      </p>
+      <main className="center-main">
+        <div className="card center-card">
+          <h1
+            style={{
+              fontSize: 24,
+              lineHeight: "32px",
+              fontWeight: 600,
+              textAlign: "center",
+            }}
+          >
+            Sign in or create an account
+          </h1>
+          <SocialSignIn links={links} next={next} />
+          <div className="auth-or">or</div>
+          <SignInForm next={next} initialError={sp.error} />
+        </div>
+        <p
+          className="muted"
+          style={{ fontSize: 13, textAlign: "center", maxWidth: 400 }}
+        >
+          By continuing you agree to the{" "}
+          <Link href="/legal/terms" style={{ textDecoration: "underline" }}>
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/legal/privacy" style={{ textDecoration: "underline" }}>
+            Privacy policy
+          </Link>
+          .
+        </p>
+      </main>
     </div>
   );
 }
