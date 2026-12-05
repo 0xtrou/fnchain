@@ -20,6 +20,11 @@ pub struct Example {
 pub struct ApiSpec {
     /// Catalog id; must exist in `apis.json`.
     pub id: &'static str,
+    /// Semantic version of this API's contract (ADR-023). Bump the major for a
+    /// breaking change to input or output, the minor for an added field, the
+    /// patch for a fix with the same schemas. `docs:check` fails when the
+    /// schemas change and the version does not.
+    pub version: &'static str,
     /// One line, sentence case, no period.
     pub summary: &'static str,
     /// A short paragraph for people and agents.
@@ -45,6 +50,7 @@ impl ApiSpec {
     ) -> Self {
         ApiSpec {
             id,
+            version: "",
             summary,
             description,
             input_schema: schema_of::<I>(),
@@ -52,6 +58,15 @@ impl ApiSpec {
             examples: Vec::new(),
             errors: Vec::new(),
         }
+    }
+    /// Set the API version (required; the docs generator rejects a spec without one).
+    pub fn version(mut self, version: &'static str) -> Self {
+        self.version = version;
+        self
+    }
+    /// `evm.tx.decode@1.2.0`, as sent in `X-Api-Version`.
+    pub fn tag(&self) -> String {
+        format!("{}@{}", self.id, self.version)
     }
     pub fn errors(mut self, errors: &[&'static ErrorDef]) -> Self {
         self.errors.extend_from_slice(errors);
@@ -73,5 +88,25 @@ impl ApiSpec {
             }
         }
         self
+    }
+}
+
+/// Parse `MAJOR.MINOR.PATCH`.
+pub fn parse_semver(v: &str) -> Option<(u64, u64, u64)> {
+    let mut p = v.split('.');
+    let out = (p.next()?.parse().ok()?, p.next()?.parse().ok()?, p.next()?.parse().ok()?);
+    p.next().is_none().then_some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn semver() {
+        assert_eq!(parse_semver("1.2.3"), Some((1, 2, 3)));
+        assert_eq!(parse_semver("1.2"), None);
+        assert_eq!(parse_semver("1.2.3.4"), None);
+        assert_eq!(parse_semver("v1.2.3"), None);
     }
 }

@@ -263,6 +263,42 @@
       "status": 500,
       "title": "Internal error",
       "type": "internal"
+    },
+    {
+      "code": "identity.magic_link_invalid",
+      "description": "The link expired (links last 15 minutes), was already used, or was not issued by us.",
+      "docs": "https://gumpbox.com/docs/errors/identity.magic_link_invalid",
+      "fix": "Request a new sign-in link.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Sign-in link is not valid",
+      "type": "unauthorized"
+    },
+    {
+      "code": "identity.too_many_keys",
+      "description": "An account can have at most 50 active keys.",
+      "docs": "https://gumpbox.com/docs/errors/identity.too_many_keys",
+      "fix": "Revoke keys you no longer use, then create a new one.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Too many API keys",
+      "type": "conflict"
+    },
+    {
+      "code": "identity.email_rate_limited",
+      "description": "At most 5 sign-in links are sent per email address per hour.",
+      "docs": "https://gumpbox.com/docs/errors/identity.email_rate_limited",
+      "fix": "Use the latest link in your inbox, or wait and try again.",
+      "owner": "identity",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Too many sign-in emails",
+      "type": "rate_limited"
     }
   ],
   "shape": "FR-GW-5",

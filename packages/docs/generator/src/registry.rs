@@ -7,7 +7,10 @@ use gbx_shared_core::spec::ApiSpec;
 
 /// Error registries by owner (the domain that raises them).
 pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
-    vec![("platform", gbx_shared_core::codes::ALL)]
+    vec![
+        ("platform", gbx_shared_core::codes::ALL),
+        ("identity", gbx_identity_core::errors::ALL),
+    ]
 }
 
 /// Live API specs from every domain core.
