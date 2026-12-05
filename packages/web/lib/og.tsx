@@ -4,34 +4,55 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const fontDir = path.join(process.cwd(), "node_modules/geist/dist/fonts");
-const font = (file: string) => readFile(path.join(fontDir, file));
+const FONTS = ["Geist-Regular.ttf", "Geist-Medium.ttf", "Geist-SemiBold.ttf", "GeistMono-Medium.ttf"] as const;
+const MARK = "snapfzz-api.svg";
 
-type Assets = { regular: Buffer; medium: Buffer; semibold: Buffer; mono: Buffer; markUri: string };
+type Assets = { regular: ArrayBuffer; medium: ArrayBuffer; semibold: ArrayBuffer; mono: ArrayBuffer; markUri: string };
 let assets: Promise<Assets> | null = null;
+
+/** The build and `next dev` read public/brand (filled by scripts/sync-brand.ts) from disk. */
+async function fromDisk(file: string): Promise<ArrayBuffer> {
+  const dir = path.join(process.cwd(), "public/brand");
+  const buf = await readFile(path.join(dir, file === MARK ? MARK : `og/${file}`));
+  return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
+}
+
+/** On the Worker there is no disk: the same files come from the static assets binding. */
+async function fromAssets(file: string): Promise<ArrayBuffer> {
+  const { env } = await getCloudflareContext({ async: true });
+  const res = await env.ASSETS.fetch(new URL(`/brand/${file === MARK ? MARK : `og/${file}`}`, "https://assets.local"));
+  if (!res.ok) throw new Error(`og asset ${file}: ${res.status}`);
+  return res.arrayBuffer();
+}
+
+async function read(file: string): Promise<ArrayBuffer> {
+  try {
+    return await fromDisk(file);
+  } catch {
+    return fromAssets(file);
+  }
+}
 
 /**
  * Fonts and the mark, read on the first render. Never at import: a page's metadata imports the image
- * route for its size and alt, and a page rendered on the Worker has no node_modules to read.
+ * route for its size and alt.
  */
 function loadAssets(): Promise<Assets> {
-  assets ??= Promise.all([
-    font("geist-sans/Geist-Regular.ttf"),
-    font("geist-sans/Geist-Medium.ttf"),
-    font("geist-sans/Geist-SemiBold.ttf"),
-    font("geist-mono/GeistMono-Medium.ttf"),
-    readFile(path.join(process.cwd(), "../design-system/brand/snapfzz-api.svg")),
-  ]).then(([regular, medium, semibold, mono, mark]) => ({
-    regular,
-    medium,
-    semibold,
-    mono,
-    markUri: `data:image/svg+xml;base64,${mark.toString("base64")}`,
-  }));
-  return assets;
+  const loaded = assets ?? Promise.all([read(FONTS[0]), read(FONTS[1]), read(FONTS[2]), read(FONTS[3]), read(MARK)]).then(
+    ([regular, medium, semibold, mono, mark]) => ({
+      regular,
+      medium,
+      semibold,
+      mono,
+      markUri: `data:image/svg+xml;base64,${Buffer.from(mark).toString("base64")}`,
+    }),
+  );
+  assets = loaded;
+  return loaded;
 }
 
 export type OgCard = {

@@ -15,6 +15,14 @@ for (const file of readdirSync(path.join(src, "providers")).filter((f) => f.ends
   cpSync(path.join(src, "providers", file), path.join(dest, "providers", file));
 }
 
+// Fonts for the Open Graph images (lib/og.tsx). A Worker has no node_modules, so a page rendered
+// there reads them from the static assets instead.
+const fonts = path.join(import.meta.dir, "../node_modules/geist/dist/fonts");
+mkdirSync(path.join(dest, "og"), { recursive: true });
+for (const file of ["geist-sans/Geist-Regular.ttf", "geist-sans/Geist-Medium.ttf", "geist-sans/Geist-SemiBold.ttf", "geist-mono/GeistMono-Medium.ttf"]) {
+  cpSync(path.join(fonts, file), path.join(dest, "og", path.basename(file)));
+}
+
 // Generated reference files served as-is (ADR-020): llms.txt for LLM search, openapi.json for tools.
 const gen = path.join(import.meta.dir, "../../docs/generated");
 for (const file of ["llms.txt", "openapi.json"]) {
