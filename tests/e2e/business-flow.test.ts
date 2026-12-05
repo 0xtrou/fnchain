@@ -5,7 +5,7 @@
 //
 // Every step names the Workers it needs. A step whose Workers are not running is skipped and
 // says what it waits on, so the same file works on a partial stack and on the full one.
-import { createHmac, randomBytes } from 'node:crypto';
+import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'bun:test';
@@ -104,7 +104,9 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
   const internal = async (id: string, major: string, body: unknown, signed = true) => {
     const path = '/internal/call';
     const ts = Date.now();
-    const mac = createHmac('sha256', secrets.INTERNAL_SECRET ?? '').update(`${ts}\nPOST\n${path}`).digest('hex');
+    // Same message as snapfzz_shared_core::internal: ts, method, path, query, sha256(body).
+    const bodyHash = createHash('sha256').update(JSON.stringify(body)).digest('hex');
+    const mac = createHmac('sha256', secrets.INTERNAL_SECRET ?? '').update(`${ts}\nPOST\n${path}\n\n${bodyHash}`).digest('hex');
     const headers: Record<string, string> = { 'X-Snapfzz-Api-Id': id, 'X-Snapfzz-Api-Version': major };
     if (signed) headers['X-Snapfzz-Internal'] = `${ts}.${mac}`;
     return http(url('evm'), path, { body, headers });
