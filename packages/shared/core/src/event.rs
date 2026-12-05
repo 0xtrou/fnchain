@@ -81,7 +81,29 @@ pub struct RawEvent {
     pub exchange: Option<Exchange>,
 }
 
+/// Most bytes of an event the gateway puts on the queue. A message is at most
+/// 128 KB, about 100 bytes of it metadata (MEM-024); a message the queue refuses
+/// would lose the whole event.
+pub const QUEUE_EVENT_LIMIT: usize = 120_000;
+
 impl RawEvent {
+    /// This event, made small enough for one queue message whatever the request
+    /// held: first without the headers, then without the exchange. The index row
+    /// and the usage numbers do not depend on either.
+    pub fn fit_queue(mut self) -> RawEvent {
+        let size = |e: &RawEvent| serde_json::to_vec(e).map_or(usize::MAX, |v| v.len());
+        if size(&self) > QUEUE_EVENT_LIMIT
+            && let Some(x) = self.exchange.as_mut()
+        {
+            x.request.headers.clear();
+            x.response.headers.clear();
+        }
+        if size(&self) > QUEUE_EVENT_LIMIT {
+            self.exchange = None;
+        }
+        self
+    }
+
     pub fn billable(&self) -> bool {
         (200..300).contains(&self.status)
     }
