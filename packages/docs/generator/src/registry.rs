@@ -11,6 +11,7 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
         ("platform", gbx_shared_core::codes::ALL),
         ("identity", gbx_identity_core::errors::ALL),
         ("evm", gbx_evm_core::errors::ALL),
+        ("feedback", gbx_feedback_core::errors::ALL),
     ]
 }
 
