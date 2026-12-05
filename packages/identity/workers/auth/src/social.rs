@@ -8,6 +8,8 @@
 
 use crate::signin::{find_or_create_account, safe_next, urlencode};
 use crate::{AccountRow, DOMAIN, db};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use snapfzz_identity_core::social::{
     self, APPLE_JWKS_URL, APPLE_TOKEN_URL, AuthorizeParams, GOOGLE_JWKS_URL, GOOGLE_TOKEN_URL,
     Identity, JWKS_TTL_S, Jwk, Provider, SocialError, X_ME_URL, X_TOKEN_URL,
@@ -15,8 +17,6 @@ use snapfzz_identity_core::social::{
 use snapfzz_identity_core::{MAGIC_LINK_TTL_MS, token_hash};
 use snapfzz_shared_core::{ApiError, codes, ids};
 use snapfzz_shared_edge::{self as edge, d1::P};
-use serde::Deserialize;
-use serde_json::{Value, json};
 use worker::{Env, Method, Request, Response, Url};
 
 /// Why a sign-in stopped. The message goes to the person; the cause is logged.
