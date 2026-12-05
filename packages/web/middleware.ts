@@ -3,19 +3,19 @@ import { SESSION_COOKIE } from "./lib/api/session";
 
 // Hosts that answer with a permanent redirect to SNAPFZZ_WEB_ORIGIN, keeping the path (DEC-036).
 // Production sets SNAPFZZ_REDIRECT_HOSTS="www.snapfzz.com,platform.snapfzz.com"; dev leaves it empty.
-const redirectHosts = new Set(
+// Read per request: on Cloudflare, process.env is filled in when a request arrives, not at module load.
+const redirectHosts = () =>
   (process.env.SNAPFZZ_REDIRECT_HOSTS ?? "")
     .split(",")
     .map((h) => h.trim().toLowerCase())
-    .filter(Boolean),
-);
+    .filter(Boolean);
 
 const gated = (path: string) => path === "/app" || path.startsWith("/app/") || path === "/account" || path.startsWith("/account/");
 
 export function middleware(req: NextRequest) {
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const origin = process.env.SNAPFZZ_WEB_ORIGIN;
-  if (origin && redirectHosts.has(host)) {
+  if (origin && redirectHosts().includes(host)) {
     const to = new URL(req.nextUrl.pathname + req.nextUrl.search, origin);
     return NextResponse.redirect(to, 301);
   }
