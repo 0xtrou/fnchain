@@ -49,3 +49,21 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.magic_link_invalid`](identity.magic_link_invalid.md) | `unauthorized` | 401 | no | Sign-in link is not valid |
 | [`identity.too_many_keys`](identity.too_many_keys.md) | `conflict` | 409 | no | Too many API keys |
 | [`identity.email_rate_limited`](identity.email_rate_limited.md) | `rate_limited` | 429 | yes | Too many sign-in emails |
+| [`evm.invalid_hex`](evm.invalid_hex.md) | `invalid_input` | 400 | no | Input is not valid hex |
+| [`evm.invalid_address`](evm.invalid_address.md) | `invalid_input` | 400 | no | Input is not a valid EVM address |
+| [`evm.invalid_number`](evm.invalid_number.md) | `invalid_input` | 400 | no | Input is not a valid integer |
+| [`evm.forbidden_secret`](evm.forbidden_secret.md) | `forbidden` | 403 | no | Input looks like a private key or recovery phrase |
+| [`evm.invalid_abi`](evm.invalid_abi.md) | `invalid_input` | 400 | no | ABI or function signature is not valid |
+| [`evm.abi_args_mismatch`](evm.abi_args_mismatch.md) | `invalid_input` | 400 | no | Arguments do not match the function |
+| [`evm.calldata_decode_failed`](evm.calldata_decode_failed.md) | `invalid_input` | 400 | no | Calldata does not match the ABI |
+| [`evm.tx_decode_failed`](evm.tx_decode_failed.md) | `invalid_input` | 400 | no | Raw transaction could not be decoded |
+| [`evm.rlp_decode_failed`](evm.rlp_decode_failed.md) | `invalid_input` | 400 | no | Bytes are not valid RLP |
+| [`evm.invalid_rlp_value`](evm.invalid_rlp_value.md) | `invalid_input` | 400 | no | Value cannot be RLP encoded |
+| [`evm.invalid_signature`](evm.invalid_signature.md) | `invalid_input` | 400 | no | Signature is not valid |
+| [`evm.invalid_typed_data`](evm.invalid_typed_data.md) | `invalid_input` | 400 | no | EIP-712 typed data is not valid |
+| [`evm.invalid_pool_state`](evm.invalid_pool_state.md) | `invalid_input` | 400 | no | Pool state is not valid |
+| [`evm.insufficient_liquidity`](evm.insufficient_liquidity.md) | `invalid_input` | 400 | no | Pool cannot fill this amount |
+| [`evm.math_overflow`](evm.math_overflow.md) | `invalid_input` | 400 | no | Result does not fit in 256 bits |
+| [`evm.invalid_hook_flags`](evm.invalid_hook_flags.md) | `invalid_input` | 400 | no | Hook permission flags are not valid |
+| [`evm.salt_not_found`](evm.salt_not_found.md) | `invalid_input` | 400 | no | No salt found within the iteration limit |
+| [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
