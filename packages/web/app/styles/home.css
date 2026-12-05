@@ -1,0 +1,16 @@
+/* Landing page: proof tiles, product pillars, response headers in the demo. */
+.proof { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.proof > div { background: var(--bg); padding: 24px; display: flex; flex-direction: column; gap: 4px; }
+.proof .v { font-size: 40px; line-height: 44px; font-weight: 600; letter-spacing: -0.03em; }
+.proof .k { font-size: 14px; color: var(--muted); }
+.pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; }
+.pillar { padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+.pillar-ids { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-top: auto; padding-top: 6px; font-size: 13px; }
+.beta-tag { font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); }
+.resp-headers { margin: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 20px; overflow-x: auto; }
+.resp-headers > div { display: flex; gap: 8px; white-space: nowrap; }
+.resp-headers .hk { color: var(--faint); }
+@media (max-width: 760px) {
+  .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .proof .v { font-size: 32px; line-height: 36px; }
+}

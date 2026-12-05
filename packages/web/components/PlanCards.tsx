@@ -5,8 +5,11 @@ import { apisLine, decodeCalls, planColors, planTaglines, slaLine } from "@/lib/
 import { planPrices, type Sale } from "@/lib/sale";
 import { Check } from "./Icons";
 
-/** Compact plan cards for the home page. Prices come from config and the live promotion. */
-export function PlanCards({ sale }: { sale: Sale | null }) {
+/**
+ * Compact plan cards for the home page. Prices come from config and the live promotion.
+ * `showSla` adds the uptime line from the plan config; the home page leaves it out and /status carries uptime.
+ */
+export function PlanCards({ sale, showSla = true }: { sale: Sale | null; showSla?: boolean }) {
   const prices = planPrices(sale);
   return (
     <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", alignItems: "stretch" }}>
@@ -20,7 +23,7 @@ export function PlanCards({ sale }: { sale: Sale | null }) {
           `${slots} ${slots === 1 ? "perk" : "perks"} and ${plan.gacha_pulls_month} ${plan.gacha_pulls_month === 1 ? "draw" : "draws"} a month`,
           `${formatNumber(plan.rate_limit_rps)} requests per second`,
           apisLine(plan),
-          slaLine(plan),
+          showSla ? slaLine(plan) : null,
         ].filter((x): x is string => Boolean(x));
         const yearNote = sale
           ? `${sale.yearlyPct}% off until ${sale.endLabel}`
