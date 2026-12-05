@@ -13,7 +13,7 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
     ]
 }
 
-/// One API engine per API domain (ADR-025).
+/// One API engine per API domain (ADR-027).
 pub fn engines() -> Vec<Result<Engine, String>> {
     Vec::new()
 }

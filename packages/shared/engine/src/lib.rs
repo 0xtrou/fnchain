@@ -1,4 +1,4 @@
-//! The API engine (ADR-025). Every domain builds one `Engine` from its APIs:
+//! The API engine (ADR-027). Every domain builds one `Engine` from its APIs:
 //!
 //! ```ignore
 //! pub fn engine() -> Engine {
@@ -94,7 +94,7 @@ impl Engine {
         Ok((out, api))
     }
 
-    /// Code against catalog (ADR-010, ADR-023), for `gbx-docs`: every API
+    /// Code against catalog (ADR-010, ADR-025), for `gbx-docs`: every API
     /// version in code is a released, not sunset, catalog version served by
     /// this domain. Dates are the gateway's business; this checks status only,
     /// so the result does not change with the calendar.

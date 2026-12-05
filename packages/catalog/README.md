@@ -12,7 +12,7 @@ Every planned functional API (input → output). [`apis.json`](./apis.json) is t
 | Runtime | `worker`, `browser-run`, `queue-r2`, `container`, `external-gpu` |
 | Deps | External services besides the Worker. `LLM` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
-| Versions | Live major versions and their status ([ADR-023](../../governance/adrs/ADR-023-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
+| Versions | Live major versions and their status ([ADR-025](../../governance/adrs/ADR-025-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
 
 **99 APIs** · 65 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
 

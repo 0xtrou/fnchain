@@ -1,5 +1,5 @@
 //! API reference from the engines: one page per API and major, OpenAPI,
-//! `llms.txt` and the MCP data (ADR-020, ADR-022, ADR-023).
+//! `llms.txt` and the MCP data (ADR-020, ADR-022, ADR-025).
 
 use crate::live::{Live, Version};
 use crate::render::{Files, banner_md, pretty};
@@ -180,7 +180,7 @@ pub fn openapi(apis: &[Live]) -> Value {
                     "headers": {
                         "X-Request-Id": header("Request id, also in every log line."),
                         "X-Api-Version": header("The API and full version that answered: id@MAJOR.MINOR.PATCH."),
-                        "X-Feedback-Url": header("One-time URL to report a problem with this response (ADR-024)."),
+                        "X-Feedback-Url": header("One-time URL to report a problem with this response (ADR-026)."),
                         "X-Credits-Used": { "schema": { "type": "integer" } },
                         "X-Credits-Remaining": { "schema": { "type": "integer" } } },
                     "content": { "application/json": { "schema": d.spec.output_schema, "examples": examples(d, false) } } },

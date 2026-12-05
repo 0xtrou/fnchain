@@ -23,14 +23,14 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 
 ## 4. Golden vectors first
 - Put fixtures in `packages/<chain>/vectors/<api-id>.v<major>.json` (ADR-019): `[{ "name", "input", "output" | "error", "rpc"?, "source" }]`. `error` is the expected code; `rpc` lists recorded node answers `{ network, method, params, result }` for APIs that read chain state. Source = spec, reference implementation or on-chain tx/account with its hash.
-- The domain's single `verify_vectors(&engine())` test runs them (ADR-025); write the vectors before the implementation. Add property tests (`proptest`) for math: AMM, fees, Merkle.
+- The domain's single `verify_vectors(&engine())` test runs them (ADR-027); write the vectors before the implementation. Add property tests (`proptest`) for math: AMM, fees, Merkle.
 - Quotes must match on-chain results to the smallest unit (NFR-COR-2).
 
-## 5. Register it in the engine (ADR-025)
+## 5. Register it in the engine (ADR-027)
 - Build the version with `Api::builder::<In, Out>("<id>", "1.0.0").summary(..).description(..).errors(&[..]).vectors(include_str!(..)).handler(f)`; use `.handler_async(f)` when it reads chain state through `ctx.rpc(..)`.
 - Add one `.api(..)` line to `engine()` in `packages/<chain>/core/src/lib.rs`. No route code: the Worker is `gbx_shared_edge::serve::serve(&engine(), req, env)` and the gateway routes from the catalog.
 - Add the catalog `versions` entry for the major (`status`, `credit_tier`, `released_at`) — see `catalog-update`.
-- A breaking change is a new major: a second builder with `"2.0.0"`, a new catalog version, the old one kept until sunset (ADR-023). A compatible change bumps the minor (schema changed) or patch (same schemas).
+- A breaking change is a new major: a second builder with `"2.0.0"`, a new catalog version, the old one kept until sunset (ADR-025). A compatible change bumps the minor (schema changed) or patch (same schemas).
 
 ## 6. Metering and limits
 - Credits come from the API's `credit_tier` via `packages/pricing/credit-tiers.json`. Do not hard-code numbers.

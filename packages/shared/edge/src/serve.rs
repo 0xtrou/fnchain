@@ -1,4 +1,4 @@
-//! The Worker side of the engine (ADR-025). A domain Worker is one line:
+//! The Worker side of the engine (ADR-027). A domain Worker is one line:
 //!
 //! ```ignore
 //! #[event(fetch)]

@@ -1,4 +1,4 @@
-//! Backward-compatibility check between two JSON Schemas (ADR-023).
+//! Backward-compatibility check between two JSON Schemas (ADR-025).
 //!
 //! Inside a major version:
 //! - input: a property may not be removed or retyped, and no new property may

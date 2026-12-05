@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <record id="cron_gumpbox_sync" model="ir.cron">
+    <field name="name">Gumpbox: sync accounts and orders</field>
+    <field name="model_id" ref="model_gumpbox_account"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_sync()</field>
+    <field name="interval_number">15</field>
+    <field name="interval_type">minutes</field>
+    <field name="active">True</field>
+  </record>
+</odoo>

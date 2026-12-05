@@ -4,7 +4,7 @@
 
 **This version of the API has been retired.**
 
-The major version you pinned passed its sunset date (ADR-023). Deprecated versions announce it in the Sunset header.
+The major version you pinned passed its sunset date (ADR-025). Deprecated versions announce it in the Sunset header.
 
 ## What to do
 

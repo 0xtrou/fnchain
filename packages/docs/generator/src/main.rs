@@ -6,8 +6,8 @@
 //!
 //! Sources:
 //! - error registries (`errors!` in each crate) → error knowledge base;
-//! - API engines (ADR-025) + catalog → per-version API pages, OpenAPI,
-//!   `llms.txt`, MCP data and `versions.lock.json` (ADR-023);
+//! - API engines (ADR-027) + catalog → per-version API pages, OpenAPI,
+//!   `llms.txt`, MCP data and `versions.lock.json` (ADR-025);
 //! - pricing config → pricing tables.
 
 mod apis;

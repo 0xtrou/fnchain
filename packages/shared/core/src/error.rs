@@ -215,7 +215,7 @@ pub mod codes {
             fix: "Remove the header to get the default version, or pick a live major from the API reference.";
         API_VERSION_SUNSET = "api_version_sunset", Gone, retryable: false, since: "0.1.0",
             title: "This version of the API has been retired",
-            description: "The major version you pinned passed its sunset date (ADR-023). Deprecated versions announce it in the Sunset header.",
+            description: "The major version you pinned passed its sunset date (ADR-025). Deprecated versions announce it in the Sunset header.",
             fix: "Move to a live major version. The API reference lists each version's changes.";
         INVALID_VERSION = "invalid_version", InvalidInput, retryable: false, since: "0.1.0",
             title: "Version header is not valid",
