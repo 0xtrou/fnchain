@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::in_force;
 use snapfzz_billing_core::errors::ALREADY_SUBSCRIBED;
 use snapfzz_billing_core::quote::{Billing, PlanQuote, QuoteContext, quote_plan, quote_topup};
+use snapfzz_shared_core::credits::{Credits, credits_str};
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult, ids};
 use snapfzz_shared_edge as edge;
@@ -22,7 +23,8 @@ pub struct PlanInput {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct TopupInput {
-    pub credits: i64,
+    /// Whole credits (`1000`) or a credit string (`"1000"`).
+    pub credits: Credits,
 }
 
 /// The subscription that still counts, for promotion eligibility.
@@ -55,8 +57,11 @@ pub async fn quote(
     quote_plan(Pricing::get(), &input.plan_id, input.billing, now, &ctx)
 }
 
+/// The public `Quote`: `credits_month` as a credit string.
 pub fn quote_json(q: &PlanQuote) -> Value {
-    serde_json::to_value(q).unwrap_or(Value::Null)
+    let mut v = serde_json::to_value(q).unwrap_or(Value::Null);
+    v["credits_month"] = json!(credits_str(q.credits_month));
+    v
 }
 
 pub async fn read_plan_input(req: &mut Request) -> ApiResult<PlanInput> {
@@ -112,6 +117,7 @@ pub async fn topup_order(
     env: &Env,
     db: &D1Database,
     account: &str,
+    // Millicredits.
     credits: i64,
     source: &str,
 ) -> ApiResult<OrderRow> {

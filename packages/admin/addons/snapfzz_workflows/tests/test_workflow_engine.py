@@ -193,10 +193,10 @@ class TestWorkflowEngine(TransactionCase):
         self.assertEqual(self.accounts[0].lead_id.stage_id, self.env.ref("snapfzz_admin.stage_cancelled"))
 
     def test_low_credits_threshold(self):
-        # lite has 3,000,000 monthly credits in the seed parameter; 10% is 300,000.
-        self.accounts[0].credits_left = 100
-        self.accounts[1].credits_left = 2000000
-        self.accounts[2].credits_left = 299999
+        # lite has 3,000 monthly credits in the seed parameter; 10% is 300.
+        self.accounts[0].credits_left = 1
+        self.accounts[1].credits_left = 2000
+        self.accounts[2].credits_left = 299
         workflow = self._workflow(credits_threshold=0.1)
         run = self.engine.run_workflow(workflow)
         self.assertEqual(run.matched, 2)

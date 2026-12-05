@@ -245,7 +245,8 @@ async fn overage_invoice(
     };
     let rate = Pricing::get()
         .plan(&old.plan_id)
-        .map_or(0, |p| p.overage_usd_per_million_credits * 100);
+        .map_or(0, |p| p.overage_usd_per_thousand_credits * 100);
+    // `used` is millicredits; cents per 1,000 credits is cents per 1,000,000 mc.
     let amount = (used * rate + 999_999) / 1_000_000;
     store::insert_invoice(
         db,
@@ -293,7 +294,9 @@ pub async fn renewal_paid(
         status: "pending".into(),
         plan_id: Some(sub.plan_id.clone()),
         billing: Some(sub.billing.clone()),
-        credits: Pricing::get().plan(&sub.plan_id).map(|p| p.credits_month),
+        credits: Pricing::get()
+            .plan(&sub.plan_id)
+            .map(|p| p.credits_month.mc()),
         list_usd_cents: amount,
         discount_usd_cents: 0,
         total_usd_cents: amount,

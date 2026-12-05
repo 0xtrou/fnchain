@@ -64,7 +64,7 @@ export default {
           payload: body,
         },
       },
-      { headers: { ...headers, "x-api-version": "evm.tx.decode@1.0.0", "x-credits-used": "1", "x-credits-remaining": "99" } },
+      { headers: { ...headers, "x-api-version": "evm.tx.decode@1.0.0", "x-credits-used": "0.001", "x-credits-remaining": "0.099" } },
     );
   },
 };

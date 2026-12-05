@@ -226,7 +226,8 @@ async fn signed_in(
         }
         (Method::Post, ["v1", "billing", "topup"]) => {
             let input: checkout::TopupInput = edge::read_small_json(req).await?;
-            let order = checkout::topup_order(env, &db, acc, input.credits, "dashboard").await?;
+            let order =
+                checkout::topup_order(env, &db, acc, input.credits.mc(), "dashboard").await?;
             let url = checkout::start(
                 env,
                 &db,

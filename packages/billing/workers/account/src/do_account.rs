@@ -24,6 +24,7 @@ use snapfzz_billing_core::selection::{PaySuggestion, suggest};
 use snapfzz_billing_core::view::state_view;
 use snapfzz_billing_core::wallet::Bucket;
 use snapfzz_shared_core::catalog::Catalog;
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult, codes};
 use snapfzz_shared_edge as edge;
@@ -195,6 +196,7 @@ impl AccountDO {
         if within_daily_limit(limit, spent, held, price) {
             return Ok(());
         }
+        let limit = credits_str(limit);
         Err(ApiError::new(
             &DAILY_LIMIT_REACHED,
             format!(
@@ -326,12 +328,13 @@ impl AccountDO {
                 remaining,
             }) => {
                 self.save(&a)?;
+                let (need, left) = (credits_str(required), credits_str(remaining));
                 let mut e = ApiError::new(
                     &codes::INSUFFICIENT_CREDITS,
-                    format!("This call needs {required} credits; {remaining} remain."),
+                    format!("This call needs {need} credits; {left} remain."),
                 )
-                .with("credits_required", required)
-                .with("credits_remaining", remaining);
+                .with("credits_required", need)
+                .with("credits_remaining", left);
                 if let Some(url) = self.pay_url(&acc, &a, required, now)? {
                     e = e.with("pay_url", url);
                 }
@@ -343,11 +346,14 @@ impl AccountDO {
                 cap,
             }) => Err(ApiError::new(
                 &codes::SPENDING_CAP_REACHED,
-                format!("The spending cap of {cap} overage credits is reached."),
+                format!(
+                    "The spending cap of {} overage credits is reached.",
+                    credits_str(cap)
+                ),
             )
-            .with("credits_required", required)
-            .with("credits_remaining", remaining)
-            .with("cap_credits", cap)),
+            .with("credits_required", credits_str(required))
+            .with("credits_remaining", credits_str(remaining))
+            .with("cap_credits", credits_str(cap))),
         }
     }
 

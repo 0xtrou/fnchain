@@ -8,6 +8,7 @@ use snapfzz_billing_core::entitlements::{effective_plan_id, in_force};
 use snapfzz_billing_core::errors::{BENEFIT_CHANGE_USED, INVALID_CAP};
 use snapfzz_billing_core::quote::Billing;
 use snapfzz_billing_core::selection::{slots, validate};
+use snapfzz_shared_core::credits::Credits;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_core::{ApiError, ApiResult, codes};
@@ -67,20 +68,24 @@ pub async fn billing_state(env: &Env, account: &str) -> ApiResult<Value> {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct CapInput {
-    cap_credits: Option<i64>,
+    /// Whole credits; stored as millicredits.
+    cap_credits: Option<Credits>,
 }
 
 /// `PUT /v1/billing/cap`.
 pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
     let input: CapInput = edge::read_small_json(req).await?;
-    if input.cap_credits.is_some_and(|c| c < 0) {
+    if input
+        .cap_credits
+        .is_some_and(|c| c.mc() < 0 || !c.is_whole())
+    {
         return Err(ApiError::of(&INVALID_CAP).with_field("cap_credits"));
     }
     let db = push::db(env)?;
     let mut s = store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
-    s.cap_credits = input.cap_credits;
+    s.cap_credits = input.cap_credits.map(Credits::mc);
     s.updated_at = edge::now_ms();
     store::save_subscription(&db, &s).await?;
     push::push_settings(env, account).await?;

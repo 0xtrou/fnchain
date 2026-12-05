@@ -69,7 +69,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.tx.optimize",
@@ -87,7 +87,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.alt.select",
@@ -105,7 +105,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.fee.priority",
@@ -121,7 +121,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.jito.bundle",
@@ -137,7 +137,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.squads.proposal",
@@ -155,7 +155,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.pay.link",
@@ -171,7 +171,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.payout.batch",
@@ -189,7 +189,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "ton.fee.estimate",
@@ -207,7 +207,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.message.build",
@@ -225,7 +225,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.ptb.build",
@@ -243,7 +243,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.coin.plan",
@@ -259,7 +259,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.kiosk.purchase",
@@ -277,7 +277,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.aa.userop",
@@ -296,7 +296,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.tx.batch",
@@ -312,7 +312,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -338,7 +338,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "evm.fee.l2",
@@ -356,7 +356,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "multi.pay.link",
@@ -372,7 +372,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.tx.decode",
@@ -390,7 +390,7 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -416,7 +416,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -445,7 +445,7 @@
       "llm": "optional",
       "hard_to_copy": "Hàng trăm program, IDL đổi liên tục, cần RPC để giải ALT",
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.account.decode",
@@ -463,7 +463,7 @@
       "llm": "none",
       "hard_to_copy": "Token-2022 nhiều extension và IDL của cả hệ sinh thái",
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.instruction.encode",
@@ -479,7 +479,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.boc.decode",
@@ -497,7 +497,7 @@
       "llm": "optional",
       "hard_to_copy": "TL-B của rất nhiều contract và indexer trace bất đồng bộ",
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "sui.bcs.codec",
@@ -513,7 +513,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.codec.rlp-ssz",
@@ -529,7 +529,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -555,7 +555,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.address.derive",
@@ -571,7 +571,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.jetton.wallet-address",
@@ -587,7 +587,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "bitcoin.xpub.derive",
@@ -603,7 +603,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "evm.sig.verify",
@@ -621,7 +621,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -647,7 +647,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.proof.verify",
@@ -665,7 +665,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.sig.verify",
@@ -684,7 +684,7 @@
       "llm": "none",
       "hard_to_copy": "6 scheme chữ ký; zkLogin cần JWKS và epoch on-chain",
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "bitcoin.sig.verify",
@@ -700,7 +700,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.zklogin.prove",
@@ -719,7 +719,7 @@
       "llm": "none",
       "hard_to_copy": "Prover Groth16 nặng RAM và CPU, khóa JWKS của Google/Apple xoay vòng liên tục",
       "credit_tier": "container",
-      "credits_per_call": 500
+      "credits_per_call": "0.5"
     },
     {
       "id": "sui.zklogin.address",
@@ -737,7 +737,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.multisig.address",
@@ -753,7 +753,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "multi.timelock.encrypt",
@@ -771,7 +771,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "multi.vrf",
@@ -787,7 +787,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.bls.aggregate",
@@ -803,7 +803,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "evm.proof.verify",
@@ -821,7 +821,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "multi.zk.prove",
@@ -855,7 +855,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -881,7 +881,7 @@
       "llm": "none",
       "hard_to_copy": "Thuật toán tối ưu trên nhiều loại pool; sai một chút là khách mất tiền",
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.amm.quote",
@@ -897,7 +897,7 @@
       "llm": "none",
       "hard_to_copy": "Mỗi protocol một công thức, phải khớp từng lamport, protocol mới ra liên tục",
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.dlmm.distribute",
@@ -913,7 +913,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.curve.simulate",
@@ -929,7 +929,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.amm.quote",
@@ -945,7 +945,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "sui.amm.quote",
@@ -961,7 +961,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.liquidation.price",
@@ -977,7 +977,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -1003,7 +1003,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.lp.backtest",
@@ -1019,7 +1019,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "multi.options.price",
@@ -1035,7 +1035,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.rent.calc",
@@ -1051,7 +1051,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "multi.ledger.import",
@@ -1071,7 +1071,7 @@
       "llm": "multi-provider",
       "hard_to_copy": "Hàng chục format sàn đổi liên tục, cần LLM đối chiếu, giá lịch sử và RPC",
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "multi.tax.report",
@@ -1090,7 +1090,7 @@
       "llm": "multi-provider",
       "hard_to_copy": "Luật thuế từng nước, giá lịch sử và phân loại giao dịch",
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "multi.ledger.reconcile",
@@ -1109,7 +1109,7 @@
       "llm": "multi-provider",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "multi.invoice.render",
@@ -1127,7 +1127,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": 20
+      "credits_per_call": "0.02"
     },
     {
       "id": "multi.statement.render",
@@ -1147,7 +1147,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": 20
+      "credits_per_call": "0.02"
     },
     {
       "id": "multi.receipt.render",
@@ -1167,7 +1167,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": 20
+      "credits_per_call": "0.02"
     },
     {
       "id": "multi.tokenomics.schedule",
@@ -1185,7 +1185,7 @@
       "llm": "multi-provider",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "multi.card.pnl",
@@ -1201,7 +1201,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "multi.chart.render",
@@ -1217,7 +1217,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.card.launch",
@@ -1236,7 +1236,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "multi.flow.render",
@@ -1254,7 +1254,7 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "evm.contract.diagram",
@@ -1270,7 +1270,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "multi.nft.preview",
@@ -1289,7 +1289,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.merkle.distribution",
@@ -1305,7 +1305,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "solana.merkle.distributor",
@@ -1321,7 +1321,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "solana.cnft.tree-config",
@@ -1337,7 +1337,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "solana.cnft.verify",
@@ -1353,7 +1353,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "multi.por.build",
@@ -1369,7 +1369,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "multi.nft.generate",
@@ -1388,7 +1388,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "container",
-      "credits_per_call": 500
+      "credits_per_call": "0.5"
     },
     {
       "id": "solana.nft.metadata",
@@ -1407,7 +1407,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "sui.walrus.encode",
@@ -1426,7 +1426,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "multi.ipfs.car",
@@ -1442,7 +1442,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.logs.export",
@@ -1460,7 +1460,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.abi.sdk",
@@ -1476,7 +1476,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "evm.abi.openapi",
@@ -1494,7 +1494,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.natspec.docs",
@@ -1510,7 +1510,7 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "evm.compile",
@@ -1528,7 +1528,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.decompile",
@@ -1546,7 +1546,7 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.source.verify",
@@ -1565,7 +1565,7 @@
       "llm": "none",
       "hard_to_copy": "Mọi phiên bản solc và cài đặt compiler, cộng RPC",
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "evm.storage.diff",
@@ -1583,7 +1583,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "evm.storage.slot",
@@ -1599,7 +1599,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1,
+      "credits_per_call": "0.001",
       "versions": [
         {
           "major": 1,
@@ -1625,7 +1625,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.idl.diff",
@@ -1641,7 +1641,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": 1
+      "credits_per_call": "0.001"
     },
     {
       "id": "ton.compile",
@@ -1659,7 +1659,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "sui.move.compile",
@@ -1677,7 +1677,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "solana.program.build",
@@ -1695,7 +1695,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "container",
-      "credits_per_call": 500
+      "credits_per_call": "0.5"
     },
     {
       "id": "solana.program.verify",
@@ -1714,7 +1714,7 @@
       "llm": "none",
       "hard_to_copy": "Toolchain tái lập được qua nhiều phiên bản, container và RPC",
       "credit_tier": "container",
-      "credits_per_call": 500
+      "credits_per_call": "0.5"
     },
     {
       "id": "evm.vm.execute",
@@ -1730,7 +1730,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "solana.vm.execute",
@@ -1748,7 +1748,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": 50
+      "credits_per_call": "0.05"
     },
     {
       "id": "ton.vm.execute",
@@ -1766,7 +1766,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5
+      "credits_per_call": "0.005"
     },
     {
       "id": "multi.vanity.address",
@@ -1820,7 +1820,7 @@
       "llm": "none",
       "hard_to_copy": "Kernel GPU và kiểm tra địa chỉ trên nhiều chain",
       "credit_tier": "container",
-      "credits_per_call": 500
+      "credits_per_call": "0.5"
     },
     {
       "id": "evm.uniswap-v4.hook-salt",
@@ -1836,7 +1836,7 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": 5,
+      "credits_per_call": "0.005",
       "versions": [
         {
           "major": 1,

@@ -259,7 +259,7 @@ async fn api_call(
         "request",
         json!({ "method": method, "path": path, "api": trace.api_id, "api_version": trace.api_version,
                 "account_id": trace.account.as_ref().map(|a| a.account_id.as_str()),
-                "status": status, "code": error_code, "credits": credits_used,
+                "status": status, "code": error_code, "credits_mc": credits_used,
                 "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
     let report = Report {

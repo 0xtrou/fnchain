@@ -12,6 +12,7 @@ pub mod errors;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::credits::credits_str;
 use snapfzz_shared_core::event::{Mode, RawEvent};
 use snapfzz_shared_core::{ApiError, time};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -269,12 +270,12 @@ fn groups(rows: &[GroupRow], field: &str) -> Vec<Value> {
     let mut v: Vec<&GroupRow> = rows.iter().collect();
     v.sort_by(|a, b| b.calls.cmp(&a.calls).then_with(|| a.id.cmp(&b.id)));
     v.iter()
-        .map(|g| json!({ field: g.id, "calls": g.calls, "credits": g.credits }))
+        .map(|g| json!({ field: g.id, "calls": g.calls, "credits": credits_str(g.credits) }))
         .collect()
 }
 
 /// `GET /v1/usage` body: every day in the range (zeros included), by API, by
-/// key, and totals.
+/// key, and totals. Rows count millicredits; the body carries credit strings.
 pub fn summary(
     range: &Range,
     now_ms: i64,
@@ -291,13 +292,13 @@ pub fn summary(
         calls += c;
         failed += f;
         credits += cr;
-        out.push(json!({ "date": time::date(d * DAY_MS), "calls": c, "failed": f, "credits": cr }));
+        out.push(json!({ "date": time::date(d * DAY_MS), "calls": c, "failed": f, "credits": credits_str(cr) }));
     }
     json!({
         "days": out,
         "by_api": groups(by_api, "api_id"),
         "by_key": groups(by_key, "key_id"),
-        "totals": { "calls": calls, "failed": failed, "credits": credits },
+        "totals": { "calls": calls, "failed": failed, "credits": credits_str(credits) },
     })
 }
 
@@ -319,7 +320,7 @@ pub fn recent(rows: &[RecentRow]) -> Value {
         .iter()
         .map(|r| {
             json!({ "ts": time::rfc3339(r.ts), "request_id": r.request_id, "api_id": r.api_id,
-                "key_id": r.key_id, "status": r.status, "credits": r.credits, "latency_ms": r.latency_ms })
+                "key_id": r.key_id, "status": r.status, "credits": credits_str(r.credits), "latency_ms": r.latency_ms })
         })
         .collect();
     json!({ "calls": calls })
@@ -557,7 +558,7 @@ mod tests {
         assert_eq!(d[2]["date"], time::date(now));
         assert_eq!(
             s["totals"],
-            json!({ "calls": 15, "failed": 2, "credits": 13 })
+            json!({ "calls": 15, "failed": 2, "credits": "0.013" })
         );
         assert_eq!(s["by_api"][0]["api_id"], "c");
         assert_eq!(s["by_api"][1]["api_id"], "a");

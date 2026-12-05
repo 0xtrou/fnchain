@@ -5,7 +5,7 @@
         {
           "api_id": "evm.amm.quote",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Exact-integer swap math for x * y = k pools (Uniswap v2 and forks) with the router's rounding. Give the reserves and either the input or the output amount; get the other side, the fee, the price impact and the reserves after the trade. Other pool models arrive as new `model` values.",
@@ -142,7 +142,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_number",
@@ -282,7 +282,7 @@
         {
           "api_id": "evm.calldata.encode",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Builds calldata from a function signature or JSON ABI and JSON arguments. Integers are decimal strings, addresses and bytes are 0x hex, tuples and arrays are JSON arrays. Returns the selector and the canonical signature too.",
@@ -380,7 +380,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_abi",
@@ -481,7 +481,7 @@
         {
           "api_id": "evm.codec.rlp-ssz",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Encodes nested JSON lists and byte strings to RLP and decodes canonical RLP back to JSON. Send `format: \"rlp\"`. Decoding rejects truncated data, non-canonical forms and bytes after the item. SSZ is not live yet.",
@@ -581,7 +581,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_hex",
@@ -684,7 +684,7 @@
         {
           "api_id": "evm.liquidation.price",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Threshold model of Aave, Compound and forks: a position is liquidatable when collateral value times the liquidation threshold falls below the debt. Returns the collateral price (in debt tokens) at which that happens, and with a current price the health factor and the drop that remains.",
@@ -801,7 +801,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_number",
@@ -921,7 +921,7 @@
         {
           "api_id": "evm.sig.verify",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Recovers the signer of an EIP-191 message, EIP-712 typed data or raw digest, and checks it against an expected address. Contract wallets are checked with EIP-1271 when you send `network`. Also returns the signed digest, so you can run isValidSignature yourself.",
@@ -1072,7 +1072,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_hex",
@@ -1226,7 +1226,7 @@
         {
           "api_id": "evm.storage.slot",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Walks a path from a variable's declared slot through mapping keys, dynamic and fixed array indexes and struct members, and returns the slot for eth_getStorageAt. Follows the Solidity storage layout: mappings hash key and slot, dynamic arrays start at keccak256(slot).",
@@ -1432,7 +1432,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_number",
@@ -1641,7 +1641,7 @@
         {
           "api_id": "evm.tx.batch",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Packs up to 256 calls into Multicall3 aggregate3 (aggregate3Value when a call sends ether) or into Safe multiSend calldata. Returns unsigned calldata and the total value; the caller signs and sends it.",
@@ -1799,7 +1799,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_hex",
@@ -1954,7 +1954,7 @@
         {
           "api_id": "evm.tx.decode",
           "credit_tier": "instant",
-          "credits": 1,
+          "credits": "0.001",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Turns a signed raw transaction (legacy, EIP-2930, EIP-1559, EIP-4844, EIP-7702) into JSON: hash, recovered sender, fees, access list and the decoded call. Send a JSON ABI to decode calls to any contract; without one, ERC-20 transfer, approve and transferFrom are recognized. Bare calldata is decoded the same way.",
@@ -2353,7 +2353,7 @@
           "versions": [
             {
               "credit_tier": "instant",
-              "credits": 1,
+              "credits": "0.001",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_hex",
@@ -2755,7 +2755,7 @@
         {
           "api_id": "evm.uniswap-v4.hook-salt",
           "credit_tier": "light",
-          "credits": 5,
+          "credits": "0.005",
           "default_major": 1,
           "deprecated_at": null,
           "description": "Searches salts from `start_salt` until the CREATE2 address has exactly the permission bits you list in its low 14 bits, as Uniswap v4 requires. Flag-only searches are cheap; each try has a 1 in 16384 chance, so a failed search returns the salt to continue from.",
@@ -2896,7 +2896,7 @@
           "versions": [
             {
               "credit_tier": "light",
-              "credits": 5,
+              "credits": "0.005",
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_address",

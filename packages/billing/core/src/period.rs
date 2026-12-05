@@ -88,7 +88,7 @@ pub fn renewal(
     Some(Renewal {
         period_start: start,
         period_end: add_months(start, 1),
-        credits: plan.credits_month,
+        credits: plan.credits_month.mc(),
         carry_until: carry,
         pulls: perk.pulls,
         slots: perk.slots,

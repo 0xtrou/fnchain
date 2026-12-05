@@ -43,7 +43,7 @@ pub struct RewardCtx<'a> {
 }
 
 pub fn awards(p: &Pricing, effect: &RewardEffect, ctx: &RewardCtx) -> Vec<Award> {
-    let plan_credits = p.plan(ctx.plan_id).map_or(0, |pl| pl.credits_month);
+    let plan_credits = p.plan(ctx.plan_id).map_or(0, |pl| pl.credits_month.mc());
     match effect {
         RewardEffect::CreditsPct { value } => vec![Award::Credits {
             amount: plan_credits * RewardEffect::bps(*value) / 10_000,
@@ -51,7 +51,7 @@ pub fn awards(p: &Pricing, effect: &RewardEffect, ctx: &RewardCtx) -> Vec<Award>
         }],
         RewardEffect::CreditsFlat { value } => {
             vec![Award::Credits {
-                amount: *value,
+                amount: value.mc(),
                 expires_at: None,
             }]
         }
@@ -95,7 +95,7 @@ pub fn awards(p: &Pricing, effect: &RewardEffect, ctx: &RewardCtx) -> Vec<Award>
                 Some(n) => vec![Award::PlanUpgrade {
                     plan_id: n.id.clone(),
                     until: add_months(ctx.now, *months),
-                    credits: (n.credits_month - plan_credits).max(0),
+                    credits: (n.credits_month.mc() - plan_credits).max(0),
                 }],
                 None => awards(p, fallback_on_top_plan, ctx),
             }
@@ -128,6 +128,7 @@ mod tests {
 
     #[test]
     fn credits_are_a_share_of_the_plan() {
+        // Awards are millicredits: 15% of PRO's 20,000 credits is 3,000 credits.
         let p = Pricing::get();
         let a = awards(p, &RewardEffect::CreditsPct { value: 0.15 }, &ctx("pro"));
         assert_eq!(
@@ -147,7 +148,9 @@ mod tests {
         );
         let a = awards(
             p,
-            &RewardEffect::CreditsFlat { value: 100_000 },
+            &RewardEffect::CreditsFlat {
+                value: snapfzz_shared_core::credits::Credits::from_mc(100_000),
+            },
             &ctx("lite"),
         );
         assert_eq!(

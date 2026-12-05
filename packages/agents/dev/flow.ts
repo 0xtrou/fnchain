@@ -75,7 +75,7 @@ check("tools/list: exactly the four tools, in order", names.join() === "list_res
 const resources = await tool(key, "list_resources", { query: "decode a transaction" });
 check("list_resources ranks by query", resources.structuredContent.resources[0].name === "evm.tx" && resources.structuredContent.resources[0].matches[0].api_id === "evm.tx.decode", resources);
 const actions = await tool(key, "list_resource_actions", { resource: "evm.tx" });
-check("list_resource_actions", actions.structuredContent.actions.some((a: any) => a.api_id === "evm.tx.decode" && a.credits === 1), actions);
+check("list_resource_actions", actions.structuredContent.actions.some((a: any) => a.api_id === "evm.tx.decode" && a.credits === "0.001"), actions);
 const schema = await tool(key, "get_resource_action_schema", { resource: "evm.tx", action: "decode" });
 check("get_resource_action_schema resolves the schemas", schema.structuredContent.input_schema.required[0] === "tx" && schema.structuredContent.endpoint === "POST /v1/evm/tx/decode" && schema.structuredContent.example.input.tx === "0x02", schema);
 const v1 = await tool(key, "get_resource_action_schema", { resource: "evm.tx", action: "decode", version: 1 });
@@ -89,11 +89,11 @@ const seen = inv.structuredContent.seen;
 check("invoke reaches the gateway as a normal API call", !inv.isError && seen.method === "POST" && seen.path === "/v1/evm/tx/decode" && seen.credential === "snapfzz_l" && seen.payload.tx === "0x02", inv);
 check("channel header is honoured because it is signed", seen.signed === true && seen.channel === "mcp", seen);
 check("result text is the API summary", inv.content[0].text === "Stub decoded the transaction", inv.content);
-check("_meta carries feedback url and credits", inv._meta.feedback_url.includes("/v1/feedback/fb.") && inv._meta.credits_used === 1 && inv._meta.credits_remaining === 99 && inv._meta.api_version === "evm.tx.decode@1.0.0" && inv._meta.request_id.startsWith("req_"), inv._meta);
+check("_meta carries feedback url and credits", inv._meta.feedback_url.includes("/v1/feedback/fb.") && inv._meta.credits_used === "0.001" && inv._meta.credits_remaining === "0.099" && inv._meta.api_version === "evm.tx.decode@1.0.0" && inv._meta.request_id.startsWith("req_"), inv._meta);
 const inv1 = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: {}, version: "v1" });
 check("version is sent as Snapfzz-Version", inv1.structuredContent.seen.version === "1", inv1);
 const credits = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { fail: "credits" } });
-check("a gateway error comes back as isError with pay_url and feedback", credits.isError === true && credits.structuredContent.pay_url !== undefined && credits._meta.feedback_url.includes("fb.") && credits._meta.credits_used === 0, credits);
+check("a gateway error comes back as isError with pay_url and feedback", credits.isError === true && credits.structuredContent.pay_url !== undefined && credits._meta.feedback_url.includes("fb.") && credits._meta.credits_used === "0", credits);
 const bad2 = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { fail: "input" } });
 check("a domain error keeps its code", bad2.isError === true && bad2.structuredContent.code === "evm.invalid_hex", bad2);
 const chain = await tool(key, "invoke_resource_action", { resource: "multi.tx", action: "build", payload: { chain: "solana" } });
@@ -128,7 +128,8 @@ const revKey = (await api("DELETE", `/auth/v1/keys/${(await api("GET", "/auth/v1
 const afterKey = await rpc(key, "tools/list");
 check("a revoked API key is 401 at once", revKey.key.revoked_at !== null && afterKey.status === 401 && afterKey.body.error.code === "invalid_key", afterKey.body);
 
-// 5. Raw events -> queue -> indexer -> usage_minute -> read API.
+// 5. Raw events -> queue -> indexer -> usage_minute -> read API. Events count millicredits; the
+// read API answers in credit strings (ADR-029).
 const t0 = Math.floor(Date.now() / 60_000) * 60_000;
 const ev = (id: string, status: number, credits: number, api = "evm.tx.decode", tsOff = 0, accId = accountId) => ({
   event_id: id, ts: t0 + tsOff, account_id: accId, key_id: "key_flow", mode: "live", api_id: api, api_version: 1, tier: "instant",
@@ -143,7 +144,7 @@ const q1 = await api("POST", "/dev/events", { body: events });
 const q2 = await api("POST", "/dev/events", { body: events.slice(0, 3) });
 check("events queued (one batch twice, with a duplicate inside)", q1.body.queued === 7 && q2.body.queued === 3);
 
-const expected = { calls: 5, failed: 2, credits: 7 };
+const expected = { calls: 5, failed: 2, credits: "0.007" };
 let usage: any;
 for (let i = 0; i < 40; i++) {
   usage = (await api("GET", "/usage/v1/usage?days=7&mode=live", { token: session.session_token })).body;
@@ -152,12 +153,12 @@ for (let i = 0; i < 40; i++) {
 }
 check("usage totals appear once and only once", same(usage.totals, expected), usage);
 check("usage by day has one row per day with today's calls", usage.days.length === 7 && usage.days[6].calls === 5 && usage.days[0].calls === 0, usage.days);
-check("usage by api", usage.by_api[0].api_id === "evm.tx.decode" && usage.by_api[0].calls === 3 && usage.by_api[1].api_id === "evm.abi.encode" && usage.by_api[1].credits === 5, usage.by_api);
+check("usage by api", usage.by_api[0].api_id === "evm.tx.decode" && usage.by_api[0].calls === 3 && usage.by_api[1].api_id === "evm.abi.encode" && usage.by_api[1].credits === "0.005", usage.by_api);
 check("usage by key", usage.by_key.length === 1 && usage.by_key[0].key_id === "key_flow" && usage.by_key[0].calls === 5, usage.by_key);
 const calls = (await api("GET", "/usage/v1/usage/calls?limit=3&mode=live", { token: session.session_token })).body.calls;
-check("recent calls, newest first, scoped to the account", calls.length === 3 && calls[0].request_id === `req_${run}_5` && calls.every((c: any) => c.request_id.startsWith(`req_${run}`) && !c.request_id.endsWith("other")) && calls[0].credits === 1, calls);
+check("recent calls, newest first, scoped to the account", calls.length === 3 && calls[0].request_id === `req_${run}_5` && calls.every((c: any) => c.request_id.startsWith(`req_${run}`) && !c.request_id.endsWith("other")) && calls[0].credits === "0.001", calls);
 const failedCall = (await api("GET", "/usage/v1/usage/calls?limit=50", { token: session.session_token })).body.calls.find((c: any) => c.status === 500);
-check("a failed call carries no credits", failedCall?.credits === 0, failedCall);
+check("a failed call carries no credits", failedCall?.credits === "0", failedCall);
 check("test mode is separate", (await api("GET", "/usage/v1/usage?mode=test", { token: session.session_token })).body.totals.calls === 0);
 check("usage needs a session", (await api("GET", "/usage/v1/usage")).status === 401);
 const range = await api("GET", "/usage/v1/usage?days=0", { token: session.session_token });
@@ -169,6 +170,6 @@ await sleep(4000);
 const again = (await api("GET", "/usage/v1/usage?days=7", { token: session.session_token })).body;
 check("redelivered events change nothing", same(again.totals, expected), again.totals);
 
-// The connection list shows what an agent grant spent today (credits / 1000 = cents).
+// The connection list shows what an agent grant spent today (millicredits / 1000 = cents).
 console.log(failures === 0 ? "\nall checks passed" : `\n${failures} check(s) failed`);
 process.exit(failures === 0 ? 0 : 1);

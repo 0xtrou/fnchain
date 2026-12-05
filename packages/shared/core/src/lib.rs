@@ -3,6 +3,7 @@
 //! with plain `cargo test`.
 
 pub mod catalog;
+pub mod credits;
 pub mod error;
 pub mod event;
 pub mod feedback;
