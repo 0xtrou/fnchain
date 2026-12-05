@@ -31,6 +31,18 @@ const iconFor: Record<string, string> = {
   plan_upgrade_1m: "M12 19V5M6 11l6-6 6 6",
 };
 
+const kindOf: Record<string, string> = {
+  credits_pct: "Credits",
+  credits_flat: "Credits",
+  benefit_trial: "Perk trial",
+  benefit_slot: "Perk slot",
+  free_calls: "Free calls",
+  free_jobs: "Free job",
+  discount_next_invoice: "Discount",
+  bundle: "Bundle",
+  plan_upgrade: "Upgrade",
+};
+
 export default async function DrawsPage() {
   const { billing, history } = await withSession(async (api, t) => {
     const [billing, history] = await Promise.all([api.billing(t), api.drawHistory(t)]);
@@ -42,13 +54,16 @@ export default async function DrawsPage() {
     return { id: r.id, name: rarityName(r.id), weight: r.weight, color: r.color, from: p[0], to: p[1], glow: p[2] };
   });
   // Rarer rewards get wider tiles. Config order is kept.
-  const tiles: TileView[] = rewards.map((r) => ({
+  const tiles: TileView[] = rewards.map((r, i) => ({
     id: r.id,
     name: rewardName(r.id),
     rarity: r.rarity,
     rarityLabel: rarityName(r.rarity),
     span: r.rarity === "legendary" || r.rarity === "epic" || (r.rarity === "rare" && r.id.startsWith("credits")) ? 2 : 1,
     icon: iconFor[r.id] ?? "M12 5v14M5 12h14",
+    kind: kindOf[String(r.effect.type)] ?? "Reward",
+    no: i + 1,
+    total: rewards.length,
   }));
   const g = billing.draws.guarantee;
   const named = history.pulls.map((p) => ({ ...p, rarityLabel: rarityName(p.rarity), rewardName: rewardName(p.reward.id) }));
