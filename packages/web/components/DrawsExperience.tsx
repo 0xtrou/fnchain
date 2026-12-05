@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { pullDraws } from "@/app/app/actions";
 import type { DrawState, Pull } from "@/lib/api/types";
-import { pointerLeave, pointerMove, useCountUp } from "@/lib/fx";
-import { Burst } from "./Burst";
+import { useCountUp } from "@/lib/fx";
+import { GachaCard, rarityMark } from "./GachaCard";
 
 export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; icon: string; kind: string; no: number; total: number };
 export type RarityView = { id: string; name: string; weight: number; color: string };
@@ -13,30 +13,19 @@ type Named = Pull & { rarityLabel: string; rewardName: string };
 
 const fallbackIcon = "M12 5v14M5 12h14";
 
-/** Trading card: rarity frame, art window with the reward icon, name and kind. Rarer cards glow, shimmer and catch the light. */
-function GameCard({ t, color, name, rarity, rarityLabel }: { t: TileView | undefined; color: string; name: string; rarity: string; rarityLabel: string }) {
-  const icon = t?.icon ?? fallbackIcon;
+function TileCard({ t, tier, name, rarityLabel, mark }: { t: TileView | undefined; tier: string; name: string; rarityLabel: string; mark: string }) {
   return (
-    <div className={`pcard r-${rarity}`} style={{ "--rc": color } as CSSProperties} onPointerMove={(e) => pointerMove(e, 8)} onPointerLeave={pointerLeave}>
-      <div className="pc-in">
-        <div className="pc-art">
-          <span className="pc-rar"><i aria-hidden="true" />{rarityLabel}</span>
-          {t && <span className="pc-no num">{String(t.no).padStart(2, "0")}/{String(t.total).padStart(2, "0")}</span>}
-          <span className="pc-ico" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
-          </span>
-          <i className="pc-spark s1" aria-hidden="true" />
-          <i className="pc-spark s2" aria-hidden="true" />
-          <i className="pc-spark s3" aria-hidden="true" />
-        </div>
-        <div className="pc-info">
-          <b>{name}</b>
-          <span>{t?.kind ?? "Reward"}</span>
-        </div>
-      </div>
-      <i className="pc-shine" aria-hidden="true" />
-      <i className="pc-glare" aria-hidden="true" />
-    </div>
+    <GachaCard
+      tier={tier}
+      stage={rarityLabel}
+      name={name}
+      icon={t?.icon ?? fallbackIcon}
+      kind={t?.kind ?? "Reward"}
+      text={`${name}. Added to your account right away.`}
+      no={t ? `${String(t.no).padStart(2, "0")}/${String(t.total).padStart(2, "0")}` : "--"}
+      mark={mark}
+      markLabel={rarityLabel}
+    />
   );
 }
 
@@ -90,7 +79,6 @@ export function DrawsExperience({
   const [state, setState] = useState(initial);
   const [odds, setOdds] = useState(false);
   const [results, setResults] = useState<Named[] | null>(null);
-  const [revealedFor, setRevealedFor] = useState<Named[] | null>(null);
   const [hist, setHist] = useState<{ p: Named; fresh: boolean }[]>(() => history.map((p) => ({ p, fresh: false })));
   const [spinning, setSpinning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -100,6 +88,7 @@ export function DrawsExperience({
   const rank = (id: string) => rarities.findIndex((x) => x.id === id);
   const label = Object.fromEntries(tiles.map((t) => [t.id, t.name]));
   const rarityLabel = Object.fromEntries(rarities.map((r) => [r.id, r.name]));
+  const markOf = (id: string) => rarityMark(rank(id));
 
   // Shuffle a highlight across the cards while the server decides.
   useEffect(() => {
@@ -116,15 +105,11 @@ export function DrawsExperience({
   }, [pending, tiles]);
 
   const best = results ? [...results].sort((a, b) => rank(b.rarity) - rank(a.rarity))[0] : null;
-  const bestIdx = results && best ? results.indexOf(best) : 0;
-  const bestRank = best ? rank(best.rarity) : 0;
 
   useEffect(() => {
     if (!results) return;
     doneRef.current?.focus();
-    const t = setTimeout(() => setRevealedFor(results), 500 + bestIdx * 280 + 450);
-    return () => clearTimeout(t);
-  }, [results, bestIdx]);
+  }, [results]);
 
   function draw(count: number) {
     setError(null);
@@ -139,8 +124,6 @@ export function DrawsExperience({
     });
   }
 
-  const bestColor = best ? byId[best.rarity]?.color ?? "var(--brand)" : "var(--brand)";
-  const revealed = results !== null && revealedFor === results;
   const toLegendary = Math.max(0, state.legendary_hard_pity - state.pity);
   const pityPct = Math.min(100, (state.pity / Math.max(1, state.legendary_hard_pity)) * 100);
   const batch = Math.min(maxBatch, state.pulls_available);
@@ -155,13 +138,13 @@ export function DrawsExperience({
       </div>
       {odds && <Odds rarities={rarities} guaranteeLabel={guaranteeLabel} />}
 
-      <div className="draws-cards">
+      <ul className="gcards" aria-label="Rewards">
         {tiles.map((t, i) => (
-          <div key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`} style={{ "--i": i } as CSSProperties}>
-            <GameCard t={t} color={byId[t.rarity]?.color ?? "#888"} name={t.name} rarity={t.rarity} rarityLabel={t.rarityLabel} />
-          </div>
+          <li key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`} style={{ "--i": i } as CSSProperties}>
+            <TileCard t={t} tier={t.rarity} name={t.name} rarityLabel={t.rarityLabel} mark={markOf(t.rarity)} />
+          </li>
         ))}
-      </div>
+      </ul>
       {error && <p className="form-error" role="alert">{error}</p>}
 
       <div className="card draws-hud">
@@ -198,12 +181,11 @@ export function DrawsExperience({
 
       {results && best && (
         <div className="draws-overlay" onKeyDown={(e) => e.key === "Escape" && setResults(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Draw result" className={`draws-result${revealed ? " revealed" : ""}`} style={{ "--rc": bestColor } as CSSProperties}>
-            {revealed && bestRank >= 1 && <Burst color={bestColor} count={[0, 16, 28, 46][Math.min(3, bestRank)]!} seed={results.length * 97 + bestRank} />}
+          <div role="dialog" aria-modal="true" aria-label="Draw result" className="draws-result" style={{ "--glow": `color-mix(in srgb, ${byId[best.rarity]?.color ?? "#888"} 45%, transparent)` } as CSSProperties}>
             <div className={results.length > 1 ? "result-cards many" : "result-cards"} aria-live="polite">
               {results.map((p, i) => (
                 <FlipCard key={p.id} delay={500 + i * 280}>
-                  <GameCard t={tiles.find((x) => x.id === p.reward.id)} color={byId[p.rarity]?.color ?? "#888"} name={p.rewardName} rarity={p.rarity} rarityLabel={p.rarityLabel} />
+                  <TileCard t={tiles.find((x) => x.id === p.reward.id)} tier={p.rarity} name={p.rewardName} rarityLabel={p.rarityLabel} mark={markOf(p.rarity)} />
                 </FlipCard>
               ))}
             </div>

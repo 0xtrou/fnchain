@@ -57,19 +57,3 @@ export function pointerMove(e: PointerEvent<HTMLElement>, tilt = 0) {
 export function pointerLeave(e: PointerEvent<HTMLElement>) {
   for (const k of ["--mx", "--my", "--rx", "--ry", "--fo"]) e.currentTarget.style.removeProperty(k);
 }
-
-export type Particle = { dx: number; dy: number; rot: number; size: number; delay: number; round: boolean; tone: number };
-
-/** Deterministic particles for a burst, so rendering stays pure. */
-export function particles(n: number, seed: number): Particle[] {
-  let s = seed >>> 0 || 1;
-  const rnd = () => {
-    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
-    return s / 4294967296;
-  };
-  return Array.from({ length: n }, (_, i) => {
-    const a = (i / n) * Math.PI * 2 + rnd() * 0.5;
-    const d = 90 + rnd() * 170;
-    return { dx: Math.round(Math.cos(a) * d), dy: Math.round(Math.sin(a) * d * 0.8 - 30), rot: Math.round(rnd() * 720 - 360), size: 5 + Math.round(rnd() * 6), delay: Math.round(rnd() * 90), round: rnd() > 0.55, tone: Math.floor(rnd() * 3) };
-  });
-}
