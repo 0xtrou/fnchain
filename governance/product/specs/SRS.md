@@ -289,7 +289,7 @@ X-Credits-Remaining: 19876543
   "id": "evt_...",
   "type": "job.succeeded",
   "created_at": "2026-12-03T10:00:00Z",
-  "data": { "job_id": "job_...", "api": "evm.merkle.airdrop", "result_url": "https://..." }
+  "data": { "job_id": "job_...", "api": "evm.merkle.distribution", "result_url": "https://..." }
 }
 ```
 Header `X-Snapfzz-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
