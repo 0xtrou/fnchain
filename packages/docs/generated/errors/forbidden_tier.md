@@ -27,7 +27,7 @@ Upgrade to PRO or MAX.
 {
   "error": {
     "code": "forbidden_tier",
-    "docs": "https://platform.snapfzz.com/docs/errors/forbidden_tier",
+    "docs": "https://snapfzz.com/docs/errors/forbidden_tier",
     "fix": "Upgrade to PRO or MAX.",
     "message": "This plan cannot use this tier",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Send the returned `next_salt` as `start_salt` to continue the search.
 {
   "error": {
     "code": "evm.salt_not_found",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.salt_not_found",
+    "docs": "https://snapfzz.com/docs/errors/evm.salt_not_found",
     "fix": "Send the returned `next_salt` as `start_salt` to continue the search.",
     "message": "No salt found within the iteration limit",
     "request_id": "req_0190…",

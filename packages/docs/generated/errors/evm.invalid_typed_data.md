@@ -27,7 +27,7 @@ Send the same JSON object you passed to eth_signTypedData_v4.
 {
   "error": {
     "code": "evm.invalid_typed_data",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_typed_data",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_typed_data",
     "fix": "Send the same JSON object you passed to eth_signTypedData_v4.",
     "message": "EIP-712 typed data is not valid",
     "request_id": "req_0190…",

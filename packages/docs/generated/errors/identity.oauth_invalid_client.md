@@ -27,7 +27,7 @@ Register the client at the registration endpoint, or use an https client metadat
 {
   "error": {
     "code": "identity.oauth_invalid_client",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_invalid_client",
+    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_client",
     "fix": "Register the client at the registration endpoint, or use an https client metadata URL.",
     "message": "OAuth client is not known",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Send a smaller input, or use an upload for large inputs.
 {
   "error": {
     "code": "body_too_large",
-    "docs": "https://platform.snapfzz.com/docs/errors/body_too_large",
+    "docs": "https://snapfzz.com/docs/errors/body_too_large",
     "fix": "Send a smaller input, or use an upload for large inputs.",
     "message": "Request body is larger than 1 MB",
     "request_id": "req_0190…",

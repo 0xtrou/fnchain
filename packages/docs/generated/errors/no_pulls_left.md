@@ -27,7 +27,7 @@ Draws come with each plan renewal.
 {
   "error": {
     "code": "no_pulls_left",
-    "docs": "https://platform.snapfzz.com/docs/errors/no_pulls_left",
+    "docs": "https://snapfzz.com/docs/errors/no_pulls_left",
     "fix": "Draws come with each plan renewal.",
     "message": "No draws left",
     "request_id": "req_0190…",

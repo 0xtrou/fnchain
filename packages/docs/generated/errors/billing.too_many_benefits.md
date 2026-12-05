@@ -27,7 +27,7 @@ Pick fewer benefits, or upgrade for more slots.
 {
   "error": {
     "code": "billing.too_many_benefits",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.too_many_benefits",
+    "docs": "https://snapfzz.com/docs/errors/billing.too_many_benefits",
     "fix": "Pick fewer benefits, or upgrade for more slots.",
     "message": "More benefits than slots",
     "request_id": "req_0190…",

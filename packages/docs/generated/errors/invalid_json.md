@@ -27,7 +27,7 @@ Send a JSON object with Content-Type: application/json. See the API reference fo
 {
   "error": {
     "code": "invalid_json",
-    "docs": "https://platform.snapfzz.com/docs/errors/invalid_json",
+    "docs": "https://snapfzz.com/docs/errors/invalid_json",
     "fix": "Send a JSON object with Content-Type: application/json. See the API reference for the input schema.",
     "message": "Request body is not valid JSON",
     "request_id": "req_0190…",

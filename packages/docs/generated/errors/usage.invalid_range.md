@@ -27,7 +27,7 @@ Send a value inside the range.
 {
   "error": {
     "code": "usage.invalid_range",
-    "docs": "https://platform.snapfzz.com/docs/errors/usage.invalid_range",
+    "docs": "https://snapfzz.com/docs/errors/usage.invalid_range",
     "fix": "Send a value inside the range.",
     "message": "Usage range is not valid",
     "request_id": "req_0190…",

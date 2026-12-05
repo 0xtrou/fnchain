@@ -27,7 +27,7 @@ Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live
 {
   "error": {
     "code": "missing_key",
-    "docs": "https://platform.snapfzz.com/docs/errors/missing_key",
+    "docs": "https://snapfzz.com/docs/errors/missing_key",
     "fix": "Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live_...`.",
     "message": "No API key was sent",
     "request_id": "req_0190…",

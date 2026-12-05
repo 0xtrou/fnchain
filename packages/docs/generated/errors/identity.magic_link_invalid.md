@@ -27,7 +27,7 @@ Request a new sign-in link.
 {
   "error": {
     "code": "identity.magic_link_invalid",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.magic_link_invalid",
+    "docs": "https://snapfzz.com/docs/errors/identity.magic_link_invalid",
     "fix": "Request a new sign-in link.",
     "message": "Sign-in link is not valid",
     "request_id": "req_0190…",

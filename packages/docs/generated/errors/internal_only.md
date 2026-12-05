@@ -27,7 +27,7 @@ Call the public API instead.
 {
   "error": {
     "code": "internal_only",
-    "docs": "https://platform.snapfzz.com/docs/errors/internal_only",
+    "docs": "https://snapfzz.com/docs/errors/internal_only",
     "fix": "Call the public API instead.",
     "message": "Internal endpoint",
     "request_id": "req_0190…",

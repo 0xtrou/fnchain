@@ -27,7 +27,7 @@ Ask only for supported scopes.
 {
   "error": {
     "code": "identity.oauth_invalid_scope",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_invalid_scope",
+    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_scope",
     "fix": "Ask only for supported scopes.",
     "message": "Scope is not supported",
     "request_id": "req_0190…",

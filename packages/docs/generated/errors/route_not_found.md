@@ -27,7 +27,7 @@ Search the catalog (GET /v1/search) or check the path in the API reference.
 {
   "error": {
     "code": "route_not_found",
-    "docs": "https://platform.snapfzz.com/docs/errors/route_not_found",
+    "docs": "https://snapfzz.com/docs/errors/route_not_found",
     "fix": "Search the catalog (GET /v1/search) or check the path in the API reference.",
     "message": "No API at this path",
     "request_id": "req_0190…",

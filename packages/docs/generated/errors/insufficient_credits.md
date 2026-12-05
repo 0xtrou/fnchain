@@ -27,7 +27,7 @@ Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The 
 {
   "error": {
     "code": "insufficient_credits",
-    "docs": "https://platform.snapfzz.com/docs/errors/insufficient_credits",
+    "docs": "https://snapfzz.com/docs/errors/insufficient_credits",
     "fix": "Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The next call succeeds once the payment is done.",
     "message": "Not enough credits",
     "request_id": "req_0190…",

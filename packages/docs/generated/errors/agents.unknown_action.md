@@ -27,7 +27,7 @@ Call list_resource_actions for the resource and use one of its action names.
 {
   "error": {
     "code": "agents.unknown_action",
-    "docs": "https://platform.snapfzz.com/docs/errors/agents.unknown_action",
+    "docs": "https://snapfzz.com/docs/errors/agents.unknown_action",
     "fix": "Call list_resource_actions for the resource and use one of its action names.",
     "message": "No such action",
     "request_id": "req_0190…",

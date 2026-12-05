@@ -27,7 +27,7 @@ Remove the secret from the request and move the funds if the key was exposed. Se
 {
   "error": {
     "code": "evm.forbidden_secret",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.forbidden_secret",
+    "docs": "https://snapfzz.com/docs/errors/evm.forbidden_secret",
     "fix": "Remove the secret from the request and move the funds if the key was exposed. Send only public data: addresses, signatures, unsigned transactions.",
     "message": "Input looks like a private key or recovery phrase",
     "request_id": "req_0190…",

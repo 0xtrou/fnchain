@@ -27,7 +27,7 @@ Check the catalog for live APIs. No credits were charged.
 {
   "error": {
     "code": "api_not_available",
-    "docs": "https://platform.snapfzz.com/docs/errors/api_not_available",
+    "docs": "https://snapfzz.com/docs/errors/api_not_available",
     "fix": "Check the catalog for live APIs. No credits were charged.",
     "message": "API is listed but not live yet",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Send a JSON ABI array or one function fragment, or a signature such as "transfer
 {
   "error": {
     "code": "evm.invalid_abi",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_abi",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_abi",
     "fix": "Send a JSON ABI array or one function fragment, or a signature such as \"transfer(address,uint256)\". Name the function when the ABI has several.",
     "message": "ABI or function signature is not valid",
     "request_id": "req_0190…",

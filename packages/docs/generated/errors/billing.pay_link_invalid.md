@@ -27,7 +27,7 @@ Ask the agent or the sender for a new payment link.
 {
   "error": {
     "code": "billing.pay_link_invalid",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.pay_link_invalid",
+    "docs": "https://snapfzz.com/docs/errors/billing.pay_link_invalid",
     "fix": "Ask the agent or the sender for a new payment link.",
     "message": "Payment link is not valid",
     "request_id": "req_0190…",

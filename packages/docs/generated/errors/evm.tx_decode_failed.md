@@ -27,7 +27,7 @@ Send the signed transaction exactly as returned by eth_getRawTransactionByHash o
 {
   "error": {
     "code": "evm.tx_decode_failed",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.tx_decode_failed",
+    "docs": "https://snapfzz.com/docs/errors/evm.tx_decode_failed",
     "fix": "Send the signed transaction exactly as returned by eth_getRawTransactionByHash or by the signer, as 0x hex. Supported types: legacy, 0x01, 0x02, 0x03 and 0x04.",
     "message": "Raw transaction could not be decoded",
     "request_id": "req_0190…",

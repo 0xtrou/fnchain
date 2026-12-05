@@ -27,7 +27,7 @@ Call list_resources (with a `query`) to find the resource name.
 {
   "error": {
     "code": "agents.unknown_resource",
-    "docs": "https://platform.snapfzz.com/docs/errors/agents.unknown_resource",
+    "docs": "https://snapfzz.com/docs/errors/agents.unknown_resource",
     "fix": "Call list_resources (with a `query`) to find the resource name.",
     "message": "No such resource",
     "request_id": "req_0190…",

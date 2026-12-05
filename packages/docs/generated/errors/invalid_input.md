@@ -27,7 +27,7 @@ Fix the named field and send the request again. Failed calls cost no credits.
 {
   "error": {
     "code": "invalid_input",
-    "docs": "https://platform.snapfzz.com/docs/errors/invalid_input",
+    "docs": "https://snapfzz.com/docs/errors/invalid_input",
     "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
     "message": "Input is not valid",
     "request_id": "req_0190…",

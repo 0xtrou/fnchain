@@ -27,7 +27,7 @@ Pick another benefit, or upgrade.
 {
   "error": {
     "code": "forbidden_benefit",
-    "docs": "https://platform.snapfzz.com/docs/errors/forbidden_benefit",
+    "docs": "https://snapfzz.com/docs/errors/forbidden_benefit",
     "fix": "Pick another benefit, or upgrade.",
     "message": "Benefit needs a higher plan",
     "request_id": "req_0190…",

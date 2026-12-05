@@ -214,7 +214,7 @@ pub fn openapi(apis: &[Live]) -> Value {
 
 pub fn llms(apis: &[Live]) -> String {
     let mut s = format!(
-        "# Snapfzz API\n\n> Crypto APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://platform.snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
+        "# Snapfzz API\n\n> Crypto APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
     );
     if apis.is_empty() {
         s.push_str("No API is live yet.\n");
@@ -227,7 +227,7 @@ pub fn llms(apis: &[Live]) -> String {
             .map(|v| format!("v{} {}", v.major, v.status()))
             .collect();
         s.push_str(&format!(
-            "- [{id}](https://platform.snapfzz.com/docs/apis/{id}/v{m}.md): `{ep}`. {sum}. Versions: {vs}; default {ver}.\n",
+            "- [{id}](https://snapfzz.com/docs/apis/{id}/v{m}.md): `{ep}`. {sum}. Versions: {vs}; default {ver}.\n",
             id = api.id(), m = d.major, ep = endpoint(api), sum = d.spec.summary, vs = majors.join(", "), ver = d.spec.version
         ));
     }

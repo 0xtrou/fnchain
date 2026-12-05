@@ -27,7 +27,7 @@ Use JSON arrays for lists and 0x hex or decimal strings for leaves.
 {
   "error": {
     "code": "evm.invalid_rlp_value",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_rlp_value",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_rlp_value",
     "fix": "Use JSON arrays for lists and 0x hex or decimal strings for leaves.",
     "message": "Value cannot be RLP encoded",
     "request_id": "req_0190…",

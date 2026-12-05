@@ -27,7 +27,7 @@ Check that the ABI belongs to the contract that received the call, and that the 
 {
   "error": {
     "code": "evm.calldata_decode_failed",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.calldata_decode_failed",
+    "docs": "https://snapfzz.com/docs/errors/evm.calldata_decode_failed",
     "fix": "Check that the ABI belongs to the contract that received the call, and that the calldata is complete.",
     "message": "Calldata does not match the ABI",
     "request_id": "req_0190…",

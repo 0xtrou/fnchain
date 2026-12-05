@@ -8,7 +8,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 {
   "error": {
     "code": "invalid_input",
-    "docs": "https://platform.snapfzz.com/docs/errors/invalid_input",
+    "docs": "https://snapfzz.com/docs/errors/invalid_input",
     "field": "tx",
     "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
     "message": "Field tx must be 0x-prefixed hex.",

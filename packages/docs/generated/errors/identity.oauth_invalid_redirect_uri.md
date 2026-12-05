@@ -27,7 +27,7 @@ Use an https redirect URI or a loopback one.
 {
   "error": {
     "code": "identity.oauth_invalid_redirect_uri",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_invalid_redirect_uri",
+    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_redirect_uri",
     "fix": "Use an https redirect URI or a loopback one.",
     "message": "Redirect URI is not allowed",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Use the real checkout URL.
 {
   "error": {
     "code": "billing.dev_payments_off",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.dev_payments_off",
+    "docs": "https://snapfzz.com/docs/errors/billing.dev_payments_off",
     "fix": "Use the real checkout URL.",
     "message": "Dev payments are off",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Ask for a smaller output, or split the trade across pools.
 {
   "error": {
     "code": "evm.insufficient_liquidity",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.insufficient_liquidity",
+    "docs": "https://snapfzz.com/docs/errors/evm.insufficient_liquidity",
     "fix": "Ask for a smaller output, or split the trade across pools.",
     "message": "Pool cannot fill this amount",
     "request_id": "req_0190…",

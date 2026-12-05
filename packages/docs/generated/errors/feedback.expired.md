@@ -27,7 +27,7 @@ Make the call again and use the new response's feedback URL, or report through t
 {
   "error": {
     "code": "feedback.expired",
-    "docs": "https://platform.snapfzz.com/docs/errors/feedback.expired",
+    "docs": "https://snapfzz.com/docs/errors/feedback.expired",
     "fix": "Make the call again and use the new response's feedback URL, or report through the dashboard.",
     "message": "Feedback link expired",
     "request_id": "req_0190…",

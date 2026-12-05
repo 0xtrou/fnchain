@@ -27,7 +27,7 @@ Make the call again to get a new feedback URL if you have another report.
 {
   "error": {
     "code": "feedback.already_submitted",
-    "docs": "https://platform.snapfzz.com/docs/errors/feedback.already_submitted",
+    "docs": "https://snapfzz.com/docs/errors/feedback.already_submitted",
     "fix": "Make the call again to get a new feedback URL if you have another report.",
     "message": "Feedback already sent for this request",
     "request_id": "req_0190…",
