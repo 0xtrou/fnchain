@@ -35,6 +35,7 @@ gbx-billing-core = { path = "packages/billing/core" }
 gbx-usage-core = { path = "packages/usage/core" }
 gbx-agents-core = { path = "packages/agents/core" }
 gbx-gateway-core = { path = "packages/gateway/core" }
+gbx-feedback-core = { path = "packages/feedback/core" }
 gbx-evm-core = { path = "packages/evm/core" }
 alloy-primitives = { version = "1.7", default-features = false, features = ["std", "k256"] }
 alloy-rlp = { version = "0.3", default-features = false, features = ["std"] }
