@@ -96,7 +96,7 @@ Last updated: 2026-12-05. Audit log and feedback tickets deployed (ADR-031, ADR-
 ## Chain heads
 - ADR: [ADR-032](adrs/ADR-032-feedback-tickets-as-conversations.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-049](decisions/DEC-049-magic-links-bound-to-the-browser.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md).
+- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md), [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md).
 
 ## Open decisions (founder)
 | DEC | Question |
