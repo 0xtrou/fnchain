@@ -31,7 +31,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
     - web wired to the real backend.
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
-  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): web on `platform.snapfzz.com`, API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@snapfzz.com` (DEC-033, DEC-034); it needs a Resend key scoped to snapfzz.com. The repo moves to the Snapfzz GitHub org (founder transfers it).
+  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): web on `platform.snapfzz.com`, API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it).
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 

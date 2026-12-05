@@ -1,11 +1,11 @@
 {
-  "$comment": "Production resources and settings (DEC-032, DEC-033). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
+  "$comment": "Production resources and settings (DEC-033, DEC-034). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
   "d1": {
-    "snapfzz-core": "7a9c3cef-8f2f-4e81-a658-6d464ef8ebe3"
+    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd"
   },
   "kv": {
-    "snapfzz-keys": "7f1f351a32fd400dbe91ba4a98b0170c"
+    "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
   },
   "workers": [
     {
@@ -20,7 +20,7 @@
         "OAUTH_ISSUER": "https://auth.snapfzz.com",
         "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
         "EMAIL_API_URL": "https://api.resend.com/emails",
-        "EMAIL_FROM": "Snapfzz <no-reply@snapfzz.com>"
+        "EMAIL_FROM": "Snapfzz <no-reply@updates.snapfzz.com>"
       },
       "secrets": [
         "INTERNAL_SECRET",

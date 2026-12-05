@@ -1,5 +1,5 @@
 /**
- * Production deploy (DEC-032). Usage:
+ * Production deploy (DEC-034). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
