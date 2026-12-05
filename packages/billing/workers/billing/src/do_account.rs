@@ -90,7 +90,8 @@ impl AccountDO {
         for q in [
             "CREATE TABLE IF NOT EXISTS account (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL)",
             "CREATE TABLE IF NOT EXISTS reservation (id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL, json TEXT NOT NULL)",
-            "CREATE TABLE IF NOT EXISTS grant_ref (ref TEXT PRIMARY KEY, at INTEGER NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS reservation_expires ON reservation(expires_at)",
+            "CREATE TABLE IF NOT EXISTS grant_ref(ref TEXT PRIMARY KEY, at INTEGER NOT NULL)",
             "CREATE TABLE IF NOT EXISTS usage_hour (hour INTEGER PRIMARY KEY, credits INTEGER NOT NULL, calls INTEGER NOT NULL, \
              flushed_credits INTEGER NOT NULL DEFAULT 0, flushed_calls INTEGER NOT NULL DEFAULT 0)",
         ] {

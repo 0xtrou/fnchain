@@ -17,6 +17,7 @@
     "gate": "bun scripts/release-gate.ts",
     "commitlint": "commitlint --from origin/main --verbose",
     "comments:check": "bun scripts/check-comments.ts",
+    "sql:check": "bun scripts/check-sql-plans.ts",
     "dev:stack": "bun scripts/dev.ts",
     "dev:stop": "bun scripts/dev.ts stop",
     "test:e2e": "bun test tests/e2e"

@@ -21,7 +21,7 @@ pub const DOMAIN: &str = "usage";
 
 const RECOMPUTE: &str = "INSERT INTO usage_minute (account_id, mode, api_id, api_version, key_id, minute, calls, ok, errors, credits) \
     SELECT account_id, mode, api_id, api_version, key_id, ?3, COUNT(*), SUM(ok), SUM(1 - ok), SUM(credits) \
-    FROM usage_call WHERE account_id = ?1 AND mode = ?2 AND minute = ?3 \
+    FROM usage_call WHERE account_id = ?1 AND mode = ?2 AND ts >= ?3 AND ts < ?3 + 60000 AND minute = ?3 \
     GROUP BY account_id, mode, api_id, api_version, key_id \
     ON CONFLICT(account_id, mode, api_id, api_version, key_id, minute) \
     DO UPDATE SET calls = excluded.calls, ok = excluded.ok, errors = excluded.errors, credits = excluded.credits";
@@ -31,6 +31,13 @@ const INSERT_CALL: &str = "INSERT OR IGNORE INTO usage_call \
     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
 
 const PRUNE: &str = "DELETE FROM usage_call WHERE event_id IN (SELECT event_id FROM usage_call WHERE ts < ?1 LIMIT 500)";
+
+/// Minutes past `usage::MINUTE_RETENTION_MS` of an account that has just been
+/// indexed: bounded, through `usage_minute_window`. An account with no new
+/// events keeps what it has; that is bounded by what it already had.
+const PRUNE_MINUTES: &str = "DELETE FROM usage_minute WHERE (account_id, mode, api_id, api_version, key_id, minute) IN \
+    (SELECT account_id, mode, api_id, api_version, key_id, minute FROM usage_minute \
+     WHERE account_id = ?1 AND mode = ?2 AND minute < ?3 LIMIT 200)";
 
 /// What one batch did, for the log line.
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -97,6 +104,22 @@ async fn index(
             &db,
             RECOMPUTE,
             &[P::S(&c.account_id), P::S(c.mode.as_str()), P::I(c.minute)],
+        )?);
+    }
+    let mut accounts: Vec<(&str, &str)> = cells
+        .iter()
+        .map(|c| (c.account_id.as_str(), c.mode.as_str()))
+        .collect();
+    accounts.dedup();
+    for (account, mode) in accounts {
+        stmts.push(edge::d1::stmt(
+            &db,
+            PRUNE_MINUTES,
+            &[
+                P::S(account),
+                P::S(mode),
+                P::I(now - usage::MINUTE_RETENTION_MS),
+            ],
         )?);
     }
     stmts.push(edge::d1::stmt(

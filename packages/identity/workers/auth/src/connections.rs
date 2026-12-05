@@ -54,7 +54,7 @@ async fn spent_today(env: &Env, account_id: &str) -> HashMap<String, i64> {
     let rows: Vec<S> = match db(env) {
         Ok(d) => edge::d1::all(
             &d,
-            "SELECT key_id, SUM(credits) AS credits FROM usage_minute WHERE account_id = ?1 AND minute >= ?2 AND key_id LIKE 'agt\\_%' ESCAPE '\\' GROUP BY key_id",
+            "SELECT key_id, SUM(credits) AS credits FROM usage_minute WHERE account_id = ?1 AND mode = 'live' AND minute >= ?2 AND key_id >= 'agt_' AND key_id < 'agt`' GROUP BY key_id",
             &[account_id.into(), day_start.into()],
         )
         .await

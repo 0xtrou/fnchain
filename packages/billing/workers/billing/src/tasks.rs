@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use snapfzz_billing_core::tasks::{self, TaskSpec};
 use snapfzz_shared_core::{ApiError, ApiResult, codes};
 use snapfzz_shared_edge as edge;
-use worker::Env;
+use worker::{Env, Method};
 
 /// Run one task by id at `now` (ms). The answer is the task's own summary.
 pub async fn run(env: &Env, id: &str, now: i64) -> ApiResult<Value> {
@@ -16,6 +16,19 @@ pub async fn run(env: &Env, id: &str, now: i64) -> ApiResult<Value> {
     match task.id {
         "billing.periods" => Ok(json!({ "moved": run_periods(env, now).await? })),
         "billing.odoo_flush" => Ok(json!({ "sent": odoo::flush(env).await? })),
+        "billing.cleanup" => store::cleanup(&push::db(env)?, now).await,
+        "identity.cleanup" => edge::call(
+            env,
+            edge::InternalCall {
+                binding: "AUTH",
+                method: Method::Post,
+                path: "/internal/cleanup".into(),
+                body: None,
+                headers: vec![],
+            },
+        )
+        .await?
+        .into_result(),
         other => Err(ApiError::internal(format!("task '{other}' has no runner"))),
     }
 }

@@ -20,6 +20,8 @@ const steps: Step[] = [
   { name: 'commit messages', cmd: ['bunx', 'commitlint', ...range()] },
   { name: 'catalog README matches apis.json', cmd: ['bun', 'run', 'catalog:check'] },
   { name: 'pricing config is valid', cmd: ['bun', 'run', 'config:check'] },
+  { name: 'SQL statements use indexes', cmd: ['bun', 'scripts/check-sql-plans.ts'] },
+  { name: 'SQL check tests', cmd: ['bun', 'test', 'scripts/check-sql-plans.test.ts'] },
   { name: 'rustfmt', cmd: ['cargo', 'fmt', '--all', '--check'], when: hasRust },
   { name: 'clippy', cmd: ['cargo', 'clippy', '--workspace', '--all-targets', '--', '-D', 'warnings'], when: hasRust },
   { name: 'cargo test', cmd: ['cargo', 'test', '--workspace', '-q'], when: hasRust },
