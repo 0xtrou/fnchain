@@ -1,4 +1,4 @@
-# Software Requirements Specification — Snapfzz API Platform
+# Software Requirements Specification — Snapfzz
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ Requirement IDs (`FR-*`, `NFR-*`) are stable: reference them in commits, PRs and
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies what the Snapfzz API Platform must do so that coding agents and engineers can build it without the original design conversation. It covers the HTTP API, metering and credits, the three subscription plans with benefits and gacha, async jobs, the agent channel (MCP and x402), the dashboard, and the non-functional constraints of running on Cloudflare.
+This document specifies what the Snapfzz must do so that coding agents and engineers can build it without the original design conversation. It covers the HTTP API, metering and credits, the three subscription plans with benefits and gacha, async jobs, the agent channel (MCP and x402), the dashboard, and the non-functional constraints of running on Cloudflare.
 
 ### 1.2 Product summary
 A crypto **API-as-a-service** made of many small, **pure functional APIs**: each takes an input and returns an output (for example *raw Solana transaction → decoded JSON*, *pool state + order → quote*, *trade data → PnL card PNG*). The product does **not** sell proprietary datasets, wallet labels or detection scores ([ADR-001](../../adrs/ADR-001-functional-apis-only.md)). Value comes from correctness across chains, compute, and convenience.

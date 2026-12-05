@@ -1,6 +1,6 @@
 <div align="center">
 
-# Snapfzz API Platform
+# Snapfzz
 
 ### Crypto APIs that work like functions.
 **Input in, output out.** Decode, build, quote, verify and render across five chains, from one API.

@@ -1,9 +1,9 @@
-# Snapfzz API Platform — agent rules (CLAUDE.md)
+# Snapfzz — agent rules (CLAUDE.md)
 
 > Every agent working in this repo (Claude Code, Codex, Cursor, others) follows these rules. [`AGENTS.md`](./AGENTS.md) points here so there is one copy. The layout matches Gumpbox/gumpbox-hq ([ADR-018](governance/adrs/ADR-018-repo-layout-mirrors-gumpbox-hq.md)).
 
 ## 1. What this is
-**Snapfzz API Platform** is a crypto API-as-a-service built from many small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin.
+**Snapfzz** is a crypto API-as-a-service built from many small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin.
 - It is sold with credits under three plans (LITE / PRO / MAX) that include chosen benefits and gacha pulls.
 - It runs on Cloudflare.
 

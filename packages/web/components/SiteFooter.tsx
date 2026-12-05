@@ -8,7 +8,7 @@ export function SiteFooter() {
           <div className="m-span stack" style={{ gap: 12 }}>
             <span className="logo">
               <span className="mark" aria-hidden="true" />
-              Snapfzz API
+              Snapfzz
             </span>
             <span className="muted" style={{ fontSize: 14, maxWidth: 240 }}>
               Blockchain APIs for developers and agents.

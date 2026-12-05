@@ -1,4 +1,4 @@
-# Snapfzz API
+# Snapfzz
 
 > Crypto APIs for agents and developers: decode, build, quote, verify and render. Version 0.1.0. Generated from code.
 

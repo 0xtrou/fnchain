@@ -23,7 +23,7 @@ pub fn definitions() -> Value {
         {
             "name": LIST_RESOURCES,
             "title": "List resources",
-            "description": "Start here. Lists the resource groups of the Snapfzz API Platform (functional crypto APIs such as `evm.tx`). Pass `query` to rank them by what you want to do, for example \"decode a transaction\", and `chain` to keep one chain (`evm`). Next: list_resource_actions.",
+            "description": "Start here. Lists the resource groups of Snapfzz (functional crypto APIs such as `evm.tx`). Pass `query` to rank them by what you want to do, for example \"decode a transaction\", and `chain` to keep one chain (`evm`). Next: list_resource_actions.",
             "inputSchema": { "type": "object", "properties": {
                 "query": { "type": "string", "description": "What you want to do, in plain words." },
                 "chain": { "type": "string", "description": "Keep one chain: evm, solana, ton, sui, bitcoin or multi." } },
