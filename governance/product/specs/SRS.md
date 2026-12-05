@@ -31,7 +31,7 @@ Out of scope: custody of funds or keys, detection/AML/risk scoring, on-chain ind
 | Term | Meaning |
 |---|---|
 | Functional API | Stateless input → output endpoint. May read chain state through RPC but stores nothing about the input beyond logs. |
-| Credit | Unit of usage. Every call debits credits by compute tier ([ADR-003](../../adrs/ADR-003-credit-unit-and-compute-tiers.md)). |
+| Credit | Unit of usage, USD 0.01 at list price. Every call debits credits by compute tier ([ADR-029](../../adrs/ADR-029-credit-redenominated-to-one-cent.md), which supersedes ADR-003). Shown with up to three decimals (`0.001`); counted internally in integer millicredits. |
 | Compute tier | `instant` (1 cr), `light` (5), `document` (20), `heavy` (50), `container` (500), `gpu` (quoted). |
 | Job | Async execution of a heavy, container or GPU API. Has an id, status and result stored in R2. |
 | Quote | Price offer for a GPU job (depends on difficulty) that the customer must accept before the job runs. |
@@ -108,7 +108,7 @@ flowchart LR
 - **FR-GW-1** All public endpoints live under `https://api.<domain>/v1/`. Breaking changes require `/v2`.
 - **FR-GW-2** Authentication by API key in `Authorization: Bearer <key>`. Keys are random 32-byte secrets with a public prefix (`snapfzz_live_`, `snapfzz_test_`); only a hash is stored.
 - **FR-GW-3** Requests without a key MAY be served through x402 (FR-AG-3).
-- **FR-GW-4** Every response carries `X-Request-Id`; metered responses also carry `X-Credits-Used` and `X-Credits-Remaining`.
+- **FR-GW-4** Every response carries `X-Request-Id`; metered responses also carry `X-Credits-Used` and `X-Credits-Remaining`, in credits with up to three decimals (`0.001`).
 - **FR-GW-5** Errors use one JSON shape ([ADR-020](../../adrs/ADR-020-error-codes-and-docs-from-code.md)):
   ```json
   { "error": { "type": "invalid_input", "code": "evm.invalid_hex", "message": "human readable", "field": "tx",
@@ -145,12 +145,12 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 | `multi.card.pnl`, `multi.chart.render` | Growth channel; Rust `resvg` |
 
 ### 3.4 Credits and metering
-- **FR-CR-1** Each API has a `credit_tier`; credits per call come from `packages/pricing/credit-tiers.json`.
+- **FR-CR-1** Each API has a `credit_tier`; credits per call come from `packages/pricing/credit-tiers.json`. One credit is USD 0.01; per-call prices are fractions of a credit (`instant` 0.001). All stored and computed amounts are integer millicredits (1 credit = 1000 mc); customers see credits as decimal strings ([ADR-029](../../adrs/ADR-029-credit-redenominated-to-one-cent.md)).
 - **FR-CR-2** Credits are debited **only on success** (2xx). A call that fails costs nothing, whatever the cause: invalid input, upstream or RPC error, timeout, internal error, rate limit or rejection (owner, 2026-12-05). Failed jobs are refunded in full.
 - **FR-CR-3** Every request is written as a raw event (id = request id) to an append-only log before billing; the raw log is the source of truth for usage. Admission uses credit leases from an **Account Durable Object** (one per account), which never leases more than the balance plus the remaining cap, and enforces rate limits. ([ADR-015](../../adrs/ADR-015-usage-billing-from-raw-events.md))
 - **FR-CR-4** An indexer aggregates raw events in 1-minute windows (deduplicated by event id, successful calls only), settles each account idempotently, and writes permanent billing tables; a daily reconciliation recomputes each day from the raw log. Raw events carry: account, key or agent grant, api id, tier, credits, pricing version, latency, status. Analytics Engine is for live dashboards only.
 - **FR-CR-5** Monthly grant on renewal: `credits_month` from the plan plus gacha credit rewards for that month.
-- **FR-CR-6** Overage is billed per million credits at the plan's `overage_usd_per_million_credits`. Customers can set a **hard spending cap**; at the cap, calls fail with `insufficient_credits`.
+- **FR-CR-6** Overage is billed per 1,000 credits at the plan's `overage_usd_per_thousand_credits`. Customers can set a **hard spending cap**; at the cap, calls fail with `insufficient_credits`.
 - **FR-CR-7** Alerts by email and webhook at 80% and 100% of monthly credits and of the cap.
 - **FR-CR-8** Prepaid credit top-ups MAY be bought in USDT/USDC on top of a plan.
 - **FR-CR-9** Benefit effects modify metering: e.g. `pnl_unlimited` makes `multi.card.pnl` and `multi.chart.render` free; `wallet_x2` halves credits for the wallet API set; `rate_x2` doubles the rate limit.
@@ -176,7 +176,7 @@ Configuration: [`plans.json`](../../../packages/pricing/plans.json), [`benefits.
 | | LITE | PRO | MAX |
 |---|---|---|---|
 | Price / month | $29 | $149 | $599 |
-| Credits / month | 3 M | 20 M | 100 M |
+| Credits / month | 3,000 | 20,000 | 100,000 |
 | Benefit slots | 1 | 3 | 5 |
 | Gacha pulls / month | 1 | 3 | 10 |
 | Monthly guarantee | — | ≥ 1 Rare | ≥ 1 Epic |
@@ -272,8 +272,8 @@ Content-Type: application/json
 ```http
 HTTP/1.1 200 OK
 X-Request-Id: req_01J...
-X-Credits-Used: 1
-X-Credits-Remaining: 19876543
+X-Credits-Used: 0.001
+X-Credits-Remaining: 19876.543
 
 {
   "summary": "Swap 1.5 SOL for 212.4 USDC on Jupiter",
@@ -331,7 +331,7 @@ Header `X-Snapfzz-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 ---
 
 ## 8. Acceptance criteria (platform level)
-1. A new account on LITE can create a key, call an `instant` API, see `X-Credits-Used: 1`, and see the call in the dashboard within 1 minute.
+1. A new account on LITE can create a key, call an `instant` API, see `X-Credits-Used: 0.001`, and see the call in the dashboard within 1 minute.
 2. Calling a `heavy` API on LITE returns `403 forbidden_tier`.
 3. A failed job leaves the balance unchanged (refund recorded in the ledger).
 4. With rarity weights from config, 1,000,000 simulated pulls land within ±0.2 percentage points of each weight; pity and monthly guarantee hold in property tests.

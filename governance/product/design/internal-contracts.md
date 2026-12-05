@@ -15,11 +15,13 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 | `snapfzz-feedback-feedback` | `packages/feedback/workers/feedback` | 8791 | `POST /v1/feedback/{token}`, dashboard reports |
 | `snapfzz-agents-mcp` | `packages/agents/workers/mcp` | 8792 | MCP server, four tools (ADR-022) |
 | `snapfzz-evm-chain` | `packages/evm/workers/chain` | 8793 | EVM engine (ADR-027) |
+| `snapfzz-status-probe` | `packages/status/workers/probe` | 8794 | uptime probe (Durable Object alarm, once a minute) and `GET /v1/status` (ADR-030) |
 | web | `packages/web` | 3000 | site and dashboard |
 
 Shared resources (same names in every `wrangler.toml` that needs them):
 - D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499. The dev script applies all of them in number order.
-- KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to credits through the pricing credit price. An API key has neither and may use everything. Entries live 300 s (DEC-040); a revoked key or token is rewritten as a tombstone (`revoked: true`, 600 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
+- D1 `STATUS` = database `snapfzz-status`, id `00000000-0000-0000-0000-0000000057a7`, only for `snapfzz-status-probe` (ADR-030). Migrations `0500`–`0599` in `packages/status/migrations`; `scripts/d1-databases.ts` sends them there instead of `snapfzz-core`.
+- KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to millicredits through the pricing credit price (`credit_reference_usd_cents`). An API key has neither and may use everything. Entries live 300 s (DEC-040); a revoked key or token is rewritten as a tombstone (`revoked: true`, 600 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
 - Queue `snapfzz-raw-events`, producer binding `EVENTS` (gateway), consumer `snapfzz-usage-indexer`.
 - R2 `RAW` = bucket `snapfzz-raw` (indexer only).
 - Durable Object namespace `ACCOUNTS`: class `AccountDO` in script `snapfzz-billing-account` (ADR-028). Object name `{account_id}:{mode}` (`live` | `test`), so test keys have their own balance.
@@ -51,7 +53,8 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 | `POST /settings` | `{plan_id, billing, status, period_start, period_end, rps, tiers_allowed, overage_allowed, cap_credits, benefits, free_grants}` | pushed by billing on every purchase, renewal, benefit, cap or draw change. `cap_credits`: `0` no overage, `null` no cap. |
 | `GET /state` | — | balances by bucket, plan, cap, period |
 
-- `list_credits` = credits of the catalog version's `credit_tier` from `packages/pricing` (ADR-025: each major has its own tier).
+- Every amount in this contract (`list_credits`, `credits`, `remaining`, `delta`, `cap_credits`, `daily_limit_credits`, usage `credits`, raw event `credits_list`) is integer **millicredits** (ADR-029: 1 credit = 1000 mc). Only error bodies and headers that reach clients carry credit strings (`credits_required`, `credits_remaining`, `cap_credits`, `daily_limit_credits` in errors; `X-Credits-*`).
+- `list_credits` = millicredits of the catalog version's `credit_tier` from `packages/pricing` (ADR-025: each major has its own tier).
 - A call that fails (non-2xx from the domain Worker, timeout) is released: it never costs credits. Reservations not committed within 60 s are released by the DO alarm.
 - Test mode: the DO for `{account}:test` is created with the `test_mode` grant from `plans.json` and only allows its `tiers_allowed`.
 
@@ -74,5 +77,6 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 - Read Worker serves `console-api.md` §5 from `usage_minute`.
 
 ## 8. Changes
+- 2026-12-05: `snapfzz-status-probe` (port 8794) and its own D1 `snapfzz-status` (ADR-030). It calls no other Worker: it checks the public URLs as a customer would.
 - 2026-12-05: billing's `POST /internal/billing/run-periods` became `POST /internal/tasks/{task_id}` (plus `GET /internal/tasks`); the one cron trigger runs tasks by id (DEC-035).
 - 2026-12-05: billing Worker added `expires_at` and `renew` to `/grant`, the settings shape above, and `POST /internal/do/{account}/{live|test}/{call}` (signed) which forwards any call of §3 to the DO. Billing also serves `GET /v1/billing/ledger` and `/invoices` (signed in).- 2026-12-05: first version, for the MVP agents.

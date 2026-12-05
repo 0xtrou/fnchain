@@ -5,12 +5,13 @@ One-page summary for every agent. Read it first, and update it when something du
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Credit redenominated to USD 0.01 with millicredits inside (DEC-042, ADR-029). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Snapfzz (https://snapfzz.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
 - [Founder] **Credits and pricing:**
   - credits under exactly three plans, LITE / PRO / MAX, each with chosen benefits and gacha pulls (ADR-004);
+  - one credit is USD 0.01 (DEC-042, ADR-029): LITE 3,000, PRO 20,000, MAX 100,000 credits a month; a call costs 0.001 (instant) to 0.5 (container) credits. The code stores integer millicredits (1 credit = 1000 mc), which equal the old ADR-003 credits, so stored data was not migrated (MEM-022);
   - x402 pay-per-call for agents.
 - [Founder] **First promotion:** the Year-end sale, 55% off yearly and 35% off monthly (DEC-017). Its assumptions are still open (DEC-014).
 - [Founder] **Agent-first:** agents use the service; people watch and pay.
