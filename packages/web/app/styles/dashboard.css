@@ -78,7 +78,6 @@
 .quote { border-radius: 8px; background: var(--bg2); padding: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
 .quote .line { display: flex; justify-content: space-between; gap: 12px; }
 .quote .total { font-weight: 600; font-size: 16px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
-.benefit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
 .benefit { --mx: 50%; --my: 50%; --fo: 0; position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--card); overflow: hidden; }
 .benefit.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .benefit.locked { opacity: 0.55; cursor: not-allowed; }
@@ -91,17 +90,6 @@
 .benefit .badge { margin-top: 0; }
 .benefit.on .b-ico { background: color-mix(in srgb, var(--brand) 18%, var(--bg)); color: var(--brand); }
 
-/* Perk cards on the page: icon and state on top, then name and description. They rise in one after another and follow the pointer. */
-.benefit.static { flex-direction: column; align-items: stretch; gap: 4px; cursor: default; animation: perk-in 420ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
-.benefit.static .b-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
-.benefit.static::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--fo); transition: opacity var(--t-base) var(--ease); background: radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--brand) 14%, transparent), transparent 70%); }
-.benefit.static:not(.locked) { transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
-.benefit.static:not(.locked):hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1); border-color: var(--line2); }
-.benefit.static.on:not(.locked):hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), 0 10px 28px rgba(0, 0, 0, 0.1); }
-:root[data-theme="dark"] .benefit.static:not(.locked):hover { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
-:root[data-theme="dark"] .benefit.static.on:not(.locked):hover { box-shadow: inset 0 0 0 1px var(--ink), 0 10px 28px rgba(0, 0, 0, 0.5); }
-.benefit.static:not(.locked):hover .b-ico { transform: scale(1.08) rotate(-4deg); }
-@keyframes perk-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
 
 /* Perk slots: a count and one pip per slot. A pick fills its pip with a pop. */
 .perk-hud { display: flex; align-items: center; gap: 24px; padding: 18px 20px; flex-wrap: wrap; }
@@ -154,7 +142,7 @@
 .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px 24px; margin: 0; }
 .kv dt { font-size: 13px; color: var(--muted); }
 .kv dd { margin: 2px 0 0; font-size: 15px; word-break: break-word; }
-.sk-root .benefit.static, .sk-root .gslot { animation: none; }
+.sk-root .gslot { animation: none; }
 @media (max-width: 640px) {
   .perk-hud { gap: 14px 16px; }
   .perk-count { flex: 1 1 130px; min-width: 0; }

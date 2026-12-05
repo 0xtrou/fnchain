@@ -2,7 +2,8 @@
 
 import { useState, useTransition, type CSSProperties } from "react";
 import { saveBenefits } from "@/app/app/actions";
-import { pointerLeave, pointerMove, useCountUp } from "@/lib/fx";
+import { useCountUp } from "@/lib/fx";
+import { GachaCard, rarityMark } from "./GachaCard";
 import { Sheet } from "./Sheet";
 
 export type BenefitView = { id: string; name: string; description: string; minPlan: string; locked: boolean; soon: boolean; trial: string | null };
@@ -25,10 +26,15 @@ const icons: Record<string, string> = {
   sla_9999: "M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3ZM9 12l2 2 4-4",
 };
 
+const iconPath = (id: string) => icons[id] ?? "M12 5v14M5 12h14";
+/** Card tier by the plan that unlocks the perk. */
+const tiers = ["common", "rare", "epic"];
+const planTier = (minPlan: string) => Math.max(0, ["LITE", "PRO", "MAX"].indexOf(minPlan.toUpperCase()));
+
 export function PerkIcon({ id }: { id: string }) {
   return (
     <span className="b-ico" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={icons[id] ?? "M12 5v14M5 12h14"} /></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={iconPath(id)} /></svg>
     </span>
   );
 }
@@ -85,24 +91,26 @@ export function BenefitsPicker({ items, slots, selected: initial, canChange }: {
         </ul>
         <button type="button" className="btn dark sm" onClick={edit} disabled={!canChange}>Change perks</button>
       </section>
-      <ul className="benefit-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
+      <ul className="gcards" aria-label="Perks">
         {items.map((b, i) => {
           const on = saved.includes(b.id);
-          const live = !b.locked && !b.soon;
+          const kind = on ? "Picked" : b.trial ? `Trial until ${b.trial}` : b.soon ? "Coming soon" : b.locked ? `Needs ${b.minPlan}` : "Available";
+          const tier = planTier(b.minPlan);
           return (
-            <li
-              key={b.id}
-              className={`benefit static${on ? " on" : ""}${live ? "" : " locked"}`}
-              style={{ "--i": i } as CSSProperties}
-              onPointerMove={live ? (e) => pointerMove(e) : undefined}
-              onPointerLeave={live ? pointerLeave : undefined}
-            >
-              <span className="b-top">
-                <PerkIcon id={b.id} />
-                {on ? <span className="badge ok">Picked</span> : b.trial ? <span className="badge ok">Trial until {b.trial}</span> : <Tag b={b} />}
-              </span>
-              <b>{b.name}</b>
-              <span className="d">{b.description}</span>
+            <li key={b.id} className="gslot" style={{ "--i": i } as CSSProperties}>
+              <GachaCard
+                tier={tiers[tier] ?? "common"}
+                stage={`${b.minPlan} plan`}
+                name={b.name}
+                icon={iconPath(b.id)}
+                kind={kind}
+                text={b.description}
+                no={`${String(i + 1).padStart(2, "0")}/${String(items.length).padStart(2, "0")}`}
+                mark={rarityMark(tier)}
+                markLabel={`${b.minPlan} plan`}
+                picked={on}
+                dim={!on && !b.trial && (b.locked || b.soon)}
+              />
             </li>
           );
         })}

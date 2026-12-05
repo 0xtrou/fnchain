@@ -205,14 +205,14 @@ export function ConnRowSkeleton() {
   );
 }
 
-/** One .benefit card of the perks grid: the icon block, then the real name and description painted over. */
-export function BenefitSkeleton({ name, description }: { name: string; description: string }) {
+/** The card grid of the draws and perks pages: one placeholder per card, same grid and card proportions as the real cards. */
+export function GachaGridSkeleton({ count, label }: { count: number; label: string }) {
   return (
-    <li className="benefit static">
-      <span className="b-top"><Skeleton w={36} h={36} r={10} /></span>
-      <b><SkInk>{name}</SkInk></b>
-      <span className="d"><SkInk>{description}</SkInk></span>
-    </li>
+    <ul className="gcards" aria-label={label}>
+      {Array.from({ length: count }, (_, i) => (
+        <li key={i} className="gslot"><div className="gcard"><span className="sk sk-pcard" aria-hidden="true" /></div></li>
+      ))}
+    </ul>
   );
 }
 

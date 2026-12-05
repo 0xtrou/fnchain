@@ -1,6 +1,5 @@
-import { BenefitSkeleton, PageHeadSkeleton, Skeleton, SkInk, SkText, SkeletonRoot } from "@/components/Skeleton";
+import { GachaGridSkeleton, PageHeadSkeleton, Skeleton, SkInk, SkText, SkeletonRoot } from "@/components/Skeleton";
 import { benefits } from "@/lib/config";
-import { benefitDescription, benefitName } from "@/lib/labels";
 
 export default function BenefitsLoading() {
   return (
@@ -17,9 +16,7 @@ export default function BenefitsLoading() {
         </div>
         <Skeleton w={110} h={32} r={8} />
       </section>
-      <ul className="benefit-grid" style={{ listStyle: "none", margin: 0, padding: 0 }}>
-        {benefits.map((b) => <BenefitSkeleton key={b.id} name={benefitName(b.id)} description={benefitDescription(b.id)} />)}
-      </ul>
+      <GachaGridSkeleton count={benefits.length} label="Perks" />
     </SkeletonRoot>
   );
 }
