@@ -1,0 +1,91 @@
+{
+  "components": {
+    "schemas": {
+      "Error": {
+        "properties": {
+          "error": {
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "description": "Stable error code. See the error knowledge base.",
+                "type": "string"
+              },
+              "docs": {
+                "format": "uri",
+                "type": "string"
+              },
+              "field": {
+                "type": "string"
+              },
+              "fix": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "type": {
+                "enum": [
+                  "invalid_input",
+                  "unauthorized",
+                  "insufficient_credits",
+                  "forbidden_tier",
+                  "forbidden",
+                  "not_found",
+                  "conflict",
+                  "rate_limited",
+                  "job_failed",
+                  "upstream_unavailable",
+                  "internal"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "code",
+              "message",
+              "fix",
+              "docs",
+              "retryable"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "description": "gbx_live_… or gbx_test_… key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "Generated from code by gbx-docs. Do not edit.",
+    "title": "Gumpbox API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {},
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "servers": [
+    {
+      "url": "https://api.gumpbox.com"
+    }
+  ]
+}

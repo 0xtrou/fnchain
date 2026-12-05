@@ -1,0 +1,70 @@
+//! The raw usage event: the only per-request write (ADR-015). The gateway
+//! sends one for every request, success or not; the indexer aggregates them.
+
+use serde::{Deserialize, Serialize};
+
+/// Where a call came from.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Channel {
+    Http,
+    Mcp,
+    X402,
+}
+
+/// Key mode: live keys bill the account; test keys use the test balance.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Mode {
+    Live,
+    Test,
+}
+
+impl Mode {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Mode::Live => "live",
+            Mode::Test => "test",
+        }
+    }
+    pub fn parse(s: &str) -> Option<Mode> {
+        match s {
+            "live" => Some(Mode::Live),
+            "test" => Some(Mode::Test),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RawEvent {
+    /// Same as `X-Request-Id`. Duplicates (retries) are removed at aggregation.
+    pub event_id: String,
+    /// Request start, Unix ms.
+    pub ts: i64,
+    pub account_id: String,
+    pub key_id: String,
+    pub mode: Mode,
+    pub api_id: String,
+    pub tier: String,
+    /// HTTP status returned to the client. Only 2xx is billed (FR-CR-2).
+    pub status: u16,
+    /// Stable error code when the call failed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub error_code: Option<String>,
+    /// Tier price at request time, before benefits.
+    pub credits_list: i64,
+    pub pricing_version: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub lease_id: Option<String>,
+    pub channel: Channel,
+    #[serde(default)]
+    pub colo: String,
+    pub latency_ms: i64,
+}
+
+impl RawEvent {
+    pub fn billable(&self) -> bool {
+        (200..300).contains(&self.status)
+    }
+}

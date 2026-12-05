@@ -1,0 +1,316 @@
+{
+  "codes": [
+    {
+      "code": "invalid_json",
+      "description": "The body could not be parsed as JSON, or it does not match the shape the endpoint expects.",
+      "docs": "https://gumpbox.com/docs/errors/invalid_json",
+      "fix": "Send a JSON object with Content-Type: application/json. See the API reference for the input schema.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Request body is not valid JSON",
+      "type": "invalid_input"
+    },
+    {
+      "code": "invalid_input",
+      "description": "A field is missing, has the wrong type, or has a value the API does not accept. The `field` property names it.",
+      "docs": "https://gumpbox.com/docs/errors/invalid_input",
+      "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Input is not valid",
+      "type": "invalid_input"
+    },
+    {
+      "code": "body_too_large",
+      "description": "Synchronous APIs accept bodies up to 1 MB (FR-GW-9).",
+      "docs": "https://gumpbox.com/docs/errors/body_too_large",
+      "fix": "Send a smaller input, or use an upload for large inputs.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Request body is larger than 1 MB",
+      "type": "invalid_input"
+    },
+    {
+      "code": "missing_key",
+      "description": "The request has no `Authorization: Bearer` header.",
+      "docs": "https://gumpbox.com/docs/errors/missing_key",
+      "fix": "Create a key in the dashboard and send it as `Authorization: Bearer gbx_live_...`.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "No API key was sent",
+      "type": "unauthorized"
+    },
+    {
+      "code": "invalid_key",
+      "description": "The key is malformed, unknown, revoked or rolled.",
+      "docs": "https://gumpbox.com/docs/errors/invalid_key",
+      "fix": "Check the key, or create a new one in the dashboard.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "API key is not valid",
+      "type": "unauthorized"
+    },
+    {
+      "code": "invalid_session",
+      "description": "The dashboard session is missing, expired or signed out.",
+      "docs": "https://gumpbox.com/docs/errors/invalid_session",
+      "fix": "Sign in again.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Session is not valid",
+      "type": "unauthorized"
+    },
+    {
+      "code": "insufficient_credits",
+      "description": "The balance (plan credits, bonus and top-ups, plus overage if the plan allows it) does not cover this call. Test keys use the separate test balance.",
+      "docs": "https://gumpbox.com/docs/errors/insufficient_credits",
+      "fix": "Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The next call succeeds once the payment is done.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 402,
+      "title": "Not enough credits",
+      "type": "insufficient_credits"
+    },
+    {
+      "code": "spending_cap_reached",
+      "description": "The account's hard spending cap stops overage at this point (FR-CR-6).",
+      "docs": "https://gumpbox.com/docs/errors/spending_cap_reached",
+      "fix": "Raise or remove the cap in Billing, or wait for the next period.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 402,
+      "title": "Spending cap reached",
+      "type": "insufficient_credits"
+    },
+    {
+      "code": "forbidden_tier",
+      "description": "The API's compute tier is not in the plan's allowed tiers (FR-JOB-7). Test keys allow instant, light and document tiers.",
+      "docs": "https://gumpbox.com/docs/errors/forbidden_tier",
+      "fix": "Upgrade to PRO or MAX.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "This plan cannot use this tier",
+      "type": "forbidden_tier"
+    },
+    {
+      "code": "forbidden_benefit",
+      "description": "The benefit's `min_plan` is above the current plan (FR-BN-1).",
+      "docs": "https://gumpbox.com/docs/errors/forbidden_benefit",
+      "fix": "Pick another benefit, or upgrade.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Benefit needs a higher plan",
+      "type": "forbidden_tier"
+    },
+    {
+      "code": "forbidden",
+      "description": "The caller is signed in but may not do this.",
+      "docs": "https://gumpbox.com/docs/errors/forbidden",
+      "fix": "Check that you use the right account or key.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Not allowed",
+      "type": "forbidden"
+    },
+    {
+      "code": "internal_only",
+      "description": "This endpoint only answers other Gumpbox Workers (signed internal header).",
+      "docs": "https://gumpbox.com/docs/errors/internal_only",
+      "fix": "Call the public API instead.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Internal endpoint",
+      "type": "forbidden"
+    },
+    {
+      "code": "route_not_found",
+      "description": "The method and path do not match any API in the catalog.",
+      "docs": "https://gumpbox.com/docs/errors/route_not_found",
+      "fix": "Search the catalog (GET /v1/search) or check the path in the API reference.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "No API at this path",
+      "type": "not_found"
+    },
+    {
+      "code": "api_not_available",
+      "description": "The API is in the catalog but its implementation has not shipped.",
+      "docs": "https://gumpbox.com/docs/errors/api_not_available",
+      "fix": "Check the catalog for live APIs. No credits were charged.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "API is listed but not live yet",
+      "type": "not_found"
+    },
+    {
+      "code": "not_found",
+      "description": "The key, order, link or other resource does not exist or belongs to another account.",
+      "docs": "https://gumpbox.com/docs/errors/not_found",
+      "fix": "Check the id.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "Resource not found",
+      "type": "not_found"
+    },
+    {
+      "code": "conflict",
+      "description": "The request is valid but cannot be applied now, for example a second benefit change in one period.",
+      "docs": "https://gumpbox.com/docs/errors/conflict",
+      "fix": "Read the current state and try a different change.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Conflicts with the current state",
+      "type": "conflict"
+    },
+    {
+      "code": "no_pulls_left",
+      "description": "The account has no draws available in this period.",
+      "docs": "https://gumpbox.com/docs/errors/no_pulls_left",
+      "fix": "Draws come with each plan renewal.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "No draws left",
+      "type": "conflict"
+    },
+    {
+      "code": "no_subscription",
+      "description": "This action needs an active LITE, PRO or MAX plan.",
+      "docs": "https://gumpbox.com/docs/errors/no_subscription",
+      "fix": "Choose a plan in Billing.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "No active plan",
+      "type": "conflict"
+    },
+    {
+      "code": "rate_limited",
+      "description": "The account went over its plan's requests per second (FR-GW-7).",
+      "docs": "https://gumpbox.com/docs/errors/rate_limited",
+      "fix": "Wait for `Retry-After` seconds, then retry. The rate_x2 benefit doubles the limit.",
+      "owner": "platform",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Too many requests",
+      "type": "rate_limited"
+    },
+    {
+      "code": "upstream_unavailable",
+      "description": "An RPC provider, payment provider or internal Worker failed or timed out.",
+      "docs": "https://gumpbox.com/docs/errors/upstream_unavailable",
+      "fix": "Retry with backoff. Failed calls cost no credits.",
+      "owner": "platform",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 503,
+      "title": "A service we depend on is not answering",
+      "type": "upstream_unavailable"
+    },
+    {
+      "code": "job_failed",
+      "description": "An asynchronous job did not finish. Its credits are refunded.",
+      "docs": "https://gumpbox.com/docs/errors/job_failed",
+      "fix": "Retry the job. If it keeps failing, contact support with the request id.",
+      "owner": "platform",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 500,
+      "title": "Job failed",
+      "type": "job_failed"
+    },
+    {
+      "code": "internal",
+      "description": "Something broke on our side. It is logged with the request id.",
+      "docs": "https://gumpbox.com/docs/errors/internal",
+      "fix": "Retry. If it keeps failing, contact support with the request id.",
+      "owner": "platform",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 500,
+      "title": "Internal error",
+      "type": "internal"
+    }
+  ],
+  "shape": "FR-GW-5",
+  "types": [
+    {
+      "status": 400,
+      "type": "invalid_input"
+    },
+    {
+      "status": 401,
+      "type": "unauthorized"
+    },
+    {
+      "status": 402,
+      "type": "insufficient_credits"
+    },
+    {
+      "status": 403,
+      "type": "forbidden_tier"
+    },
+    {
+      "status": 403,
+      "type": "forbidden"
+    },
+    {
+      "status": 404,
+      "type": "not_found"
+    },
+    {
+      "status": 409,
+      "type": "conflict"
+    },
+    {
+      "status": 429,
+      "type": "rate_limited"
+    },
+    {
+      "status": 500,
+      "type": "job_failed"
+    },
+    {
+      "status": 503,
+      "type": "upstream_unavailable"
+    },
+    {
+      "status": 500,
+      "type": "internal"
+    }
+  ],
+  "version": "0.1.0"
+}
