@@ -1,0 +1,107 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { AgentTabs, type AgentTab } from "@/components/AgentTabs";
+import { CopyButton } from "@/components/CopyButton";
+import { DocsShell } from "@/components/DocsShell";
+import { API_URL, MCP_URL } from "@/lib/site";
+
+export const metadata: Metadata = { title: "Connect an agent", description: "Add the Gumpbox MCP server, use the CLI, or call the HTTP API." };
+
+const u = MCP_URL;
+const tabs: AgentTab[] = [
+  { name: "Claude Code", cmd: `claude mcp add --transport http gumpbox ${u}`, note: "Then run /mcp to sign in." },
+  { name: "Codex", cmd: `codex mcp add gumpbox --url ${u}\ncodex mcp login gumpbox`, note: "Works in the Codex CLI and IDE extension." },
+  { name: "Gemini CLI", cmd: `gemini mcp add --transport http gumpbox ${u}`, note: "Then run /mcp auth gumpbox." },
+  { name: "opencode", cmd: `opencode mcp add gumpbox --url ${u}`, note: "Sign-in opens on first use." },
+  { name: "Droid", cmd: `droid mcp add gumpbox ${u} --type http\ndroid mcp auth gumpbox`, note: "Factory Droid CLI." },
+  { name: "Amp", cmd: `amp mcp add gumpbox ${u}`, note: "Sign-in opens on first use." },
+  { name: "Cline", cmd: `cline mcp add gumpbox ${u} --transport http`, note: "Then choose Authorize in the MCP panel." },
+  { name: "All agents", cmd: "npx gumpbox mcp install", note: "Finds the agents on this machine and adds the server to each." },
+];
+
+const oneClick = [
+  { label: "Add to Claude", note: "web, desktop, mobile", href: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Gumpbox&connectorUrl=https%3A%2F%2Fmcp.gumpbox.com%2Fmcp" },
+  { label: "Add to Grok Build", note: "formerly Cursor", href: "cursor://anysphere.cursor-deeplink/mcp/install?name=gumpbox&config=eyJ1cmwiOiJodHRwczovL21jcC5ndW1wYm94LmNvbS9tY3AifQ%3D%3D" },
+  { label: "Add to VS Code", note: "Copilot", href: "https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522gumpbox%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.gumpbox.com%252Fmcp%2522%257D" },
+  { label: "Add to Goose", note: "", href: "goose://extension?url=https%3A%2F%2Fmcp.gumpbox.com%2Fmcp&type=streamable_http&id=gumpbox&name=Gumpbox" },
+];
+
+const curl = `curl -s ${API_URL}/v1/evm/tx/decode \\
+  -H "Authorization: Bearer $GUMPBOX_API_KEY" \\
+  -H "Content-Type: application/json" \\
+  -d '{"tx":"0x02f8…"}'`;
+
+export default function DocsPage() {
+  return (
+    <DocsShell
+      active="/docs"
+      toc={[
+        { id: "url", label: "Server URL" },
+        { id: "tools", label: "Tools" },
+        { id: "one-click", label: "Add in one click" },
+        { id: "command", label: "Add with a command" },
+        { id: "api-key", label: "Use an API key instead" },
+        { id: "cli", label: "CLI" },
+        { id: "http", label: "HTTP and curl" },
+      ]}
+    >
+      <div className="stack" style={{ gap: 10 }}>
+        <span className="faint" style={{ fontSize: 13 }}>Get started</span>
+        <h1 className="docs-h1">Connect an agent</h1>
+        <p className="lead" style={{ fontSize: 17 }}>Add the Gumpbox MCP server to your agent. Sign in once in the browser and set a daily spend limit.</p>
+      </div>
+
+      <h2 id="url" className="docs-h2">Server URL</h2>
+      <div className="row" style={{ gap: 8 }}>
+        <input className="input mono" readOnly value={MCP_URL} aria-label="Server URL" style={{ height: 44 }} />
+        <CopyButton text={MCP_URL} className="btn dark" style={{ height: 44 }} />
+      </div>
+
+      <h2 id="tools" className="docs-h2">Tools</h2>
+      <p className="muted">The server has four tools. An agent finds what it needs, reads the schema and calls it.</p>
+      <ol className="tool-list">
+        <li><span className="mono">list_resources</span><span className="muted">Find resources by chain or topic.</span></li>
+        <li><span className="mono">list_resource_actions</span><span className="muted">See what a resource can do.</span></li>
+        <li><span className="mono">get_resource_action_schema</span><span className="muted">Read the input and output of an action.</span></li>
+        <li><span className="mono">invoke_resource_action</span><span className="muted">Call it. Charged only when it succeeds.</span></li>
+      </ol>
+
+      <h2 id="one-click" className="docs-h2">Add in one click</h2>
+      <div className="one-grid m-1col">
+        {oneClick.map((o) => (
+          <a key={o.label} className="one" href={o.href}>
+            {o.label}
+            {o.note && <span className="faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 13 }}>{o.note}</span>}
+          </a>
+        ))}
+      </div>
+
+      <h2 id="command" className="docs-h2">Add with a command</h2>
+      <AgentTabs tabs={tabs} />
+      <p className="muted">ChatGPT, Devin Desktop, Zed, Kiro and other apps: paste the server URL in the app&apos;s MCP settings. Sign-in opens on first use.</p>
+
+      <h2 id="api-key" className="docs-h2">Use an API key instead</h2>
+      <p className="muted">
+        For CI or machines without a browser. Create a key under <Link href="/app/keys" style={{ textDecoration: "underline" }}>API keys</Link> and send it as a header.
+      </p>
+      <pre className="code">{`claude mcp add --transport http gumpbox \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $GUMPBOX_API_KEY"`}</pre>
+
+      <h2 id="cli" className="docs-h2">CLI</h2>
+      <p className="muted">The CLI installs the MCP server into every agent it finds on your machine.</p>
+      <pre className="code">npx gumpbox mcp install</pre>
+
+      <h2 id="http" className="docs-h2">HTTP and curl</h2>
+      <p className="muted">
+        Every API is a plain JSON endpoint. Send your key as a bearer token. Responses carry <span className="mono">X-Request-Id</span>,{" "}
+        <span className="mono">X-Credits-Used</span> and <span className="mono">X-Credits-Remaining</span>. A failed call is not charged.
+      </p>
+      <div className="code-wrap">
+        <pre className="code">{curl}</pre>
+        <CopyButton text={curl.replace(/\\\n\s+/g, " ")} className="btn sm code-copy" />
+      </div>
+      <p className="muted">
+        Find routes in the <Link href="/docs/api" style={{ textDecoration: "underline" }}>API reference</Link> or the <Link href="/catalog" style={{ textDecoration: "underline" }}>catalog</Link>.
+      </p>
+    </DocsShell>
+  );
+}

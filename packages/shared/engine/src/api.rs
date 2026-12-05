@@ -1,4 +1,4 @@
-//! `ApiBuilder`: the one way to declare an API version (ADR-025).
+//! `ApiBuilder`: the one way to declare an API version (ADR-027).
 //!
 //! ```ignore
 //! Api::builder::<ConvertIn, ConvertOut>("evm.units.convert", "1.0.0")

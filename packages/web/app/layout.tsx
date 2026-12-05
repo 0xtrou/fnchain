@@ -1,0 +1,37 @@
+import type { Metadata, Viewport } from "next";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
+import "./styles/base.css";
+import "./styles/marketing.css";
+import "./styles/dashboard.css";
+import "./styles/draws.css";
+
+export const metadata: Metadata = {
+  title: { default: "Gumpbox API", template: "%s · Gumpbox API" },
+  description:
+    "Crypto APIs for agents and developers. Decode, build, quote, verify and render on EVM, Solana, TON, Sui and Bitcoin.",
+  icons: { icon: "/brand/gumpbox-api-32.png", apple: "/brand/gumpbox-api-180.png" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
+};
+
+// Runs before first paint: the saved choice wins, otherwise the system setting.
+const themeScript = `try{var t=localStorage.getItem("gbx-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

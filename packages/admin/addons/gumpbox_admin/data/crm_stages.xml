@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <record id="stage_new_signup" model="crm.stage">
+    <field name="name">New signup</field>
+    <field name="sequence">10</field>
+  </record>
+  <record id="stage_key_created" model="crm.stage">
+    <field name="name">Key created</field>
+    <field name="sequence">20</field>
+  </record>
+  <record id="stage_first_call" model="crm.stage">
+    <field name="name">First API call</field>
+    <field name="sequence">30</field>
+  </record>
+  <record id="stage_paid" model="crm.stage">
+    <field name="name">Paid</field>
+    <field name="sequence">40</field>
+    <field name="is_won">True</field>
+  </record>
+  <record id="stage_cancelled" model="crm.stage">
+    <field name="name">Cancelled</field>
+    <field name="sequence">50</field>
+  </record>
+</odoo>

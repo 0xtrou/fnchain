@@ -22,7 +22,7 @@ pub fn pretty(v: &Value) -> String {
 }
 
 /// Every generated file, plus the new version lock (written beside
-/// `generated/`, ADR-023), checked against the lock on disk.
+/// `generated/`, ADR-025), checked against the lock on disk.
 pub fn all(old_lock: &Value) -> Result<(Files, Value), String> {
     let mut files = Files::new();
     let regs = registry::error_registries();

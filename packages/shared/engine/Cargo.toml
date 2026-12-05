@@ -1,6 +1,6 @@
 [package]
 name = "gbx-shared-engine"
-description = "API engine (ADR-025): every API is built with ApiBuilder and registered in an Engine, which validates versions, dispatches calls, verifies golden vectors and emits specs. No business logic."
+description = "API engine (ADR-027): every API is built with ApiBuilder and registered in an Engine, which validates versions, dispatches calls, verifies golden vectors and emits specs. No business logic."
 edition.workspace = true
 version.workspace = true
 license.workspace = true

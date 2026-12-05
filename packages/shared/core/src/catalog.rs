@@ -24,7 +24,7 @@ pub struct ApiEntry {
     pub dependencies: Vec<String>,
     pub credit_tier: String,
     pub credits_per_call: Option<i64>,
-    /// Released major versions (ADR-023). Empty until the API has code.
+    /// Released major versions (ADR-025). Empty until the API has code.
     #[serde(default)]
     pub versions: Vec<ApiVersion>,
 }
@@ -58,7 +58,7 @@ impl ApiVersion {
     }
 }
 
-/// Max live majors per API (ADR-023).
+/// Max live majors per API (ADR-025).
 pub const MAX_LIVE_VERSIONS: usize = 3;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -193,7 +193,7 @@ impl ApiEntry {
     }
 }
 
-/// `2` or `2.0.0` → 2. Minor and patch are not selectable (ADR-023).
+/// `2` or `2.0.0` → 2. Minor and patch are not selectable (ADR-025).
 pub fn parse_major(s: &str) -> Option<u32> {
     let s = s.strip_prefix('v').unwrap_or(s);
     match s.split_once('.') {

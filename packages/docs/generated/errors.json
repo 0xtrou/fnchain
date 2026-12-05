@@ -182,7 +182,7 @@
     },
     {
       "code": "api_version_sunset",
-      "description": "The major version you pinned passed its sunset date (ADR-023). Deprecated versions announce it in the Sunset header.",
+      "description": "The major version you pinned passed its sunset date (ADR-025). Deprecated versions announce it in the Sunset header.",
       "docs": "https://gumpbox.com/docs/errors/api_version_sunset",
       "fix": "Move to a live major version. The API reference lists each version's changes.",
       "owner": "platform",

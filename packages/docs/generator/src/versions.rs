@@ -1,5 +1,5 @@
 //! `packages/docs/versions.lock.json`: the released contract of every live
-//! major (ADR-023). Within a major, minor and patch releases must stay
+//! major (ADR-025). Within a major, minor and patch releases must stay
 //! backward compatible:
 //! - a schema change needs a higher minor (or major) than the locked version;
 //! - a stable or deprecated major may not break callers (see `compat`);

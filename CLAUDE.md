@@ -23,7 +23,8 @@
 1. **Stack** ([ADR-005](governance/adrs/ADR-005-stack-rust-backend-nextjs-frontend.md)):
    - backend code is **Rust**: `workers-rs` on Cloudflare, Rust containers;
    - the frontend is **Next.js** (TypeScript);
-   - everything else is **TypeScript**, run with bun. No `.js`/`.mjs` files.
+   - everything else is **TypeScript**, run with bun. No `.js`/`.mjs` files;
+   - one exception: `packages/admin` is an Odoo addon in Python ([ADR-023](governance/adrs/ADR-023-admin-on-odoo.md)).
 2. **Functional APIs only** ([ADR-001](governance/adrs/ADR-001-functional-apis-only.md)): no detection, labelling, risk scores or data moats.
 3. **No private keys, ever** ([ADR-006](governance/adrs/ADR-006-non-custodial-no-private-keys.md)): never accept, generate, store or log keys, seeds or mnemonics. Return unsigned transactions.
 4. **Catalog first** ([ADR-010](governance/adrs/ADR-010-catalog-and-config-as-source-of-truth.md)):
@@ -42,9 +43,9 @@
 12. **Docs come from code** (ADR-020): reference docs live in `packages/docs/generated/` and are written only by `bun run docs:build`. Never hand-edit generated files.
 13. **Short files, no unfinished code** ([ADR-021](governance/adrs/ADR-021-local-release-gate.md)): no file of 1,000 lines or more, and no TODO/FIXME/XXX/HACK/TBD, "implement later", "fix later", "for now", `todo!()` or `unimplemented!()`. Finish the code or don't write it. The `pre-commit` hook enforces both.
 14. **Release gate** (ADR-021): a merge into main runs `scripts/release-gate.ts` from the husky `pre-merge-commit` hook. It does not depend on CI. Agents merge into main only when the founder asks, and only through this gate (`git merge --no-ff`).
-15. **API engine** ([ADR-025](governance/adrs/ADR-025-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `gbx_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `gbx-docs` reads the engines. No hand-written dispatch.
-16. **Versions** ([ADR-023](governance/adrs/ADR-023-api-versions-as-products.md)): each major is a product with its own catalog `versions` entry (tier, dates). At most three live majors. Minor and patch stay backward compatible; `docs:check` enforces it against `packages/docs/versions.lock.json`.
-17. **Feedback URLs** ([ADR-024](governance/adrs/ADR-024-one-time-feedback-urls.md)): the gateway adds a one-time `X-Feedback-Url` to every response. Never put it in an API's output schema.
+15. **API engine** ([ADR-027](governance/adrs/ADR-027-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `gbx_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `gbx-docs` reads the engines. No hand-written dispatch.
+16. **Versions** ([ADR-025](governance/adrs/ADR-025-api-versions-as-products.md)): each major is a product with its own catalog `versions` entry (tier, dates). At most three live majors. Minor and patch stay backward compatible; `docs:check` enforces it against `packages/docs/versions.lock.json`.
+17. **Feedback URLs** ([ADR-026](governance/adrs/ADR-026-one-time-feedback-urls.md)): the gateway adds a one-time `X-Feedback-Url` to every response. Never put it in an API's output schema.
 
 ## 4. Layout
 ```
@@ -66,8 +67,9 @@ packages/                         one package per business domain (ADR-019): log
   gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
   catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
-  docs/                                                  gbx-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-023)
-  shared/                                                core types, edge helpers, API engine (ADR-025); no business logic
+  docs/                                                  gbx-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-025)
+  shared/                                                core types, edge helpers, API engine (ADR-027); no business logic
+  admin/                                                 internal ERP and CRM (Odoo addon, ADR-023)
 ```
 Records and plans go in `governance/`. Anything built, versioned or run goes in its domain package `packages/<domain>/`.
 
@@ -78,7 +80,7 @@ Inside a domain:
 - `containers/<name>/`;
 - `migrations/`;
 - `vectors/`.
-- errors: an `errors!` registry in `core/`; APIs: `pub fn engine() -> Engine` in `core/` (ADR-025).
+- errors: an `errors!` registry in `core/`; APIs: `pub fn engine() -> Engine` in `core/` (ADR-027).
 
 Rules:
 - A domain writes only its own stores.

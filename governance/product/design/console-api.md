@@ -38,11 +38,33 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 | `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev`, so local sign-in works without email. |
 | `POST /v1/auth/verify` | `{ "token": "…" }` | `200 { "session_token": "…", "expires_at": "…", "account": Account, "new_account": true }` |
 | `POST /v1/auth/logout` | — | `204` |
+| `PATCH /v1/me` | `{ "name": "Linh" }` or `{ "name": null }` | `200 { "account": Account }`. Added for the account page (`/app/account`). Name is at most 80 characters. |
 | `GET /v1/me` | — | `200 { "account": Account }` |
 | `GET /v1/keys` | — | `200 { "keys": [ApiKey] }` (newest first, revoked included) |
 | `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "gbx_live_…" }`. `secret` is shown once. |
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
+
+### 3.1 OAuth for MCP apps and connected apps
+
+The MCP server (ADR-022) is an OAuth 2.1 resource server. When a client such as Claude or ChatGPT connects, its authorization request lands on the web app at `/oauth/authorize?client_id&redirect_uri&scope&state&code_challenge&code_challenge_method&response_type&resource`. The page signs the person in if needed, shows what the app asks for, lets them set a daily spend limit, and sends the browser back to the app. The auth Worker validates `client_id`, `redirect_uri` and PKCE, and issues the code. The web app only passes values through.
+
+| Method and path | Body | Response |
+|---|---|---|
+| `GET /v1/oauth/authorize-info?{params}` | — | `200 OAuthClientInfo`. `400 invalid_input` with `field: "redirect_uri"` when the redirect is not allowed. |
+| `POST /v1/oauth/authorize` | the same params plus `{ "decision": "allow" \| "deny", "daily_limit_usd_cents": 500 \| null }` | `200 { "redirect_url": "…?code=…&state=…" }`, or `…?error=access_denied&state=…` for `deny`. The web app redirects the browser to it. |
+| `GET /v1/connections` | — | `200 { "connections": [Connection] }` (newest first, disconnected included) |
+| `PATCH /v1/connections/{id}` | `{ "daily_limit_usd_cents": 500 \| null }` | `200 { "connection": Connection }` |
+| `DELETE /v1/connections/{id}` | — | `200 { "connection": Connection }` (with `revoked_at` set). Its tokens stop working at once. |
+
+```ts
+type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean; redirect_host: string;
+  scopes: { id: string; label: string; description: string }[] };
+type Connection = { id: string; client_id: string; client_name: string; scopes: string[];
+  daily_limit_usd_cents: number | null; spent_today_usd_cents: number;
+  created_at: string; last_used_at: string | null; revoked_at: string | null };
+```
+Scopes: `apis` (search and call APIs), `usage` (read usage and balance), `pay_links` (create payment links). The daily limit is checked by the gateway before each call and returns `insufficient_credits`-class errors with a `pay_url` when reached (DEC-013).
 
 The magic link points to the web app: `{WEB_ORIGIN}/auth/callback?token=…&next=/app`. That page calls `POST /v1/auth/verify`, sets the cookie and redirects to `next`.
 
@@ -135,5 +157,41 @@ curl -s https://api.<domain>/v1/evm/tx/decode \
 
 Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining`.
 
-## 7. Changes
+## 7. Admin API and webhooks (for the Odoo admin, ADR-023)
+
+Used only by `packages/admin`. Not called by the web app.
+
+**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `GBX_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
+
+| Method and path | Response |
+|---|---|
+| `GET /v1/admin/accounts?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "accounts": [AdminAccount], "next_cursor": "…" \| null }` |
+| `GET /v1/admin/orders?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "orders": [AdminOrder], "next_cursor": "…" \| null }` |
+
+| `POST /v1/admin/payment-links` | `200 { "pay_url": "…", "expires_at": "…" }`. Body `{ "account_id": "acc_…", "plan_id": "pro", "billing": "year" }` for a plan, or `{ "account_id": "acc_…", "credits": 5000000 }` for a top-up. The Worker creates the Polar checkout. Used by Odoo's "Create payment link" button. |
+
+```ts
+type AdminAccount = { id: string; email: string; name: string | null; created_at: string;
+  plan_id: "lite" | "pro" | "max" | null; billing: "month" | "year" | null; status: "active" | "past_due" | "canceled";
+  credits_left: number; keys_active: number; last_call_at: string | null;
+  utm?: { source?: string; medium?: string; campaign?: string } };
+type AdminOrder = Order & { account_id: string };
+type X402Settlement = { id: string; payer: string; chain: string; asset: string; calls: number;
+  amount_usd_cents: number; day: string; tx: string | null };
+```
+
+**Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
+
+| `type` | `data` |
+|---|---|
+| `account.created` | `{ "account": AdminAccount }` |
+| `key.created` | `{ "account": AdminAccount }` |
+| `usage.first_call` | `{ "account": AdminAccount }` |
+| `order.paid` | `{ "account": AdminAccount, "order": AdminOrder }` |
+| `subscription.canceled` | `{ "account": AdminAccount }` |
+| `x402.settled` | `{ "settlement": X402Settlement }`. One event per payer and day: the platform aggregates the calls a wallet paid for with x402 (ADR-015). No account is involved. |
+
+Each event moves the account's lead in the CRM pipeline: New signup, Key created, First API call, Paid, Cancelled.
+
+## 8. Changes
 Change this contract in the same PR as the code on both sides.

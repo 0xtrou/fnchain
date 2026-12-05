@@ -1,5 +1,5 @@
 //! The documented contract of one API version. Built only by the API engine
-//! (`gbx-shared-engine`, ADR-025) from an `ApiBuilder`; `packages/docs` turns
+//! (`gbx-shared-engine`, ADR-027) from an `ApiBuilder`; `packages/docs` turns
 //! it into the reference (ADR-020). Examples are the golden vectors, so every
 //! documented example is tested.
 
@@ -20,7 +20,7 @@ pub struct Example {
 pub struct ApiSpec {
     /// Catalog id; must exist in `apis.json`.
     pub id: &'static str,
-    /// Semantic version of this API's contract (ADR-023). Bump the major for a
+    /// Semantic version of this API's contract (ADR-025). Bump the major for a
     /// breaking change to input or output, the minor for any schema change
     /// that stays compatible, the patch for a fix with the same schemas.
     /// `docs:check` enforces this against `versions.lock.json`.

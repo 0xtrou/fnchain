@@ -32,7 +32,7 @@ interface Api {
   versions?: Version[];
 }
 
-// ADR-023: each major version is a product with its own tier and dates.
+// ADR-025: each major version is a product with its own tier and dates.
 interface Version {
   major: number;
   status: 'beta' | 'stable' | 'deprecated' | 'sunset';
@@ -81,7 +81,7 @@ for (const a of apis) {
   if (new Set(majors).size !== majors.length) errors.push(`${a.id}: duplicate major version`);
   if (majors.some((m, i) => i > 0 && m <= majors[i - 1]!)) errors.push(`${a.id}: versions must be listed in ascending major order`);
   const live = vs.filter((v) => v.status !== 'sunset');
-  if (live.length > MAX_LIVE) errors.push(`${a.id}: ${live.length} live versions; at most ${MAX_LIVE} (ADR-023)`);
+  if (live.length > MAX_LIVE) errors.push(`${a.id}: ${live.length} live versions; at most ${MAX_LIVE} (ADR-025)`);
   for (const v of vs) {
     const tag = `${a.id}@${v.major}`;
     if (!Number.isInteger(v.major) || v.major < 1) errors.push(`${tag}: major must be a positive whole number`);
@@ -122,7 +122,7 @@ Every planned functional API (input → output). [\`apis.json\`](./apis.json) is
 | Runtime | \`worker\`, \`browser-run\`, \`queue-r2\`, \`container\`, \`external-gpu\` |
 | Deps | External services besides the Worker. \`LLM\` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
-| Versions | Live major versions and their status ([ADR-023](../../governance/adrs/ADR-023-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
+| Versions | Live major versions and their status ([ADR-025](../../governance/adrs/ADR-025-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
 
 **${apis.length} APIs** · ${apis.filter((a) => a.runtime === 'worker').length} run directly on Workers · ${apis.filter((a) => a.volume >= 4 && a.compute <= 2).length} in the "gold mine" (volume ≥ 4, compute ≤ 2) · ${apis.filter((a) => a.hard_to_copy).length} hard to copy
 

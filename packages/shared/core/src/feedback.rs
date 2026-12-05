@@ -1,4 +1,4 @@
-//! One-time feedback URLs (ADR-024). The gateway signs a token for every
+//! One-time feedback URLs (ADR-026). The gateway signs a token for every
 //! response; the feedback Worker verifies it. Nothing is stored until an
 //! agent submits.
 
