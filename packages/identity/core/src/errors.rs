@@ -49,10 +49,32 @@ snapfzz_shared_core::errors! {
         title: "Client metadata document could not be fetched",
         description: "The https `client_id` URL did not answer with a JSON document within 5 seconds, or points to a private address.",
         fix: "Host the metadata document on a public https URL and try again.";
+    PASSKEY_INVALID = "identity.passkey_invalid", Unauthorized, retryable: false, since: "0.1.0",
+        title: "Passkey sign-in failed",
+        description: "The passkey is unknown, the challenge expired or was already used (challenges last 5 minutes), or the signature did not check out. We do not say which.",
+        fix: "Try again, or sign in with another method.";
+    PASSKEY_REGISTRATION_INVALID = "identity.passkey_registration_invalid", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Passkey could not be added",
+        description: "The challenge expired or was already used, the response is for another site, or the passkey does not use ES256 (P-256). The message says which.",
+        fix: "Start adding the passkey again.";
+    PASSKEY_ALREADY_REGISTERED = "identity.passkey_already_registered", Conflict, retryable: false, since: "0.1.0",
+        title: "Passkey is already registered",
+        description: "This authenticator credential is already saved on an account.",
+        fix: "Use a different authenticator, or remove the old passkey first.";
+    TOO_MANY_PASSKEYS = "identity.too_many_passkeys", Conflict, retryable: false, since: "0.1.0",
+        title: "Too many passkeys",
+        description: "An account can have at most 20 passkeys.",
+        fix: "Remove passkeys you no longer use, then add a new one.";
+    PASSKEY_NOT_FOUND = "identity.passkey_not_found", NotFound, retryable: false, since: "0.1.0",
+        title: "No such passkey",
+        description: "The passkey does not exist on this account.",
+        fix: "List your passkeys and use one of those ids.";
 }
 
 /// Most active keys per account.
 pub const MAX_ACTIVE_KEYS: i64 = 50;
+/// Most passkeys per account.
+pub const MAX_PASSKEYS: i64 = 20;
 /// Most magic links per email per hour.
 pub const MAX_LINKS_PER_HOUR: i64 = 5;
 
