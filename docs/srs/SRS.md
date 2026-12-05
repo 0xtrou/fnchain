@@ -302,8 +302,8 @@ Header `X-Gumpbox-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 | `account` | id, email, name, country, created_at, status |
 | `api_key` | id, account_id, prefix, hash, mode (live/test), created_at, last_used_at, revoked_at |
 | `subscription` | account_id, plan_id, billing (month/year), period_start, period_end, status, cap_usd |
-| `credit_ledger` | id, account_id, delta, reason (grant, usage, gacha, refund, topup, overage), ref, created_at |
-| `usage_event` | Analytics Engine: account, key, api_id, tier, credits, latency_ms, status |
+| `credit_ledger` | D1 `ledger` shards (ADR-0016): id, account_id, delta, reason (grant, usage, gacha, refund, topup, overage, adjustment), ref (unique), created_at. Usage: one row per account per hour |
+| `raw_event` | Basin Pipelines → Iceberg on R2 (ADR-0015): event_id, account, key or agent grant, api_id, tier, credits, pricing_version, latency_ms, status. Analytics Engine gets a sampled copy for live dashboards |
 | `benefit_selection` | account_id, period, benefit_ids[], changed_at |
 | `gacha_pull` | id, account_id, period, rarity, reward_id, pity_before, pity_after, created_at |
 | `gacha_state` | account_id, pity, pulls_available, pulls_carried |
@@ -311,7 +311,8 @@ Header `X-Gumpbox-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 | `quote` | id, account_id, api_id, input_hash, credits, eta_s, expires_at, accepted_at |
 | `webhook_endpoint` | id, account_id, url, secret_hash, events[], enabled |
 | `webhook_delivery` | id, endpoint_id, event_id, attempt, status_code, next_retry_at |
-| Account DO state | balance cache, rate-limit window, cap state |
+| Account DO state | Rebuildable cache: live balance, leases, minute settlements, rate-limit window, cap state |
+| Chain data | R2 Parquet (ADR-0016), partitioned by chain, dataset and date |
 
 ---
 

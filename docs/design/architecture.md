@@ -52,11 +52,14 @@ flowchart LR
   GW -- raw event, every request --> PL[(Basin Pipelines\nraw_events → Iceberg)]
   GW -. on failure .-> Q[[Queue events-fallback]] --> PL
   IX[indexer, every minute] -- crawl closed windows --> PL
-  IX -- settle, idempotent --> ADO
+  IX -- 1. ledger rows, idempotent --> LG[(D1 ledger\nshards, record)]
+  IX -- 2. settle, idempotent --> ADO
   IX --> RS[(D1 read-00..63\nread models)]
   AU --> CORE[(D1 core)]
   BI --> CORE
+  BI -- grant: ledger first --> LG
   BI -- grant --> ADO
+  VPS[VPS indexers / jobs] -- Parquet --> R2[(R2 chain data)]
   RD --> RS
   RD --> ADO
   RD --> AE
@@ -121,6 +124,7 @@ sequenceDiagram
   1. Run `SELECT account_id, api_id, key_id, COUNT(DISTINCT event_id), … GROUP BY …` on successful (2xx) events only; failed calls cost nothing (FR-CR-2).
   2. Apply pricing in `crates/core::metering` with the event's `pricing_version`. That covers benefit effects (FR-CR-9) and free calls. The result is deterministic: rerunning a window gives the same numbers.
 - **Settle:** `POST /settle` to each AccountDO with `ref = usage:{account}:{minute}`. It is idempotent: replays and reruns are no-ops. The DO charges the actual credits and closes the leases used in that window, returning what was not spent.
+- **Ledger (ADR-0016):** when an hour closes, `indexer` sums that hour's `usage_minute` rows. It writes one usage row per account to D1 `ledger`, with `ref = usage:{account}:{hour}`, then tells the AccountDO the hour is committed. Order: D1 first, then the DO.
 - **Write read models:** to the D1 read shards and the Iceberg `usage_minute` billing table. Invoices and overage (FR-CR-6) are computed from `usage_minute`.
 - **Daily reconciliation:**
   - Recompute each closed day from the raw log (`COUNT DISTINCT` over the whole day).
@@ -129,14 +133,24 @@ sequenceDiagram
 - **Throughput:** at 5,000 req/s a window has about 300,000 events. Settlement is about one DO call per active account per minute, and about one read-shard batch per account per minute.
 
 ### 3.4 What stays in the AccountDO
-- Balance buckets, leases, settlements and caps.
+The AccountDO is a cache that can be rebuilt (ADR-0016). It is not the system of record.
+- Live balance buckets, leases, per-minute settlements since the last committed hour, and caps.
 - Agent daily limits: a per-agent lease, charged the same way.
 - Idempotency refs.
 
 It no longer takes per-request calls, so the ~1,000 req/s per-object limit stops mattering. Even a 1,000 rps account costs about 10 lease calls/s.
 
-### 3.5 D1 `core`
-Global, low-rate data: `account`, `api_key`, `subscription`, `agent_grant`, `order`, `invoice`, `promotion_redemption`. There is no ledger table.
+**Rebuild:** if an AccountDO is lost, its balance is the sum of the D1 ledger plus `usage_minute` since the last committed hour. Open leases are dropped; the calls they admitted are still billed from the raw log. The daily reconciliation compares every active AccountDO with its ledger.
+
+### 3.5 D1: system of record for user and transactional data (ADR-0016)
+- **`core`**: global, low-rate data: `account`, `api_key`, `subscription`, `agent_grant`, `order`, `invoice`, `promotion_redemption`.
+- **`ledger`**: `credit_ledger` (id, account_id, delta, reason, ref UNIQUE, created_at). Reasons: grant, topup, refund, gacha, usage, overage, adjustment.
+  - It has its own 64-logical-shard map, `hash(account_id) mod 64`, separate from the read shards; at launch all shards are on 1 physical database.
+  - Writes:
+    - `billing` writes grants, top-ups and gacha rewards when they happen;
+    - `indexer` writes one usage row per account per hour, plus adjustments.
+  - Hourly usage rows older than 13 months are compacted into monthly rows; minute detail stays in Iceberg.
+- **Backups:** D1 Time Travel, plus a daily export of `core` and `ledger` to R2.
 
 ## 4. Write store B: indexing
 
@@ -149,6 +163,17 @@ Global, low-rate data: `account`, `api_key`, `subscription`, `agent_grant`, `ord
 
 - **Basin Pipelines has no workers-rs binding** (checked 2026-12-05). Rust calls the HTTP ingest endpoint. A thin TypeScript ingest Worker with the native binding is the fallback, and it needs the owner's OK (Q-15).
 - **Basin SQL limits are not verified yet** (its limits page was missing on 2026-12-05). If it cannot aggregate a window within a minute, the fallback transport is sharded Queues `events-0..7`: the indexer aggregates batches in memory and writes the raw rows to R2 itself.
+
+### 4.1 Chain data on R2 (ADR-0016)
+- Write-once chain data lives in R2 as Parquet, partitioned `chain={chain}/dataset={name}/date={yyyy-mm-dd}/`. R2 has no egress fees.
+  - Examples: exported logs, decoded events, snapshots, backtest inputs, job results.
+- Producers:
+  - VPS indexers and `jobs` write to local disk first, then publish finished files to R2.
+  - Queries run with DuckDB on the VPS or with Basin SQL.
+- **VPS rules:**
+  - Working databases stay on the VPS's local disk, with continuous backup to R2: Litestream for SQLite, WAL-G or pgBackRest for Postgres.
+  - `rclone mount` (`--vfs-cache-mode full`, with a cache size limit) only holds files that are read often and rarely changed. Database files never go on it.
+- User and transactional data is never stored only on R2 or the VPS.
 
 ## 5. Read path
 
@@ -179,11 +204,12 @@ Assume 5,000 API calls/s at peak and 20,000 active accounts.
 | Indexer window query | ~300,000 events per minute | Basin SQL limits not verified | Unknown until load-tested; Queue fallback ready |
 | D1 read shards (4 databases) | ~85 batch writes/s each (20,000 accounts / 60 s / 4) + reads on replicas | ~1,000 q/s per database | >10× |
 | D1 `core` writes | < 50/s | ~1,000/s | 20× |
+| D1 `ledger` (1 database at launch) | 20,000 usage rows per hour (~6/s, batched) + grants | ~1,000 q/s; 10 GB | Writes >100×; size: compact after 13 months, add databases by shard map |
 | KV | Reads only on the hot path | Unlimited reads | — |
 
 ## 7. What changes in the Phase 0 design
 
-- `credit_ledger` leaves D1 `core`. Usage billing comes from the raw event log through the indexer (ADR-0015). The AccountDO keeps balances, leases and settlements, and no longer takes `reserve`/`commit` per request.
+- `credit_ledger` moves from D1 `core` to the sharded D1 `ledger` (ADR-0016), with one usage row per account per hour. Usage comes from the raw event log through the indexer (ADR-0015). The AccountDO keeps the live balance, leases and settlements as a cache that can be rebuilt, and no longer takes `reserve`/`commit` per request.
 - New Workers: `billing`, `indexer`, `read` (Phase 0 can ship `read` inside `web`'s server routes and split it later).
 - Phase 0 ships with one physical read database (all 64 logical shards on it) and the shard map in place, so later splits are a config change.
 - Analytics Engine stays for dashboards only.
@@ -194,7 +220,8 @@ Assume 5,000 API calls/s at peak and 20,000 active accounts.
 |---|---|---|
 | R-6 | D1 read replication is still beta | Dashboard reads work without it (primary only); turn it on when GA |
 | R-7 | No Basin Pipelines binding in workers-rs | HTTP ingest from Rust; TS ingest Worker only with owner OK |
-| R-8 | No DO point-in-time-restore API in workers-rs | TypeScript admin script for restores |
+| R-8 | No DO point-in-time-restore API in workers-rs | Resolved by ADR-0016: the AccountDO is rebuilt from the D1 ledger |
 | R-9 | Leases and delayed settlement move correctness into the gateway and the indexer | Property tests: leases never exceed the balance plus the cap; settlement is idempotent; recomputing a window gives the same result; the daily reconciliation diff is 0 in a soak test |
 | R-11 | A raw event is lost (Pipelines and the fallback Queue both fail) | The call goes unbilled, which errs toward the customer. `events_lost` alert. Target < 0.001% |
+| R-12 | Settlement writes two stores (D1 ledger, then AccountDO) | Unique `ref` in both; D1 first; the daily reconciliation compares each DO with its ledger |
 | R-10 | Hyperdrive + Postgres not used | Revisit only if one dataset must exceed 10 GB with joins or search |

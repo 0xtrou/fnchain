@@ -39,6 +39,7 @@ Details in [`docs/design/architecture.md`](../design/architecture.md).
    - The gateway's hot path reads only KV and AccountDO.
 
 > Usage billing in points 2 and 3 is refined by [ADR-0015](0015-usage-billing-from-raw-events.md): raw events per request, leases for admission, indexer aggregation.
+> Point 2 is refined by [ADR-0016](0016-data-placement-d1-records-r2-chain-data.md): the credit ledger lives in sharded D1 `ledger`, and the AccountDO is a cache that can be rebuilt.
 
 ## Consequences
 - Throughput no longer depends on any single database.

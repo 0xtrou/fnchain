@@ -43,3 +43,22 @@ NestJS + Postgres; studied as prior art for [ADR-0015](../docs/decisions/0015-us
   - failed calls cost 0;
   - aggregation runs in batches;
   - per-key stats are a read model.
+
+## Object storage mounts (2026-12-05)
+- `rclone mount` (FUSE) cannot rewrite part of an object, so a small change re-uploads the whole file. `fsync` and locks are not real, and reads that miss the cache take 10–100+ ms.
+- SQLite, Postgres, MDBX and RocksDB can be corrupted or become very slow on such a mount. Keep them on local disk and back them up to R2 (Litestream; WAL-G or pgBackRest). Use the mount only for files that are read often and rarely changed (`--vfs-cache-mode full`, `--vfs-cache-max-size`).
+- JuiceFS (metadata in a database, data in chunks on S3) is closer to POSIX than rclone. It still does not replace local disk for a live database.
+
+## Chain runtimes and nodes (checked 2026-12-05, details and URLs in ADR-0017)
+- revm 43.0.3 (repo tag v120) is `no_std`. A minimal wasm32 build with `--no-default-features` is 564 KB; the default features pull in the C libraries c-kzg and blst. alloy 2.7.0. https://github.com/bluealloy/revm
+- LiteSVM 0.18.3: the wasm32 build compiles (5.4 MB, needs getrandom js shims) but was not run. Mollusk 0.18.1 on agave 4.4.2 fails on 32-bit targets. The solana-sbpf JIT is x86_64 only. platform-tools v1.58 is 531 MB.
+- TON: `@ton/sandbox` 0.45.0 ships the official emulator as Emscripten wasm (6.8 MB). tycho-vm 0.3.7 (Broxus) compiles for wasm, but its README notes differences from TVM; TON mainnet compatibility is unproven. Tycho is its own network.
+- Sui: JSON-RPC has been off on Foundation mainnet nodes since late July 2026; use gRPC `SimulateTransaction`. The execution and indexer crates are git-only (mainnet-v1.85.2). The full node needs 128 GB RAM and 4 TB+.
+- Bitcoin: `bitcoin` 0.32.102; `bitcoinconsensus` is in maintenance mode; `bitcoinkernel` 0.3.2 is experimental. Core v32.1 is about 750 GB full, about 7 GB pruned. electrs 0.12.1 index is about 10% of the chain.
+- Nodes:
+  - Reth v2.11.0: full 1.2 TB with 8 GB+ RAM; archive 2.8 TB with 16 GB+; Base 128 GB RAM.
+  - Agave RPC: 512 GB RAM. Firedancer v26.11.1: 256 GB RAM, serves full RPC.
+  - TON full: 1 TB.
+  - None of these fits a 4-core / 8 GB VPS except Bitcoin.
+- Yellowstone gRPC v17.0.3. Substreams covers ETH, Base, Solana, and Bitcoin (Pinax); not Sui or TON.
+- The wasm builds above were made in this session's scratchpad (`cargo check` / release, opt-level z, LTO); they are not in the repo.
