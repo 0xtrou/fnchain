@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gbx-web-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "vars": {
+    "GBX_MOCK": "0",
+    "GBX_AUTH_ORIGIN": "http://127.0.0.1:8788",
+    "GBX_BILLING_ORIGIN": "http://127.0.0.1:8789",
+    "GBX_READ_ORIGIN": "http://127.0.0.1:8790",
+    "GBX_API_ORIGIN": "http://127.0.0.1:8787",
+    "GBX_WEB_ORIGIN": "http://localhost:8787"
+  }
+}
