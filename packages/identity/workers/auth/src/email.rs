@@ -1,6 +1,6 @@
 //! Sign-in email through an HTTP email API with the Resend request shape
-//! (`POST {EMAIL_API_URL}` with `{ from, to, subject, text }`). Which provider
-//! runs in production is DEC-027.
+//! (`POST {EMAIL_API_URL}` with `{ from, to, subject, text }`). Production uses
+//! Resend (DEC-033).
 
 use gbx_shared_core::ApiError;
 use gbx_shared_edge as edge;

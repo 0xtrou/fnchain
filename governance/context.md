@@ -31,6 +31,7 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
     - web wired to the real backend.
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
+  - Merged into main on 2026-12-05. Production deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`): web on `platform.gumpbox.com` (replaces `gumpbox-console`), API on `api.gumpbox.com`, plus `auth.`, `billing.`, `usage.`, `mcp.` (DEC-032). Sign-in email through Resend (DEC-033).
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
@@ -91,14 +92,14 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 
 ## Chain heads
 - ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-031](decisions/DEC-031-odoo-stays-on-the-vps.md). Open: DEC-001 to DEC-014, DEC-029 (email provider).
+- DEC: [DEC-033](decisions/DEC-033-email-provider-resend.md). Open: DEC-001 to DEC-014 (DEC-002 only for the product name).
 - MEM: [MEM-017](memory/MEM-017-local-dev-stack.md).
 
 ## Open decisions (founder)
 | DEC | Question |
 |---|---|
 | [DEC-001](decisions/DEC-001-polar-account-and-entity.md) | Polar approval and the entity name |
-| [DEC-002](decisions/DEC-002-product-domain-and-name.md) | Product domain and name |
+| [DEC-002](decisions/DEC-002-product-domain-and-name.md) | Product name (domain decided in DEC-032) |
 | [DEC-003](decisions/DEC-003-external-gpu-provider.md) | External GPU provider |
 | [DEC-004](decisions/DEC-004-rpc-providers.md) | RPC providers, two per chain |
 | [DEC-005](decisions/DEC-005-dashboard-auth.md) | Dashboard sign-in methods |
