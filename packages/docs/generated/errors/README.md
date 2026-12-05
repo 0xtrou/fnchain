@@ -49,3 +49,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.magic_link_invalid`](identity.magic_link_invalid.md) | `unauthorized` | 401 | no | Sign-in link is not valid |
 | [`identity.too_many_keys`](identity.too_many_keys.md) | `conflict` | 409 | no | Too many API keys |
 | [`identity.email_rate_limited`](identity.email_rate_limited.md) | `rate_limited` | 429 | yes | Too many sign-in emails |
+| [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
+| [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
+| [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
+| [`feedback.secret_detected`](feedback.secret_detected.md) | `invalid_input` | 400 | no | Report contains something that looks like a secret |
