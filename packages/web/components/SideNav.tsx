@@ -7,7 +7,7 @@ import { logout } from "@/app/app/actions";
 import { Menu } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 
-export type IconName = "overview" | "key" | "apps" | "usage" | "card" | "perks" | "draws" | "book" | "user" | "shield" | "sliders" | "back";
+export type IconName = "overview" | "key" | "apps" | "usage" | "card" | "perks" | "draws" | "book" | "user" | "shield" | "sliders" | "back" | "feedback";
 export type NavItem = { href: string; label: string; icon: IconName; exact?: boolean };
 export type NavGroup = { label?: string; items: NavItem[] };
 
@@ -24,6 +24,7 @@ const paths: Record<IconName, string> = {
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
   sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4",
   back: "M15 5l-7 7 7 7",
+  feedback: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
 };
 
 function Icon({ name }: { name: IconName }) {
