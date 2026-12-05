@@ -61,7 +61,7 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
             {error && quote && <span className="form-error" role="alert">{error}</span>}
             <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
             <button type="button" className="btn pay-cta" onClick={pay} disabled={!quote || paying || same}>
-              {same ? "Current plan" : paying ? "Opening checkout…" : <>Continue to payment<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
+              {same ? "Current plan" : paying ? "Opening checkout…" : <>Continue<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
             </button>
           </>
         }
@@ -138,7 +138,7 @@ export function TopUp({ options }: { options: number[] }) {
           <>
             {error && <span className="form-error" role="alert">{error}</span>}
             <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
-            <button type="button" className="btn pay-cta" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : <>Continue to payment<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}</button>
+            <button type="button" className="btn pay-cta" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : <>Continue<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}</button>
           </>
         }
       >
