@@ -58,6 +58,11 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.oauth_invalid_redirect_uri`](identity.oauth_invalid_redirect_uri.md) | `invalid_input` | 400 | no | Redirect URI is not allowed |
 | [`identity.oauth_invalid_client_metadata`](identity.oauth_invalid_client_metadata.md) | `invalid_input` | 400 | no | Client metadata is not valid |
 | [`identity.oauth_client_unreachable`](identity.oauth_client_unreachable.md) | `invalid_input` | 400 | yes | Client metadata document could not be fetched |
+| [`identity.passkey_invalid`](identity.passkey_invalid.md) | `unauthorized` | 401 | no | Passkey sign-in failed |
+| [`identity.passkey_registration_invalid`](identity.passkey_registration_invalid.md) | `invalid_input` | 400 | no | Passkey could not be added |
+| [`identity.passkey_already_registered`](identity.passkey_already_registered.md) | `conflict` | 409 | no | Passkey is already registered |
+| [`identity.too_many_passkeys`](identity.too_many_passkeys.md) | `conflict` | 409 | no | Too many passkeys |
+| [`identity.passkey_not_found`](identity.passkey_not_found.md) | `not_found` | 404 | no | No such passkey |
 | [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
 | [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |

@@ -445,6 +445,66 @@
       "type": "invalid_input"
     },
     {
+      "code": "identity.passkey_invalid",
+      "description": "The passkey is unknown, the challenge expired or was already used (challenges last 5 minutes), or the signature did not check out. We do not say which.",
+      "docs": "https://gumpbox.com/docs/errors/identity.passkey_invalid",
+      "fix": "Try again, or sign in with another method.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Passkey sign-in failed",
+      "type": "unauthorized"
+    },
+    {
+      "code": "identity.passkey_registration_invalid",
+      "description": "The challenge expired or was already used, the response is for another site, or the passkey does not use ES256 (P-256). The message says which.",
+      "docs": "https://gumpbox.com/docs/errors/identity.passkey_registration_invalid",
+      "fix": "Start adding the passkey again.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Passkey could not be added",
+      "type": "invalid_input"
+    },
+    {
+      "code": "identity.passkey_already_registered",
+      "description": "This authenticator credential is already saved on an account.",
+      "docs": "https://gumpbox.com/docs/errors/identity.passkey_already_registered",
+      "fix": "Use a different authenticator, or remove the old passkey first.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Passkey is already registered",
+      "type": "conflict"
+    },
+    {
+      "code": "identity.too_many_passkeys",
+      "description": "An account can have at most 20 passkeys.",
+      "docs": "https://gumpbox.com/docs/errors/identity.too_many_passkeys",
+      "fix": "Remove passkeys you no longer use, then add a new one.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Too many passkeys",
+      "type": "conflict"
+    },
+    {
+      "code": "identity.passkey_not_found",
+      "description": "The passkey does not exist on this account.",
+      "docs": "https://gumpbox.com/docs/errors/identity.passkey_not_found",
+      "fix": "List your passkeys and use one of those ids.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "No such passkey",
+      "type": "not_found"
+    },
+    {
       "code": "billing.unknown_plan",
       "description": "The plan id is not one of lite, pro or max.",
       "docs": "https://gumpbox.com/docs/errors/billing.unknown_plan",
