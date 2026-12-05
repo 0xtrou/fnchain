@@ -123,9 +123,13 @@ describe("billing", () => {
   test("top-up adds prepaid credits when paid", async () => {
     const m = make();
     const before = (await m.backend.billing(T)).balance.prepaid;
+    // Millicredits: 1,000 credits, $12 at 1,200 cents per 1,000 credits.
     const t = await m.backend.topup(T, { credits: 1_000_000 });
+    expect(t.amount_usd_cents).toBe(1_200);
     m.completeOrder(t.order_id);
     expect((await m.backend.billing(T)).balance.prepaid).toBe(before + 1_000_000);
+    const off = await m.backend.topup(T, { credits: 1_000_500 }).catch((e) => e);
+    expect(off.code).toBe("billing.topup_out_of_range");
   });
   test("benefits: too many and gated picks are rejected", async () => {
     const { backend } = make();

@@ -1,4 +1,10 @@
 // Types copied from governance/product/design/console-api.md. Keep in sync with the contract.
+// One difference (ADR-029): the wire carries credit amounts as credit strings ("2999.995"); the
+// app holds them as integer millicredits (`Mc`). lib/api/http.ts converts both ways; the mock
+// works in millicredits directly.
+
+/** Integer millicredits: 1 credit = 1000 mc. Format with lib/credits.ts. */
+export type Mc = number;
 
 export type Account = { id: string; email: string; name: string | null; created_at: string };
 export type ApiKey = {
@@ -17,7 +23,7 @@ export type BillingPeriod = "month" | "year";
 export type Plan = {
   id: PlanId;
   name: string;
-  credits_month: number;
+  credits_month: Mc;
   rate_limit_rps: number;
   benefit_slots: number;
   gacha_pulls_month: number;
@@ -25,7 +31,7 @@ export type Plan = {
   tiers_allowed: string[];
   priority_queue: boolean;
   sla: number | null;
-  overage_usd_cents_per_million_credits: number;
+  overage_usd_cents_per_thousand_credits: number;
   price: { month_usd_cents: number; year_usd_cents: number; year_per_month_usd_cents: number };
 };
 
@@ -37,16 +43,16 @@ export type Quote = {
   total_usd_cents: number;
   promotion_id: string | null;
   promotion_months: number | null;
-  credits_month: number;
+  credits_month: Mc;
 };
 
 export type Balance = {
-  monthly: number;
-  bonus: number;
-  prepaid: number;
-  total: number;
-  overage_used: number;
-  cap_credits: number | null;
+  monthly: Mc;
+  bonus: Mc;
+  prepaid: Mc;
+  total: Mc;
+  overage_used: Mc;
+  cap_credits: Mc | null;
   period_end: string | null;
 };
 
@@ -84,7 +90,7 @@ export type Order = {
   status: "pending" | "paid" | "failed";
   plan_id: string | null;
   billing: string | null;
-  credits: number | null;
+  credits: Mc | null;
   total_usd_cents: number;
   created_at: string;
 };
@@ -93,18 +99,18 @@ export type PayLink = {
   token: string;
   kind: "upgrade" | "topup";
   plan_id: string | null;
-  credits: number | null;
+  credits: Mc | null;
   amount_usd_cents: number;
   account_email_hint: string;
   expires_at: string;
 };
 
-export type UsageDay = { date: string; calls: number; failed: number; credits: number };
+export type UsageDay = { date: string; calls: number; failed: number; credits: Mc };
 export type Usage = {
   days: UsageDay[];
-  by_api: { api_id: string; calls: number; credits: number }[];
-  by_key: { key_id: string; calls: number; credits: number }[];
-  totals: { calls: number; failed: number; credits: number };
+  by_api: { api_id: string; calls: number; credits: Mc }[];
+  by_key: { key_id: string; calls: number; credits: Mc }[];
+  totals: { calls: number; failed: number; credits: Mc };
 };
 
 export type UsageCall = {
@@ -113,7 +119,7 @@ export type UsageCall = {
   api_id: string;
   key_id: string;
   status: number;
-  credits: number;
+  credits: Mc;
   latency_ms: number;
 };
 
@@ -210,8 +216,8 @@ export interface Backend {
   billing(token: string): Promise<BillingState>;
   quote(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<Quote>;
   checkout(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<{ checkout_url: string; order_id: string; quote: Quote }>;
-  topup(token: string, input: { credits: number }): Promise<{ checkout_url: string; order_id: string; amount_usd_cents: number }>;
-  setCap(token: string, input: { cap_credits: number | null }): Promise<BillingState>;
+  topup(token: string, input: { credits: Mc }): Promise<{ checkout_url: string; order_id: string; amount_usd_cents: number }>;
+  setCap(token: string, input: { cap_credits: Mc | null }): Promise<BillingState>;
   cancel(token: string): Promise<BillingState>;
   orders(token: string): Promise<{ orders: Order[] }>;
   setBenefits(token: string, input: { selected: string[] }): Promise<BillingState>;

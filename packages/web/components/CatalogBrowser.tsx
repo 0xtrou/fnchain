@@ -13,7 +13,8 @@ export type CatalogRow = {
   groupLabel: string;
   tier: string;
   tierLabel: string;
-  credits: number | null;
+  /** Credits per call as a credit string ("0.001"); null when quoted. */
+  credits: string | null;
 };
 
 type Opt = { id: string; label: string };
@@ -99,7 +100,7 @@ export function CatalogBrowser({ rows, chains, groups, tiers }: { rows: CatalogR
                   <td>{r.chainLabel}</td>
                   <td>{r.groupLabel}</td>
                   <td><span className="badge">{r.tierLabel}</span></td>
-                  <td className="r">{r.credits === null ? "Quoted" : r.credits.toLocaleString("en-US")}</td>
+                  <td className="r">{r.credits === null ? "Quoted" : r.credits}</td>
                 </tr>
               ))}
               {shown.length === 0 && (

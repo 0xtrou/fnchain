@@ -26,7 +26,8 @@ export default async function HomePage() {
   const { sale } = await currentSale();
   const stats = catalogStats();
   const faq = homeFaq();
-  const instant = Number(tierById("instant")?.credits ?? 0);
+  // A credit string ("0.001"), shown as is: no float math on credits (ADR-029).
+  const instant = tierById("instant")?.credits ?? "0";
   return (
     <>
       <JsonLd data={[organization(), webSite(), softwareApplication(), faqPage(faq)]} />
