@@ -7,3 +7,7 @@
 | UI design canvas: <https://claude.ai/artifact/7VPXk6KgGKYitfSfUVwfKo> (private to the owner) | Visual direction for the website and dashboard ([ADR-0013](../decisions/0013-international-market-english-first.md)) | Full SaaS site, awaiting owner review. Marketing: Home, Pricing, Docs (Connect an agent), Blog, Legal (Terms), Sign in. App: Overview, Settings / API keys, Billing, Draws, Pay link. Shared components: Nav, Footer, App sidebar |
 
 Decisions behind these: [ADR-0012](../decisions/0012-agent-first-mcp-and-llm-search.md) (agent-first, MCP + LLM search in Phase 1) and [ADR-0013](../decisions/0013-international-market-english-first.md) (international, English-first).
+
+## Brand
+- Logo: [`brand/`](brand) holds the Gumpbox API mark (SVG master, PNG 16–1024) and the "Gumpbox / API" lockups for light and dark. It extends the Gumpbox Platform mark from gumpbox-hq (DEC-047): same slate tile, teal glow, cyan prompt and three dots; gold braces replace the bars.
+- Themes: every site and app screen has light and dark mode, driven by CSS variables on `.site[data-theme]`. The pricing hero and the Draws page stay dark in both.
