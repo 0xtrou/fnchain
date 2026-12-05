@@ -57,6 +57,10 @@ pub struct Spend {
     pub lots: Vec<SpendLot>,
     pub prepaid: i64,
     pub overage: i64,
+    /// The wallet's period counter when the spend was made. A spend of an
+    /// earlier period does not put its plan credits or overage back.
+    #[serde(default)]
+    pub epoch: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -90,6 +94,12 @@ pub struct Wallet {
     pub prepaid: i64,
     pub overage_used: i64,
     pub next_lot_id: u64,
+    /// Counts renewals. Plan credits and overage belong to one period only.
+    #[serde(default)]
+    pub epoch: u64,
+    /// Where the last renewal carried unused plan credits until, if it did.
+    #[serde(default)]
+    pub carry_until: Option<i64>,
 }
 
 /// What a renewal changed.
@@ -145,7 +155,10 @@ impl Wallet {
         now: i64,
         policy: OveragePolicy,
     ) -> Result<Spend, SpendError> {
-        let mut out = Spend::default();
+        let mut out = Spend {
+            epoch: self.epoch,
+            ..Spend::default()
+        };
         if credits <= 0 {
             return Ok(out);
         }
@@ -208,10 +221,29 @@ impl Wallet {
     }
 
     /// Put a spend back (release of a failed or expired reservation).
+    ///
+    /// Plan credits and overage belong to the period they were spent in. If a
+    /// renewal came in between, the new period already has its own full grant
+    /// and a fresh overage counter, so putting the old amounts back would hand
+    /// out the old period's credits again (or erase new overage). Those plan
+    /// credits go where a renewal would have put them: into the rollover lot
+    /// when the last renewal carried one, otherwise they lapse with the period.
     pub fn refund(&mut self, s: &Spend, now: i64) {
-        self.monthly += s.monthly;
+        if s.epoch == self.epoch {
+            self.monthly += s.monthly;
+            self.overage_used = (self.overage_used - s.overage).max(0);
+        } else if s.monthly > 0
+            && let Some(until) = self.carry_until.filter(|u| *u > now)
+        {
+            self.next_lot_id += 1;
+            self.lots.push(Lot {
+                id: self.next_lot_id,
+                credits: s.monthly,
+                expires_at: Some(until),
+                source: "rollover".into(),
+            });
+        }
         self.prepaid += s.prepaid;
-        self.overage_used = (self.overage_used - s.overage).max(0);
         for sl in &s.lots {
             if let Some(l) = self.lots.iter_mut().find(|l| l.id == sl.id) {
                 l.credits += sl.credits;
@@ -307,6 +339,8 @@ impl Wallet {
         let overage_used = self.overage_used;
         self.monthly = new_monthly;
         self.overage_used = 0;
+        self.epoch += 1;
+        self.carry_until = carry_until;
         Renewed {
             overage_used,
             leftover,
@@ -511,5 +545,65 @@ mod tests {
             ..Wallet::default()
         };
         assert_eq!(w.renew(10, Some(5), 10).rolled_over, 0);
+    }
+
+    #[test]
+    fn a_release_after_a_renewal_does_not_refill_the_new_period() {
+        let mut w = Wallet {
+            monthly: 100,
+            ..Wallet::default()
+        };
+        // Everything is held by calls still running when the period renews.
+        let held = w.spend(100, 0, OveragePolicy::None).unwrap();
+        w.renew(100, None, 10);
+        assert_eq!(w.available(10), 100);
+        w.refund(&held, 10);
+        assert_eq!(
+            w.available(10),
+            100,
+            "the old period's credits do not come back"
+        );
+    }
+
+    #[test]
+    fn a_late_release_rolls_over_like_the_renewal_would_have() {
+        let mut w = Wallet {
+            monthly: 100,
+            ..Wallet::default()
+        };
+        let held = w.spend(60, 0, OveragePolicy::None).unwrap();
+        w.renew(100, Some(5_000), 10);
+        assert_eq!(w.available(10), 140, "40 unused rolled over");
+        w.refund(&held, 10);
+        assert_eq!(w.available(10), 200, "the 60 that were held roll over too");
+        assert_eq!(
+            w.available(5_000),
+            100,
+            "the rollover lot ends with its time"
+        );
+    }
+
+    #[test]
+    fn a_late_release_does_not_erase_overage_of_the_new_period() {
+        let mut w = Wallet::default();
+        let held = w.spend(50, 0, OveragePolicy::Unlimited).unwrap();
+        assert_eq!(w.overage_used, 50);
+        w.renew(0, None, 10);
+        w.spend(30, 10, OveragePolicy::Unlimited).unwrap();
+        w.refund(&held, 10);
+        assert_eq!(w.overage_used, 30);
+    }
+
+    #[test]
+    fn a_release_in_the_same_period_restores_everything() {
+        let mut w = Wallet {
+            monthly: 10,
+            prepaid: 10,
+            ..Wallet::default()
+        };
+        w.renew(10, None, 5);
+        let held = w.spend(20, 6, OveragePolicy::None).unwrap();
+        w.refund(&held, 6);
+        assert_eq!((w.monthly, w.prepaid), (10, 10));
     }
 }
