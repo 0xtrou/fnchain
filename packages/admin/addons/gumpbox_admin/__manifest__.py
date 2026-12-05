@@ -20,6 +20,7 @@
         "views/sale_order_views.xml",
         "views/menu.xml",
     ],
+    "post_init_hook": "post_init",
     "application": True,
     "installable": True,
 }

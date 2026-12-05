@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_gumpbox_revenue_snapshot_list" model="ir.ui.view">
+    <field name="name">gumpbox.revenue.snapshot.list</field>
+    <field name="model">gumpbox.revenue.snapshot</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="date"/>
+        <field name="mrr"/>
+        <field name="arr"/>
+        <field name="active_subscribers"/>
+        <field name="new_subscribers"/>
+        <field name="churned_subscribers"/>
+        <field name="churned_mrr"/>
+        <field name="net_new_mrr"/>
+        <field name="past_due_subscribers" optional="show"/>
+        <field name="mrr_lite" optional="hide"/>
+        <field name="mrr_pro" optional="hide"/>
+        <field name="mrr_max" optional="hide"/>
+        <field name="topup" optional="show"/>
+        <field name="x402" optional="show"/>
+        <field name="x402_calls" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_gumpbox_revenue_snapshot_graph_mrr" model="ir.ui.view">
+    <field name="name">gumpbox.revenue.snapshot.graph.mrr</field>
+    <field name="model">gumpbox.revenue.snapshot</field>
+    <field name="arch" type="xml">
+      <graph string="MRR over time" type="line">
+        <field name="date" interval="day"/>
+        <field name="mrr" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_gumpbox_revenue_snapshot_graph_net_new" model="ir.ui.view">
+    <field name="name">gumpbox.revenue.snapshot.graph.net.new</field>
+    <field name="model">gumpbox.revenue.snapshot</field>
+    <field name="arch" type="xml">
+      <graph string="Net new MRR" type="bar">
+        <field name="date" interval="day"/>
+        <field name="net_new_mrr" type="measure"/>
+      </graph>
+    </field>
+  </record>
+
+  <record id="view_gumpbox_revenue_snapshot_pivot" model="ir.ui.view">
+    <field name="name">gumpbox.revenue.snapshot.pivot</field>
+    <field name="model">gumpbox.revenue.snapshot</field>
+    <field name="arch" type="xml">
+      <pivot string="MRR by plan">
+        <field name="date" type="row" interval="day"/>
+        <field name="mrr_lite" type="measure"/>
+        <field name="mrr_pro" type="measure"/>
+        <field name="mrr_max" type="measure"/>
+        <field name="mrr" type="measure"/>
+      </pivot>
+    </field>
+  </record>
+
+  <record id="view_gumpbox_revenue_snapshot_search" model="ir.ui.view">
+    <field name="name">gumpbox.revenue.snapshot.search</field>
+    <field name="model">gumpbox.revenue.snapshot</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="date"/>
+        <filter name="last_30" string="Last 30 days"
+                domain="[('date', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+        <filter name="last_90" string="Last 90 days"
+                domain="[('date', '&gt;=', (context_today() - relativedelta(days=90)).strftime('%Y-%m-%d'))]"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_gumpbox_revenue_dashboard" model="ir.actions.act_window">
+    <field name="name">Revenue dashboard</field>
+    <field name="res_model">gumpbox.revenue.snapshot</field>
+    <field name="view_mode">graph,pivot,list</field>
+    <field name="search_view_id" ref="view_gumpbox_revenue_snapshot_search"/>
+    <field name="context">{'search_default_last_90': 1}</field>
+  </record>
+  <record id="action_dashboard_view_graph" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/>
+    <field name="view_mode">graph</field>
+    <field name="view_id" ref="view_gumpbox_revenue_snapshot_graph_mrr"/>
+    <field name="act_window_id" ref="action_gumpbox_revenue_dashboard"/>
+  </record>
+  <record id="action_dashboard_view_pivot" model="ir.actions.act_window.view">
+    <field name="sequence" eval="2"/>
+    <field name="view_mode">pivot</field>
+    <field name="view_id" ref="view_gumpbox_revenue_snapshot_pivot"/>
+    <field name="act_window_id" ref="action_gumpbox_revenue_dashboard"/>
+  </record>
+  <record id="action_dashboard_view_list" model="ir.actions.act_window.view">
+    <field name="sequence" eval="3"/>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="view_gumpbox_revenue_snapshot_list"/>
+    <field name="act_window_id" ref="action_gumpbox_revenue_dashboard"/>
+  </record>
+
+  <record id="action_gumpbox_revenue_net_new" model="ir.actions.act_window">
+    <field name="name">Net new MRR</field>
+    <field name="res_model">gumpbox.revenue.snapshot</field>
+    <field name="view_mode">graph,list</field>
+    <field name="search_view_id" ref="view_gumpbox_revenue_snapshot_search"/>
+    <field name="context">{'search_default_last_90': 1}</field>
+  </record>
+  <record id="action_net_new_view_graph" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/>
+    <field name="view_mode">graph</field>
+    <field name="view_id" ref="view_gumpbox_revenue_snapshot_graph_net_new"/>
+    <field name="act_window_id" ref="action_gumpbox_revenue_net_new"/>
+  </record>
+  <record id="action_net_new_view_list" model="ir.actions.act_window.view">
+    <field name="sequence" eval="2"/>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="view_gumpbox_revenue_snapshot_list"/>
+    <field name="act_window_id" ref="action_gumpbox_revenue_net_new"/>
+  </record>
+
+  <record id="server_action_gumpbox_revenue_backfill" model="ir.actions.server">
+    <field name="name">Backfill the last 30 days</field>
+    <field name="model_id" ref="model_gumpbox_revenue_snapshot"/>
+    <field name="binding_model_id" ref="model_gumpbox_revenue_snapshot"/>
+    <field name="binding_view_types">list</field>
+    <field name="group_ids" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+    <field name="state">code</field>
+    <field name="code">model.action_backfill(30)</field>
+  </record>
+</odoo>

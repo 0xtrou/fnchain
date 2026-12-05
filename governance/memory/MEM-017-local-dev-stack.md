@@ -1,4 +1,4 @@
-# MEM-015 · Running the Workers together locally
+# MEM-017 · Running the Workers together locally
 
 - Date: 2026-12-05.
 - Source: the MVP build session (gateway, billing, usage, MCP, EVM agents); wrangler 4.171, workers-rs 0.9, Next.js dev.

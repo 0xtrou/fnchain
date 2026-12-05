@@ -101,6 +101,8 @@ class GumpboxAccount(models.Model):
                     {
                         "name": f"Signup: {rec.email}",
                         "type": "opportunity",
+                        # Leads come from the platform. They have no salesperson until someone or an agent takes one.
+                        "user_id": False,
                         "partner_id": rec.partner_id.id,
                         "email_from": rec.email,
                         "stage_id": self.env.ref(STAGE_XMLIDS["signup"]).id,
