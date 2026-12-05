@@ -48,7 +48,7 @@ details.card[open]::details-content { block-size: auto; }
 
 /* Dialogs and notices. */
 dialog.modal[open] { animation: rise-in var(--t-base) var(--ease); }
-dialog.modal::backdrop, dialog.sheet::backdrop { animation: fade-in var(--t-base) var(--ease); }
+dialog.modal::backdrop { animation: fade-in var(--t-base) var(--ease); }
 .notice, .secret-box { animation: rise-in var(--t-base) var(--ease) backwards; }
 
 /* Theme switch: surfaces ease between light and dark. */

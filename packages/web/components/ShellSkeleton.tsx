@@ -16,10 +16,6 @@ export function ShellSkeleton({ groups, children }: { groups: NavGroup[]; childr
           <span className="theme-toggle"><Skeleton w={14} h={14} r={4} /></span>
           <span className="theme-toggle m-only"><Skeleton w={14} h={14} r={4} /></span>
         </div>
-        <div className="app-acct m-hide">
-          <b><SkText w={150} /></b>
-          <span className="faint"> · <SkText w={28} /></span>
-        </div>
         <nav className="app-nav">
           {groups.map((g, gi) => (
             <div key={g.label ?? gi} className="nav-group">
@@ -32,10 +28,22 @@ export function ShellSkeleton({ groups, children }: { groups: NavGroup[]; childr
               ))}
             </div>
           ))}
-          <div className="nav-group nav-signout"><span className="linkbtn"><SkInk>Sign out</SkInk></span></div>
+          <div className="nav-group nav-signout m-only"><span className="linkbtn"><SkInk>Sign out</SkInk></span></div>
         </nav>
         <span style={{ flex: 1 }} className="m-hide" />
-        <div className="app-foot m-hide"><span className="theme-toggle"><Skeleton w={14} h={14} r={4} /></span></div>
+        <div className="app-foot m-hide">
+          <div className="acct-chip">
+            <Skeleton w={32} h={32} r={999} />
+            <span className="acct-txt">
+              <b><SkText w={110} /></b>
+              <span><SkText w={28} /></span>
+            </span>
+          </div>
+          <div className="acct-actions">
+            <span className="theme-toggle"><Skeleton w={14} h={14} r={4} /></span>
+            <span className="theme-toggle"><Skeleton w={14} h={14} r={4} /></span>
+          </div>
+        </div>
       </aside>
       <div className="app-main"><SkeletonRoot>{children}</SkeletonRoot></div>
     </div>

@@ -1,16 +1,25 @@
 /* Signed-in dashboard: shell, overview, tables, forms. */
-.app-shell { display: flex; flex-wrap: wrap; align-content: flex-start; min-height: 100vh; }
-.app-side { width: 240px; flex: none; min-height: 100vh; border-right: 1px solid var(--line); background: var(--bg2); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; align-self: flex-start; height: 100vh; }
+.app-shell { display: flex; flex-wrap: wrap; align-content: flex-start; min-height: calc(100vh / var(--zoom)); }
+.app-side { width: 240px; flex: none; min-height: calc(100vh / var(--zoom)); border-right: 1px solid var(--line); background: var(--bg2); padding: 16px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 0; align-self: flex-start; height: calc(100vh / var(--zoom)); }
 .app-side-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
 .app-side-top > .theme-toggle:not(.m-only) { display: none; }
-.app-acct { padding: 0 10px 12px; font-size: 14px; border-bottom: 1px solid var(--line); margin: 0 0 8px; word-break: break-all; }
-.app-acct b { font-weight: 500; }
 .app-nav { display: flex; flex-direction: column; gap: 2px; }
 .app-nav a, .linkbtn { display: block; padding: 6px 10px; border-radius: 6px; color: var(--muted); font-size: 14px; line-height: 20px; background: none; border: 0; cursor: pointer; text-align: left; width: 100%; }
 .app-nav a:hover, .linkbtn:hover { color: var(--ink); background: var(--bg3); }
 .app-nav a[aria-current="page"] { color: var(--ink); background: var(--bg3); font-weight: 500; }
-.app-foot { display: flex; padding: 8px 4px; border-top: 1px solid var(--line); }
+.app-foot { display: flex; align-items: center; gap: 8px; padding: 12px 4px 0; border-top: 1px solid var(--line); }
+.acct-chip { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.acct-avatar {
+  width: 32px; height: 32px; flex: none; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; color: #0a0a0a; background: linear-gradient(135deg, #ffc04d, var(--brand));
+}
+.acct-txt { min-width: 0; display: flex; flex-direction: column; line-height: 18px; }
+.acct-txt b { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-txt span { font-size: 12px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-actions { display: flex; gap: 4px; flex: none; }
 .app-main { flex: 999 1 640px; min-width: 0; padding: 28px 32px 56px; display: flex; flex-direction: column; gap: 20px; max-width: 1180px; }
+/* Wide screens: the page sits in the middle of the space next to the sidebar instead of hugging it. */
+@media (min-width: 1680px) { .app-main { max-width: 1320px; margin: 0 auto; } }
 @media (max-width: 640px) {
   .app-side { width: 100%; height: auto; min-height: 0; position: static; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 16px; }
   .app-side-top > .theme-toggle:not(.m-only) { display: inline-flex; }

@@ -7,6 +7,7 @@ import "./styles/dashboard.css";
 import "./styles/draws.css";
 import "./styles/motion.css";
 import "./styles/skeleton.css";
+import "./styles/sheet.css";
 
 export const metadata: Metadata = {
   title: { default: "Snapfzz API", template: "%s · Snapfzz API" },

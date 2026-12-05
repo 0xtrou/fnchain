@@ -52,13 +52,16 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
         open={open}
         onClose={() => setOpen(false)}
         title={title}
+        variant="pay"
+        eyebrow={currentPlan ? `Now on ${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)}` : "Plans"}
         description={billing === "year" ? yearlyHint : "Billed every month."}
+        note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>Secure checkout. Billed by our merchant of record.</>}
         footer={
           <>
             {error && quote && <span className="form-error" role="alert">{error}</span>}
-            <button type="button" className="btn sm" onClick={() => setOpen(false)}>Cancel</button>
-            <button type="button" className="btn dark sm" onClick={pay} disabled={!quote || paying || same}>
-              {same ? "Current plan" : paying ? "Opening checkout…" : "Continue to payment"}
+            <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="btn pay-cta" onClick={pay} disabled={!quote || paying || same}>
+              {same ? "Current plan" : paying ? "Opening checkout…" : <>Continue to payment<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
             </button>
           </>
         }
@@ -88,7 +91,13 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
                   <span className="num">−{formatUsd(quote.discount_usd_cents)}</span>
                 </div>
               )}
-              <div className="line total"><span>Total today</span><span className="num">{formatUsd(quote.total_usd_cents)}</span></div>
+              <div className="line total">
+                <span className="row" style={{ gap: 8, alignItems: "center" }}>
+                  Total today
+                  {quote.discount_usd_cents > 0 && <span className="save-pill">Save {formatUsd(quote.discount_usd_cents)}</span>}
+                </span>
+                <span key={quote.total_usd_cents} className="num">{formatUsd(quote.total_usd_cents)}</span>
+              </div>
             </>
           ) : (
             error ? <span className="muted">{error}</span> : <QuoteSkeleton />
@@ -121,12 +130,15 @@ export function TopUp({ options }: { options: number[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title="Add credits"
+        variant="pay"
+        eyebrow="Top-up"
         description="Prepaid credits never expire. You see the price at checkout."
+        note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>Secure checkout. Billed by our merchant of record.</>}
         footer={
           <>
             {error && <span className="form-error" role="alert">{error}</span>}
-            <button type="button" className="btn sm" onClick={() => setOpen(false)}>Cancel</button>
-            <button type="button" className="btn dark sm" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : "Continue to payment"}</button>
+            <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="btn pay-cta" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : <>Continue to payment<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}</button>
           </>
         }
       >
