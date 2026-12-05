@@ -84,6 +84,7 @@ async fn issue(env: &Env, grant_id: &str, scopes: &str) -> Result<Value, ApiErro
 #[derive(Deserialize)]
 struct GrantState {
     client_id: String,
+    scopes: String,
     revoked_at: Option<i64>,
     status: String,
 }
@@ -91,7 +92,7 @@ struct GrantState {
 async fn grant_state(env: &Env, grant_id: &str) -> Result<GrantState, ApiError> {
     let g: Option<GrantState> = edge::d1::first(
         &db(env)?,
-        "SELECT g.client_id, g.revoked_at, a.status FROM agent_grant g JOIN account a ON a.id = g.account_id WHERE g.id = ?1",
+        "SELECT g.client_id, g.scopes, g.revoked_at, a.status FROM agent_grant g JOIN account a ON a.id = g.account_id WHERE g.id = ?1",
         &[grant_id.into()],
     )
     .await?;
@@ -181,8 +182,13 @@ async fn exchange_code(env: &Env, f: &HashMap<String, String>) -> Result<Value, 
         revoke_replayed(env, &row.grant_id, "code").await?;
         return Err(grant_err("The code expired or was already used."));
     }
-    grant_state(env, &row.grant_id).await?;
-    issue(env, &row.grant_id, &row.scopes).await
+    let g = grant_state(env, &row.grant_id).await?;
+    issue(
+        env,
+        &row.grant_id,
+        &o::intersect_scopes(&row.scopes, &g.scopes).join(" "),
+    )
+    .await
 }
 
 /// A code or refresh token that was already spent came back: end the grant and
@@ -253,11 +259,14 @@ async fn refresh(env: &Env, f: &HashMap<String, String>) -> Result<Value, ApiErr
             "The refresh token expired, was used or was revoked.",
         ));
     }
-    // A refresh may narrow the scopes, never widen them.
+    // A refresh may narrow the scopes, never widen them. What the token holds is
+    // also cut to what the connection holds now: if the person narrowed the
+    // connection since, an older token does not keep the wider scopes.
+    let held = o::intersect_scopes(&row.scopes, &g.scopes).join(" ");
     let scopes = match f.get("scope").filter(|s| !s.is_empty()) {
         Some(s) => {
             let want = o::parse_scopes(s)?;
-            let have = o::split_scopes(&row.scopes);
+            let have = o::split_scopes(&held);
             if want.iter().any(|w| !have.iter().any(|h| h == w)) {
                 return Err(ApiError::of(
                     &snapfzz_identity_core::errors::OAUTH_INVALID_SCOPE,
@@ -265,7 +274,7 @@ async fn refresh(env: &Env, f: &HashMap<String, String>) -> Result<Value, ApiErr
             }
             want.join(" ")
         }
-        None => row.scopes.clone(),
+        None => held,
     };
     let changed = edge::d1::run(
         &db(env)?,
@@ -346,6 +355,7 @@ pub async fn recache_grant(env: &Env, grant_id: &str) -> Result<(), ApiError> {
     struct Live {
         access_hash: String,
         scopes: String,
+        grant_scopes: String,
         access_expires_at: i64,
         account_id: String,
         daily_limit_usd_cents: Option<i64>,
@@ -353,7 +363,7 @@ pub async fn recache_grant(env: &Env, grant_id: &str) -> Result<(), ApiError> {
     let now = edge::now_ms();
     let rows: Vec<Live> = edge::d1::all(
         &db(env)?,
-        "SELECT t.access_hash, t.scopes, t.access_expires_at, g.account_id, g.daily_limit_usd_cents \
+        "SELECT t.access_hash, t.scopes, g.scopes AS grant_scopes, t.access_expires_at, g.account_id, g.daily_limit_usd_cents \
          FROM oauth_token t JOIN agent_grant g ON g.id = t.grant_id \
          WHERE t.grant_id = ?1 AND t.revoked_at IS NULL AND g.revoked_at IS NULL AND t.access_expires_at > ?2",
         &[grant_id.into(), now.into()],
@@ -369,7 +379,7 @@ pub async fn recache_grant(env: &Env, grant_id: &str) -> Result<(), ApiError> {
             key_id: grant_id.into(),
             mode: Mode::Live,
             revoked: false,
-            scopes: Some(o::split_scopes(&r.scopes)),
+            scopes: Some(o::intersect_scopes(&r.scopes, &r.grant_scopes)),
             daily_limit_credits: limit_credits(r.daily_limit_usd_cents),
         };
         cache(env, &r.access_hash, &info, ttl).await?;
@@ -391,6 +401,7 @@ struct LookupRow {
     grant_revoked_at: Option<i64>,
     status: String,
     scopes: String,
+    grant_scopes: String,
     daily_limit_usd_cents: Option<i64>,
 }
 
@@ -403,7 +414,7 @@ pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let row: Option<LookupRow> = edge::d1::first(
         &db(env)?,
         "SELECT t.access_expires_at, t.revoked_at, g.id AS grant_id, g.account_id, g.revoked_at AS grant_revoked_at, a.status, \
-         t.scopes, g.daily_limit_usd_cents \
+         t.scopes, g.scopes AS grant_scopes, g.daily_limit_usd_cents \
          FROM oauth_token t JOIN agent_grant g ON g.id = t.grant_id JOIN account a ON a.id = g.account_id \
          WHERE t.access_hash = ?1",
         &[(&input.hash).into()],
@@ -424,7 +435,7 @@ pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
         revoked: row.revoked_at.is_some()
             || row.grant_revoked_at.is_some()
             || row.status != "active",
-        scopes: Some(o::split_scopes(&row.scopes)),
+        scopes: Some(o::intersect_scopes(&row.scopes, &row.grant_scopes)),
         daily_limit_credits: limit_credits(row.daily_limit_usd_cents),
     };
     // KV keeps entries at least 60 s; never cache past the token's own expiry.

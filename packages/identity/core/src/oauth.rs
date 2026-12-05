@@ -75,6 +75,16 @@ pub fn split_scopes(stored: &str) -> Vec<String> {
     stored.split_whitespace().map(str::to_string).collect()
 }
 
+/// The scopes in both lists, in the order of `a`. A token holds at most what its
+/// connection holds now, so narrowing a connection narrows its older tokens too.
+pub fn intersect_scopes(a: &str, b: &str) -> Vec<String> {
+    let allowed: Vec<&str> = b.split_whitespace().collect();
+    a.split_whitespace()
+        .filter(|s| allowed.contains(s))
+        .map(str::to_string)
+        .collect()
+}
+
 /// A URL split into the parts the redirect rules need.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Uri<'a> {
@@ -139,12 +149,24 @@ pub fn is_loopback_host(host: &str) -> bool {
     matches!(host, "localhost" | "127.0.0.1" | "[::1]")
 }
 
+/// Printable ASCII without a backslash. Browsers and URL parsers read `\` as
+/// `/` and drop tabs and newlines, so a URL with any of these can name another
+/// host than the one our own split of the text finds.
+fn plain_url_text(u: &str) -> bool {
+    u.bytes().all(|b| (0x21..0x7f).contains(&b) && b != b'\\')
+}
+
 /// A registered or requested redirect must be https, or http on loopback, with
 /// no fragment and no credentials.
 pub fn check_redirect_syntax(uri: &str) -> Result<(), ApiError> {
     let bad = |m: &str| ApiError::new(&errors::OAUTH_INVALID_REDIRECT_URI, m.to_string());
     if uri.len() > 500 {
         return Err(bad("Redirect URI is too long."));
+    }
+    if !plain_url_text(uri) {
+        return Err(bad(
+            "Redirect URI may only use printable ASCII, without spaces or backslashes.",
+        ));
     }
     let u = parse_uri(uri).ok_or_else(|| bad("Redirect URI is not a valid URL."))?;
     if u.userinfo || u.fragment {
@@ -494,21 +516,44 @@ pub fn cimd_url_ok(url: &str) -> bool {
     let Some(u) = parse_uri(url) else {
         return false;
     };
-    if url.len() > 300 || u.scheme != "https" || u.userinfo || u.fragment || u.port.is_some() {
+    if url.len() > 300
+        || !plain_url_text(url)
+        || u.scheme != "https"
+        || u.userinfo
+        || u.fragment
+        || u.port.is_some()
+    {
         return false;
     }
     if u.path.len() < 2 || url.contains('?') {
         return false;
     }
     let h = u.host.to_ascii_lowercase();
-    let numeric = h.bytes().all(|b| b.is_ascii_digit() || b == b'.');
-    !(numeric
-        || h.starts_with('[')
-        || !h.contains('.')
+    // A real DNS name only. Hex, octal, short and decimal IPv4 forms all read as
+    // a name to a plain text check but as an address to the fetch.
+    !(!is_dns_name(&h)
         || h.ends_with(".local")
         || h.ends_with(".internal")
         || h.ends_with(".localhost")
         || h == "localhost")
+}
+
+/// A public DNS name: two or more labels of letters, digits and inner hyphens,
+/// ending in a letters-only top-level label (or a punycode one), never an IP.
+fn is_dns_name(h: &str) -> bool {
+    let labels: Vec<&str> = h.split('.').collect();
+    let label_ok = |l: &&str| {
+        (1..=63).contains(&l.len())
+            && !l.starts_with('-')
+            && !l.ends_with('-')
+            && l.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    };
+    let tld = labels.last().copied().unwrap_or("");
+    h.len() <= 253
+        && labels.len() >= 2
+        && labels.iter().all(label_ok)
+        && (tld.len() >= 2 && tld.bytes().all(|b| b.is_ascii_alphabetic())
+            || tld.starts_with("xn--"))
 }
 
 /// Metadata document for `client_id`: its own `client_id` field must equal the URL.
@@ -564,6 +609,17 @@ mod tests {
             parse_scopes("admin").unwrap_err().code(),
             "identity.oauth_invalid_scope"
         );
+    }
+
+    #[test]
+    fn a_token_never_holds_more_than_its_connection() {
+        assert_eq!(
+            intersect_scopes("apis usage pay_links", "apis"),
+            vec!["apis"]
+        );
+        assert_eq!(intersect_scopes("apis", "apis usage"), vec!["apis"]);
+        assert!(intersect_scopes("usage", "apis").is_empty());
+        assert!(intersect_scopes("apis", "").is_empty());
     }
 
     #[test]
@@ -685,6 +741,52 @@ mod tests {
             "https://app.example.com/c.json?x=1",
         ] {
             assert!(!cimd_url_ok(bad), "{bad}");
+        }
+    }
+
+    /// Browsers (and the WHATWG URL parser the fetch uses) read `\` as `/` and
+    /// accept hex, octal and short IPv4 forms, so a host check that only looks
+    /// at the raw text can be walked around.
+    #[test]
+    fn cimd_urls_resist_parser_differentials() {
+        for bad in [
+            "https://127.0.0.1\\.evil.com/c.json",
+            "https://localhost\\.evil.com/c.json",
+            "https://169.254.169.254\\.evil.com/c.json",
+            "https://0x7f.1/c.json",
+            "https://0x7f.0.0.1/c.json",
+            "https://0177.0.0.1/c.json",
+            "https://127.1/c.json",
+            "https://2130706433/c.json",
+            "https://exa mple.com/c.json",
+            "https://example.com./c.json",
+            "https://-a.example.com/c.json",
+            "https://a_b.example.com/c.json",
+            "https://caf\u{e9}.example.com/c.json",
+            "https://app.example.1/c.json",
+            "https://app.example.com/c\n.json",
+            "https://app.example.com/c.json\r",
+        ] {
+            assert!(!cimd_url_ok(bad), "{bad:?}");
+        }
+        assert!(cimd_url_ok("https://xn--caf-dma.example.com/c.json"));
+        assert!(cimd_url_ok("https://a-b.example.co.uk/oauth/c.json"));
+    }
+
+    #[test]
+    fn redirects_resist_parser_differentials() {
+        for bad in [
+            "https://good.com\\.evil.com/cb",
+            "https://evil.com\\@good.com/cb",
+            "https://good.com/cb\\..\\x",
+            "https://good.com/c b",
+            "https://good.com/c\tb",
+            "https://good.com/c\nb",
+            "https://good.com/caf\u{e9}",
+            "http://localhost\\.evil.com/cb",
+        ] {
+            assert!(check_redirect_syntax(bad).is_err(), "{bad:?}");
+            assert!(!redirect_allowed(&[bad.to_string()], bad), "{bad:?}");
         }
     }
 

@@ -426,6 +426,8 @@ async fn upsert_grant(
             &[(&g.id).into(), (&scopes).into(), limit.into(), (&c.client.name).into()],
         )
         .await?;
+        // Tokens already out are cut to the new scopes at once, not after the cache lifetime.
+        crate::token::recache_grant(env, &g.id).await?;
         return Ok(g.id);
     }
     let id = ids::id("agt", &edge::random::<12>()?);
