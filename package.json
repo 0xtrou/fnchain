@@ -26,8 +26,13 @@
   "devDependencies": {
     "@commitlint/cli": "19.8.1",
     "@commitlint/config-conventional": "19.8.1",
+    "@polar-sh/cli": "^3.5.0",
     "@types/bun": "1.2.21",
     "husky": "9.1.7",
+    "playwright": "1.63.0",
     "typescript": "5.9.2"
-  }
+  },
+  "trustedDependencies": [
+    "@polar-sh/cli"
+  ]
 }

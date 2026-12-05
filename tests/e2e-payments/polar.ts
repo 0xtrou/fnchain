@@ -2,6 +2,8 @@
  * Polar sandbox helpers for the payment e2e test: pay a hosted checkout with Stripe's test
  * card, and read a checkout's amounts. Sandbox only: the token is SNAPFZZ_POLAR_SANDBOX_API_KEY.
  */
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const API = 'https://sandbox-api.polar.sh/v1';
@@ -25,16 +27,23 @@ export async function checkoutOf(url: string): Promise<Checkout> {
   return (await res.json()) as Checkout;
 }
 
-/** Fill the hosted checkout with test card 4242 and a US address, submit, and wait until Polar marks it succeeded. */
+/** Pay a hosted checkout with test card 4242 (or the saved one) and a US address, and wait until Polar marks it succeeded. */
 export async function payCheckout(url: string): Promise<Checkout> {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 1100 } });
     await page.goto(url, { waitUntil: 'domcontentloaded' });
+    // A returning customer gets their saved card (Visa 4242) preselected and no card fields.
+    await page.locator('iframe[title*="Secure payment input"]').first().waitFor({ timeout: 30_000 });
     const card = page.frameLocator('iframe[title*="Secure payment input"]').first();
-    await card.locator('input[name="number"]').fill('4242424242424242', { timeout: 30_000 });
-    await card.locator('input[name="expiry"]').fill('12 / 34');
-    await card.locator('input[name="cvc"]').fill('123');
+    const number = card.locator('input[name="number"]');
+    const saved = card.getByText('4242');
+    await number.or(saved).first().waitFor({ timeout: 30_000 });
+    if (await number.isVisible()) {
+      await number.fill('4242424242424242');
+      await card.locator('input[name="expiry"]').fill('12 / 34');
+      await card.locator('input[name="cvc"]').fill('123');
+    }
     await page.fill('input[name="customer_name"]', 'E2E Tester');
     await page.selectOption('select[name="customer_billing_address.country"]', 'US');
     await page.fill('input[name="customer_billing_address.line1"]', '1 Test St', { timeout: 10_000 });
@@ -42,15 +51,24 @@ export async function payCheckout(url: string): Promise<Checkout> {
     await page.fill('input[name="customer_billing_address.postal_code"]', '94107');
     const state = page.locator('select[name="customer_billing_address.state"]');
     if (await state.count()) await state.selectOption('US-CA').catch(() => state.selectOption('CA'));
-    await page.click('button[type="submit"]');
+    // Stripe validates the card and address asynchronously; a press too early can stall the
+    // submit, so wait, and press once more if the checkout is still open after 40 s.
+    await page.waitForTimeout(1500);
     const first = await checkoutOf(url);
-    for (let i = 0; i < 45; i++) {
-      await page.waitForTimeout(2000);
-      const c = await polarApi<Checkout>(`/checkouts/${first.id}`);
-      if (c.status === 'succeeded') return c;
-      if (c.status === 'failed' || c.status === 'expired') throw new Error(`checkout ${c.status}`);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await page.click('button[type="submit"]', { timeout: 5000 }).catch(() => undefined);
+      for (let i = 0; i < 20; i++) {
+        await page.waitForTimeout(2000);
+        const c = await polarApi<Checkout>(`/checkouts/${first.id}`);
+        if (c.status === 'succeeded') return c;
+        if (c.status === 'failed' || c.status === 'expired') throw new Error(`checkout ${c.status}`);
+      }
     }
-    throw new Error('checkout did not succeed within 90 s');
+    throw new Error('checkout did not succeed after two presses');
+  } catch (e) {
+    const shot = join(tmpdir(), `snapfzz-checkout-${Date.now()}.png`);
+    await browser.contexts()[0]?.pages()[0]?.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
+    throw new Error(`${e instanceof Error ? e.message : String(e)} (screenshot: ${shot})`);
   } finally {
     await browser.close();
   }
