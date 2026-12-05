@@ -1,0 +1,2 @@
+INTERNAL_SECRET=dev-internal-secret
+FEEDBACK_SECRET=dev-feedback-secret
