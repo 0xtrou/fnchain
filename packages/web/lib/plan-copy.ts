@@ -8,7 +8,7 @@ export const planTaglines: Record<string, string> = {
   max: "For teams at scale",
 };
 
-export const planColors: Record<string, string> = { lite: "#E5E5E5", pro: "#C8F031", max: "#FFB547" };
+export const planColors: Record<string, string> = { lite: "#E5E5E5", pro: "#ff9900", max: "#FACC15" };
 
 export function apiCount(): number {
   return catalog.length;

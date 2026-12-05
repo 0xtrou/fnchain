@@ -82,7 +82,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
             </div>
             <div className="row" style={{ gap: 16, flexWrap: "wrap" }}>
               <Clock endsAt={sale.endsAt} nowMs={nowMs} />
-              <button type="button" className="btn lime" onClick={() => setYearly(true)}>
+              <button type="button" className="btn brand" onClick={() => setYearly(true)}>
                 Get {sale.yearlyPct}% off
               </button>
             </div>
@@ -95,7 +95,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
           </a>
           <div role="group" aria-label="Billing period" className="seg">
             <button type="button" className={yearly ? "tg on" : "tg"} onClick={() => setYearly(true)} aria-pressed={yearly}>
-              Yearly <span className="tgb lime">{sale ? sale.yearlyPct : standardYearPct}% off</span>
+              Yearly <span className="tgb brand">{sale ? sale.yearlyPct : standardYearPct}% off</span>
             </button>
             <button type="button" className={yearly ? "tg" : "tg on"} onClick={() => setYearly(false)} aria-pressed={!yearly}>
               Monthly {sale && <span className="tgb amber">{sale.monthlyPct}% off</span>}
