@@ -24,3 +24,22 @@ Append-only. Format: `YYYY-MM-DD — fact (source or how measured)`.
 - Analytics Engine samples at high volume and keeps 3 months: dashboards only, never billing.
 - Hyperdrive caches reads for 60 s by default and writes do not invalidate the cache; usable from Rust via `tokio-postgres`.
 - Cache API is per data center; Smart Placement is still beta.
+
+## Reference: how seitrace-workspace meters API credits (read 2026-12-05)
+NestJS + Postgres; studied as prior art for [ADR-0015](../docs/decisions/0015-usage-billing-from-raw-events.md).
+- Price per call: `api_resource.credit_unit_cost`, one row per `path` + `method`, set by an admin in the DB.
+- Admission (`ApiKeyStrategy`): not suspended, `package_expired_at` in the future, `used_credit_unit < total_credit_unit`. It does not check the cost of the call.
+- Recording: an upstream proxy POSTs each call after the fact to `m2m/:apiKey/activity`. One Postgres row per call, with `credit_unit_cost` set to the resource cost on success and 0 on failure. No idempotency key, and the full `log` is stored.
+- Aggregation: a repeat job every 5 s takes 1,000 unacknowledged rows (ORDER BY `created_at`). In one transaction it adds them to `used_credit_unit`, updates `api_stats` and marks the rows acknowledged.
+- Grants: buying a package sets `total = credited_unit` and `used = 0`, or adds to `total`. There is no ledger of grants and spend.
+- Weaknesses:
+  - the job handles about 200 calls/s, so a backlog builds above that;
+  - two workers would double-count;
+  - a retried report is charged twice;
+  - overspend is bounded only by the backlog, and the clamp at `total` hides it;
+  - there is no audit trail of balance changes.
+- Keep for Gumpbox:
+  - the cost is copied into each event;
+  - failed calls cost 0;
+  - aggregation runs in batches;
+  - per-key stats are a read model.
