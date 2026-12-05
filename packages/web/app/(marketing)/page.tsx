@@ -1,23 +1,44 @@
 import Link from "next/link";
+import { ChainsSection } from "@/components/ChainsSection";
+import { JsonLd } from "@/components/JsonLd";
 import { PlanCards } from "@/components/PlanCards";
-import { apiCount, chainCount } from "@/lib/plan-copy";
+import { catalogStats, joinNames } from "@/lib/catalog-stats";
+import { tierById } from "@/lib/config";
+import { homeFaq } from "@/lib/home-faq";
 import { currentSale } from "@/lib/sale";
+import { faqPage, organization, softwareApplication, webSite } from "@/lib/seo/jsonld";
+import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo/metadata";
+import { vec } from "@/lib/blog/vectors";
+
+export const metadata = pageMetadata({
+  title: "Snapfzz: blockchain APIs for developers and agents",
+  description: SITE_DESCRIPTION,
+  path: "/",
+  absoluteTitle: true,
+});
+
+// The demo result is a golden vector of evm.tx.decode, so the numbers are what the API returns.
+const demo = vec("evm.tx.decode", "eip1559-erc20-transfer");
+const demoTx = demo.output.transaction as { hash: string; nonce: string; gas_limit: string };
+const demoCall = demo.output.call as { signature: string; args: { name: string; value: string }[] };
 
 export default async function HomePage() {
   const { sale } = await currentSale();
-  const apis = apiCount();
-  const chains = chainCount();
+  const stats = catalogStats();
+  const faq = homeFaq();
+  const instant = Number(tierById("instant")?.credits ?? 0);
   return (
     <>
+      <JsonLd data={[organization(), webSite(), softwareApplication(), faqPage(faq)]} />
       <section className="wrap hero">
         <Link className="pill" href="/docs">
           <span className="dot-ok" />
-          MCP server and CLI are available
+          MCP server is live
         </Link>
         <h1 className="h1">Blockchain APIs for developers and agents</h1>
         <p className="lead">
-          {apis} ready-made APIs to decode, build, quote and verify on EVM, Solana, TON, Sui and Bitcoin. Your agent picks the right one on its
-          own. You pay only for calls that work.
+          {stats.live} ready-made APIs to decode, build, quote and verify on {joinNames(stats.liveChains.map((c) => c.name))}, and {stats.planned} more
+          on the way. Your agent picks the right one on its own. You pay only for calls that work.
         </p>
         <div className="cta-row">
           <Link className="btn dark" href="/signin">
@@ -37,37 +58,39 @@ export default async function HomePage() {
               <span className="c"># Add the server once</span>
               {"\n"}claude mcp add --transport http snapfzz \{"\n"}  https://mcp.snapfzz.com/mcp{"\n\n"}
               <span className="c"># Then ask in plain language</span>
-              {"\n"}&gt; My Solana swap fails with &quot;transaction too large&quot;{"\n\n"}
-              <span className="k">search_apis</span>
-              {"  "}&quot;solana transaction too large&quot;{"\n"}
-              <span className="k">call_api</span>
-              {"     "}solana.tx.optimize
+              {"\n"}&gt; What does this Ethereum transaction do? 0x02f8b0…{"\n\n"}
+              <span className="k">list_resources</span>
+              {"            "}query &quot;decode a transaction&quot;{"\n"}
+              <span className="k">invoke_resource_action</span>
+              {"   "}evm.tx decode
             </pre>
           </div>
           <div>
             <span className="eyebrow">Result</span>
             <div className="card demo-result">
               <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
-                <span className="mono">solana.tx.optimize</span>
-                <span className="pill">5 credits</span>
+                <span className="mono">evm.tx.decode</span>
+                <span className="pill">{instant} credits</span>
               </div>
-              <p style={{ fontSize: 16, lineHeight: "26px" }}>1,404 → 1,118 bytes with 1 lookup table. Compute units 212,000. Fee 0.000041 SOL.</p>
+              <p style={{ fontSize: 16, lineHeight: "26px" }}>
+                EIP-1559 transaction on chain 1. It calls {demoCall.signature}: {demoCall.args.map((a) => `${a.name} = ${a.value}`).join(", ").replace(/0x0+([0-9a-fA-F]{4})\b/, "0x…$1")}.
+              </p>
               <p className="muted" style={{ fontSize: 14 }}>
-                Unsigned transaction returned. You sign it with your own wallet.
+                Hash {demoTx.hash.slice(0, 10)}…{demoTx.hash.slice(-6)}, nonce {demoTx.nonce}, gas limit {demoTx.gas_limit}. Nothing is signed or sent.
               </p>
             </div>
             <div className="card stat3">
               <div>
-                <div className="k">Spent today</div>
-                <div className="num v">$1.12</div>
+                <div className="k">Live APIs</div>
+                <div className="num v">{stats.live}</div>
               </div>
               <div>
-                <div className="k">Daily limit</div>
-                <div className="num v">$5.00</div>
+                <div className="k">Live chains</div>
+                <div className="num v">{stats.liveChains.length}</div>
               </div>
               <div>
-                <div className="k">Calls today</div>
-                <div className="num v">6,210</div>
+                <div className="k">Failed calls</div>
+                <div className="num v">Free</div>
               </div>
             </div>
           </div>
@@ -77,7 +100,9 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <section id="product" className="band-alt">
+      <ChainsSection />
+
+      <section id="product" className="band-line">
         <div className="wrap section">
           <div className="stack" style={{ gap: 12, maxWidth: 640 }}>
             <span className="eyebrow">How it works</span>
@@ -92,7 +117,7 @@ export default async function HomePage() {
             <div className="card step">
               <span className="mono faint">02</span>
               <h3 className="h3">Your agent calls APIs</h3>
-              <p className="muted">It searches {apis} APIs in plain language, reads the schema and calls the one it needs.</p>
+              <p className="muted">It lists what is available, reads the schema and calls the one it needs.</p>
             </div>
             <div className="card step">
               <span className="mono faint">03</span>
@@ -116,13 +141,13 @@ export default async function HomePage() {
         <div className="features">
           <div>
             <h3 className="h3">
-              {apis} APIs on {chains} chains
+              {stats.live} APIs live, {stats.planned} planned
             </h3>
-            <p className="muted">Transactions, decoding, pricing math, sign-in, rendering and more.</p>
+            <p className="muted">Decoding, encoding, pricing math, signatures and transaction building on {joinNames(stats.liveChains.map((c) => c.name))} today.</p>
           </div>
           <div>
-            <h3 className="h3">Search in plain language</h3>
-            <p className="muted">Agents load three tools, not {apis}, and find the right API by describing the task.</p>
+            <h3 className="h3">Four tools, any number of APIs</h3>
+            <p className="muted">The MCP server has four tools. Agents find the right API by describing the task, then read its schema.</p>
           </div>
           <div>
             <h3 className="h3">No private keys</h3>
@@ -137,8 +162,8 @@ export default async function HomePage() {
             <p className="muted">Each agent gets its own access and a daily limit you can change or revoke.</p>
           </div>
           <div>
-            <h3 className="h3">Pay by card or USDC</h3>
-            <p className="muted">Plans, top-ups, or pay per call with x402 without an account.</p>
+            <h3 className="h3">Pay by card</h3>
+            <p className="muted">Plans and top-ups through a card checkout. Your agent can send you a payment link when credits run low.</p>
           </div>
         </div>
       </section>
@@ -150,7 +175,7 @@ export default async function HomePage() {
               <span className="eyebrow">Pricing</span>
               <h2 className="h2">Three plans</h2>
               <p className="lead" style={{ maxWidth: 560 }}>
-                Every plan includes all APIs, the MCP server and the CLI. Credits are charged only when a call succeeds.
+                Every plan includes the MCP server and the live APIs. Credits are charged only when a call succeeds.
               </p>
             </div>
             <Link className="btn" href="/pricing">
@@ -158,12 +183,21 @@ export default async function HomePage() {
             </Link>
           </div>
           <PlanCards sale={sale} />
-          <p className="muted" style={{ fontSize: 14, textAlign: "center" }}>
-            No account? Agents can pay per call in USDC with x402.{" "}
-            <Link href="/docs" style={{ textDecoration: "underline" }}>
-              How x402 works
-            </Link>
-          </p>
+        </div>
+      </section>
+
+      <section id="faq" className="wrap section" style={{ gap: 32 }}>
+        <div className="stack" style={{ gap: 12 }}>
+          <span className="eyebrow">Questions</span>
+          <h2 className="h2">Common questions</h2>
+        </div>
+        <div className="faq">
+          {faq.map((q) => (
+            <details key={q.question}>
+              <summary>{q.question}</summary>
+              <p>{q.answer}</p>
+            </details>
+          ))}
         </div>
       </section>
 
