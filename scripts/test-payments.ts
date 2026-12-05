@@ -31,7 +31,7 @@ const run = (args: string[]) => spawnSync('bun', args, { cwd: ROOT, env, stdio: 
 let code = 1;
 if (run(['scripts/dev.ts', '--detach', '--no-web', '--polar-sandbox']) !== 0) throw new Error('the local stack did not start');
 const listener = spawn(POLAR, ['webhook', 'listen', WEBHOOK], { env: polarEnv, stdio: ['ignore', 'pipe', 'pipe'] });
-listener.stdout.on('data', (d: Buffer) => process.stdout.write(`[polar] ${d}`));
+listener.stdout.on('data', (d: Buffer) => process.stdout.write(`[polar] ${String(d).replace(/Secret\s+\S+/g, 'Secret      (hidden)')}`));
 listener.stderr.on('data', (d: Buffer) => process.stderr.write(`[polar] ${d}`));
 try {
   await Bun.sleep(3000);
