@@ -2,8 +2,8 @@
 :root {
   --bg: #ffffff; --bg2: #fafafa; --bg3: #f2f2f2; --card: #ffffff;
   --line: #eaeaea; --line2: #d4d4d4;
-  --ink: #0a0a0a; --on-ink: #ffffff; --muted: #5c5c5c; --faint: #8f8f8f;
-  --brand: #c8f031; --ok: #15803d; --bad: #b91c1c; --warn: #a16207;
+  --ink: #0a0a0a; --on-ink: #ffffff; --muted: #5c5c5c; --faint: #6b6b6b;
+  --brand: #ff9900; --ok: #c2410c; --bad: #b91c1c; --warn: #854d0e;
   --band: #0a0a0a; --code: #0a0a0a;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -12,13 +12,17 @@
 :root[data-theme="dark"] {
   --bg: #0a0a0a; --bg2: #111111; --bg3: #1c1c1c; --card: #111111;
   --line: #232323; --line2: #363636;
-  --ink: #ededed; --on-ink: #0a0a0a; --muted: #a1a1a1; --faint: #737373;
-  --ok: #4ade80; --bad: #f87171; --warn: #fbbf24;
+  --ink: #ededed; --on-ink: #0a0a0a; --muted: #a1a1a1; --faint: #8a8a8a;
+  --ok: #ff9900; --bad: #f87171; --warn: #facc15;
   --band: #161616; --code: #161616;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* A 4K screen at 100% scaling is 3840 CSS px wide and the text comes out small: scale the page as a 150% OS setting would.
+   Viewport units are not zoomed, so heights divide by --zoom. */
+:root { --zoom: 1; }
+@media (min-width: 3200px) { :root { --zoom: 1.5; zoom: 1.5; } }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--font-sans); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased;
@@ -47,7 +51,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.dark:hover { opacity: 0.85; }
 .btn.sm { height: 32px; padding: 0 12px; font-size: 13px; }
 .btn.block { width: 100%; }
-.btn.lime { background: var(--brand); border-color: var(--brand); color: #0a0a0a; }
+.btn.brand { background: var(--brand); border-color: var(--brand); color: #0a0a0a; }
 .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 .btn.danger { color: var(--bad); }
 
@@ -61,7 +65,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 22px; background: var(--code);
   color: #e5e5e5; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; white-space: pre-wrap; word-break: break-word;
 }
-.code .c { color: #8f8f8f; } .code .k { color: #c8f031; }
+.code .c { color: #8f8f8f; } .code .k { color: #ff9900; }
 .pill {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line);
   border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--bg);
@@ -158,30 +162,3 @@ dialog.modal .actions { display: flex; gap: 8px; justify-content: flex-end; marg
 /* Centers the sign-in card in the space under the top bar. */
 .center-main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding-bottom: 48px; }
 
-/* Sheet: every form with a submit button opens in one (components/Sheet.tsx). */
-dialog.sheet {
-  margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(480px, 100vw); max-width: 100vw;
-  border: 0; border-left: 1px solid var(--line); padding: 0; background: var(--card); color: var(--ink);
-  box-shadow: -24px 0 80px rgba(0, 0, 0, 0.25);
-}
-dialog.sheet[open] { animation: sheet-in-x 0.2s ease-out; }
-dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
-.sheet-inner { display: flex; flex-direction: column; height: 100%; }
-.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 24px 12px; }
-dialog.sheet .sheet-head h2 { font-size: 18px; line-height: 26px; font-weight: 600; }
-.sheet-head p { font-size: 14px; margin-top: 4px; }
-.sheet-body { flex: 1; overflow-y: auto; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
-.sheet-foot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 16px 24px; border-top: 1px solid var(--line); }
-.sheet-foot .form-error { margin-right: auto; font-size: 13px; }
-@keyframes sheet-in-x { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sheet-in-y { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 640px) {
-  dialog.sheet {
-    inset: auto 0 0 0; margin: 0; width: 100vw; height: auto; max-height: 90dvh; border-left: 0; border-top: 1px solid var(--line);
-    border-radius: 16px 16px 0 0; box-shadow: 0 -24px 80px rgba(0, 0, 0, 0.25);
-  }
-  .sheet-inner { height: auto; max-height: 90dvh; }
-  dialog.sheet[open] { animation-name: sheet-in-y; }
-  .sheet-foot .btn { flex: 1; }
-}
-@media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }

@@ -61,6 +61,7 @@ pub struct PlanQuote {
     pub total_usd_cents: i64,
     pub promotion_id: Option<String>,
     pub promotion_months: Option<i64>,
+    /// Millicredits granted each month.
     pub credits_month: i64,
     /// Part of `discount_usd_cents` that comes from a won next-invoice discount.
     pub next_invoice_discount_usd_cents: i64,
@@ -141,7 +142,7 @@ pub fn quote_plan(
             Billing::Year => 12,
             Billing::Month => o.duration_months,
         }),
-        credits_month: plan.credits_month,
+        credits_month: plan.credits_month.mc(),
         next_invoice_discount_usd_cents: next,
     })
 }
@@ -172,13 +173,17 @@ pub fn renewal_floor_cents(
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TopupQuote {
+    /// Millicredits bought.
     pub credits: i64,
     pub amount_usd_cents: i64,
 }
 
+/// A top-up of `credits` millicredits: inside the config limits and a whole
+/// number of steps.
 pub fn quote_topup(p: &Pricing, credits: i64) -> ApiResult<TopupQuote> {
     let t = &p.topup;
-    if credits < t.min_credits || credits > t.max_credits || credits % t.step_credits != 0 {
+    let step = t.step_credits.mc().max(1);
+    if credits < t.min_credits.mc() || credits > t.max_credits.mc() || credits % step != 0 {
         return Err(ApiError::new(
             &TOPUP_OUT_OF_RANGE,
             format!(
@@ -187,16 +192,26 @@ pub fn quote_topup(p: &Pricing, credits: i64) -> ApiResult<TopupQuote> {
             ),
         )
         .with_field("credits")
-        .with("min_credits", t.min_credits)
-        .with("max_credits", t.max_credits)
-        .with("step_credits", t.step_credits));
+        .with("min_credits", t.min_credits.to_string())
+        .with("max_credits", t.max_credits.to_string())
+        .with("step_credits", t.step_credits.to_string()));
     }
-    // Ceiling, so a step never costs a fraction of a cent less than list.
-    let amount = (credits * t.usd_cents_per_million_credits + 999_999) / 1_000_000;
+    // Cents per 1,000 credits is cents per 1,000,000 mc. Ceiling, so a step
+    // never costs a fraction of a cent less than list.
+    let amount = (credits * t.usd_cents_per_thousand_credits + 999_999) / 1_000_000;
     Ok(TopupQuote {
         credits,
         amount_usd_cents: amount,
     })
+}
+
+/// What `used` millicredits of overage cost at `usd_per_thousand_credits`, in
+/// USD cents, rounded up so a used fraction of a cent is never free.
+pub fn overage_cents(used: i64, usd_per_thousand_credits: i64) -> i64 {
+    // Cents per 1,000 credits is cents per 1,000,000 mc.
+    let cents_per_million_mc = usd_per_thousand_credits.saturating_mul(100);
+    let total = i128::from(used.max(0)) * i128::from(cents_per_million_mc);
+    i64::try_from((total + 999_999) / 1_000_000).unwrap_or(i64::MAX)
 }
 
 /// Benefit slots and draws one period of a plan brings.
@@ -381,5 +396,15 @@ mod tests {
         let pro = p.plan("pro").unwrap();
         assert_eq!(perks(p, pro, Billing::Month), Perks { slots: 3, pulls: 3 });
         assert_eq!(perks(p, pro, Billing::Year), Perks { slots: 4, pulls: 6 });
+    }
+
+    #[test]
+    fn overage_is_billed_per_thousand_credits_rounded_up() {
+        // 12 USD per 1,000 credits is 1.2 cents a credit.
+        assert_eq!(overage_cents(1_000_000, 12), 1_200);
+        assert_eq!(overage_cents(0, 12), 0);
+        assert_eq!(overage_cents(-5, 12), 0);
+        assert_eq!(overage_cents(1, 12), 1, "a millicredit is never free");
+        assert_eq!(overage_cents(i64::MAX, i64::MAX), i64::MAX, "no overflow");
     }
 }

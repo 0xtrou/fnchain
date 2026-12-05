@@ -3,7 +3,8 @@
 | Term | Vietnamese | Meaning |
 |---|---|---|
 | Functional API | API dạng hàm | Stateless input → output endpoint ([ADR-001](adrs/ADR-001-functional-apis-only.md)). |
-| Credit | Credit | Usage unit; debited per call by tier. |
+| Credit | Credit | Usage unit, USD 0.01 at list price; debited per call by tier (ADR-029). Shown with up to three decimals. |
+| Millicredit (mc) | Millicredit | One thousandth of a credit. The integer unit the code stores and computes in; never shown to customers. |
 | Compute tier | Mức compute | `instant`, `light`, `document`, `heavy`, `container`, `gpu`. |
 | Gold mine | Mỏ vàng | APIs with volume ≥ 4 and compute ≤ 2: high demand, cheap to run. |
 | Hard to copy | Khó copy | Someone coding with AI on a single provider can't rebuild it in a weekend. |

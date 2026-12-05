@@ -2,7 +2,7 @@
 
 use crate::provider;
 use crate::store::{self, SubRow};
-use crate::{fulfil, odoo, push};
+use crate::{fulfil, odoo, push, refund};
 use serde_json::{Value, json};
 use snapfzz_billing_core::errors::{WEBHOOK_PAYLOAD_INVALID, WEBHOOK_SIGNATURE_INVALID};
 use snapfzz_billing_core::polar::{self, Expected, Mismatch, PaidOrder, PaymentEvent, Reason};
@@ -62,6 +62,9 @@ pub async fn process_polar(
             "subscription.active",
             set_flags(env, &subscription, None, Some("active")).await?,
         ),
+        PaymentEvent::OrderRefunded(r) => {
+            ("order.refunded", refund::order_refunded(env, *r).await?)
+        }
         PaymentEvent::Ignored(t) => {
             store::record_event(&db, "polar", id, &t, edge::now_ms()).await?;
             return Ok(json!({ "ignored": t }));
@@ -232,6 +235,9 @@ async fn set_flags(
     let Some(mut s) = find(env, subscription).await? else {
         return Ok(json!({ "ignored": "unknown subscription" }));
     };
+    if !polar::may_revive(&s.status) {
+        return Ok(json!({ "ignored": "subscription is revoked" }));
+    }
     if let Some(c) = cancel {
         s.cancel_at_period_end = c;
     }

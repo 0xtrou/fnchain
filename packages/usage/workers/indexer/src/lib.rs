@@ -3,11 +3,14 @@
 //! For every batch of raw events it
 //! 1. writes the batch to R2 `RAW` as NDJSON (`raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson`,
 //!    keyed by a hash of the event ids, so a redelivery overwrites the same object);
-//! 2. inserts each event into D1 `usage_call` (`INSERT OR IGNORE` on `event_id`);
-//! 3. recomputes every touched `(account, mode, minute)` cell of `usage_minute`
+//! 2. writes one audit object per request, `audit/{account}/{yyyy}/{mm}/{dd}/{request}.json`
+//!    (the redacted request and response, ADR-031), keyed by the request id;
+//! 3. inserts each event into D1 `usage_call`, the slim log index
+//!    (`INSERT OR IGNORE` on `event_id`);
+//! 4. recomputes every touched `(account, mode, minute)` cell of `usage_minute`
 //!    from `usage_call`.
 //!
-//! Steps 2 and 3 run in one D1 batch. Recomputing instead of adding makes the
+//! Steps 3 and 4 run in one D1 batch. Recomputing instead of adding makes the
 //! result the same however many times an event is delivered.
 
 use serde_json::json;
@@ -27,8 +30,9 @@ const RECOMPUTE: &str = "INSERT INTO usage_minute (account_id, mode, api_id, api
     DO UPDATE SET calls = excluded.calls, ok = excluded.ok, errors = excluded.errors, credits = excluded.credits";
 
 const INSERT_CALL: &str = "INSERT OR IGNORE INTO usage_call \
-    (event_id, account_id, mode, ts, minute, api_id, api_version, key_id, status, ok, credits, latency_ms) \
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)";
+    (event_id, account_id, mode, ts, minute, api_id, api_version, key_id, status, ok, credits, latency_ms, \
+     method, path, error_code, channel, has_exchange) \
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)";
 
 const PRUNE: &str = "DELETE FROM usage_call WHERE event_id IN (SELECT event_id FROM usage_call WHERE ts < ?1 LIMIT 500)";
 
@@ -47,6 +51,7 @@ pub struct Outcome {
     pub late: usize,
     pub minutes: usize,
     pub credits: i64,
+    pub audited: usize,
 }
 
 async fn archive(
@@ -68,6 +73,33 @@ async fn archive(
         .await
         .map_err(edge::internal("r2 put"))?;
     Ok(key)
+}
+
+/// One object per request with an exchange, written before the index rows so a
+/// row never points at a missing object. The key is made from the event, so a
+/// redelivery overwrites the same object.
+async fn audit(
+    env: &Env,
+    events: &[RawEvent],
+) -> std::result::Result<usize, snapfzz_shared_core::ApiError> {
+    let bucket = env
+        .bucket("RAW")
+        .map_err(edge::internal("r2 binding RAW"))?;
+    let mut puts = Vec::new();
+    for e in events {
+        let Some(object) = usage::audit::object(e) else {
+            continue;
+        };
+        let key = usage::audit::key(&e.account_id, e.ts, &e.event_id);
+        let bytes = serde_json::to_vec(&object).map_err(edge::internal("audit json"))?;
+        let bucket = bucket.clone();
+        puts.push(async move { bucket.put(&key, bytes).execute().await });
+    }
+    let n = puts.len();
+    for r in futures::future::join_all(puts).await {
+        r.map_err(edge::internal("r2 put audit"))?;
+    }
+    Ok(n)
 }
 
 async fn index(
@@ -95,6 +127,11 @@ async fn index(
                 P::I(i64::from(c.ok)),
                 P::I(c.credits),
                 P::I(c.latency_ms),
+                P::S(&c.method),
+                P::S(&c.path),
+                c.error_code.as_deref().into(),
+                P::S(c.channel.as_str()),
+                P::I(i64::from(c.has_exchange)),
             ],
         )?);
     }
@@ -153,6 +190,8 @@ pub async fn process(
     out.late = late.len();
     out.credits = usage::aggregate(&fresh).iter().map(|r| r.credits).sum();
     if !fresh.is_empty() {
+        // Late events have no index row, so nothing could open their object.
+        out.audited = audit(env, &fresh).await?;
         out.minutes = index(env, &fresh, now).await?;
     }
     Ok(out)
@@ -175,7 +214,7 @@ async fn queue(batch: MessageBatch<RawEvent>, env: Env, _ctx: Context) -> Result
                 DOMAIN,
                 "indexed",
                 json!({ "received": o.received, "unique": o.unique, "late": o.late, "malformed": malformed,
-                    "minutes": o.minutes, "credits": o.credits, "latency_ms": edge::now_ms() - started }),
+                    "minutes": o.minutes, "credits": o.credits, "audited": o.audited, "latency_ms": edge::now_ms() - started }),
             );
             batch.ack_all();
         }

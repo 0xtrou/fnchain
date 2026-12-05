@@ -1,5 +1,6 @@
 import { annual, catalog, planById, tierById, type PlanConfig } from "./config";
 import { formatNumber, planPerks, shortMillions, type Billing } from "./pricing";
+import { toMc } from "./credits";
 import { guaranteeLabels } from "./labels";
 
 export const planTaglines: Record<string, string> = {
@@ -8,7 +9,7 @@ export const planTaglines: Record<string, string> = {
   max: "For teams at scale",
 };
 
-export const planColors: Record<string, string> = { lite: "#E5E5E5", pro: "#C8F031", max: "#FFB547" };
+export const planColors: Record<string, string> = { lite: "#E5E5E5", pro: "#ff9900", max: "#FACC15" };
 
 export function apiCount(): number {
   return catalog.length;
@@ -20,8 +21,8 @@ export function chainCount(): number {
 
 /** Calls a plan covers at the cheapest tier. */
 export function decodeCalls(plan: PlanConfig): string {
-  const credits = tierById("instant")?.credits ?? 1;
-  return shortMillions(Math.floor(plan.credits_month / credits));
+  const perCall = toMc(tierById("instant")?.credits ?? "0.001");
+  return shortMillions(Math.floor(toMc(plan.credits_month) / Math.max(1, perCall)));
 }
 
 export function apisLine(plan: PlanConfig): string {

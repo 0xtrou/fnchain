@@ -8,7 +8,7 @@ Every planned functional API (input → output). [`apis.json`](./apis.json) is t
 |---|---|
 | Volume | Estimated relative market call volume. 5 = billions of calls/month industry-wide, 1 = niche. A judgment, not a measurement. |
 | Compute | 1 <5 ms CPU · 2 5–100 ms · 3 0.1–5 s or large files · 4 seconds–minutes in a container · 5 needs GPU |
-| Credits | Credits per call from the tier table in [ADR-003](../../governance/adrs/ADR-003-credit-unit-and-compute-tiers.md). GPU jobs are quoted per job. |
+| Credits | Credits per call from the tier table in [ADR-029](../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md); one credit is USD 0.01. GPU jobs are quoted per job. |
 | Runtime | `worker`, `browser-run`, `queue-r2`, `container`, `external-gpu` |
 | Deps | External services besides the Worker. `LLM` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
@@ -22,24 +22,24 @@ Tiền đi đúng ngay lần đầu. Ví, app thanh toán, agent trả tiền v�
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `multi.tx.build` | `POST /v1/{chain}/tx/build` | Intent → unsigned tx đa chain | multi | {chain, from, to, token, amount} → tx sẵn sàng để ký | ●●●●● | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `solana.fee.priority` | `POST /v1/solana/fee/priority` | Solana: gợi ý priority fee | solana | mẫu phí gần đây + độ khẩn → mức phí theo percentile | ●●●●● | ⚡ <5 ms | 1 | worker | — | — | — |
-| `ton.fee.estimate` | `POST /v1/ton/fee/estimate` | TON: tính phí / TON đính kèm | ton | loại thao tác + payload → amount, forward_ton_amount tối thiểu | ●●●●○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `ton.message.build` | `POST /v1/ton/message/build` | TON: intent → message | ton | intent ví v4/v5 → BOC + link TON Connect / ton:// | ●●●●○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `evm.aa.userop` | `POST /v1/evm/aa/userop` | ERC-4337: pack UserOperation | evm | intent + account → userOp đã pack, hash, gas | ●●●●○ | ⚡ <5 ms | 1 | worker | RPC, BND | — | — |
-| `solana.tx.optimize` | `POST /v1/solana/tx/optimize` | Solana: tx v0 tối ưu | solana | instruction → tx có ALT, CU, priority fee, tự tách nếu > 1232 byte | ●●●●○ | 🔸 5–100 ms | 5 | worker | RPC | — | — |
-| `solana.jito.bundle` | `POST /v1/solana/jito/bundle` | Solana: đóng gói Jito bundle | solana | danh sách tx + tip → bundle đúng format | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `solana.pay.link` | `POST /v1/solana/pay/link` | Solana Pay / Blinks | solana | yêu cầu thanh toán, spec action → URL, QR, actions.json | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `sui.ptb.build` | `POST /v1/sui/ptb/build` | Sui: intent → PTB | sui | chuyển, swap, mint → PTB + BCS sẵn sàng để ký | ●●●○○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `sui.coin.plan` | `POST /v1/sui/coin/plan` | Sui: kế hoạch gộp/tách coin | sui | coin object + số cần trả → lệnh merge/split ít gas nhất | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.tx.batch` | `POST /v1/evm/tx/batch` | Multicall / Safe batch / multisend | evm | danh sách lệnh → calldata gộp | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | v1 stable |
-| `evm.fee.l2` | `POST /v1/evm/fee/l2` | Ước tính phí L2 | evm | calldata → phí data L1 trên Arbitrum, OP, Base + bản nén | ●●●○○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `multi.pay.link` | `POST /v1/pay/link` | Link / QR thanh toán đa chain | multi | số tiền, token, chain → EIP-681, BIP-21, Solana Pay, ton:// + QR | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `solana.alt.select` | `POST /v1/solana/alt/select` | Solana: chọn ALT | solana | instruction + ALT có sẵn → bộ ALT tối thiểu, số byte tiết kiệm | ●●●○○ | 🔸 5–100 ms | 5 | worker | RPC | — | — |
-| `ton.payout.batch` | `POST /v1/ton/payout/batch` | TON: payout hàng loạt | ton | danh sách người nhận → batch message highload v3 + tổng phí | ●●●○○ | 🔸 5–100 ms | 5 | queue-r2 | RPC | — | — |
-| `bitcoin.psbt.build` | `POST /v1/bitcoin/psbt/build` | Chọn UTXO + PSBT | bitcoin | UTXO + đầu ra + mức phí → PSBT tối ưu | ●●●○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `solana.squads.proposal` | `POST /v1/solana/squads/proposal` | Solana: tx multisig Squads | solana | intent → proposal / vault tx Squads v4 | ●●○○○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `sui.kiosk.purchase` | `POST /v1/sui/kiosk/purchase` | Sui: mua NFT trong Kiosk | sui | listing + transfer policy → PTB thỏa mọi rule | ●○○○○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
+| `multi.tx.build` | `POST /v1/{chain}/tx/build` | Intent → unsigned tx đa chain | multi | {chain, from, to, token, amount} → tx sẵn sàng để ký | ●●●●● | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `solana.fee.priority` | `POST /v1/solana/fee/priority` | Solana: gợi ý priority fee | solana | mẫu phí gần đây + độ khẩn → mức phí theo percentile | ●●●●● | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `ton.fee.estimate` | `POST /v1/ton/fee/estimate` | TON: tính phí / TON đính kèm | ton | loại thao tác + payload → amount, forward_ton_amount tối thiểu | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `ton.message.build` | `POST /v1/ton/message/build` | TON: intent → message | ton | intent ví v4/v5 → BOC + link TON Connect / ton:// | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `evm.aa.userop` | `POST /v1/evm/aa/userop` | ERC-4337: pack UserOperation | evm | intent + account → userOp đã pack, hash, gas | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC, BND | — | — |
+| `solana.tx.optimize` | `POST /v1/solana/tx/optimize` | Solana: tx v0 tối ưu | solana | instruction → tx có ALT, CU, priority fee, tự tách nếu > 1232 byte | ●●●●○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
+| `solana.jito.bundle` | `POST /v1/solana/jito/bundle` | Solana: đóng gói Jito bundle | solana | danh sách tx + tip → bundle đúng format | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `solana.pay.link` | `POST /v1/solana/pay/link` | Solana Pay / Blinks | solana | yêu cầu thanh toán, spec action → URL, QR, actions.json | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `sui.ptb.build` | `POST /v1/sui/ptb/build` | Sui: intent → PTB | sui | chuyển, swap, mint → PTB + BCS sẵn sàng để ký | ●●●○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `sui.coin.plan` | `POST /v1/sui/coin/plan` | Sui: kế hoạch gộp/tách coin | sui | coin object + số cần trả → lệnh merge/split ít gas nhất | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.tx.batch` | `POST /v1/evm/tx/batch` | Multicall / Safe batch / multisend | evm | danh sách lệnh → calldata gộp | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
+| `evm.fee.l2` | `POST /v1/evm/fee/l2` | Ước tính phí L2 | evm | calldata → phí data L1 trên Arbitrum, OP, Base + bản nén | ●●●○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `multi.pay.link` | `POST /v1/pay/link` | Link / QR thanh toán đa chain | multi | số tiền, token, chain → EIP-681, BIP-21, Solana Pay, ton:// + QR | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `solana.alt.select` | `POST /v1/solana/alt/select` | Solana: chọn ALT | solana | instruction + ALT có sẵn → bộ ALT tối thiểu, số byte tiết kiệm | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
+| `ton.payout.batch` | `POST /v1/ton/payout/batch` | TON: payout hàng loạt | ton | danh sách người nhận → batch message highload v3 + tổng phí | ●●●○○ | 🔸 5–100 ms | 0.005 | queue-r2 | RPC | — | — |
+| `bitcoin.psbt.build` | `POST /v1/bitcoin/psbt/build` | Chọn UTXO + PSBT | bitcoin | UTXO + đầu ra + mức phí → PSBT tối ưu | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `solana.squads.proposal` | `POST /v1/solana/squads/proposal` | Solana: tx multisig Squads | solana | intent → proposal / vault tx Squads v4 | ●●○○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `sui.kiosk.purchase` | `POST /v1/sui/kiosk/purchase` | Sui: mua NFT trong Kiosk | sui | listing + transfer policy → PTB thỏa mọi rule | ●○○○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
 
 ## 2. Toán giao dịch (`math`)
 
@@ -47,18 +47,18 @@ Bot và agent cần tính giá, slippage, thanh lý trước mỗi lệnh. Gọi
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.amm.quote` | `POST /v1/evm/amm/quote` | AMM math EVM | evm | state pool + lệnh → số nhận, price impact (v2/v3/v4, Curve, Balancer) | ●●●●● | ⚡ <5 ms | 1 | worker | — | — | v1 beta |
-| `solana.amm.quote` | `POST /v1/solana/amm/quote` | Solana: quote CLMM / DLMM / curve | solana | state Raydium, Orca, Meteora, pump.fun → số nhận | ●●●●● | ⚡ <5 ms | 1 | worker | — | ✅ Mỗi protocol một công thức, phải khớp từng lamport, protocol mới ra liên tục | — |
-| `solana.curve.simulate` | `POST /v1/solana/curve/simulate` | Mô phỏng bonding curve | solana | tham số curve + lệnh → giá, % đến lúc graduate | ●●●●○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.route.split` | `POST /v1/evm/route/split` | Tối ưu chia lệnh | evm | danh sách pool + số lượng → cách chia tối ưu | ●●●●○ | 🔸 5–100 ms | 5 | worker | — | ✅ Thuật toán tối ưu trên nhiều loại pool; sai một chút là khách mất tiền | — |
-| `ton.amm.quote` | `POST /v1/ton/amm/quote` | TON: quote DEX | ton | state STON.fi / DeDust → số nhận, phí | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `sui.amm.quote` | `POST /v1/sui/amm/quote` | Sui: quote DEX / DeepBook | sui | state Cetus, Turbos, sổ lệnh → số nhận | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.liquidation.price` | `POST /v1/evm/liquidation/price` | Giá thanh lý | evm | tham số vị thế + công thức protocol → giá thanh lý | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | v1 beta |
-| `solana.dlmm.distribute` | `POST /v1/solana/dlmm/distribute` | Solana: phân bổ bin DLMM | solana | chiến lược + range → lượng token mỗi bin | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `solana.rent.calc` | `POST /v1/solana/rent` | Solana: tính rent | solana | cấu hình account / mint / extension → SOL rent-exempt | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `multi.options.price` | `POST /v1/options/price` | Định giá option / IV | multi | quote thị trường → mặt phẳng IV, Greeks | ●●○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `evm.lp.optimize` | `POST /v1/evm/lp/optimize (job)` | Tối ưu range LP | evm | chuỗi giá / độ biến động → range tối ưu, phí, IL (Monte Carlo) | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
-| `evm.lp.backtest` | `POST /v1/evm/lp/backtest (job)` | Backtest LP | evm | chuỗi giá + range + phí → lợi nhuận, IL, thời gian trong range | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
+| `evm.amm.quote` | `POST /v1/evm/amm/quote` | AMM math EVM | evm | state pool + lệnh → số nhận, price impact (v2/v3/v4, Curve, Balancer) | ●●●●● | ⚡ <5 ms | 0.001 | worker | — | — | v1 beta |
+| `solana.amm.quote` | `POST /v1/solana/amm/quote` | Solana: quote CLMM / DLMM / curve | solana | state Raydium, Orca, Meteora, pump.fun → số nhận | ●●●●● | ⚡ <5 ms | 0.001 | worker | — | ✅ Mỗi protocol một công thức, phải khớp từng lamport, protocol mới ra liên tục | — |
+| `solana.curve.simulate` | `POST /v1/solana/curve/simulate` | Mô phỏng bonding curve | solana | tham số curve + lệnh → giá, % đến lúc graduate | ●●●●○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.route.split` | `POST /v1/evm/route/split` | Tối ưu chia lệnh | evm | danh sách pool + số lượng → cách chia tối ưu | ●●●●○ | 🔸 5–100 ms | 0.005 | worker | — | ✅ Thuật toán tối ưu trên nhiều loại pool; sai một chút là khách mất tiền | — |
+| `ton.amm.quote` | `POST /v1/ton/amm/quote` | TON: quote DEX | ton | state STON.fi / DeDust → số nhận, phí | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `sui.amm.quote` | `POST /v1/sui/amm/quote` | Sui: quote DEX / DeepBook | sui | state Cetus, Turbos, sổ lệnh → số nhận | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.liquidation.price` | `POST /v1/evm/liquidation/price` | Giá thanh lý | evm | tham số vị thế + công thức protocol → giá thanh lý | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 beta |
+| `solana.dlmm.distribute` | `POST /v1/solana/dlmm/distribute` | Solana: phân bổ bin DLMM | solana | chiến lược + range → lượng token mỗi bin | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `solana.rent.calc` | `POST /v1/solana/rent` | Solana: tính rent | solana | cấu hình account / mint / extension → SOL rent-exempt | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `multi.options.price` | `POST /v1/options/price` | Định giá option / IV | multi | quote thị trường → mặt phẳng IV, Greeks | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `evm.lp.optimize` | `POST /v1/evm/lp/optimize (job)` | Tối ưu range LP | evm | chuỗi giá / độ biến động → range tối ưu, phí, IL (Monte Carlo) | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `evm.lp.backtest` | `POST /v1/evm/lp/backtest (job)` | Backtest LP | evm | chuỗi giá + range + phí → lợi nhuận, IL, thời gian trong range | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
 
 ## 3. Kế toán và vận hành tiền (`acct`)
 
@@ -66,13 +66,13 @@ Doanh nghiệp, quỹ, người nộp thuế. Trả theo năm, ít so giá, rờ
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `multi.invoice.render` | `POST /v1/invoice/render` | Hóa đơn → PDF + link thanh toán | multi | thông tin hóa đơn → PDF + link + QR đa chain | ●●○○○ | 🔸 5–100 ms | 20 | browser-run | BR | — | — |
-| `multi.receipt.render` | `POST /v1/receipt/render` | Tx → chứng từ PDF | multi | hash + dữ liệu → biên nhận, bút toán | ●●○○○ | 🔸 5–100 ms | 20 | browser-run | BR, RPC, PRC | — | — |
-| `multi.ledger.import` | `POST /v1/ledger/import (job)` | CSV sàn → ledger | multi | file xuất từ Binance, OKX, ví… → sổ cái thống nhất | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | LLM, RPC, PRC | ✅ Hàng chục format sàn đổi liên tục, cần LLM đối chiếu, giá lịch sử và RPC | — |
-| `multi.ledger.reconcile` | `POST /v1/ledger/reconcile (job)` | Đối soát | multi | tx on-chain + sổ nội bộ → khớp, lệch, thiếu | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | LLM, RPC | — | — |
-| `multi.statement.render` | `POST /v1/statement/render (job)` | Sao kê portfolio PDF | multi | tài sản + giao dịch → sao kê tháng | ●●○○○ | 🔶 0.1–5 s | 20 | browser-run | BR, RPC, PRC | — | — |
-| `multi.tokenomics.schedule` | `POST /v1/tokenomics/schedule` | Tokenomics → lịch unlock | multi | bảng vesting → timeline lưu hành + chart + CSV | ●○○○○ | ⚡ <5 ms | 1 | worker | LLM | — | — |
-| `multi.tax.report` | `POST /v1/tax/report (job)` | Ledger → báo cáo thuế | multi | ledger + quốc gia + FIFO/HIFO → báo cáo thuế | ●○○○○ | 🔶 0.1–5 s | 50 | queue-r2 | LLM, PRC | ✅ Luật thuế từng nước, giá lịch sử và phân loại giao dịch | — |
+| `multi.invoice.render` | `POST /v1/invoice/render` | Hóa đơn → PDF + link thanh toán | multi | thông tin hóa đơn → PDF + link + QR đa chain | ●●○○○ | 🔸 5–100 ms | 0.02 | browser-run | BR | — | — |
+| `multi.receipt.render` | `POST /v1/receipt/render` | Tx → chứng từ PDF | multi | hash + dữ liệu → biên nhận, bút toán | ●●○○○ | 🔸 5–100 ms | 0.02 | browser-run | BR, RPC, PRC | — | — |
+| `multi.ledger.import` | `POST /v1/ledger/import (job)` | CSV sàn → ledger | multi | file xuất từ Binance, OKX, ví… → sổ cái thống nhất | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC, PRC | ✅ Hàng chục format sàn đổi liên tục, cần LLM đối chiếu, giá lịch sử và RPC | — |
+| `multi.ledger.reconcile` | `POST /v1/ledger/reconcile (job)` | Đối soát | multi | tx on-chain + sổ nội bộ → khớp, lệch, thiếu | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC | — | — |
+| `multi.statement.render` | `POST /v1/statement/render (job)` | Sao kê portfolio PDF | multi | tài sản + giao dịch → sao kê tháng | ●●○○○ | 🔶 0.1–5 s | 0.02 | browser-run | BR, RPC, PRC | — | — |
+| `multi.tokenomics.schedule` | `POST /v1/tokenomics/schedule` | Tokenomics → lịch unlock | multi | bảng vesting → timeline lưu hành + chart + CSV | ●○○○○ | ⚡ <5 ms | 0.001 | worker | LLM | — | — |
+| `multi.tax.report` | `POST /v1/tax/report (job)` | Ledger → báo cáo thuế | multi | ledger + quốc gia + FIFO/HIFO → báo cáo thuế | ●○○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, PRC | ✅ Luật thuế từng nước, giá lịch sử và phân loại giao dịch | — |
 
 ## 4. Đăng nhập và mật mã (`auth`)
 
@@ -80,19 +80,19 @@ Mỗi lần đăng nhập hay xác thực là một lượt gọi. Là cửa và
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.sig.verify` | `POST /v1/evm/sig/verify` | Verify chữ ký EVM | evm | EIP-191 / 712 / 1271 → người ký, hợp lệ | ●●●●○ | ⚡ <5 ms | 1 | worker | RPC | — | v1 stable |
-| `solana.sig.verify` | `POST /v1/solana/sig/verify` | Solana: verify SIWS | solana | message + chữ ký ed25519 → địa chỉ, hợp lệ | ●●●●○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `ton.proof.verify` | `POST /v1/ton/proof/verify` | TON: verify ton_proof | ton | proof TON Connect + stateInit → địa chỉ, hợp lệ | ●●●●○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `sui.sig.verify` | `POST /v1/sui/sig/verify` | Sui: verify chữ ký đa scheme | sui | ed25519, secp256k1/r1, passkey, multisig, zkLogin → hợp lệ | ●●●○○ | ⚡ <5 ms | 1 | worker | RPC, JWKS | ✅ 6 scheme chữ ký; zkLogin cần JWKS và epoch on-chain | — |
-| `sui.zklogin.address` | `POST /v1/sui/zklogin/address` | Sui: địa chỉ zkLogin | sui | JWT (iss, sub, aud) + salt → địa chỉ Sui | ●●●○○ | ⚡ <5 ms | 1 | worker | JWKS | — | — |
-| `sui.zklogin.prove` | `POST /v1/sui/zklogin/prove (job)` | Sui: zkLogin prover | sui | JWT + ephemeral key + salt → ZK proof | ●●●○○ | 🔥 container | 500 | container | CT, JWKS | ✅ Prover Groth16 nặng RAM và CPU, khóa JWKS của Google/Apple xoay vòng liên tục | — |
-| `multi.vrf` | `POST /v1/vrf/prove, /verify` | VRF ngẫu nhiên kiểm chứng | multi | seed → số ngẫu nhiên + proof | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.proof.verify` | `POST /v1/evm/proof/verify` | Verify proof (MPT, storage, ZK) | evm | proof → hợp lệ hay không | ●●○○○ | 🔸 5–100 ms | 5 | worker | RPC | — | — |
+| `evm.sig.verify` | `POST /v1/evm/sig/verify` | Verify chữ ký EVM | evm | EIP-191 / 712 / 1271 → người ký, hợp lệ | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC | — | v1 stable |
+| `solana.sig.verify` | `POST /v1/solana/sig/verify` | Solana: verify SIWS | solana | message + chữ ký ed25519 → địa chỉ, hợp lệ | ●●●●○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `ton.proof.verify` | `POST /v1/ton/proof/verify` | TON: verify ton_proof | ton | proof TON Connect + stateInit → địa chỉ, hợp lệ | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `sui.sig.verify` | `POST /v1/sui/sig/verify` | Sui: verify chữ ký đa scheme | sui | ed25519, secp256k1/r1, passkey, multisig, zkLogin → hợp lệ | ●●●○○ | ⚡ <5 ms | 0.001 | worker | RPC, JWKS | ✅ 6 scheme chữ ký; zkLogin cần JWKS và epoch on-chain | — |
+| `sui.zklogin.address` | `POST /v1/sui/zklogin/address` | Sui: địa chỉ zkLogin | sui | JWT (iss, sub, aud) + salt → địa chỉ Sui | ●●●○○ | ⚡ <5 ms | 0.001 | worker | JWKS | — | — |
+| `sui.zklogin.prove` | `POST /v1/sui/zklogin/prove (job)` | Sui: zkLogin prover | sui | JWT + ephemeral key + salt → ZK proof | ●●●○○ | 🔥 container | 0.5 | container | CT, JWKS | ✅ Prover Groth16 nặng RAM và CPU, khóa JWKS của Google/Apple xoay vòng liên tục | — |
+| `multi.vrf` | `POST /v1/vrf/prove, /verify` | VRF ngẫu nhiên kiểm chứng | multi | seed → số ngẫu nhiên + proof | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.proof.verify` | `POST /v1/evm/proof/verify` | Verify proof (MPT, storage, ZK) | evm | proof → hợp lệ hay không | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
 | `multi.zk.prove` | `POST /v1/zk/prove (job)` | ZK proving | multi | circuit (Circom, Noir, SP1) + input → proof | ●●○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Phải vận hành đội GPU; mỗi hệ proof (Circom, Noir, SP1) một toolchain riêng | — |
-| `bitcoin.sig.verify` | `POST /v1/bitcoin/sig/verify` | BTC: verify BIP-322 | bitcoin | message + chữ ký → địa chỉ, hợp lệ | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `sui.multisig.address` | `POST /v1/sui/multisig/address` | Sui: địa chỉ multisig | sui | public key + trọng số + ngưỡng → địa chỉ | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `multi.timelock.encrypt` | `POST /v1/timelock/encrypt, /decrypt` | Timelock encryption | multi | thông điệp + thời điểm → bản mã chỉ mở được sau đó (drand) | ●○○○○ | 🔸 5–100 ms | 5 | worker | DR | — | — |
-| `evm.bls.aggregate` | `POST /v1/evm/bls/aggregate` | Gộp chữ ký BLS | evm | danh sách chữ ký → chữ ký gộp + verify | ●○○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
+| `bitcoin.sig.verify` | `POST /v1/bitcoin/sig/verify` | BTC: verify BIP-322 | bitcoin | message + chữ ký → địa chỉ, hợp lệ | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `sui.multisig.address` | `POST /v1/sui/multisig/address` | Sui: địa chỉ multisig | sui | public key + trọng số + ngưỡng → địa chỉ | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `multi.timelock.encrypt` | `POST /v1/timelock/encrypt, /decrypt` | Timelock encryption | multi | thông điệp + thời điểm → bản mã chỉ mở được sau đó (drand) | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | DR | — | — |
+| `evm.bls.aggregate` | `POST /v1/evm/bls/aggregate` | Gộp chữ ký BLS | evm | danh sách chữ ký → chữ ký gộp + verify | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
 
 ## 5. Hình ảnh và lan truyền (`viz`)
 
@@ -100,12 +100,12 @@ Sàn, bot Telegram, app ví dùng để kéo người dùng mới. Gắn trực 
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `multi.card.pnl` | `POST /v1/render/pnl-card` | Card PnL | multi | dữ liệu lệnh + template → ảnh PNG để share | ●●●●● | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `multi.chart.render` | `POST /v1/render/chart` | OHLCV → ảnh chart | multi | dữ liệu nến + chỉ báo → PNG / SVG | ●●●●○ | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `solana.card.launch` | `POST /v1/render/launch-card` | Card ra mắt token | solana | thông tin token mới → ảnh share cho bot Telegram | ●●●○○ | 🔸 5–100 ms | 5 | worker | RPC, ST | — | — |
-| `multi.nft.preview` | `POST /v1/nft/preview (job)` | Media NFT → preview | multi | SVG, video, GLB → WebP, ảnh động, SVG đã làm sạch | ●●●○○ | 🔶 0.1–5 s | 50 | container | CT, ST | — | — |
-| `multi.flow.render` | `POST /v1/render/flow` | Trace → sơ đồ dòng tiền | multi | danh sách transfer → SVG sankey / flow | ●●○○○ | 🔸 5–100 ms | 5 | worker | RPC | — | — |
-| `evm.contract.diagram` | `POST /v1/evm/contract/diagram` | Contract → sơ đồ | evm | source → SVG kế thừa, call graph, storage | ●○○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
+| `multi.card.pnl` | `POST /v1/render/pnl-card` | Card PnL | multi | dữ liệu lệnh + template → ảnh PNG để share | ●●●●● | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `multi.chart.render` | `POST /v1/render/chart` | OHLCV → ảnh chart | multi | dữ liệu nến + chỉ báo → PNG / SVG | ●●●●○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `solana.card.launch` | `POST /v1/render/launch-card` | Card ra mắt token | solana | thông tin token mới → ảnh share cho bot Telegram | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | RPC, ST | — | — |
+| `multi.nft.preview` | `POST /v1/nft/preview (job)` | Media NFT → preview | multi | SVG, video, GLB → WebP, ảnh động, SVG đã làm sạch | ●●●○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
+| `multi.flow.render` | `POST /v1/render/flow` | Trace → sơ đồ dòng tiền | multi | danh sách transfer → SVG sankey / flow | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
+| `evm.contract.diagram` | `POST /v1/evm/contract/diagram` | Contract → sơ đồ | evm | source → SVG kế thừa, call graph, storage | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
 
 ## 6. Đọc hiểu dữ liệu (`read`)
 
@@ -113,18 +113,18 @@ Biến bytes thành JSON đọc được. Giá mỗi lượt thấp nhưng volum
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.tx.decode` | `POST /v1/evm/tx/decode` | Decode calldata / tx EVM | evm | tx thô → JSON: hàm, tham số, số đã chia decimals | ●●●●● | ⚡ <5 ms | 1 | worker | ABI | — | v1 stable |
-| `solana.tx.decode` | `POST /v1/solana/tx/decode` | Solana: decode tx | solana | tx base64 → instruction đã decode (Jupiter, Raydium, pump.fun…) | ●●●●● | ⚡ <5 ms | 1 | worker | RPC, ABI | ✅ Hàng trăm program, IDL đổi liên tục, cần RPC để giải ALT | — |
-| `solana.account.decode` | `POST /v1/solana/account/decode` | Solana: decode account | solana | bytes + program → JSON (SPL, Token-2022, Metaplex, Anchor) | ●●●●● | ⚡ <5 ms | 1 | worker | ABI | ✅ Token-2022 nhiều extension và IDL của cả hệ sinh thái | — |
-| `multi.address.convert` | `POST /v1/address/convert` | Chuyển đổi địa chỉ | multi | hex ↔ base58 ↔ bech32, TRON ↔ EVM, TON raw ↔ thân thiện | ●●●●● | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.calldata.encode` | `POST /v1/evm/calldata/encode` | JSON → calldata | evm | ABI + tham số → calldata đã encode | ●●●●○ | ⚡ <5 ms | 1 | worker | — | — | v1 stable |
-| `solana.address.derive` | `POST /v1/solana/address/derive` | Solana: PDA / ATA hàng loạt | solana | seeds hoặc owner + mint → địa chỉ + bump | ●●●●○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `ton.jetton.wallet-address` | `POST /v1/ton/jetton/wallet-address` | TON: địa chỉ jetton wallet offline | ton | owner + jetton master → địa chỉ jetton wallet, không cần RPC | ●●●●○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `ton.boc.decode` | `POST /v1/ton/boc/decode` | TON: BOC / trace → JSON | ton | BOC hoặc trace → message đã decode, luồng, bounce, phí | ●●●●○ | 🔸 5–100 ms | 5 | worker | RPC | ✅ TL-B của rất nhiều contract và indexer trace bất đồng bộ | — |
-| `solana.instruction.encode` | `POST /v1/solana/instruction/encode` | Solana: JSON → instruction | solana | tên lệnh + tham số + IDL → instruction | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `sui.bcs.codec` | `POST /v1/sui/bcs/encode, /decode` | Sui: encode / decode BCS | sui | dữ liệu ↔ BCS theo struct Move | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.codec.rlp-ssz` | `POST /v1/evm/codec/rlp, /ssz` | RLP / SSZ encode-decode | evm | dữ liệu ↔ RLP, SSZ | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | v1 stable |
-| `bitcoin.xpub.derive` | `POST /v1/bitcoin/xpub/derive` | xpub → địa chỉ hàng loạt | bitcoin | xpub + path + khoảng index → hàng triệu địa chỉ | ●●○○○ | 🔸 5–100 ms | 5 | queue-r2 | — | — | — |
+| `evm.tx.decode` | `POST /v1/evm/tx/decode` | Decode calldata / tx EVM | evm | tx thô → JSON: hàm, tham số, số đã chia decimals | ●●●●● | ⚡ <5 ms | 0.001 | worker | ABI | — | v1 stable |
+| `solana.tx.decode` | `POST /v1/solana/tx/decode` | Solana: decode tx | solana | tx base64 → instruction đã decode (Jupiter, Raydium, pump.fun…) | ●●●●● | ⚡ <5 ms | 0.001 | worker | RPC, ABI | ✅ Hàng trăm program, IDL đổi liên tục, cần RPC để giải ALT | — |
+| `solana.account.decode` | `POST /v1/solana/account/decode` | Solana: decode account | solana | bytes + program → JSON (SPL, Token-2022, Metaplex, Anchor) | ●●●●● | ⚡ <5 ms | 0.001 | worker | ABI | ✅ Token-2022 nhiều extension và IDL của cả hệ sinh thái | — |
+| `multi.address.convert` | `POST /v1/address/convert` | Chuyển đổi địa chỉ | multi | hex ↔ base58 ↔ bech32, TRON ↔ EVM, TON raw ↔ thân thiện | ●●●●● | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.calldata.encode` | `POST /v1/evm/calldata/encode` | JSON → calldata | evm | ABI + tham số → calldata đã encode | ●●●●○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
+| `solana.address.derive` | `POST /v1/solana/address/derive` | Solana: PDA / ATA hàng loạt | solana | seeds hoặc owner + mint → địa chỉ + bump | ●●●●○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `ton.jetton.wallet-address` | `POST /v1/ton/jetton/wallet-address` | TON: địa chỉ jetton wallet offline | ton | owner + jetton master → địa chỉ jetton wallet, không cần RPC | ●●●●○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `ton.boc.decode` | `POST /v1/ton/boc/decode` | TON: BOC / trace → JSON | ton | BOC hoặc trace → message đã decode, luồng, bounce, phí | ●●●●○ | 🔸 5–100 ms | 0.005 | worker | RPC | ✅ TL-B của rất nhiều contract và indexer trace bất đồng bộ | — |
+| `solana.instruction.encode` | `POST /v1/solana/instruction/encode` | Solana: JSON → instruction | solana | tên lệnh + tham số + IDL → instruction | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `sui.bcs.codec` | `POST /v1/sui/bcs/encode, /decode` | Sui: encode / decode BCS | sui | dữ liệu ↔ BCS theo struct Move | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.codec.rlp-ssz` | `POST /v1/evm/codec/rlp, /ssz` | RLP / SSZ encode-decode | evm | dữ liệu ↔ RLP, SSZ | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
+| `bitcoin.xpub.derive` | `POST /v1/bitcoin/xpub/derive` | xpub → địa chỉ hàng loạt | bitcoin | xpub + path + khoảng index → hàng triệu địa chỉ | ●●○○○ | 🔸 5–100 ms | 0.005 | queue-r2 | — | — | — |
 
 ## 7. Phân phối theo lô (`dist`)
 
@@ -132,16 +132,16 @@ Theo đợt, mỗi job lớn và trả tiền cao. Dự án phát hành, phân p
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `solana.cnft.verify` | `POST /v1/solana/cnft/verify` | Solana: leaf hash / proof cNFT | solana | dữ liệu cNFT + proof → hợp lệ | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | Merkle distribution EVM | evm | CSV hàng triệu dòng → root + proof từng ví | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
-| `solana.merkle.distributor` | `POST /v1/solana/merkle/distributor (job)` | Solana: merkle distributor | solana | CSV → root + proof theo format Jito / Meteora | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
-| `sui.walrus.encode` | `POST /v1/sui/walrus/encode (job)` | Sui: Walrus file → blob ID | sui | file → erasure coding → blob ID + phần đã mã hóa | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT, ST | — | — |
-| `multi.ipfs.car` | `POST /v1/ipfs/car (job)` | File → CID / CAR | multi | file lớn → CID, CAR sẵn sàng upload IPFS | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
-| `evm.logs.export` | `POST /v1/evm/logs/export (job)` | Logs → dataset | evm | contract + event + khoảng block → Parquet / CSV đã decode | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | RPC | — | — |
-| `solana.cnft.tree-config` | `POST /v1/solana/cnft/tree-config` | Solana: cấu hình cây cNFT | solana | số NFT → maxDepth, bufferSize, canopy + chi phí SOL | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `multi.por.build` | `POST /v1/por/build (job)` | Proof of reserves (merkle-sum) | multi | danh sách số dư → root + proof từng user | ●○○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
-| `solana.nft.metadata` | `POST /v1/solana/nft/metadata (job)` | Pipeline metadata NFT | solana | ảnh + trait → metadata Metaplex + bundle Arweave | ●○○○○ | 🔶 0.1–5 s | 50 | container | CT, ST | — | — |
-| `multi.nft.generate` | `POST /v1/nft/generate (job)` | Render NFT generative | multi | layer + luật trait → 10k ảnh + metadata + CID | ●○○○○ | 🔥 container | 500 | container | CT, ST | — | — |
+| `solana.cnft.verify` | `POST /v1/solana/cnft/verify` | Solana: leaf hash / proof cNFT | solana | dữ liệu cNFT + proof → hợp lệ | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | Merkle distribution EVM | evm | CSV hàng triệu dòng → root + proof từng ví | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `solana.merkle.distributor` | `POST /v1/solana/merkle/distributor (job)` | Solana: merkle distributor | solana | CSV → root + proof theo format Jito / Meteora | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `sui.walrus.encode` | `POST /v1/sui/walrus/encode (job)` | Sui: Walrus file → blob ID | sui | file → erasure coding → blob ID + phần đã mã hóa | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
+| `multi.ipfs.car` | `POST /v1/ipfs/car (job)` | File → CID / CAR | multi | file lớn → CID, CAR sẵn sàng upload IPFS | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `evm.logs.export` | `POST /v1/evm/logs/export (job)` | Logs → dataset | evm | contract + event + khoảng block → Parquet / CSV đã decode | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | RPC | — | — |
+| `solana.cnft.tree-config` | `POST /v1/solana/cnft/tree-config` | Solana: cấu hình cây cNFT | solana | số NFT → maxDepth, bufferSize, canopy + chi phí SOL | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `multi.por.build` | `POST /v1/por/build (job)` | Proof of reserves (merkle-sum) | multi | danh sách số dư → root + proof từng user | ●○○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `solana.nft.metadata` | `POST /v1/solana/nft/metadata (job)` | Pipeline metadata NFT | solana | ảnh + trait → metadata Metaplex + bundle Arweave | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
+| `multi.nft.generate` | `POST /v1/nft/generate (job)` | Render NFT generative | multi | layer + luật trait → 10k ảnh + metadata + CID | ●○○○○ | 🔥 container | 0.5 | container | CT, ST | — | — |
 
 ## 8. Tiết kiệm thời gian dev (`dev`)
 
@@ -149,20 +149,20 @@ Bớt hàng giờ code tay. Bán gói tháng cho team dev.
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.abi.openapi` | `POST /v1/evm/abi/openapi` | ABI → OpenAPI / REST | evm | ABI + địa chỉ → spec OpenAPI + endpoint REST | ●●○○○ | ⚡ <5 ms | 1 | worker | RPC | — | — |
-| `evm.storage.slot` | `POST /v1/evm/storage/slot` | Tính storage slot | evm | biến + mapping key → slot | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | v1 stable |
-| `evm.abi.sdk` | `POST /v1/evm/abi/sdk` | ABI → SDK | evm | ABI → client TypeScript, Python, Go, Rust có type | ●●○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `solana.idl.sdk` | `POST /v1/solana/idl/sdk` | Solana: IDL → SDK | solana | Anchor IDL cũ ↔ mới ↔ Codama → SDK TS / Rust / Python | ●●○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `evm.compile` | `POST /v1/evm/compile (job)` | Compile Solidity / Vyper | evm | source + version → bytecode, ABI, storage layout | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT | — | — |
-| `evm.decompile` | `POST /v1/evm/decompile (job)` | Decompile bytecode | evm | bytecode → giả mã Solidity + ABI suy ra | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT | — | — |
-| `evm.source.verify` | `POST /v1/evm/source/verify (job)` | Verify source ↔ bytecode | evm | source + địa chỉ → khớp hay không | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT, RPC | ✅ Mọi phiên bản solc và cài đặt compiler, cộng RPC | — |
-| `evm.natspec.docs` | `POST /v1/evm/natspec/docs` | NatSpec → docs | evm | NatSpec → trang docs | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `solana.idl.diff` | `POST /v1/solana/idl/diff` | Solana: so sánh IDL khi upgrade | solana | IDL cũ + mới → thay đổi phá layout account | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.storage.diff` | `POST /v1/evm/storage/diff (job)` | So sánh storage layout | evm | implementation cũ + mới → xung đột slot | ●○○○○ | 🔸 5–100 ms | 5 | container | CT | — | — |
-| `ton.compile` | `POST /v1/ton/compile (job)` | TON: compile Tolk / FunC / Tact | ton | source → BOC + wrapper TypeScript | ●○○○○ | 🔶 0.1–5 s | 50 | container | CT | — | — |
-| `sui.move.compile` | `POST /v1/sui/move/compile (job)` | Sui: compile Move + kiểm tra upgrade | sui | package → bytecode, tương thích upgrade policy | ●○○○○ | 🔶 0.1–5 s | 50 | container | CT | — | — |
-| `solana.program.build` | `POST /v1/solana/program/build (job)` | Solana: build program Anchor | solana | source → .so + IDL | ●○○○○ | 🔥 container | 500 | container | CT | — | — |
-| `solana.program.verify` | `POST /v1/solana/program/verify (job)` | Solana: verifiable build | solana | repo + commit → hash, khớp program on-chain không | ●○○○○ | 🔥 container | 500 | container | CT, RPC | ✅ Toolchain tái lập được qua nhiều phiên bản, container và RPC | — |
+| `evm.abi.openapi` | `POST /v1/evm/abi/openapi` | ABI → OpenAPI / REST | evm | ABI + địa chỉ → spec OpenAPI + endpoint REST | ●●○○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `evm.storage.slot` | `POST /v1/evm/storage/slot` | Tính storage slot | evm | biến + mapping key → slot | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
+| `evm.abi.sdk` | `POST /v1/evm/abi/sdk` | ABI → SDK | evm | ABI → client TypeScript, Python, Go, Rust có type | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `solana.idl.sdk` | `POST /v1/solana/idl/sdk` | Solana: IDL → SDK | solana | Anchor IDL cũ ↔ mới ↔ Codama → SDK TS / Rust / Python | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `evm.compile` | `POST /v1/evm/compile (job)` | Compile Solidity / Vyper | evm | source + version → bytecode, ABI, storage layout | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
+| `evm.decompile` | `POST /v1/evm/decompile (job)` | Decompile bytecode | evm | bytecode → giả mã Solidity + ABI suy ra | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
+| `evm.source.verify` | `POST /v1/evm/source/verify (job)` | Verify source ↔ bytecode | evm | source + địa chỉ → khớp hay không | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT, RPC | ✅ Mọi phiên bản solc và cài đặt compiler, cộng RPC | — |
+| `evm.natspec.docs` | `POST /v1/evm/natspec/docs` | NatSpec → docs | evm | NatSpec → trang docs | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `solana.idl.diff` | `POST /v1/solana/idl/diff` | Solana: so sánh IDL khi upgrade | solana | IDL cũ + mới → thay đổi phá layout account | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
+| `evm.storage.diff` | `POST /v1/evm/storage/diff (job)` | So sánh storage layout | evm | implementation cũ + mới → xung đột slot | ●○○○○ | 🔸 5–100 ms | 0.005 | container | CT | — | — |
+| `ton.compile` | `POST /v1/ton/compile (job)` | TON: compile Tolk / FunC / Tact | ton | source → BOC + wrapper TypeScript | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
+| `sui.move.compile` | `POST /v1/sui/move/compile (job)` | Sui: compile Move + kiểm tra upgrade | sui | package → bytecode, tương thích upgrade policy | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
+| `solana.program.build` | `POST /v1/solana/program/build (job)` | Solana: build program Anchor | solana | source → .so + IDL | ●○○○○ | 🔥 container | 0.5 | container | CT | — | — |
+| `solana.program.verify` | `POST /v1/solana/program/verify (job)` | Solana: verifiable build | solana | repo + commit → hash, khớp program on-chain không | ●○○○○ | 🔥 container | 0.5 | container | CT, RPC | ✅ Toolchain tái lập được qua nhiều phiên bản, container và RPC | — |
 
 ## 9. Địa chỉ đẹp và định danh (`vanity`)
 
@@ -170,9 +170,9 @@ Thương hiệu, tiết kiệm gas, cùng địa chỉ trên mọi chain. Ít l�
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.uniswap-v4.hook-salt` | `POST /v1/evm/uniswap-v4/hook-salt` | Địa chỉ hook Uniswap v4 | evm | flag quyền → salt (chỉ flag: rẻ; kèm số 0 đầu: cần GPU) | ●●○○○ | 🔸 5–100 ms | 5 | worker | — | — | v1 stable |
+| `evm.uniswap-v4.hook-salt` | `POST /v1/evm/uniswap-v4/hook-salt` | Địa chỉ hook Uniswap v4 | evm | flag quyền → salt (chỉ flag: rẻ; kèm số 0 đầu: cần GPU) | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
 | `multi.vanity.address` | `POST /v1/vanity/address (job, quoted)` | Vanity address (split-key) | multi | pattern + public key của khách → phần bù để khách tự ghép | ●●○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Kernel GPU tối ưu quyết định giá thành, cần đội GPU thuê | — |
-| `evm.create3.salt` | `POST /v1/evm/create3/salt (job, quoted)` | CREATE3 cùng địa chỉ mọi chain | evm | deployer + pattern → salt cho địa chỉ đẹp trên mọi chain | ●○○○○ | 🔥 container | 500 | external-gpu | GPU | ✅ Kernel GPU và kiểm tra địa chỉ trên nhiều chain | — |
+| `evm.create3.salt` | `POST /v1/evm/create3/salt (job, quoted)` | CREATE3 cùng địa chỉ mọi chain | evm | deployer + pattern → salt cho địa chỉ đẹp trên mọi chain | ●○○○○ | 🔥 container | 0.5 | external-gpu | GPU | ✅ Kernel GPU và kiểm tra địa chỉ trên nhiều chain | — |
 | `evm.create2.salt` | `POST /v1/evm/create2/salt (job, quoted)` | CREATE2 salt (nhiều số 0, đẹp) | evm | deployer + initcode hash + pattern → salt | ●○○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Kernel GPU tối ưu và đội GPU; cạnh tranh bằng tốc độ hash | — |
 
 ## 10. Mô phỏng và thực thi (`sim`)
@@ -181,7 +181,7 @@ Chạy máy ảo chain như một hàm, không cần node. Nền cho tool nâng 
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.vm.execute` | `POST /v1/evm/vm/execute` | EVM như một hàm | evm | bytecode + calldata + state → kết quả, trace, gas (revm WASM) | ●●●○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
-| `ton.vm.execute` | `POST /v1/ton/vm/execute` | TVM như một hàm | ton | code + data + get-method → kết quả, gas (official emulator, container) | ●●○○○ | 🔸 5–100 ms | 5 | container | CT | — | — |
-| `solana.vm.execute` | `POST /v1/solana/vm/execute (job)` | SVM như một hàm | solana | account + .so + tx → kết quả, log, CU (LiteSVM) | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT | — | — |
+| `evm.vm.execute` | `POST /v1/evm/vm/execute` | EVM như một hàm | evm | bytecode + calldata + state → kết quả, trace, gas (revm WASM) | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
+| `ton.vm.execute` | `POST /v1/ton/vm/execute` | TVM như một hàm | ton | code + data + get-method → kết quả, gas (official emulator, container) | ●●○○○ | 🔸 5–100 ms | 0.005 | container | CT | — | — |
+| `solana.vm.execute` | `POST /v1/solana/vm/execute (job)` | SVM như một hàm | solana | account + .so + tx → kết quả, log, CU (LiteSVM) | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
 

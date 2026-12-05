@@ -35,7 +35,7 @@ pub struct CallPlan<'a> {
     pub version: &'a ApiVersion,
     /// Credit tier of the version (ADR-025).
     pub tier: &'a str,
-    /// Price of the tier before benefits.
+    /// Price of the tier before benefits, in millicredits.
     pub list_credits: i64,
     pub binding: String,
 }
@@ -59,7 +59,7 @@ pub fn plan<'a>(
         ));
     }
     let version = api.resolve_version(version_header, today)?;
-    let list_credits = pricing.tier_credits(&version.credit_tier).ok_or_else(|| {
+    let list_credits = pricing.tier_mc(&version.credit_tier).ok_or_else(|| {
         ApiError::new(
             &codes::API_NOT_AVAILABLE,
             format!("{}@{} has no fixed price.", api.id, version.major),
@@ -124,8 +124,8 @@ mod tests {
 
     #[test]
     fn default_version_is_highest_stable_and_priced_by_its_tier() {
-        let light = Pricing::get().tier_credits("light").unwrap();
-        let instant = Pricing::get().tier_credits("instant").unwrap();
+        let light = Pricing::get().tier_mc("light").unwrap();
+        let instant = Pricing::get().tier_mc("instant").unwrap();
         let (id, major, credits, binding) =
             run("POST", "/v1/evm/tx/batch", None, "2026-12-05").unwrap();
         assert_eq!((id.as_str(), major, credits), ("evm.tx.batch", 2, light));

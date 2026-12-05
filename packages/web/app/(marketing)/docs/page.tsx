@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { AgentTabs, type AgentTab } from "@/components/AgentTabs";
 import { CopyButton } from "@/components/CopyButton";
@@ -6,7 +7,11 @@ import { DocsShell } from "@/components/DocsShell";
 import { API_URL, MCP_URL } from "@/lib/site";
 import { ProviderLogo } from "@/components/ProviderLogo";
 
-export const metadata: Metadata = { title: "Connect an agent", description: "Add the Snapfzz MCP server, use the CLI, or call the HTTP API." };
+export const metadata: Metadata = pageMetadata({
+  title: "Connect an agent",
+  description: "Add the Snapfzz MCP server to Claude Code, Codex, ChatGPT and other MCP clients, or call the HTTP API with an API key.",
+  path: "/docs",
+});
 
 const u = MCP_URL;
 const tabs: AgentTab[] = [

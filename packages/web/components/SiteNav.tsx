@@ -37,10 +37,10 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
           </Link>
         ) : (
           <>
-            <Link href="/signin" className="m-hide nav-signin">
+            <Link href="/signin" prefetch={false} className="m-hide nav-signin">
               Sign in
             </Link>
-            <Link className="btn dark sm" href="/signin">
+            <Link className="btn dark sm" href="/signin" prefetch={false}>
               Get started
             </Link>
           </>
@@ -64,7 +64,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
             </Link>
           ))}
           {!signedIn && (
-            <Link href="/signin" onClick={() => setOpen(false)}>
+            <Link href="/signin" prefetch={false} onClick={() => setOpen(false)}>
               Sign in
             </Link>
           )}

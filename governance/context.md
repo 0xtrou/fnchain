@@ -1,16 +1,17 @@
-# Snapfzz API Platform — Context
+# Snapfzz — Context
 
 One-page summary for every agent. Read it first, and update it when something durable changes. Facts are marked:
 - **[Founder]**: stated by the founder;
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. Audit log and feedback tickets deployed (ADR-031, ADR-032, DEC-045, DEC-046); LLM crawlers allowed pending a Bot Management token (DEC-047). Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Credit redenominated to USD 0.01 with millicredits inside (DEC-042, ADR-029). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Snapfzz (https://snapfzz.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
 - [Founder] **Credits and pricing:**
   - credits under exactly three plans, LITE / PRO / MAX, each with chosen benefits and gacha pulls (ADR-004);
+  - one credit is USD 0.01 (DEC-042, ADR-029): LITE 3,000, PRO 20,000, MAX 100,000 credits a month; a call costs 0.001 (instant) to 0.5 (container) credits. The code stores integer millicredits (1 credit = 1000 mc), which equal the old ADR-003 credits, so stored data was not migrated (MEM-022);
   - x402 pay-per-call for agents.
 - [Founder] **First promotion:** the Year-end sale, 55% off yearly and 35% off monthly (DEC-017). Its assumptions are still open (DEC-014).
 - [Founder] **Agent-first:** agents use the service; people watch and pay.
@@ -32,6 +33,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
   - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): public site on `snapfzz.com`, signed-in product and sign-in on `platform.snapfzz.com` (DEC-037), API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); Polar products, discounts and webhook are set up in the Snapfzz org by `scripts/polar-setup.ts` (MEM-019); the platform runs one cron trigger on billing that runs tasks by `task_id` (DEC-035). `AccountDO` runs in its own Worker `snapfzz-billing-account` since 2026-12-05 (ADR-028, MEM-020). The old `gbx-*` resources and `gumpbox-console` were deleted.
+  - Status page (DEC-044, ADR-030): `snapfzz-status-probe` checks 7 public URLs once a minute from a Durable Object alarm into its own D1 `snapfzz-status`; `snapfzz.com/status` and a landing strip show the measured data. Deployed 2026-12-05 at `status.snapfzz.com`.
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
@@ -39,7 +41,8 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 - [Founder] The internal admin is Odoo Community with the `snapfzz_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
 - Odoo runs on the VPS behind a Cloudflare Tunnel and Access, not on Cloudflare compute (DEC-031, MEM-016).
 - Five addons in `packages/admin` (admin, theme, sales UX, revenue, workflows). They were installed and tested on a real Odoo 19 test database (28 tests pass) but have never run against the real platform: the admin API and webhook sender on the Workers do not exist yet. Sales are managed in Odoo; price definitions stay in `packages/pricing` and are synced to Odoo products (ADR-024).
-- Open web items from the platform session: version picker per API (ADR-025) and a feedback reports page (ADR-026).
+- Audit log (ADR-031, DEC-045): the gateway puts the redacted request and response into the raw event; the indexer writes `audit/{account slug}/{yyyy}/{mm}/{dd}/{request}.json` to R2 (kept, DEC-046) and a slim index to `usage_call` (30 days); web `/app/logs` and `/app/logs/[id]` read `GET /v1/logs`. Deployed 2026-12-05.
+- Feedback tickets (ADR-032, DEC-045): the web has `/app/feedback`, a messenger-style page for reports and answers. The team answers from Odoo (`snapfzz.feedback.ticket`, 5-minute sync, Reply and Close). Deployed 2026-12-05; Odoo still needs the addon upgrade and the parameter `snapfzz.feedback_api_base`. Open web item: version picker per API (ADR-025).
 
 ## Architecture (ADR-014 to ADR-017)
 - **Workers:** one Worker per module. Chain Workers are stateless.
@@ -91,9 +94,9 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-028](adrs/ADR-028-account-do-in-its-own-worker.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-040](decisions/DEC-040-review-follow-ups.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-020](memory/MEM-020-durable-object-transfer-and-deploy-secrets.md).
+- ADR: [ADR-032](adrs/ADR-032-feedback-tickets-as-conversations.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-049](decisions/DEC-049-magic-links-bound-to-the-browser.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md), [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md).
 
 ## Open decisions (founder)
 | DEC | Question |

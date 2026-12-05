@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { isLiveId } from "@/lib/catalog-stats";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
-import { apiById, catalog, creditReferenceUsd } from "@/lib/config";
+import { apiById, catalog, creditReferenceUsdCents } from "@/lib/config";
+import { toMc, usdForMc } from "@/lib/credits";
 import { chainName, groupName, tierName } from "@/lib/labels";
 import { API_URL } from "@/lib/site";
 
@@ -15,7 +18,16 @@ export function generateStaticParams(): Params[] {
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { id } = await params;
-  return { title: apiById(id)?.id ?? "API" };
+  const api = apiById(id);
+  const live = isLiveId(id);
+  return pageMetadata({
+    title: api?.id ?? "API",
+    description: api
+      ? `${api.id}: ${live ? "live" : "planned"} ${chainName(api.chain)} API. Route ${api.endpoint}, ${tierName(api.credit_tier)} tier.`.slice(0, 155)
+      : "Snapfzz API reference.",
+    path: `/docs/api/${id}`,
+    noindex: !api || !live,
+  });
 }
 
 export default async function ApiPage({ params }: { params: Promise<Params> }) {
@@ -41,7 +53,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
         <div><dt>Tier</dt><dd>{tierName(api.credit_tier)}</dd></div>
         <div>
           <dt>Credits per call</dt>
-          <dd>{credits === null ? "Quoted per job" : `${credits.toLocaleString("en-US")} (about $${(credits * creditReferenceUsd).toFixed(5)})`}</dd>
+          <dd>{credits === null ? "Quoted per job" : `${credits} (${usdForMc(toMc(credits), creditReferenceUsdCents)})`}</dd>
         </div>
       </dl>
       <h2 className="docs-h2">Input and output</h2>

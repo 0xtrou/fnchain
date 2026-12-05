@@ -3,9 +3,12 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { cancelSubscription, getQuote, saveCap, startCheckout, startTopup } from "@/app/app/actions";
 import type { BillingPeriod, Quote } from "@/lib/api/types";
+import { MC_PER_CREDIT, formatCredits } from "@/lib/credits";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
+import { QuoteSkeleton } from "./Skeleton";
 
+/** `credits` are whole credits a month, from config. */
 export type PlanOption = { id: string; name: string; credits: number; listMonthCents: number };
 
 export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: { plans: PlanOption[]; currentPlan: string | null; currentBilling: BillingPeriod | null; yearlyHint: string }) {
@@ -51,13 +54,16 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
         open={open}
         onClose={() => setOpen(false)}
         title={title}
+        variant="pay"
+        eyebrow={currentPlan ? `Now on ${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)}` : "Plans"}
         description={billing === "year" ? yearlyHint : "Billed every month."}
+        note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>Secure checkout. Billed by our merchant of record.</>}
         footer={
           <>
             {error && quote && <span className="form-error" role="alert">{error}</span>}
-            <button type="button" className="btn sm" onClick={() => setOpen(false)}>Cancel</button>
-            <button type="button" className="btn dark sm" onClick={pay} disabled={!quote || paying || same}>
-              {same ? "Current plan" : paying ? "Opening checkout…" : "Continue to payment"}
+            <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="btn pay-cta" onClick={pay} disabled={!quote || paying || same}>
+              {same ? "Current plan" : paying ? "Opening checkout…" : <>Continue<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
             </button>
           </>
         }
@@ -87,10 +93,16 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
                   <span className="num">−{formatUsd(quote.discount_usd_cents)}</span>
                 </div>
               )}
-              <div className="line total"><span>Total today</span><span className="num">{formatUsd(quote.total_usd_cents)}</span></div>
+              <div className="line total">
+                <span className="row" style={{ gap: 8, alignItems: "center" }}>
+                  Total today
+                  {quote.discount_usd_cents > 0 && <span className="save-pill">Save {formatUsd(quote.discount_usd_cents)}</span>}
+                </span>
+                <span key={quote.total_usd_cents} className="num">{formatUsd(quote.total_usd_cents)}</span>
+              </div>
             </>
           ) : (
-            <span className="muted">{error ?? "Getting your price…"}</span>
+            error ? <span className="muted">{error}</span> : <QuoteSkeleton />
           )}
         </div>
       </Sheet>
@@ -98,8 +110,9 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
   );
 }
 
+/** `options` are whole credits, from the top-up config. */
 export function TopUp({ options }: { options: number[] }) {
-  const [credits, setCredits] = useState(options[0] ?? 1_000_000);
+  const [credits, setCredits] = useState(options[0] ?? 0);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -120,12 +133,15 @@ export function TopUp({ options }: { options: number[] }) {
         open={open}
         onClose={() => setOpen(false)}
         title="Add credits"
+        variant="pay"
+        eyebrow="Top-up"
         description="Prepaid credits never expire. You see the price at checkout."
+        note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>Secure checkout. Billed by our merchant of record.</>}
         footer={
           <>
             {error && <span className="form-error" role="alert">{error}</span>}
-            <button type="button" className="btn sm" onClick={() => setOpen(false)}>Cancel</button>
-            <button type="button" className="btn dark sm" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : "Continue to payment"}</button>
+            <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
+            <button type="button" className="btn pay-cta" onClick={go} disabled={pending}>{pending ? "Opening checkout…" : <>Continue<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}</button>
           </>
         }
       >
@@ -142,9 +158,11 @@ export function TopUp({ options }: { options: number[] }) {
   );
 }
 
+/** `cap` and `overageUsed` are millicredits; the cap is edited in whole credits. */
 export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUsed: number }) {
+  const whole = cap === null ? "" : String(Math.floor(cap / MC_PER_CREDIT));
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(cap === null ? "" : String(cap));
+  const [value, setValue] = useState(whole);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function save(e: React.FormEvent) {
@@ -164,7 +182,7 @@ export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUse
     });
   }
   function edit() {
-    setValue(cap === null ? "" : String(cap));
+    setValue(whole);
     setError(null);
     setEditing(true);
   }
@@ -175,9 +193,9 @@ export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUse
         <button type="button" className="btn sm" onClick={edit}>Edit cap</button>
       </div>
       <div>
-        {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatNumber(cap)}</span><span className="muted"> credits a month</span></>}
+        {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatCredits(cap)}</span><span className="muted"> credits a month</span></>}
       </div>
-      <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatNumber(overageUsed)} credits. Calls stop at the cap.</div>
+      <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatCredits(overageUsed)} credits. Calls stop at the cap.</div>
       <Sheet
         open={editing}
         onClose={() => setEditing(false)}

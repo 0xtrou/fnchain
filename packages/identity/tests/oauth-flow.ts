@@ -52,9 +52,10 @@ const lookup = (token: string) =>
 
 // 1. A person signs in.
 const email = `oauth-${randomBytes(4).toString("hex")}@example.com`;
-const link = await json("POST", "/v1/auth/magic-link", { body: { email, next: "/app" } });
+const browser = randomBytes(32).toString("hex");
+const link = await json("POST", "/v1/auth/magic-link", { body: { email, next: "/app", browser } });
 const loginToken = new URL(link.body.dev_link).searchParams.get("token")!;
-const session = await json("POST", "/v1/auth/verify", { body: { token: loginToken } });
+const session = await json("POST", "/v1/auth/verify", { body: { token: loginToken, browser } });
 const sessionToken: string = session.body.session_token;
 const accountId: string = session.body.account.id;
 check("signed in", session.status === 200 && sessionToken.startsWith("snapfzzs."));

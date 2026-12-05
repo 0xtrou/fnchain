@@ -2,7 +2,7 @@
  * Production deploy (DEC-034). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
- *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, DEC-040)
+ *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, r2_expire_prefix; DEC-040, DEC-046)
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
  *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every Worker that uses it
  *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
@@ -21,12 +21,12 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { join, resolve } from 'node:path';
+import { databaseOf } from './d1-databases';
 import { assertProduction } from './deploy-guard';
 
 const ROOT = resolve(import.meta.dir, '..');
 const OUT = join(ROOT, '.deploy');
 const SECRETS_FILE = join(OUT, 'secrets.json');
-const PLACEHOLDER_D1 = '00000000-0000-0000-0000-00000000c0re';
 
 interface WorkerCfg {
   name: string;
@@ -36,11 +36,15 @@ interface WorkerCfg {
   secrets?: string[];
   provided?: string[];
   from_env?: Record<string, string>;
+  /** GET after deploy, e.g. to arm a Durable Object alarm (ADR-030). A failure only warns. */
+  warm?: string;
 }
 interface Cfg {
   d1: Record<string, string>;
   kv: Record<string, string>;
   r2_expire_days?: Record<string, number>;
+  /** Expiry for one prefix of a bucket (DEC-046: raw events expire, audit objects are kept). */
+  r2_expire_prefix?: Record<string, Record<string, number>>;
   workers: WorkerCfg[];
   web: { name: string; dir: string; domains: string[]; vars: Record<string, string> };
 }
@@ -67,6 +71,7 @@ function productionToml(w: WorkerCfg): string {
   const lines = readFileSync(join(dir, 'wrangler.toml'), 'utf8').split('\n');
   const out: string[] = [];
   let table = '';
+  let database = '';
   for (const line of lines) {
     const t = line.trim();
     const header = /^\[\[?([^\]]+)\]\]?$/.exec(t);
@@ -77,8 +82,9 @@ function productionToml(w: WorkerCfg): string {
       continue;
     }
     if (t.startsWith('migrations_dir')) continue;
+    if (t.startsWith('database_name')) database = /"(.+)"/.exec(t)?.[1] ?? '';
     if (t.startsWith('database_id')) {
-      out.push(`database_id = "${cfg.d1['snapfzz-core']}"`);
+      out.push(`database_id = "${d1Id(database)}"`);
       continue;
     }
     if (table === 'kv_namespaces' && t.startsWith('id =')) {
@@ -104,35 +110,57 @@ function productionToml(w: WorkerCfg): string {
   return out.join('\n');
 }
 
+/** The production id of a D1 database. A database without one has not been created yet. */
+function d1Id(name: string): string {
+  const id = cfg.d1[name];
+  if (!id) throw new Error(`D1 ${name} has no id in deploy/production.json: create it with \`bunx wrangler d1 create ${name}\` and add the id`);
+  return id;
+}
+
+/** D1 databases the Worker binds that have no production id yet. */
+function missingDatabases(w: WorkerCfg): string[] {
+  const toml = readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8');
+  return [...toml.matchAll(/^\s*database_name\s*=\s*"([^"]+)"/gm)].map((m) => m[1]).filter((db) => !cfg.d1[db]);
+}
+
+/** Each database gets the migrations of the domains it holds (scripts/d1-databases.ts), in number order. */
 function migrate(): void {
-  const files: { n: number; name: string; path: string }[] = [];
+  const byDb = new Map<string, { n: number; name: string; path: string }[]>();
   const pkgs = join(ROOT, 'packages');
   for (const p of readdirSync(pkgs)) {
     const dir = join(pkgs, p, 'migrations');
     if (!existsSync(dir)) continue;
     for (const f of readdirSync(dir)) {
       const m = /^(\d+)_.*\.sql$/.exec(f);
-      if (m) files.push({ n: Number(m[1]), name: `${p}/${f}`, path: join(dir, f) });
+      if (!m) continue;
+      const db = databaseOf(p);
+      byDb.set(db, [...(byDb.get(db) ?? []), { n: Number(m[1]), name: `${p}/${f}`, path: join(dir, f) }]);
     }
   }
-  files.sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
-  const conf = join(OUT, 'd1.toml');
-  writeFileSync(
-    conf,
-    `name = "snapfzz-deploy-d1"\n[[d1_databases]]\nbinding = "CORE"\ndatabase_name = "snapfzz-core"\ndatabase_id = "${cfg.d1['snapfzz-core']}"\n`,
-  );
-  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'snapfzz-core', '--remote', '-c', conf, '--yes', ...extra]);
-  exec(['--command', 'CREATE TABLE IF NOT EXISTS _deploy_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)']);
-  const done = new Set<string>();
-  const rows = JSON.parse(exec(['--json', '--command', 'SELECT name FROM _deploy_migrations']));
-  for (const r of rows[0]?.results ?? []) done.add(r.name);
-  for (const f of files) {
-    if (done.has(f.name)) continue;
-    exec(['--file', f.path]);
-    exec(['--command', `INSERT INTO _deploy_migrations (name, applied_at) VALUES ('${f.name}', datetime('now'))`]);
-    log(`applied ${f.name}`);
+  for (const [db, files] of byDb) {
+    if (!cfg.d1[db]) {
+      log(`WARNING ${db}: no id in deploy/production.json, migrations skipped (create it with \`bunx wrangler d1 create ${db}\`)`);
+      continue;
+    }
+    files.sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
+    const conf = join(OUT, `d1-${db}.toml`);
+    writeFileSync(
+      conf,
+      `name = "snapfzz-deploy-d1"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${db}"\ndatabase_id = "${d1Id(db)}"\n`,
+    );
+    const exec = (extra: string[]) => wrangler(['d1', 'execute', db, '--remote', '-c', conf, '--yes', ...extra]);
+    exec(['--command', 'CREATE TABLE IF NOT EXISTS _deploy_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)']);
+    const done = new Set<string>();
+    const rows = JSON.parse(exec(['--json', '--command', 'SELECT name FROM _deploy_migrations']));
+    for (const r of rows[0]?.results ?? []) done.add(r.name);
+    for (const f of files) {
+      if (done.has(f.name)) continue;
+      exec(['--file', f.path]);
+      exec(['--command', `INSERT INTO _deploy_migrations (name, applied_at) VALUES ('${f.name}', datetime('now'))`]);
+      log(`${db}: applied ${f.name}`);
+    }
+    log(`${db}: migrations up to date (${files.length} files)`);
   }
-  log(`migrations up to date (${files.length} files)`);
 }
 
 function existingSecrets(name: string): Set<string> {
@@ -220,6 +248,15 @@ function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
   }
   log(`deployed ${w.name}${w.domains.length ? ` → ${w.domains.join(', ')}` : ''}`);
   putSecrets(w, values);
+  if (w.warm) {
+    // A new custom domain can answer 502 for a few minutes (MEM-018): then run this again or open the URL.
+    try {
+      run(['curl', '-fsS', '-o', '/dev/null', '--retry', '5', '--retry-delay', '20', '--retry-all-errors', w.warm], ROOT);
+      log(`${w.name}: ${w.warm} answered`);
+    } catch {
+      log(`WARNING ${w.name}: ${w.warm} did not answer yet; open it once the domain is live`);
+    }
+  }
 }
 
 function deployWeb(): void {
@@ -255,6 +292,15 @@ function storage(): void {
     wrangler(['r2', 'bucket', 'lifecycle', 'add', bucket, name, '', '--expire-days', String(days), '-y']);
     log(`${bucket}: objects expire after ${days} days`);
   }
+  for (const [bucket, prefixes] of Object.entries(cfg.r2_expire_prefix ?? {})) {
+    const rules = wrangler(['r2', 'bucket', 'lifecycle', 'list', bucket]);
+    for (const [prefix, days] of Object.entries(prefixes)) {
+      const name = `expire-${prefix.replace(/[^a-z0-9]+/gi, '')}-after-${days}d`;
+      if (rules.includes(name)) continue;
+      wrangler(['r2', 'bucket', 'lifecycle', 'add', bucket, name, prefix, '--expire-days', String(days), '-y']);
+      log(`${bucket}: ${prefix} expires after ${days} days`);
+    }
+  }
 }
 
 function main(): void {
@@ -276,7 +322,15 @@ function main(): void {
     migrate();
     storage();
   }
-  for (const w of cfg.workers) if (only.size === 0 || only.has(w.name)) deployWorker(w, values);
+  for (const w of cfg.workers) {
+    if (only.size > 0 && !only.has(w.name)) continue;
+    const missing = missingDatabases(w);
+    if (missing.length > 0) {
+      log(`WARNING ${w.name} skipped: D1 ${missing.join(', ')} has no id in deploy/production.json yet`);
+      continue;
+    }
+    deployWorker(w, values);
+  }
   if (only.size === 0 || only.has(cfg.web.name)) deployWeb();
   log('done');
 }

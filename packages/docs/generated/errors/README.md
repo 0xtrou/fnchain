@@ -48,6 +48,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`job_failed`](job_failed.md) | `job_failed` | 500 | yes | Job failed |
 | [`internal`](internal.md) | `internal` | 500 | yes | Internal error |
 | [`identity.magic_link_invalid`](identity.magic_link_invalid.md) | `unauthorized` | 401 | no | Sign-in link is not valid |
+| [`identity.magic_link_other_browser`](identity.magic_link_other_browser.md) | `unauthorized` | 401 | no | Sign-in link opened in another browser |
 | [`identity.too_many_keys`](identity.too_many_keys.md) | `conflict` | 409 | no | Too many API keys |
 | [`identity.email_rate_limited`](identity.email_rate_limited.md) | `rate_limited` | 429 | yes | Too many sign-in emails |
 | [`identity.invalid_token`](identity.invalid_token.md) | `unauthorized` | 401 | no | Access token is not valid |
@@ -82,6 +83,10 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`billing.dev_payments_off`](billing.dev_payments_off.md) | `not_found` | 404 | no | Dev payments are off |
 | [`billing.order_not_payable`](billing.order_not_payable.md) | `conflict` | 409 | no | Order cannot be paid |
 | [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
+| [`usage.invalid_filter`](usage.invalid_filter.md) | `invalid_input` | 400 | no | Log filter is not valid |
+| [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |
+| [`usage.log_not_found`](usage.log_not_found.md) | `not_found` | 404 | no | Request not found in the log |
+| [`usage.log_expired`](usage.log_expired.md) | `gone` | 410 | no | Stored request and response are gone |
 | [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
 | [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |
@@ -103,8 +108,13 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.math_overflow`](evm.math_overflow.md) | `invalid_input` | 400 | no | Result does not fit in 256 bits |
 | [`evm.invalid_hook_flags`](evm.invalid_hook_flags.md) | `invalid_input` | 400 | no | Hook permission flags are not valid |
 | [`evm.salt_not_found`](evm.salt_not_found.md) | `invalid_input` | 400 | no | No salt found within the iteration limit |
+| [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
+| [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
 | [`feedback.secret_detected`](feedback.secret_detected.md) | `invalid_input` | 400 | no | Report contains something that looks like a secret |
+| [`feedback.ticket_not_found`](feedback.ticket_not_found.md) | `not_found` | 404 | no | Feedback ticket not found |
+| [`feedback.ticket_full`](feedback.ticket_full.md) | `conflict` | 409 | no | Ticket has too many messages |
+| [`feedback.admin_unauthorized`](feedback.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |

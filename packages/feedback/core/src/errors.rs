@@ -15,6 +15,18 @@ snapfzz_shared_core::errors! {
         fix: "Make the call again to get a new feedback URL if you have another report.";
     SECRET_DETECTED = "feedback.secret_detected", InvalidInput, retryable: false, since: "0.1.0",
         title: "Report contains something that looks like a secret",
-        description: "The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report was not saved and the feedback link still works.",
-        fix: "Remove the secret from `message` and `expected`, then send the report again. Describe the problem without credentials.";
+        description: "The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report or reply was not saved. A feedback link still works after a rejected report.",
+        fix: "Remove the secret from `message`, `expected` or `body`, then send it again. Describe the problem without credentials.";
+    TICKET_NOT_FOUND = "feedback.ticket_not_found", NotFound, retryable: false, since: "0.1.0",
+        title: "Feedback ticket not found",
+        description: "No ticket with this id belongs to the signed-in account. A ticket of another account looks the same.",
+        fix: "Pick a ticket from the list in Feedback.";
+    TICKET_FULL = "feedback.ticket_full", Conflict, retryable: false, since: "0.1.0",
+        title: "Ticket has too many messages",
+        description: "A ticket holds at most 200 messages. Longer conversations belong in a new report.",
+        fix: "Send a new report through the feedback URL of a later response.";
+    ADMIN_UNAUTHORIZED = "feedback.admin_unauthorized", Unauthorized, retryable: false, since: "0.1.0",
+        title: "Admin token is not valid",
+        description: "The team endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
+        fix: "Use the service token configured for the admin app.";
 }

@@ -5,7 +5,6 @@ const nav: { group: string; items: { href: string; label: string }[] }[] = [
     group: "Get started",
     items: [
       { href: "/docs", label: "Connect an agent" },
-      { href: "/docs#cli", label: "CLI" },
       { href: "/docs#http", label: "HTTP and curl" },
     ],
   },

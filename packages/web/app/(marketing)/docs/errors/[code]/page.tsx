@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DocsShell } from "@/components/DocsShell";
@@ -10,7 +11,13 @@ export function generateStaticParams(): Params[] {
 }
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { code } = await params;
-  return { title: errorByCode(code)?.code ?? "Error" };
+  const e = errorByCode(code);
+  return pageMetadata({
+    title: e?.code ?? "Error",
+    description: e ? `${e.title}. ${e.fix}`.slice(0, 155) : "Snapfzz error code.",
+    path: `/docs/errors/${code}`,
+    noindex: !e,
+  });
 }
 
 export default async function ErrorPage({ params }: { params: Promise<Params> }) {

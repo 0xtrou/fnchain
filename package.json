@@ -1,7 +1,7 @@
 {
   "name": "snapfzz-api-platform",
   "private": true,
-  "description": "Snapfzz API Platform: governance records and the packages the platform is built from (bun workspace, ADR-018).",
+  "description": "Snapfzz: governance records and the packages the platform is built from (bun workspace, ADR-018).",
   "workspaces": [
     "packages/*"
   ],
@@ -20,13 +20,19 @@
     "sql:check": "bun scripts/check-sql-plans.ts",
     "dev:stack": "bun scripts/dev.ts",
     "dev:stop": "bun scripts/dev.ts stop",
-    "test:e2e": "bun test tests/e2e"
+    "test:e2e": "bun test tests/e2e",
+    "test:payments": "bun scripts/test-payments.ts"
   },
   "devDependencies": {
     "@commitlint/cli": "19.8.1",
     "@commitlint/config-conventional": "19.8.1",
+    "@polar-sh/cli": "^3.5.0",
     "@types/bun": "1.2.21",
     "husky": "9.1.7",
+    "playwright": "1.63.0",
     "typescript": "5.9.2"
-  }
+  },
+  "trustedDependencies": [
+    "@polar-sh/cli"
+  ]
 }

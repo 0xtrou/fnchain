@@ -23,7 +23,8 @@ pub struct ApiEntry {
     #[serde(default)]
     pub dependencies: Vec<String>,
     pub credit_tier: String,
-    pub credits_per_call: Option<i64>,
+    /// Credits per call as a decimal string (`"0.001"`); `None` when quoted.
+    pub credits_per_call: Option<crate::credits::Credits>,
     /// Released major versions (ADR-025). Empty until the API has code.
     #[serde(default)]
     pub versions: Vec<ApiVersion>,

@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BillingPanels } from "./panels";
 import { withSession } from "@/lib/api";
-import { annual, plans, planById } from "@/lib/config";
+import { annual, plans, planById, topup } from "@/lib/config";
+import { formatCredits, toMc } from "@/lib/credits";
 import { benefitName } from "@/lib/labels";
 import { formatDay, formatIsoDay, formatNumber, formatUsd, planPrice } from "@/lib/pricing";
 import { currentSale } from "@/lib/sale";
@@ -19,8 +20,10 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
   const sub = billing.subscription;
   const plan = sub ? planById(sub.plan_id) : null;
   const price = plan && sub ? planPrice(plan, sub.billing, annual, null) : null;
-  const usedMonthly = plan ? Math.max(0, plan.credits_month - billing.balance.monthly) : 0;
-  const usedPct = plan ? Math.min(100, Math.round((usedMonthly / plan.credits_month) * 100)) : 0;
+  // Balances are millicredits; the plan grant is whole credits in config.
+  const planMc = plan ? toMc(plan.credits_month) : 0;
+  const usedMonthly = plan ? Math.max(0, planMc - billing.balance.monthly) : 0;
+  const usedPct = plan ? Math.min(100, Math.round((usedMonthly / planMc) * 100)) : 0;
   const ordered = sp.order ? orders.orders.find((o) => o.id === sp.order) : undefined;
   const bd = billing.balance;
   const periodEnd = sub ? formatIsoDay(sub.period_end) : "";
@@ -55,7 +58,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               <div className="stack" style={{ gap: 6 }}>
                 <div className="row" style={{ justifyContent: "space-between", fontSize: 13, gap: 8, flexWrap: "wrap" }}>
                   <span className="muted">Monthly credits</span>
-                  <span className="num">{formatNumber(usedMonthly)} of {formatNumber(plan.credits_month)} used</span>
+                  <span className="num">{formatCredits(usedMonthly)} of {formatNumber(plan.credits_month)} used</span>
                 </div>
                 <div className="bar-track" role="img" aria-label={`${usedPct}% of monthly credits used`}><div style={{ width: `${usedPct}%` }} /></div>
               </div>
@@ -71,10 +74,10 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       <section className="card panel" style={{ padding: 20 }}>
         <h2>Credits</h2>
         <div className="credit-figs">
-          <div><span className="fl">Monthly</span><span className="cv num">{formatNumber(bd.monthly)}</span></div>
-          <div><span className="fl">Bonus</span><span className="cv num">{formatNumber(bd.bonus)}</span></div>
-          <div><span className="fl">Prepaid</span><span className="cv num">{formatNumber(bd.prepaid)}</span><span className="fc">never expire</span></div>
-          <div><span className="fl">Total</span><span className="cv num">{formatNumber(bd.total)}</span></div>
+          <div><span className="fl">Monthly</span><span className="cv num">{formatCredits(bd.monthly)}</span></div>
+          <div><span className="fl">Bonus</span><span className="cv num">{formatCredits(bd.bonus)}</span></div>
+          <div><span className="fl">Prepaid</span><span className="cv num">{formatCredits(bd.prepaid)}</span><span className="fc">never expire</span></div>
+          <div><span className="fl">Total</span><span className="cv num">{formatCredits(bd.total)}</span></div>
         </div>
         {billing.free_calls.length > 0 && (
           <p className="muted" style={{ fontSize: 14 }}>
@@ -90,7 +93,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           currentBilling={sub?.billing ?? null}
           yearlyHint={yearlyHint}
         />
-        <BillingPanels.TopUp options={[1_000_000, 5_000_000, 20_000_000]} />
+        <BillingPanels.TopUp options={[topup.min_credits, topup.suggested_credits, topup.suggested_credits * 4].filter((c) => c <= topup.max_credits)} />
       </div>
 
       <section className="card panel" style={{ padding: 20 }}>
@@ -119,7 +122,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 <tr key={o.id}>
                   <td>{formatDay(new Date(o.created_at), true)}</td>
                   <td>
-                    {o.kind === "topup" ? `Top-up · ${formatNumber(o.credits ?? 0)} credits` : `${(o.plan_id ?? "").toUpperCase()} · ${o.billing === "year" ? "yearly" : "monthly"}`}
+                    {o.kind === "topup" ? `Top-up · ${formatCredits(o.credits ?? 0)} credits` : `${(o.plan_id ?? "").toUpperCase()} · ${o.billing === "year" ? "yearly" : "monthly"}`}
                     <div className="sub mono">{o.id}</div>
                   </td>
                   <td className="r">{formatUsd(o.total_usd_cents)}</td>

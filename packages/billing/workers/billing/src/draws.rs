@@ -186,12 +186,8 @@ async fn apply(
             }
         }
         Award::DiscountNextInvoice { bps } => {
-            if store::once(&db, &format!("discount:{ref_}"), now).await?
-                && let Some(mut s) = store::subscription(&db, account).await?
-            {
-                s.next_invoice_discount_bps = (s.next_invoice_discount_bps + bps).min(10_000);
-                s.updated_at = now;
-                store::save_subscription(&db, &s).await?;
+            if store::once(&db, &format!("discount:{ref_}"), now).await? {
+                store::add_invoice_discount(&db, account, *bps, now).await?;
             }
         }
         Award::PlanUpgrade {
@@ -199,13 +195,8 @@ async fn apply(
             until,
             credits,
         } => {
-            if store::once(&db, &format!("upgrade:{ref_}"), now).await?
-                && let Some(mut s) = store::subscription(&db, account).await?
-            {
-                s.upgrade_plan_id = Some(plan_id.clone());
-                s.upgrade_until = Some(*until);
-                s.updated_at = now;
-                store::save_subscription(&db, &s).await?;
+            if store::once(&db, &format!("upgrade:{ref_}"), now).await? {
+                store::set_upgrade(&db, account, plan_id, *until, now).await?;
             }
             if *credits > 0 {
                 push::grant(

@@ -3,8 +3,10 @@
 //! with plain `cargo test`.
 
 pub mod catalog;
+pub mod credits;
 pub mod error;
 pub mod event;
+pub mod exchange;
 pub mod feedback;
 pub mod ids;
 pub mod internal;
@@ -12,6 +14,7 @@ pub mod networks;
 pub mod pricing;
 pub mod ratelimit;
 pub mod runtime;
+pub mod secrets;
 pub mod spec;
 pub mod time;
 

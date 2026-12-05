@@ -16,7 +16,7 @@ pub async fn send_sign_in(env: &Env, to: &str, link: &str) -> Result<(), ApiErro
     let body = json!({
         "from": from,
         "to": [to],
-        "subject": "Sign in to Snapfzz API",
+        "subject": "Sign in to Snapfzz",
         "text": format!("Open this link to sign in. It works once and expires in 15 minutes.\n\n{link}\n\nIf you did not ask for it, ignore this email."),
     });
     let (status, _) = edge::https(

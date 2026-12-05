@@ -1,6 +1,8 @@
 //! `snapfzz-feedback-feedback` (ADR-026, internal-contracts §6): the one-time
 //! feedback URL, the account's own reports, and an internal list for the team.
 
+mod tickets;
+
 use serde_json::{Value, json};
 use snapfzz_feedback_core::{DOMAIN, NewReport, ReportRow, Submission};
 use snapfzz_shared_core::{ApiError, codes, ids};
@@ -174,6 +176,39 @@ async fn route(
             let account = session_account_id(req, env).await?;
             let (limit, before) = paging(req);
             out(200, list(env, Some(&account), limit, before).await?)
+        }
+        (Method::Get, ["v1", "feedback", "tickets"]) => {
+            let account = session_account_id(req, env).await?;
+            out(200, tickets::list(req, env, &account).await?)
+        }
+        (Method::Get, ["v1", "feedback", "tickets", id]) => {
+            let account = session_account_id(req, env).await?;
+            out(200, tickets::get(env, id, Some(&account)).await?)
+        }
+        (Method::Post, ["v1", "feedback", "tickets", id, "messages"]) => {
+            let account = session_account_id(req, env).await?;
+            out(201, tickets::account_reply(req, env, id, &account).await?)
+        }
+        (Method::Post, ["v1", "feedback", "tickets", id, "status"]) => {
+            let account = session_account_id(req, env).await?;
+            out(200, tickets::account_status(req, env, id, &account).await?)
+        }
+        (Method::Post, ["v1", "feedback", "tickets", id, "read"]) => {
+            let account = session_account_id(req, env).await?;
+            out(200, tickets::mark_read(env, id, &account).await?)
+        }
+        (Method::Get, ["v1", "admin", "feedback", "tickets"]) => {
+            out(200, tickets::admin_list(req, env).await?)
+        }
+        (Method::Get, ["v1", "admin", "feedback", "tickets", id]) => {
+            tickets::require_admin(req, env)?;
+            out(200, tickets::get(env, id, None).await?)
+        }
+        (Method::Post, ["v1", "admin", "feedback", "tickets", id, "messages"]) => {
+            out(201, tickets::team_reply(req, env, id).await?)
+        }
+        (Method::Post, ["v1", "admin", "feedback", "tickets", id, "close"]) => {
+            out(200, tickets::team_close(req, env, id).await?)
         }
         (Method::Get, ["internal", "feedback"]) => {
             edge::require_internal(req, env)?;

@@ -6,7 +6,7 @@ Short records of decisions that shape the platform. Read them before changing an
 |---|---|---|
 | [ADR-001](ADR-001-functional-apis-only.md) | Sell pure functional APIs only; no detection, labels or data moats | Accepted |
 | [ADR-002](ADR-002-cloudflare-primary-platform.md) | Cloudflare is the primary platform; GPU work runs outside | Accepted |
-| [ADR-003](ADR-003-credit-unit-and-compute-tiers.md) | One credit unit, priced by compute tier | Accepted |
+| [ADR-003](ADR-003-credit-unit-and-compute-tiers.md) | One credit unit, priced by compute tier | Superseded by ADR-029 |
 | [ADR-004](ADR-004-three-plans-benefits-gacha.md) | Exactly three plans (LITE/PRO/MAX) with chosen benefits and gacha | Accepted |
 | [ADR-005](ADR-005-stack-rust-backend-nextjs-frontend.md) | Rust backend, Next.js frontend, TypeScript for everything else | Accepted |
 | [ADR-006](ADR-006-non-custodial-no-private-keys.md) | Never touch private keys or custody funds | Accepted |
@@ -45,3 +45,7 @@ Template:
 | [ADR-026](ADR-026-one-time-feedback-urls.md) | One-time, signed feedback URL on every API response; new `feedback` domain | Accepted |
 | [ADR-027](ADR-027-api-engine-factory-builder.md) | API engine: every API version built with `ApiBuilder`, one `Engine` per domain used by Workers, golden-vector tests and docs | Accepted |
 | [ADR-028](ADR-028-account-do-in-its-own-worker.md) | `AccountDO` runs in its own Worker (`snapfzz-billing-account`), moved with `transferred_classes` | Accepted |
+| [ADR-029](ADR-029-credit-redenominated-to-one-cent.md) | One credit is USD 0.01; per-call prices are fractions (`0.001`); the code stores and computes integer millicredits; customers see credit strings | Accepted |
+| [ADR-030](ADR-030-uptime-probe-and-status-page.md) | Uptime probe on a Durable Object alarm (no cron), checks of public URLs into its own D1 `snapfzz-status`, public `GET /v1/status` and `/status` page | Accepted |
+| [ADR-032](ADR-032-feedback-tickets-as-conversations.md) | A feedback report is a ticket with a conversation: account replies from the dashboard, team replies from Odoo through admin-token endpoints, unread flag, three statuses | Accepted |
+| [ADR-031](ADR-031-audit-log-of-requests.md) | Audit log: the request and response ride in the one raw event (redacted, capped at 32 KB a body), one R2 object per request per account, D1 `usage_call` as a slim 30-day index, `GET /v1/logs` and `/v1/logs/{id}` | Accepted |

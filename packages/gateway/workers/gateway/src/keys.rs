@@ -52,6 +52,20 @@ async fn lookup(env: &Env, hash: &str, oauth: bool) -> Result<KeyInfo, ApiError>
         .map_err(|e| ApiError::upstream(format!("identity sent an unexpected key record: {e}")))
 }
 
+/// A lookup at identity for a credential the cache does not know. Random keys
+/// are all different, so the negative cache does not stop a flood of them; this
+/// limits the lookups one address can cause. Valid keys are in the cache and
+/// never reach it.
+async fn lookup_limited(
+    req: &Request,
+    env: &Env,
+    hash: &str,
+    key: &str,
+) -> Result<KeyInfo, ApiError> {
+    edge::limit_ip(env, "LOOKUP_LIMIT", req).await?;
+    lookup(env, hash, snapfzz_gateway_core::auth::is_access_token(key)).await
+}
+
 /// The account behind the request's Bearer key. Revoked and unknown keys are
 /// `invalid_key`; no header is `missing_key`.
 pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError> {
@@ -66,13 +80,7 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError>
     // An OAuth entry cached before scopes existed is looked up again.
     let info = match cached(env, &hash).await.filter(|i| !i.is_stale_for(&key)) {
         Some(i) => i,
-        None => match lookup(
-            env,
-            &hash,
-            snapfzz_gateway_core::auth::is_access_token(&key),
-        )
-        .await
-        {
+        None => match lookup_limited(req, env, &hash, &key).await {
             Ok(i) => i,
             Err(e) => {
                 if e.code() == codes::INVALID_KEY.code {

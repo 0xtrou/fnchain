@@ -5,6 +5,10 @@ snapfzz_shared_core::errors! {
         title: "Sign-in link is not valid",
         description: "The link expired (links last 15 minutes), was already used, or was not issued by us.",
         fix: "Request a new sign-in link.";
+    MAGIC_LINK_OTHER_BROWSER = "identity.magic_link_other_browser", Unauthorized, retryable: false, since: "0.1.0",
+        title: "Sign-in link opened in another browser",
+        description: "A sign-in link only works in the browser that asked for it, so a link someone else sends you cannot sign you into their account.",
+        fix: "Open the link in the browser where you asked for it, or ask for a new link in this one.";
     TOO_MANY_KEYS = "identity.too_many_keys", Conflict, retryable: false, since: "0.1.0",
         title: "Too many API keys",
         description: "An account can have at most 50 active keys.",

@@ -38,5 +38,21 @@ service = "snapfzz-feedback-feedback"
 binding = "CHAIN_EVM"
 service = "snapfzz-evm-chain"
 
+# Per address and Cloudflare location, approximate (MEM-028). Identity lookups
+# for keys the cache does not know, and feedback submits.
+[[ratelimits]]
+name = "LOOKUP_LIMIT"
+namespace_id = "7101"
+[ratelimits.simple]
+limit = 60
+period = 60
+
+[[ratelimits]]
+name = "FEEDBACK_LIMIT"
+namespace_id = "7102"
+[ratelimits.simple]
+limit = 20
+period = 60
+
 [observability]
 enabled = true
