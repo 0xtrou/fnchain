@@ -38,14 +38,20 @@
    - D1 is the record for user and transactional data;
    - a failed call never costs credits.
 10. For Cloudflare product limits or APIs, check the current Cloudflare docs before relying on numbers in this repo. Record what you verify as a MEM note.
+11. **Errors have codes** ([ADR-020](governance/adrs/ADR-020-error-codes-and-docs-from-code.md)): declare every error a client can see with `errors!` in the crate that raises it. Build `ApiError` only from a registered code. Never rename or reuse a code.
+12. **Docs come from code** (ADR-020): reference docs live in `packages/docs/generated/` and are written only by `bun run docs:build`. Live APIs are declared as `ApiSpec` in their domain core, with golden vectors as examples. Never hand-edit generated files.
+13. **Short files, no unfinished code** ([ADR-021](governance/adrs/ADR-021-local-release-gate.md)): no file of 1,000 lines or more, and no TODO/FIXME/XXX/HACK/TBD, "implement later", "fix later", "for now", `todo!()` or `unimplemented!()`. Finish the code or don't write it. The `pre-commit` hook enforces both.
+14. **Release gate** (ADR-021): a merge into main runs `scripts/release-gate.ts` from the husky `pre-merge-commit` hook. It does not depend on CI. Agents merge into main only when the founder asks, and only through this gate (`git merge --no-ff`).
 
 ## 4. Layout
 ```
 CLAUDE.md  AGENTS.md  README.md   rules (AGENTS.md points here); README has the old → new path map
 package.json  bun.lock            bun workspace root; run `bun install` here
-commitlint.config.ts              Conventional Commits, checked in CI
+commitlint.config.ts              Conventional Commits, checked by the release gate
+Cargo.toml  rust-toolchain.toml  Rust workspace (packages/shared/*, packages/*/core, packages/*/workers/*)
+.husky/  scripts/                 git hooks and the TypeScript checks they run (ADR-021)
 .claude/skills/                   playbooks (below)
-.github/workflows/ci.yml          commitlint, catalog and pricing checks
+.github/workflows/ci.yml          the same checks on pull requests, as a second opinion
 governance/                       everything that governs the product
   context.md  glossary.md         living docs: one-page summary, terms
   adrs/                           ADR-###: architecture and product decisions
@@ -57,6 +63,7 @@ packages/                         one package per business domain (ADR-019): log
   gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
   catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
+  docs/                                                  gbx-docs generator and generated/ reference (ADR-020)
   shared/                                                core types and RPC client only, no business logic
 ```
 Records and plans go in `governance/`. Anything built, versioned or run goes in its domain package `packages/<domain>/`.
@@ -68,6 +75,7 @@ Inside a domain:
 - `containers/<name>/`;
 - `migrations/`;
 - `vectors/`.
+- errors: an `errors!` registry in `core/`; specs: `ApiSpec` per live API in `core/`.
 
 Rules:
 - A domain writes only its own stores.
@@ -106,6 +114,11 @@ bun run catalog:build   # regenerate packages/catalog/README.md from apis.json
 bun run catalog:check   # CI: fail if the catalog README is stale
 bun run config:check    # validate pricing config against itself and the catalog
 bun run commitlint      # lint commits since origin/main
+bun run docs:build      # regenerate packages/docs/generated from code
+bun run docs:check      # fail if generated docs differ from the code
+bun run lines:check     # no file of 1,000 lines or more
+bun run comments:check  # no unfinished-code markers
+bun run gate            # the full release gate, as run on merge into main
 ```
 Once code exists (keep these names):
 ```bash
@@ -142,5 +155,5 @@ Requires bun 1.4.4 and Rust stable with the `wasm32-unknown-unknown` target.
 - Start each session by reading `governance/context.md` and the open DECs. End it with the `update-memory` skill.
 
 ## 10. When you finish
-- `bun run catalog:check`, `bun run config:check` and the tests pass.
+- `bun run gate` passes: lines, comments, commitlint, catalog, pricing, fmt, clippy, tests and generated docs.
 - New decisions → ADR or DEC. New facts → MEM. Open questions → DEC with `Status: Open`. State changes → `governance/context.md`.
