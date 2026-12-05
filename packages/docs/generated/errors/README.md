@@ -107,6 +107,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.math_overflow`](evm.math_overflow.md) | `invalid_input` | 400 | no | Result does not fit in 256 bits |
 | [`evm.invalid_hook_flags`](evm.invalid_hook_flags.md) | `invalid_input` | 400 | no | Hook permission flags are not valid |
 | [`evm.salt_not_found`](evm.salt_not_found.md) | `invalid_input` | 400 | no | No salt found within the iteration limit |
+| [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
+| [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |

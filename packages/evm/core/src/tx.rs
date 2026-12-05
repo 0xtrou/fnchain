@@ -205,6 +205,9 @@ fn type_name(ty: u8) -> &'static str {
     }
 }
 
+/// Most EIP-7702 authorizations decoded in one call (one ecrecover each).
+pub const MAX_AUTHORIZATIONS: usize = 32;
+
 fn tx_err(msg: impl Into<String>) -> ApiError {
     ApiError::new(&errors::TX_DECODE_FAILED, msg).with_field("tx")
 }
@@ -229,6 +232,17 @@ pub fn decode_tx(bytes: &[u8]) -> ApiResult<DecodedTx> {
             "{} bytes left after the transaction.",
             buf.len()
         )));
+    }
+    // Each authorization costs one signature recovery; the body limit alone would allow thousands.
+    if env
+        .authorization_list()
+        .is_some_and(|l| l.len() > MAX_AUTHORIZATIONS)
+    {
+        return Err(ApiError::new(
+            &errors::TOO_MANY_AUTHORIZATIONS,
+            format!("At most {MAX_AUTHORIZATIONS} authorizations per transaction."),
+        )
+        .with_field("tx"));
     }
     let from = env.recover_signer().map_err(|_| {
         ApiError::new(
@@ -356,8 +370,10 @@ pub fn decode_v1() -> Api {
         .errors(&[
             &errors::INVALID_HEX,
             &errors::TX_DECODE_FAILED,
+            &errors::TOO_MANY_AUTHORIZATIONS,
             &errors::INVALID_SIGNATURE,
             &errors::INVALID_ABI,
+            &errors::TYPE_TOO_COMPLEX,
             &errors::CALLDATA_DECODE_FAILED,
         ])
         .vectors(include_str!("../../vectors/evm.tx.decode.v1.json"))

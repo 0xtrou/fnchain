@@ -71,6 +71,14 @@ snapfzz_shared_core::errors! {
         title: "No salt found within the iteration limit",
         description: "None of the salts tried gives an address with the requested flags. Each try has a 1 in 16,384 chance.",
         fix: "Send the returned `next_salt` as `start_salt` to continue the search.";
+    TOO_MANY_AUTHORIZATIONS = "evm.too_many_authorizations", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Transaction has too many EIP-7702 authorizations",
+        description: "Every authorization needs its own signature recovery, so one call decodes at most 32 of them.",
+        fix: "Decode a transaction with 32 authorizations or fewer, or split the list across several transactions.";
+    TYPE_TOO_COMPLEX = "evm.type_too_complex", InvalidInput, retryable: false, since: "0.1.0",
+        title: "ABI or typed-data type is nested too deeply or is too large",
+        description: "Type text is at most 4,096 characters and types nest at most 32 levels (arrays and tuples together). EIP-712 typed data has at most 64 struct types, 64 fields each. Real contracts stay far below these.",
+        fix: "Flatten the type, or send the part of the ABI or typed data that the call needs.";
     INVALID_POSITION = "evm.invalid_position", InvalidInput, retryable: false, since: "0.1.0",
         title: "Position is not valid",
         description: "Collateral, debt or a threshold is zero or out of range, so no liquidation price exists.",

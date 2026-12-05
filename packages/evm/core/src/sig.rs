@@ -65,6 +65,46 @@ pub struct VerifyOutput {
     pub summary: String,
 }
 
+/// Most struct types in typed data, and fields in one struct.
+const MAX_TYPED_STRUCTS: usize = 64;
+const MAX_TYPED_FIELDS: usize = 64;
+
+/// Bound what the EIP-712 resolver recurses over before it sees the data: a
+/// chain of a thousand struct types, or an array type with tens of thousands of
+/// `[]`, overflows a Worker's stack.
+fn check_typed_data(v: &Value) -> ApiResult<()> {
+    let too =
+        |msg: String| ApiError::new(&errors::TYPE_TOO_COMPLEX, msg).with_field("typed_data.types");
+    let Some(types) = v.get("types").and_then(Value::as_object) else {
+        return Ok(());
+    };
+    if types.len() > MAX_TYPED_STRUCTS {
+        return Err(too(format!("At most {MAX_TYPED_STRUCTS} struct types.")));
+    }
+    for fields in types.values() {
+        let Some(fields) = fields.as_array() else {
+            continue;
+        };
+        if fields.len() > MAX_TYPED_FIELDS {
+            return Err(too(format!(
+                "At most {MAX_TYPED_FIELDS} fields in one struct type."
+            )));
+        }
+        for f in fields {
+            if let Some(t) = f.get("type").and_then(Value::as_str) {
+                abi::check_type_text("typed_data.types", t)?;
+                if t.matches('[').count() > abi::MAX_TYPE_DEPTH {
+                    return Err(too(format!(
+                        "Arrays nest at most {} levels.",
+                        abi::MAX_TYPE_DEPTH
+                    )));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 const MAGIC_1271: [u8; 4] = [0x16, 0x26, 0xba, 0x7e];
 
 fn digest(input: &VerifyInput) -> ApiResult<B256> {
@@ -84,6 +124,7 @@ fn digest(input: &VerifyInput) -> ApiResult<B256> {
             let v = input.typed_data.clone().ok_or_else(|| {
                 ApiError::invalid("typed_data", "`typed_data` needs `typed_data`.")
             })?;
+            check_typed_data(&v)?;
             let td: TypedData = serde_json::from_value(v).map_err(|e| {
                 ApiError::new(
                     &errors::INVALID_TYPED_DATA,
@@ -220,6 +261,7 @@ pub fn verify_v1() -> Api {
             &errors::INVALID_ADDRESS,
             &errors::INVALID_SIGNATURE,
             &errors::INVALID_TYPED_DATA,
+            &errors::TYPE_TOO_COMPLEX,
             &errors::FORBIDDEN_SECRET,
             &errors::ABI_ARGS_MISMATCH,
         ])
