@@ -172,7 +172,13 @@ function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
   run(['worker-build', '--release'], dir);
   const conf = join(OUT, `${w.name}.toml`);
   writeFileSync(conf, productionToml(w));
-  wrangler(['deploy', '-c', conf], dir);
+  try {
+    wrangler(['deploy', '-c', conf], dir);
+  } catch (e) {
+    // Code 10072: the account's cron trigger limit. The script and routes are live; only the cron is missing.
+    if (!String(e).includes('code: 10072')) throw e;
+    log(`WARNING ${w.name}: cron trigger not registered (account cron limit, code 10072); script and routes are live`);
+  }
   log(`deployed ${w.name}${w.domains.length ? ` → ${w.domains.join(', ')}` : ''}`);
   putSecrets(w, values);
 }
