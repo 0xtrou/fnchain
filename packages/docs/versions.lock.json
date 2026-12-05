@@ -1,1 +1,1173 @@
-{}
+{
+  "evm.amm.quote@1": {
+    "input": {
+      "$defs": {
+        "Model": {
+          "oneOf": [
+            {
+              "const": "constant_product",
+              "description": "x * y = k with a proportional fee on the input (Uniswap v2, Sushiswap and forks).",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "amount_in": {
+          "description": "Exact input amount: the quote returns the output. Send this or `amount_out`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount_out": {
+          "description": "Exact output amount: the quote returns the input needed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee_bps": {
+          "default": null,
+          "description": "Pool fee in basis points of the input. Default 30 (0.3%).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "model": {
+          "$ref": "#/$defs/Model"
+        },
+        "reserve_in": {
+          "description": "Reserve of the token you pay with, in its smallest unit.",
+          "type": "string"
+        },
+        "reserve_out": {
+          "description": "Reserve of the token you receive, in its smallest unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model",
+        "reserve_in",
+        "reserve_out"
+      ],
+      "title": "QuoteInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "amount_in": {
+          "type": "string"
+        },
+        "amount_out": {
+          "type": "string"
+        },
+        "fee_amount": {
+          "description": "Part of `amount_in` kept as fee, rounded down.",
+          "type": "string"
+        },
+        "price_impact_bps": {
+          "description": "Shortfall of the execution price against the pool's spot price before the trade, in basis points, rounded down. Includes the fee.",
+          "type": "string"
+        },
+        "reserve_in_after": {
+          "type": "string"
+        },
+        "reserve_out_after": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount_in",
+        "amount_out",
+        "fee_amount",
+        "price_impact_bps",
+        "reserve_in_after",
+        "reserve_out_after",
+        "summary"
+      ],
+      "title": "QuoteOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.calldata.encode@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "JSON ABI (array, one fragment, or an artifact with `abi`)."
+        },
+        "args": {
+          "default": [],
+          "description": "One JSON value per input: integers as strings (decimal or 0x hex), addresses and bytes as 0x hex, bools, strings, and tuples or arrays as JSON arrays.",
+          "items": true,
+          "type": "array"
+        },
+        "function": {
+          "description": "Function to call when `abi` has more than one: the name, or the full signature for overloads.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signature": {
+          "description": "Human-readable signature, for example `transfer(address,uint256)` or `function transfer(address to, uint256 amount)`. Send this or `abi`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "EncodeInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "calldata": {
+          "description": "Selector + ABI-encoded arguments, 0x hex.",
+          "type": "string"
+        },
+        "selector": {
+          "description": "First 4 bytes of keccak256(signature).",
+          "type": "string"
+        },
+        "signature": {
+          "description": "Canonical signature.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "calldata",
+        "selector",
+        "signature",
+        "summary"
+      ],
+      "title": "EncodeOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.codec.rlp-ssz@1": {
+    "input": {
+      "$defs": {
+        "Action": {
+          "enum": [
+            "encode",
+            "decode"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "#/$defs/Action",
+          "description": "`encode` (value → bytes) or `decode` (bytes → value)."
+        },
+        "data": {
+          "description": "For `decode`: one RLP item as 0x hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "description": "`rlp` (POST /v1/evm/codec/rlp) or `ssz` (POST /v1/evm/codec/ssz). Required: send the format that matches the route. Only `rlp` is live.",
+          "type": "string"
+        },
+        "value": {
+          "description": "For `encode`: a JSON array is a list; a 0x hex string is a byte string; a decimal string or JSON integer is an unsigned integer (minimal big-endian, zero is the empty string)."
+        }
+      },
+      "required": [
+        "format",
+        "action"
+      ],
+      "title": "CodecInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "data": {
+          "description": "Encoded bytes (encode).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "value": {
+          "description": "Decoded value (decode): lists as arrays, byte strings as 0x hex."
+        }
+      },
+      "required": [
+        "format",
+        "summary"
+      ],
+      "title": "CodecOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.liquidation.price@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "collateral_amount": {
+          "description": "Collateral amount in the token's smallest unit.",
+          "type": "string"
+        },
+        "collateral_decimals": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "current_price": {
+          "description": "Current price of one whole collateral token in whole debt tokens, as a decimal string such as \"2500.5\". Optional: adds the health factor and the distance to liquidation.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "debt_amount": {
+          "description": "Debt amount in the debt token's smallest unit.",
+          "type": "string"
+        },
+        "debt_decimals": {
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "liquidation_threshold_bps": {
+          "description": "Liquidation threshold in basis points of collateral value, 1 to 10000 (8250 = 82.5%).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "collateral_amount",
+        "collateral_decimals",
+        "debt_amount",
+        "debt_decimals",
+        "liquidation_threshold_bps"
+      ],
+      "title": "PriceInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "drop_to_liquidation_bps": {
+          "description": "With `current_price`: how far the price can fall before liquidation, in basis points of the current price, rounded down. 0 when already liquidatable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "health_factor": {
+          "description": "With `current_price`: collateral value * threshold / debt, 4 decimals. Below 1 the position is liquidatable.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "liquidation_price": {
+          "description": "Price of one whole collateral token, in whole debt tokens, with 18 decimals, at which health factor equals 1.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "liquidation_price",
+        "summary"
+      ],
+      "title": "PriceOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.sig.verify@1": {
+    "input": {
+      "$defs": {
+        "Kind": {
+          "description": "What was signed.",
+          "oneOf": [
+            {
+              "const": "personal_message",
+              "description": "EIP-191 `personal_sign`: the text is prefixed with \"\\x19Ethereum Signed Message:\\n<length>\".",
+              "type": "string"
+            },
+            {
+              "const": "typed_data",
+              "description": "EIP-712 `eth_signTypedData_v4`.",
+              "type": "string"
+            },
+            {
+              "const": "hash",
+              "description": "A 32-byte digest that was signed as is.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "description": "The expected signer. Without it the API only reports who signed.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hash": {
+          "description": "For `hash`: the 32-byte digest, 0x hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "message": {
+          "description": "For `personal_message`: the text that was signed, or 0x hex bytes when `message_is_hex` is true.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message_is_hex": {
+          "default": false,
+          "description": "Read `message` as 0x hex bytes instead of UTF-8 text.",
+          "type": "boolean"
+        },
+        "network": {
+          "description": "A network such as `evm:1`. When set and `address` is a contract wallet, the signature is checked with EIP-1271 `isValidSignature`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signature": {
+          "description": "65 bytes (r, s, v with v 0, 1, 27 or 28) or 64 bytes (EIP-2098), 0x hex. Contract wallets may use any length when `network` is set.",
+          "type": "string"
+        },
+        "typed_data": {
+          "description": "For `typed_data`: the object you passed to eth_signTypedData_v4 (`types`, `primaryType`, `domain`, `message`)."
+        }
+      },
+      "required": [
+        "kind",
+        "signature"
+      ],
+      "title": "VerifyInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "hash": {
+          "description": "The 32-byte digest that was signed.",
+          "type": "string"
+        },
+        "scheme": {
+          "description": "`ecrecover` or `eip1271`.",
+          "type": "string"
+        },
+        "signer": {
+          "description": "Account the signature recovers to (EIP-55). Absent for a contract-wallet signature that does not recover.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "valid": {
+          "description": "With `address`: whether the signature belongs to it. Without: whether a signer could be recovered.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "valid",
+        "hash",
+        "scheme",
+        "summary"
+      ],
+      "title": "VerifyOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.storage.slot@1": {
+    "input": {
+      "$defs": {
+        "Step": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "description": "`mapping(K => V)`: slot = keccak256(key . slot). Value types are padded to 32 bytes; `string` and `bytes` keys are hashed as is.",
+              "properties": {
+                "key": {
+                  "description": "The key: integers as strings, addresses and bytes as 0x hex."
+                },
+                "key_type": {
+                  "description": "Solidity key type, for example `address`, `uint256`, `bytes32` or `string`.",
+                  "type": "string"
+                },
+                "op": {
+                  "const": "mapping",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "op",
+                "key_type",
+                "key"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "description": "Dynamic array `T[]`: slot = keccak256(slot) + index * element_slots.",
+              "properties": {
+                "element_slots": {
+                  "default": 1,
+                  "description": "32-byte slots one element takes. Default 1.",
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "index": {
+                  "description": "Element index.",
+                  "type": "string"
+                },
+                "op": {
+                  "const": "dynamic_array",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "op",
+                "index"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "description": "Fixed array `T[n]`: slot + index * element_slots.",
+              "properties": {
+                "element_slots": {
+                  "default": 1,
+                  "format": "uint64",
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "index": {
+                  "type": "string"
+                },
+                "op": {
+                  "const": "fixed_array",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "op",
+                "index"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "description": "Struct member that starts `offset` slots after the struct.",
+              "properties": {
+                "offset": {
+                  "description": "Slots between the struct's first slot and the member's first slot.",
+                  "type": "string"
+                },
+                "op": {
+                  "const": "struct",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "op",
+                "offset"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "base_slot": {
+          "description": "Slot of the variable as declared, a decimal string or 0x hex.",
+          "type": "string"
+        },
+        "path": {
+          "default": [],
+          "description": "Steps from the variable to the value you want. Empty returns the base slot.",
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "base_slot"
+      ],
+      "title": "SlotInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "SlotStep": {
+          "properties": {
+            "op": {
+              "type": "string"
+            },
+            "slot": {
+              "description": "Slot after this step, 32 bytes of 0x hex.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "slot"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "slot": {
+          "description": "The final slot, 32 bytes of 0x hex: use it with eth_getStorageAt.",
+          "type": "string"
+        },
+        "steps": {
+          "description": "Slot after each step.",
+          "items": {
+            "$ref": "#/$defs/SlotStep"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "slot",
+        "steps"
+      ],
+      "title": "SlotOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.tx.batch@1": {
+    "input": {
+      "$defs": {
+        "BatchCall": {
+          "additionalProperties": false,
+          "properties": {
+            "allow_failure": {
+              "default": false,
+              "description": "Multicall3 only: let the batch continue when this call reverts. Default false.",
+              "type": "boolean"
+            },
+            "data": {
+              "default": null,
+              "description": "Calldata, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "to": {
+              "description": "Target contract.",
+              "type": "string"
+            },
+            "value": {
+              "default": null,
+              "description": "Ether to send with the call, in wei. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "to"
+          ],
+          "type": "object"
+        },
+        "Format": {
+          "oneOf": [
+            {
+              "const": "multicall3",
+              "description": "Multicall3 `aggregate3` (or `aggregate3Value` when any call has a value).",
+              "type": "string"
+            },
+            {
+              "const": "safe_multisend",
+              "description": "Safe `multiSend(bytes)` with the packed transaction list, all `CALL` operations.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "calls": {
+          "items": {
+            "$ref": "#/$defs/BatchCall"
+          },
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/Format"
+        }
+      },
+      "required": [
+        "format",
+        "calls"
+      ],
+      "title": "BatchInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "call_count": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "calldata": {
+          "description": "Calldata for the batch, 0x hex.",
+          "type": "string"
+        },
+        "selector": {
+          "description": "Selector of the batch function.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "to": {
+          "description": "Contract to call. Present for Multicall3; a Safe sends `multiSend` to its MultiSend contract by delegatecall.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Total ether the batch needs, in wei.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "calldata",
+        "selector",
+        "value",
+        "call_count",
+        "summary"
+      ],
+      "title": "BatchOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.tx.decode@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "JSON ABI of the called contract (array, one fragment, or an artifact with `abi`). Without it, only ERC-20 transfer, approve and transferFrom are recognized."
+        },
+        "calldata": {
+          "description": "Bare calldata (0x hex) to decode without a transaction around it.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tx": {
+          "description": "Signed raw transaction as 0x hex, as returned by eth_getRawTransactionByHash or a signer. Send this or `calldata`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "TxDecodeInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "AccessListEntry": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "storage_keys": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "address",
+            "storage_keys"
+          ],
+          "type": "object"
+        },
+        "AuthorizationEntry": {
+          "properties": {
+            "address": {
+              "description": "Contract the authority delegates its code to.",
+              "type": "string"
+            },
+            "authority": {
+              "description": "Account that signed the authorization, recovered from its signature. Absent when it does not recover (such an entry is skipped on chain).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "chain_id": {
+              "description": "Chain id the authorization is valid on; `0` means any chain.",
+              "type": "string"
+            },
+            "nonce": {
+              "type": "string"
+            },
+            "r": {
+              "type": "string"
+            },
+            "s": {
+              "type": "string"
+            },
+            "y_parity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "chain_id",
+            "address",
+            "nonce",
+            "y_parity",
+            "r",
+            "s"
+          ],
+          "type": "object"
+        },
+        "DecodedArg": {
+          "description": "One decoded argument.",
+          "properties": {
+            "name": {
+              "description": "Parameter name from the ABI, empty when the ABI has none.",
+              "type": "string"
+            },
+            "type": {
+              "description": "Canonical Solidity type, tuples written as `(t1,t2)`.",
+              "type": "string"
+            },
+            "value": {
+              "description": "Value: integers as decimal strings, bytes as 0x hex, tuples and arrays as arrays."
+            }
+          },
+          "required": [
+            "name",
+            "type",
+            "value"
+          ],
+          "type": "object"
+        },
+        "DecodedCall": {
+          "description": "Calldata decoded against a function.",
+          "properties": {
+            "args": {
+              "description": "Decoded arguments in order. Empty when the selector did not match.",
+              "items": {
+                "$ref": "#/$defs/DecodedArg"
+              },
+              "type": "array"
+            },
+            "function": {
+              "description": "Function name, when the selector matched.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "matched_by": {
+              "description": "Where the function came from: `abi` (the ABI you sent) or `erc20` (built-in ERC-20 signatures).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selector": {
+              "description": "First 4 bytes of the calldata.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "Canonical signature, for example `transfer(address,uint256)`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "selector",
+            "args"
+          ],
+          "type": "object"
+        },
+        "DecodedTx": {
+          "properties": {
+            "access_list": {
+              "description": "Typed transactions only.",
+              "items": {
+                "$ref": "#/$defs/AccessListEntry"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "authorization_list": {
+              "description": "EIP-7702 only.",
+              "items": {
+                "$ref": "#/$defs/AuthorizationEntry"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "blob_versioned_hashes": {
+              "description": "EIP-4844 only.",
+              "items": {
+                "type": "string"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "chain_id": {
+              "description": "Absent for legacy transactions signed without EIP-155 replay protection.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "contract_creation": {
+              "type": "boolean"
+            },
+            "data": {
+              "description": "Calldata, or init code for contract creation.",
+              "type": "string"
+            },
+            "from": {
+              "description": "Sender recovered from the signature (EIP-55).",
+              "type": "string"
+            },
+            "gas_limit": {
+              "type": "string"
+            },
+            "gas_price": {
+              "description": "Legacy and EIP-2930 only, in wei.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "has_blob_sidecar": {
+              "description": "EIP-4844 only: true when the input carried the blobs sidecar (network form).",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "hash": {
+              "description": "Transaction hash.",
+              "type": "string"
+            },
+            "max_fee_per_blob_gas": {
+              "description": "EIP-4844 only.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_fee_per_gas": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_priority_fee_per_gas": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "type": "string"
+            },
+            "signature": {
+              "$ref": "#/$defs/TxSignature"
+            },
+            "to": {
+              "description": "Recipient; absent for contract creation.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "type": {
+              "description": "`legacy`, `eip2930`, `eip1559`, `eip4844` or `eip7702`.",
+              "type": "string"
+            },
+            "type_id": {
+              "description": "EIP-2718 type byte: 0 for legacy.",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "value": {
+              "description": "Value in wei.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "type_id",
+            "hash",
+            "from",
+            "contract_creation",
+            "nonce",
+            "gas_limit",
+            "value",
+            "data",
+            "signature"
+          ],
+          "type": "object"
+        },
+        "TxSignature": {
+          "properties": {
+            "r": {
+              "type": "string"
+            },
+            "s": {
+              "type": "string"
+            },
+            "v": {
+              "description": "`v` as it appears on the wire: 27/28 or EIP-155 (`chain_id * 2 + 35 + y_parity`) for legacy, the y parity for typed transactions.",
+              "type": "string"
+            },
+            "y_parity": {
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "r",
+            "s",
+            "y_parity",
+            "v"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "call": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecodedCall"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The decoded call. Absent for plain transfers and contract creation."
+        },
+        "summary": {
+          "description": "One line for agents.",
+          "type": "string"
+        },
+        "transaction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DecodedTx"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The transaction, when `tx` was sent."
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "title": "TxDecodeOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.uniswap-v4.hook-salt@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "deployer": {
+          "description": "Account that sends the CREATE2 (the factory or the CREATE2 deployer proxy).",
+          "type": "string"
+        },
+        "flags": {
+          "description": "Permissions the hook uses, by `Hooks.sol` name, for example `beforeSwap`.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "init_code": {
+          "description": "The init code itself, 0x hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "init_code_hash": {
+          "description": "keccak256 of the init code (creation bytecode plus constructor arguments), 0x hex. Send this or `init_code`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "max_iterations": {
+          "default": null,
+          "description": "Salts to try. Default 40000, at most 200000. Each has a 1 in 16384 chance.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_salt": {
+          "default": null,
+          "description": "First salt to try, a number. Default 0. Use `next_salt` from a failed search to continue.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "deployer",
+        "flags"
+      ],
+      "title": "SaltInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "address": {
+          "description": "The hook address the salt gives (EIP-55).",
+          "type": "string"
+        },
+        "flag_bits": {
+          "description": "The flag bits of that address, as hex.",
+          "type": "string"
+        },
+        "init_code_hash": {
+          "type": "string"
+        },
+        "iterations": {
+          "description": "Salts tried, including the one that matched.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "salt": {
+          "description": "The salt as 32 bytes, 0x hex, for the CREATE2 call.",
+          "type": "string"
+        },
+        "salt_number": {
+          "description": "The salt as a number (decimal string).",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "salt",
+        "salt_number",
+        "address",
+        "flag_bits",
+        "iterations",
+        "init_code_hash",
+        "summary"
+      ],
+      "title": "SaltOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  }
+}

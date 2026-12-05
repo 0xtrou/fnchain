@@ -11,6 +11,7 @@ export const MAX_LINES = 999;
 const EXEMPT: { pattern: RegExp; reason: string }[] = [
   { pattern: /(^|\/)(Cargo\.lock|bun\.lock)$/, reason: 'lockfile, written by the package manager' },
   { pattern: /^packages\/docs\/generated\//, reason: 'generated from code by gbx-docs, never edited' },
+  { pattern: /^packages\/docs\/versions\.lock\.json$/, reason: 'released API schemas, written by gbx-docs; grows with every API' },
   { pattern: /^packages\/catalog\/apis\.json$/, reason: 'catalog data, one entry per API (ADR-010)' },
 ];
 
