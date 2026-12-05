@@ -11,12 +11,15 @@ interface Tier { id: string; credits: number | null; quoted?: boolean }
 interface Plan { id: string; benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null; tiers_allowed: string[] }
 interface Benefit { id: string; min_plan: string }
 interface Rarity { id: string; weight: number }
+interface Offer { billing: string; percent_off: number; duration_months: number }
+interface Promotion { id: string; starts_at: string; ends_at: string; plans: string[]; offers: Offer[] }
 interface Reward { id: string; rarity: string; effect: { type: string; benefit?: string; api?: string; tier?: string } }
 
 const tiers = load<{ tiers: Tier[] }>('config/pricing/credit-tiers.json').tiers;
 const plans = load<{ plans: Plan[] }>('config/pricing/plans.json').plans;
 const benefits = load<{ benefits: Benefit[] }>('config/pricing/benefits.json').benefits;
 const gacha = load<{ rarities: Rarity[]; rewards: Reward[] }>('config/pricing/gacha.json');
+const promotions = load<{ promotions: Promotion[] }>('config/pricing/promotions.json').promotions;
 const apis = load<{ apis: { id: string; credit_tier: string }[] }>('docs/catalog/apis.json').apis;
 
 const errors: string[] = [];
@@ -59,8 +62,26 @@ for (const r of gacha.rewards) {
 }
 for (const a of apis) if (!tierIds.has(a.credit_tier)) errors.push(`api ${a.id}: unknown credit_tier ${a.credit_tier}`);
 
+unique('promotions', promotions.map((p) => p.id));
+const byStart = [...promotions].sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+byStart.forEach((p, i) => {
+  const start = Date.parse(p.starts_at), end = Date.parse(p.ends_at);
+  if (Number.isNaN(start) || Number.isNaN(end)) errors.push(`promotion ${p.id}: invalid starts_at or ends_at`);
+  else if (end <= start) errors.push(`promotion ${p.id}: ends_at must be after starts_at`);
+  const prev = byStart[i - 1];
+  if (prev && Date.parse(prev.ends_at) > start) errors.push(`promotion ${p.id}: overlaps ${prev.id}`);
+  for (const id of p.plans) if (!planIds.includes(id)) errors.push(`promotion ${p.id}: unknown plan ${id}`);
+  const billings = p.offers.map((o) => o.billing);
+  if (new Set(billings).size !== billings.length) errors.push(`promotion ${p.id}: one offer per billing period`);
+  for (const o of p.offers) {
+    if (o.billing !== 'monthly' && o.billing !== 'yearly') errors.push(`promotion ${p.id}: unknown billing ${o.billing}`);
+    if (!Number.isInteger(o.percent_off) || o.percent_off < 1 || o.percent_off > 90) errors.push(`promotion ${p.id}: percent_off must be a whole number from 1 to 90`);
+    if (!Number.isInteger(o.duration_months) || o.duration_months < 1) errors.push(`promotion ${p.id}: duration_months must be a positive whole number`);
+  }
+});
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log(`config ok: ${tiers.length} tiers, ${plans.length} plans, ${benefits.length} benefits, ${gacha.rewards.length} gacha rewards, ${apis.length} apis`);
+console.log(`config ok: ${tiers.length} tiers, ${plans.length} plans, ${benefits.length} benefits, ${gacha.rewards.length} gacha rewards, ${promotions.length} promotions, ${apis.length} apis`);

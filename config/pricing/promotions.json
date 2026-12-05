@@ -1,0 +1,17 @@
+{
+  "$comment": "Time-limited discounts on plan prices. Percentages are whole numbers off the monthly list price (plans.json price_usd_month). A yearly offer replaces the standard annual discount; the other annual perks (extra benefit slot, 2x gacha pulls) still apply. Only new subscriptions and upgrades qualify. Times are UTC; ends_at is exclusive.",
+  "promotions": [
+    {
+      "id": "year-end-2026",
+      "name": "Year-end sale",
+      "starts_at": "2026-12-15T00:00:00Z",
+      "ends_at": "2027-01-06T00:00:00Z",
+      "plans": ["lite", "pro", "max"],
+      "new_subscriptions_only": true,
+      "offers": [
+        { "billing": "yearly", "percent_off": 55, "duration_months": 12 },
+        { "billing": "monthly", "percent_off": 35, "duration_months": 3 }
+      ]
+    }
+  ]
+}
