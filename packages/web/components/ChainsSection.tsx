@@ -1,21 +1,24 @@
 import { catalogStats, countWord, joinNames } from "@/lib/catalog-stats";
 import { networkKey } from "@/lib/networks";
 
+const cap = (w: string) => w.charAt(0).toUpperCase() + w.slice(1);
+
 /** Supported chains: what is live, what is being added, and the EVM networks. All numbers come from the catalog. */
 export function ChainsSection() {
   const s = catalogStats();
   const live = s.liveChains.length;
   const building = s.buildingChains.length;
-  const heading = `${live === 1 ? "One chain is live" : `${countWord(live)} chains are live`}, ${countWord(building)} ${building === 1 ? "is" : "are"} being added`;
+  const liveNames = joinNames(s.liveChains.map((c) => c.name));
+  const heading = `${liveNames} ${live === 1 ? "is" : "are"} live. ${cap(countWord(building))} more ${building === 1 ? "chain is" : "chains are"} in the catalog.`;
   return (
     <section id="chains" className="band-alt">
       <div className="wrap section" style={{ gap: 40 }}>
         <div className="stack" style={{ gap: 12, maxWidth: 720 }}>
-          <span className="eyebrow">Supported chains</span>
+          <span className="eyebrow">Chains</span>
           <h2 className="h2">{heading}</h2>
           <p className="lead" style={{ fontSize: 17 }}>
-            {s.live} APIs are live on {joinNames(s.liveChains.map((c) => c.name))}. {s.planned} more are planned
-            {building > 0 ? `, across ${joinNames(s.buildingChains.map((c) => c.name))} and chain-agnostic tools` : ""}.
+            {s.live} APIs run on {liveNames} today. {s.planned} more are specified
+            {building > 0 ? `, including ${joinNames(s.buildingChains.map((c) => c.name))} and cross-chain use` : ""}, and ship as each one passes its test vectors.
           </p>
         </div>
         <div className="chain-grid">
@@ -23,7 +26,7 @@ export function ChainsSection() {
             <article key={c.id} className={`card chain-card ${c.status}`}>
               <div className="chain-top">
                 <h3 className="h3">{c.name}</h3>
-                <span className={`chain-status ${c.status}`}>{c.status === "live" ? "Live" : "In progress"}</span>
+                <span className={`chain-status ${c.status}`}>{c.status === "live" ? "Live" : "Planned"}</span>
               </div>
               <dl className="chain-counts">
                 <div>
@@ -54,7 +57,7 @@ export function ChainsSection() {
                   </ul>
                 </div>
               )}
-              {c.status === "in-progress" && <p className="muted" style={{ fontSize: 14 }}>Support is being added. {c.planned} APIs are planned.</p>}
+              {c.status === "in-progress" && <p className="muted" style={{ fontSize: 14 }}>Not live yet. {c.planned} APIs are specified.</p>}
             </article>
           ))}
         </div>

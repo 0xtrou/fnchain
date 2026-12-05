@@ -12,6 +12,8 @@ import "./styles/skeleton.css";
 import "./styles/sheet.css";
 import "./styles/chains.css";
 import "./styles/blog.css";
+import "./styles/status.css";
+import "./styles/home.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

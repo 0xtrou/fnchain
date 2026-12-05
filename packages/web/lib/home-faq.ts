@@ -1,4 +1,4 @@
-import { catalogStats, countWord, joinNames } from "./catalog-stats";
+import { catalogStats, joinNames } from "./catalog-stats";
 
 /** Questions shown on the home page and published as FAQPage data. Counts come from the catalog. */
 export function homeFaq(): { question: string; answer: string }[] {
@@ -8,23 +8,31 @@ export function homeFaq(): { question: string; answer: string }[] {
   return [
     {
       question: "What is Snapfzz?",
-      answer: `Snapfzz is a set of ready-made blockchain APIs for developers and AI agents. Each API takes an input and returns an output, for example decoding a transaction or verifying a signature. ${s.live} are live today and ${s.planned} more are planned.`,
+      answer: "A set of small blockchain APIs. Each takes JSON and returns JSON: decode a transaction, encode a call, verify a signature, quote a swap. Agents reach them through MCP, and apps call them over HTTP.",
     },
     {
-      question: "Which chains are supported?",
-      answer: `${liveNames} ${s.liveChains.length === 1 ? "is" : "are"} live. ${buildingNames} ${s.buildingChains.length === 1 ? "is" : "are"} being added, which makes ${countWord(s.buildingChains.length)} more.`,
+      question: "Which chains are live?",
+      answer: `${liveNames}, with ${s.live} APIs. ${buildingNames} ${s.buildingChains.length === 1 ? "is" : "are"} in the catalog and not live yet.`,
+    },
+    {
+      question: "Do you ever hold keys or funds?",
+      answer: "No. We never accept, store or log private keys, seed phrases or mnemonics. APIs that build transactions return them unsigned, and you sign with your own wallet.",
+    },
+    {
+      question: "What does a failed call cost?",
+      answer: "Nothing. Credits are charged only when a call succeeds.",
+    },
+    {
+      question: "How does my agent pay?",
+      answer: "When credits run low, the agent gives you a payment link. You pay by card in one step, and the agent's next call works.",
     },
     {
       question: "How do agents connect?",
-      answer: "Add the Snapfzz MCP server URL to Claude, Claude Code, ChatGPT, Codex or any MCP client. You sign in once and set a daily spend limit for that agent. You can also call the HTTP API with an API key.",
+      answer: "Add the MCP server URL to Claude, Claude Code, ChatGPT, Codex or any MCP client. You sign in once and set a daily spend limit for that agent. You can also call the HTTP API with an API key.",
     },
     {
-      question: "Does Snapfzz hold private keys?",
-      answer: "No. The APIs never accept, store or log private keys, seed phrases or mnemonics. APIs that build transactions return them unsigned, and you sign with your own wallet.",
-    },
-    {
-      question: "What happens when a call fails?",
-      answer: "Nothing is charged. Credits are taken only when a call succeeds.",
+      question: "Where do I see uptime?",
+      answer: "On the status page at /status, which shows the last 30 days for every component.",
     },
   ];
 }
