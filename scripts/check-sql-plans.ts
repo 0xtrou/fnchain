@@ -116,6 +116,9 @@ const DO_FILE = 'packages/billing/workers/account/src/do_account.rs';
  */
 const DYNAMIC: { match: string; reason: string }[] = [
   { match: 'SELECT {select} FROM usage_call WHERE {}{tail}', reason: 'audit log filters (packages/usage/core/src/logs.rs): fixed text, numbered parameters, always account_id = ?1 and ts >= ?2, which usage_call_account_time serves' },
+  { match: 'SELECT {TICKET_COLS} FROM feedback WHERE id = ?', reason: 'one ticket by primary key (packages/feedback/workers/feedback/src/tickets.rs); {TICKET_COLS} is a constant column list' },
+  { match: 'FROM feedback WHERE {} ORDER BY {col} {dir}, id {dir} LIMIT ?', reason: 'ticket list (packages/feedback/core/src/tickets.rs): the account list is served by feedback_account_recent (account_id, last_message_at, id), the team sync by feedback_updated (updated_at, id)' },
+  { match: 'SELECT {col} AS key, COUNT(*) AS n FROM feedback WHERE {} GROUP BY {col}', reason: 'ticket facet counts (packages/feedback/core/src/tickets.rs): always account_id = ?, served by feedback_account_recent; groups are a handful of statuses or kinds' },
 ];
 
 /**
