@@ -3,8 +3,11 @@
 
 pub mod cbor;
 pub mod errors;
+#[cfg(target_arch = "wasm32")]
+mod no_random;
 pub mod oauth;
 pub mod passkey;
+pub mod social;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
