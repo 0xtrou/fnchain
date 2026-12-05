@@ -8,6 +8,7 @@
         "@commitlint/cli": "19.8.1",
         "@commitlint/config-conventional": "19.8.1",
         "@types/bun": "1.2.21",
+        "husky": "9.1.7",
         "typescript": "5.9.2",
       },
     },
@@ -17,6 +18,10 @@
     },
     "packages/design-system": {
       "name": "@gumpbox-api/design-system",
+      "version": "0.1.0",
+    },
+    "packages/docs": {
+      "name": "@gumpbox-api/docs",
       "version": "0.1.0",
     },
     "packages/pricing": {
@@ -66,6 +71,8 @@
     "@gumpbox-api/catalog": ["@gumpbox-api/catalog@workspace:packages/catalog"],
 
     "@gumpbox-api/design-system": ["@gumpbox-api/design-system@workspace:packages/design-system"],
+
+    "@gumpbox-api/docs": ["@gumpbox-api/docs@workspace:packages/docs"],
 
     "@gumpbox-api/pricing": ["@gumpbox-api/pricing@workspace:packages/pricing"],
 
@@ -138,6 +145,8 @@
     "git-raw-commits": ["git-raw-commits@4.0.0", "", { "dependencies": { "dargs": "^8.0.0", "meow": "^12.0.1", "split2": "^4.0.0" }, "bin": { "git-raw-commits": "cli.mjs" } }, "sha512-ICsMM1Wk8xSGMowkOmPrzo2Fgmfo4bMHLNX6ytHjajRJUqvHOw/TFapQ+QG75c3X/tTDDhOSRPGC52dDbNM8FQ=="],
 
     "global-directory": ["global-directory@4.0.1", "", { "dependencies": { "ini": "4.1.1" } }, "sha512-wHTUcDUoZ1H5/0iVqEudYW4/kAlN5cZ3j/bXn0Dpbizl9iaUVeWSHqiOjsgk6OW2bkLclbBjzewBz6weQ1zA2Q=="],
+
+    "husky": ["husky@9.1.7", "", { "bin": { "husky": "bin.js" } }, "sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA=="],
 
     "import-fresh": ["import-fresh@3.3.1", "", { "dependencies": { "parent-module": "^1.0.0", "resolve-from": "^4.0.0" } }, "sha512-TR3KfrTZTYLPB6jUjfx6MF9WcWrHL9su5TObK4ZkYgBdWKPOFoSoQIdEuTuR82pmtxH2spWG9h6etwfr1pLBqQ=="],
 
