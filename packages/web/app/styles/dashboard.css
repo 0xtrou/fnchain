@@ -79,13 +79,38 @@
 .quote .line { display: flex; justify-content: space-between; gap: 12px; }
 .quote .total { font-weight: 600; font-size: 16px; border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
 .benefit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 12px; }
-.benefit { display: flex; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--card); }
+.benefit { --mx: 50%; --my: 50%; --fo: 0; position: relative; display: flex; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; background: var(--card); overflow: hidden; }
 .benefit.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .benefit.locked { opacity: 0.55; cursor: not-allowed; }
-.benefit.static { cursor: default; }
-.benefit input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ink); flex: none; }
+.benefit input { margin-top: 10px; width: 16px; height: 16px; accent-color: var(--ink); flex: none; }
 .benefit b { font-weight: 500; font-size: 14px; }
 .benefit span.d { font-size: 13px; color: var(--muted); display: block; }
+.b-ico { width: 36px; height: 36px; border-radius: 10px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: var(--bg3); color: var(--ink); transition: background-color var(--t-base) var(--ease), color var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
+.b-ico svg { width: 18px; height: 18px; }
+.b-body { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.benefit .badge { margin-top: 0; }
+.benefit.on .b-ico { background: color-mix(in srgb, var(--brand) 18%, var(--bg)); color: var(--brand); }
+
+/* Perk cards on the page: icon and state on top, then name and description. They rise in one after another and follow the pointer. */
+.benefit.static { flex-direction: column; align-items: stretch; gap: 4px; cursor: default; animation: perk-in 420ms var(--ease) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+.benefit.static .b-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.benefit.static::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--fo); transition: opacity var(--t-base) var(--ease); background: radial-gradient(240px circle at var(--mx) var(--my), color-mix(in srgb, var(--brand) 14%, transparent), transparent 70%); }
+.benefit.static:not(.locked) { transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), border-color var(--t-base) var(--ease); }
+.benefit.static:not(.locked):hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1); border-color: var(--line2); }
+.benefit.static.on:not(.locked):hover { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink), 0 10px 28px rgba(0, 0, 0, 0.1); }
+:root[data-theme="dark"] .benefit.static:not(.locked):hover { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5); }
+:root[data-theme="dark"] .benefit.static.on:not(.locked):hover { box-shadow: inset 0 0 0 1px var(--ink), 0 10px 28px rgba(0, 0, 0, 0.5); }
+.benefit.static:not(.locked):hover .b-ico { transform: scale(1.08) rotate(-4deg); }
+@keyframes perk-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: none; } }
+
+/* Perk slots: a count and one pip per slot. A pick fills its pip with a pop. */
+.perk-hud { display: flex; align-items: center; gap: 24px; padding: 18px 20px; flex-wrap: wrap; }
+.perk-count { display: flex; flex-direction: column; gap: 2px; min-width: 150px; }
+.perk-pips { list-style: none; margin: 0; padding: 0; display: flex; gap: 10px; flex: 1; min-width: 0; }
+.pip { width: 40px; height: 40px; border-radius: 12px; border: 1.5px dashed var(--line2); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.pip.on { border: 1.5px solid var(--brand); background: color-mix(in srgb, var(--brand) 12%, var(--bg)); animation: pip-pop 520ms cubic-bezier(0.2, 1.5, 0.4, 1) backwards; animation-delay: calc(var(--i, 0) * 90ms + 120ms); }
+.pip.on .b-ico { background: transparent; color: var(--brand); }
+@keyframes pip-pop { 0% { opacity: 0; transform: scale(0.4); } 100% { opacity: 1; transform: none; } }
 .btn.danger-solid { background: var(--bad); border-color: var(--bad); color: #fff; }
 .bar-track { height: 6px; background: var(--bg3); border-radius: 9px; overflow: hidden; }
 .bar-track > div { height: 6px; background: var(--ink); border-radius: 9px; }
@@ -129,3 +154,10 @@
 .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px 24px; margin: 0; }
 .kv dt { font-size: 13px; color: var(--muted); }
 .kv dd { margin: 2px 0 0; font-size: 15px; word-break: break-word; }
+.sk-root .benefit.static, .sk-root .gslot { animation: none; }
+@media (max-width: 640px) {
+  .perk-hud { gap: 14px 16px; }
+  .perk-count { flex: 1 1 130px; min-width: 0; }
+  .perk-pips { flex: 0 0 auto; }
+  .perk-hud > :last-child { flex: 1 1 100%; }
+}

@@ -205,14 +205,13 @@ export function ConnRowSkeleton() {
   );
 }
 
-/** One .benefit card of the perks grid. */
+/** One .benefit card of the perks grid: the icon block, then the real name and description painted over. */
 export function BenefitSkeleton({ name, description }: { name: string; description: string }) {
   return (
     <li className="benefit static">
-      <span>
-        <b><SkInk>{name}</SkInk></b>
-        <span className="d"><SkInk>{description}</SkInk></span>
-      </span>
+      <span className="b-top"><Skeleton w={36} h={36} r={10} /></span>
+      <b><SkInk>{name}</SkInk></b>
+      <span className="d"><SkInk>{description}</SkInk></span>
     </li>
   );
 }

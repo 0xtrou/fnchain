@@ -1,64 +1,40 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { pullDraws } from "@/app/app/actions";
 import type { DrawState, Pull } from "@/lib/api/types";
+import { pointerLeave, pointerMove, useCountUp } from "@/lib/fx";
+import { Burst } from "./Burst";
 
-export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; span: number; icon: string; kind: string; no: number; total: number };
-export type RarityView = { id: string; name: string; weight: number; color: string; from: string; to: string; glow: string };
+export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; icon: string; kind: string; no: number; total: number };
+export type RarityView = { id: string; name: string; weight: number; color: string };
+type Named = Pull & { rarityLabel: string; rewardName: string };
 
-type CardProps = { name: string; rarity: string; rarityLabel: string; icon: string; r: RarityView; kind: string; no: number; total: number; symbol: string; big?: boolean };
+const fallbackIcon = "M12 5v14M5 12h14";
 
-/** Pokemon-style card: gold frame, name bar with an energy badge, art window, text box, number and rarity mark.
- *  Foil follows the pointer on epic and legendary (and a little on rare). */
-function GameCard({ name, rarityLabel, icon, r, kind, no, total, symbol, big, rarity }: CardProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  function move(e: React.PointerEvent<HTMLDivElement>) {
-    const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const b = el.getBoundingClientRect();
-    const x = (e.clientX - b.left) / b.width;
-    const y = (e.clientY - b.top) / b.height;
-    el.style.setProperty("--mx", `${Math.round(x * 100)}%`);
-    el.style.setProperty("--my", `${Math.round(y * 100)}%`);
-    el.style.setProperty("--ry", `${((x - 0.5) * 18).toFixed(1)}deg`);
-    el.style.setProperty("--rx", `${((0.5 - y) * 18).toFixed(1)}deg`);
-    el.style.setProperty("--fo", "1");
-  }
-  function leave() {
-    const el = ref.current;
-    if (!el) return;
-    for (const k of ["--mx", "--my", "--rx", "--ry", "--fo"]) el.style.removeProperty(k);
-  }
+/** Trading card: rarity frame, art window with the reward icon, name and kind. Rarer cards glow, shimmer and catch the light. */
+function GameCard({ t, color, name, rarity, rarityLabel }: { t: TileView | undefined; color: string; name: string; rarity: string; rarityLabel: string }) {
+  const icon = t?.icon ?? fallbackIcon;
   return (
-    <div
-      ref={ref}
-      onPointerMove={move}
-      onPointerLeave={leave}
-      className={`pcard r-${rarity}${big ? " big" : ""}`}
-      style={{ "--c1": r.from, "--c2": r.to, "--glow": r.glow } as React.CSSProperties}
-    >
+    <div className={`pcard r-${rarity}`} style={{ "--rc": color } as CSSProperties} onPointerMove={(e) => pointerMove(e, 8)} onPointerLeave={pointerLeave}>
       <div className="pc-in">
-        <div className="pc-name">
-          <span className="pc-stage">{rarityLabel}</span>
-          <b>{name}</b>
-          <span className="pc-energy" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
-          </span>
-        </div>
         <div className="pc-art">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
-          <i className="pc-sparkle" aria-hidden="true" />
+          <span className="pc-rar"><i aria-hidden="true" />{rarityLabel}</span>
+          {t && <span className="pc-no num">{String(t.no).padStart(2, "0")}/{String(t.total).padStart(2, "0")}</span>}
+          <span className="pc-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
+          </span>
+          <i className="pc-spark s1" aria-hidden="true" />
+          <i className="pc-spark s2" aria-hidden="true" />
+          <i className="pc-spark s3" aria-hidden="true" />
         </div>
-        <div className="pc-kind">{kind}</div>
-        <div className="pc-text">{name}. Added to your account right away.</div>
-        <div className="pc-foot">
-          <span>{String(no).padStart(2, "0")}/{String(total).padStart(2, "0")}</span>
-          <span className="pc-mark" aria-label={rarityLabel}>{symbol}</span>
+        <div className="pc-info">
+          <b>{name}</b>
+          <span>{t?.kind ?? "Reward"}</span>
         </div>
       </div>
-      <i className="pc-foil" aria-hidden="true" />
+      <i className="pc-shine" aria-hidden="true" />
       <i className="pc-glare" aria-hidden="true" />
     </div>
   );
@@ -71,12 +47,28 @@ function FlipCard({ delay, children }: { delay: number; children: React.ReactNod
     return () => clearTimeout(t);
   }, [delay]);
   return (
-    <div className={up ? "flip up" : "flip"}>
+    <div className={up ? "flip is-up" : "flip"}>
       <div className="flip-in">
-        <div className="gback" aria-hidden="true"><span className="mark" style={{ width: 56, height: 56, borderRadius: 14 }} /></div>
+        <div className="gback" aria-hidden="true"><span className="mark" /></div>
         <div className="gfront">{children}</div>
       </div>
     </div>
+  );
+}
+
+function Odds({ rarities, guaranteeLabel }: { rarities: RarityView[]; guaranteeLabel: string | null }) {
+  return (
+    <section className="card panel odds" aria-label="Odds">
+      <div className="odds-bar" aria-hidden="true">
+        {rarities.map((r, i) => <span key={r.id} style={{ flexGrow: r.weight, background: r.color, animationDelay: `${i * 70}ms` }} />)}
+      </div>
+      <ul className="odds-list">
+        {rarities.map((r) => (
+          <li key={r.id}><span className="d" style={{ background: r.color }} /><span>{r.name}</span><b className="num">{r.weight}%</b></li>
+        ))}
+      </ul>
+      {guaranteeLabel && <p className="muted" style={{ fontSize: 14 }}>Your plan: {guaranteeLabel} each month</p>}
+    </section>
   );
 }
 
@@ -92,23 +84,24 @@ export function DrawsExperience({
   rarities: RarityView[];
   initial: DrawState;
   guaranteeLabel: string | null;
-  history: (Pull & { rarityLabel: string; rewardName: string })[];
+  history: Named[];
   maxBatch: number;
 }) {
   const [state, setState] = useState(initial);
   const [odds, setOdds] = useState(false);
-  const [results, setResults] = useState<(Pull & { rarityLabel: string; rewardName: string })[] | null>(null);
+  const [results, setResults] = useState<Named[] | null>(null);
+  const [revealedFor, setRevealedFor] = useState<Named[] | null>(null);
+  const [hist, setHist] = useState<{ p: Named; fresh: boolean }[]>(() => history.map((p) => ({ p, fresh: false })));
   const [spinning, setSpinning] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const doneRef = useRef<HTMLButtonElement>(null);
-  // Common, rare, epic, legendary get a circle, a diamond, a star and two stars, as on trading cards.
-  const symbolOf = (id: string) => ["●", "◆", "★", "★★"][Math.max(0, rarities.findIndex((x) => x.id === id))] ?? "●";
   const byId = Object.fromEntries(rarities.map((r) => [r.id, r]));
+  const rank = (id: string) => rarities.findIndex((x) => x.id === id);
   const label = Object.fromEntries(tiles.map((t) => [t.id, t.name]));
   const rarityLabel = Object.fromEntries(rarities.map((r) => [r.id, r.name]));
 
-  // Shuffle a highlight across the tiles while the server decides.
+  // Shuffle a highlight across the cards while the server decides.
   useEffect(() => {
     if (!pending) return;
     let i = 0;
@@ -122,111 +115,105 @@ export function DrawsExperience({
     };
   }, [pending, tiles]);
 
+  const best = results ? [...results].sort((a, b) => rank(b.rarity) - rank(a.rarity))[0] : null;
+  const bestIdx = results && best ? results.indexOf(best) : 0;
+  const bestRank = best ? rank(best.rarity) : 0;
+
   useEffect(() => {
-    if (results) doneRef.current?.focus();
-  }, [results]);
+    if (!results) return;
+    doneRef.current?.focus();
+    const t = setTimeout(() => setRevealedFor(results), 500 + bestIdx * 280 + 450);
+    return () => clearTimeout(t);
+  }, [results, bestIdx]);
 
   function draw(count: number) {
     setError(null);
     start(async () => {
       const [r] = await Promise.all([pullDraws(count), new Promise((res) => setTimeout(res, 900))]);
       if (r.ok) {
+        const named = r.data.pulls.map((p) => ({ ...p, rarityLabel: rarityLabel[p.rarity] ?? p.rarity, rewardName: label[p.reward.id] ?? p.reward.name }));
         setState(r.data.draws);
-        setResults(r.data.pulls.map((p) => ({ ...p, rarityLabel: rarityLabel[p.rarity] ?? p.rarity, rewardName: label[p.reward.id] ?? p.reward.name })));
+        setResults(named);
+        setHist((h) => [...named.slice().reverse().map((p) => ({ p, fresh: true })), ...h.map((x) => ({ ...x, fresh: false }))]);
       } else setError(r.message);
     });
   }
 
-  const best = results ? [...results].sort((a, b) => rarities.findIndex((x) => x.id === b.rarity) - rarities.findIndex((x) => x.id === a.rarity))[0] : null;
-  const bestR = best ? byId[best.rarity] : null;
+  const bestColor = best ? byId[best.rarity]?.color ?? "var(--brand)" : "var(--brand)";
+  const revealed = results !== null && revealedFor === results;
   const toLegendary = Math.max(0, state.legendary_hard_pity - state.pity);
+  const pityPct = Math.min(100, (state.pity / Math.max(1, state.legendary_hard_pity)) * 100);
   const batch = Math.min(maxBatch, state.pulls_available);
+  const left = useCountUp(state.pulls_available);
+  const pity = useCountUp(state.pity);
 
   return (
-    <div className="draws-page" data-theme="dark">
-      <div className="wrap draws-top">
-        <Link href="/app/billing" className="draws-back">‹ Billing</Link>
-        <span style={{ flex: 1 }} />
-        <button type="button" className="draws-odds-btn" aria-expanded={odds} onClick={() => setOdds((v) => !v)}>Odds</button>
+    <>
+      <div className="page-head">
+        <div><h1>Draws</h1><p>Extra credits, free jobs and perk trials. Rewards apply to your account right away.</p></div>
+        <button type="button" className="btn sm" aria-expanded={odds} onClick={() => setOdds((v) => !v)}>Odds</button>
       </div>
+      {odds && <Odds rarities={rarities} guaranteeLabel={guaranteeLabel} />}
 
-      <div className="wrap draws-body">
-        <div className="draws-board">
-          <div className="draws-title">
-              <span className="mark" aria-hidden="true" style={{ width: 32, height: 32, borderRadius: 9 }} />
-              <h1 className="dh">Monthly<br /><span>draws</span></h1>
-              <span className="draws-sub">Extra credits, free jobs and perk trials. Rewards apply to your account right away.</span>
+      <div className="draws-cards">
+        {tiles.map((t, i) => (
+          <div key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`} style={{ "--i": i } as CSSProperties}>
+            <GameCard t={t} color={byId[t.rarity]?.color ?? "#888"} name={t.name} rarity={t.rarity} rarityLabel={t.rarityLabel} />
           </div>
-          <div className="draws-cards">
-            {tiles.map((t) => {
-              const r = byId[t.rarity]!;
-              return (
-                <div key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`}>
-                  <GameCard name={t.name} rarity={t.rarity} rarityLabel={t.rarityLabel} icon={t.icon} r={r} kind={t.kind} no={t.no} total={t.total} symbol={symbolOf(t.rarity)} />
-                </div>
-              );
-            })}
+        ))}
+      </div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+
+      <div className="card draws-hud">
+        <div className="hud-left"><span className="fl">Draws left</span><span className="fv num">{left}</span></div>
+        <div className="hud-pity">
+          <div className="hud-pity-top"><span className="fl">Legendary pity</span><span className="fc num">{pity} of {state.legendary_hard_pity}</span></div>
+          <div className={`pity-track${toLegendary <= state.legendary_hard_pity * 0.2 ? " near" : ""}`} role="img" aria-label={`Legendary within ${toLegendary} draws`}>
+            <span style={{ width: `${pityPct}%` }} />
           </div>
         </div>
-        {odds && (
-          <div className="draws-odds" role="region" aria-label="Odds">
-            {rarities.map((r) => (
-              <span key={r.id}><span className="d" style={{ background: r.color }} />{r.name} {r.weight}%</span>
-            ))}
-            {guaranteeLabel && <span style={{ color: "#A3A3A3" }}>Your plan: {guaranteeLabel} each month</span>}
-          </div>
-        )}
-        {error && <p className="draws-error" role="alert">{error}</p>}
-
-        {history.length > 0 && (
-          <section className="draws-history" aria-labelledby="hist">
-            <h2 id="hist">History</h2>
-            <ul>
-              {history.slice(0, 12).map((p) => (
-                <li key={p.id}>
-                  <span className="d" style={{ background: byId[p.rarity]?.color }} />
-                  <span>{p.rewardName}</span>
-                  <span className="r">{p.rarityLabel}{p.guaranteed ? " · guaranteed" : ""}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
-
-      <div className="draws-barwrap">
-        <div className="draws-bar">
-          <span className="left"><b className="num">{state.pulls_available}</b>draws left</span>
-          <Link href="/pricing" className="db ghost">+ Get more draws</Link>
-          <span className="pity">Legendary within {toLegendary}</span>
-          <button type="button" className="db go" onClick={() => draw(1)} disabled={pending || state.pulls_available < 1}>{pending ? "Drawing…" : "Draw ×1"}</button>
+        <div className="hud-actions">
+          <Link href="/pricing" className="btn">Get more draws</Link>
+          <button type="button" className="btn brand" onClick={() => draw(1)} disabled={pending || state.pulls_available < 1}>{pending ? "Drawing…" : "Draw ×1"}</button>
           {maxBatch > 1 && (
-            <button type="button" className="db alt" onClick={() => draw(batch)} disabled={pending || state.pulls_available < 2}>Draw ×{Math.max(2, batch)}</button>
+            <button type="button" className="btn dark" onClick={() => draw(batch)} disabled={pending || state.pulls_available < 2}>Draw ×{Math.max(2, batch)}</button>
           )}
         </div>
       </div>
 
-      {results && best && bestR && (
+      {hist.length > 0 && (
+        <section className="card panel draws-history" aria-labelledby="hist">
+          <h2 id="hist">History</h2>
+          <ul>
+            {hist.slice(0, 12).map(({ p, fresh }) => (
+              <li key={p.id} className={fresh ? "fresh" : undefined}>
+                <span className="d" style={{ background: byId[p.rarity]?.color }} />
+                <span>{p.rewardName}</span>
+                <span className="r">{p.rarityLabel}{p.guaranteed ? " · guaranteed" : ""}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {results && best && (
         <div className="draws-overlay" onKeyDown={(e) => e.key === "Escape" && setResults(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Draw result" className="draws-result" style={{ "--glow": bestR.glow, "--c1": bestR.from } as React.CSSProperties}>
+          <div role="dialog" aria-modal="true" aria-label="Draw result" className={`draws-result${revealed ? " revealed" : ""}`} style={{ "--rc": bestColor } as CSSProperties}>
+            {revealed && bestRank >= 1 && <Burst color={bestColor} count={[0, 16, 28, 46][Math.min(3, bestRank)]!} seed={results.length * 97 + bestRank} />}
             <div className={results.length > 1 ? "result-cards many" : "result-cards"} aria-live="polite">
-              {results.map((p, i) => {
-                const r = byId[p.rarity]!;
-                const t = tiles.find((x) => x.id === p.reward.id);
-                return (
-                  <FlipCard key={p.id} delay={500 + i * 280}>
-                    <GameCard name={p.rewardName} rarity={p.rarity} rarityLabel={p.rarityLabel} icon={t?.icon ?? "M12 5v14M5 12h14"} r={r} kind={t?.kind ?? "Reward"} no={t?.no ?? 0} total={t?.total ?? tiles.length} symbol={symbolOf(p.rarity)} big={results.length === 1} />
-                  </FlipCard>
-                );
-              })}
+              {results.map((p, i) => (
+                <FlipCard key={p.id} delay={500 + i * 280}>
+                  <GameCard t={tiles.find((x) => x.id === p.reward.id)} color={byId[p.rarity]?.color ?? "#888"} name={p.rewardName} rarity={p.rarity} rarityLabel={p.rarityLabel} />
+                </FlipCard>
+              ))}
             </div>
             <p className="result-note">
               {results.length === 1 ? `${best.rarityLabel}: ${best.rewardName}` : `Best: ${best.rarityLabel}, ${best.rewardName}`}. Added to your account.
             </p>
-            <button ref={doneRef} type="button" className="db go" style={{ width: "100%", maxWidth: 320 }} onClick={() => setResults(null)}>Done</button>
+            <button ref={doneRef} type="button" className="btn dark" style={{ width: "100%", maxWidth: 280 }} onClick={() => setResults(null)}>Done</button>
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
