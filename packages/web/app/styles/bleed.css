@@ -1,0 +1,44 @@
+/* Phones: container blocks (cards, terminals, code, tables, grids) run edge to edge and lose their side borders and
+   corners; their own padding becomes the only inset, so content lines up with the 20px page text margin
+   (.wrap and .app-main). Text and headings keep the page margin. Above 640px nothing here applies. */
+@media (max-width: 640px) {
+  :root { --bleed: 20px; }
+
+  /* Block outside a card: pull it out to the screen edges. */
+  .bleed-m,
+  :is(.wrap, .app-main) .card:not(.card .card, .center-card, .draws-hud, .draws-overlay .card, .demo .card),
+  :is(.wrap, .app-main) :is(.features, .proof, .tabs-box, .spec, .api-list, .tool-list, .toc, .notice, .cta-band, .sale-box, .x402-box, .code-wrap, .tbl-scroll, .table-wrap, .pc-wrap, .pc-grid > .pc):not(.card .notice, .card .tbl-scroll, .tabs-box .code-wrap, .card .code-wrap),
+  :is(.wrap, .app-main) .code:not(.code-wrap .code, .tabs-box .code, .card .code),
+  :is(.wrap, .app-main) .codefig pre:not(.card pre) {
+    margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed));
+  }
+  /* Inside a bleeding card or grid cell (padding 20px): pull the child out to the card edges. */
+  .demo > div > :is(.card, .term),
+  :is(.panel, .blog-feature) > :is(.code, .code-wrap) {
+    margin-left: calc(-1 * var(--bleed)); margin-right: calc(-1 * var(--bleed));
+  }
+
+  /* Shape: no side borders, no corners. */
+  .bleed-m,
+  :is(.wrap, .app-main) .card, :is(.wrap, .app-main) :is(.features, .proof, .tabs-box, .spec, .api-list, .tool-list, .toc, .notice, .cta-band, .sale-box, .x402-box),
+  .demo > div > :is(.card, .term), .term, .code, .codefig pre, .pc, .pc-wrap, .pc-wrap.pop {
+    border-left-width: 0; border-right-width: 0; border-radius: 0;
+  }
+  .center-card, .draws-hud, .draws-overlay .card, dialog .card { border-left-width: 1px; border-right-width: 1px; border-radius: 12px; }
+  .bleed-m { overflow-x: auto; scroll-padding-inline: var(--bleed); }
+
+  /* Inner padding is the only inset. */
+  .step, .pillar, .plan-card, .chain-card, .blog-feature, .panel, .pc, .cta-band, .sale-box, .x402-box, .toc, .notice,
+  .features > div, .proof > div, .demo > div, .st-banner, .st-strip, .st-incident, .st-list-head, .st-comp, .st-fig, .fig, .tbl-head, .perk-hud {
+    padding-left: var(--bleed); padding-right: var(--bleed);
+  }
+  .code { padding-left: var(--bleed); padding-right: var(--bleed); }
+  .code-wrap .code { padding-right: 78px; }
+  .spec > div, .api-list li, .tool-list li { padding-left: var(--bleed); padding-right: var(--bleed); }
+  .pc-wrap.pop { padding-left: 0; padding-right: 0; }
+  .rib { right: 0; }
+  .prose .table-wrap th:first-child, .prose .table-wrap td:first-child { padding-left: var(--bleed); }
+  .prose .table-wrap th:last-child, .prose .table-wrap td:last-child { padding-right: var(--bleed); }
+  .tabs-list { padding-left: 8px; padding-right: 8px; }
+  .tabs-box [role="tabpanel"] > p { padding-left: var(--bleed) !important; padding-right: var(--bleed) !important; }
+}
