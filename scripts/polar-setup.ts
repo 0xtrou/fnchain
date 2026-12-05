@@ -37,7 +37,6 @@ const WEBHOOK_EVENTS = [
   'subscription.canceled',
   'subscription.uncanceled',
   'subscription.revoked',
-  'order.refunded',
   'subscription.past_due',
 ];
 const CHECK = process.argv.includes('--check');
@@ -372,10 +371,19 @@ async function syncWebhook(): Promise<void> {
 
 // ---- Main ----------------------------------------------------------------------------------
 
-const org = (await polar<{ items: { name: string; slug: string }[] }>('GET', '/organizations/')).items;
+const org = (await polar<{ items: { id: string; name: string; slug: string; avatar_url: string | null }[] }>('GET', '/organizations/')).items;
 if (org.length !== 1) throw new Error(`the token must belong to one organization (got ${org.map((o) => o.slug).join(', ')})`);
 if (!SANDBOX && org[0].slug !== 'snapfzz') throw new Error(`the production token must belong to the snapfzz organization (got ${org[0].slug})`);
 log(`organization ${org[0].name}${SANDBOX ? ' (sandbox)' : ''}`);
+
+/** The logo Polar shows at the top of its emails, on checkout and in the portal. */
+const LOGO = 'https://snapfzz.com/brand/snapfzz-api-512.png';
+if (org[0].avatar_url === LOGO) log('ok logo');
+else if (CHECK) log('would set logo');
+else {
+  await polar('PATCH', `/organizations/${org[0].id}`, { avatar_url: LOGO });
+  log('set logo');
+}
 
 const productIds = await syncProducts();
 await syncBenefits(productIds);
