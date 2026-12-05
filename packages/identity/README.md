@@ -16,7 +16,7 @@ Who is calling: people (sessions) and agents or apps (API keys).
 
 ## Rules
 - Keys are `snapfzz_live_` / `snapfzz_test_` + 43 base62 characters. Only `HMAC-SHA256(KEY_PEPPER, key)` is stored. The secret is shown once.
-- Revoking or rolling a key writes `revoked: true` into the KV cache at once. Other locations may serve the old entry until KV propagates (up to 60 s).
+- Revoking or rolling a key writes `revoked: true` into the KV cache at once. Other locations may serve the old entry until it expires (up to 5 minutes, DEC-040).
 - Sessions last 12 hours. Every dashboard request checks the `session` row, so signing out takes effect at once.
 - Magic links work once and last 15 minutes. Each email gets at most 5 links an hour. With `ENVIRONMENT=dev` and `DEV_MODE=1` (both only in `.dev.vars`) the link is returned as `dev_link` instead of emailed; any other environment, including a missing one, mails it or refuses.
 
