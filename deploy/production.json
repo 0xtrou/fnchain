@@ -16,7 +16,7 @@
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://snapfzz.com",
+        "WEB_ORIGIN": "https://platform.snapfzz.com",
         "OAUTH_ISSUER": "https://auth.snapfzz.com",
         "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
         "EMAIL_API_URL": "https://api.resend.com/emails",
@@ -84,7 +84,7 @@
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://snapfzz.com",
+        "WEB_ORIGIN": "https://platform.snapfzz.com",
         "BILLING_ORIGIN": "https://billing.snapfzz.com",
         "POLAR_API_BASE": "https://api.polar.sh"
       },
@@ -146,8 +146,8 @@
       "SNAPFZZ_BILLING_ORIGIN": "https://billing.snapfzz.com",
       "SNAPFZZ_READ_ORIGIN": "https://usage.snapfzz.com",
       "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
-      "SNAPFZZ_WEB_ORIGIN": "https://snapfzz.com",
-      "SNAPFZZ_REDIRECT_HOSTS": "www.snapfzz.com,platform.snapfzz.com"
+      "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
+      "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com"
     }
   }
 }

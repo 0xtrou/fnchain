@@ -30,8 +30,8 @@ bun run --filter @snapfzz-api/web preview     # OpenNext build, runs on workerd 
 | `SNAPFZZ_MOCK` | `1` answers every call from in-memory fixtures. Default in the examples. |
 | `SNAPFZZ_AUTH_ORIGIN`, `SNAPFZZ_BILLING_ORIGIN`, `SNAPFZZ_READ_ORIGIN` | The Workers, see contract section 1. Used when `SNAPFZZ_MOCK` is not `1`. |
 | `SNAPFZZ_API_ORIGIN` | The public API. Docs only. |
-| `SNAPFZZ_WEB_ORIGIN` | This site's origin (`https://snapfzz.com` in production). Used for the host redirect and the mock `dev_link`. |
-| `SNAPFZZ_REDIRECT_HOSTS` | Comma-separated hosts that 301 to `SNAPFZZ_WEB_ORIGIN` (production: `www.snapfzz.com,platform.snapfzz.com`). Empty in dev. |
+| `SNAPFZZ_WEB_ORIGIN` | Origin of the signed-in product (`https://platform.snapfzz.com` in production): `/app`, `/account`, sign-in, OAuth consent, payment. Also the mock `dev_link` base. |
+| `SNAPFZZ_SITE_ORIGIN` | Origin of the public site (`https://snapfzz.com` in production). With both set, middleware sends each path to its host (DEC-037). Unset in dev. |
 | `SNAPFZZ_NOW` | Optional RFC 3339 time. Pretend it is that moment, to preview the year-end sale before 15 Dec. |
 
 ## How it is built
