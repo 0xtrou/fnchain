@@ -14,3 +14,13 @@ Append-only. Format: `YYYY-MM-DD — fact (source or how measured)`.
 - 2026-12-05 — `@opennextjs/cloudflare` 1.20.x supports Next 16 and latest Next 15 (Node runtime). schemars 1.2 emits JSON Schema 2020-12; utoipa 6 and aide 0.15 exist, schemars-1 compatibility unverified.
 - 2026-12-05 — Agent onboarding patterns seen: Helius lets an agent create an account via MCP/CLI and get a key plus credits; Neon lets an agent provision and a person claim within 72 h; Stripe and Mintlify serve `llms.txt` and `.md` for every docs page.
 - 2026-12-05 — MCP clients: Cursor is now **Grok Build** (xAI, announced 2026-11-30; `cursor://` deeplinks still work) and Windsurf is now **Devin Desktop**. ChatGPT custom MCP servers accept OAuth only (no API-key option). Claude needs callbacks `https://claude.ai/api/mcp/auth_callback` and `https://claude.com/api/mcp/auth_callback`, uses only the first `authorization_servers` entry, and times out discovery/DCR/token after 10 s. To serve every popular client, the AS needs both CIMD and DCR, PKCE S256, RFC 8707 `resource`, RFC 9207 `iss`, refresh rotation and loopback redirects on any port. Full matrix: `docs/design/agent-connect-oauth.md`.
+
+## 2026-12-05 — Cloudflare data stores (from developers.cloudflare.com, read 2026-12-05)
+- D1: one writer per database, queries run one at a time (~1,000 q/s at 1 ms, ~10/s at 100 ms); 10 GB per database (fixed); up to 1,000,000 databases per account on Paid; 30-day Time Travel. Read replication (Sessions API, 6 regions, bookmarks) is still **beta** (since 2025-04-10). workers-rs 0.9.0 has `with_session` and `get_bookmark`.
+- Durable Objects (SQLite): 10 GB per object, ~1,000 req/s soft limit, 30-day PITR. No read replicas. workers-rs has no PITR bookmark API.
+- KV: 1 write/s per key, eventual (60 s or more), no read-your-writes.
+- Queues: 5,000 msg/s per queue, 128 KB per message, 14-day retention, at-least-once.
+- Renamed and GA: Pipelines → **Basin Pipelines**, R2 Data Catalog → **Basin Catalog**, R2 SQL → **Basin SQL**. CLI is `wrangler basin`. Pipelines: 1 GB/s per stream; no workers-rs binding (use HTTP ingest).
+- Analytics Engine samples at high volume and keeps 3 months: dashboards only, never billing.
+- Hyperdrive caches reads for 60 s by default and writes do not invalidate the cache; usable from Rust via `tokio-postgres`.
+- Cache API is per data center; Smart Placement is still beta.
