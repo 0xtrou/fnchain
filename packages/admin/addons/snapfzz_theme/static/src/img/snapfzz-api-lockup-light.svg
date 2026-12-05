@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 400">
+<svg x="0" y="40" width="320" height="320" viewBox="0 0 1024 1024"><defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7D8494"/><stop offset=".42" stop-color="#3E4757"/><stop offset="1" stop-color="#1E2330"/></linearGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2A8FA8" stop-opacity=".55"/><stop offset="1" stop-color="#2A8FA8" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gold" x1="0" y1="1" x2="0" y2="0" gradientUnits="userSpaceOnUse" gradientTransform="translate(0 380) scale(1 220)"><stop offset="0" stop-color="#F0B90B"/><stop offset="1" stop-color="#FCD535"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" rx="228" fill="url(#bg)"/>
+<ellipse cx="512" cy="512" rx="330" ry="250" fill="url(#glow)"/><g transform="translate(512 512) scale(1.3) translate(-428 -512)"><path d="M248 372 L372 512 L248 652" fill="none" stroke="#22CBE6" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="none" stroke="url(#gold)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"><path d="M486 392 C458 392 450 404 450 430 L450 462 C450 482 442 494 420 494 C442 494 450 506 450 526 L450 558 C450 584 458 596 486 596"/><path d="M550 392 C578 392 586 404 586 430 L586 462 C586 482 594 494 616 494 C594 494 586 506 586 526 L586 558 C586 584 578 596 550 596"/></g><g fill="#C3CBD3"><circle cx="463" cy="648" r="15"/><circle cx="518" cy="648" r="15"/><circle cx="573" cy="648" r="15"/></g></g></svg>
+<text x="380" y="215" font-family="'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif" font-size="150" font-weight="700" fill="#1E2329">Snapfzz</text>
+<text x="386" y="300" font-family="'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif" font-size="62" font-weight="500" letter-spacing="6" fill="#707A8A">API</text>
+</svg>

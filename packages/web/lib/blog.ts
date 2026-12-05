@@ -2,8 +2,8 @@ export type Post = { slug: string; title: string; date: string; category: "Produ
 
 export const posts: Post[] = [
   {
-    slug: "introducing-the-gumpbox-mcp-server",
-    title: "Introducing the Gumpbox MCP server",
+    slug: "introducing-the-snapfzz-mcp-server",
+    title: "Introducing the Snapfzz MCP server",
     date: "2026-12-05",
     category: "Product",
     summary: "Connect Claude, ChatGPT, Codex or any MCP client with one URL. Your agent searches 99 blockchain APIs and calls the one it needs.",

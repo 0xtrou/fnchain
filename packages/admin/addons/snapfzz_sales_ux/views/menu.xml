@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_gx_sales_home" name="Sales home" parent="snapfzz_admin.menu_snapfzz_root"
+            action="action_gx_sales_home" sequence="1"/>
+  <menuitem id="menu_gx_leads_by_source" name="Leads by source" parent="snapfzz_admin.menu_snapfzz_root"
+            action="action_gx_leads_by_source" sequence="2"/>
+  <menuitem id="menu_gx_won_revenue" name="Won revenue by month" parent="snapfzz_admin.menu_snapfzz_root"
+            action="action_gx_won_revenue" sequence="3"/>
+  <menuitem id="menu_gx_leads" name="All leads" parent="snapfzz_admin.menu_snapfzz_root"
+            action="action_gx_leads" sequence="5"/>
+  <!-- The pipeline shows every lead. Leads come from the platform and have no salesperson, so Odoo's
+       "My pipeline" default would hide them. -->
+  <record id="action_gx_pipeline" model="ir.actions.act_window">
+    <field name="name">Pipeline</field>
+    <field name="res_model">crm.lead</field>
+    <field name="view_mode">kanban,list,form</field>
+    <field name="domain">[('type', '=', 'opportunity')]</field>
+    <field name="context">{'default_type': 'opportunity'}</field>
+    <field name="search_view_id" ref="crm.view_crm_case_opportunities_filter"/>
+  </record>
+  <record id="snapfzz_admin.menu_snapfzz_leads" model="ir.ui.menu">
+    <field name="action" eval="'ir.actions.act_window,%d' % ref('action_gx_pipeline')"/>
+  </record>
+</odoo>

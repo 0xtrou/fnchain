@@ -1371,246 +1371,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "gbx-agents-core"
-version = "0.1.0"
-dependencies = [
- "gbx-shared-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "gbx-agents-mcp"
-version = "0.1.0"
-dependencies = [
- "gbx-agents-core",
- "gbx-identity-core",
- "gbx-shared-core",
- "gbx-shared-edge",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
-name = "gbx-billing-billing"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "gbx-billing-core",
- "gbx-shared-core",
- "gbx-shared-edge",
- "hex",
- "hmac",
- "serde",
- "serde_json",
- "sha2",
- "wasm-bindgen",
- "worker",
-]
-
-[[package]]
-name = "gbx-billing-core"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "gbx-shared-core",
- "hex",
- "hmac",
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "gbx-docs"
-version = "0.1.0"
-dependencies = [
- "gbx-agents-core",
- "gbx-billing-core",
- "gbx-evm-core",
- "gbx-feedback-core",
- "gbx-identity-core",
- "gbx-shared-core",
- "gbx-shared-engine",
- "gbx-usage-core",
- "serde_json",
-]
-
-[[package]]
-name = "gbx-evm-chain"
-version = "0.1.0"
-dependencies = [
- "gbx-evm-core",
- "gbx-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "gbx-evm-core"
-version = "0.1.0"
-dependencies = [
- "alloy-consensus",
- "alloy-dyn-abi",
- "alloy-eips",
- "alloy-json-abi",
- "alloy-primitives",
- "alloy-rlp",
- "alloy-sol-types",
- "futures",
- "gbx-shared-core",
- "gbx-shared-engine",
- "getrandom 0.2.17",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "serde_path_to_error",
-]
-
-[[package]]
-name = "gbx-feedback-core"
-version = "0.1.0"
-dependencies = [
- "gbx-shared-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "gbx-feedback-feedback"
-version = "0.1.0"
-dependencies = [
- "gbx-feedback-core",
- "gbx-shared-core",
- "gbx-shared-edge",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
-name = "gbx-gateway-core"
-version = "0.1.0"
-dependencies = [
- "gbx-shared-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "gbx-gateway-gateway"
-version = "0.1.0"
-dependencies = [
- "futures",
- "gbx-gateway-core",
- "gbx-identity-core",
- "gbx-shared-core",
- "gbx-shared-edge",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
-name = "gbx-identity-auth"
-version = "0.1.0"
-dependencies = [
- "gbx-identity-core",
- "gbx-shared-core",
- "gbx-shared-edge",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
-name = "gbx-identity-core"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "gbx-shared-core",
- "hex",
- "hmac",
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "gbx-shared-core"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "hmac",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2",
- "thiserror",
-]
-
-[[package]]
-name = "gbx-shared-edge"
-version = "0.1.0"
-dependencies = [
- "futures",
- "gbx-shared-core",
- "gbx-shared-engine",
- "getrandom 0.3.4",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
-name = "gbx-shared-engine"
-version = "0.1.0"
-dependencies = [
- "futures",
- "gbx-shared-core",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "thiserror",
-]
-
-[[package]]
-name = "gbx-usage-core"
-version = "0.1.0"
-dependencies = [
- "gbx-shared-core",
- "hex",
- "serde",
- "serde_json",
- "sha2",
-]
-
-[[package]]
-name = "gbx-usage-indexer"
-version = "0.1.0"
-dependencies = [
- "gbx-shared-core",
- "gbx-shared-edge",
- "gbx-usage-core",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
-name = "gbx-usage-read"
-version = "0.1.0"
-dependencies = [
- "gbx-shared-core",
- "gbx-shared-edge",
- "gbx-usage-core",
- "serde",
- "serde_json",
- "worker",
-]
-
-[[package]]
 name = "generic-array"
 version = "0.14.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3007,6 +2767,246 @@ name = "smallvec"
 version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
+
+[[package]]
+name = "snapfzz-agents-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-agents-mcp"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-agents-core",
+ "snapfzz-identity-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-billing-billing"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+ "snapfzz-billing-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-billing-core"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-docs"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "snapfzz-agents-core",
+ "snapfzz-billing-core",
+ "snapfzz-evm-core",
+ "snapfzz-feedback-core",
+ "snapfzz-identity-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-engine",
+ "snapfzz-usage-core",
+]
+
+[[package]]
+name = "snapfzz-evm-chain"
+version = "0.1.0"
+dependencies = [
+ "snapfzz-evm-core",
+ "snapfzz-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-evm-core"
+version = "0.1.0"
+dependencies = [
+ "alloy-consensus",
+ "alloy-dyn-abi",
+ "alloy-eips",
+ "alloy-json-abi",
+ "alloy-primitives",
+ "alloy-rlp",
+ "alloy-sol-types",
+ "futures",
+ "getrandom 0.2.17",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "snapfzz-shared-core",
+ "snapfzz-shared-engine",
+]
+
+[[package]]
+name = "snapfzz-feedback-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-feedback-feedback"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-feedback-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-gateway-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-gateway-gateway"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "serde",
+ "serde_json",
+ "snapfzz-gateway-core",
+ "snapfzz-identity-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-identity-auth"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-identity-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-identity-core"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-shared-core"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hmac",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+]
+
+[[package]]
+name = "snapfzz-shared-edge"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+ "snapfzz-shared-engine",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-shared-engine"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+ "thiserror",
+]
+
+[[package]]
+name = "snapfzz-usage-core"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-usage-indexer"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "snapfzz-usage-core",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-usage-read"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "snapfzz-usage-core",
+ "worker",
+]
 
 [[package]]
 name = "spki"

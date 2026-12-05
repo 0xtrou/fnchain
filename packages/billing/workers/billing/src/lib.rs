@@ -1,4 +1,4 @@
-//! `gbx-billing-billing`: plans, checkout, payment webhooks, draws, benefits,
+//! `snapfzz-billing-billing`: plans, checkout, payment webhooks, draws, benefits,
 //! pay links, the admin API for Odoo, and the `AccountDO` Durable Object.
 //!
 //! One Worker serves the dashboard endpoints (`console-api.md` §4), the admin
@@ -17,14 +17,15 @@ mod provider;
 mod push;
 mod state;
 mod store;
+mod tasks;
 mod webhooks;
 
 pub use do_account::AccountDO;
 
-use gbx_billing_core::view::pricing_view;
-use gbx_shared_core::{ApiError, ApiResult, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_billing_core::view::pricing_view;
+use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, ScheduleContext, ScheduledEvent, event};
 
 pub const DOMAIN: &str = "billing";
@@ -55,34 +56,10 @@ async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Respo
     edge::respond(result, &rid)
 }
 
+/// The platform's only cron trigger: runs the tasks due on this tick (DEC-035).
 #[event(scheduled)]
-async fn scheduled(_event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
-    match run_periods(&env, edge::now_ms()).await {
-        Ok(n) => edge::log(DOMAIN, "periods_run", json!({ "moved": n })),
-        Err(e) => edge::log(DOMAIN, "periods_failed", json!({ "error": e.message })),
-    }
-    if let Err(e) = odoo::flush(&env).await {
-        edge::log(DOMAIN, "odoo_flush_failed", json!({ "error": e.message }));
-    }
-}
-
-/// Move yearly subscriptions into their next month and stop credits for
-/// subscriptions that are no longer in force.
-async fn run_periods(env: &Env, now: i64) -> ApiResult<i64> {
-    let db = push::db(env)?;
-    let mut moved = 0;
-    for sub in store::due_subscriptions(&db, now, 200).await? {
-        match fulfil::run_period(env, &sub, now).await {
-            Ok(true) => moved += 1,
-            Ok(false) => {}
-            Err(e) => edge::log(
-                DOMAIN,
-                "period_failed",
-                json!({ "account_id": sub.account_id, "error": e.message }),
-            ),
-        }
-    }
-    Ok(moved)
+async fn scheduled(event: ScheduledEvent, env: Env, _ctx: ScheduleContext) {
+    tasks::run_due(&env, event.schedule() as i64).await;
 }
 
 fn ok(rid: &str, status: u16, v: &Value) -> ApiResult<Response> {
@@ -101,12 +78,12 @@ async fn route(
         (Method::Get, ["health"]) => ok(
             rid,
             200,
-            &json!({ "ok": true, "version": gbx_shared_core::VERSION }),
+            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
         ),
         (Method::Get, ["v1", "pricing"]) => ok(
             rid,
             200,
-            &pricing_view(gbx_shared_core::pricing::Pricing::get(), edge::now_ms()),
+            &pricing_view(snapfzz_shared_core::pricing::Pricing::get(), edge::now_ms()),
         ),
         (Method::Get, ["v1", "pay", token]) => ok(rid, 200, &pay::info(env, token).await?),
         (Method::Post, ["v1", "pay", token, "checkout"]) => {
@@ -126,8 +103,21 @@ async fn route(
             ok(rid, 200, &admin::payment_link(req, env).await?)
         }
 
-        (Method::Post, ["internal", "billing", "run-periods"]) => {
+        (Method::Get, ["internal", "tasks"]) => {
             edge::require_internal(req, env)?;
+            let list: Vec<Value> = snapfzz_billing_core::tasks::TASKS
+                .iter()
+                .map(|t| json!({ "task_id": t.id, "every_min": t.every_min }))
+                .collect();
+            ok(
+                rid,
+                200,
+                &json!({ "tick_min": snapfzz_billing_core::tasks::TICK_MIN, "tasks": list }),
+            )
+        }
+        (Method::Post, ["internal", "tasks", task_id]) => {
+            edge::require_internal(req, env)?;
+            // `now_ms` lets dev runs move time forward; production always uses the clock.
             let now = req
                 .url()
                 .ok()
@@ -139,7 +129,8 @@ async fn route(
                 .and_then(|v| v.parse::<i64>().ok())
                 .filter(|_| provider::dev_enabled(env))
                 .unwrap_or_else(edge::now_ms);
-            ok(rid, 200, &json!({ "moved": run_periods(env, now).await? }))
+            let out = tasks::run(env, task_id, now).await?;
+            ok(rid, 200, &json!({ "task_id": task_id, "result": out }))
         }
         (_, ["internal", "do", account, mode, call @ ..]) => {
             edge::require_internal(req, env)?;
@@ -187,7 +178,7 @@ async fn passthrough(
         .set("Content-Type", "application/json")
         .map_err(edge::internal("header"))?;
     headers
-        .set("X-Gbx-Account", &name)
+        .set("X-Snapfzz-Account", &name)
         .map_err(edge::internal("header"))?;
     let mut init = worker::RequestInit::new();
     init.with_method(method).with_headers(headers);

@@ -7,10 +7,10 @@ import "./styles/dashboard.css";
 import "./styles/draws.css";
 
 export const metadata: Metadata = {
-  title: { default: "Gumpbox API", template: "%s · Gumpbox API" },
+  title: { default: "Snapfzz API", template: "%s · Snapfzz API" },
   description:
     "Blockchain APIs for developers and AI agents. Decode, build, quote, verify and render on-chain data across EVM, Solana, TON, Sui and Bitcoin. Unsigned transactions only, no private keys.",
-  icons: { icon: "/brand/gumpbox-api-32.png", apple: "/brand/gumpbox-api-180.png" },
+  icons: { icon: "/brand/snapfzz-api-32.png", apple: "/brand/snapfzz-api-180.png" },
 };
 
 export const viewport: Viewport = {
@@ -23,7 +23,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint: the saved choice wins, otherwise the system setting.
-const themeScript = `try{var t=localStorage.getItem("gbx-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("snapfzz-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

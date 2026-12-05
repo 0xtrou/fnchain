@@ -35,7 +35,7 @@ export default async function HomePage() {
             <span className="eyebrow">Your agent</span>
             <pre className="code">
               <span className="c"># Add the server once</span>
-              {"\n"}claude mcp add --transport http gumpbox \{"\n"}  https://mcp.gumpbox.com/mcp{"\n\n"}
+              {"\n"}claude mcp add --transport http snapfzz \{"\n"}  https://mcp.snapfzz.com/mcp{"\n\n"}
               <span className="c"># Then ask in plain language</span>
               {"\n"}&gt; My Solana swap fails with &quot;transaction too large&quot;{"\n\n"}
               <span className="k">search_apis</span>

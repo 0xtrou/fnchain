@@ -1,0 +1,153 @@
+{
+  "$comment": "Production resources and settings (DEC-033, DEC-034). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
+  "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
+  "d1": {
+    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd"
+  },
+  "kv": {
+    "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
+  },
+  "workers": [
+    {
+      "name": "snapfzz-identity-auth",
+      "dir": "packages/identity/workers/auth",
+      "domains": [
+        "auth.snapfzz.com"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "WEB_ORIGIN": "https://platform.snapfzz.com",
+        "OAUTH_ISSUER": "https://auth.snapfzz.com",
+        "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
+        "EMAIL_API_URL": "https://api.resend.com/emails",
+        "EMAIL_FROM": "Snapfzz <no-reply@updates.snapfzz.com>"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "SESSION_SECRET",
+        "KEY_PEPPER"
+      ],
+      "from_env": {
+        "EMAIL_API_KEY": "SNAPFZZ_RESEND_API_KEY"
+      }
+    },
+    {
+      "name": "snapfzz-evm-chain",
+      "dir": "packages/evm/workers/chain",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "snapfzz-feedback-feedback",
+      "dir": "packages/feedback/workers/feedback",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "FEEDBACK_SECRET"
+      ]
+    },
+    {
+      "name": "snapfzz-usage-indexer",
+      "dir": "packages/usage/workers/indexer",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": []
+    },
+    {
+      "name": "snapfzz-usage-read",
+      "dir": "packages/usage/workers/read",
+      "domains": [
+        "usage.snapfzz.com"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "snapfzz-billing-billing",
+      "dir": "packages/billing/workers/billing",
+      "domains": [
+        "billing.snapfzz.com"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "WEB_ORIGIN": "https://platform.snapfzz.com",
+        "BILLING_ORIGIN": "https://billing.snapfzz.com",
+        "POLAR_API_BASE": "https://api.polar.sh"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "SNAPFZZ_ADMIN_TOKEN"
+      ],
+      "provided": [
+        "POLAR_ACCESS_TOKEN",
+        "POLAR_WEBHOOK_SECRET",
+        "ODOO_WEBHOOK_SECRET"
+      ]
+    },
+    {
+      "name": "snapfzz-gateway-gateway",
+      "dir": "packages/gateway/workers/gateway",
+      "domains": [
+        "api.snapfzz.com"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "API_ORIGIN": "https://api.snapfzz.com",
+        "UPSTREAM_TIMEOUT_MS": "30000"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "KEY_PEPPER",
+        "FEEDBACK_SECRET"
+      ]
+    },
+    {
+      "name": "snapfzz-agents-mcp",
+      "dir": "packages/agents/workers/mcp",
+      "domains": [
+        "mcp.snapfzz.com"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
+        "OAUTH_ISSUER": "https://auth.snapfzz.com"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "KEY_PEPPER"
+      ]
+    }
+  ],
+  "web": {
+    "name": "snapfzz-web-web",
+    "dir": "packages/web",
+    "domains": [
+      "snapfzz.com",
+      "www.snapfzz.com",
+      "platform.snapfzz.com"
+    ],
+    "vars": {
+      "SNAPFZZ_MOCK": "0",
+      "SNAPFZZ_AUTH_ORIGIN": "https://auth.snapfzz.com",
+      "SNAPFZZ_BILLING_ORIGIN": "https://billing.snapfzz.com",
+      "SNAPFZZ_READ_ORIGIN": "https://usage.snapfzz.com",
+      "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
+      "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
+      "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com"
+    }
+  }
+}

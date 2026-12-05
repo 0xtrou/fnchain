@@ -1,10 +1,10 @@
 # `billing.admin_unauthorized`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Admin token is not valid.**
 
-The admin API needs `Authorization: Bearer <GBX_ADMIN_TOKEN>`.
+The admin API needs `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.
 
 ## What to do
 
@@ -27,7 +27,7 @@ Use the service token configured for the admin app.
 {
   "error": {
     "code": "billing.admin_unauthorized",
-    "docs": "https://gumpbox.com/docs/errors/billing.admin_unauthorized",
+    "docs": "https://snapfzz.com/docs/errors/billing.admin_unauthorized",
     "fix": "Use the service token configured for the admin app.",
     "message": "Admin token is not valid",
     "request_id": "req_0190…",

@@ -6,8 +6,8 @@ use crate::entitlements::{FreeCounter, Settings, price_call};
 use crate::period::month_bounds;
 use crate::wallet::Spend;
 use crate::wallet::{Bucket, SpendError, Wallet};
-use gbx_shared_core::pricing::Pricing;
 use serde::{Deserialize, Serialize};
+use snapfzz_shared_core::pricing::Pricing;
 
 /// A reservation not committed within this time is released by the alarm.
 pub const RESERVATION_TTL_MS: i64 = 60_000;

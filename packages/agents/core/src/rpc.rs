@@ -31,7 +31,7 @@ fn result(id: Value, r: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "result": r })
 }
 
-const INSTRUCTIONS: &str = "Gumpbox API Platform: small functional crypto APIs (input to output) across EVM, Solana, TON, Sui and Bitcoin. Call list_resources first (pass `query` to search), then list_resource_actions, then get_resource_action_schema, then invoke_resource_action. Calls use credits; failed calls cost nothing. Nothing here signs: transaction APIs return unsigned transactions.";
+const INSTRUCTIONS: &str = "Snapfzz API Platform: small functional crypto APIs (input to output) across EVM, Solana, TON, Sui and Bitcoin. Call list_resources first (pass `query` to search), then list_resource_actions, then get_resource_action_schema, then invoke_resource_action. Calls use credits; failed calls cost nothing. Nothing here signs: transaction APIs return unsigned transactions.";
 
 fn initialize(params: &Map<String, Value>) -> Value {
     let wanted = params
@@ -45,7 +45,7 @@ fn initialize(params: &Map<String, Value>) -> Value {
     json!({
         "protocolVersion": version,
         "capabilities": { "tools": { "listChanged": false } },
-        "serverInfo": { "name": "gumpbox", "title": "Gumpbox API Platform", "version": gbx_shared_core::VERSION },
+        "serverInfo": { "name": "snapfzz", "title": "Snapfzz API Platform", "version": snapfzz_shared_core::VERSION },
         "instructions": INSTRUCTIONS,
     })
 }
@@ -107,13 +107,14 @@ fn call(data: &McpData, id: Value, params: &Map<String, Value>) -> Step {
             )));
         }
     };
-    let run = |f: fn(&McpData, &Map<String, Value>) -> Result<Value, gbx_shared_core::ApiError>| {
-        let r = match f(data, args) {
-            Ok(v) => tools::ok_result(v, None),
-            Err(e) => tools::error_result(&e),
+    let run =
+        |f: fn(&McpData, &Map<String, Value>) -> Result<Value, snapfzz_shared_core::ApiError>| {
+            let r = match f(data, args) {
+                Ok(v) => tools::ok_result(v, None),
+                Err(e) => tools::error_result(&e),
+            };
+            Step::Done(Some(result(id.clone(), r)))
         };
-        Step::Done(Some(result(id.clone(), r)))
-    };
     match name {
         tools::LIST_RESOURCES => run(tools::list_resources),
         tools::LIST_ACTIONS => run(tools::list_actions),
@@ -136,6 +137,6 @@ pub fn finish(id: Value, plan: &InvokePlan, reply: &tools::GatewayReply) -> Valu
 }
 
 /// The answer to a call that could not reach the gateway.
-pub fn finish_error(id: Value, e: &gbx_shared_core::ApiError) -> Value {
+pub fn finish_error(id: Value, e: &snapfzz_shared_core::ApiError) -> Value {
     result(id, tools::error_result(e))
 }

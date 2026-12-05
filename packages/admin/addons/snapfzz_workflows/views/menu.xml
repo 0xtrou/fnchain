@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_snapfzz_workflows_root" name="Workflows" parent="snapfzz_admin.menu_snapfzz_root" sequence="60"/>
+  <menuitem id="menu_snapfzz_workflows" name="Workflows" parent="menu_snapfzz_workflows_root" action="action_snapfzz_workflow" sequence="10"/>
+  <menuitem id="menu_snapfzz_workflow_runs" name="Runs" parent="menu_snapfzz_workflows_root" action="action_snapfzz_workflow_run" sequence="20"/>
+</odoo>

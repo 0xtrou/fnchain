@@ -1,5 +1,5 @@
 [package]
-name = "gbx-shared-edge"
+name = "snapfzz-shared-edge"
 description = "Worker edge helpers: JSON responses in the FR-GW-5 shape, internal auth, request ids, randomness, logs. No business logic."
 edition.workspace = true
 version.workspace = true
@@ -8,8 +8,8 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-engine.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-engine.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

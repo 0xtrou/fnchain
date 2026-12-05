@@ -1,4 +1,4 @@
-//! `gbx-gateway-gateway`: the public API (`/v1/...`). One request goes through
+//! `snapfzz-gateway-gateway`: the public API (`/v1/...`). One request goes through
 //! `call::run`, is settled here (commit on 2xx, release otherwise, one raw
 //! event) and answered with the platform headers (internal-contracts §3 to §6).
 
@@ -7,15 +7,15 @@ mod call;
 mod keys;
 
 use call::{Failure, Success, Trace};
-use gbx_gateway_core::account::{credits_after, settle};
-use gbx_gateway_core::event::{Finished, channel, raw_event};
-use gbx_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
-use gbx_shared_core::event::Channel;
-use gbx_shared_core::internal;
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, VERSION, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_gateway_core::account::{credits_after, settle};
+use snapfzz_gateway_core::event::{Finished, channel, raw_event};
+use snapfzz_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
+use snapfzz_shared_core::event::Channel;
+use snapfzz_shared_core::internal;
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, VERSION, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 fn add_cors(res: &mut Response) -> worker::Result<()> {
@@ -185,7 +185,11 @@ async fn api_call(
         .zip(edge::secret(&env, "INTERNAL_SECRET").ok())
         .is_some_and(|(h, s)| internal::verify(&s, started, &method, &path, &h));
     let channel = channel(
-        req.headers().get("X-Gbx-Channel").ok().flatten().as_deref(),
+        req.headers()
+            .get("X-Snapfzz-Channel")
+            .ok()
+            .flatten()
+            .as_deref(),
         signed,
     );
     let colo = req.cf().map(|c| c.colo()).unwrap_or_default();

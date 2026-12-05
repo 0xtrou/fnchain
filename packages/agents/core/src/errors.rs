@@ -1,7 +1,7 @@
 //! Agents error codes (ADR-020). These come back as MCP tool errors
 //! (`isError: true`); JSON-RPC protocol errors use the standard numeric codes.
 
-gbx_shared_core::errors! {
+snapfzz_shared_core::errors! {
     UNKNOWN_RESOURCE = "agents.unknown_resource", NotFound, retryable: false, since: "0.1.0",
         title: "No such resource",
         description: "The `resource` is not one of the live resources, such as `evm.tx`.",

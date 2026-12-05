@@ -11,12 +11,12 @@
 
 use crate::ctx::Ctx;
 use futures::future::LocalBoxFuture;
-use gbx_shared_core::spec::{ApiSpec, Example, parse_semver, schema_of};
-use gbx_shared_core::{ApiError, ErrorDef, codes};
 use schemars::JsonSchema;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
+use snapfzz_shared_core::spec::{ApiSpec, Example, parse_semver, schema_of};
+use snapfzz_shared_core::{ApiError, ErrorDef, codes};
 use std::future::Future;
 use std::marker::PhantomData;
 

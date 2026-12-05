@@ -1,7 +1,7 @@
 //! Billing error codes (ADR-020). Platform codes such as `insufficient_credits`
-//! and `forbidden_tier` live in `gbx_shared_core::codes`.
+//! and `forbidden_tier` live in `snapfzz_shared_core::codes`.
 
-gbx_shared_core::errors! {
+snapfzz_shared_core::errors! {
     UNKNOWN_PLAN = "billing.unknown_plan", InvalidInput, retryable: false, since: "0.1.0",
         title: "No such plan",
         description: "The plan id is not one of lite, pro or max.",
@@ -48,7 +48,7 @@ gbx_shared_core::errors! {
         fix: "Send cap_credits as a whole number of credits, or null.";
     ADMIN_UNAUTHORIZED = "billing.admin_unauthorized", Unauthorized, retryable: false, since: "0.1.0",
         title: "Admin token is not valid",
-        description: "The admin API needs `Authorization: Bearer <GBX_ADMIN_TOKEN>`.",
+        description: "The admin API needs `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
         fix: "Use the service token configured for the admin app.";
     RESERVATION_NOT_FOUND = "billing.reservation_not_found", NotFound, retryable: false, since: "0.1.0",
         title: "Reservation not found",

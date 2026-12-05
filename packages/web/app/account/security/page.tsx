@@ -8,7 +8,7 @@ export default async function SecurityPage() {
   const { me } = await withSession(async (api, t) => ({ me: await api.me(t) }), "/account/security");
   return (
     <>
-      <div className="page-head"><div><h1>Security</h1><p>How you sign in to Gumpbox.</p></div></div>
+      <div className="page-head"><div><h1>Security</h1><p>How you sign in to Snapfzz.</p></div></div>
       <section className="card panel" style={{ padding: 20, maxWidth: 720 }}>
         <h2 style={{ fontSize: 16 }}>Sign-in</h2>
         <dl className="spec">

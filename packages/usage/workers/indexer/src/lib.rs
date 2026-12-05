@@ -1,4 +1,4 @@
-//! `gbx-usage-indexer`: consumer of Queue `gbx-raw-events` (internal-contracts.md §7).
+//! `snapfzz-usage-indexer`: consumer of Queue `snapfzz-raw-events` (internal-contracts.md §7).
 //!
 //! For every batch of raw events it
 //! 1. writes the batch to R2 `RAW` as NDJSON (`raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson`,
@@ -10,11 +10,11 @@
 //! Steps 2 and 3 run in one D1 batch. Recomputing instead of adding makes the
 //! result the same however many times an event is delivered.
 
-use gbx_shared_core::event::RawEvent;
-use gbx_shared_edge as edge;
-use gbx_shared_edge::d1::P;
-use gbx_usage_core as usage;
 use serde_json::json;
+use snapfzz_shared_core::event::RawEvent;
+use snapfzz_shared_edge as edge;
+use snapfzz_shared_edge::d1::P;
+use snapfzz_usage_core as usage;
 use worker::{Context, Env, MessageBatch, Request, Response, Result, event};
 
 pub const DOMAIN: &str = "usage";
@@ -45,7 +45,7 @@ pub struct Outcome {
 async fn archive(
     env: &Env,
     events: &[RawEvent],
-) -> std::result::Result<String, gbx_shared_core::ApiError> {
+) -> std::result::Result<String, snapfzz_shared_core::ApiError> {
     let first = events
         .iter()
         .map(|e| e.ts)
@@ -67,7 +67,7 @@ async fn index(
     env: &Env,
     events: &[RawEvent],
     now: i64,
-) -> std::result::Result<usize, gbx_shared_core::ApiError> {
+) -> std::result::Result<usize, snapfzz_shared_core::ApiError> {
     let db = env.d1("CORE").map_err(edge::internal("d1 binding CORE"))?;
     let mut stmts = Vec::with_capacity(events.len() * 2 + 1);
     for e in events {
@@ -112,7 +112,7 @@ async fn index(
 pub async fn process(
     env: &Env,
     received: Vec<RawEvent>,
-) -> std::result::Result<Outcome, gbx_shared_core::ApiError> {
+) -> std::result::Result<Outcome, snapfzz_shared_core::ApiError> {
     let mut out = Outcome {
         received: received.len(),
         ..Outcome::default()
@@ -174,12 +174,12 @@ async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
     if req.path() == "/health" {
         return edge::json(
             200,
-            &json!({ "ok": true, "version": gbx_shared_core::VERSION }),
+            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
             &rid,
         );
     }
     edge::error(
-        &gbx_shared_core::ApiError::of(&gbx_shared_core::codes::ROUTE_NOT_FOUND),
+        &snapfzz_shared_core::ApiError::of(&snapfzz_shared_core::codes::ROUTE_NOT_FOUND),
         &rid,
     )
 }

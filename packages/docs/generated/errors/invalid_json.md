@@ -1,6 +1,6 @@
 # `invalid_json`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Request body is not valid JSON.**
 
@@ -27,7 +27,7 @@ Send a JSON object with Content-Type: application/json. See the API reference fo
 {
   "error": {
     "code": "invalid_json",
-    "docs": "https://gumpbox.com/docs/errors/invalid_json",
+    "docs": "https://snapfzz.com/docs/errors/invalid_json",
     "fix": "Send a JSON object with Content-Type: application/json. See the API reference for the input schema.",
     "message": "Request body is not valid JSON",
     "request_id": "req_0190…",
