@@ -12,6 +12,11 @@ Resolve with the owner, then record the answer in an ADR and move it to "Resolve
 | Q-6 | Does the zkLogin prover fit in a 4 vCPU / 12 GiB Cloudflare container with acceptable latency? | Measure before promising the Sui Login benefit. |
 | Q-7 | Final prices, credit amounts and gacha odds after beta cost measurements. | All live in `config/pricing/`. |
 | Q-8 | License for this repository (private, source-available, MIT for the SDK only?). | README shows "TBD". |
+| Q-9 | Approve the UI direction (dark developer tool, Geist, lime accent) on the design canvas? | Link in `docs/design/README.md`. |
+| Q-10 | Agent trial: may an agent create a trial account by itself (`gumpbox init --agent`, test credits, a person claims it within 72 h)? Credit amount? | Pattern from Helius and Neon. Shown on the CLI flow artboard. |
+| Q-11 | The MCP OAuth authorization server has no Rust library on Workers. Allow a small TypeScript Worker (`workers-oauth-provider`) as an exception to ADR-0005, or write it in Rust? | Phase 1 ships API-key auth for MCP either way. |
+| Q-12 | Jobs: Cloudflare Workflows has no Rust API. Jobs on Queues + DO alarms in Rust, or a thin TS Workflow? | Needed before Phase 2 (ADR-0007). |
 
 ## Resolved
+- Market and language → ADR-0013 (international, English-first). Agent-first, MCP and search in Phase 1 → ADR-0012.
 - Stack → ADR-0005. Plans → ADR-0004. Payments direction → ADR-0011 (pending Q-1).

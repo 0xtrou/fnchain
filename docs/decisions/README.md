@@ -11,10 +11,12 @@ Short records of decisions that shape the platform. Read them before changing an
 | [0005](0005-stack-rust-backend-nextjs-frontend.md) | Rust backend, Next.js frontend, TypeScript for everything else | Accepted |
 | [0006](0006-non-custodial-no-private-keys.md) | Never touch private keys or custody funds | Accepted |
 | [0007](0007-async-jobs-and-gpu.md) | Async jobs on Queues/Workflows/Containers; quoted GPU jobs | Accepted |
-| [0008](0008-agent-channel-mcp-x402.md) | Agents reach us through MCP and x402 | Accepted |
+| [0008](0008-agent-channel-mcp-x402.md) | Agents reach us through MCP and x402 | Superseded by 0012 |
 | [0009](0009-monorepo-layout-chain-modules.md) | Monorepo with one crate and one Worker per chain | Accepted |
 | [0010](0010-catalog-and-config-as-source-of-truth.md) | `apis.json` and `config/pricing` are the source of truth | Accepted |
 | [0011](0011-payments-polar-and-stablecoins.md) | Payments through Polar (merchant of record) plus direct stablecoins | Proposed |
+| [0012](0012-agent-first-mcp-and-llm-search.md) | Agent-first: MCP and LLM search ship with the MVP | Accepted |
+| [0013](0013-international-market-english-first.md) | International market, English-first product with its own look | Accepted |
 
 Template:
 
