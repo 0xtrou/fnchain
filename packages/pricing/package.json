@@ -1,0 +1,16 @@
+{
+  "name": "@gumpbox-api/pricing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plans, credit tiers, benefits, gacha and promotions: the source of truth for every price (ADR-004, ADR-010).",
+  "exports": {
+    "./plans.json": "./plans.json",
+    "./credit-tiers.json": "./credit-tiers.json",
+    "./benefits.json": "./benefits.json",
+    "./gacha.json": "./gacha.json",
+    "./promotions.json": "./promotions.json"
+  },
+  "scripts": {
+    "check": "bun scripts/check.ts"
+  }
+}

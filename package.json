@@ -1,14 +1,19 @@
 {
   "name": "gumpbox-api-platform",
   "private": true,
-  "type": "module",
-  "packageManager": "pnpm@10.12.1",
-  "engines": {
-    "node": ">=22.6"
-  },
+  "description": "Gumpbox API Platform: governance records and the packages the platform is built from (bun workspace, ADR-018).",
+  "workspaces": ["packages/*"],
+  "packageManager": "bun@1.4.4",
   "scripts": {
-    "catalog:build": "node --experimental-strip-types --no-warnings scripts/build-catalog.ts",
-    "catalog:check": "node --experimental-strip-types --no-warnings scripts/build-catalog.ts --check",
-    "config:check": "node --experimental-strip-types --no-warnings scripts/check-config.ts"
+    "catalog:build": "bun run --filter @gumpbox-api/catalog build",
+    "catalog:check": "bun run --filter @gumpbox-api/catalog check",
+    "config:check": "bun run --filter @gumpbox-api/pricing check",
+    "commitlint": "commitlint --from origin/main --verbose"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "19.8.1",
+    "@commitlint/config-conventional": "19.8.1",
+    "@types/bun": "1.2.21",
+    "typescript": "5.9.2"
   }
 }
