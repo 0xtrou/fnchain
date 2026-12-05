@@ -1,0 +1,68 @@
+# Internal contracts (Phase 0 MVP)
+
+How the Workers talk to each other. Public and dashboard endpoints are in [`console-api.md`](console-api.md); the request lifecycle and the AccountDO are in [`phase-0-technical-design.md`](phase-0-technical-design.md). Where those differ from ADR-015/016 (raw events, data placement), the ADRs win.
+
+## 1. Workers, ports and bindings
+
+| Worker | Package | Local port | Owns |
+|---|---|---|---|
+| `gbx-gateway-gateway` | `packages/gateway/workers/gateway` | 8787 | public API `/v1/...`, MCP proxying to domain Workers |
+| `gbx-identity-auth` | `packages/identity/workers/auth` | 8788 | accounts, sessions, keys, OAuth |
+| `gbx-billing-billing` | `packages/billing/workers/billing` | 8789 | plans, checkout, webhooks, draws, benefits, pay links, top-ups; exports Durable Object class `AccountDO` |
+| `gbx-usage-read` | `packages/usage/workers/read` | 8790 | dashboard usage reads |
+| `gbx-usage-indexer` | `packages/usage/workers/indexer` | (queue consumer) | raw events → R2 + D1 aggregates |
+| `gbx-feedback-feedback` | `packages/feedback/workers/feedback` | 8791 | `POST /v1/feedback/{token}`, dashboard reports |
+| `gbx-agents-mcp` | `packages/agents/workers/mcp` | 8792 | MCP server, four tools (ADR-022) |
+| `gbx-evm-chain` | `packages/evm/workers/chain` | 8793 | EVM engine (ADR-027) |
+| web | `packages/web` | 3000 | site and dashboard |
+
+Shared resources (same names in every `wrangler.toml` that needs them):
+- D1 `CORE` = database `gbx-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499. The dev script applies all of them in number order.
+- KV `KEYS` (id `gbx-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked}`, written by identity, read by the gateway.
+- Queue `gbx-raw-events`, producer binding `EVENTS` (gateway), consumer `gbx-usage-indexer`.
+- R2 `RAW` = bucket `gbx-raw` (indexer only).
+- Durable Object namespace `ACCOUNTS`: class `AccountDO` in script `gbx-billing-billing`. Object name `{account_id}:{mode}` (`live` | `test`), so test keys have their own balance.
+- Service bindings: `AUTH` → identity, `BILLING` → billing, `FEEDBACK` → feedback, `GATEWAY` → gateway (MCP), `CHAIN_EVM` → `gbx-evm-chain` (later `CHAIN_SOLANA`, …, `UTIL`).
+- Secrets (same value in every Worker that uses them, `.dev.vars` in dev): `INTERNAL_SECRET`, `SESSION_SECRET`, `KEY_PEPPER`, `FEEDBACK_SECRET`; billing also `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `DEV_PAYMENTS=1` in dev.
+
+Every internal HTTP call is signed with `X-Gbx-Internal` (`gbx_shared_core::internal`, made by `gbx_shared_edge::call`) and checked with `require_internal`. Errors cross Workers in the FR-GW-5 JSON shape and are re-raised with `remote_error`.
+
+## 2. Identity (exists)
+- `POST /internal/keys/lookup {hash}` → `KeyInfo`. The gateway first reads KV `key:<hash>`; `hash = gbx_identity_core::key_hash(KEY_PEPPER, key)`.
+- `POST /internal/sessions/verify` with the dashboard's `Authorization: Bearer gbxs.…` → `{account}`. Every other Worker resolves dashboard sessions through this call.
+- `GET /internal/accounts/{id}` → `{account, status}`.
+
+## 3. Gateway → AccountDO (billing)
+Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in and out:
+
+| Call | Body | Answer |
+|---|---|---|
+| `POST /reserve` | `{request_id, api_id, api_version, key_id, list_credits}` | `{reservation_id, credits, remaining}` — `credits` is what this call will cost after benefits and free calls (may be 0). Errors: `insufficient_credits` (with `pay_url`, `credits_required`), `spending_cap_reached`, `rate_limited` (with `retry_after_s`), `forbidden_tier`. |
+| `POST /commit` | `{reservation_id, status, latency_ms}` | `{credits, remaining}` |
+| `POST /release` | `{reservation_id}` | `{remaining}` |
+| `POST /grant` | `{delta, bucket, reason, ref}` | idempotent on `ref` |
+| `POST /settings` | plan, rps, benefits, cap, tiers allowed | pushed by billing on every plan or benefit change |
+| `GET /state` | — | balances by bucket, plan, cap, period |
+
+- `list_credits` = credits of the catalog version's `credit_tier` from `packages/pricing` (ADR-025: each major has its own tier).
+- A call that fails (non-2xx from the domain Worker, timeout) is released: it never costs credits. Reservations not committed within 60 s are released by the DO alarm.
+- Test mode: the DO for `{account}:test` is created with the `test_mode` grant from `plans.json` and only allows its `tiers_allowed`.
+
+## 4. Gateway → domain Worker
+`POST /internal/call` on `CHAIN_<X>` with `X-Gbx-Api-Id`, `X-Gbx-Api-Version` (the resolved major) and the caller's JSON body; answer is the output with `X-Api-Version` (see `gbx_shared_edge::serve`). The gateway picks the binding from `Matched::domain()`.
+
+## 5. Gateway response and raw event
+- Headers on every response: `X-Request-Id`, `X-Api-Version` (success), `X-Credits-Used`, `X-Credits-Remaining`, `X-Feedback-Url` (ADR-026), `Deprecation`/`Sunset` for deprecated versions. Errors also carry `error.feedback_url`.
+- After commit or release, one `RawEvent` (`gbx_shared_core::event`) is sent to `EVENTS`. This is the only per-request write (ADR-015).
+
+## 6. Feedback
+- Token: `gbx_shared_core::feedback::sign(FEEDBACK_SECRET, claims)`, URL `{public origin}/v1/feedback/{token}`. The gateway forwards `/v1/feedback/*` to `FEEDBACK`.
+- `POST /v1/feedback/{token} {kind: bug|wrong_result|docs|idea|other, message, expected?}` → `201 {id}`; once per `request_id`. No key needed. Rejects messages that contain key-like secrets (`feedback.secret_detected`, ADR-006).
+- `GET /v1/feedback` (session) → the account's reports, newest first.
+
+## 7. Usage
+- Indexer: batches of `RawEvent` → R2 `raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson` and upserts D1 `usage_minute(account_id, mode, api_id, api_version, key_id, minute, calls, ok, errors, credits)`.
+- Read Worker serves `console-api.md` §5 from `usage_minute`.
+
+## 8. Changes
+- 2026-12-05: first version, for the MVP agents.

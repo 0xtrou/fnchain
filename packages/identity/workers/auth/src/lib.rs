@@ -114,6 +114,12 @@ async fn route(
             edge::require_internal(req, env)?;
             out(200, keys::lookup(req, env).await?)
         }
+        (Method::Post, ["internal", "sessions", "verify"]) => {
+            // Other Workers forward the dashboard's bearer token here.
+            edge::require_internal(req, env)?;
+            let a = session_account(req, env).await?;
+            out(200, serde_json::json!({ "account": a.to_json() }))
+        }
         (Method::Get, ["internal", "accounts", id]) => {
             edge::require_internal(req, env)?;
             let db = db(env)?;
