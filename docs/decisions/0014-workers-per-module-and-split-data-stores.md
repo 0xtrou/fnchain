@@ -38,6 +38,8 @@ Details in [`docs/design/architecture.md`](../design/architecture.md).
      - Basin SQL (history).
    - The gateway's hot path reads only KV and AccountDO.
 
+> Usage billing in points 2 and 3 is refined by [ADR-0015](0015-usage-billing-from-raw-events.md): raw events per request, leases for admission, indexer aggregation.
+
 ## Consequences
 - Throughput no longer depends on any single database.
 - The Phase 0 design changes:
