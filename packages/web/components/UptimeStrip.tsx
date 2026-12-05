@@ -12,7 +12,7 @@ export async function UptimeStrip() {
   const days = v?.overall.days.slice(-30) ?? [];
   const pct = v?.overall.uptime["30d"].pct ?? null;
   return (
-    <Link href="/status" className="card st-strip" aria-label={v ? `Status: ${headline(v)}. Uptime ${formatPct(pct)} over 30 days.` : "Status"}>
+    <Link href="/status" className="card st-strip">
       <span className="st-strip-head">
         <span className={`st-dot ${v?.status ?? "unknown"}`} aria-hidden="true" />
         <span className="st-strip-title">{v ? headline(v) : "System status"}</span>

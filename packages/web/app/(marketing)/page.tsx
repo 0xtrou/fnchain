@@ -75,7 +75,7 @@ export default async function HomePage() {
           right one. A failed call costs nothing.
         </p>
         <div className="cta-row">
-          <Link className="btn dark" href="/signin">
+          <Link className="btn dark" href="/signin" prefetch={false}>
             Start building
           </Link>
           <Link className="btn" href="/docs">
@@ -269,7 +269,7 @@ export default async function HomePage() {
             <Link className="btn" href="/docs" style={{ background: "#FFFFFF", color: "#0A0A0A", borderColor: "#FFFFFF" }}>
               Read the docs
             </Link>
-            <Link className="btn brand" href="/signin">
+            <Link className="btn brand" href="/signin" prefetch={false}>
               Start building
             </Link>
           </div>

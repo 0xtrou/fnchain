@@ -87,7 +87,7 @@ a.lnk { color: #e5e5e5; }
 .pc-name { font-size: 34px; line-height: 40px; font-weight: 700; letter-spacing: -0.02em; }
 .pc-tag { font-size: 15px; font-weight: 500; }
 .pc-price { min-height: 96px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; }
-.pc-price .was { color: #737373; text-decoration: line-through; font-size: 15px; }
+.pc-price .was { color: var(--faint); text-decoration: line-through; font-size: 15px; }
 .pc-price .cur { font-size: 22px; font-weight: 600; }
 .pc-price .big-n { font-size: 56px; line-height: 60px; font-weight: 700; letter-spacing: -0.03em; }
 .pc-price .per { color: #a3a3a3; font-size: 15px; }

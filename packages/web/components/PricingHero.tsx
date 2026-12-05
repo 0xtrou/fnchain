@@ -148,7 +148,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
                           : "Billed monthly"}
                     </span>
                   </div>
-                  <Link className="cta" href="/signin">
+                  <Link className="cta" href="/signin" prefetch={false}>
                     Get {p.name[0] + p.name.slice(1).toLowerCase()}
                   </Link>
                   <div className="stack" style={{ gap: 10 }}>

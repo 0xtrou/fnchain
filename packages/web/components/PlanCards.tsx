@@ -50,7 +50,7 @@ export function PlanCards({ sale, showSla = true }: { sale: Sale | null; showSla
                 <span className="muted">billed yearly, {yearNote}</span>
               </span>
             </div>
-            <Link className={`btn block${popular ? " dark" : ""}`} href="/signin">
+            <Link className={`btn block${popular ? " dark" : ""}`} href="/signin" prefetch={false}>
               Get {plan.name[0] + plan.name.slice(1).toLowerCase()}
             </Link>
             <ul className="feat-list">
