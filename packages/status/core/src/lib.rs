@@ -28,3 +28,25 @@ pub const BAR_DAYS: i64 = 90;
 pub fn floor(ms: i64, unit: i64) -> i64 {
     ms.div_euclid(unit) * unit
 }
+
+/// Cache key for `GET /v1/status`: the URL without its query string or fragment.
+/// The view takes no parameters, so `?x=1`, `?x=2`, ... must all hit one entry;
+/// keyed on the full URL they each missed and cost a round of D1 reads.
+pub fn cache_key(url: &str) -> String {
+    let end = url.find(['?', '#']).unwrap_or(url.len());
+    url[..end].to_string()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cache_key;
+
+    #[test]
+    fn query_strings_share_one_cache_entry() {
+        let k = "https://status.snapfzz.com/v1/status";
+        assert_eq!(cache_key(k), k);
+        assert_eq!(cache_key(&format!("{k}?cb=1")), k);
+        assert_eq!(cache_key(&format!("{k}?cb=2&x=y#f")), k);
+        assert_eq!(cache_key(&format!("{k}#f")), k);
+    }
+}
