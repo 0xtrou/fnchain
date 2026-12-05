@@ -27,7 +27,7 @@ Sign in again.
 {
   "error": {
     "code": "invalid_session",
-    "docs": "https://platform.snapfzz.com/docs/errors/invalid_session",
+    "docs": "https://snapfzz.com/docs/errors/invalid_session",
     "fix": "Sign in again.",
     "message": "Session is not valid",
     "request_id": "req_0190…",

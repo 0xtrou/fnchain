@@ -27,7 +27,7 @@ Send a whole number, or leave the header out.
 {
   "error": {
     "code": "invalid_version",
-    "docs": "https://platform.snapfzz.com/docs/errors/invalid_version",
+    "docs": "https://snapfzz.com/docs/errors/invalid_version",
     "fix": "Send a whole number, or leave the header out.",
     "message": "Version header is not valid",
     "request_id": "req_0190…",

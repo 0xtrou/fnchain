@@ -27,7 +27,7 @@ Check the event type and the metadata sent with the checkout.
 {
   "error": {
     "code": "billing.webhook_payload_invalid",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.webhook_payload_invalid",
+    "docs": "https://snapfzz.com/docs/errors/billing.webhook_payload_invalid",
     "fix": "Check the event type and the metadata sent with the checkout.",
     "message": "Webhook payload is not understood",
     "request_id": "req_0190…",

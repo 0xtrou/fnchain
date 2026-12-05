@@ -27,7 +27,7 @@ Choose a plan in Billing.
 {
   "error": {
     "code": "no_subscription",
-    "docs": "https://platform.snapfzz.com/docs/errors/no_subscription",
+    "docs": "https://snapfzz.com/docs/errors/no_subscription",
     "fix": "Choose a plan in Billing.",
     "message": "No active plan",
     "request_id": "req_0190…",

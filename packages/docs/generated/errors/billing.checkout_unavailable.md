@@ -27,7 +27,7 @@ Retry in a moment. If it keeps failing, contact support with the request id.
 {
   "error": {
     "code": "billing.checkout_unavailable",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.checkout_unavailable",
+    "docs": "https://snapfzz.com/docs/errors/billing.checkout_unavailable",
     "fix": "Retry in a moment. If it keeps failing, contact support with the request id.",
     "message": "Checkout is not available",
     "request_id": "req_0190…",

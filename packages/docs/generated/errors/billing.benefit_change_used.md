@@ -27,7 +27,7 @@ Wait for the next renewal, or change plan.
 {
   "error": {
     "code": "billing.benefit_change_used",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.benefit_change_used",
+    "docs": "https://snapfzz.com/docs/errors/billing.benefit_change_used",
     "fix": "Wait for the next renewal, or change plan.",
     "message": "Benefits already changed this period",
     "request_id": "req_0190…",

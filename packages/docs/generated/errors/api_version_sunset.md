@@ -27,7 +27,7 @@ Move to a live major version. The API reference lists each version's changes.
 {
   "error": {
     "code": "api_version_sunset",
-    "docs": "https://platform.snapfzz.com/docs/errors/api_version_sunset",
+    "docs": "https://snapfzz.com/docs/errors/api_version_sunset",
     "fix": "Move to a live major version. The API reference lists each version's changes.",
     "message": "This version of the API has been retired",
     "request_id": "req_0190…",

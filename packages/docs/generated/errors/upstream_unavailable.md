@@ -27,7 +27,7 @@ Retry with backoff. Failed calls cost no credits.
 {
   "error": {
     "code": "upstream_unavailable",
-    "docs": "https://platform.snapfzz.com/docs/errors/upstream_unavailable",
+    "docs": "https://snapfzz.com/docs/errors/upstream_unavailable",
     "fix": "Retry with backoff. Failed calls cost no credits.",
     "message": "A service we depend on is not answering",
     "request_id": "req_0190…",

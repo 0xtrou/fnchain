@@ -27,7 +27,7 @@ Remove the secret from `message` and `expected`, then send the report again. Des
 {
   "error": {
     "code": "feedback.secret_detected",
-    "docs": "https://platform.snapfzz.com/docs/errors/feedback.secret_detected",
+    "docs": "https://snapfzz.com/docs/errors/feedback.secret_detected",
     "fix": "Remove the secret from `message` and `expected`, then send the report again. Describe the problem without credentials.",
     "message": "Report contains something that looks like a secret",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Send `redirect_uris` and `token_endpoint_auth_method: none`.
 {
   "error": {
     "code": "identity.oauth_invalid_client_metadata",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_invalid_client_metadata",
+    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_client_metadata",
     "fix": "Send `redirect_uris` and `token_endpoint_auth_method: none`.",
     "message": "Client metadata is not valid",
     "request_id": "req_0190…",

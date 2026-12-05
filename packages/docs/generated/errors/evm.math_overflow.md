@@ -27,7 +27,7 @@ Check the units of the inputs: amounts are integers in the smallest unit.
 {
   "error": {
     "code": "evm.math_overflow",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.math_overflow",
+    "docs": "https://snapfzz.com/docs/errors/evm.math_overflow",
     "fix": "Check the units of the inputs: amounts are integers in the smallest unit.",
     "message": "Result does not fit in 256 bits",
     "request_id": "req_0190…",

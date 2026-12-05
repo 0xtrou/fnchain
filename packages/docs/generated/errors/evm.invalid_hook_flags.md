@@ -27,7 +27,7 @@ Use the flag names from Hooks.sol, and set beforeSwap with beforeSwapReturnDelta
 {
   "error": {
     "code": "evm.invalid_hook_flags",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_hook_flags",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_hook_flags",
     "fix": "Use the flag names from Hooks.sol, and set beforeSwap with beforeSwapReturnDelta (and the same for the other return-delta flags).",
     "message": "Hook permission flags are not valid",
     "request_id": "req_0190…",

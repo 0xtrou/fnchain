@@ -27,7 +27,7 @@ Use the `X-Feedback-Url` header (or `error.feedback_url`) of the response you wa
 {
   "error": {
     "code": "feedback.invalid_token",
-    "docs": "https://platform.snapfzz.com/docs/errors/feedback.invalid_token",
+    "docs": "https://snapfzz.com/docs/errors/feedback.invalid_token",
     "fix": "Use the `X-Feedback-Url` header (or `error.feedback_url`) of the response you want to report, unchanged.",
     "message": "Feedback link is not valid",
     "request_id": "req_0190…",

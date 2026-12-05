@@ -27,7 +27,7 @@ Send non-zero collateral and debt, and a liquidation threshold between 1 and 100
 {
   "error": {
     "code": "evm.invalid_position",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_position",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_position",
     "fix": "Send non-zero collateral and debt, and a liquidation threshold between 1 and 10000 basis points.",
     "message": "Position is not valid",
     "request_id": "req_0190…",

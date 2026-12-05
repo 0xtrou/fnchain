@@ -27,7 +27,7 @@ Send a 0x-prefixed 40-digit address. Use all lowercase if you do not have the ch
 {
   "error": {
     "code": "evm.invalid_address",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_address",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_address",
     "fix": "Send a 0x-prefixed 40-digit address. Use all lowercase if you do not have the checksummed form.",
     "message": "Input is not a valid EVM address",
     "request_id": "req_0190…",

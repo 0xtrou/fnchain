@@ -27,7 +27,7 @@ Send 0x-prefixed hex with an even number of digits and the length the field expe
 {
   "error": {
     "code": "evm.invalid_hex",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_hex",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
     "fix": "Send 0x-prefixed hex with an even number of digits and the length the field expects. The `field` property names it.",
     "message": "Input is not valid hex",
     "request_id": "req_0190…",

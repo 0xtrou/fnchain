@@ -27,7 +27,7 @@ Check the key, or create a new one in the dashboard.
 {
   "error": {
     "code": "invalid_key",
-    "docs": "https://platform.snapfzz.com/docs/errors/invalid_key",
+    "docs": "https://snapfzz.com/docs/errors/invalid_key",
     "fix": "Check the key, or create a new one in the dashboard.",
     "message": "API key is not valid",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Send delta, bucket (monthly, bonus or prepaid), reason and ref.
 {
   "error": {
     "code": "billing.invalid_grant",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.invalid_grant",
+    "docs": "https://snapfzz.com/docs/errors/billing.invalid_grant",
     "fix": "Send delta, bucket (monthly, bonus or prepaid), reason and ref.",
     "message": "Grant is not valid",
     "request_id": "req_0190…",

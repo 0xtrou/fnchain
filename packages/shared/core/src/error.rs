@@ -8,7 +8,7 @@
 //! Response shape (FR-GW-5, ADR-020):
 //! ```json
 //! { "error": { "type": "invalid_input", "code": "evm.invalid_hex", "message": "…",
-//!   "field": "tx", "fix": "…", "docs": "https://platform.snapfzz.com/docs/errors/evm.invalid_hex",
+//!   "field": "tx", "fix": "…", "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
 //!   "retryable": false, "request_id": "req_…" } }
 //! ```
 //! `type` is the broad class and sets the HTTP status. `code` is the exact,
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// Base URL of the generated error knowledge base.
-pub const ERROR_DOCS_BASE: &str = "https://platform.snapfzz.com/docs/errors/";
+pub const ERROR_DOCS_BASE: &str = "https://snapfzz.com/docs/errors/";
 
 /// Broad error class. Sets the HTTP status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -426,7 +426,7 @@ mod tests {
         assert_eq!(j["error"]["credits_required"], 5);
         assert_eq!(
             j["error"]["docs"],
-            "https://platform.snapfzz.com/docs/errors/invalid_input"
+            "https://snapfzz.com/docs/errors/invalid_input"
         );
         let back = RemoteError::parse(400, j).unwrap();
         assert_eq!(back.kind, ErrorType::InvalidInput);

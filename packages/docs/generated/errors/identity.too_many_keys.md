@@ -27,7 +27,7 @@ Revoke keys you no longer use, then create a new one.
 {
   "error": {
     "code": "identity.too_many_keys",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.too_many_keys",
+    "docs": "https://snapfzz.com/docs/errors/identity.too_many_keys",
     "fix": "Revoke keys you no longer use, then create a new one.",
     "message": "Too many API keys",
     "request_id": "req_0190…",

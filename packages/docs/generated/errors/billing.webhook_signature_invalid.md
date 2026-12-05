@@ -27,7 +27,7 @@ Check the webhook secret on the provider and on the Worker.
 {
   "error": {
     "code": "billing.webhook_signature_invalid",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.webhook_signature_invalid",
+    "docs": "https://snapfzz.com/docs/errors/billing.webhook_signature_invalid",
     "fix": "Check the webhook secret on the provider and on the Worker.",
     "message": "Webhook signature is not valid",
     "request_id": "req_0190…",

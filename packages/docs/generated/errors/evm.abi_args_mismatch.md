@@ -27,7 +27,7 @@ Send one JSON value per input, in order: integers as strings, addresses and byte
 {
   "error": {
     "code": "evm.abi_args_mismatch",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.abi_args_mismatch",
+    "docs": "https://snapfzz.com/docs/errors/evm.abi_args_mismatch",
     "fix": "Send one JSON value per input, in order: integers as strings, addresses and bytes as 0x hex, tuples and arrays as JSON arrays.",
     "message": "Arguments do not match the function",
     "request_id": "req_0190…",

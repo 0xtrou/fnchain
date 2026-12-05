@@ -27,7 +27,7 @@ Send one complete, canonical RLP item as 0x hex.
 {
   "error": {
     "code": "evm.rlp_decode_failed",
-    "docs": "https://platform.snapfzz.com/docs/errors/evm.rlp_decode_failed",
+    "docs": "https://snapfzz.com/docs/errors/evm.rlp_decode_failed",
     "fix": "Send one complete, canonical RLP item as 0x hex.",
     "message": "Bytes are not valid RLP",
     "request_id": "req_0190…",

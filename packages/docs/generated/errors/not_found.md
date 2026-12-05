@@ -27,7 +27,7 @@ Check the id.
 {
   "error": {
     "code": "not_found",
-    "docs": "https://platform.snapfzz.com/docs/errors/not_found",
+    "docs": "https://snapfzz.com/docs/errors/not_found",
     "fix": "Check the id.",
     "message": "Resource not found",
     "request_id": "req_0190…",

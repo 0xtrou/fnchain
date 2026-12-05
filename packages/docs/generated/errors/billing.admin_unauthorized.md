@@ -27,7 +27,7 @@ Use the service token configured for the admin app.
 {
   "error": {
     "code": "billing.admin_unauthorized",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.admin_unauthorized",
+    "docs": "https://snapfzz.com/docs/errors/billing.admin_unauthorized",
     "fix": "Use the service token configured for the admin app.",
     "message": "Admin token is not valid",
     "request_id": "req_0190…",

@@ -27,7 +27,7 @@ Start a new checkout.
 {
   "error": {
     "code": "billing.order_not_payable",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.order_not_payable",
+    "docs": "https://snapfzz.com/docs/errors/billing.order_not_payable",
     "fix": "Start a new checkout.",
     "message": "Order cannot be paid",
     "request_id": "req_0190…",

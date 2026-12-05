@@ -27,7 +27,7 @@ Use a plan id from GET /v1/pricing.
 {
   "error": {
     "code": "billing.unknown_plan",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.unknown_plan",
+    "docs": "https://snapfzz.com/docs/errors/billing.unknown_plan",
     "fix": "Use a plan id from GET /v1/pricing.",
     "message": "No such plan",
     "request_id": "req_0190…",

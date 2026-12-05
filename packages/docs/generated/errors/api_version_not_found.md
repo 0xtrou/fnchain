@@ -27,7 +27,7 @@ Remove the header to get the default version, or pick a live major from the API 
 {
   "error": {
     "code": "api_version_not_found",
-    "docs": "https://platform.snapfzz.com/docs/errors/api_version_not_found",
+    "docs": "https://snapfzz.com/docs/errors/api_version_not_found",
     "fix": "Remove the header to get the default version, or pick a live major from the API reference.",
     "message": "No such version of this API",
     "request_id": "req_0190…",

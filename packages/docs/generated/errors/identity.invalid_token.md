@@ -27,7 +27,7 @@ Refresh the token, or connect the app again.
 {
   "error": {
     "code": "identity.invalid_token",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.invalid_token",
+    "docs": "https://snapfzz.com/docs/errors/identity.invalid_token",
     "fix": "Refresh the token, or connect the app again.",
     "message": "Access token is not valid",
     "request_id": "req_0190…",

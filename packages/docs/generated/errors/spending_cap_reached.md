@@ -27,7 +27,7 @@ Raise or remove the cap in Billing, or wait for the next period.
 {
   "error": {
     "code": "spending_cap_reached",
-    "docs": "https://platform.snapfzz.com/docs/errors/spending_cap_reached",
+    "docs": "https://snapfzz.com/docs/errors/spending_cap_reached",
     "fix": "Raise or remove the cap in Billing, or wait for the next period.",
     "message": "Spending cap reached",
     "request_id": "req_0190…",

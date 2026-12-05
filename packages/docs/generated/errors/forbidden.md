@@ -27,7 +27,7 @@ Check that you use the right account or key.
 {
   "error": {
     "code": "forbidden",
-    "docs": "https://platform.snapfzz.com/docs/errors/forbidden",
+    "docs": "https://snapfzz.com/docs/errors/forbidden",
     "fix": "Check that you use the right account or key.",
     "message": "Not allowed",
     "request_id": "req_0190…",

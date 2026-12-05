@@ -27,7 +27,7 @@ Retry the job. If it keeps failing, contact support with the request id.
 {
   "error": {
     "code": "job_failed",
-    "docs": "https://platform.snapfzz.com/docs/errors/job_failed",
+    "docs": "https://snapfzz.com/docs/errors/job_failed",
     "fix": "Retry the job. If it keeps failing, contact support with the request id.",
     "message": "Job failed",
     "request_id": "req_0190…",

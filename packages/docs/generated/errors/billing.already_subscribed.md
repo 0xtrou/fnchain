@@ -27,7 +27,7 @@ Pick another plan or billing period, or top up credits instead.
 {
   "error": {
     "code": "billing.already_subscribed",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.already_subscribed",
+    "docs": "https://snapfzz.com/docs/errors/billing.already_subscribed",
     "fix": "Pick another plan or billing period, or top up credits instead.",
     "message": "Already on this plan",
     "request_id": "req_0190…",

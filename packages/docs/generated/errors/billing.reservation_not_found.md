@@ -27,7 +27,7 @@ Nothing to do: an expired reservation costs no credits.
 {
   "error": {
     "code": "billing.reservation_not_found",
-    "docs": "https://platform.snapfzz.com/docs/errors/billing.reservation_not_found",
+    "docs": "https://snapfzz.com/docs/errors/billing.reservation_not_found",
     "fix": "Nothing to do: an expired reservation costs no credits.",
     "message": "Reservation not found",
     "request_id": "req_0190…",

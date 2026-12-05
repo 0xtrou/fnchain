@@ -27,7 +27,7 @@ Use the latest link in your inbox, or wait and try again.
 {
   "error": {
     "code": "identity.email_rate_limited",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.email_rate_limited",
+    "docs": "https://snapfzz.com/docs/errors/identity.email_rate_limited",
     "fix": "Use the latest link in your inbox, or wait and try again.",
     "message": "Too many sign-in emails",
     "request_id": "req_0190…",

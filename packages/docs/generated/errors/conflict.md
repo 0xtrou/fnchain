@@ -27,7 +27,7 @@ Read the current state and try a different change.
 {
   "error": {
     "code": "conflict",
-    "docs": "https://platform.snapfzz.com/docs/errors/conflict",
+    "docs": "https://snapfzz.com/docs/errors/conflict",
     "fix": "Read the current state and try a different change.",
     "message": "Conflicts with the current state",
     "request_id": "req_0190…",

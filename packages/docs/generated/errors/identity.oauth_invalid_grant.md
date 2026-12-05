@@ -27,7 +27,7 @@ Start the authorization again from the app.
 {
   "error": {
     "code": "identity.oauth_invalid_grant",
-    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_invalid_grant",
+    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_grant",
     "fix": "Start the authorization again from the app.",
     "message": "Authorization code or refresh token is not valid",
     "request_id": "req_0190…",

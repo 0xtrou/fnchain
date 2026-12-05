@@ -27,7 +27,7 @@ Send the arguments listed in the tool's input schema. Failed calls cost no credi
 {
   "error": {
     "code": "agents.invalid_arguments",
-    "docs": "https://platform.snapfzz.com/docs/errors/agents.invalid_arguments",
+    "docs": "https://snapfzz.com/docs/errors/agents.invalid_arguments",
     "fix": "Send the arguments listed in the tool's input schema. Failed calls cost no credits.",
     "message": "Tool arguments are not valid",
     "request_id": "req_0190…",
