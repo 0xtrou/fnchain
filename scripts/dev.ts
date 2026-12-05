@@ -305,12 +305,12 @@ async function start(): Promise<void> {
     else if (pick(w)) present.push(w);
   }
   if (present.length === 0) throw new Error('no Worker to start');
-  // The gateway's AccountDO binding needs a script named snapfzz-billing-billing. Until the real
-  // billing Worker is in the checkout, the gateway's own dev stub stands in for it.
+  // The gateway's AccountDO binding needs a script named snapfzz-billing-account (ADR-028). When
+  // the account Worker is not started, the gateway's own dev stub stands in for it.
   const stub = 'packages/gateway/workers/gateway/dev/billing-stub';
-  if (!present.some((w) => w.name === 'snapfzz-billing-billing') && present.some((w) => w.name === 'snapfzz-gateway-gateway') && hasConfig(stub)) {
-    log(`snapfzz-billing-billing is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
-    present.push({ name: 'snapfzz-billing-billing', dir: stub, port: null, web: false });
+  if (!present.some((w) => w.name === 'snapfzz-billing-account') && present.some((w) => w.name === 'snapfzz-gateway-gateway') && hasConfig(stub)) {
+    log(`snapfzz-billing-account is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
+    present.push({ name: 'snapfzz-billing-account', dir: stub, port: null, web: false });
   }
 
   if (existsSync(PIDS)) {

@@ -8,7 +8,8 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 |---|---|---|---|
 | `snapfzz-gateway-gateway` | `packages/gateway/workers/gateway` | 8787 | public API `/v1/...`, MCP proxying to domain Workers |
 | `snapfzz-identity-auth` | `packages/identity/workers/auth` | 8788 | accounts, sessions, keys, OAuth |
-| `snapfzz-billing-billing` | `packages/billing/workers/billing` | 8789 | plans, checkout, webhooks, draws, benefits, pay links, top-ups; exports Durable Object class `AccountDO` |
+| `snapfzz-billing-account` | `packages/billing/workers/account` | (Durable Object only) | exports Durable Object class `AccountDO` (ADR-028); no public route |
+| `snapfzz-billing-billing` | `packages/billing/workers/billing` | 8789 | plans, checkout, webhooks, draws, benefits, pay links, top-ups; binds `AccountDO` by `script_name` |
 | `snapfzz-usage-read` | `packages/usage/workers/read` | 8790 | dashboard usage reads |
 | `snapfzz-usage-indexer` | `packages/usage/workers/indexer` | (queue consumer) | raw events → R2 + D1 aggregates |
 | `snapfzz-feedback-feedback` | `packages/feedback/workers/feedback` | 8791 | `POST /v1/feedback/{token}`, dashboard reports |
@@ -18,10 +19,10 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 
 Shared resources (same names in every `wrangler.toml` that needs them):
 - D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499. The dev script applies all of them in number order.
-- KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to credits through the pricing credit price. An API key has neither and may use everything. Entries live 60 s; a revoked key or token is rewritten as a tombstone (`revoked: true`, 300 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
+- KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to credits through the pricing credit price. An API key has neither and may use everything. Entries live 300 s (DEC-040); a revoked key or token is rewritten as a tombstone (`revoked: true`, 600 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
 - Queue `snapfzz-raw-events`, producer binding `EVENTS` (gateway), consumer `snapfzz-usage-indexer`.
 - R2 `RAW` = bucket `snapfzz-raw` (indexer only).
-- Durable Object namespace `ACCOUNTS`: class `AccountDO` in script `snapfzz-billing-billing`. Object name `{account_id}:{mode}` (`live` | `test`), so test keys have their own balance.
+- Durable Object namespace `ACCOUNTS`: class `AccountDO` in script `snapfzz-billing-account` (ADR-028). Object name `{account_id}:{mode}` (`live` | `test`), so test keys have their own balance.
 - Service bindings: `AUTH` → identity, `BILLING` → billing, `FEEDBACK` → feedback, `GATEWAY` → gateway (MCP), `CHAIN_EVM` → `snapfzz-evm-chain` (later `CHAIN_SOLANA`, …, `UTIL`).
 - Secrets (same value in every Worker that uses them, `.dev.vars` in dev): `INTERNAL_SECRET`, `SESSION_SECRET`, `KEY_PEPPER`, `FEEDBACK_SECRET`; billing also `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `DEV_PAYMENTS=1` in dev.
 

@@ -2890,6 +2890,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "snapfzz-billing-account"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-billing-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
 name = "snapfzz-billing-billing"
 version = "0.1.0"
 dependencies = [

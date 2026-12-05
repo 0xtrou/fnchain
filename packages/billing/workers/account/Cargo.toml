@@ -1,0 +1,20 @@
+[package]
+name = "snapfzz-billing-account"
+description = "Account Worker: holds only the AccountDO Durable Object, the per-account credit ledger (ADR-028)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-billing-core.workspace = true
+worker.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true

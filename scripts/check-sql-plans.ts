@@ -108,7 +108,7 @@ function rustFiles(dir: string, acc: string[] = []): string[] {
 }
 
 /** The AccountDO's own SQLite (one per account) is not D1: its tables come from do_account.rs. */
-const DO_FILE = 'packages/billing/workers/billing/src/do_account.rs';
+const DO_FILE = 'packages/billing/workers/account/src/do_account.rs';
 
 /**
  * Problems that are accepted, keyed by a fragment of the SQL and the kind of problem.

@@ -1,6 +1,6 @@
 [package]
 name = "snapfzz-billing-billing"
-description = "Billing Worker: plans, checkout, payment webhooks, draws, benefits, pay links, admin API, and the AccountDO Durable Object."
+description = "Billing Worker: plans, checkout, payment webhooks, draws, benefits, pay links and the admin API. AccountDO lives in snapfzz-billing-account (ADR-028)."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
