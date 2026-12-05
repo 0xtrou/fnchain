@@ -1,6 +1,7 @@
 //! The raw usage event: the only per-request write (ADR-015). The gateway
 //! sends one for every request, success or not; the indexer aggregates them.
 
+use crate::exchange::Exchange;
 use serde::{Deserialize, Serialize};
 
 /// Where a call came from.
@@ -10,6 +11,16 @@ pub enum Channel {
     Http,
     Mcp,
     X402,
+}
+
+impl Channel {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Channel::Http => "http",
+            Channel::Mcp => "mcp",
+            Channel::X402 => "x402",
+        }
+    }
 }
 
 /// Key mode: live keys bill the account; test keys use the test balance.
@@ -64,6 +75,10 @@ pub struct RawEvent {
     #[serde(default)]
     pub colo: String,
     pub latency_ms: i64,
+    /// The request and response, redacted and capped (ADR-031). Absent on
+    /// events from before the audit log.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub exchange: Option<Exchange>,
 }
 
 impl RawEvent {

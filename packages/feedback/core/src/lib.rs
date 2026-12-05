@@ -2,7 +2,7 @@
 //! Pure: the Worker supplies the secret, the clock and the database.
 
 pub mod errors;
-pub mod secrets;
+pub use snapfzz_shared_core::secrets;
 pub mod tickets;
 
 use serde::{Deserialize, Serialize};
