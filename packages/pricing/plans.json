@@ -69,6 +69,14 @@
       "sla": 99.95
     }
   ],
+  "topup": {
+    "$comment": "Prepaid credits bought on top of a plan or on their own. They never expire and are spent last. The price per million credits is the credit price.",
+    "min_credits": 1000000,
+    "max_credits": 500000000,
+    "step_credits": 100000,
+    "suggested_credits": 5000000,
+    "usd_cents_per_million_credits": 1200
+  },
   "test_mode": {
     "$comment": "Test keys (gbx_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
     "credits_month": 100000,

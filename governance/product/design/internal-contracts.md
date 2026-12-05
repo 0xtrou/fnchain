@@ -42,8 +42,8 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 | `POST /reserve` | `{request_id, api_id, api_version, key_id, list_credits}` | `{reservation_id, credits, remaining}` — `credits` is what this call will cost after benefits and free calls (may be 0). Errors: `insufficient_credits` (with `pay_url`, `credits_required`), `spending_cap_reached`, `rate_limited` (with `retry_after_s`), `forbidden_tier`. |
 | `POST /commit` | `{reservation_id, status, latency_ms}` | `{credits, remaining}` |
 | `POST /release` | `{reservation_id}` | `{remaining}` |
-| `POST /grant` | `{delta, bucket, reason, ref}` | idempotent on `ref` |
-| `POST /settings` | plan, rps, benefits, cap, tiers allowed | pushed by billing on every plan or benefit change |
+| `POST /grant` | `{delta, bucket, reason, ref, expires_at?, renew?}` | idempotent on `ref`. `bucket` is `monthly`, `bonus` or `prepaid`; `expires_at` (ms) makes a lot that expires; `renew` `{period_start, period_end, carry_until?}` starts a new credit period (leftover monthly credits are replaced, or carried until `carry_until`) and the answer carries `overage_used` for the period that closed. |
+| `POST /settings` | `{plan_id, billing, status, period_start, period_end, rps, tiers_allowed, overage_allowed, cap_credits, benefits, free_grants}` | pushed by billing on every purchase, renewal, benefit, cap or draw change. `cap_credits`: `0` no overage, `null` no cap. |
 | `GET /state` | — | balances by bucket, plan, cap, period |
 
 - `list_credits` = credits of the catalog version's `credit_tier` from `packages/pricing` (ADR-025: each major has its own tier).
@@ -69,4 +69,4 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 - Read Worker serves `console-api.md` §5 from `usage_minute`.
 
 ## 8. Changes
-- 2026-12-05: first version, for the MVP agents.
+- 2026-12-05: billing Worker added `expires_at` and `renew` to `/grant`, the settings shape above, and `POST /internal/do/{account}/{live|test}/{call}` (signed) which forwards any call of §3 to the DO. Billing also serves `GET /v1/billing/ledger` and `/invoices` (signed in).- 2026-12-05: first version, for the MVP agents.

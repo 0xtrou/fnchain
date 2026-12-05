@@ -1,0 +1,524 @@
+//! What an account may do and what a call costs: the settings billing pushes
+//! to the AccountDO, and the pricing of one call under benefit effects
+//! (FR-CR-9). Every effect goes through `BenefitEffect::implemented()`, so a
+//! benefit the server cannot apply is never active.
+
+use crate::wallet::OveragePolicy;
+use gbx_shared_core::pricing::{BenefitEffect, Pricing};
+use serde::{Deserialize, Serialize};
+
+/// A benefit that is on: picked in a slot (`until: None`) or won as a trial.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ActiveBenefit {
+    pub id: String,
+    pub until: Option<i64>,
+}
+
+/// A parcel of free calls for one API (`api:<id>`) or one tier (`tier:<id>`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FreeGrant {
+    /// Idempotency key: the same ref is never added twice.
+    #[serde(rename = "ref")]
+    pub ref_: String,
+    pub scope: String,
+    pub calls: i64,
+    pub until: Option<i64>,
+}
+
+/// Live counter of a free grant, kept by the AccountDO.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FreeCounter {
+    #[serde(rename = "ref")]
+    pub ref_: String,
+    pub scope: String,
+    pub remaining: i64,
+    pub until: Option<i64>,
+}
+
+/// The `POST /settings` body (internal-contracts §3).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Settings {
+    pub plan_id: Option<String>,
+    pub billing: Option<String>,
+    pub status: String,
+    pub period_start: Option<i64>,
+    pub period_end: Option<i64>,
+    /// Requests per second after rate benefits.
+    pub rps: i64,
+    pub tiers_allowed: Vec<String>,
+    /// Whether the plan bills overage at all.
+    pub overage_allowed: bool,
+    /// Overage credits allowed per period: `0` none, `None` no cap.
+    pub cap_credits: Option<i64>,
+    pub benefits: Vec<ActiveBenefit>,
+    pub free_grants: Vec<FreeGrant>,
+}
+
+impl Settings {
+    pub fn overage_policy(&self) -> OveragePolicy {
+        if !self.overage_allowed {
+            return OveragePolicy::None;
+        }
+        match self.cap_credits {
+            Some(c) if c <= 0 => OveragePolicy::None,
+            Some(c) => OveragePolicy::Capped(c),
+            None => OveragePolicy::Unlimited,
+        }
+    }
+
+    /// Settings of an account with no plan: the LITE tiers and rate, no overage.
+    pub fn free(p: &Pricing) -> Settings {
+        let lite = &p.plans[0];
+        Settings {
+            plan_id: None,
+            billing: None,
+            status: "none".into(),
+            period_start: None,
+            period_end: None,
+            rps: lite.rate_limit_rps,
+            tiers_allowed: lite.tiers_allowed.clone(),
+            overage_allowed: false,
+            cap_credits: Some(0),
+            benefits: Vec::new(),
+            free_grants: Vec::new(),
+        }
+    }
+
+    /// Settings of the test balance: fixed limits from `plans.json` `test_mode`.
+    pub fn test(p: &Pricing) -> Settings {
+        Settings {
+            plan_id: None,
+            billing: None,
+            status: "test".into(),
+            period_start: None,
+            period_end: None,
+            rps: p.test_mode.rate_limit_rps,
+            tiers_allowed: p.test_mode.tiers_allowed.clone(),
+            overage_allowed: false,
+            cap_credits: Some(0),
+            benefits: Vec::new(),
+            free_grants: Vec::new(),
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Trial {
+    pub benefit: String,
+    pub until: i64,
+}
+
+/// The subscription fields settings depend on.
+#[derive(Debug, Clone)]
+pub struct SubscriptionView {
+    pub plan_id: String,
+    pub billing: String,
+    /// `active`, `past_due` or `canceled`.
+    pub status: String,
+    pub period_start: i64,
+    pub period_end: i64,
+    pub cap_credits: Option<i64>,
+    /// Plan won from a draw, and until when.
+    pub upgrade: Option<(String, i64)>,
+}
+
+/// Days a past-due subscription keeps working before calls stop (FR-BL-3).
+pub const GRACE_MS: i64 = 7 * 86_400_000;
+
+/// Whether a subscription still gives its plan at `now`.
+pub fn in_force(sub: &SubscriptionView, now: i64) -> bool {
+    match sub.status.as_str() {
+        "active" => true,
+        "past_due" => now < sub.period_end + GRACE_MS,
+        "canceled" => now < sub.period_end,
+        _ => false,
+    }
+}
+
+/// The plan an account runs on at `now`: its own, or the higher one from a draw.
+pub fn effective_plan_id<'a>(p: &'a Pricing, sub: &'a SubscriptionView, now: i64) -> &'a str {
+    if let Some((up, until)) = &sub.upgrade
+        && *until > now
+        && let (Some(a), Some(b)) = (p.plan_rank(up), p.plan_rank(&sub.plan_id))
+        && a > b
+    {
+        return up;
+    }
+    &sub.plan_id
+}
+
+/// Benefits that are on at `now`: picked ones the plan allows, plus live trials.
+pub fn active_benefits(
+    p: &Pricing,
+    plan_id: &str,
+    selected: &[String],
+    trials: &[Trial],
+    now: i64,
+) -> Vec<ActiveBenefit> {
+    let rank = p.plan_rank(plan_id).unwrap_or(0);
+    let allowed = |id: &str| {
+        p.benefit(id).is_some_and(|b| {
+            b.effect.implemented() && p.plan_rank(&b.min_plan).is_some_and(|r| r <= rank)
+        })
+    };
+    let mut out: Vec<ActiveBenefit> = Vec::new();
+    for id in selected {
+        if allowed(id) && !out.iter().any(|a| a.id == *id) {
+            out.push(ActiveBenefit {
+                id: id.clone(),
+                until: None,
+            });
+        }
+    }
+    for t in trials {
+        // A trial gives the effect whatever the plan; it only needs to be implemented.
+        let implemented = p
+            .benefit(&t.benefit)
+            .is_some_and(|b| b.effect.implemented());
+        if implemented && t.until > now && !out.iter().any(|a| a.id == t.benefit) {
+            out.push(ActiveBenefit {
+                id: t.benefit.clone(),
+                until: Some(t.until),
+            });
+        }
+    }
+    out
+}
+
+/// Settings for an account, from its subscription, picked benefits, trials
+/// and free grants. Billing calls this and pushes the result on every plan,
+/// benefit or cap change, and on every renewal.
+pub fn build_settings(
+    p: &Pricing,
+    now: i64,
+    sub: Option<&SubscriptionView>,
+    selected: &[String],
+    trials: &[Trial],
+    free: &[FreeGrant],
+) -> Settings {
+    let live_free: Vec<FreeGrant> = free
+        .iter()
+        .filter(|g| g.until.is_none_or(|u| u > now))
+        .cloned()
+        .collect();
+    let Some(sub) = sub.filter(|s| in_force(s, now)) else {
+        let mut s = Settings::free(p);
+        s.benefits = active_benefits(p, "lite", &[], trials, now);
+        s.rps = rate_with_benefits(p, s.rps, &s.benefits);
+        s.free_grants = live_free;
+        return s;
+    };
+    let plan_id = effective_plan_id(p, sub, now);
+    let plan = p.plan(plan_id).unwrap_or(&p.plans[0]);
+    let benefits = active_benefits(p, plan_id, selected, trials, now);
+    Settings {
+        plan_id: Some(sub.plan_id.clone()),
+        billing: Some(sub.billing.clone()),
+        status: sub.status.clone(),
+        period_start: Some(sub.period_start),
+        period_end: Some(sub.period_end),
+        rps: rate_with_benefits(p, plan.rate_limit_rps, &benefits),
+        tiers_allowed: plan.tiers_allowed.clone(),
+        overage_allowed: sub.status != "canceled",
+        cap_credits: sub.cap_credits,
+        benefits,
+        free_grants: live_free,
+    }
+}
+
+fn rate_with_benefits(p: &Pricing, base: i64, active: &[ActiveBenefit]) -> i64 {
+    active
+        .iter()
+        .filter_map(|a| p.benefit(&a.id))
+        .filter_map(|b| match b.effect {
+            BenefitEffect::RateMultiplier { value } => Some(value.max(1)),
+            _ => None,
+        })
+        .fold(base, |rps, m| rps * m)
+}
+
+/// Price of one call, and which free counter it uses.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CallPrice {
+    pub credits: i64,
+    /// Ref of the free counter that pays for this call.
+    pub free_ref: Option<String>,
+}
+
+fn benefit_live(a: &ActiveBenefit, now: i64) -> bool {
+    a.until.is_none_or(|u| u > now)
+}
+
+/// What a call costs after benefits and free calls (FR-CR-9), in this order:
+/// free APIs, free-call counters (API scope first, then tier), then the
+/// cheapest credits multiplier.
+pub fn price_call(
+    p: &Pricing,
+    settings: &Settings,
+    counters: &[FreeCounter],
+    api_id: &str,
+    tier: &str,
+    list: i64,
+    now: i64,
+) -> CallPrice {
+    let effects: Vec<&BenefitEffect> = settings
+        .benefits
+        .iter()
+        .filter(|a| benefit_live(a, now))
+        .filter_map(|a| p.benefit(&a.id))
+        .map(|b| &b.effect)
+        .filter(|e| e.implemented())
+        .collect();
+    let free_api = effects
+        .iter()
+        .any(|e| matches!(e, BenefitEffect::FreeApis { apis } if apis.iter().any(|a| a == api_id)));
+    if free_api {
+        return CallPrice {
+            credits: 0,
+            free_ref: None,
+        };
+    }
+    let live = |c: &&FreeCounter| c.remaining > 0 && c.until.is_none_or(|u| u > now);
+    let pick = |scope: String| {
+        counters
+            .iter()
+            .filter(live)
+            .filter(|c| c.scope == scope)
+            .min_by_key(|c| c.until.unwrap_or(i64::MAX))
+    };
+    if let Some(c) = pick(format!("api:{api_id}")).or_else(|| pick(format!("tier:{tier}"))) {
+        return CallPrice {
+            credits: 0,
+            free_ref: Some(c.ref_.clone()),
+        };
+    }
+    let pay_percent = effects
+        .iter()
+        .filter_map(|e| match e {
+            BenefitEffect::CreditsMultiplier { percent, apis }
+                if apis.iter().any(|a| a == api_id) =>
+            {
+                Some((*percent).clamp(0, 100))
+            }
+            _ => None,
+        })
+        .min()
+        .unwrap_or(100);
+    CallPrice {
+        credits: (list * pay_percent + 99) / 100,
+        free_ref: None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn sub(plan: &str) -> SubscriptionView {
+        SubscriptionView {
+            plan_id: plan.into(),
+            billing: "month".into(),
+            status: "active".into(),
+            period_start: 0,
+            period_end: 1_000_000,
+            cap_credits: Some(0),
+            upgrade: None,
+        }
+    }
+    fn sel(ids: &[&str]) -> Vec<String> {
+        ids.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn settings_follow_the_plan() {
+        let p = Pricing::get();
+        let s = build_settings(p, 10, Some(&sub("pro")), &sel(&["rate_x2"]), &[], &[]);
+        assert_eq!(s.plan_id.as_deref(), Some("pro"));
+        assert_eq!(s.rps, 500, "rate_x2 doubles PRO's 250");
+        assert!(s.tiers_allowed.contains(&"gpu".to_string()));
+        assert!(s.overage_allowed);
+        let none = build_settings(p, 10, None, &[], &[], &[]);
+        assert_eq!(none.plan_id, None);
+        assert_eq!(none.tiers_allowed, vec!["instant", "light", "document"]);
+        assert_eq!(none.overage_policy(), OveragePolicy::None);
+    }
+
+    #[test]
+    fn benefits_above_the_plan_or_not_implemented_are_off() {
+        let p = Pricing::get();
+        // merkle_monthly needs PRO; priority_queue is not implemented.
+        let s = build_settings(
+            p,
+            10,
+            Some(&sub("lite")),
+            &sel(&["merkle_monthly", "priority_queue", "wallet_x2"]),
+            &[],
+            &[],
+        );
+        assert_eq!(
+            s.benefits.iter().map(|b| b.id.as_str()).collect::<Vec<_>>(),
+            vec!["wallet_x2"]
+        );
+        let s = build_settings(
+            p,
+            10,
+            Some(&sub("pro")),
+            &sel(&["merkle_monthly", "priority_queue"]),
+            &[],
+            &[],
+        );
+        assert_eq!(s.benefits.len(), 1);
+        assert_eq!(s.benefits[0].id, "merkle_monthly");
+    }
+
+    #[test]
+    fn trials_expire() {
+        let p = Pricing::get();
+        let t = [Trial {
+            benefit: "pnl_unlimited".into(),
+            until: 100,
+        }];
+        assert_eq!(
+            build_settings(p, 50, Some(&sub("lite")), &[], &t, &[])
+                .benefits
+                .len(),
+            1
+        );
+        assert_eq!(
+            build_settings(p, 100, Some(&sub("lite")), &[], &t, &[])
+                .benefits
+                .len(),
+            0
+        );
+        // A trial works for an account with no plan too.
+        assert_eq!(build_settings(p, 50, None, &[], &t, &[]).benefits.len(), 1);
+    }
+
+    #[test]
+    fn grace_and_cancel() {
+        let p = Pricing::get();
+        let mut s = sub("pro");
+        s.status = "past_due".into();
+        assert!(
+            build_settings(p, s.period_end + GRACE_MS - 1, Some(&s), &[], &[], &[])
+                .plan_id
+                .is_some()
+        );
+        assert!(
+            build_settings(p, s.period_end + GRACE_MS, Some(&s), &[], &[], &[])
+                .plan_id
+                .is_none()
+        );
+        s.status = "canceled".into();
+        let live = build_settings(p, s.period_end - 1, Some(&s), &[], &[], &[]);
+        assert!(
+            live.plan_id.is_some() && !live.overage_allowed,
+            "a canceled plan runs to period end, without overage"
+        );
+        assert!(
+            build_settings(p, s.period_end, Some(&s), &[], &[], &[])
+                .plan_id
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn plan_upgrade_from_a_draw() {
+        let p = Pricing::get();
+        let mut s = sub("lite");
+        s.upgrade = Some(("pro".into(), 500));
+        let up = build_settings(p, 10, Some(&s), &[], &[], &[]);
+        assert!(up.tiers_allowed.contains(&"heavy".to_string()));
+        assert_eq!(up.rps, 250);
+        assert_eq!(up.plan_id.as_deref(), Some("lite"));
+        let after = build_settings(p, 500, Some(&s), &[], &[], &[]);
+        assert_eq!(after.rps, 50);
+    }
+
+    fn settings_with(ids: &[&str]) -> Settings {
+        build_settings(Pricing::get(), 10, Some(&sub("pro")), &sel(ids), &[], &[])
+    }
+
+    #[test]
+    fn free_api_benefit() {
+        let p = Pricing::get();
+        let s = settings_with(&["pnl_unlimited"]);
+        assert_eq!(
+            price_call(p, &s, &[], "multi.card.pnl", "document", 20, 10).credits,
+            0
+        );
+        assert_eq!(
+            price_call(p, &s, &[], "multi.chart.render", "document", 20, 10).credits,
+            0
+        );
+        assert_eq!(
+            price_call(p, &s, &[], "evm.tx.decode", "instant", 1, 10).credits,
+            1
+        );
+    }
+
+    #[test]
+    fn credits_multiplier_pays_half() {
+        let p = Pricing::get();
+        let s = settings_with(&["wallet_x2"]);
+        assert_eq!(
+            price_call(p, &s, &[], "multi.tx.build", "light", 5, 10).credits,
+            3
+        );
+        assert_eq!(
+            price_call(p, &s, &[], "evm.tx.decode", "instant", 1, 10).credits,
+            1
+        );
+        assert_eq!(
+            price_call(p, &s, &[], "multi.tx.build", "heavy", 50, 10).credits,
+            25
+        );
+        assert_eq!(
+            price_call(p, &s, &[], "evm.abi.encode", "light", 5, 10).credits,
+            5
+        );
+    }
+
+    #[test]
+    fn free_counters_by_api_then_tier() {
+        let p = Pricing::get();
+        let s = settings_with(&[]);
+        let counters = vec![
+            FreeCounter {
+                ref_: "t".into(),
+                scope: "tier:document".into(),
+                remaining: 2,
+                until: None,
+            },
+            FreeCounter {
+                ref_: "a".into(),
+                scope: "api:multi.tax.report".into(),
+                remaining: 1,
+                until: Some(100),
+            },
+            FreeCounter {
+                ref_: "x".into(),
+                scope: "api:multi.tax.report".into(),
+                remaining: 0,
+                until: None,
+            },
+        ];
+        let c = price_call(p, &s, &counters, "multi.tax.report", "heavy", 50, 10);
+        assert_eq!((c.credits, c.free_ref.as_deref()), (0, Some("a")));
+        // The API counter has expired: no free call for a heavy tier.
+        let c = price_call(p, &s, &counters, "multi.tax.report", "heavy", 50, 100);
+        assert_eq!((c.credits, c.free_ref), (50, None));
+        let c = price_call(p, &s, &counters, "multi.doc.pdf", "document", 20, 10);
+        assert_eq!((c.credits, c.free_ref.as_deref()), (0, Some("t")));
+    }
+
+    #[test]
+    fn overage_policy_from_cap() {
+        let mut s = settings_with(&[]);
+        assert_eq!(s.overage_policy(), OveragePolicy::None);
+        s.cap_credits = Some(500);
+        assert_eq!(s.overage_policy(), OveragePolicy::Capped(500));
+        s.cap_credits = None;
+        assert_eq!(s.overage_policy(), OveragePolicy::Unlimited);
+    }
+}
