@@ -82,12 +82,11 @@ pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<V
         return Err(ApiError::of(&INVALID_CAP).with_field("cap_credits"));
     }
     let db = push::db(env)?;
-    let mut s = store::subscription(&db, account)
+    store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
-    s.cap_credits = input.cap_credits.map(Credits::mc);
-    s.updated_at = edge::now_ms();
-    store::save_subscription(&db, &s).await?;
+    let cap = input.cap_credits.map(Credits::mc);
+    store::set_cap(&db, account, cap, edge::now_ms()).await?;
     push::push_settings(env, account).await?;
     billing_state(env, account).await
 }
@@ -95,7 +94,7 @@ pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<V
 /// `POST /v1/billing/cancel`: the plan runs to the end of the paid period.
 pub async fn cancel(env: &Env, account: &str) -> ApiResult<Value> {
     let db = push::db(env)?;
-    let mut s = store::subscription(&db, account)
+    let s = store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
     if s.provider.as_deref() == Some(provider::POLAR)
@@ -103,9 +102,7 @@ pub async fn cancel(env: &Env, account: &str) -> ApiResult<Value> {
     {
         provider::polar_cancel(env, r).await?;
     }
-    s.cancel_at_period_end = 1;
-    s.updated_at = edge::now_ms();
-    store::save_subscription(&db, &s).await?;
+    store::set_cancel_at_period_end(&db, account, 1, edge::now_ms()).await?;
     push::push_settings(env, account).await?;
     if s.provider.as_deref() == Some(provider::DEV) {
         odoo::subscription_canceled(env, account).await;
