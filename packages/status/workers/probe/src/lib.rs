@@ -56,7 +56,7 @@ async fn arm(env: Env) {
 
 async fn status(req: &Request, env: &Env, ctx: &Context, rid: &str) -> Result<Response, ApiError> {
     let cache = Cache::default();
-    let key = req.url().map_err(edge::internal("url"))?.to_string();
+    let key = snapfzz_status_core::cache_key(req.url().map_err(edge::internal("url"))?.as_str());
     if let Ok(Some(hit)) = cache.get(key.as_str(), false).await {
         return Ok(hit);
     }
