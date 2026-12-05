@@ -58,7 +58,6 @@ export async function createCredential(o: PasskeyRegisterOptions, name: string):
       user: { id: fromB64url(o.user.id), name: o.user.name, displayName: o.user.display_name },
       pubKeyCredParams: [
         { type: "public-key", alg: -7 },
-        { type: "public-key", alg: -257 },
       ],
       timeout: o.timeout_ms,
       excludeCredentials: o.exclude_credentials.map((id) => ({ type: "public-key" as const, id: fromB64url(id) })),
