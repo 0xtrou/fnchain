@@ -9,14 +9,30 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 
 const fontDir = path.join(process.cwd(), "node_modules/geist/dist/fonts");
 const font = (file: string) => readFile(path.join(fontDir, file));
-const [regular, medium, semibold, mono] = await Promise.all([
-  font("geist-sans/Geist-Regular.ttf"),
-  font("geist-sans/Geist-Medium.ttf"),
-  font("geist-sans/Geist-SemiBold.ttf"),
-  font("geist-mono/GeistMono-Medium.ttf"),
-]);
-const markSvg = await readFile(path.join(process.cwd(), "../design-system/brand/snapfzz-api.svg"));
-const markUri = `data:image/svg+xml;base64,${markSvg.toString("base64")}`;
+
+type Assets = { regular: Buffer; medium: Buffer; semibold: Buffer; mono: Buffer; markUri: string };
+let assets: Promise<Assets> | null = null;
+
+/**
+ * Fonts and the mark, read on the first render. Never at import: a page's metadata imports the image
+ * route for its size and alt, and a page rendered on the Worker has no node_modules to read.
+ */
+function loadAssets(): Promise<Assets> {
+  assets ??= Promise.all([
+    font("geist-sans/Geist-Regular.ttf"),
+    font("geist-sans/Geist-Medium.ttf"),
+    font("geist-sans/Geist-SemiBold.ttf"),
+    font("geist-mono/GeistMono-Medium.ttf"),
+    readFile(path.join(process.cwd(), "../design-system/brand/snapfzz-api.svg")),
+  ]).then(([regular, medium, semibold, mono, mark]) => ({
+    regular,
+    medium,
+    semibold,
+    mono,
+    markUri: `data:image/svg+xml;base64,${mark.toString("base64")}`,
+  }));
+  return assets;
+}
 
 export type OgCard = {
   /** Small orange label above the title: a category, "API reference", a product area. */
@@ -40,7 +56,8 @@ function titleSize(card: OgCard): number {
   return 48;
 }
 
-export function renderOg(card: OgCard): ImageResponse {
+export async function renderOg(card: OgCard): Promise<ImageResponse> {
+  const { regular, medium, semibold, mono, markUri } = await loadAssets();
   const fontSize = titleSize(card);
   return new ImageResponse(
     (
