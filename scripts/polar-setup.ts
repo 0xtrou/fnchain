@@ -10,7 +10,9 @@
  * Everything is built from packages/pricing, so prices are never typed twice (ADR-010):
  * - one recurring product per plan and period (POLAR_PRODUCT_{PLAN}_{MONTH|YEAR});
  * - one pay-what-you-want product for top-ups, whose amount the checkout sets (POLAR_PRODUCT_TOPUP);
- * - one discount per promotion offer (POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR}).
+ * - one discount per promotion offer (POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR});
+ * - one custom benefit per plan and one for top-ups, whose note thanks the customer in Polar's
+ *   purchase email (words in scripts/polar-copy.ts).
  * Each object carries metadata.snapfzz_key, so a second run finds and updates it instead of
  * creating another. The ids go into deploy/production.json as billing Worker vars; they are not secrets.
  * The webhook signing secret goes straight to the Worker and is never printed or written to disk.
@@ -22,6 +24,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { planDescription, planNote, THANKS_TITLE, topupDescription, topupNote, type CopyPlan } from './polar-copy';
 
 const ROOT = resolve(import.meta.dir, '..');
 const SANDBOX = process.argv.includes('--sandbox');
@@ -49,6 +52,8 @@ interface Plan {
   name: string;
   price_usd_month: number;
   credits_month: number;
+  benefit_slots: number;
+  gacha_pulls_month: number;
 }
 interface Offer {
   billing: 'monthly' | 'yearly';
@@ -110,7 +115,11 @@ interface WantProduct {
   description: string;
   interval: 'month' | 'year' | null;
   price: Price & { price_currency: 'usd' };
+  /** snapfzz_key of the thank-you benefit attached to the product. */
+  thanks: string;
 }
+
+const copyPlan = (p: Plan): CopyPlan => ({ name: p.name, credits: grouped(p.credits_month), perks: p.benefit_slots, draws: p.gacha_pulls_month });
 
 function wantedProducts(): WantProduct[] {
   const out: WantProduct[] = [];
@@ -119,22 +128,23 @@ function wantedProducts(): WantProduct[] {
     // Same arithmetic as quote_plan in packages/billing/core/src/quote.rs: list minus the annual percentage.
     const yearList = month * 12;
     const year = yearList - Math.floor((yearList * annualPct + 50) / 100);
-    const credits = grouped(p.credits_month);
     out.push({
       key: `plan.${p.id}.month`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_MONTH`,
       name: `Snapfzz ${p.name} · monthly`,
-      description: `${p.name} plan, billed monthly. ${credits} credits a month for Snapfzz APIs.`,
+      description: planDescription(copyPlan(p), null),
       interval: 'month',
       price: { amount_type: 'fixed', price_amount: month, price_currency: 'usd' },
+      thanks: `thanks.plan.${p.id}`,
     });
     out.push({
       key: `plan.${p.id}.year`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_YEAR`,
       name: `Snapfzz ${p.name} · yearly`,
-      description: `${p.name} plan, billed yearly (${annualPct}% off). ${credits} credits a month for Snapfzz APIs.`,
+      description: planDescription(copyPlan(p), { percentOff: annualPct }),
       interval: 'year',
       price: { amount_type: 'fixed', price_amount: year, price_currency: 'usd' },
+      thanks: `thanks.plan.${p.id}`,
     });
   }
   const perK = topup.usd_cents_per_thousand_credits;
@@ -142,8 +152,9 @@ function wantedProducts(): WantProduct[] {
     key: 'topup',
     envVar: 'POLAR_PRODUCT_TOPUP',
     name: 'Snapfzz credits',
-    description: `Prepaid credits for Snapfzz APIs, ${usd(perK)} per 1,000 credits. They never expire.`,
+    description: topupDescription(usd(perK)),
     interval: null,
+    thanks: 'thanks.topup',
     price: {
       amount_type: 'custom',
       price_currency: 'usd',
@@ -203,6 +214,57 @@ async function syncProducts(): Promise<Record<string, string>> {
     log(`updated ${label}`);
   }
   return ids;
+}
+
+// ---- Thank-you benefits ----------------------------------------------------------------------
+
+type Benefit = Keyed & { type: string; description: string; properties?: { note?: string | null } };
+
+function wantedBenefits(): { key: string; note: string }[] {
+  return [...plans.map((p) => ({ key: `thanks.plan.${p.id}`, note: planNote(copyPlan(p)) })), { key: 'thanks.topup', note: topupNote() }];
+}
+
+/** Creates or updates each thank-you benefit, then makes sure every product carries its own. */
+async function syncBenefits(productIds: Record<string, string>): Promise<void> {
+  const have = await listAll<Benefit>('/benefits/?type=custom');
+  const ids: Record<string, string> = {};
+  for (const w of wantedBenefits()) {
+    const found = byKey(have, w.key);
+    const body = { type: 'custom', description: THANKS_TITLE, properties: { note: w.note } };
+    if (found && found.description === THANKS_TITLE && (found.properties?.note ?? '') === w.note) {
+      ids[w.key] = found.id;
+      log(`ok benefit ${w.key}`);
+      continue;
+    }
+    if (CHECK) {
+      log(`${found ? 'would update' : 'would create'} benefit ${w.key}`);
+      if (found) ids[w.key] = found.id;
+      continue;
+    }
+    if (found) {
+      await polar('PATCH', `/benefits/${found.id}`, body);
+      ids[w.key] = found.id;
+      log(`updated benefit ${w.key}`);
+    } else {
+      const b = await polar<Benefit>('POST', '/benefits/', { ...body, visibility: 'public', metadata: { snapfzz_key: w.key } });
+      ids[w.key] = b.id;
+      log(`created benefit ${w.key} → ${b.id}`);
+    }
+  }
+  for (const w of wantedProducts()) {
+    const productId = productIds[w.envVar];
+    const benefitId = ids[w.thanks];
+    if (!productId || !benefitId) continue;
+    const product = await polar<{ benefits: { id: string }[] }>('GET', `/products/${productId}`);
+    const current = product.benefits.map((b) => b.id);
+    if (current.includes(benefitId)) continue;
+    if (CHECK) {
+      log(`would attach ${w.thanks} to ${w.envVar}`);
+      continue;
+    }
+    await polar('POST', `/products/${productId}/benefits`, { benefits: [...current, benefitId] });
+    log(`attached ${w.thanks} to ${w.envVar}`);
+  }
 }
 
 // ---- Discounts -----------------------------------------------------------------------------
@@ -315,6 +377,7 @@ if (!SANDBOX && org[0].slug !== 'snapfzz') throw new Error(`the production token
 log(`organization ${org[0].name}${SANDBOX ? ' (sandbox)' : ''}`);
 
 const productIds = await syncProducts();
+await syncBenefits(productIds);
 const discountIds = await syncDiscounts(productIds);
 if (!SANDBOX) await syncWebhook();
 
