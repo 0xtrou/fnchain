@@ -1,5 +1,5 @@
 [package]
-name = "gbx-evm-core"
+name = "snapfzz-evm-core"
 description = "EVM domain logic (ADR-027): tx and calldata decode, ABI encode, RLP, signature verify, storage slots, batch calldata, AMM quote, liquidation price, Uniswap v4 hook salts."
 edition.workspace = true
 version.workspace = true
@@ -8,8 +8,8 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-engine.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-engine.workspace = true
 futures.workspace = true
 serde.workspace = true
 serde_json.workspace = true

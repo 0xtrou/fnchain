@@ -1,6 +1,6 @@
 # `agents.unknown_action`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No such action.**
 
@@ -27,7 +27,7 @@ Call list_resource_actions for the resource and use one of its action names.
 {
   "error": {
     "code": "agents.unknown_action",
-    "docs": "https://gumpbox.com/docs/errors/agents.unknown_action",
+    "docs": "https://snapfzz.com/docs/errors/agents.unknown_action",
     "fix": "Call list_resource_actions for the resource and use one of its action names.",
     "message": "No such action",
     "request_id": "req_0190…",

@@ -8,7 +8,7 @@
 //! Response shape (FR-GW-5, ADR-020):
 //! ```json
 //! { "error": { "type": "invalid_input", "code": "evm.invalid_hex", "message": "…",
-//!   "field": "tx", "fix": "…", "docs": "https://gumpbox.com/docs/errors/evm.invalid_hex",
+//!   "field": "tx", "fix": "…", "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
 //!   "retryable": false, "request_id": "req_…" } }
 //! ```
 //! `type` is the broad class and sets the HTTP status. `code` is the exact,
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
 /// Base URL of the generated error knowledge base.
-pub const ERROR_DOCS_BASE: &str = "https://gumpbox.com/docs/errors/";
+pub const ERROR_DOCS_BASE: &str = "https://snapfzz.com/docs/errors/";
 
 /// Broad error class. Sets the HTTP status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -121,7 +121,7 @@ impl ErrorDef {
 /// Declare error codes and a registry `ALL` of them.
 ///
 /// ```ignore
-/// gbx_shared_core::errors! {
+/// snapfzz_shared_core::errors! {
 ///     /// Domain: evm
 ///     INVALID_HEX = "evm.invalid_hex", InvalidInput, retryable: false, since: "0.1.0",
 ///         title: "Input is not valid hex",
@@ -168,7 +168,7 @@ pub mod codes {
         MISSING_KEY = "missing_key", Unauthorized, retryable: false, since: "0.1.0",
             title: "No API key was sent",
             description: "The request has no `Authorization: Bearer` header.",
-            fix: "Create a key in the dashboard and send it as `Authorization: Bearer gbx_live_...`.";
+            fix: "Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live_...`.";
         INVALID_KEY = "invalid_key", Unauthorized, retryable: false, since: "0.1.0",
             title: "API key is not valid",
             description: "The key is malformed, unknown, revoked or rolled.",
@@ -197,9 +197,13 @@ pub mod codes {
             title: "Not allowed",
             description: "The caller is signed in but may not do this.",
             fix: "Check that you use the right account or key.";
+        FORBIDDEN_SCOPE = "forbidden_scope", Forbidden, retryable: false, since: "0.1.0",
+            title: "Connection lacks this scope",
+            description: "The OAuth connection was approved without the scope this call needs: `apis` to call APIs, `usage` to see credit balances, `pay_links` to receive payment links.",
+            fix: "Disconnect the app and connect it again, approving the scope.";
         INTERNAL_ONLY = "internal_only", Forbidden, retryable: false, since: "0.1.0",
             title: "Internal endpoint",
-            description: "This endpoint only answers other Gumpbox Workers (signed internal header).",
+            description: "This endpoint only answers other Snapfzz Workers (signed internal header).",
             fix: "Call the public API instead.";
         ROUTE_NOT_FOUND = "route_not_found", NotFound, retryable: false, since: "0.1.0",
             title: "No API at this path",
@@ -211,7 +215,7 @@ pub mod codes {
             fix: "Check the catalog for live APIs. No credits were charged.";
         API_VERSION_NOT_FOUND = "api_version_not_found", NotFound, retryable: false, since: "0.1.0",
             title: "No such version of this API",
-            description: "The `Gumpbox-Version` header (or MCP `version`) names a major version this API does not have.",
+            description: "The `Snapfzz-Version` header (or MCP `version`) names a major version this API does not have.",
             fix: "Remove the header to get the default version, or pick a live major from the API reference.";
         API_VERSION_SUNSET = "api_version_sunset", Gone, retryable: false, since: "0.1.0",
             title: "This version of the API has been retired",
@@ -219,7 +223,7 @@ pub mod codes {
             fix: "Move to a live major version. The API reference lists each version's changes.";
         INVALID_VERSION = "invalid_version", InvalidInput, retryable: false, since: "0.1.0",
             title: "Version header is not valid",
-            description: "`Gumpbox-Version` must be a major version number such as `2` or `2.0.0`.",
+            description: "`Snapfzz-Version` must be a major version number such as `2` or `2.0.0`.",
             fix: "Send a whole number, or leave the header out.";
         NOT_FOUND = "not_found", NotFound, retryable: false, since: "0.1.0",
             title: "Resource not found",
@@ -255,6 +259,13 @@ pub mod codes {
             fix: "Retry. If it keeps failing, contact support with the request id.";
     }
 }
+
+/// What a client sees for an `internal` error.
+pub const PUBLIC_INTERNAL: &str =
+    "Something went wrong on our side. Retry, and quote the request id if it keeps failing.";
+/// What a client sees for an `upstream_unavailable` error.
+pub const PUBLIC_UPSTREAM: &str =
+    "A service this call depends on did not answer. Retry in a moment.";
 
 /// An error returned to a client.
 #[derive(Debug, Clone, PartialEq, thiserror::Error)]
@@ -307,6 +318,24 @@ impl ApiError {
     pub fn code(&self) -> &'static str {
         self.def.code
     }
+
+    /// `internal` and `upstream_unavailable` carry detail written for our logs:
+    /// binding names, node errors, SQL text. Clients get a fixed message
+    /// instead, and the detail is logged with the request id (M5).
+    pub fn hides_detail(&self) -> bool {
+        self.def.code == codes::INTERNAL.code || self.def.code == codes::UPSTREAM_UNAVAILABLE.code
+    }
+
+    /// The message a client may see.
+    pub fn public_message(&self) -> &str {
+        if self.def.code == codes::INTERNAL.code {
+            PUBLIC_INTERNAL
+        } else if self.def.code == codes::UPSTREAM_UNAVAILABLE.code {
+            PUBLIC_UPSTREAM
+        } else {
+            &self.message
+        }
+    }
     pub fn kind(&self) -> ErrorType {
         self.def.kind
     }
@@ -319,7 +348,7 @@ impl ApiError {
         let mut e = Map::new();
         e.insert("type".into(), self.def.kind.as_str().into());
         e.insert("code".into(), self.def.code.into());
-        e.insert("message".into(), self.message.clone().into());
+        e.insert("message".into(), self.public_message().into());
         if let Some(f) = &self.field {
             e.insert("field".into(), f.clone().into());
         }
@@ -426,11 +455,29 @@ mod tests {
         assert_eq!(j["error"]["credits_required"], 5);
         assert_eq!(
             j["error"]["docs"],
-            "https://gumpbox.com/docs/errors/invalid_input"
+            "https://snapfzz.com/docs/errors/invalid_input"
         );
         let back = RemoteError::parse(400, j).unwrap();
         assert_eq!(back.kind, ErrorType::InvalidInput);
         assert_eq!(back.code, "invalid_input");
+    }
+
+    #[test]
+    fn internal_detail_never_reaches_the_client() {
+        let e = ApiError::internal("d1: no such table: billing_order at /srv/x.rs:12");
+        let j = e.to_json(Some("req_1"));
+        assert_eq!(j["error"]["message"], PUBLIC_INTERNAL);
+        assert!(!j.to_string().contains("billing_order"));
+        assert!(e.hides_detail());
+        let u = ApiError::upstream("evm node https://rpc.example/KEY answered 500");
+        assert!(!u.to_json(None).to_string().contains("rpc.example"));
+        assert_eq!(u.to_json(None)["error"]["message"], PUBLIC_UPSTREAM);
+        // The message is kept on the value for the log.
+        assert!(e.message.contains("billing_order"));
+        // Other codes keep their message.
+        let bad = ApiError::invalid("tx", "Not hex.");
+        assert_eq!(bad.to_json(None)["error"]["message"], "Not hex.");
+        assert!(!bad.hides_detail());
     }
 
     #[test]

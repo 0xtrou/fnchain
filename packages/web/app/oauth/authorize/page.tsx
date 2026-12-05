@@ -57,13 +57,13 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
               <span className="mark" aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 12 }} />
             </div>
             <div className="stack" style={{ gap: 6, textAlign: "center" }}>
-              <h1 style={{ fontSize: 22, lineHeight: "30px", fontWeight: 600 }}>Allow {info.client_name} to use your Gumpbox account?</h1>
+              <h1 style={{ fontSize: 22, lineHeight: "30px", fontWeight: 600 }}>Allow {info.client_name} to use your Snapfzz account?</h1>
               <p className="muted" style={{ fontSize: 14 }}>
                 Signed in as <b style={{ fontWeight: 500, color: "var(--ink)" }}>{email}</b>.{" "}
                 <Link href={`/signin?next=${encodeURIComponent(back)}`} style={{ textDecoration: "underline" }}>Not you?</Link>
               </p>
             </div>
-            <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} host={info.redirect_host} />
+            <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} warning={info.warning ?? null} host={info.redirect_host} />
           </>
         ) : (
           <>

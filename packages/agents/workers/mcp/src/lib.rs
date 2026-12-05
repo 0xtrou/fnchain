@@ -1,4 +1,4 @@
-//! `gbx-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
+//! `snapfzz-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
 //!
 //! `POST /mcp` takes `initialize`, `tools/list` and `tools/call` and answers with
 //! `application/json` (no session, no server push). Unauthenticated requests get
@@ -9,10 +9,10 @@
 mod auth;
 mod gateway;
 
-use gbx_agents_core::{McpData, Step, dispatch, rpc};
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_agents_core::{McpData, Step, dispatch, rpc};
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "agents";
@@ -47,7 +47,7 @@ fn protected_resource(env: &Env) -> Value {
         "authorization_servers": [issuer(env)],
         "scopes_supported": ["apis", "usage", "pay_links"],
         "bearer_methods_supported": ["header"],
-        "resource_name": "Gumpbox API Platform",
+        "resource_name": "Snapfzz API Platform",
     })
 }
 
@@ -82,7 +82,10 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
     let path = req.path();
     let method = req.method();
     let mut trace = Trace::default();
-    let result = route(&mut req, &env, &method, &path, &rid, &mut trace).await;
+    let result = match edge::check_environment(&env) {
+        Ok(()) => route(&mut req, &env, &method, &path, &rid, &mut trace).await,
+        Err(e) => Err(e),
+    };
     let (status, code) = match &result {
         Ok(r) => (r.status_code(), None),
         Err(e) => (e.status(), Some(e.code())),
@@ -94,7 +97,7 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
             "key_id": trace.key_id, "mode": trace.mode, "status": status, "code": code,
             "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
-    let mut res = edge::respond(result, &rid)?;
+    let mut res = edge::respond(result, DOMAIN, &rid)?;
     if status == 401 {
         res.headers_mut().set(
             "WWW-Authenticate",
@@ -136,7 +139,7 @@ async fn route(
         }
         (Method::Get, "/health") => json_out(
             200,
-            &json!({ "ok": true, "version": gbx_shared_core::VERSION,
+            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION,
                 "resources": McpData::get().resources.len() }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
@@ -177,13 +180,7 @@ async fn mcp_post(
     trace.account_id = Some(caller.info.account_id.clone());
     trace.key_id = Some(caller.info.key_id.clone());
     trace.mode = Some(caller.info.mode.as_str());
-    let bytes = req
-        .bytes()
-        .await
-        .map_err(|e| ApiError::new(&codes::INVALID_JSON, e.to_string()))?;
-    if bytes.len() > edge::MAX_BODY {
-        return Err(ApiError::of(&codes::BODY_TOO_LARGE));
-    }
+    let bytes = edge::read_body(req, edge::MAX_BODY).await?;
     let out =
         |status: u16, v: &Value| edge::json(status, v, rid).map_err(edge::internal("response"));
     let msg: Value = match serde_json::from_slice(&bytes) {

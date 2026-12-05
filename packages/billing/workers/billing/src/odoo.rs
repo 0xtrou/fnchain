@@ -1,14 +1,14 @@
 //! Events for the Odoo admin app (`console-api.md` §7): queued in D1 and
-//! delivered with retries, signed with `X-Gumpbox-Signature`.
+//! delivered with retries, signed with `X-Snapfzz-Signature`.
 
 use crate::store::{self, OrderRow};
 use crate::{fulfil, push};
-use gbx_shared_core::ApiResult;
-use gbx_shared_core::time::rfc3339;
-use gbx_shared_edge as edge;
 use hmac::{Hmac, Mac};
 use serde_json::{Value, json};
 use sha2::Sha256;
+use snapfzz_shared_core::ApiResult;
+use snapfzz_shared_core::time::rfc3339;
+use snapfzz_shared_edge as edge;
 use worker::{Env, Method};
 
 fn configured(env: &Env) -> Option<(String, String)> {
@@ -118,7 +118,7 @@ pub async fn flush(env: &Env) -> ApiResult<i64> {
     }
     let due: Vec<Row> = edge::d1::all(
         &db,
-        "SELECT id, body, attempts FROM admin_outbox WHERE delivered_at IS NULL AND next_attempt_at <= ?1 ORDER BY created_at LIMIT 20",
+        "SELECT id, body, attempts FROM admin_outbox WHERE delivered_at IS NULL AND next_attempt_at <= ?1 ORDER BY next_attempt_at, created_at LIMIT 20",
         &[now.into()],
     )
     .await?;
@@ -126,7 +126,7 @@ pub async fn flush(env: &Env) -> ApiResult<i64> {
     for r in due {
         let headers = [
             ("Content-Type", "application/json".to_string()),
-            ("X-Gumpbox-Signature", sign(&secret, &r.body)),
+            ("X-Snapfzz-Signature", sign(&secret, &r.body)),
         ];
         let ok = matches!(
             edge::https(Method::Post, &url, &headers, Some(r.body.clone())).await,

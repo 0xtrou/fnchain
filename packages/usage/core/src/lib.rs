@@ -9,17 +9,21 @@
 
 pub mod errors;
 
-use gbx_shared_core::event::{Mode, RawEvent};
-use gbx_shared_core::{ApiError, time};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::event::{Mode, RawEvent};
+use snapfzz_shared_core::{ApiError, time};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub const MINUTE_MS: i64 = 60_000;
 pub const DAY_MS: i64 = 86_400_000;
 /// `usage_call` keeps this long. Older events only live in R2.
 pub const CALL_RETENTION_MS: i64 = 7 * DAY_MS;
+/// `usage_minute` keeps this long: the dashboard reads at most 90 days
+/// (`Range::parse`), plus a margin. Older minutes are pruned when the
+/// account's next batch is indexed.
+pub const MINUTE_RETENTION_MS: i64 = 100 * DAY_MS;
 /// Events older than this are archived in R2 but not aggregated: their
 /// `usage_call` rows may already be pruned, so a recompute would be partial.
 pub const LATE_CUTOFF_MS: i64 = CALL_RETENTION_MS - DAY_MS;
@@ -324,7 +328,7 @@ pub fn recent(rows: &[RecentRow]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gbx_shared_core::event::Channel;
+    use snapfzz_shared_core::event::Channel;
 
     fn ev(id: &str, acc: &str, ts: i64, status: u16, credits: i64) -> RawEvent {
         RawEvent {

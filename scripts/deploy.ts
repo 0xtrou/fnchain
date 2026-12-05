@@ -1,0 +1,284 @@
+/**
+ * Production deploy (DEC-034). Usage:
+ *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
+ *   bun scripts/deploy.ts migrate    only apply D1 migrations
+ *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, DEC-040)
+ *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
+ *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every Worker that uses it
+ *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
+ *
+ * Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Settings and resource ids come from
+ * deploy/production.json. Generated configs go to .deploy/ (gitignored).
+ *
+ * Secrets: a platform secret (INTERNAL_SECRET, SESSION_SECRET, KEY_PEPPER, FEEDBACK_SECRET,
+ * SNAPFZZ_ADMIN_TOKEN) is set on a Worker only when that Worker does not have it yet. Values are
+ * generated once into .deploy/secrets.json; keep a copy in the password manager. A value is
+ * generated only while no Worker has that secret: if the file is lost, it is never refilled with
+ * values that differ from production (restore it, or `rotate` the secret). KEY_PEPPER cannot be
+ * rotated, because every API key hash depends on it.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
+import { join, resolve } from 'node:path';
+import { assertProduction } from './deploy-guard';
+
+const ROOT = resolve(import.meta.dir, '..');
+const OUT = join(ROOT, '.deploy');
+const SECRETS_FILE = join(OUT, 'secrets.json');
+const PLACEHOLDER_D1 = '00000000-0000-0000-0000-00000000c0re';
+
+interface WorkerCfg {
+  name: string;
+  dir: string;
+  domains: string[];
+  vars: Record<string, string>;
+  secrets?: string[];
+  provided?: string[];
+  from_env?: Record<string, string>;
+}
+interface Cfg {
+  d1: Record<string, string>;
+  kv: Record<string, string>;
+  r2_expire_days?: Record<string, number>;
+  workers: WorkerCfg[];
+  web: { name: string; dir: string; domains: string[]; vars: Record<string, string> };
+}
+
+const cfg: Cfg = JSON.parse(readFileSync(join(ROOT, 'deploy/production.json'), 'utf8'));
+const log = (m: string) => console.log(`[deploy] ${m}`);
+
+function run(cmd: string[], cwd: string, input?: string): string {
+  const r = spawnSync(cmd[0], cmd.slice(1), {
+    cwd,
+    input,
+    encoding: 'utf8',
+    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    maxBuffer: 64 * 1024 * 1024,
+  });
+  if (r.status !== 0) throw new Error(`${cmd.join(' ')} failed in ${cwd}:\n${r.stdout}${r.stderr}`);
+  return r.stdout;
+}
+const wrangler = (args: string[], cwd = ROOT, input?: string) => run(['bunx', 'wrangler', ...args], cwd, input);
+
+/** The Worker's dev wrangler.toml with production ids, vars and custom domains. */
+function productionToml(w: WorkerCfg): string {
+  const dir = join(ROOT, w.dir);
+  const lines = readFileSync(join(dir, 'wrangler.toml'), 'utf8').split('\n');
+  const out: string[] = [];
+  let table = '';
+  for (const line of lines) {
+    const t = line.trim();
+    const header = /^\[\[?([^\]]+)\]\]?$/.exec(t);
+    if (header) table = header[1];
+    if (table === 'build') continue;
+    if (t.startsWith('main =')) {
+      out.push(`main = "${join(dir, 'build/worker/shim.mjs')}"`);
+      continue;
+    }
+    if (t.startsWith('migrations_dir')) continue;
+    if (t.startsWith('database_id')) {
+      out.push(`database_id = "${cfg.d1['snapfzz-core']}"`);
+      continue;
+    }
+    if (table === 'kv_namespaces' && t.startsWith('id =')) {
+      const local = /"(.+)"/.exec(t)?.[1] ?? '';
+      out.push(`id = "${cfg.kv[local] ?? local}"`);
+      continue;
+    }
+    if (table === 'vars') {
+      const m = /^([A-Z_]+)\s*=/.exec(t);
+      if (m && m[1] in w.vars) continue;
+    }
+    out.push(line);
+    if (t === '[vars]') for (const [k, v] of Object.entries(w.vars)) out.push(`${k} = ${JSON.stringify(v)}`);
+    if (t.startsWith('workers_dev')) {
+      if (w.domains.length > 0) {
+        out.push(`routes = [${w.domains.map((d) => `{ pattern = "${d}", custom_domain = true }`).join(', ')}]`);
+      }
+    }
+  }
+  if (!lines.some((l) => l.trim() === '[vars]')) {
+    out.push('[vars]', ...Object.entries(w.vars).map(([k, v]) => `${k} = ${JSON.stringify(v)}`));
+  }
+  return out.join('\n');
+}
+
+function migrate(): void {
+  const files: { n: number; name: string; path: string }[] = [];
+  const pkgs = join(ROOT, 'packages');
+  for (const p of readdirSync(pkgs)) {
+    const dir = join(pkgs, p, 'migrations');
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir)) {
+      const m = /^(\d+)_.*\.sql$/.exec(f);
+      if (m) files.push({ n: Number(m[1]), name: `${p}/${f}`, path: join(dir, f) });
+    }
+  }
+  files.sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
+  const conf = join(OUT, 'd1.toml');
+  writeFileSync(
+    conf,
+    `name = "snapfzz-deploy-d1"\n[[d1_databases]]\nbinding = "CORE"\ndatabase_name = "snapfzz-core"\ndatabase_id = "${cfg.d1['snapfzz-core']}"\n`,
+  );
+  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'snapfzz-core', '--remote', '-c', conf, '--yes', ...extra]);
+  exec(['--command', 'CREATE TABLE IF NOT EXISTS _deploy_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)']);
+  const done = new Set<string>();
+  const rows = JSON.parse(exec(['--json', '--command', 'SELECT name FROM _deploy_migrations']));
+  for (const r of rows[0]?.results ?? []) done.add(r.name);
+  for (const f of files) {
+    if (done.has(f.name)) continue;
+    exec(['--file', f.path]);
+    exec(['--command', `INSERT INTO _deploy_migrations (name, applied_at) VALUES ('${f.name}', datetime('now'))`]);
+    log(`applied ${f.name}`);
+  }
+  log(`migrations up to date (${files.length} files)`);
+}
+
+function existingSecrets(name: string): Set<string> {
+  try {
+    const list = JSON.parse(wrangler(['secret', 'list', '--name', name, '--format', 'json']));
+    return new Set(list.map((s: { name: string }) => s.name));
+  } catch {
+    return new Set();
+  }
+}
+
+const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER'];
+const gen = () => randomBytes(32).toString('base64url');
+
+/** Platform secrets that at least one deployed Worker already has. */
+function deployedSecrets(): Set<string> {
+  const out = new Set<string>();
+  for (const w of cfg.workers) {
+    const wanted = (w.secrets ?? []).filter((k) => PLATFORM_SECRETS.includes(k) && !out.has(k));
+    if (wanted.length === 0) continue;
+    const have = existingSecrets(w.name);
+    for (const k of wanted) if (have.has(k)) out.add(k);
+  }
+  return out;
+}
+
+function loadSecrets(deployed: Set<string>): Record<string, string> {
+  const s: Record<string, string> = existsSync(SECRETS_FILE) ? JSON.parse(readFileSync(SECRETS_FILE, 'utf8')) : {};
+  for (const k of PLATFORM_SECRETS) if (!s[k] && !deployed.has(k)) s[k] = gen();
+  writeFileSync(SECRETS_FILE, `${JSON.stringify(s, null, 2)}\n`, { mode: 0o600 });
+  return s;
+}
+
+/** A new value for one platform secret, written to the file and set on every Worker that uses it. */
+function rotate(name: string): void {
+  if (!PLATFORM_SECRETS.includes(name) || name === 'KEY_PEPPER') throw new Error(`cannot rotate ${name}`);
+  const s: Record<string, string> = existsSync(SECRETS_FILE) ? JSON.parse(readFileSync(SECRETS_FILE, 'utf8')) : {};
+  s[name] = gen();
+  writeFileSync(SECRETS_FILE, `${JSON.stringify(s, null, 2)}\n`, { mode: 0o600 });
+  for (const w of cfg.workers.filter((x) => (x.secrets ?? []).includes(name))) {
+    guard(w);
+    wrangler(['secret', 'put', name, '--name', w.name], ROOT, s[name]);
+    log(`${w.name}: rotated ${name}`);
+  }
+}
+
+/** Dev mode must never reach production (M1): checked before anything is built or set. */
+function guard(w: WorkerCfg): void {
+  assertProduction(w.name, w.vars, [...(w.secrets ?? []), ...Object.keys(w.from_env ?? {})], productionToml(w));
+}
+
+function putSecrets(w: WorkerCfg, values: Record<string, string>): void {
+  guard(w);
+  const have = existingSecrets(w.name);
+  for (const k of w.secrets ?? []) {
+    if (have.has(k)) continue;
+    const v = values[k];
+    if (!v) throw new Error(`${k} is not in .deploy/secrets.json and ${w.name} does not have it; restore it from the password manager`);
+    wrangler(['secret', 'put', k, '--name', w.name], ROOT, v);
+    log(`${w.name}: set ${k}`);
+  }
+  for (const [k, envName] of Object.entries(w.from_env ?? {})) {
+    const v = process.env[envName];
+    if (v) {
+      wrangler(['secret', 'put', k, '--name', w.name], ROOT, v);
+      log(`${w.name}: set ${k} from ${envName}`);
+    } else if (!have.has(k)) log(`${w.name}: ${k} missing (set ${envName} and redeploy)`);
+  }
+  for (const k of w.provided ?? []) if (!have.has(k)) log(`${w.name}: ${k} not set yet (founder provides it)`);
+}
+
+function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
+  const dir = join(ROOT, w.dir);
+  guard(w);
+  log(`building ${w.name}`);
+  run(['worker-build', '--release'], dir);
+  const conf = join(OUT, `${w.name}.toml`);
+  writeFileSync(conf, productionToml(w));
+  try {
+    wrangler(['deploy', '-c', conf], dir);
+  } catch (e) {
+    // Code 10072: the account's cron trigger limit. The script and routes are live; only the cron is missing.
+    if (!String(e).includes('code: 10072')) throw e;
+    log(`WARNING ${w.name}: cron trigger not registered (account cron limit, code 10072); script and routes are live`);
+  }
+  log(`deployed ${w.name}${w.domains.length ? ` → ${w.domains.join(', ')}` : ''}`);
+  putSecrets(w, values);
+}
+
+function deployWeb(): void {
+  const web = cfg.web;
+  const dir = join(ROOT, web.dir);
+  for (const k of Object.keys(web.vars)) if (/^DEV_/.test(k)) throw new Error(`${web.name}: ${k} is a dev-only setting and cannot be deployed`);
+  log(`building ${web.name}`);
+  run(['bun', 'run', 'sync:brand'], dir);
+  run(['bunx', 'opennextjs-cloudflare', 'build'], dir);
+  const base = JSON.parse(
+    readFileSync(join(dir, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''),
+  ) as Record<string, unknown>;
+  const conf = {
+    ...base,
+    $schema: undefined,
+    main: join(dir, '.open-next/worker.js'),
+    assets: { directory: join(dir, '.open-next/assets'), binding: 'ASSETS' },
+    vars: web.vars,
+    workers_dev: false,
+    routes: web.domains.map((d) => ({ pattern: d, custom_domain: true })),
+  };
+  const file = join(OUT, `${web.name}.json`);
+  writeFileSync(file, JSON.stringify(conf, null, 2));
+  wrangler(['deploy', '-c', file], dir);
+  log(`deployed ${web.name} → ${web.domains.join(', ')}`);
+}
+
+/** Each bucket in r2_expire_days gets one rule that deletes objects after that many days. */
+function storage(): void {
+  for (const [bucket, days] of Object.entries(cfg.r2_expire_days ?? {})) {
+    const name = `expire-after-${days}d`;
+    if (wrangler(['r2', 'bucket', 'lifecycle', 'list', bucket]).includes(`Expire objects after ${days} days`)) continue;
+    wrangler(['r2', 'bucket', 'lifecycle', 'add', bucket, name, '', '--expire-days', String(days), '-y']);
+    log(`${bucket}: objects expire after ${days} days`);
+  }
+}
+
+function main(): void {
+  for (const k of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
+    if (!process.env[k]) throw new Error(`${k} is not set`);
+  }
+  mkdirSync(OUT, { recursive: true });
+  const args = process.argv.slice(2);
+  if (args[0] === 'migrate') return migrate();
+  if (args[0] === 'storage') return storage();
+  if (args[0] === 'rotate') return rotate(args[1] ?? '');
+  const values = loadSecrets(deployedSecrets());
+  if (args[0] === 'secrets') {
+    for (const w of cfg.workers) putSecrets(w, values);
+    return;
+  }
+  const only = new Set(args);
+  if (only.size === 0) {
+    migrate();
+    storage();
+  }
+  for (const w of cfg.workers) if (only.size === 0 || only.has(w.name)) deployWorker(w, values);
+  if (only.size === 0 || only.has(cfg.web.name)) deployWeb();
+  log('done');
+}
+
+main();

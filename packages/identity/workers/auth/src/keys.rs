@@ -3,17 +3,23 @@
 //! cache entry at once.
 
 use crate::{db, session_account};
-use gbx_identity_core::errors::{MAX_ACTIVE_KEYS, TOO_MANY_KEYS};
-use gbx_identity_core::{key_hash, key_prefix, new_key};
-use gbx_shared_core::event::Mode;
-use gbx_shared_core::{ApiError, codes, ids, time};
-use gbx_shared_edge as edge;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use snapfzz_identity_core::errors::{MAX_ACTIVE_KEYS, TOO_MANY_KEYS};
+use snapfzz_identity_core::{key_hash, key_prefix, new_key};
+use snapfzz_shared_core::event::Mode;
+use snapfzz_shared_core::{ApiError, codes, ids, time};
+use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
 
-/// KV cache lifetime for a key lookup.
+/// KV cache lifetime for a key lookup (DEC-040). A revoke overwrites the entry
+/// with a tombstone at once; in other locations a stale entry can last up to
+/// this long. 300 s keeps KV writes inside the Workers Free daily limit.
 pub const KEY_CACHE_TTL_S: u64 = 300;
+
+/// A revoked key is written over its cache entry, and stays for longer than
+/// any live entry could, so a stale "valid" entry cannot outlast it.
+pub const TOMBSTONE_TTL_S: u64 = 600;
 
 #[derive(Debug, Deserialize)]
 struct KeyRow {
@@ -45,6 +51,25 @@ pub struct KeyInfo {
     pub key_id: String,
     pub mode: Mode,
     pub revoked: bool,
+    /// OAuth connections only: the granted scopes. API keys carry none (all scopes).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scopes: Option<Vec<String>>,
+    /// OAuth connections only: the daily limit in credits, if the person set one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily_limit_credits: Option<i64>,
+}
+
+impl KeyInfo {
+    pub fn key(account_id: String, key_id: String, mode: Mode, revoked: bool) -> Self {
+        KeyInfo {
+            account_id,
+            key_id,
+            mode,
+            revoked,
+            scopes: None,
+            daily_limit_credits: None,
+        }
+    }
 }
 
 const COLS: &str = "id, account_id, name, prefix, mode, created_at, last_used_at, revoked_at";
@@ -120,7 +145,7 @@ async fn insert_key(
 
 pub async fn create(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let a = session_account(req, env).await?;
-    let input: CreateInput = edge::read_json(req).await?;
+    let input: CreateInput = edge::read_small_json(req).await?;
     let name = input.name.trim();
     if name.is_empty() || name.chars().count() > 60 {
         return Err(ApiError::invalid(
@@ -180,13 +205,8 @@ async fn revoke_row(env: &Env, row: &KeyRow) -> Result<i64, ApiError> {
         cache(
             env,
             &h.hash,
-            &KeyInfo {
-                account_id: row.account_id.clone(),
-                key_id: row.id.clone(),
-                mode,
-                revoked: true,
-            },
-            KEY_CACHE_TTL_S,
+            &KeyInfo::key(row.account_id.clone(), row.id.clone(), mode, true),
+            TOMBSTONE_TTL_S,
         )
         .await?;
     }
@@ -226,7 +246,7 @@ struct LookupInput {
 /// Internal: gateway cache miss. Returns the key's account and mode, caches it,
 /// and records when the key was last seen (at most once per cache period).
 pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: LookupInput = edge::read_json(req).await?;
+    let input: LookupInput = edge::read_internal_json(req, env, edge::MAX_SMALL_BODY).await?;
     #[derive(Deserialize)]
     struct Row {
         id: String,
@@ -242,12 +262,12 @@ pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     )
     .await?;
     let row = row.ok_or_else(|| ApiError::of(&codes::INVALID_KEY))?;
-    let info = KeyInfo {
-        account_id: row.account_id,
-        key_id: row.id.clone(),
-        mode: Mode::parse(&row.mode).unwrap_or(Mode::Live),
-        revoked: row.revoked_at.is_some() || row.status != "active",
-    };
+    let info = KeyInfo::key(
+        row.account_id,
+        row.id.clone(),
+        Mode::parse(&row.mode).unwrap_or(Mode::Live),
+        row.revoked_at.is_some() || row.status != "active",
+    );
     cache(env, &input.hash, &info, KEY_CACHE_TTL_S).await?;
     if !info.revoked {
         edge::d1::run(

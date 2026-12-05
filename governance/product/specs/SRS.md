@@ -1,4 +1,4 @@
-# Software Requirements Specification — Gumpbox API Platform
+# Software Requirements Specification — Snapfzz API Platform
 
 | | |
 |---|---|
@@ -15,7 +15,7 @@ Requirement IDs (`FR-*`, `NFR-*`) are stable: reference them in commits, PRs and
 ## 1. Introduction
 
 ### 1.1 Purpose
-This document specifies what the Gumpbox API Platform must do so that coding agents and engineers can build it without the original design conversation. It covers the HTTP API, metering and credits, the three subscription plans with benefits and gacha, async jobs, the agent channel (MCP and x402), the dashboard, and the non-functional constraints of running on Cloudflare.
+This document specifies what the Snapfzz API Platform must do so that coding agents and engineers can build it without the original design conversation. It covers the HTTP API, metering and credits, the three subscription plans with benefits and gacha, async jobs, the agent channel (MCP and x402), the dashboard, and the non-functional constraints of running on Cloudflare.
 
 ### 1.2 Product summary
 A crypto **API-as-a-service** made of many small, **pure functional APIs**: each takes an input and returns an output (for example *raw Solana transaction → decoded JSON*, *pool state + order → quote*, *trade data → PnL card PNG*). The product does **not** sell proprietary datasets, wallet labels or detection scores ([ADR-001](../../adrs/ADR-001-functional-apis-only.md)). Value comes from correctness across chains, compute, and convenience.
@@ -106,13 +106,13 @@ flowchart LR
 
 ### 3.1 Gateway and API conventions
 - **FR-GW-1** All public endpoints live under `https://api.<domain>/v1/`. Breaking changes require `/v2`.
-- **FR-GW-2** Authentication by API key in `Authorization: Bearer <key>`. Keys are random 32-byte secrets with a public prefix (`gbx_live_`, `gbx_test_`); only a hash is stored.
+- **FR-GW-2** Authentication by API key in `Authorization: Bearer <key>`. Keys are random 32-byte secrets with a public prefix (`snapfzz_live_`, `snapfzz_test_`); only a hash is stored.
 - **FR-GW-3** Requests without a key MAY be served through x402 (FR-AG-3).
 - **FR-GW-4** Every response carries `X-Request-Id`; metered responses also carry `X-Credits-Used` and `X-Credits-Remaining`.
 - **FR-GW-5** Errors use one JSON shape ([ADR-020](../../adrs/ADR-020-error-codes-and-docs-from-code.md)):
   ```json
   { "error": { "type": "invalid_input", "code": "evm.invalid_hex", "message": "human readable", "field": "tx",
-    "fix": "what to do next", "docs": "https://gumpbox.com/docs/errors/evm.invalid_hex", "retryable": false, "request_id": "req_..." } }
+    "fix": "what to do next", "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex", "retryable": false, "request_id": "req_..." } }
   ```
   `type` is the broad class and sets the HTTP status. `code` is the exact, stable reason, declared in code with `errors!`; each code has a generated knowledge-base page. The list of types and codes is generated: [`packages/docs/generated/errors/`](../../../packages/docs/generated/errors/README.md).
 - **FR-GW-6** Every endpoint validates input against its JSON Schema (generated from the Rust types, see FR-DOC-1) and rejects with `invalid_input` before any work.
@@ -160,7 +160,7 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 - **FR-JOB-2** Large inputs use `POST /v1/uploads` → presigned R2 URL; the job references the upload id.
 - **FR-JOB-3** `GET /v1/jobs/{id}` returns `queued | running | succeeded | failed | cancelled`, progress if known, and on success a time-limited signed result URL.
 - **FR-JOB-4** Jobs run on Queues + Workflows (chunked work), Containers, Browser Run or the external GPU pool, per the API's `runtime`.
-- **FR-JOB-5** Webhooks: customers register URLs; events `job.succeeded`, `job.failed`, `credits.threshold`. Payloads are signed with HMAC-SHA256 (`X-Gumpbox-Signature`, timestamp included), retried with exponential backoff for 24 h (30 days with `logs_30d`).
+- **FR-JOB-5** Webhooks: customers register URLs; events `job.succeeded`, `job.failed`, `credits.threshold`. Payloads are signed with HMAC-SHA256 (`X-Snapfzz-Signature`, timestamp included), retried with exponential backoff for 24 h (30 days with `logs_30d`).
 - **FR-JOB-6** GPU APIs require a quote: `POST /v1/quotes` with the job input → price in credits and ETA; `POST /v1/quotes/{id}/accept` starts the job. Quotes expire after 15 minutes.
 - **FR-JOB-7** PRO and MAX can run `heavy`, `container` and `gpu` tiers; LITE gets `forbidden_tier`. MAX jobs go to a priority queue.
 - **FR-JOB-8** Results are kept in R2 for 7 days, then deleted.
@@ -218,7 +218,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-BL-3** Failed payment: 7-day grace period, then downgrade to read-only dashboard; API calls return `insufficient_credits`.
 
 ### 3.11 SDK and documentation
-- **FR-DOC-1** JSON Schemas are generated from Rust types (`schemars`). The OpenAPI 3.1 document, API pages, error knowledge base, `llms.txt` and pricing tables are generated from code by `gbx-docs` into `packages/docs/generated/`, and the release gate blocks a merge into main when they differ from the code ([ADR-020](../../adrs/ADR-020-error-codes-and-docs-from-code.md), [ADR-021](../../adrs/ADR-021-local-release-gate.md)).
+- **FR-DOC-1** JSON Schemas are generated from Rust types (`schemars`). The OpenAPI 3.1 document, API pages, error knowledge base, `llms.txt` and pricing tables are generated from code by `snapfzz-docs` into `packages/docs/generated/`, and the release gate blocks a merge into main when they differ from the code ([ADR-020](../../adrs/ADR-020-error-codes-and-docs-from-code.md), [ADR-021](../../adrs/ADR-021-local-release-gate.md)).
 - **FR-DOC-2** A TypeScript SDK (`packages/sdk-ts`) is generated from the OpenAPI document and published to npm.
 - **FR-DOC-3** `packages/catalog/README.md` is regenerated from `apis.json` (`bun run catalog:build`); CI fails if stale.
 
@@ -264,7 +264,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 ### 5.1 HTTP API example
 ```http
 POST /v1/solana/tx/decode
-Authorization: Bearer gbx_live_xxx
+Authorization: Bearer snapfzz_live_xxx
 Content-Type: application/json
 
 { "tx": "AQAB...base64", "encoding": "base64" }
@@ -289,10 +289,10 @@ X-Credits-Remaining: 19876543
   "id": "evt_...",
   "type": "job.succeeded",
   "created_at": "2026-12-03T10:00:00Z",
-  "data": { "job_id": "job_...", "api": "evm.merkle.airdrop", "result_url": "https://..." }
+  "data": { "job_id": "job_...", "api": "evm.merkle.distribution", "result_url": "https://..." }
 }
 ```
-Header `X-Gumpbox-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
+Header `X-Snapfzz-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 
 ---
 

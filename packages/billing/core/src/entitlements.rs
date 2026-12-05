@@ -4,8 +4,8 @@
 //! benefit the server cannot apply is never active.
 
 use crate::wallet::OveragePolicy;
-use gbx_shared_core::pricing::{BenefitEffect, Pricing};
 use serde::{Deserialize, Serialize};
+use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
 
 /// A benefit that is on: picked in a slot (`until: None`) or won as a trial.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

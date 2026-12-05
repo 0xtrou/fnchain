@@ -2,3 +2,19 @@
 INTERNAL_SECRET=dev-internal-secret
 SESSION_SECRET=dev-session-secret
 KEY_PEPPER=dev-key-pepper
+
+# Social sign-in. A provider shows up in GET /v1/auth/providers only when all
+# of its values are set. Redirect URIs to register:
+#   {OAUTH_ISSUER}/v1/auth/social/{google|apple|x}/callback
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+APPLE_CLIENT_ID=
+APPLE_TEAM_ID=
+APPLE_KEY_ID=
+# The .p8 file contents. Newlines may be written as \n.
+APPLE_PRIVATE_KEY=
+X_CLIENT_ID=
+X_CLIENT_SECRET=
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

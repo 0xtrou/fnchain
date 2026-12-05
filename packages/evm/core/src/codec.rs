@@ -5,11 +5,11 @@
 use crate::{errors, util};
 use alloy_primitives::U256;
 use alloy_rlp::Header;
-use gbx_shared_core::{ApiError, ApiResult, codes};
-use gbx_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use snapfzz_shared_engine::Api;
 
 /// Deepest list nesting accepted, in both directions.
 pub const MAX_DEPTH: usize = 64;

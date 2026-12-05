@@ -70,15 +70,15 @@
     },
     "securitySchemes": {
       "bearer": {
-        "description": "gbx_live_… or gbx_test_… key",
+        "description": "snapfzz_live_… or snapfzz_test_… key",
         "scheme": "bearer",
         "type": "http"
       }
     }
   },
   "info": {
-    "description": "Generated from code by gbx-docs. Do not edit.",
-    "title": "Gumpbox API",
+    "description": "Generated from code by snapfzz-docs. Do not edit.",
+    "title": "Snapfzz API",
     "version": "0.1.0"
   },
   "openapi": "3.1.0",
@@ -91,7 +91,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -463,7 +463,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -754,7 +754,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -1072,7 +1072,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -1390,7 +1390,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -1700,7 +1700,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -2238,7 +2238,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -2800,7 +2800,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -3199,7 +3199,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -4155,7 +4155,7 @@
           {
             "description": "Major version to call. Without it the default version answers.",
             "in": "header",
-            "name": "Gumpbox-Version",
+            "name": "Snapfzz-Version",
             "required": false,
             "schema": {
               "enum": [
@@ -4514,7 +4514,7 @@
   ],
   "servers": [
     {
-      "url": "https://api.gumpbox.com"
+      "url": "https://api.snapfzz.com"
     }
   ]
 }

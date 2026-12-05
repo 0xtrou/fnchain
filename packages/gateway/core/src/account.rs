@@ -1,8 +1,8 @@
 //! AccountDO protocol (internal-contracts §3). Types only: the Durable Object
 //! lives in `packages/billing`.
 
-use gbx_shared_core::event::Mode;
 use serde::{Deserialize, Serialize};
+use snapfzz_shared_core::event::Mode;
 
 /// Object name: `{account_id}:{mode}`. Test keys have their own balance.
 pub fn object_name(account_id: &str, mode: Mode) -> String {
@@ -16,6 +16,10 @@ pub struct ReserveRequest {
     pub api_version: u32,
     pub key_id: String,
     pub list_credits: i64,
+    /// The connection's daily limit in credits (OAuth tokens only). The
+    /// AccountDO refuses a call that would take today's spend past it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub daily_limit_credits: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

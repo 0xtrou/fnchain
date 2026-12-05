@@ -1,10 +1,10 @@
 //! What the gateway adds to every response (internal-contracts §5): headers,
 //! `error.feedback_url`, deprecation notices and the one-time feedback URL.
 
-use gbx_shared_core::catalog::{ApiVersion, VersionStatus};
-use gbx_shared_core::feedback::{self, Claims};
-use gbx_shared_core::time;
 use serde_json::Value;
+use snapfzz_shared_core::catalog::{ApiVersion, VersionStatus};
+use snapfzz_shared_core::feedback::{self, Claims};
+use snapfzz_shared_core::time;
 
 /// Platform headers for one response.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

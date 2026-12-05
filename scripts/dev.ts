@@ -54,7 +54,7 @@ function loadSecrets(): Record<string, string> {
     KEY_PEPPER: hex(),
     FEEDBACK_SECRET: hex(),
     POLAR_WEBHOOK_SECRET: hex(),
-    GBX_ADMIN_TOKEN: hex(),
+    SNAPFZZ_ADMIN_TOKEN: hex(),
     POLAR_ACCESS_TOKEN: 'dev-not-used',
     DEV_PAYMENTS: '1',
   };
@@ -66,7 +66,8 @@ function loadSecrets(): Record<string, string> {
 /** `.dev.vars` for one Worker: the shared secrets, RPC node URLs from the environment, and any
  *  key its own `.dev.vars.example` adds (with the example's value). */
 function writeDevVars(dir: string, secrets: Record<string, string>): void {
-  const vars: Record<string, string> = { ...secrets };
+  // Dev mode is explicit and lives only in .dev.vars, which is never deployed.
+  const vars: Record<string, string> = { ...secrets, ENVIRONMENT: 'dev', DEV_MODE: '1' };
   const example = join(ROOT, dir, '.dev.vars.example');
   if (existsSync(example)) {
     for (const line of readFileSync(example, 'utf8').split('\n')) {
@@ -86,7 +87,7 @@ function wrangler(args: string[], cwd: string): { ok: boolean; out: string; stdo
   return { ok: r.status === 0, out: `${r.stdout}${r.stderr}`, stdout: r.stdout };
 }
 
-/** Every domain's migrations, in number order, into the shared local D1 `gbx-core`. */
+/** Every domain's migrations, in number order, into the shared local D1 `snapfzz-core`. */
 function migrate(configDir: string): void {
   const files: { n: number; name: string; path: string }[] = [];
   const pkgs = join(ROOT, 'packages');
@@ -99,7 +100,7 @@ function migrate(configDir: string): void {
     }
   }
   files.sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
-  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'gbx-core', '--local', '--persist-to', PERSIST, ...extra], join(ROOT, configDir));
+  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'snapfzz-core', '--local', '--persist-to', PERSIST, ...extra], join(ROOT, configDir));
   exec(['--command', 'CREATE TABLE IF NOT EXISTS _dev_migrations (name TEXT PRIMARY KEY)']);
   const done = new Set<string>();
   const rows = exec(['--json', '--command', 'SELECT name FROM _dev_migrations']);
@@ -120,9 +121,9 @@ function migrate(configDir: string): void {
   if (files.length === 0) log('no migrations found');
 }
 
-const ROUTER_PORT = Number(process.env.GBX_DEV_ROUTER_PORT ?? 8780);
+const ROUTER_PORT = Number(process.env.SNAPFZZ_DEV_ROUTER_PORT ?? 8780);
 const CONFIGS = join(STATE, 'configs');
-/** `gbx-identity-auth` -> `identity`: the key the proxy and router use for a Worker. */
+/** `snapfzz-identity-auth` -> `identity`: the key the proxy and router use for a Worker. */
 const targetOf = (w: Worker) => w.name.split('-')[1] ?? w.name;
 
 /** A dev copy of a Worker's wrangler.toml for the shared session: absolute `main`, no `[build]`
@@ -148,7 +149,7 @@ function routerConfig(workers: Worker[]): string {
     .filter((w) => w.port !== null)
     .map((w) => `[[services]]\nbinding = "T_${targetOf(w).toUpperCase()}"\nservice = "${w.name}"\n`)
     .join('\n');
-  const text = `name = "gbx-dev-router"\nmain = "${join(ROOT, 'scripts/dev-router/index.ts')}"\ncompatibility_date = "2026-12-01"\nworkers_dev = false\n\n${services}`;
+  const text = `name = "snapfzz-dev-router"\nmain = "${join(ROOT, 'scripts/dev-router/index.ts')}"\ncompatibility_date = "2026-12-01"\nworkers_dev = false\n\n${services}`;
   writeFileSync(join(out, 'wrangler.toml'), text);
   return join(out, 'wrangler.toml');
 }
@@ -172,7 +173,7 @@ async function buildAll(workers: Worker[]): Promise<void> {
 function startSession(workers: Worker[]): { name: string; pid: number; logFile: string } {
   const logFile = join(LOGS, 'wrangler.log');
   const fd = openSync(logFile, 'w');
-  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w, workers.some((x) => x.name === 'gbx-usage-indexer')))];
+  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w, workers.some((x) => x.name === 'snapfzz-usage-indexer')))];
   const args = ['wrangler', 'dev', ...configs.flatMap((c) => ['-c', c]), '--port', String(ROUTER_PORT), '--ip', '127.0.0.1',
     '--persist-to', PERSIST, '--inspector-port', '9330'];
   const child = spawn('bunx', args, {
@@ -207,7 +208,7 @@ function runProxy(map: string): void {
       fetch(req) {
         const u = new URL(req.url);
         const headers = new Headers(req.headers);
-        headers.set('x-gbx-dev-target', target);
+        headers.set('x-snapfzz-dev-target', target);
         headers.delete('accept-encoding');
         return fetch(`http://127.0.0.1:${ROUTER_PORT}${u.pathname}${u.search}`, {
           method: req.method,
@@ -230,19 +231,19 @@ function startWeb(): { name: string; pid: number; logFile: string } {
   const logFile = join(LOGS, 'web.log');
   const fd = openSync(logFile, 'w');
   const origin = (port: number) => `http://127.0.0.1:${port}`;
-  const child = spawn('bun', ['run', '--filter', '@gumpbox-api/web', 'dev'], {
+  const child = spawn('bun', ['run', '--filter', '@snapfzz-api/web', 'dev'], {
     cwd: ROOT,
     detached: true,
     stdio: ['ignore', fd, fd],
     env: {
       ...process.env,
       PORT: String(WEB_PORT),
-      GBX_MOCK: '0',
-      GBX_AUTH_ORIGIN: origin(8788),
-      GBX_BILLING_ORIGIN: origin(8789),
-      GBX_READ_ORIGIN: origin(8790),
-      GBX_API_ORIGIN: origin(8787),
-      GBX_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
+      SNAPFZZ_MOCK: '0',
+      SNAPFZZ_AUTH_ORIGIN: origin(8788),
+      SNAPFZZ_BILLING_ORIGIN: origin(8789),
+      SNAPFZZ_READ_ORIGIN: origin(8790),
+      SNAPFZZ_API_ORIGIN: origin(8787),
+      SNAPFZZ_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
     },
   });
   child.unref();
@@ -304,12 +305,12 @@ async function start(): Promise<void> {
     else if (pick(w)) present.push(w);
   }
   if (present.length === 0) throw new Error('no Worker to start');
-  // The gateway's AccountDO binding needs a script named gbx-billing-billing. Until the real
-  // billing Worker is in the checkout, the gateway's own dev stub stands in for it.
+  // The gateway's AccountDO binding needs a script named snapfzz-billing-account (ADR-028). When
+  // the account Worker is not started, the gateway's own dev stub stands in for it.
   const stub = 'packages/gateway/workers/gateway/dev/billing-stub';
-  if (!present.some((w) => w.name === 'gbx-billing-billing') && present.some((w) => w.name === 'gbx-gateway-gateway') && hasConfig(stub)) {
-    log(`gbx-billing-billing is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
-    present.push({ name: 'gbx-billing-billing', dir: stub, port: null, web: false });
+  if (!present.some((w) => w.name === 'snapfzz-billing-account') && present.some((w) => w.name === 'snapfzz-gateway-gateway') && hasConfig(stub)) {
+    log(`snapfzz-billing-account is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
+    present.push({ name: 'snapfzz-billing-account', dir: stub, port: null, web: false });
   }
 
   if (existsSync(PIDS)) {
@@ -323,9 +324,9 @@ async function start(): Promise<void> {
   for (const w of present) writeDevVars(w.dir, secrets);
   log(`wrote .dev.vars for ${present.length} Workers from one set of dev secrets (.dev-state/secrets.json)`);
 
-  const configHost = present.find((w) => /gbx-core/.test(readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8')));
+  const configHost = present.find((w) => /snapfzz-core/.test(readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8')));
   if (configHost) migrate(configHost.dir);
-  else log('no Worker binds gbx-core; no migrations applied');
+  else log('no Worker binds snapfzz-core; no migrations applied');
 
   const ports = [ROUTER_PORT, ...present.flatMap((w) => (w.port === null ? [] : [w.port])), ...(withWeb ? [WEB_PORT] : [])];
   for (const port of ports) {

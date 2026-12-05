@@ -1,6 +1,6 @@
 # `evm.invalid_hex`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Input is not valid hex.**
 
@@ -27,7 +27,7 @@ Send 0x-prefixed hex with an even number of digits and the length the field expe
 {
   "error": {
     "code": "evm.invalid_hex",
-    "docs": "https://gumpbox.com/docs/errors/evm.invalid_hex",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
     "fix": "Send 0x-prefixed hex with an even number of digits and the length the field expects. The `field` property names it.",
     "message": "Input is not valid hex",
     "request_id": "req_0190…",

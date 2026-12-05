@@ -61,7 +61,7 @@ sequenceDiagram
   participant A as AccountDO
   participant W as Chain Worker
   participant AE as Analytics Engine
-  C->>G: POST /v1/... (Bearer gbx_live_...)
+  C->>G: POST /v1/... (Bearer snapfzz_live_...)
   G->>G: request_id, body ≤ 1 MB, route lookup (catalog)
   G->>K: key hash → account_id, mode, plan (cache 60 s)
   G->>G: validate input (JSON Schema) → 400 invalid_input
@@ -76,7 +76,7 @@ sequenceDiagram
 
 Rules:
 - **Routing table** is generated at build time from `apis.json`: `(method, path pattern) → (api_id, worker binding, credit_tier, runtime)`. Unknown route → `404 not_found`. `{chain}` routes (e.g. `multi.tx.build`) dispatch on the path segment.
-- **Service bindings use fetch**, not Workers RPC (experimental in `workers-rs`). Internal requests carry `X-Gbx-Internal: <hmac>` so chain Workers reject direct calls; chain Workers have no public route.
+- **Service bindings use fetch**, not Workers RPC (experimental in `workers-rs`). Internal requests carry `X-Snapfzz-Internal: <hmac>` so chain Workers reject direct calls; chain Workers have no public route.
 - **Credits charged = tier credits** from `credit-tiers.json`, after benefit effects (FR-CR-9) computed in `packages/usage/core::metering`. Free calls (search, docs, `GET /v1/jobs/*`) skip the DO.
 - `X-Credits-Remaining` comes from the DO reply to `reserve` minus the charge (no second round trip).
 - **Commit/release is fire-and-forget** after the response. If it never arrives, the reservation expires after 60 s and is released by the DO alarm, so a lost commit under-charges rather than over-charges (FR-CR-2).
@@ -139,10 +139,10 @@ Benefit, gacha, job, quote and webhook tables from SRS §6 arrive with their pha
 
 ## 6. Auth
 
-- **Key format:** `gbx_live_` / `gbx_test_` + 32 random bytes base62 (43 chars). Shown once.
+- **Key format:** `snapfzz_live_` / `snapfzz_test_` + 32 random bytes base62 (43 chars). Shown once.
 - **Stored:** `hash = HMAC-SHA256(pepper, full_key)`; pepper in Secrets Store. Lookup by hash (unique index). `prefix` = first 12 chars for display.
 - **KV cache** `key:<hash hex> → {account_id, key_id, mode, revoked}` for 60 s; revoke writes the KV entry immediately.
-- `gbx_test_` keys hit the same APIs but debit a separate test balance with a fixed monthly grant (no billing).
+- `snapfzz_test_` keys hit the same APIs but debit a separate test balance with a fixed monthly grant (no billing).
 - **Dashboard auth:** decided by Q-5; Phase 0 ships email magic link only (Next.js server actions + D1 session table, HTTP-only cookie).
 
 ## 7. Search ("search with LLM") — built in Phase 0, used by MCP and the site
@@ -159,7 +159,7 @@ Benefit, gacha, job, quote and webhook tables from SRS §6 arrive with their pha
 - **Transport:** MCP 2026-07-28 stateless Streamable HTTP at `POST /mcp`. JSON-RPC 2.0 by hand (`serde`). Implement `initialize`, `tools/list`, `tools/call`; reply with plain JSON (no SSE needed for sync tools).
 - **Tools:** exactly four, per [ADR-022](../../adrs/ADR-022-mcp-four-discovery-tools.md): `list_resources`, `list_resource_actions`, `get_resource_action_schema`, `invoke_resource_action`. Data from `packages/docs/generated/mcp.json` (generated from code, ADR-020).
 - **Calls go through the gateway** by service binding with the caller's credentials, so metering, limits and errors are identical to HTTP.
-- **Auth:** API key (`Authorization: Bearer gbx_...`) from day one; OAuth with CIMD + DCR, per-agent grants and daily limits as specified in [`agent-connect-oauth.md`](agent-connect-oauth.md). Where the authorization server runs is open question Q-11 (recommendation: Rust Worker `packages/identity/workers/auth`).
+- **Auth:** API key (`Authorization: Bearer snapfzz_...`) from day one; OAuth with CIMD + DCR, per-agent grants and daily limits as specified in [`agent-connect-oauth.md`](agent-connect-oauth.md). Where the authorization server runs is open question Q-11 (recommendation: Rust Worker `packages/identity/workers/auth`).
 - Tool results: `structuredContent` = the API JSON; `content[0].text` = the `summary` line, so the agent's context stays small.
 
 ## 9. Errors
@@ -169,7 +169,7 @@ FR-GW-5 shape, extended per ADR-012:
 { "error": { "code": "insufficient_credits", "message": "This call needs 5 credits; 2 remain.",
   "fix": "Top up, raise your cap, or pay per call with x402.",
   "docs": "https://docs.<domain>/errors/insufficient_credits.md",
-  "pay_url": "https://gumpbox.com/pay/ps_...",
+  "pay_url": "https://snapfzz.com/pay/ps_...",
   "credits_required": 5, "credits_remaining": 2, "request_id": "req_..." } }
 ```
 `pay_url` is a short-lived (24 h) signed checkout link tied to the account: plan upgrade or top-up, amount prefilled, card (Polar) or USDC. The person pays without signing in again; the account balance updates through the AccountDO `grant` call, so the agent's next request succeeds.
@@ -204,7 +204,7 @@ Next.js 16 on Workers via OpenNext. The web app is for people to **watch and pay
 | 9 | OpenAPI emitter, `/openapi.json`, `/llms.txt`, `/llms-full.txt`, error `.md` pages | 1, 2 |
 | 10 | `packages/web` shell: auth, keys, usage, balance | 4, 6 |
 | 11 | `packages/identity/workers/auth`: OAuth AS (CIMD, DCR, PKCE, refresh rotation), agent grants with daily limits, consent page, `/connect` page | 6, 10 |
-| 12 | `packages/cli` (`npx gumpbox`): login, search, describe, call, mcp install | 6, 7, 11 |
+| 12 | `packages/cli` (`npx snapfzz`): login, search, describe, call, mcp install | 6, 7, 11 |
 
 PRs 2, 7 and 9 can run in parallel with 3–6.
 

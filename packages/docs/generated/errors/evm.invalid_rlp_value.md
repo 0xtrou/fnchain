@@ -1,6 +1,6 @@
 # `evm.invalid_rlp_value`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Value cannot be RLP encoded.**
 
@@ -27,7 +27,7 @@ Use JSON arrays for lists and 0x hex or decimal strings for leaves.
 {
   "error": {
     "code": "evm.invalid_rlp_value",
-    "docs": "https://gumpbox.com/docs/errors/evm.invalid_rlp_value",
+    "docs": "https://snapfzz.com/docs/errors/evm.invalid_rlp_value",
     "fix": "Use JSON arrays for lists and 0x hex or decimal strings for leaves.",
     "message": "Value cannot be RLP encoded",
     "request_id": "req_0190…",

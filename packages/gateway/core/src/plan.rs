@@ -1,9 +1,9 @@
 //! From a method and path to the call the gateway makes: which API, which
 //! version, how many list credits, which service binding.
 
-use gbx_shared_core::catalog::{ApiEntry, ApiVersion, CHAINS, Catalog, Matched};
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, codes};
+use snapfzz_shared_core::catalog::{ApiEntry, ApiVersion, CHAINS, Catalog, Matched};
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, codes};
 
 /// Service binding of the Worker that serves a domain (`evm` → `CHAIN_EVM`,
 /// `util` → `UTIL`). `None` for a name that is not a domain.
@@ -40,7 +40,7 @@ pub struct CallPlan<'a> {
     pub binding: String,
 }
 
-/// Steps 3 and 4: resolve the version (`Gumpbox-Version`, today's date from the
+/// Steps 3 and 4: resolve the version (`Snapfzz-Version`, today's date from the
 /// clock) and price it from the version's credit tier.
 pub fn plan<'a>(
     matched: Matched<'a>,

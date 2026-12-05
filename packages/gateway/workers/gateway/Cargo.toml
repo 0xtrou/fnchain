@@ -1,5 +1,5 @@
 [package]
-name = "gbx-gateway-gateway"
+name = "snapfzz-gateway-gateway"
 description = "Gateway Worker: the public API. Auth, versions, credit reservation, forwarding to domain Workers, headers, raw events."
 edition.workspace = true
 version.workspace = true
@@ -11,10 +11,10 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-edge.workspace = true
-gbx-gateway-core.workspace = true
-gbx-identity-core.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-gateway-core.workspace = true
+snapfzz-identity-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

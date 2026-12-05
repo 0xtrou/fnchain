@@ -1,5 +1,5 @@
 [package]
-name = "gbx-usage-indexer"
+name = "snapfzz-usage-indexer"
 description = "Queue consumer: raw events to R2 NDJSON batches and D1 usage aggregates, idempotent on event id."
 edition.workspace = true
 version.workspace = true
@@ -11,9 +11,9 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-edge.workspace = true
-gbx-usage-core.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-usage-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

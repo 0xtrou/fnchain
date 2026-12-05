@@ -1,11 +1,11 @@
 //! Calls to the AccountDO (internal-contracts §3).
 
-use gbx_gateway_core::account::object_name;
-use gbx_gateway_core::{CommitRequest, KeyInfo, ReleaseRequest, ReserveReply, ReserveRequest};
-use gbx_shared_core::{ApiError, internal};
-use gbx_shared_edge as edge;
 use serde::Serialize;
 use serde_json::Value;
+use snapfzz_gateway_core::account::object_name;
+use snapfzz_gateway_core::{CommitRequest, KeyInfo, ReleaseRequest, ReserveReply, ReserveRequest};
+use snapfzz_shared_core::{ApiError, internal};
+use snapfzz_shared_edge as edge;
 use worker::{Env, Headers, Method, Request, RequestInit};
 
 /// One JSON call on the account's Durable Object: status and body.
@@ -25,6 +25,7 @@ async fn call(
         .get_stub()
         .map_err(edge::internal("durable object stub"))?;
     let secret = edge::secret(env, "INTERNAL_SECRET")?;
+    let payload = serde_json::to_string(body).map_err(edge::internal("json"))?;
     let headers = Headers::new();
     headers
         .set("Content-Type", "application/json")
@@ -32,10 +33,16 @@ async fn call(
     headers
         .set(
             internal::HEADER,
-            &internal::sign(&secret, edge::now_ms(), "POST", path),
+            &internal::sign(
+                &secret,
+                edge::now_ms(),
+                "POST",
+                path,
+                "",
+                payload.as_bytes(),
+            ),
         )
         .map_err(edge::internal("header"))?;
-    let payload = serde_json::to_string(body).map_err(edge::internal("json"))?;
     let mut init = RequestInit::new();
     init.with_method(Method::Post)
         .with_headers(headers)

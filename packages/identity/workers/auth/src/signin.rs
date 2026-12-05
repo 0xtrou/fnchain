@@ -2,14 +2,14 @@
 //! sign-in.
 
 use crate::{AccountRow, db, email};
-use gbx_identity_core::errors::{EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAX_LINKS_PER_HOUR};
-use gbx_identity_core::{
-    MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
-};
-use gbx_shared_core::{ApiError, codes, ids, time};
-use gbx_shared_edge::{self as edge, d1::P};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::errors::{EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAX_LINKS_PER_HOUR};
+use snapfzz_identity_core::{
+    MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
+};
+use snapfzz_shared_core::{ApiError, codes, ids, time};
+use snapfzz_shared_edge::{self as edge, d1::P};
 use worker::{Env, Request};
 
 #[derive(Deserialize)]
@@ -20,18 +20,30 @@ struct LinkInput {
     next: Option<String>,
 }
 
-/// Only same-site paths are allowed after sign-in.
-fn safe_next(next: Option<String>) -> String {
-    match next {
-        Some(n) if n.starts_with('/') && !n.starts_with("//") && n.len() <= 200 => n,
-        _ => "/app".into(),
-    }
+/// Only same-site paths are allowed after sign-in (rules in the core).
+pub(crate) fn safe_next(next: Option<String>) -> String {
+    snapfzz_identity_core::safe_next(next.as_deref())
 }
 
+/// Magic links one address may ask for per hour, whatever email it types.
+const MAX_LINK_REQUESTS_PER_IP_PER_HOUR: i64 = 10;
+
 pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: LinkInput = edge::read_json(req).await?;
+    let input: LinkInput = edge::read_small_json(req).await?;
     let email = normalize_email(&input.email)?;
     let next = safe_next(input.next);
+    if let Some(ip) = edge::client_ip(req)
+        && let Err(retry) = edge::rate_limit(
+            env,
+            "magic-ip",
+            &ip,
+            MAX_LINK_REQUESTS_PER_IP_PER_HOUR,
+            3600,
+        )
+        .await
+    {
+        return Err(ApiError::of(&EMAIL_RATE_LIMITED).with("retry_after_s", retry));
+    }
     let db = db(env)?;
     let now = edge::now_ms();
 
@@ -62,15 +74,16 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
         "{web}/auth/callback?token={token}&next={}",
         urlencode(&next)
     );
-    let dev = edge::var(env, "ENVIRONMENT").as_deref() == Some("dev");
-    if dev {
+    // The link is returned in the response only in dev mode (`ENVIRONMENT=dev`
+    // and `DEV_MODE=1`). Anything else, including an unknown environment, mails it.
+    if edge::dev_mode(env)? {
         return Ok(json!({ "sent": true, "dev_link": link }));
     }
     email::send_sign_in(env, &email, &link).await?;
     Ok(json!({ "sent": true }))
 }
 
-fn urlencode(s: &str) -> String {
+pub(crate) fn urlencode(s: &str) -> String {
     s.bytes()
         .map(|b| match b {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
@@ -90,18 +103,44 @@ struct VerifyInput {
 #[derive(Deserialize)]
 struct LinkRow {
     email: String,
+    new_account: i64,
     expires_at: i64,
     used_at: Option<i64>,
 }
 
+/// The account for a verified email, created on first sign-in. The flag says
+/// whether this call created it.
+pub(crate) async fn find_or_create_account(
+    db: &worker::D1Database,
+    email: &str,
+    now: i64,
+) -> Result<(AccountRow, bool), ApiError> {
+    const SELECT: &str = "SELECT id, email, name, status, created_at FROM account WHERE email = ?1";
+    let existing: Option<AccountRow> = edge::d1::first(db, SELECT, &[email.into()]).await?;
+    if let Some(a) = existing {
+        return Ok((a, false));
+    }
+    let id = ids::id("acc", &edge::random::<12>()?);
+    edge::d1::run(
+        db,
+        "INSERT INTO account (id, email, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO NOTHING",
+        &[(&id).into(), email.into(), now.into()],
+    )
+    .await?;
+    let a: Option<AccountRow> = edge::d1::first(db, SELECT, &[email.into()]).await?;
+    let a = a.ok_or_else(|| ApiError::internal("account insert lost"))?;
+    let created = a.id == id;
+    Ok((a, created))
+}
+
 pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: VerifyInput = edge::read_json(req).await?;
+    let input: VerifyInput = edge::read_small_json(req).await?;
     let db = db(env)?;
     let now = edge::now_ms();
     let hash = token_hash(input.token.trim());
     let link: Option<LinkRow> = edge::d1::first(
         &db,
-        "SELECT email, expires_at, used_at FROM magic_link WHERE hash = ?1",
+        "SELECT email, new_account, expires_at, used_at FROM magic_link WHERE hash = ?1",
         &[(&hash).into()],
     )
     .await?;
@@ -120,44 +159,30 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
         return Err(ApiError::of(&MAGIC_LINK_INVALID));
     }
 
-    let existing: Option<AccountRow> = edge::d1::first(
-        &db,
-        "SELECT id, email, name, status, created_at FROM account WHERE email = ?1",
-        &[(&link.email).into()],
-    )
-    .await?;
-    let (account, new_account) = match existing {
-        Some(a) => (a, false),
-        None => {
-            let id = ids::id("acc", &edge::random::<12>()?);
-            edge::d1::run(
-                &db,
-                "INSERT INTO account (id, email, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO NOTHING",
-                &[(&id).into(), (&link.email).into(), now.into()],
-            )
-            .await?;
-            let a: Option<AccountRow> = edge::d1::first(
-                &db,
-                "SELECT id, email, name, status, created_at FROM account WHERE email = ?1",
-                &[(&link.email).into()],
-            )
-            .await?;
-            let a = a.ok_or_else(|| ApiError::internal("account insert lost"))?;
-            let created = a.id == id;
-            (a, created)
-        }
-    };
+    let (account, created) = find_or_create_account(&db, &link.email, now).await?;
+    let new_account = created || link.new_account == 1;
+    issue_session(env, &db, &account, new_account, now).await
+}
+
+/// Check the account is active, create its session row and sign the token.
+/// Shared by every sign-in method.
+pub async fn issue_session(
+    env: &Env,
+    db: &worker::D1Database,
+    account: &AccountRow,
+    new_account: bool,
+    now: i64,
+) -> Result<Value, ApiError> {
     if account.status != "active" {
         return Err(ApiError::new(
             &codes::FORBIDDEN,
             "This account is suspended.",
         ));
     }
-
     let sid = ids::id("ses", &edge::random::<16>()?);
     let exp = now + SESSION_TTL_MS;
     edge::d1::run(
-        &db,
+        db,
         "INSERT INTO session (id, account_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)",
         &[(&sid).into(), P::S(&account.id), now.into(), exp.into()],
     )
@@ -180,7 +205,7 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
 pub async fn logout(req: &Request, env: &Env) -> Result<(), ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     let secret = edge::secret(env, "SESSION_SECRET")?;
-    let s = gbx_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
     edge::d1::run(
         &db,

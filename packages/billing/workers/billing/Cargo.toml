@@ -1,6 +1,6 @@
 [package]
-name = "gbx-billing-billing"
-description = "Billing Worker: plans, checkout, payment webhooks, draws, benefits, pay links, admin API, and the AccountDO Durable Object."
+name = "snapfzz-billing-billing"
+description = "Billing Worker: plans, checkout, payment webhooks, draws, benefits, pay links and the admin API. AccountDO lives in snapfzz-billing-account (ADR-028)."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
@@ -11,9 +11,9 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-edge.workspace = true
-gbx-billing-core.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-billing-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

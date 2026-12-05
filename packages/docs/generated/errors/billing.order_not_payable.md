@@ -1,6 +1,6 @@
 # `billing.order_not_payable`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Order cannot be paid.**
 
@@ -27,7 +27,7 @@ Start a new checkout.
 {
   "error": {
     "code": "billing.order_not_payable",
-    "docs": "https://gumpbox.com/docs/errors/billing.order_not_payable",
+    "docs": "https://snapfzz.com/docs/errors/billing.order_not_payable",
     "fix": "Start a new checkout.",
     "message": "Order cannot be paid",
     "request_id": "req_0190…",

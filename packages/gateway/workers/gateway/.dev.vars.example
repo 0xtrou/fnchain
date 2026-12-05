@@ -2,3 +2,6 @@
 INTERNAL_SECRET=dev-internal-secret
 KEY_PEPPER=dev-key-pepper
 FEEDBACK_SECRET=dev-feedback-secret
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

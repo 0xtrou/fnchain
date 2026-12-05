@@ -2,13 +2,13 @@
 //! balance reads, and dashboard sessions.
 
 use crate::store;
-use gbx_billing_core::entitlements::build_settings;
-use gbx_billing_core::view::StateView;
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, ApiResult, codes};
-use gbx_shared_edge::{self as edge, InternalCall};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_billing_core::entitlements::build_settings;
+use snapfzz_billing_core::view::StateView;
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use snapfzz_shared_edge::{self as edge, InternalCall};
 use worker::{D1Database, Env, Headers, Method, Request, RequestInit};
 
 pub fn db(env: &Env) -> ApiResult<D1Database> {
@@ -36,7 +36,7 @@ pub async fn do_call(
         .set("Content-Type", "application/json")
         .map_err(edge::internal("header"))?;
     headers
-        .set("X-Gbx-Account", &name)
+        .set("X-Snapfzz-Account", &name)
         .map_err(edge::internal("header"))?;
     let mut init = RequestInit::new();
     init.with_method(method).with_headers(headers);

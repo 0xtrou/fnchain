@@ -6,6 +6,7 @@ import type { ApiKey, KeyMode } from "@/lib/api/types";
 import { formatIsoDay, formatTimeUtc } from "@/lib/pricing";
 import { CopyButton } from "./CopyButton";
 import { Roll, Trash } from "./Icons";
+import { Sheet } from "./Sheet";
 
 type Secret = { name: string; value: string; verb: string };
 
@@ -18,6 +19,7 @@ function lastUsed(k: ApiKey) {
 }
 
 export function KeysManager({ keys }: { keys: ApiKey[] }) {
+  const [sheet, setSheet] = useState(false);
   const [secret, setSecret] = useState<Secret | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fieldError, setFieldError] = useState<string | null>(null);
@@ -26,7 +28,6 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
   const [pending, start] = useTransition();
   const [confirm, setConfirm] = useState<{ key: ApiKey; kind: "roll" | "revoke" } | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const nameRef = useRef<HTMLInputElement>(null);
 
   function openConfirm(key: ApiKey, kind: "roll" | "revoke") {
     setConfirm({ key, kind });
@@ -35,6 +36,19 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
   function closeConfirm() {
     dialog.current?.close();
     setConfirm(null);
+  }
+
+  function openCreate() {
+    setSecret(null);
+    setError(null);
+    setFieldError(null);
+    setName("");
+    setMode("live");
+    setSheet(true);
+  }
+  function closeSheet() {
+    setSheet(false);
+    setSecret(null);
   }
 
   function create(e: React.FormEvent) {
@@ -59,7 +73,10 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
     start(async () => {
       if (kind === "roll") {
         const r = await rollKey(key.id);
-        if (r.ok) setSecret({ name: key.name, value: r.data.secret, verb: "rolled" });
+        if (r.ok) {
+          setSecret({ name: key.name, value: r.data.secret, verb: "rolled" });
+          setSheet(true);
+        }
         else setError(r.message);
       } else {
         const r = await revokeKey(key.id);
@@ -70,25 +87,12 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
 
   return (
     <>
-      {secret && (
-        <div className="secret-box" role="status">
-          <div>
-            <b style={{ fontWeight: 600 }}>Key {secret.verb}: {secret.name}</b>
-            <p className="muted" style={{ fontSize: 14 }}>Copy it now. It is shown once. Store it as GUMPBOX_API_KEY.</p>
-          </div>
-          <code>{secret.value}</code>
-          <div className="row" style={{ gap: 8 }}>
-            <CopyButton text={secret.value} className="btn dark sm" label="Copy key" />
-            <button type="button" className="btn sm" onClick={() => setSecret(null)}>Done</button>
-          </div>
-        </div>
-      )}
-      {error && <div className="notice bad" role="alert">{error}</div>}
+      {error && !sheet && <div className="notice bad" role="alert">{error}</div>}
 
       <section className="card">
         <div className="tbl-head">
           <div><h2>API keys</h2><p>For servers, bots and CI. Agents in Claude or ChatGPT sign in with MCP instead.</p></div>
-          <button type="button" className="btn dark sm" onClick={() => nameRef.current?.focus()}>Create key</button>
+          <button type="button" className="btn dark sm" onClick={openCreate}>Create key</button>
         </div>
         <div className="tbl-scroll">
           <table className="tbl">
@@ -115,35 +119,55 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
                   </td>
                 </tr>
               ))}
-              {keys.length === 0 && <tr><td colSpan={6} className="muted">No keys yet. Create one below.</td></tr>}
+              {keys.length === 0 && <tr><td colSpan={6} className="muted">No keys yet. Create one to start calling the API.</td></tr>}
             </tbody>
           </table>
         </div>
       </section>
 
-      <form className="card panel" style={{ maxWidth: 640, padding: 20 }} onSubmit={create}>
-        <div>
-          <h2 style={{ fontSize: 16 }}>Create key</h2>
-          <p className="muted" style={{ fontSize: 14 }}>The key is shown once. Test keys use a separate monthly grant and are never billed.</p>
-        </div>
-        <div className="form-grid m-1col">
-          <div className="field">
-            <label htmlFor="kn">Name</label>
-            <input id="kn" ref={nameRef} className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="payments-service" maxLength={60} required aria-describedby={fieldError ? "kn-err" : undefined} />
-            {fieldError && <span id="kn-err" className="err" role="alert">{fieldError}</span>}
+      <Sheet
+        open={sheet}
+        onClose={closeSheet}
+        title={secret ? `Key ${secret.verb}` : "Create key"}
+        description={secret ? "Copy it now. It is shown once. Store it as SNAPFZZ_API_KEY." : "The key is shown once. Test keys use a separate monthly grant and are never billed."}
+        onSubmit={secret ? undefined : create}
+        footer={
+          secret ? (
+            <>
+              <CopyButton text={secret.value} className="btn dark sm" label="Copy key" />
+              <button type="button" className="btn sm" onClick={closeSheet}>Done</button>
+            </>
+          ) : (
+            <>
+              {error && <span className="form-error" role="alert">{error}</span>}
+              <button type="button" className="btn sm" onClick={closeSheet}>Cancel</button>
+              <button type="submit" className="btn dark sm" disabled={pending}>{pending ? "Working…" : "Create key"}</button>
+            </>
+          )
+        }
+      >
+        {secret ? (
+          <div className="secret-box" role="status">
+            <b style={{ fontWeight: 600 }}>{secret.name}</b>
+            <code>{secret.value}</code>
           </div>
-          <div className="field">
-            <label htmlFor="km">Mode</label>
-            <select id="km" className="input" value={mode} onChange={(e) => setMode(e.target.value as KeyMode)}>
-              <option value="live">Live</option>
-              <option value="test">Test</option>
-            </select>
-          </div>
-        </div>
-        <div className="form-actions">
-          <button type="submit" className="btn dark sm" disabled={pending}>{pending ? "Working…" : "Create key"}</button>
-        </div>
-      </form>
+        ) : (
+          <>
+            <div className="field">
+              <label htmlFor="kn">Name</label>
+              <input id="kn" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="payments-service" maxLength={60} required autoFocus aria-describedby={fieldError ? "kn-err" : undefined} />
+              {fieldError && <span id="kn-err" className="err" role="alert">{fieldError}</span>}
+            </div>
+            <div className="field">
+              <label htmlFor="km">Mode</label>
+              <select id="km" className="input" value={mode} onChange={(e) => setMode(e.target.value as KeyMode)}>
+                <option value="live">Live</option>
+                <option value="test">Test</option>
+              </select>
+            </div>
+          </>
+        )}
+      </Sheet>
 
       <dialog ref={dialog} className="modal" onClose={() => setConfirm(null)} aria-labelledby="confirm-title">
         {confirm && (

@@ -1,6 +1,6 @@
 # `forbidden_tier`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **This plan cannot use this tier.**
 
@@ -27,7 +27,7 @@ Upgrade to PRO or MAX.
 {
   "error": {
     "code": "forbidden_tier",
-    "docs": "https://gumpbox.com/docs/errors/forbidden_tier",
+    "docs": "https://snapfzz.com/docs/errors/forbidden_tier",
     "fix": "Upgrade to PRO or MAX.",
     "message": "This plan cannot use this tier",
     "request_id": "req_0190…",

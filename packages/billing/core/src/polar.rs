@@ -100,14 +100,24 @@ pub struct PaidOrder {
     pub plan_id: Option<String>,
     pub billing: Option<String>,
     pub credits: Option<i64>,
-    pub amount_usd_cents: i64,
+    /// What the buyer paid before tax, in the currency's smallest unit.
+    /// Polar's `net_amount`; its `total_amount` includes tax, which is not ours
+    /// (Polar is the merchant of record), so quotes are compared with the net.
+    /// `None` when the event carries neither a net amount nor a total with its tax.
+    pub net_cents: Option<i64>,
+    /// Lowercase ISO currency code.
+    pub currency: Option<String>,
+    /// Polar's product id on the order.
+    pub product_id: Option<String>,
+    /// Polar's checkout id, which we stored on the order as its provider ref.
+    pub checkout_id: Option<String>,
     pub reason: Reason,
     pub subscription: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum PaymentEvent {
-    OrderPaid(PaidOrder),
+    OrderPaid(Box<PaidOrder>),
     /// Stops at period end (`at_period_end`) or now (revoked).
     SubscriptionCanceled {
         subscription: String,
@@ -154,12 +164,12 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
                 Some("subscription_update") => Reason::SubscriptionUpdate,
                 _ => Reason::Purchase,
             };
-            let amount = data
-                .get("total_amount")
-                .or_else(|| data.get("net_amount"))
-                .and_then(Value::as_i64)
-                .unwrap_or(0);
-            PaymentEvent::OrderPaid(PaidOrder {
+            let net = data.get("net_amount").and_then(Value::as_i64).or_else(|| {
+                let total = data.get("total_amount").and_then(Value::as_i64)?;
+                let tax = data.get("tax_amount").and_then(Value::as_i64)?;
+                total.checked_sub(tax)
+            });
+            PaymentEvent::OrderPaid(Box::new(PaidOrder {
                 provider_order: s(&data, "/id").ok_or("order has no id")?,
                 order_id: s(&data, "/metadata/order_id"),
                 account_id: s(&data, "/metadata/account_id")
@@ -168,10 +178,13 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
                 plan_id: s(&data, "/metadata/plan_id"),
                 billing: s(&data, "/metadata/billing"),
                 credits: meta_i64(&data, "credits"),
-                amount_usd_cents: amount,
+                net_cents: net,
+                currency: s(&data, "/currency").map(|c| c.to_ascii_lowercase()),
+                product_id: s(&data, "/product_id").or_else(|| s(&data, "/product/id")),
+                checkout_id: s(&data, "/checkout_id"),
                 reason,
                 subscription: s(&data, "/subscription_id").or_else(|| s(&data, "/subscription/id")),
-            })
+            }))
         }
         "subscription.canceled" => PaymentEvent::SubscriptionCanceled {
             subscription: sub_id().ok_or("subscription has no id")?,
@@ -195,6 +208,108 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
         },
         other => PaymentEvent::Ignored(other.to_string()),
     })
+}
+
+/// Why a paid order is not granted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Mismatch {
+    Currency,
+    /// No amount, or less than quoted.
+    Amount {
+        paid: Option<i64>,
+        expected: i64,
+    },
+    Product,
+    Metadata(&'static str),
+    Checkout,
+}
+
+impl Mismatch {
+    pub fn code(&self) -> &'static str {
+        match self {
+            Mismatch::Currency => "currency",
+            Mismatch::Amount { .. } => "amount",
+            Mismatch::Product => "product",
+            Mismatch::Metadata(f) => f,
+            Mismatch::Checkout => "checkout",
+        }
+    }
+}
+
+/// What our own order row says the payment must look like.
+#[derive(Debug, Clone, Copy)]
+pub struct Expected<'a> {
+    pub kind: &'a str,
+    pub plan_id: Option<&'a str>,
+    pub billing: Option<&'a str>,
+    pub credits: Option<i64>,
+    /// The quoted price before tax, in USD cents.
+    pub total_usd_cents: i64,
+    /// The Polar product configured for this purchase. `None` for the dev provider.
+    pub product_id: Option<&'a str>,
+    /// The checkout id stored on the order, when there is one.
+    pub checkout_ref: Option<&'a str>,
+}
+
+fn same(field: &'static str, got: &Option<String>, want: Option<&str>) -> Result<(), Mismatch> {
+    match got {
+        Some(g) if Some(g.as_str()) != want => Err(Mismatch::Metadata(field)),
+        _ => Ok(()),
+    }
+}
+
+fn paid_at_least(o: &PaidOrder, floor: i64) -> Result<i64, Mismatch> {
+    if o.currency.as_deref() != Some("usd") {
+        return Err(Mismatch::Currency);
+    }
+    match o.net_cents {
+        Some(n) if n >= floor => Ok(n - floor),
+        paid => Err(Mismatch::Amount {
+            paid,
+            expected: floor,
+        }),
+    }
+}
+
+/// Check a paid order against the order we quoted. It must pay at least the
+/// quote (the extra, if any, is returned so it can be logged). Anything less,
+/// another currency, another product or metadata that disagrees with our row
+/// is a mismatch, and the order is not granted.
+pub fn check_order(o: &PaidOrder, e: &Expected) -> Result<i64, Mismatch> {
+    let extra = paid_at_least(o, e.total_usd_cents)?;
+    if let Some(want) = e.product_id
+        && o.product_id.as_deref() != Some(want)
+    {
+        return Err(Mismatch::Product);
+    }
+    if let (Some(got), Some(want)) = (&o.checkout_id, e.checkout_ref)
+        && got != want
+    {
+        return Err(Mismatch::Checkout);
+    }
+    same("kind", &o.kind, Some(e.kind))?;
+    same("plan_id", &o.plan_id, e.plan_id)?;
+    same("billing", &o.billing, e.billing)?;
+    if o.credits.is_some() && o.credits != e.credits {
+        return Err(Mismatch::Metadata("credits"));
+    }
+    Ok(extra)
+}
+
+/// Check a subscription cycle payment. There is no order of ours, so the
+/// floor comes from the pricing config for the subscription's plan and period.
+pub fn check_renewal(
+    o: &PaidOrder,
+    floor_cents: i64,
+    product_id: Option<&str>,
+) -> Result<i64, Mismatch> {
+    let extra = paid_at_least(o, floor_cents)?;
+    if let Some(want) = product_id
+        && o.product_id.as_deref() != Some(want)
+    {
+        return Err(Mismatch::Product);
+    }
+    Ok(extra)
 }
 
 #[cfg(test)]
@@ -254,7 +369,7 @@ mod tests {
 
     fn order(extra: Value) -> Vec<u8> {
         let mut data = json!({
-            "id": "po_1", "billing_reason": "purchase", "total_amount": 6000,
+            "id": "po_1", "billing_reason": "purchase", "total_amount": 6600, "net_amount": 6000, "tax_amount": 600, "currency": "USD", "product_id": "prod_topup", "checkout_id": "co_1",
             "metadata": { "order_id": "ord_1", "account_id": "acc_1", "kind": "topup", "credits": "5000000" },
             "customer": { "external_id": "acc_1" }
         });
@@ -272,8 +387,8 @@ mod tests {
                 assert_eq!(o.order_id.as_deref(), Some("ord_1"));
                 assert_eq!(o.account_id.as_deref(), Some("acc_1"));
                 assert_eq!(
-                    (o.credits, o.amount_usd_cents, o.reason),
-                    (Some(5_000_000), 6000, Reason::Purchase)
+                    (o.credits, o.net_cents, o.reason),
+                    (Some(5_000_000), Some(6000), Reason::Purchase)
                 );
                 assert_eq!(o.subscription, None);
             }
@@ -300,6 +415,126 @@ mod tests {
             }
             e => panic!("{e:?}"),
         }
+    }
+
+    fn paid(extra: Value) -> PaidOrder {
+        match parse_event(&order(extra)).unwrap() {
+            PaymentEvent::OrderPaid(o) => *o,
+            e => panic!("{e:?}"),
+        }
+    }
+
+    fn quoted() -> Expected<'static> {
+        Expected {
+            kind: "topup",
+            plan_id: None,
+            billing: None,
+            credits: Some(5_000_000),
+            total_usd_cents: 6000,
+            product_id: Some("prod_topup"),
+            checkout_ref: Some("co_1"),
+        }
+    }
+
+    #[test]
+    fn net_amount_is_compared_not_the_total_with_tax() {
+        // Total 6600 includes 600 tax: the buyer paid the quoted 6000.
+        assert_eq!(check_order(&paid(json!({})), &quoted()), Ok(0));
+        // Without net_amount, total minus tax gives the same figure.
+        let o = paid(json!({ "net_amount": null }));
+        assert_eq!(o.net_cents, Some(6000));
+        // A total without tax detail cannot be trusted as net.
+        let o = paid(json!({ "net_amount": null, "tax_amount": null }));
+        assert_eq!(o.net_cents, None);
+        assert!(matches!(
+            check_order(&o, &quoted()),
+            Err(Mismatch::Amount { paid: None, .. })
+        ));
+    }
+
+    #[test]
+    fn underpayment_is_refused_and_overpayment_is_reported() {
+        let under = paid(json!({ "net_amount": 5999 }));
+        assert_eq!(
+            check_order(&under, &quoted()),
+            Err(Mismatch::Amount {
+                paid: Some(5999),
+                expected: 6000
+            })
+        );
+        let over = paid(json!({ "net_amount": 6100 }));
+        assert_eq!(check_order(&over, &quoted()), Ok(100));
+    }
+
+    #[test]
+    fn currency_product_checkout_and_metadata_must_agree() {
+        let e = quoted();
+        assert_eq!(
+            check_order(&paid(json!({ "currency": "eur" })), &e),
+            Err(Mismatch::Currency)
+        );
+        assert_eq!(
+            check_order(&paid(json!({ "currency": null })), &e),
+            Err(Mismatch::Currency)
+        );
+        assert_eq!(
+            check_order(&paid(json!({ "product_id": "prod_cheap" })), &e),
+            Err(Mismatch::Product)
+        );
+        assert_eq!(
+            check_order(&paid(json!({ "product_id": null })), &e),
+            Err(Mismatch::Product)
+        );
+        assert_eq!(
+            check_order(&paid(json!({ "checkout_id": "co_other" })), &e),
+            Err(Mismatch::Checkout)
+        );
+        let meta = |m: Value| {
+            let mut base = json!({ "order_id": "ord_1", "account_id": "acc_1", "kind": "topup", "credits": "5000000" });
+            base.as_object_mut()
+                .unwrap()
+                .extend(m.as_object().unwrap().clone());
+            paid(json!({ "metadata": base }))
+        };
+        assert_eq!(
+            check_order(&meta(json!({ "credits": "9000000" })), &e),
+            Err(Mismatch::Metadata("credits"))
+        );
+        assert_eq!(
+            check_order(&meta(json!({ "kind": "subscription" })), &e),
+            Err(Mismatch::Metadata("kind"))
+        );
+        assert_eq!(
+            check_order(&meta(json!({ "plan_id": "max" })), &e),
+            Err(Mismatch::Metadata("plan_id"))
+        );
+        // The dev provider has no product to compare.
+        let dev = Expected {
+            product_id: None,
+            ..e
+        };
+        assert_eq!(
+            check_order(&paid(json!({ "product_id": null })), &dev),
+            Ok(0)
+        );
+    }
+
+    #[test]
+    fn renewals_are_checked_against_a_floor() {
+        let o = paid(json!({ "billing_reason": "subscription_cycle", "net_amount": 2000 }));
+        assert_eq!(check_renewal(&o, 2000, Some("prod_topup")), Ok(0));
+        assert_eq!(check_renewal(&o, 1500, None), Ok(500));
+        assert_eq!(
+            check_renewal(&o, 2500, None),
+            Err(Mismatch::Amount {
+                paid: Some(2000),
+                expected: 2500
+            })
+        );
+        assert_eq!(
+            check_renewal(&o, 2000, Some("prod_pro")),
+            Err(Mismatch::Product)
+        );
     }
 
     #[test]

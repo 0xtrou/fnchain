@@ -2,14 +2,14 @@
 
 use crate::provider;
 use crate::store::{self, OrderRow, SubRow};
-use gbx_billing_core::entitlements::in_force;
-use gbx_billing_core::errors::ALREADY_SUBSCRIBED;
-use gbx_billing_core::quote::{Billing, PlanQuote, QuoteContext, quote_plan, quote_topup};
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::{ApiError, ApiResult, ids};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_billing_core::entitlements::in_force;
+use snapfzz_billing_core::errors::ALREADY_SUBSCRIBED;
+use snapfzz_billing_core::quote::{Billing, PlanQuote, QuoteContext, quote_plan, quote_topup};
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::{ApiError, ApiResult, ids};
+use snapfzz_shared_edge as edge;
 use worker::{D1Database, Env, Request};
 
 #[derive(Deserialize)]
@@ -60,7 +60,7 @@ pub fn quote_json(q: &PlanQuote) -> Value {
 }
 
 pub async fn read_plan_input(req: &mut Request) -> ApiResult<PlanInput> {
-    edge::read_json(req).await
+    edge::read_small_json(req).await
 }
 
 /// Create a pending order for a plan.

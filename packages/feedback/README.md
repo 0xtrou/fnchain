@@ -4,9 +4,9 @@ Every API response carries a one-time feedback URL (ADR-026). This domain stores
 
 | | |
 |---|---|
-| Worker | `gbx-feedback-feedback` (`workers/feedback`), port 8791; the gateway forwards `/v1/feedback/*` to it |
+| Worker | `snapfzz-feedback-feedback` (`workers/feedback`), port 8791; the gateway forwards `/v1/feedback/*` to it |
 | Stores | D1 `core` table `feedback` (`migrations/0300_feedback.sql`), `request_id` unique |
-| Core | `gbx-feedback-core`: token check, body validation, secret detection. Pure |
+| Core | `snapfzz-feedback-core`: token check, body validation, secret detection. Pure |
 | Errors | `feedback.invalid_token` 401, `feedback.expired` 410, `feedback.already_submitted` 409, `feedback.secret_detected` 400 |
 | Secrets | `FEEDBACK_SECRET` (same as the gateway), `INTERNAL_SECRET` |
 

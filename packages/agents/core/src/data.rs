@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use serde_json::Value;
 
-/// Compiled in: `gbx-docs` writes it, `docs:check` keeps it equal to the code.
+/// Compiled in: `snapfzz-docs` writes it, `docs:check` keeps it equal to the code.
 #[cfg(not(feature = "dev-fixture"))]
 const MCP_JSON: &str = include_str!("../../../docs/generated/mcp.json");
 /// Local stack only (`packages/agents/dev`): a small catalog for trying the

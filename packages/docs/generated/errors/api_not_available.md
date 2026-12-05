@@ -1,6 +1,6 @@
 # `api_not_available`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **API is listed but not live yet.**
 
@@ -27,7 +27,7 @@ Check the catalog for live APIs. No credits were charged.
 {
   "error": {
     "code": "api_not_available",
-    "docs": "https://gumpbox.com/docs/errors/api_not_available",
+    "docs": "https://snapfzz.com/docs/errors/api_not_available",
     "fix": "Check the catalog for live APIs. No credits were charged.",
     "message": "API is listed but not live yet",
     "request_id": "req_0190…",

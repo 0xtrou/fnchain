@@ -173,7 +173,7 @@ export default async function PricingPage() {
           </div>
           <table className="lt">
             <colgroup><col style={{ width: "30%" }} /><col /><col style={{ width: "30%" }} /></colgroup>
-            <thead><tr><th>Rarity</th><th>Example reward</th><th className="r">Odds</th></tr></thead>
+            <thead><tr><th>Rarity</th><th>Example reward</th><th className="r">Chance</th></tr></thead>
             <tbody>
               {rarities.map((r) => {
                 const example = rewards.find((x) => x.rarity === r.id);

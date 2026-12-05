@@ -1,5 +1,5 @@
-// Dev only. Stands in for gbx-evm-chain: `POST /internal/call` with the gateway's
-// signature, like every domain Worker (gbx_shared_edge::serve). The body picks
+// Dev only. Stands in for snapfzz-evm-chain: `POST /internal/call` with the gateway's
+// signature, like every domain Worker (snapfzz_shared_edge::serve). The body picks
 // what happens, so the gateway's failure paths can be exercised:
 //   {"fail": "server"}  → 500 internal, must be released
 //   {"fail": "input"}   → 400 evm.invalid_hex, must be released
@@ -27,14 +27,21 @@ async function hmacHex(secret: string, data: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Same check as gbx_shared_core::internal::verify. */
+async function sha256Hex(data: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Same check as snapfzz_shared_core::internal::verify: ts, METHOD, path, query, sha256(body). */
 async function signedByGateway(req: Request, env: Env): Promise<boolean> {
-  const header = req.headers.get("x-gbx-internal") ?? "";
+  const header = req.headers.get("x-snapfzz-internal") ?? "";
   const [ts, sig] = header.split(".");
   if (!ts || !sig || !env.INTERNAL_SECRET) return false;
   if (Math.abs(Date.now() - Number(ts)) > MAX_SKEW_MS) return false;
-  const path = new URL(req.url).pathname;
-  return (await hmacHex(env.INTERNAL_SECRET, `${ts}\n${req.method}\n${path}`)) === sig;
+  const url = new URL(req.url);
+  const body = await req.clone().text();
+  const msg = `${ts}\n${req.method.toUpperCase()}\n${url.pathname}\n${url.search.replace(/^\?/, "")}\n${await sha256Hex(body)}`;
+  return (await hmacHex(env.INTERNAL_SECRET, msg)) === sig;
 }
 
 function error(status: number, type: string, code: string, message: string): Response {
@@ -48,8 +55,8 @@ export default {
     if (req.method !== "POST" || url.pathname !== "/internal/call") return error(404, "not_found", "route_not_found", "No such route.");
     if (!(await signedByGateway(req, env))) return error(403, "forbidden", "internal_only", "Internal endpoint.");
 
-    const apiId = req.headers.get("x-gbx-api-id") ?? "";
-    const major = req.headers.get("x-gbx-api-version") ?? "";
+    const apiId = req.headers.get("x-snapfzz-api-id") ?? "";
+    const major = req.headers.get("x-snapfzz-api-version") ?? "";
     const input = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     console.log(JSON.stringify({ domain: "evm-stub", event: "call", api: apiId, major, request_id: req.headers.get("x-request-id") }));
 

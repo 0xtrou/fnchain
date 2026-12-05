@@ -1,11 +1,11 @@
-//! `gbx-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
+//! `snapfzz-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
 //! The session is resolved by the auth Worker (`POST /internal/sessions/verify`);
 //! the account id always comes from that answer, never from the request.
 
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge::{self as edge, InternalCall};
-use gbx_usage_core as usage;
 use serde_json::{Value, json};
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge::{self as edge, InternalCall};
+use snapfzz_usage_core as usage;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "usage";
@@ -55,27 +55,31 @@ async fn usage_summary(req: &Request, env: &Env) -> Result<Value, ApiError> {
     let since = range.since_ms(now);
     let mode = range.mode.as_str();
     let args = [account.as_str().into(), mode.into(), since.into()];
-    let days: Vec<usage::DayRow> = edge::d1::all(
-        &db,
-        "SELECT CAST(minute / 86400000 AS INTEGER) AS day, SUM(calls) AS calls, SUM(errors) AS errors, SUM(credits) AS credits \
-         FROM usage_minute WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY day",
-        &args,
-    )
-    .await?;
-    let by_api: Vec<usage::GroupRow> = edge::d1::all(
-        &db,
-        "SELECT api_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
-         WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY api_id",
-        &args,
-    )
-    .await?;
-    let by_key: Vec<usage::GroupRow> = edge::d1::all(
-        &db,
-        "SELECT key_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
-         WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY key_id",
-        &args,
-    )
-    .await?;
+    // Three reads of the same index range, sent together instead of one after another.
+    let (days, by_api, by_key): (
+        Vec<usage::DayRow>,
+        Vec<usage::GroupRow>,
+        Vec<usage::GroupRow>,
+    ) = futures::try_join!(
+        edge::d1::all(
+            &db,
+            "SELECT CAST(minute / 86400000 AS INTEGER) AS day, SUM(calls) AS calls, SUM(errors) AS errors, SUM(credits) AS credits \
+                 FROM usage_minute WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY day",
+            &args,
+        ),
+        edge::d1::all(
+            &db,
+            "SELECT api_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
+                 WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY api_id",
+            &args,
+        ),
+        edge::d1::all(
+            &db,
+            "SELECT key_id AS id, SUM(calls) AS calls, SUM(credits) AS credits FROM usage_minute \
+                 WHERE account_id = ?1 AND mode = ?2 AND minute >= ?3 GROUP BY key_id",
+            &args,
+        ),
+    )?;
     Ok(usage::summary(&range, now, &days, &by_api, &by_key))
 }
 
@@ -98,7 +102,10 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> worker::Result<Response
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let path = req.path();
-    let result = route(&req, &env, &path, &rid).await;
+    let result = match edge::check_environment(&env) {
+        Ok(()) => route(&req, &env, &path, &rid).await,
+        Err(e) => Err(e),
+    };
     let (status, code) = match &result {
         Ok(r) => (r.status_code(), None),
         Err(e) => (e.status(), Some(e.code())),
@@ -109,7 +116,7 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> worker::Result<Response
         json!({ "method": req.method().to_string(), "path": path, "status": status, "code": code,
             "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
-    edge::respond(result, &rid)
+    edge::respond(result, DOMAIN, &rid)
 }
 
 async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Response, ApiError> {
@@ -117,7 +124,9 @@ async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Respon
     match (req.method(), path.trim_end_matches('/')) {
         (Method::Get, "/v1/usage") => out(usage_summary(req, env).await?),
         (Method::Get, "/v1/usage/calls") => out(recent_calls(req, env).await?),
-        (Method::Get, "/health") => out(json!({ "ok": true, "version": gbx_shared_core::VERSION })),
+        (Method::Get, "/health") => {
+            out(json!({ "ok": true, "version": snapfzz_shared_core::VERSION }))
+        }
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }
 }

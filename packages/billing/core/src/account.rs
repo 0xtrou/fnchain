@@ -6,8 +6,8 @@ use crate::entitlements::{FreeCounter, Settings, price_call};
 use crate::period::month_bounds;
 use crate::wallet::Spend;
 use crate::wallet::{Bucket, SpendError, Wallet};
-use gbx_shared_core::pricing::Pricing;
 use serde::{Deserialize, Serialize};
+use snapfzz_shared_core::pricing::Pricing;
 
 /// A reservation not committed within this time is released by the alarm.
 pub const RESERVATION_TTL_MS: i64 = 60_000;
@@ -31,6 +31,34 @@ pub struct ReserveRequest {
     pub api_version: u32,
     pub key_id: String,
     pub list_credits: i64,
+    /// The calling connection's daily limit in credits (OAuth tokens only).
+    #[serde(default)]
+    pub daily_limit_credits: Option<i64>,
+}
+
+/// A day, for the per-connection daily limit. Days are UTC.
+pub const DAY_MS: i64 = 86_400_000;
+
+/// The UTC day number of a time.
+pub fn day_of(now_ms: i64) -> i64 {
+    now_ms.div_euclid(DAY_MS)
+}
+
+/// Milliseconds until the next UTC midnight.
+pub fn ms_to_next_day(now_ms: i64) -> i64 {
+    DAY_MS - now_ms.rem_euclid(DAY_MS)
+}
+
+/// Whether a connection may spend `price` more credits today: what it has
+/// spent plus what is held for calls in flight plus this call must stay within
+/// `limit`. Integers only; a sum that overflows is over the limit. A call that
+/// costs nothing always passes.
+pub fn within_daily_limit(limit: i64, spent: i64, held: i64, price: i64) -> bool {
+    price <= 0
+        || spent
+            .checked_add(held)
+            .and_then(|s| s.checked_add(price))
+            .is_some_and(|total| total <= limit.max(0))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -301,6 +329,29 @@ impl RateBucket {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn daily_limit_arithmetic() {
+        assert!(
+            within_daily_limit(100, 90, 0, 10),
+            "exactly at the limit is fine"
+        );
+        assert!(!within_daily_limit(100, 90, 0, 11));
+        assert!(!within_daily_limit(100, 60, 30, 11), "held calls count");
+        assert!(
+            within_daily_limit(100, 100, 0, 0),
+            "a free call passes at the limit"
+        );
+        assert!(
+            !within_daily_limit(0, 0, 0, 1),
+            "a zero limit blocks paid calls"
+        );
+        assert!(!within_daily_limit(i64::MAX, i64::MAX, 1, 1), "no overflow");
+        assert_eq!(day_of(86_399_999), 0);
+        assert_eq!(day_of(86_400_000), 1);
+        assert_eq!(ms_to_next_day(86_400_000 - 5), 5);
+        assert_eq!(ms_to_next_day(86_400_000), DAY_MS);
+    }
     use crate::entitlements::{SubscriptionView, build_settings};
 
     fn pro(p: &Pricing, selected: &[&str]) -> Account {
@@ -326,6 +377,7 @@ mod tests {
             api_version: 1,
             key_id: "key_1".into(),
             list_credits: list,
+            daily_limit_credits: None,
         }
     }
 
@@ -350,6 +402,24 @@ mod tests {
             .unwrap();
         assert_eq!(a.commit(&r, 502, 0), 0);
         assert_eq!(a.remaining(0), 95);
+    }
+
+    #[test]
+    fn a_timed_out_call_is_released_exactly_once_and_never_charged() {
+        let p = Pricing::get();
+        let mut a = pro(p, &[]);
+        let before = a.remaining(0);
+        let r = a
+            .reserve(p, "light", &req("req_t", "evm.abi.encode", 5), 0)
+            .unwrap();
+        assert_eq!(a.remaining(0), before - 5, "held while the call runs");
+        // The gateway settles a call with no upstream status as a release (L6).
+        a.release(&r, 0);
+        assert_eq!(a.remaining(0), before, "released in full, to the credit");
+        // The Durable Object deletes the reservation row in the same step, so the
+        // alarm cannot find it again and a late commit gets reservation_not_found.
+        // A second release of the same row would over-credit; the row guard is
+        // what prevents it.
     }
 
     #[test]

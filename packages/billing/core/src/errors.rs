@@ -1,7 +1,7 @@
 //! Billing error codes (ADR-020). Platform codes such as `insufficient_credits`
-//! and `forbidden_tier` live in `gbx_shared_core::codes`.
+//! and `forbidden_tier` live in `snapfzz_shared_core::codes`.
 
-gbx_shared_core::errors! {
+snapfzz_shared_core::errors! {
     UNKNOWN_PLAN = "billing.unknown_plan", InvalidInput, retryable: false, since: "0.1.0",
         title: "No such plan",
         description: "The plan id is not one of lite, pro or max.",
@@ -18,6 +18,10 @@ gbx_shared_core::errors! {
         title: "Checkout is not available",
         description: "The payment provider did not create a checkout, or no product is configured for this purchase.",
         fix: "Retry in a moment. If it keeps failing, contact support with the request id.";
+    DAILY_LIMIT_REACHED = "billing.daily_limit_reached", RateLimited, retryable: true, since: "0.1.0",
+        title: "Connection reached its daily limit",
+        description: "The person who connected this app set a daily spending limit, and this call would take today's credits past it. Days are UTC. Calls that cost no credits still work.",
+        fix: "Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the account owner to raise the limit under Connections.";
     WEBHOOK_SIGNATURE_INVALID = "billing.webhook_signature_invalid", Unauthorized, retryable: false, since: "0.1.0",
         title: "Webhook signature is not valid",
         description: "The webhook is missing its signature headers, is older than five minutes, or was not signed with our webhook secret.",
@@ -48,7 +52,7 @@ gbx_shared_core::errors! {
         fix: "Send cap_credits as a whole number of credits, or null.";
     ADMIN_UNAUTHORIZED = "billing.admin_unauthorized", Unauthorized, retryable: false, since: "0.1.0",
         title: "Admin token is not valid",
-        description: "The admin API needs `Authorization: Bearer <GBX_ADMIN_TOKEN>`.",
+        description: "The admin API needs `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
         fix: "Use the service token configured for the admin app.";
     RESERVATION_NOT_FOUND = "billing.reservation_not_found", NotFound, retryable: false, since: "0.1.0",
         title: "Reservation not found",

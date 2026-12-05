@@ -1,21 +1,21 @@
 # Dev only: the primary Worker of the local MCP stack. See ../README.md.
-name = "gbx-dev-front"
+name = "snapfzz-dev-front"
 main = "index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 [[services]]
 binding = "AUTH"
-service = "gbx-identity-auth"
+service = "snapfzz-identity-auth"
 
 [[services]]
 binding = "MCP"
-service = "gbx-agents-mcp"
+service = "snapfzz-agents-mcp"
 
 [[services]]
 binding = "READ"
-service = "gbx-usage-read"
+service = "snapfzz-usage-read"
 
 [[queues.producers]]
 binding = "EVENTS"
-queue = "gbx-raw-events"
+queue = "snapfzz-raw-events"

@@ -2,16 +2,16 @@
 //! benefit picks.
 
 use crate::{draws, odoo, provider, push, store};
-use gbx_billing_core::entitlements::{effective_plan_id, in_force};
-use gbx_billing_core::errors::{BENEFIT_CHANGE_USED, INVALID_CAP};
-use gbx_billing_core::quote::Billing;
-use gbx_billing_core::selection::{slots, validate};
-use gbx_shared_core::pricing::Pricing;
-use gbx_shared_core::time::rfc3339;
-use gbx_shared_core::{ApiError, ApiResult, codes};
-use gbx_shared_edge as edge;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_billing_core::entitlements::{effective_plan_id, in_force};
+use snapfzz_billing_core::errors::{BENEFIT_CHANGE_USED, INVALID_CAP};
+use snapfzz_billing_core::quote::Billing;
+use snapfzz_billing_core::selection::{slots, validate};
+use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::time::rfc3339;
+use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
 
 pub async fn billing_state(env: &Env, account: &str) -> ApiResult<Value> {
@@ -72,7 +72,7 @@ struct CapInput {
 
 /// `PUT /v1/billing/cap`.
 pub async fn set_cap(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
-    let input: CapInput = edge::read_json(req).await?;
+    let input: CapInput = edge::read_small_json(req).await?;
     if input.cap_credits.is_some_and(|c| c < 0) {
         return Err(ApiError::of(&INVALID_CAP).with_field("cap_credits"));
     }
@@ -116,7 +116,7 @@ struct BenefitsInput {
 
 /// `PUT /v1/benefits`. Picks change once per period; the first pick is free.
 pub async fn set_benefits(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
-    let input: BenefitsInput = edge::read_json(req).await?;
+    let input: BenefitsInput = edge::read_small_json(req).await?;
     let db = push::db(env)?;
     let now = edge::now_ms();
     let p = Pricing::get();

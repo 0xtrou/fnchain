@@ -3,13 +3,13 @@
 
 use crate::checkout::{self, PlanInput};
 use crate::push;
-use gbx_billing_core::errors::PAY_LINK_INVALID;
-use gbx_billing_core::paylink::{self, PayClaims};
-use gbx_billing_core::quote::{Billing, quote_topup};
-use gbx_shared_core::time::rfc3339;
-use gbx_shared_core::{ApiError, ApiResult};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_billing_core::errors::PAY_LINK_INVALID;
+use snapfzz_billing_core::paylink::{self, PayClaims};
+use snapfzz_billing_core::quote::{Billing, quote_topup};
+use snapfzz_shared_core::time::rfc3339;
+use snapfzz_shared_core::{ApiError, ApiResult};
+use snapfzz_shared_edge as edge;
 use worker::Env;
 
 fn claims(env: &Env, token: &str) -> ApiResult<PayClaims> {
@@ -31,7 +31,7 @@ pub async fn info(env: &Env, token: &str) -> ApiResult<Value> {
     let mut out = json!({ "kind": c.kind, "account_email_hint": paylink::email_hint(email), "expires_at": rfc3339(c.exp) });
     if c.kind == "topup" {
         let q = quote_topup(
-            gbx_shared_core::pricing::Pricing::get(),
+            snapfzz_shared_core::pricing::Pricing::get(),
             c.credits.unwrap_or(0),
         )?;
         out["credits"] = json!(q.credits);
