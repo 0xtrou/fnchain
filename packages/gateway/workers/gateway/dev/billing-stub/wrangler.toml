@@ -1,0 +1,20 @@
+# Dev only: stands in for gbx-billing-billing until the real AccountDO is wired.
+# Never deployed. Started together with the gateway (see packages/gateway/README.md).
+name = "gbx-billing-billing"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "AccountDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["AccountDO"]
+
+# Collects the raw events so the smoke test can read them back.
+[[queues.consumers]]
+queue = "gbx-raw-events"
+max_batch_size = 1
+max_batch_timeout = 1

@@ -1,0 +1,119 @@
+[
+  {
+    "input": {
+      "action": "encode",
+      "format": "rlp",
+      "value": "0x646f67"
+    },
+    "name": "encode-dog",
+    "output": {
+      "data": "0x83646f67",
+      "format": "rlp",
+      "summary": "RLP encoding, 4 bytes."
+    },
+    "source": "Ethereum wiki RLP examples."
+  },
+  {
+    "input": {
+      "action": "encode",
+      "format": "rlp",
+      "value": [
+        "0x636174",
+        "0x646f67"
+      ]
+    },
+    "name": "encode-cat-dog-list",
+    "output": {
+      "data": "0xc88363617483646f67",
+      "format": "rlp",
+      "summary": "RLP encoding, 9 bytes."
+    },
+    "source": "Ethereum wiki RLP examples."
+  },
+  {
+    "input": {
+      "action": "encode",
+      "format": "rlp",
+      "value": "1024"
+    },
+    "name": "encode-integer-1024",
+    "output": {
+      "data": "0x820400",
+      "format": "rlp",
+      "summary": "RLP encoding, 3 bytes."
+    },
+    "source": "Ethereum wiki RLP examples: the integer 1024 is 0x820400."
+  },
+  {
+    "input": {
+      "action": "encode",
+      "format": "rlp",
+      "value": [
+        [],
+        [
+          []
+        ],
+        [
+          [],
+          [
+            []
+          ]
+        ]
+      ]
+    },
+    "name": "encode-set-theoretic-three",
+    "output": {
+      "data": "0xc7c0c1c0c3c0c1c0",
+      "format": "rlp",
+      "summary": "RLP encoding, 8 bytes."
+    },
+    "source": "Ethereum wiki RLP examples: [ [], [[]], [ [], [[]] ] ]."
+  },
+  {
+    "input": {
+      "action": "decode",
+      "data": "0xc88363617483646f67",
+      "format": "rlp"
+    },
+    "name": "decode-list",
+    "output": {
+      "format": "rlp",
+      "summary": "RLP list of 2 items.",
+      "value": [
+        "0x636174",
+        "0x646f67"
+      ]
+    },
+    "source": "Ethereum wiki RLP examples."
+  },
+  {
+    "error": "evm.rlp_decode_failed",
+    "input": {
+      "action": "decode",
+      "data": "0x8101",
+      "format": "rlp"
+    },
+    "name": "decode-non-canonical",
+    "source": "RLP spec: a single byte below 0x80 must not carry a length prefix."
+  },
+  {
+    "error": "evm.rlp_decode_failed",
+    "input": {
+      "action": "decode",
+      "data": "0x83646f",
+      "format": "rlp"
+    },
+    "name": "decode-truncated",
+    "source": "Ethereum wiki example cut short."
+  },
+  {
+    "error": "api_not_available",
+    "input": {
+      "action": "encode",
+      "format": "ssz",
+      "value": "0x01"
+    },
+    "name": "ssz-not-live",
+    "source": "SSZ is announced, not live."
+  }
+]
