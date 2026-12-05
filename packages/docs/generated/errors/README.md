@@ -82,6 +82,10 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`billing.dev_payments_off`](billing.dev_payments_off.md) | `not_found` | 404 | no | Dev payments are off |
 | [`billing.order_not_payable`](billing.order_not_payable.md) | `conflict` | 409 | no | Order cannot be paid |
 | [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
+| [`usage.invalid_filter`](usage.invalid_filter.md) | `invalid_input` | 400 | no | Log filter is not valid |
+| [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |
+| [`usage.log_not_found`](usage.log_not_found.md) | `not_found` | 404 | no | Request not found in the log |
+| [`usage.log_expired`](usage.log_expired.md) | `gone` | 410 | no | Stored request and response are gone |
 | [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
 | [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |

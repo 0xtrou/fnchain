@@ -111,6 +111,14 @@ function rustFiles(dir: string, acc: string[] = []): string[] {
 const DO_FILE = 'packages/billing/workers/account/src/do_account.rs';
 
 /**
+ * Statements built from parts at run time, so they have no single text to explain. Each is covered by
+ * unit tests of the builder and a plan check of the shapes it produces (see the reason).
+ */
+const DYNAMIC: { match: string; reason: string }[] = [
+  { match: 'SELECT {select} FROM usage_call WHERE {}{tail}', reason: 'audit log filters (packages/usage/core/src/logs.rs): fixed text, numbered parameters, always account_id = ?1 and ts >= ?2, which usage_call_account_time serves' },
+];
+
+/**
  * Problems that are accepted, keyed by a fragment of the SQL and the kind of problem.
  * Each needs a reason: the table is bounded and tiny, or the temp B-tree only holds the groups.
  */
@@ -228,6 +236,7 @@ function main(): void {
     if (/^CREATE\b/.test(stmt.sql)) continue;
     const scope = stmt.file === DO_FILE && !/credit_ledger/.test(stmt.sql) ? 'do' : 'd1';
     if (/\{\w+\}/.test(stmt.sql)) {
+      if (DYNAMIC.some((d) => stmt.sql.includes(d.match))) continue;
       rows.push({ stmt, plan: [], problems: [`unresolved placeholder in ${stmt.sql.slice(0, 80)}`], scope });
       continue;
     }

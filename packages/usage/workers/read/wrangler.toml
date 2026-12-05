@@ -14,6 +14,12 @@ database_name = "snapfzz-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
+# Audit objects (`audit/{account}/...`, ADR-031) are read by request id after
+# the index row in D1 was found for the signed-in account.
+[[r2_buckets]]
+binding = "RAW"
+bucket_name = "snapfzz-raw"
+
 # Sessions are checked by the auth Worker (POST /internal/sessions/verify).
 [[services]]
 binding = "AUTH"
