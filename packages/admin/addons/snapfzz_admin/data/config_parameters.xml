@@ -13,4 +13,9 @@
     <field name="key">snapfzz.admin_token</field>
     <field name="value"></field>
   </record>
+  <!-- The API origin (api.snapfzz.com), which serves /v1/admin/feedback/*. Uses snapfzz.admin_token too. -->
+  <record id="param_feedback_api_base" model="ir.config_parameter">
+    <field name="key">snapfzz.feedback_api_base</field>
+    <field name="value"></field>
+  </record>
 </odoo>

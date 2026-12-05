@@ -6,3 +6,8 @@ access_snapfzz_order_manager,snapfzz.order manager,model_snapfzz_order,sales_tea
 access_snapfzz_event_manager,snapfzz.event manager,model_snapfzz_event,sales_team.group_sale_manager,1,0,0,0
 access_snapfzz_settlement_user,snapfzz.x402.settlement user,model_snapfzz_x402_settlement,base.group_user,1,0,0,0
 access_snapfzz_settlement_manager,snapfzz.x402.settlement manager,model_snapfzz_x402_settlement,sales_team.group_sale_manager,1,1,1,1
+access_snapfzz_feedback_ticket_user,snapfzz.feedback.ticket user,model_snapfzz_feedback_ticket,base.group_user,1,0,0,0
+access_snapfzz_feedback_ticket_manager,snapfzz.feedback.ticket manager,model_snapfzz_feedback_ticket,sales_team.group_sale_manager,1,1,1,1
+access_snapfzz_feedback_message_user,snapfzz.feedback.message user,model_snapfzz_feedback_message,base.group_user,1,0,0,0
+access_snapfzz_feedback_message_manager,snapfzz.feedback.message manager,model_snapfzz_feedback_message,sales_team.group_sale_manager,1,1,1,1
+access_snapfzz_feedback_reply_manager,snapfzz.feedback.reply manager,model_snapfzz_feedback_reply,sales_team.group_sale_manager,1,1,1,1
