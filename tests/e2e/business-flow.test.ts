@@ -319,7 +319,7 @@ describe('business flow', () => {
     expect(first.json.id).toBeTruthy();
     const second = await http(url('gateway'), path, { body: { kind: 'idea', message: 'e2e: again' } });
     expect(second.status).toBe(409);
-    expect(errorOf(second).code).toBe('conflict');
+    expect(errorOf(second).code).toBe('feedback.already_submitted');
     const list = await http(url('feedback'), '/v1/feedback', { token: acct.session });
     expect(list.status).toBe(200);
     expect(list.json.reports.some((x: any) => x.id === first.json.id)).toBe(true);
