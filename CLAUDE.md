@@ -1,9 +1,9 @@
-# Gumpbox API Platform — agent rules (CLAUDE.md)
+# Snapfzz API Platform — agent rules (CLAUDE.md)
 
 > Every agent working in this repo (Claude Code, Codex, Cursor, others) follows these rules. [`AGENTS.md`](./AGENTS.md) points here so there is one copy. The layout matches Gumpbox/gumpbox-hq ([ADR-018](governance/adrs/ADR-018-repo-layout-mirrors-gumpbox-hq.md)).
 
 ## 1. What this is
-**Gumpbox API Platform** is a crypto API-as-a-service built from many small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin.
+**Snapfzz API Platform** is a crypto API-as-a-service built from many small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin.
 - It is sold with credits under three plans (LITE / PRO / MAX) that include chosen benefits and gacha pulls.
 - It runs on Cloudflare.
 
@@ -43,7 +43,7 @@
 12. **Docs come from code** (ADR-020): reference docs live in `packages/docs/generated/` and are written only by `bun run docs:build`. Never hand-edit generated files.
 13. **Short files, no unfinished code** ([ADR-021](governance/adrs/ADR-021-local-release-gate.md)): no file of 1,000 lines or more, and no TODO/FIXME/XXX/HACK/TBD, "implement later", "fix later", "for now", `todo!()` or `unimplemented!()`. Finish the code or don't write it. The `pre-commit` hook enforces both.
 14. **Release gate** (ADR-021): a merge into main runs `scripts/release-gate.ts` from the husky `pre-merge-commit` hook. It does not depend on CI. Agents merge into main only when the founder asks, and only through this gate (`git merge --no-ff`).
-15. **API engine** ([ADR-027](governance/adrs/ADR-027-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `gbx_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `gbx-docs` reads the engines. No hand-written dispatch.
+15. **API engine** ([ADR-027](governance/adrs/ADR-027-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `snapfzz_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `snapfzz-docs` reads the engines. No hand-written dispatch.
 16. **Versions** ([ADR-025](governance/adrs/ADR-025-api-versions-as-products.md)): each major is a product with its own catalog `versions` entry (tier, dates). At most three live majors. Minor and patch stay backward compatible; `docs:check` enforces it against `packages/docs/versions.lock.json`.
 17. **Feedback URLs** ([ADR-026](governance/adrs/ADR-026-one-time-feedback-urls.md)): the gateway adds a one-time `X-Feedback-Url` to every response. Never put it in an API's output schema.
 
@@ -67,7 +67,7 @@ packages/                         one package per business domain (ADR-019): log
   gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
   catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
-  docs/                                                  gbx-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-025)
+  docs/                                                  snapfzz-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-025)
   shared/                                                core types, edge helpers, API engine (ADR-027); no business logic
   admin/                                                 internal ERP and CRM (Odoo addon, ADR-023)
 ```
@@ -84,7 +84,7 @@ Inside a domain:
 
 Rules:
 - A domain writes only its own stores.
-- Workers deploy as `gbx-<domain>-<worker>`.
+- Workers deploy as `snapfzz-<domain>-<worker>`.
 - Every log line carries `domain`.
 
 ## 5. Chains (records)
@@ -130,7 +130,7 @@ Once code exists (keep these names):
 cargo fmt --all && cargo clippy --all-targets -- -D warnings && cargo test --workspace
 cargo build -p <worker> --target wasm32-unknown-unknown --release
 bun run --filter '*' typecheck && bun run --filter '*' test
-bun run --filter @gumpbox-api/web dev
+bun run --filter @snapfzz-api/web dev
 bunx wrangler dev       # inside packages/<domain>/workers/<name>
 ```
 Requires bun 1.4.4 and Rust stable with the `wasm32-unknown-unknown` target.

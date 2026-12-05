@@ -1,4 +1,4 @@
-//! Core types shared by every Gumpbox Worker. No business logic and no
+//! Core types shared by every Snapfzz Worker. No business logic and no
 //! dependency on the `worker` crate (ADR-019), so everything here is tested
 //! with plain `cargo test`.
 

@@ -10,7 +10,7 @@
 //! ```
 //!
 //! The same engine is used by the domain Worker (dispatch), by `cargo test`
-//! (golden vectors) and by `gbx-docs` (specs, versions, catalog check), so the
+//! (golden vectors) and by `snapfzz-docs` (specs, versions, catalog check), so the
 //! code, its tests and its docs cannot disagree.
 
 mod api;
@@ -21,10 +21,10 @@ pub use api::{Api, ApiBuilder};
 pub use ctx::{Ctx, NoRpc, Recorded, Rpc};
 pub use verify::{VectorFailure, verify_vectors};
 
-use gbx_shared_core::catalog::{CHAINS, Catalog, MAX_LIVE_VERSIONS, VersionStatus};
-use gbx_shared_core::spec::parse_semver;
-use gbx_shared_core::{ApiError, codes};
 use serde_json::Value;
+use snapfzz_shared_core::catalog::{CHAINS, Catalog, MAX_LIVE_VERSIONS, VersionStatus};
+use snapfzz_shared_core::spec::parse_semver;
+use snapfzz_shared_core::{ApiError, codes};
 use std::collections::BTreeMap;
 
 /// A rule the engine's APIs break. Building fails on any of these.
@@ -94,7 +94,7 @@ impl Engine {
         Ok((out, api))
     }
 
-    /// Code against catalog (ADR-010, ADR-025), for `gbx-docs`: every API
+    /// Code against catalog (ADR-010, ADR-025), for `snapfzz-docs`: every API
     /// version in code is a released, not sunset, catalog version served by
     /// this domain. Dates are the gateway's business; this checks status only,
     /// so the result does not change with the calendar.

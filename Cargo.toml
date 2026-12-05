@@ -28,16 +28,16 @@ wasm-bindgen = "0.2"
 worker = { version = "0.9", features = ["d1", "queue"] }
 getrandom = { version = "0.3", features = ["wasm_js"] }
 futures = "0.3"
-gbx-shared-core = { path = "packages/shared/core" }
-gbx-shared-edge = { path = "packages/shared/edge" }
-gbx-shared-engine = { path = "packages/shared/engine" }
-gbx-identity-core = { path = "packages/identity/core" }
-gbx-billing-core = { path = "packages/billing/core" }
-gbx-usage-core = { path = "packages/usage/core" }
-gbx-agents-core = { path = "packages/agents/core" }
-gbx-gateway-core = { path = "packages/gateway/core" }
-gbx-feedback-core = { path = "packages/feedback/core" }
-gbx-evm-core = { path = "packages/evm/core" }
+snapfzz-shared-core = { path = "packages/shared/core" }
+snapfzz-shared-edge = { path = "packages/shared/edge" }
+snapfzz-shared-engine = { path = "packages/shared/engine" }
+snapfzz-identity-core = { path = "packages/identity/core" }
+snapfzz-billing-core = { path = "packages/billing/core" }
+snapfzz-usage-core = { path = "packages/usage/core" }
+snapfzz-agents-core = { path = "packages/agents/core" }
+snapfzz-gateway-core = { path = "packages/gateway/core" }
+snapfzz-feedback-core = { path = "packages/feedback/core" }
+snapfzz-evm-core = { path = "packages/evm/core" }
 alloy-primitives = { version = "1.7", default-features = false, features = ["std", "k256"] }
 alloy-rlp = { version = "0.3", default-features = false, features = ["std"] }
 alloy-dyn-abi = { version = "1.7", default-features = false, features = ["std", "eip712"] }

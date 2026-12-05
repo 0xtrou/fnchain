@@ -2,14 +2,14 @@
 //! sign-in.
 
 use crate::{AccountRow, db, email};
-use gbx_identity_core::errors::{EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAX_LINKS_PER_HOUR};
-use gbx_identity_core::{
-    MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
-};
-use gbx_shared_core::{ApiError, codes, ids, time};
-use gbx_shared_edge::{self as edge, d1::P};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::errors::{EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAX_LINKS_PER_HOUR};
+use snapfzz_identity_core::{
+    MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
+};
+use snapfzz_shared_core::{ApiError, codes, ids, time};
+use snapfzz_shared_edge::{self as edge, d1::P};
 use worker::{Env, Request};
 
 #[derive(Deserialize)]
@@ -180,7 +180,7 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
 pub async fn logout(req: &Request, env: &Env) -> Result<(), ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     let secret = edge::secret(env, "SESSION_SECRET")?;
-    let s = gbx_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
     edge::d1::run(
         &db,

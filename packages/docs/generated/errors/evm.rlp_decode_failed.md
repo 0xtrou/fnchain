@@ -1,6 +1,6 @@
 # `evm.rlp_decode_failed`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Bytes are not valid RLP.**
 
@@ -27,7 +27,7 @@ Send one complete, canonical RLP item as 0x hex.
 {
   "error": {
     "code": "evm.rlp_decode_failed",
-    "docs": "https://gumpbox.com/docs/errors/evm.rlp_decode_failed",
+    "docs": "https://snapfzz.com/docs/errors/evm.rlp_decode_failed",
     "fix": "Send one complete, canonical RLP item as 0x hex.",
     "message": "Bytes are not valid RLP",
     "request_id": "req_0190…",

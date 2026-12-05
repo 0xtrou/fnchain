@@ -74,7 +74,7 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
         <div className="secret-box" role="status">
           <div>
             <b style={{ fontWeight: 600 }}>Key {secret.verb}: {secret.name}</b>
-            <p className="muted" style={{ fontSize: 14 }}>Copy it now. It is shown once. Store it as GUMPBOX_API_KEY.</p>
+            <p className="muted" style={{ fontSize: 14 }}>Copy it now. It is shown once. Store it as SNAPFZZ_API_KEY.</p>
           </div>
           <code>{secret.value}</code>
           <div className="row" style={{ gap: 8 }}>

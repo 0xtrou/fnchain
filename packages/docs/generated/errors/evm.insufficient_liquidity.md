@@ -1,6 +1,6 @@
 # `evm.insufficient_liquidity`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Pool cannot fill this amount.**
 
@@ -27,7 +27,7 @@ Ask for a smaller output, or split the trade across pools.
 {
   "error": {
     "code": "evm.insufficient_liquidity",
-    "docs": "https://gumpbox.com/docs/errors/evm.insufficient_liquidity",
+    "docs": "https://snapfzz.com/docs/errors/evm.insufficient_liquidity",
     "fix": "Ask for a smaller output, or split the trade across pools.",
     "message": "Pool cannot fill this amount",
     "request_id": "req_0190…",

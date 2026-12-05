@@ -1,10 +1,10 @@
 // Product data from the config packages. Prices, credits and odds are never hard-coded here (ADR-010).
-import apis from "@gumpbox-api/catalog/apis.json";
-import benefitsJson from "@gumpbox-api/pricing/benefits.json";
-import tiersJson from "@gumpbox-api/pricing/credit-tiers.json";
-import gachaJson from "@gumpbox-api/pricing/gacha.json";
-import plansJson from "@gumpbox-api/pricing/plans.json";
-import promotionsJson from "@gumpbox-api/pricing/promotions.json";
+import apis from "@snapfzz-api/catalog/apis.json";
+import benefitsJson from "@snapfzz-api/pricing/benefits.json";
+import tiersJson from "@snapfzz-api/pricing/credit-tiers.json";
+import gachaJson from "@snapfzz-api/pricing/gacha.json";
+import plansJson from "@snapfzz-api/pricing/plans.json";
+import promotionsJson from "@snapfzz-api/pricing/promotions.json";
 
 export type PlanId = "lite" | "pro" | "max";
 

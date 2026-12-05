@@ -3,26 +3,26 @@
 //! ```ignore
 //! #[event(fetch)]
 //! async fn fetch(req: Request, env: Env, _: Context) -> worker::Result<Response> {
-//!     gbx_shared_edge::serve::serve(&gbx_evm_core::engine(), req, env).await
+//!     snapfzz_shared_edge::serve::serve(&snapfzz_evm_core::engine(), req, env).await
 //! }
 //! ```
 //!
 //! The gateway has already checked the key, resolved the version and taken the
-//! lease; it calls `POST /internal/call` with `X-Gbx-Api-Id` and
-//! `X-Gbx-Api-Version` (the major). The Worker answers with the output and
+//! lease; it calls `POST /internal/call` with `X-Snapfzz-Api-Id` and
+//! `X-Snapfzz-Api-Version` (the major). The Worker answers with the output and
 //! `X-Api-Version: <id>@<semver>`.
 
 use crate::{internal, log, now_ms, read_json, request_id};
 use futures::future::LocalBoxFuture;
-use gbx_shared_core::catalog::parse_major;
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_engine::{Ctx, Engine, Rpc};
 use serde_json::{Value, json};
+use snapfzz_shared_core::catalog::parse_major;
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_engine::{Ctx, Engine, Rpc};
 use std::rc::Rc;
 use worker::{Env, Method, Request, Response};
 
-pub const API_ID: &str = "X-Gbx-Api-Id";
-pub const API_MAJOR: &str = "X-Gbx-Api-Version";
+pub const API_ID: &str = "X-Snapfzz-Api-Id";
+pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
 
 /// Node access from a Worker: `RPC_<NETWORK>` holds the node URL, with the
 /// network upper-cased and `:` as `_` (`evm:1` → `RPC_EVM_1`).
@@ -87,7 +87,7 @@ async fn route(
     match (req.method(), path.as_str()) {
         (Method::Get, "/health") => {
             let apis: Vec<String> = engine.apis().map(|a| a.tag()).collect();
-            let body = json!({ "ok": true, "domain": engine.domain, "version": gbx_shared_core::VERSION, "apis": apis });
+            let body = json!({ "ok": true, "domain": engine.domain, "version": snapfzz_shared_core::VERSION, "apis": apis });
             crate::json(200, &body, rid).map_err(internal("response"))
         }
         (Method::Post, "/internal/call") => {

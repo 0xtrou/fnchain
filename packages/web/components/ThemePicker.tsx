@@ -6,8 +6,8 @@ type Mode = "light" | "dark" | "system";
 
 function apply(mode: Mode) {
   try {
-    if (mode === "system") localStorage.removeItem("gbx-theme");
-    else localStorage.setItem("gbx-theme", mode);
+    if (mode === "system") localStorage.removeItem("snapfzz-theme");
+    else localStorage.setItem("snapfzz-theme", mode);
   } catch {
     // storage can be blocked; the choice then lasts for this page only
   }
@@ -19,7 +19,7 @@ export function ThemePicker() {
   const [mode, setMode] = useState<Mode>("system");
   useEffect(() => {
     try {
-      const v = localStorage.getItem("gbx-theme");
+      const v = localStorage.getItem("snapfzz-theme");
       // Reading browser storage after mount, so the server and first client render agree.
       setMode(v === "light" || v === "dark" ? v : "system"); // eslint-disable-line react-hooks/set-state-in-effect
     } catch {

@@ -4,7 +4,7 @@
 use hmac::{Hmac, Mac};
 use sha2::Sha256;
 
-pub const HEADER: &str = "X-Gbx-Internal";
+pub const HEADER: &str = "X-Snapfzz-Internal";
 /// A signature older than this is rejected.
 pub const MAX_SKEW_MS: i64 = 60_000;
 

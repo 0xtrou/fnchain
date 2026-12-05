@@ -4,11 +4,11 @@
 use crate::{abi, errors, util};
 use alloy_dyn_abi::{DynSolType, DynSolValue};
 use alloy_primitives::{U256, keccak256};
-use gbx_shared_core::{ApiError, ApiResult};
-use gbx_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use snapfzz_shared_core::{ApiError, ApiResult};
+use snapfzz_shared_engine::Api;
 
 /// Most steps in one path.
 pub const MAX_STEPS: usize = 32;

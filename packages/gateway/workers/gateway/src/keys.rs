@@ -1,10 +1,10 @@
 //! Step 3 of the lifecycle: key → account. KV first, identity on a miss.
 
-use gbx_gateway_core::KeyInfo;
-use gbx_gateway_core::auth::parse_authorization;
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_gateway_core::KeyInfo;
+use snapfzz_gateway_core::auth::parse_authorization;
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge as edge;
 use worker::{Env, Method, Request};
 
 async fn cached(env: &Env, hash: &str) -> Option<KeyInfo> {
@@ -51,10 +51,17 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError>
     let header = req.headers().get("Authorization").ok().flatten();
     let (key, mode) = parse_authorization(header.as_deref())?;
     let pepper = edge::secret(env, "KEY_PEPPER")?;
-    let hash = gbx_identity_core::key_hash(&pepper, &key);
+    let hash = snapfzz_identity_core::key_hash(&pepper, &key);
     let info = match cached(env, &hash).await {
         Some(i) => i,
-        None => lookup(env, &hash, gbx_gateway_core::auth::is_access_token(&key)).await?,
+        None => {
+            lookup(
+                env,
+                &hash,
+                snapfzz_gateway_core::auth::is_access_token(&key),
+            )
+            .await?
+        }
     };
     info.accept(mode)
 }

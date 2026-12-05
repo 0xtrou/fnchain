@@ -1,6 +1,6 @@
 # `identity.too_many_keys`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many API keys.**
 
@@ -27,7 +27,7 @@ Revoke keys you no longer use, then create a new one.
 {
   "error": {
     "code": "identity.too_many_keys",
-    "docs": "https://gumpbox.com/docs/errors/identity.too_many_keys",
+    "docs": "https://snapfzz.com/docs/errors/identity.too_many_keys",
     "fix": "Revoke keys you no longer use, then create a new one.",
     "message": "Too many API keys",
     "request_id": "req_0190…",

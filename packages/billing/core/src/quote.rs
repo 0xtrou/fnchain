@@ -2,10 +2,10 @@
 //! (ADR-010); money is integer USD cents.
 
 use crate::errors::{TOPUP_OUT_OF_RANGE, UNKNOWN_PLAN};
-use gbx_shared_core::pricing::{Plan, Pricing, Promotion};
-use gbx_shared_core::time::parse_rfc3339;
-use gbx_shared_core::{ApiError, ApiResult};
 use serde::{Deserialize, Serialize};
+use snapfzz_shared_core::pricing::{Plan, Pricing, Promotion};
+use snapfzz_shared_core::time::parse_rfc3339;
+use snapfzz_shared_core::{ApiError, ApiResult};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]

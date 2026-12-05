@@ -2,11 +2,11 @@
 
 use crate::store::{self, SubRow};
 use crate::{fulfil, odoo, push};
-use gbx_billing_core::errors::{WEBHOOK_PAYLOAD_INVALID, WEBHOOK_SIGNATURE_INVALID};
-use gbx_billing_core::polar::{self, PaidOrder, PaymentEvent, Reason};
-use gbx_shared_core::{ApiError, ApiResult};
-use gbx_shared_edge as edge;
 use serde_json::{Value, json};
+use snapfzz_billing_core::errors::{WEBHOOK_PAYLOAD_INVALID, WEBHOOK_SIGNATURE_INVALID};
+use snapfzz_billing_core::polar::{self, PaidOrder, PaymentEvent, Reason};
+use snapfzz_shared_core::{ApiError, ApiResult};
+use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
 
 /// `POST /v1/webhooks/polar`.

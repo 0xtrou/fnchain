@@ -3,15 +3,15 @@
 //! documents), and the consent endpoints the web app calls.
 
 use crate::{db, session_account};
-use gbx_identity_core::errors::{
-    AUTH_CODE_TTL_MS, MAX_DAILY_LIMIT_USD_CENTS, OAUTH_CLIENT_UNREACHABLE, OAUTH_INVALID_CLIENT,
-};
-use gbx_identity_core::oauth as o;
-use gbx_identity_core::token_hash;
-use gbx_shared_core::{ApiError, codes, ids};
-use gbx_shared_edge::{self as edge, d1::P};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::errors::{
+    AUTH_CODE_TTL_MS, MAX_DAILY_LIMIT_USD_CENTS, OAUTH_CLIENT_UNREACHABLE, OAUTH_INVALID_CLIENT,
+};
+use snapfzz_identity_core::oauth as o;
+use snapfzz_identity_core::token_hash;
+use snapfzz_shared_core::{ApiError, codes, ids};
+use snapfzz_shared_edge::{self as edge, d1::P};
 use worker::{Env, Method, Request};
 
 /// How long a fetched client metadata document is trusted.
@@ -243,7 +243,7 @@ async fn check(env: &Env, p: &AuthParams) -> Result<Checked, ApiError> {
     if p.resource.as_deref().is_some_and(|r| r != resource(env)) {
         return Err(ApiError::invalid(
             "resource",
-            "Tokens are only issued for the Gumpbox MCP server.",
+            "Tokens are only issued for the Snapfzz MCP server.",
         ));
     }
     let scopes = o::parse_scopes(&p.scope)?;

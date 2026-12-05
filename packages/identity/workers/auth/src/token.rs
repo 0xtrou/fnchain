@@ -4,17 +4,17 @@
 use crate::db;
 use crate::keys::{KeyInfo, cache};
 use crate::oauth::{client, resource};
-use gbx_identity_core::errors::{
+use serde::Deserialize;
+use serde_json::{Value, json};
+use snapfzz_identity_core::errors::{
     ACCESS_TOKEN_TTL_MS, INVALID_TOKEN, OAUTH_INVALID_GRANT, OAUTH_INVALID_REQUEST,
     OAUTH_UNSUPPORTED_GRANT_TYPE, REFRESH_TOKEN_TTL_MS,
 };
-use gbx_identity_core::oauth as o;
-use gbx_identity_core::{key_hash, token_hash};
-use gbx_shared_core::event::Mode;
-use gbx_shared_core::{ApiError, ids};
-use gbx_shared_edge as edge;
-use serde::Deserialize;
-use serde_json::{Value, json};
+use snapfzz_identity_core::oauth as o;
+use snapfzz_identity_core::{key_hash, token_hash};
+use snapfzz_shared_core::event::Mode;
+use snapfzz_shared_core::{ApiError, ids};
+use snapfzz_shared_edge as edge;
 use std::collections::HashMap;
 use worker::{Env, Request};
 
@@ -109,7 +109,7 @@ pub async fn token(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     {
         return Err(ApiError::new(
             &OAUTH_INVALID_REQUEST,
-            "Tokens are only issued for the Gumpbox MCP server.",
+            "Tokens are only issued for the Snapfzz MCP server.",
         ));
     }
     // Public clients only: the client must exist, but it holds no secret.
@@ -208,7 +208,7 @@ async fn refresh(env: &Env, f: &HashMap<String, String>) -> Result<Value, ApiErr
             let have = o::split_scopes(&row.scopes);
             if want.iter().any(|w| !have.iter().any(|h| h == w)) {
                 return Err(ApiError::of(
-                    &gbx_identity_core::errors::OAUTH_INVALID_SCOPE,
+                    &snapfzz_identity_core::errors::OAUTH_INVALID_SCOPE,
                 ));
             }
             want.join(" ")

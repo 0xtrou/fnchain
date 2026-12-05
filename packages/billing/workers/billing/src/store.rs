@@ -1,13 +1,13 @@
 //! D1 access for the billing tables (`migrations/0100_billing.sql`). Rows in,
 //! rows out; no business rules.
 
-use gbx_billing_core::entitlements::{FreeGrant, SubscriptionView, Trial};
-use gbx_billing_core::gacha::DrawState;
-use gbx_shared_core::ApiResult;
-use gbx_shared_core::time::rfc3339;
-use gbx_shared_edge::d1;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_billing_core::entitlements::{FreeGrant, SubscriptionView, Trial};
+use snapfzz_billing_core::gacha::DrawState;
+use snapfzz_shared_core::ApiResult;
+use snapfzz_shared_core::time::rfc3339;
+use snapfzz_shared_edge::d1;
 use worker::D1Database;
 
 #[derive(Debug, Clone, Deserialize)]

@@ -7,11 +7,11 @@ use crate::{errors, units, util};
 use alloy_consensus::transaction::SignerRecoverable;
 use alloy_consensus::{Transaction, TxEip4844Variant, TxEnvelope};
 use alloy_eips::eip2718::{Decodable2718, Typed2718};
-use gbx_shared_core::{ApiError, ApiResult};
-use gbx_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use snapfzz_shared_core::{ApiError, ApiResult};
+use snapfzz_shared_engine::Api;
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

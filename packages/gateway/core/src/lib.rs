@@ -16,7 +16,7 @@ pub use auth::KeyInfo;
 pub use meta::ResponseMeta;
 pub use plan::CallPlan;
 
-/// Domain name used in logs and the Worker name (`gbx-gateway-gateway`).
+/// Domain name used in logs and the Worker name (`snapfzz-gateway-gateway`).
 pub const DOMAIN: &str = "gateway";
 
 /// How long a domain Worker may take before the call counts as failed.

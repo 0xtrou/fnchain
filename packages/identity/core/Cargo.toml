@@ -1,5 +1,5 @@
 [package]
-name = "gbx-identity-core"
+name = "snapfzz-identity-core"
 description = "Identity logic: API key format and hashing, session tokens, magic links, email checks. Pure."
 edition.workspace = true
 version.workspace = true
@@ -8,7 +8,7 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-gbx-shared-core.workspace = true
+snapfzz-shared-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
