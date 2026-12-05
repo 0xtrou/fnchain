@@ -50,10 +50,6 @@ export function SideNav({ title, sub, groups, signOut = true, label }: { title: 
           <Menu />
         </button>
       </div>
-      <div className="app-acct m-hide">
-        <b>{title}</b>
-        {sub && <span className="faint"> · {sub}</span>}
-      </div>
       <nav id="side-nav" aria-label={label} className={open ? "app-nav open" : "app-nav"}>
         {groups.map((g, gi) => (
           <div key={g.label ?? gi} className="nav-group" role="group" aria-label={g.label}>
@@ -70,14 +66,30 @@ export function SideNav({ title, sub, groups, signOut = true, label }: { title: 
           </div>
         ))}
         {signOut && (
-          <form action={logout} className="nav-group nav-signout">
+          <form action={logout} className="nav-group nav-signout m-only">
             <button type="submit" className="linkbtn">Sign out</button>
           </form>
         )}
       </nav>
       <span style={{ flex: 1 }} className="m-hide" />
       <div className="app-foot m-hide">
-        <ThemeToggle />
+        <div className="acct-chip" title={sub ? `${title} · ${sub}` : title}>
+          <span className="acct-avatar" aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>
+          <span className="acct-txt">
+            <b>{title}</b>
+            {sub && <span>{sub}</span>}
+          </span>
+        </div>
+        <div className="acct-actions">
+          <ThemeToggle />
+          {signOut && (
+            <form action={logout}>
+              <button type="submit" className="theme-toggle" aria-label="Sign out" title="Sign out">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11" /></svg>
+              </button>
+            </form>
+          )}
+        </div>
       </div>
     </aside>
   );

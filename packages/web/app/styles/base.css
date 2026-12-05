@@ -19,6 +19,10 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* A 4K screen at 100% scaling is 3840 CSS px wide and the text comes out small: scale the page as a 150% OS setting would.
+   Viewport units are not zoomed, so heights divide by --zoom. */
+:root { --zoom: 1; }
+@media (min-width: 3200px) { :root { --zoom: 1.5; zoom: 1.5; } }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font-family: var(--font-sans); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased;
@@ -158,30 +162,3 @@ dialog.modal .actions { display: flex; gap: 8px; justify-content: flex-end; marg
 /* Centers the sign-in card in the space under the top bar. */
 .center-main { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px; padding-bottom: 48px; }
 
-/* Sheet: every form with a submit button opens in one (components/Sheet.tsx). */
-dialog.sheet {
-  margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(480px, 100vw); max-width: 100vw;
-  border: 0; border-left: 1px solid var(--line); padding: 0; background: var(--card); color: var(--ink);
-  box-shadow: -24px 0 80px rgba(0, 0, 0, 0.25);
-}
-dialog.sheet[open] { animation: sheet-in-x 0.2s ease-out; }
-dialog.sheet::backdrop { background: rgba(0, 0, 0, 0.45); }
-.sheet-inner { display: flex; flex-direction: column; height: 100%; }
-.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 20px 24px 12px; }
-dialog.sheet .sheet-head h2 { font-size: 18px; line-height: 26px; font-weight: 600; }
-.sheet-head p { font-size: 14px; margin-top: 4px; }
-.sheet-body { flex: 1; overflow-y: auto; padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 16px; }
-.sheet-foot { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; padding: 16px 24px; border-top: 1px solid var(--line); }
-.sheet-foot .form-error { margin-right: auto; font-size: 13px; }
-@keyframes sheet-in-x { from { transform: translateX(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes sheet-in-y { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 640px) {
-  dialog.sheet {
-    inset: auto 0 0 0; margin: 0; width: 100vw; height: auto; max-height: 90dvh; border-left: 0; border-top: 1px solid var(--line);
-    border-radius: 16px 16px 0 0; box-shadow: 0 -24px 80px rgba(0, 0, 0, 0.25);
-  }
-  .sheet-inner { height: auto; max-height: 90dvh; }
-  dialog.sheet[open] { animation-name: sheet-in-y; }
-  .sheet-foot .btn { flex: 1; }
-}
-@media (prefers-reduced-motion: reduce) { dialog.sheet[open] { animation: none; } }
