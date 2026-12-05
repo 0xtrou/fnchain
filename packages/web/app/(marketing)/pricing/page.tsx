@@ -95,7 +95,7 @@ export default async function PricingPage() {
                       <span className="muted" style={{ fontWeight: 400, fontSize: 13 }}>
                         {planTaglines[p.id]}
                       </span>
-                      <Link className={`btn sm${p.highlight ? " dark" : ""}`} href="/signin" style={{ alignSelf: "flex-start" }}>
+                      <Link className={`btn sm${p.highlight ? " dark" : ""}`} href="/signin" prefetch={false} style={{ alignSelf: "flex-start" }}>
                         Get {cap(p.name)}
                       </Link>
                     </div>
@@ -232,7 +232,7 @@ function Row({ label, cells }: { label: string; cells: React.ReactNode[] }) {
 
 function Yes() {
   return (
-    <span aria-label="Included" style={{ display: "inline-flex", verticalAlign: "middle" }}>
+    <span role="img" aria-label="Included" style={{ display: "inline-flex", verticalAlign: "middle" }}>
       <Check />
     </span>
   );

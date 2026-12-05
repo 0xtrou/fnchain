@@ -2,7 +2,7 @@
 :root {
   --bg: #ffffff; --bg2: #fafafa; --bg3: #f2f2f2; --card: #ffffff;
   --line: #eaeaea; --line2: #d4d4d4;
-  --ink: #0a0a0a; --on-ink: #ffffff; --muted: #5c5c5c; --faint: #8f8f8f;
+  --ink: #0a0a0a; --on-ink: #ffffff; --muted: #5c5c5c; --faint: #6b6b6b;
   --brand: #ff9900; --ok: #c2410c; --bad: #b91c1c; --warn: #854d0e;
   --band: #0a0a0a; --code: #0a0a0a;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -12,7 +12,7 @@
 :root[data-theme="dark"] {
   --bg: #0a0a0a; --bg2: #111111; --bg3: #1c1c1c; --card: #111111;
   --line: #232323; --line2: #363636;
-  --ink: #ededed; --on-ink: #0a0a0a; --muted: #a1a1a1; --faint: #737373;
+  --ink: #ededed; --on-ink: #0a0a0a; --muted: #a1a1a1; --faint: #8a8a8a;
   --ok: #ff9900; --bad: #f87171; --warn: #facc15;
   --band: #161616; --code: #161616;
   color-scheme: dark;
