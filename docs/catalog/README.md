@@ -13,7 +13,7 @@ Every planned functional API (input → output). [`apis.json`](./apis.json) is t
 | Deps | External services besides the Worker. `LLM` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
 
-**99 APIs** · 66 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
+**99 APIs** · 65 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
 
 ## 1. Giao dịch chạy được, không lỗi (`tx`)
 
@@ -181,6 +181,6 @@ Chạy máy ảo chain như một hàm, không cần node. Nền cho tool nâng 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy |
 |---|---|---|---|---|---|---|---|---|---|---|
 | `evm.vm.execute` | `POST /v1/evm/vm/execute` | EVM như một hàm | evm | bytecode + calldata + state → kết quả, trace, gas (revm WASM) | ●●●○○ | 🔸 5–100 ms | 5 | worker | — | — |
-| `ton.vm.execute` | `POST /v1/ton/vm/execute` | TVM như một hàm | ton | code + data + get-method → kết quả, gas (emulator WASM) | ●●○○○ | 🔸 5–100 ms | 5 | worker | — | — |
+| `ton.vm.execute` | `POST /v1/ton/vm/execute` | TVM như một hàm | ton | code + data + get-method → kết quả, gas (official emulator, container) | ●●○○○ | 🔸 5–100 ms | 5 | container | CT | — |
 | `solana.vm.execute` | `POST /v1/solana/vm/execute (job)` | SVM như một hàm | solana | account + .so + tx → kết quả, log, CU (LiteSVM) | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT | — |
 

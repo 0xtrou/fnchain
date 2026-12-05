@@ -1675,12 +1675,14 @@
       "endpoint": "POST /v1/ton/vm/execute",
       "name_vi": "TVM như một hàm",
       "chain": "ton",
-      "io_vi": "code + data + get-method → kết quả, gas (emulator WASM)",
+      "io_vi": "code + data + get-method → kết quả, gas (official emulator, container)",
       "group": "sim",
       "volume": 2,
       "compute": 2,
-      "runtime": "worker",
-      "dependencies": [],
+      "runtime": "container",
+      "dependencies": [
+        "CT"
+      ],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",

@@ -20,7 +20,7 @@ Short records of decisions that shape the platform. Read them before changing an
 | [0013](0013-international-market-english-first.md) | International market, English-first product with its own look | Accepted |
 | [0014](0014-workers-per-module-and-split-data-stores.md) | One Worker per module; split write stores (accounts, indexing) and read path | Proposed |
 | [0016](0016-data-placement-d1-records-r2-chain-data.md) | Data placement: D1 is the record for user and transactional data (sharded ledger); R2 Parquet for chain data; VPS DBs on local disk | Accepted |
-| [0017](0017-chain-runtimes-and-self-hosted-nodes.md) | Chain runtimes (revm, LiteSVM, official TON emulator, Sui gRPC, rust-bitcoin); no self-hosted full nodes except Bitcoin; VPS runs stream indexers | Proposed |
+| [0017](0017-chain-runtimes-and-self-hosted-nodes.md) | Chain runtimes (revm, LiteSVM, official TON emulator, Sui gRPC, rust-bitcoin); no self-hosted full nodes except Bitcoin; VPS runs stream indexers | Accepted |
 
 Template:
 

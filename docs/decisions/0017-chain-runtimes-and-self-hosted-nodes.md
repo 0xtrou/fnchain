@@ -1,6 +1,6 @@
 # 0017. Chain runtimes and what we self-host
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-05
 
 ## Context
@@ -72,7 +72,7 @@ The other APIs need compilers, the GPU, a browser, storage, an LLM or JWKS. None
    | Bitcoin | parsing, PSBT, addresses, xpub | Worker | **rust-bitcoin** | — |
    | Bitcoin | script verification | Not offered | Until `bitcoinkernel` is stable | — |
 
-   - `ton.vm.execute` moves to a Worker only if **tycho-vm** passes golden vectors recorded from mainnet with the official emulator. When this ADR is accepted, the catalog entry changes from `worker` to `container` until tycho-vm passes.
+   - `ton.vm.execute` moves to a Worker only if **tycho-vm** passes golden vectors recorded from mainnet with the official emulator. The catalog entry is `container` (changed on acceptance, 2026-12-05) until tycho-vm passes.
    - Every engine version is pinned. Each engine ships with golden vectors (FR-API-4). An upgrade must replay them.
 3. **Heavy chain data: we do not run full nodes for Ethereum, Solana, Sui or TON.** None of them fits a 4-core / 8 GB VPS, and the hardware they need costs far more than providers. Instead:
    - **Ethereum and L2s:**
