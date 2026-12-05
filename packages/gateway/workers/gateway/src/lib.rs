@@ -1,0 +1,290 @@
+//! `gbx-gateway-gateway`: the public API (`/v1/...`). One request goes through
+//! `call::run`, is settled here (commit on 2xx, release otherwise, one raw
+//! event) and answered with the platform headers (internal-contracts §3 to §6).
+
+mod account;
+mod call;
+mod keys;
+
+use call::{Failure, Success, Trace};
+use gbx_gateway_core::account::{credits_after, settle};
+use gbx_gateway_core::event::{Finished, channel, raw_event};
+use gbx_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
+use gbx_shared_core::event::Channel;
+use gbx_shared_core::internal;
+use gbx_shared_core::pricing::Pricing;
+use gbx_shared_core::{ApiError, VERSION, codes};
+use gbx_shared_edge as edge;
+use serde_json::{Value, json};
+use worker::{Context, Env, Method, Request, Response, event};
+
+fn add_cors(res: &mut Response) -> worker::Result<()> {
+    for (k, v) in cors::headers() {
+        res.headers_mut().set(k, v)?;
+    }
+    Ok(())
+}
+
+/// JSON response with CORS and the platform headers.
+fn reply(
+    status: u16,
+    body: &Value,
+    meta: &ResponseMeta,
+    retry_after: Option<i64>,
+) -> worker::Result<Response> {
+    let mut res = edge::json(status, body, &meta.request_id)?;
+    for (k, v) in meta.headers() {
+        res.headers_mut().set(k, &v)?;
+    }
+    if let Some(s) = retry_after {
+        res.headers_mut().set("Retry-After", &s.to_string())?;
+    }
+    add_cors(&mut res)?;
+    Ok(res)
+}
+
+/// `/v1/feedback/*` goes to the feedback Worker as it came in (ADR-026). It has
+/// no key, no credits and no feedback URL of its own.
+async fn forward_feedback(req: Request, env: &Env, rid: &str) -> worker::Result<Response> {
+    let sent = match env.service("FEEDBACK") {
+        Ok(f) => f.fetch_request(req).await.map_err(|e| e.to_string()),
+        Err(e) => Err(e.to_string()),
+    };
+    let mut upstream = match sent {
+        Ok(r) => r,
+        Err(e) => {
+            let err = ApiError::upstream(format!("feedback: {e}"));
+            let mut res = edge::error(&err, rid)?;
+            add_cors(&mut res)?;
+            return Ok(res);
+        }
+    };
+    let status = upstream.status_code();
+    let content_type = upstream.headers().get("Content-Type").ok().flatten();
+    let bytes = upstream.bytes().await?;
+    let mut res = Response::from_bytes(bytes)?.with_status(status);
+    let h = res.headers_mut();
+    h.set(
+        "Content-Type",
+        content_type.as_deref().unwrap_or("application/json"),
+    )?;
+    h.set("X-Request-Id", rid)?;
+    h.set("Cache-Control", "no-store")?;
+    add_cors(&mut res)?;
+    Ok(res)
+}
+
+fn origin(req: &Request, env: &Env) -> String {
+    edge::var(env, "API_ORIGIN")
+        .or_else(|| req.url().ok().map(|u| u.origin().ascii_serialization()))
+        .unwrap_or_default()
+}
+
+/// Everything `settle_and_report` needs, owned so it can outlive the response.
+struct Report {
+    trace: Trace,
+    rid: String,
+    started: i64,
+    status: u16,
+    error_code: Option<String>,
+    channel: Channel,
+    colo: String,
+}
+
+/// After the response: commit or release the reservation, then send the one
+/// raw event (ADR-015). Failures here never reach the client. A reservation
+/// that is never settled is released by the AccountDO alarm, so a lost message
+/// under-charges rather than over-charges (FR-CR-2).
+async fn settle_and_report(env: Env, r: Report) {
+    let Some(who) = r.trace.account.clone() else {
+        return;
+    };
+    let now = edge::now_ms();
+    if let Some(held) = &r.trace.reservation {
+        let result = match settle(r.trace.upstream_status) {
+            Settle::Commit => {
+                account::commit(
+                    &env,
+                    &who,
+                    &CommitRequest {
+                        reservation_id: held.reservation_id.clone(),
+                        status: r.trace.upstream_status.unwrap_or(r.status),
+                        latency_ms: now - r.started,
+                    },
+                )
+                .await
+            }
+            Settle::Release => account::release(&env, &who, &held.reservation_id).await,
+        };
+        if let Err(e) = result {
+            edge::log(
+                DOMAIN,
+                "settle_failed",
+                json!({ "request_id": r.rid, "code": e.code(), "message": e.message }),
+            );
+        }
+    }
+    let ev = raw_event(&Finished {
+        request_id: &r.rid,
+        started_ms: r.started,
+        now_ms: now,
+        account_id: &who.account_id,
+        key_id: &who.key_id,
+        mode: who.mode,
+        api_id: &r.trace.api_id,
+        api_version: r.trace.api_version,
+        tier: &r.trace.tier,
+        status: r.status,
+        error_code: r.error_code.as_deref(),
+        credits_list: r.trace.list_credits,
+        pricing_version: &Pricing::get().version,
+        reservation_id: r
+            .trace
+            .reservation
+            .as_ref()
+            .map(|h| h.reservation_id.as_str()),
+        channel: r.channel,
+        colo: &r.colo,
+    });
+    let sent = match env.queue("EVENTS") {
+        Ok(q) => q.send(&ev).await.map_err(|e| e.to_string()),
+        Err(e) => Err(e.to_string()),
+    };
+    if let Err(e) = sent {
+        edge::log(
+            DOMAIN,
+            "event_lost",
+            json!({ "request_id": r.rid, "message": e }),
+        );
+    }
+}
+
+async fn api_call(
+    mut req: Request,
+    env: Env,
+    ctx: &Context,
+    rid: String,
+    started: i64,
+) -> worker::Result<Response> {
+    let feedback_secret = match edge::secret(&env, "FEEDBACK_SECRET") {
+        Ok(s) => s,
+        Err(e) => {
+            let mut res = edge::error(&e, &rid)?;
+            add_cors(&mut res)?;
+            return Ok(res);
+        }
+    };
+    let origin = origin(&req, &env);
+    let method = req.method().to_string();
+    let path = req.path();
+    let signed = req
+        .headers()
+        .get(internal::HEADER)
+        .ok()
+        .flatten()
+        .zip(edge::secret(&env, "INTERNAL_SECRET").ok())
+        .is_some_and(|(h, s)| internal::verify(&s, started, &method, &path, &h));
+    let channel = channel(
+        req.headers().get("X-Gbx-Channel").ok().flatten().as_deref(),
+        signed,
+    );
+    let colo = req.cf().map(|c| c.colo()).unwrap_or_default();
+
+    let mut trace = Trace::default();
+    let outcome = call::run(&mut req, &env, &rid, &mut trace).await;
+    let (status, mut body, api_version) = match outcome {
+        Ok(Success { body, api_version }) => (200, body, api_version),
+        Err(Failure { status, body }) => (status, body, None),
+    };
+    let error_code = body
+        .pointer("/error/code")
+        .and_then(Value::as_str)
+        .map(str::to_string);
+
+    let account_id = trace.account.as_ref().map_or("", |a| a.account_id.as_str());
+    let feedback_url = meta::feedback_url(
+        &feedback_secret,
+        &origin,
+        &meta::Subject {
+            request_id: &rid,
+            account_id,
+            api_id: &trace.api_id,
+            api_version: trace.api_version,
+            status,
+        },
+        edge::now_ms(),
+    );
+    let (credits_used, credits_remaining) = match &trace.reservation {
+        Some(h) => {
+            let (used, remaining) = credits_after(h, settle(trace.upstream_status));
+            (used, Some(remaining))
+        }
+        None => (0, None),
+    };
+    let response_meta = ResponseMeta {
+        request_id: rid.clone(),
+        api_version: api_version.or_else(|| {
+            (status < 300 && trace.api_version > 0)
+                .then(|| format!("{}@{}", trace.api_id, trace.api_version))
+        }),
+        credits_used,
+        credits_remaining,
+        feedback_url: feedback_url.clone(),
+        deprecation: trace.deprecation.clone(),
+    };
+    if status >= 400 {
+        meta::decorate_error(&mut body, &rid, &feedback_url);
+    }
+    let retry_after = meta::retry_after(&body);
+
+    edge::log(
+        DOMAIN,
+        "request",
+        json!({ "method": method, "path": path, "api": trace.api_id, "api_version": trace.api_version,
+                "account_id": trace.account.as_ref().map(|a| a.account_id.as_str()),
+                "status": status, "code": error_code, "credits": credits_used,
+                "request_id": rid, "latency_ms": edge::now_ms() - started }),
+    );
+    let report = Report {
+        trace,
+        rid,
+        started,
+        status,
+        error_code,
+        channel,
+        colo,
+    };
+    ctx.wait_until(settle_and_report(env, report));
+    reply(status, &body, &response_meta, retry_after)
+}
+
+#[event(fetch)]
+async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
+    let started = edge::now_ms();
+    // Always a fresh id: it is also the raw event's id, so it must be unique.
+    let rid = edge::new_request_id();
+    let path = req.path();
+    let method = req.method();
+    match (&method, path.as_str()) {
+        (Method::Options, _) => {
+            let mut res = Response::empty()?.with_status(204);
+            add_cors(&mut res)?;
+            Ok(res)
+        }
+        (Method::Get, "/health") => {
+            let body = json!({ "ok": true, "domain": DOMAIN, "version": VERSION });
+            let mut res = edge::json(200, &body, &rid)?;
+            add_cors(&mut res)?;
+            Ok(res)
+        }
+        _ if path == "/v1/feedback" || path.starts_with("/v1/feedback/") => {
+            forward_feedback(req, &env, &rid).await
+        }
+        _ if path.starts_with("/v1/") => api_call(req, env, &ctx, rid, started).await,
+        _ => {
+            let mut res = edge::error(&ApiError::of(&codes::ROUTE_NOT_FOUND), &rid)?;
+            add_cors(&mut res)?;
+            Ok(res)
+        }
+    }
+}

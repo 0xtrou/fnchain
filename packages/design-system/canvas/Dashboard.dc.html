@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard — Overview</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}.fig{padding:18px 20px;display:flex;flex-direction:column;gap:4px}.fig+.fig{border-left:1px solid var(--line)}.fl{font-size:13px;color:var(--muted)}.fv{font-size:28px;line-height:34px;font-weight:600;font-variant-numeric:tabular-nums}.fc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.bar{flex:1;background:var(--line2);border-radius:3px 3px 0 0;min-width:6px}@media (max-width:640px){.bar{min-width:0}}.bar.today{background:var(--ink)}</style>
+</helmet>
+<div class="site" data-theme="{{ theme }}" style="display:flex;flex-wrap:wrap;min-height:900px">
+<div class="m-full" style="flex:0 0 auto;display:flex"><dc-import name="AppSide" theme="{{ theme }}" on-toggle-theme="{{ toggleTheme }}" active="overview" hint-size="240px,900px"></dc-import></div>
+<main class="m-pad" style="flex:999 1 640px;min-width:0;padding:28px 32px 48px;display:flex;flex-direction:column;gap:20px;box-sizing:border-box">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+<div><h1 style="margin:0;font-size:24px;line-height:32px;font-weight:600">Overview</h1><p class="muted" style="margin:0;font-size:14px">This month · Dec 1–5</p></div>
+<div style="display:flex;gap:8px"><a class="btn sm" href="Docs.dc.html">Connect an agent</a><a class="btn dark sm" href="Billing.dc.html">Add credits</a></div>
+</div>
+
+<section class="card m-2col" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr))">
+<div class="fig"><span class="fl">Spent</span><span class="fv">$84.20</span><span class="fc"><b style="color:var(--bad)">▲ 18%</b> from $71.35 last month</span></div>
+<div class="fig"><span class="fl">Credits left</span><span class="fv">11,204,310</span><span class="fc">of 20,000,000 · renews 1 Jan 2027</span></div>
+<div class="fig"><span class="fl">Calls</span><span class="fv">212,486</span><span class="fc"><b style="color:var(--ok)">▲ 9%</b> from 194,940 last month</span></div>
+<div class="fig"><span class="fl">Failed calls</span><span class="fv">0.4%</span><span class="fc">850 calls · not charged</span></div>
+</section>
+
+<section class="card" style="padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:14px;font-weight:600">Credits used <span class="muted" style="font-weight:400">· per day, last 30 days</span></h2><a href="#" class="muted" style="font-size:13px">Open usage</a></div>
+<div style="display:flex;align-items:flex-end;gap:6px;height:140px;border-bottom:1px solid var(--line)" role="img" aria-label="Daily credits used over the last 30 days, rising to about 1.9 million today">
+<span class="bar" style="height:38%"></span><span class="bar" style="height:42%"></span><span class="bar" style="height:35%"></span><span class="bar" style="height:48%"></span><span class="bar" style="height:51%"></span><span class="bar" style="height:30%"></span><span class="bar" style="height:28%"></span><span class="bar" style="height:46%"></span><span class="bar" style="height:55%"></span><span class="bar" style="height:58%"></span><span class="bar" style="height:52%"></span><span class="bar" style="height:61%"></span><span class="bar" style="height:40%"></span><span class="bar" style="height:36%"></span><span class="bar" style="height:63%"></span><span class="bar" style="height:66%"></span><span class="bar" style="height:60%"></span><span class="bar" style="height:70%"></span><span class="bar" style="height:72%"></span><span class="bar" style="height:49%"></span><span class="bar" style="height:44%"></span><span class="bar" style="height:74%"></span><span class="bar" style="height:78%"></span><span class="bar" style="height:71%"></span><span class="bar" style="height:82%"></span><span class="bar" style="height:85%"></span><span class="bar" style="height:57%"></span><span class="bar" style="height:53%"></span><span class="bar" style="height:88%"></span><span class="bar today" style="height:95%"></span>
+</div>
+<div style="display:flex;justify-content:space-between" class="fc"><span>6 Nov</span><span>Today</span></div>
+</section>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px">
+<section class="card" style="min-width:0">
+<div class="tbl-head"><div><h2>Agents</h2><p>Spend today against each daily limit</p></div><a href="#" class="btn sm">Manage agents</a></div>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Agent</th><th class="r">Calls</th><th>Spent of limit</th></tr></thead><tbody>
+<tr><td><b style="font-weight:500">trading-bot</b><div class="sub">API key · gbx_live_8fK2…</div></td><td class="r">41,377</td><td><div style="display:flex;align-items:center;gap:10px"><span class="meter" role="img" aria-label="72% of daily limit"><span style="width:72%"></span></span><span class="num">$18.06 <span class="faint">/ $25.00</span></span></div></td></tr>
+<tr><td><b style="font-weight:500">Claude Code</b><div class="sub">MCP · added by Linh</div></td><td class="r">6,210</td><td><div style="display:flex;align-items:center;gap:10px"><span class="meter" role="img" aria-label="22% of daily limit"><span style="width:22%"></span></span><span class="num">$1.12 <span class="faint">/ $5.00</span></span></div></td></tr>
+<tr><td><b style="font-weight:500">ChatGPT</b><div class="sub">MCP · added by Minh</div></td><td class="r">1,325</td><td><div style="display:flex;align-items:center;gap:10px"><span class="meter" role="img" aria-label="20% of daily limit"><span style="width:20%"></span></span><span class="num">$0.40 <span class="faint">/ $2.00</span></span></div></td></tr>
+</tbody></table></div>
+</section>
+<section class="card" style="min-width:0">
+<div class="tbl-head"><div><h2>Recent calls</h2><p>Last 3 calls from all agents</p></div><a href="#" class="btn sm">Open logs</a></div>
+<ul style="list-style:none;margin:0;padding:0 24px 8px;border-top:1px solid var(--line)">
+<li style="padding:14px 0"><div style="display:flex;justify-content:space-between;gap:8px"><span class="mono">solana.tx.optimize</span><span class="faint" style="font-size:12px">06:42 UTC · Claude Code</span></div><div class="muted" style="font-size:14px">1,404 → 1,118 bytes with 1 lookup table</div></li>
+<li style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><span class="mono">solana.amm.quote</span><span class="faint" style="font-size:12px">06:42 UTC · trading-bot</span></div><div class="muted" style="font-size:14px">0.5 SOL → 2,104,882 BONKAI, price impact 1.8%</div></li>
+<li style="padding:14px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px"><span class="mono">evm.create2.salt</span><span class="faint" style="font-size:12px">05:58 UTC · ChatGPT</span></div><div style="font-size:14px;color:var(--warn)">Waiting on payment. Link sent to Minh.</div></li>
+</ul>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { const theme = (this.state && this.state.theme) || (this.props.theme === 'dark' ? 'dark' : 'light'); return Object.assign({ theme, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }) }, this.baseVals()); } baseVals() { return {}; } }
+</script>
+</body>
+</html>

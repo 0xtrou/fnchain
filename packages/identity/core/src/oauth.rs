@@ -1,0 +1,588 @@
+//! OAuth 2.1 pieces for MCP apps and connected apps: scopes, redirect rules,
+//! PKCE, token formats, client metadata, form parsing. Pure (agent-connect-oauth.md §3).
+
+use crate::errors;
+use base64::Engine;
+use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
+use gbx_shared_core::{ApiError, ErrorDef, ids};
+use serde::Serialize;
+use serde_json::Value;
+use sha2::{Digest, Sha256};
+use std::sync::OnceLock;
+
+/// A scope the person can grant (console-api.md §3.1).
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct ScopeInfo {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub description: &'static str,
+}
+
+pub const SCOPES: [ScopeInfo; 3] = [
+    ScopeInfo {
+        id: "apis",
+        label: "Search and call APIs",
+        description: "Find APIs and call them with your credits.",
+    },
+    ScopeInfo {
+        id: "usage",
+        label: "See usage and balance",
+        description: "Read your calls, credits left and plan.",
+    },
+    ScopeInfo {
+        id: "pay_links",
+        label: "Create payment links",
+        description: "Ask you to pay when credits run low. Payment always happens on your page.",
+    },
+];
+
+/// Every scope string the server accepts, including the aliases.
+pub const SCOPES_SUPPORTED: [&str; 5] = ["apis", "usage", "pay_links", "mcp", "offline_access"];
+
+/// Turn a space-separated `scope` into granted scopes, in catalog order.
+/// `mcp` means `apis`; `offline_access` is accepted and changes nothing (public
+/// clients always get a refresh token). An empty request gets `apis`.
+pub fn parse_scopes(raw: &str) -> Result<Vec<&'static str>, ApiError> {
+    let mut granted = [false; 3];
+    for s in raw.split_whitespace() {
+        match s {
+            "apis" | "mcp" => granted[0] = true,
+            "usage" => granted[1] = true,
+            "pay_links" => granted[2] = true,
+            "offline_access" => {}
+            other => {
+                return Err(ApiError::new(
+                    &errors::OAUTH_INVALID_SCOPE,
+                    format!("Scope `{other}` is not supported."),
+                )
+                .with_field("scope"));
+            }
+        }
+    }
+    if !granted.iter().any(|g| *g) {
+        granted[0] = true;
+    }
+    Ok(SCOPES
+        .iter()
+        .zip(granted)
+        .filter_map(|(s, g)| g.then_some(s.id))
+        .collect())
+}
+
+/// Stored scopes (`"apis usage"`) back to a list.
+pub fn split_scopes(stored: &str) -> Vec<String> {
+    stored.split_whitespace().map(str::to_string).collect()
+}
+
+/// A URL split into the parts the redirect rules need.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Uri<'a> {
+    pub scheme: &'a str,
+    pub userinfo: bool,
+    pub host: &'a str,
+    pub port: Option<u16>,
+    pub path: &'a str,
+    pub fragment: bool,
+}
+
+pub fn parse_uri(u: &str) -> Option<Uri<'_>> {
+    let (scheme, rest) = u.split_once("://")?;
+    if scheme.is_empty()
+        || !scheme
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'+')
+    {
+        return None;
+    }
+    let (rest, fragment) = match rest.split_once('#') {
+        Some((r, _)) => (r, true),
+        None => (rest, false),
+    };
+    let rest = rest.split_once('?').map_or(rest, |(r, _)| r);
+    let (authority, path) = match rest.find('/') {
+        Some(i) => (&rest[..i], &rest[i..]),
+        None => (rest, ""),
+    };
+    let (userinfo, hostport) = match authority.rsplit_once('@') {
+        Some((_, h)) => (true, h),
+        None => (false, authority),
+    };
+    let (host, port) = if let Some(v6) = hostport.strip_prefix('[') {
+        let (h, tail) = v6.split_once(']')?;
+        let port = match tail.strip_prefix(':') {
+            Some(p) => Some(p.parse().ok()?),
+            None if tail.is_empty() => None,
+            None => return None,
+        };
+        (&hostport[..h.len() + 2], port)
+    } else {
+        match hostport.rsplit_once(':') {
+            Some((h, p)) => (h, Some(p.parse().ok()?)),
+            None => (hostport, None),
+        }
+    };
+    if host.is_empty() {
+        return None;
+    }
+    Some(Uri {
+        scheme,
+        userinfo,
+        host,
+        port,
+        path,
+        fragment,
+    })
+}
+
+pub fn is_loopback_host(host: &str) -> bool {
+    matches!(host, "localhost" | "127.0.0.1" | "[::1]")
+}
+
+/// A registered or requested redirect must be https, or http on loopback, with
+/// no fragment and no credentials.
+pub fn check_redirect_syntax(uri: &str) -> Result<(), ApiError> {
+    let bad = |m: &str| ApiError::new(&errors::OAUTH_INVALID_REDIRECT_URI, m.to_string());
+    if uri.len() > 500 {
+        return Err(bad("Redirect URI is too long."));
+    }
+    let u = parse_uri(uri).ok_or_else(|| bad("Redirect URI is not a valid URL."))?;
+    if u.userinfo || u.fragment {
+        return Err(bad("Redirect URI must not have credentials or a fragment."));
+    }
+    match u.scheme {
+        "https" => Ok(()),
+        "http" if is_loopback_host(u.host) => Ok(()),
+        _ => Err(bad("Redirect URI must be https, or http on localhost.")),
+    }
+}
+
+/// Is `requested` one of the client's registered redirects? Exact match, except
+/// that a loopback redirect may use any port and any path when the client
+/// registered a loopback redirect (agent-connect-oauth.md §3.7).
+pub fn redirect_allowed(registered: &[String], requested: &str) -> bool {
+    if check_redirect_syntax(requested).is_err() {
+        return false;
+    }
+    if registered.iter().any(|r| r == requested) {
+        return true;
+    }
+    let Some(req) = parse_uri(requested) else {
+        return false;
+    };
+    req.scheme == "http"
+        && is_loopback_host(req.host)
+        && registered
+            .iter()
+            .filter_map(|r| parse_uri(r))
+            .any(|r| r.scheme == "http" && is_loopback_host(r.host))
+}
+
+/// Host shown on the consent screen.
+pub fn redirect_host(uri: &str) -> String {
+    parse_uri(uri).map_or_else(String::new, |u| u.host.to_string())
+}
+
+/// `base` with query parameters appended (percent-encoded).
+pub fn with_query(base: &str, params: &[(&str, &str)]) -> String {
+    let sep = if base.contains('?') { '&' } else { '?' };
+    let q: Vec<String> = params
+        .iter()
+        .map(|(k, v)| format!("{}={}", percent_encode(k), percent_encode(v)))
+        .collect();
+    format!("{base}{sep}{}", q.join("&"))
+}
+
+pub fn percent_encode(s: &str) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+fn percent_decode(s: &str) -> Option<String> {
+    let b = s.replace('+', " ").into_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        if b[i] == b'%' {
+            let h = std::str::from_utf8(b.get(i + 1..i + 3)?).ok()?;
+            out.push(u8::from_str_radix(h, 16).ok()?);
+            i += 3;
+        } else {
+            out.push(b[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// `application/x-www-form-urlencoded` body (or query string) to pairs.
+pub fn parse_form(body: &str) -> Option<Vec<(String, String)>> {
+    body.split('&')
+        .filter(|p| !p.is_empty())
+        .map(|p| {
+            let (k, v) = p.split_once('=').unwrap_or((p, ""));
+            Some((percent_decode(k)?, percent_decode(v)?))
+        })
+        .collect()
+}
+
+/// PKCE S256 challenge: `base64url(sha256(verifier))`.
+pub fn pkce_challenge(verifier: &str) -> String {
+    B64.encode(Sha256::digest(verifier.as_bytes()))
+}
+
+/// RFC 7636: the verifier is 43 to 128 characters of `[A-Za-z0-9-._~]`.
+pub fn verify_pkce(challenge: &str, verifier: &str) -> bool {
+    let ok = (43..=128).contains(&verifier.len())
+        && verifier
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~'));
+    if !ok {
+        return false;
+    }
+    let expected = pkce_challenge(verifier);
+    expected.len() == challenge.len()
+        && expected
+            .bytes()
+            .zip(challenge.bytes())
+            .fold(0u8, |a, (x, y)| a | (x ^ y))
+            == 0
+}
+
+/// A challenge is the base64url of 32 bytes: 43 characters.
+pub fn valid_challenge(c: &str) -> bool {
+    c.len() == 43
+        && c.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+pub const CODE_PREFIX: &str = "gbxc_";
+pub const ACCESS_PREFIX: &str = "gbxo_";
+pub const REFRESH_PREFIX: &str = "gbxr_";
+
+/// One-time authorization code.
+pub fn new_code(random: &[u8; 32]) -> String {
+    format!("{CODE_PREFIX}{}", ids::base62(random))
+}
+/// OAuth access token. Same HMAC hashing as API keys (`key_hash`), so the
+/// gateway caches both under `key:<hash>`.
+pub fn new_access_token(random: &[u8; 32]) -> String {
+    format!("{ACCESS_PREFIX}{}", ids::base62(random))
+}
+pub fn new_refresh_token(random: &[u8; 32]) -> String {
+    format!("{REFRESH_PREFIX}{}", ids::base62(random))
+}
+pub fn is_access_token(t: &str) -> bool {
+    t.strip_prefix(ACCESS_PREFIX)
+        .is_some_and(|r| r.len() == 43 && r.bytes().all(|b| b.is_ascii_alphanumeric()))
+}
+
+/// The RFC 6749 / 7591 error name for a registered OAuth code.
+pub fn rfc_error(def: &ErrorDef) -> &'static str {
+    match def.code {
+        "identity.oauth_invalid_client" | "identity.oauth_client_unreachable" => "invalid_client",
+        "identity.oauth_invalid_grant" => "invalid_grant",
+        "identity.oauth_unsupported_grant_type" => "unsupported_grant_type",
+        "identity.oauth_invalid_scope" => "invalid_scope",
+        "identity.oauth_invalid_redirect_uri" => "invalid_redirect_uri",
+        "identity.oauth_invalid_client_metadata" => "invalid_client_metadata",
+        _ => "invalid_request",
+    }
+}
+
+/// Body of an OAuth endpoint error: RFC shape plus our stable `code`.
+pub fn oauth_error_body(e: &ApiError) -> Value {
+    serde_json::json!({
+        "error": rfc_error(e.def),
+        "error_description": e.message,
+        "code": e.code(),
+        "docs": e.def.docs_url(),
+    })
+}
+
+/// What we keep about a client, from DCR or a client metadata document.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClientMeta {
+    pub name: String,
+    pub redirect_uris: Vec<String>,
+}
+
+fn meta_err(m: impl Into<String>) -> ApiError {
+    ApiError::new(&errors::OAUTH_INVALID_CLIENT_METADATA, m)
+}
+
+/// Validate registration or metadata JSON for a public client.
+pub fn parse_client_metadata(doc: &Value) -> Result<ClientMeta, ApiError> {
+    let uris: Vec<String> = doc
+        .get("redirect_uris")
+        .and_then(Value::as_array)
+        .map(|a| {
+            a.iter()
+                .filter_map(|v| v.as_str().map(str::to_string))
+                .collect()
+        })
+        .unwrap_or_default();
+    if uris.is_empty() || uris.len() > 10 {
+        return Err(meta_err("`redirect_uris` needs 1 to 10 entries."));
+    }
+    for u in &uris {
+        check_redirect_syntax(u)?;
+    }
+    if let Some(m) = doc
+        .get("token_endpoint_auth_method")
+        .and_then(Value::as_str)
+        && m != "none"
+    {
+        return Err(meta_err(
+            "Only public clients (`token_endpoint_auth_method: none`) are supported.",
+        ));
+    }
+    if let Some(g) = doc.get("grant_types").and_then(Value::as_array)
+        && g.iter()
+            .any(|v| !matches!(v.as_str(), Some("authorization_code" | "refresh_token")))
+    {
+        return Err(meta_err(
+            "`grant_types` may only be authorization_code and refresh_token.",
+        ));
+    }
+    let name: String = doc
+        .get("client_name")
+        .and_then(Value::as_str)
+        .map(|n| {
+            n.chars()
+                .filter(|c| !c.is_control())
+                .take(80)
+                .collect::<String>()
+                .trim()
+                .to_string()
+        })
+        .filter(|n| !n.is_empty())
+        .unwrap_or_else(|| "Unnamed app".to_string());
+    Ok(ClientMeta {
+        name,
+        redirect_uris: uris,
+    })
+}
+
+/// A client metadata document must be a public https URL with a path and no
+/// credentials; private and local hosts are refused (SSRF guard, FR-GW-10).
+pub fn cimd_url_ok(url: &str) -> bool {
+    let Some(u) = parse_uri(url) else {
+        return false;
+    };
+    if url.len() > 300 || u.scheme != "https" || u.userinfo || u.fragment || u.port.is_some() {
+        return false;
+    }
+    if u.path.len() < 2 || url.contains('?') {
+        return false;
+    }
+    let h = u.host.to_ascii_lowercase();
+    let numeric = h.bytes().all(|b| b.is_ascii_digit() || b == b'.');
+    !(numeric
+        || h.starts_with('[')
+        || !h.contains('.')
+        || h.ends_with(".local")
+        || h.ends_with(".internal")
+        || h.ends_with(".localhost")
+        || h == "localhost")
+}
+
+/// Metadata document for `client_id`: its own `client_id` field must equal the URL.
+pub fn parse_cimd(client_id: &str, doc: &Value) -> Result<ClientMeta, ApiError> {
+    if doc.get("client_id").and_then(Value::as_str) != Some(client_id) {
+        return Err(meta_err(
+            "`client_id` in the document must equal the document URL.",
+        ));
+    }
+    parse_client_metadata(doc)
+}
+
+/// Credits in one USD cent, from the credit reference value in
+/// `packages/pricing/credit-tiers.json` (one credit is `credit_reference_usd`).
+pub fn credits_per_usd_cent() -> i64 {
+    static N: OnceLock<i64> = OnceLock::new();
+    *N.get_or_init(|| {
+        let v: Value = serde_json::from_str(include_str!("../../../pricing/credit-tiers.json"))
+            .unwrap_or(Value::Null);
+        let usd = v
+            .get("credit_reference_usd")
+            .and_then(Value::as_f64)
+            .filter(|u| *u > 0.0)
+            .unwrap_or(1e-5);
+        (0.01 / usd).round() as i64
+    })
+}
+
+/// A daily limit in USD cents as credits.
+pub fn daily_limit_credits(usd_cents: i64) -> i64 {
+    usd_cents.saturating_mul(credits_per_usd_cent())
+}
+
+/// USD cents spent for credits (rounded down).
+pub fn credits_to_usd_cents(credits: i64) -> i64 {
+    credits / credits_per_usd_cent().max(1)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn scopes() {
+        assert_eq!(parse_scopes("").unwrap(), vec!["apis"]);
+        assert_eq!(parse_scopes("mcp offline_access").unwrap(), vec!["apis"]);
+        assert_eq!(
+            parse_scopes("pay_links usage apis").unwrap(),
+            vec!["apis", "usage", "pay_links"]
+        );
+        assert_eq!(
+            parse_scopes("admin").unwrap_err().code(),
+            "identity.oauth_invalid_scope"
+        );
+    }
+
+    #[test]
+    fn redirects() {
+        for ok in [
+            "https://claude.ai/api/mcp/auth_callback",
+            "http://127.0.0.1:33418/",
+            "http://localhost/callback",
+            "http://[::1]:8976/oauth/callback",
+        ] {
+            assert!(check_redirect_syntax(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "http://evil.com/cb",
+            "ftp://x.com/",
+            "https://a.com/cb#frag",
+            "https://user:pw@a.com/cb",
+            "javascript:alert(1)",
+            "https:///cb",
+            "http://127.0.0.1:99999/",
+        ] {
+            assert!(check_redirect_syntax(bad).is_err(), "{bad}");
+        }
+        let reg = vec![
+            "https://claude.ai/cb".to_string(),
+            "http://127.0.0.1/callback".to_string(),
+        ];
+        assert!(redirect_allowed(&reg, "https://claude.ai/cb"));
+        assert!(!redirect_allowed(&reg, "https://claude.ai/other"));
+        assert!(redirect_allowed(&reg, "http://127.0.0.1:5555/any/path"));
+        assert!(redirect_allowed(&reg, "http://localhost:1/x"));
+        assert!(!redirect_allowed(
+            &["https://a.com/cb".into()],
+            "http://127.0.0.1:5555/cb"
+        ));
+        assert_eq!(redirect_host("http://127.0.0.1:5555/cb"), "127.0.0.1");
+    }
+
+    #[test]
+    fn pkce_rfc7636_vector() {
+        let v = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+        let c = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+        assert_eq!(pkce_challenge(v), c);
+        assert!(verify_pkce(c, v));
+        assert!(!verify_pkce(c, "short"));
+        assert!(!verify_pkce(c, &"a".repeat(43)));
+        assert!(valid_challenge(c));
+        assert!(!valid_challenge("x"));
+    }
+
+    #[test]
+    fn forms_and_queries() {
+        let f = parse_form(
+            "grant_type=authorization_code&code=gbxc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
+        )
+        .unwrap();
+        assert_eq!(
+            f[2],
+            ("redirect_uri".into(), "http://127.0.0.1:1/cb".into())
+        );
+        assert_eq!(f[3].1, "a b");
+        assert!(parse_form("a=%zz").is_none());
+        assert_eq!(
+            with_query("https://x.com/cb", &[("code", "a b"), ("state", "s&1")]),
+            "https://x.com/cb?code=a%20b&state=s%261"
+        );
+        assert_eq!(
+            with_query("https://x.com/cb?z=1", &[("a", "b")]),
+            "https://x.com/cb?z=1&a=b"
+        );
+    }
+
+    #[test]
+    fn tokens() {
+        let t = new_access_token(&[9u8; 32]);
+        assert!(is_access_token(&t));
+        assert!(!is_access_token("gbx_live_x"));
+        assert!(new_code(&[1u8; 32]).starts_with("gbxc_"));
+        assert!(new_refresh_token(&[1u8; 32]).starts_with("gbxr_"));
+    }
+
+    #[test]
+    fn client_metadata() {
+        let m = parse_client_metadata(&json!({
+            "client_name": "  Claude\n", "redirect_uris": ["https://claude.ai/cb"],
+            "token_endpoint_auth_method": "none", "grant_types": ["authorization_code", "refresh_token"]
+        }))
+        .unwrap();
+        assert_eq!(m.name, "Claude");
+        for bad in [
+            json!({}),
+            json!({ "redirect_uris": [] }),
+            json!({ "redirect_uris": ["http://evil.com/"] }),
+            json!({ "redirect_uris": ["https://a.com/"], "token_endpoint_auth_method": "client_secret_basic" }),
+            json!({ "redirect_uris": ["https://a.com/"], "grant_types": ["password"] }),
+        ] {
+            assert!(parse_client_metadata(&bad).is_err(), "{bad}");
+        }
+        let id = "https://app.example.com/oauth/client.json";
+        let doc = json!({ "client_id": id, "redirect_uris": ["https://app.example.com/cb"] });
+        assert!(parse_cimd(id, &doc).is_ok());
+        assert!(parse_cimd("https://other.example.com/x.json", &doc).is_err());
+    }
+
+    #[test]
+    fn cimd_urls() {
+        assert!(cimd_url_ok("https://app.example.com/client.json"));
+        for bad in [
+            "http://app.example.com/c.json",
+            "https://localhost/c.json",
+            "https://127.0.0.1/c.json",
+            "https://10.0.0.1/c.json",
+            "https://[::1]/c.json",
+            "https://intranet/c.json",
+            "https://a.internal/c.json",
+            "https://app.example.com",
+            "https://app.example.com:8443/c.json",
+            "https://u:p@app.example.com/c.json",
+            "https://app.example.com/c.json?x=1",
+        ] {
+            assert!(!cimd_url_ok(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn limits() {
+        assert_eq!(credits_per_usd_cent(), 1000);
+        assert_eq!(daily_limit_credits(500), 500_000);
+        assert_eq!(credits_to_usd_cents(2_999), 2);
+    }
+
+    #[test]
+    fn rfc_names() {
+        let e = ApiError::of(&errors::OAUTH_INVALID_GRANT);
+        assert_eq!(oauth_error_body(&e)["error"], "invalid_grant");
+        assert_eq!(rfc_error(&errors::OAUTH_INVALID_REQUEST), "invalid_request");
+        for d in errors::ALL.iter().filter(|d| d.code.contains("oauth")) {
+            assert!(!rfc_error(d).is_empty());
+        }
+    }
+}

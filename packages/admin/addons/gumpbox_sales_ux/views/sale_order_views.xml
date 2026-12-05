@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_order_form_gx" model="ir.ui.view">
+    <field name="name">sale.order.form.gumpbox.sales.ux</field>
+    <field name="model">sale.order</field>
+    <field name="inherit_id" ref="sale.view_order_form"/>
+    <field name="arch" type="xml">
+      <!-- Path bar: order states. The Create payment link button from gumpbox_admin stays in the header. -->
+      <xpath expr="//header/field[@name='state']" position="attributes">
+        <attribute name="statusbar_visible">draft,sent,sale</attribute>
+      </xpath>
+      <!-- Highlights row -->
+      <xpath expr="//div[@name='button_box']" position="after">
+        <div class="d-flex flex-wrap gap-4 py-3 mb-3 border-bottom" name="gumpbox_highlights">
+          <div>
+            <span class="text-muted small d-block">Customer</span>
+            <field name="partner_id" readonly="1" options="{'no_open': True}"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Gumpbox account</span>
+            <field name="gumpbox_account_id" readonly="1" options="{'no_open': True}"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Total</span>
+            <field name="amount_total" readonly="1"/>
+          </div>
+          <div invisible="not gumpbox_pay_url">
+            <span class="text-muted small d-block">Payment link</span>
+            <field name="gumpbox_pay_url" widget="url" readonly="1"/>
+          </div>
+        </div>
+      </xpath>
+    </field>
+  </record>
+</odoo>

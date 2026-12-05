@@ -1,0 +1,16 @@
+[package]
+name = "gbx-agents-core"
+description = "MCP server logic (ADR-022): JSON-RPC, the four tools, search and invoke planning over the generated mcp.json. Pure."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+gbx-shared-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[features]
+dev-fixture = []

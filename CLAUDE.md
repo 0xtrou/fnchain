@@ -23,7 +23,8 @@
 1. **Stack** ([ADR-005](governance/adrs/ADR-005-stack-rust-backend-nextjs-frontend.md)):
    - backend code is **Rust**: `workers-rs` on Cloudflare, Rust containers;
    - the frontend is **Next.js** (TypeScript);
-   - everything else is **TypeScript**, run with bun. No `.js`/`.mjs` files.
+   - everything else is **TypeScript**, run with bun. No `.js`/`.mjs` files;
+   - one exception: `packages/admin` is an Odoo addon in Python ([ADR-023](governance/adrs/ADR-023-admin-on-odoo.md)).
 2. **Functional APIs only** ([ADR-001](governance/adrs/ADR-001-functional-apis-only.md)): no detection, labelling, risk scores or data moats.
 3. **No private keys, ever** ([ADR-006](governance/adrs/ADR-006-non-custodial-no-private-keys.md)): never accept, generate, store or log keys, seeds or mnemonics. Return unsigned transactions.
 4. **Catalog first** ([ADR-010](governance/adrs/ADR-010-catalog-and-config-as-source-of-truth.md)):
@@ -38,14 +39,23 @@
    - D1 is the record for user and transactional data;
    - a failed call never costs credits.
 10. For Cloudflare product limits or APIs, check the current Cloudflare docs before relying on numbers in this repo. Record what you verify as a MEM note.
+11. **Errors have codes** ([ADR-020](governance/adrs/ADR-020-error-codes-and-docs-from-code.md)): declare every error a client can see with `errors!` in the crate that raises it. Build `ApiError` only from a registered code. Never rename or reuse a code.
+12. **Docs come from code** (ADR-020): reference docs live in `packages/docs/generated/` and are written only by `bun run docs:build`. Never hand-edit generated files.
+13. **Short files, no unfinished code** ([ADR-021](governance/adrs/ADR-021-local-release-gate.md)): no file of 1,000 lines or more, and no TODO/FIXME/XXX/HACK/TBD, "implement later", "fix later", "for now", `todo!()` or `unimplemented!()`. Finish the code or don't write it. The `pre-commit` hook enforces both.
+14. **Release gate** (ADR-021): a merge into main runs `scripts/release-gate.ts` from the husky `pre-merge-commit` hook. It does not depend on CI. Agents merge into main only when the founder asks, and only through this gate (`git merge --no-ff`).
+15. **API engine** ([ADR-027](governance/adrs/ADR-027-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `gbx_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `gbx-docs` reads the engines. No hand-written dispatch.
+16. **Versions** ([ADR-025](governance/adrs/ADR-025-api-versions-as-products.md)): each major is a product with its own catalog `versions` entry (tier, dates). At most three live majors. Minor and patch stay backward compatible; `docs:check` enforces it against `packages/docs/versions.lock.json`.
+17. **Feedback URLs** ([ADR-026](governance/adrs/ADR-026-one-time-feedback-urls.md)): the gateway adds a one-time `X-Feedback-Url` to every response. Never put it in an API's output schema.
 
 ## 4. Layout
 ```
 CLAUDE.md  AGENTS.md  README.md   rules (AGENTS.md points here); README has the old → new path map
 package.json  bun.lock            bun workspace root; run `bun install` here
-commitlint.config.ts              Conventional Commits, checked in CI
+commitlint.config.ts              Conventional Commits, checked by the release gate
+Cargo.toml  rust-toolchain.toml  Rust workspace (packages/shared/*, packages/*/core, packages/*/workers/*)
+.husky/  scripts/                 git hooks and the TypeScript checks they run (ADR-021)
 .claude/skills/                   playbooks (below)
-.github/workflows/ci.yml          commitlint, catalog and pricing checks
+.github/workflows/ci.yml          the same checks on pull requests, as a second opinion
 governance/                       everything that governs the product
   context.md  glossary.md         living docs: one-page summary, terms
   adrs/                           ADR-###: architecture and product decisions
@@ -57,7 +67,9 @@ packages/                         one package per business domain (ADR-019): log
   gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
   catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
-  shared/                                                core types and RPC client only, no business logic
+  docs/                                                  gbx-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-025)
+  shared/                                                core types, edge helpers, API engine (ADR-027); no business logic
+  admin/                                                 internal ERP and CRM (Odoo addon, ADR-023)
 ```
 Records and plans go in `governance/`. Anything built, versioned or run goes in its domain package `packages/<domain>/`.
 
@@ -68,6 +80,7 @@ Inside a domain:
 - `containers/<name>/`;
 - `migrations/`;
 - `vectors/`.
+- errors: an `errors!` registry in `core/`; APIs: `pub fn engine() -> Engine` in `core/` (ADR-027).
 
 Rules:
 - A domain writes only its own stores.
@@ -106,6 +119,11 @@ bun run catalog:build   # regenerate packages/catalog/README.md from apis.json
 bun run catalog:check   # CI: fail if the catalog README is stale
 bun run config:check    # validate pricing config against itself and the catalog
 bun run commitlint      # lint commits since origin/main
+bun run docs:build      # regenerate packages/docs/generated from code
+bun run docs:check      # fail if generated docs differ from the code
+bun run lines:check     # no file of 1,000 lines or more
+bun run comments:check  # no unfinished-code markers
+bun run gate            # the full release gate, as run on merge into main
 ```
 Once code exists (keep these names):
 ```bash
@@ -142,5 +160,5 @@ Requires bun 1.4.4 and Rust stable with the `wasm32-unknown-unknown` target.
 - Start each session by reading `governance/context.md` and the open DECs. End it with the `update-memory` skill.
 
 ## 10. When you finish
-- `bun run catalog:check`, `bun run config:check` and the tests pass.
+- `bun run gate` passes: lines, comments, commitlint, catalog, pricing, fmt, clippy, tests and generated docs.
 - New decisions → ADR or DEC. New facts → MEM. Open questions → DEC with `Status: Open`. State changes → `governance/context.md`.

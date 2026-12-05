@@ -1,0 +1,119 @@
+[
+  {
+    "input": {
+      "args": [
+        "0x000000000000000000000000000000000000dEaD",
+        "1000"
+      ],
+      "signature": "transfer(address,uint256)"
+    },
+    "name": "erc20-transfer-signature",
+    "output": {
+      "calldata": "0xa9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e8",
+      "selector": "0xa9059cbb",
+      "signature": "transfer(address,uint256)",
+      "summary": "Calldata for transfer(address,uint256): 68 bytes, selector 0xa9059cbb."
+    },
+    "source": "transfer(address,uint256) has selector 0xa9059cbb (ERC-20). Expected calldata written by hand."
+  },
+  {
+    "input": {
+      "abi": [
+        {
+          "inputs": [
+            {
+              "name": "owner",
+              "type": "address"
+            }
+          ],
+          "name": "balanceOf",
+          "outputs": [
+            {
+              "name": "",
+              "type": "uint256"
+            }
+          ],
+          "stateMutability": "view",
+          "type": "function"
+        }
+      ],
+      "args": [
+        "0x000000000000000000000000000000000000dEaD"
+      ]
+    },
+    "name": "abi-json-balanceOf",
+    "output": {
+      "calldata": "0x70a08231000000000000000000000000000000000000000000000000000000000000dead",
+      "selector": "0x70a08231",
+      "signature": "balanceOf(address)",
+      "summary": "Calldata for balanceOf(address): 36 bytes, selector 0x70a08231."
+    },
+    "source": "balanceOf(address) has selector 0x70a08231 (ERC-20)."
+  },
+  {
+    "input": {
+      "args": [
+        "1000000",
+        "990000",
+        [
+          "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"
+        ],
+        "0x000000000000000000000000000000000000dEaD",
+        "1900000000"
+      ],
+      "signature": "swapExactTokensForTokens(uint256,uint256,address[],address,uint256)"
+    },
+    "name": "router-swap-with-array",
+    "output": {
+      "calldata": "0x38ed173900000000000000000000000000000000000000000000000000000000000f424000000000000000000000000000000000000000000000000000000000000f1b3000000000000000000000000000000000000000000000000000000000000000a0000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000713fb3000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+      "selector": "0x38ed1739",
+      "signature": "swapExactTokensForTokens(uint256,uint256,address[],address,uint256)",
+      "summary": "Calldata for swapExactTokensForTokens(uint256,uint256,address[],address,uint256): 260 bytes, selector 0x38ed1739."
+    },
+    "source": "swapExactTokensForTokens(uint256,uint256,address[],address,uint256) has selector 0x38ed1739 (Uniswap v2 router)."
+  },
+  {
+    "error": "evm.abi_args_mismatch",
+    "input": {
+      "args": [
+        "0x000000000000000000000000000000000000dEaD"
+      ],
+      "signature": "transfer(address,uint256)"
+    },
+    "name": "wrong-argument-count",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_abi",
+    "input": {
+      "args": [],
+      "signature": "transfer(addres,uint256)"
+    },
+    "name": "bad-signature",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.forbidden_secret",
+    "input": {
+      "args": [
+        "0xabababababababababababababababababababababababababababababababab",
+        "1"
+      ],
+      "signature": "transfer(address,uint256)"
+    },
+    "name": "private-key-as-address",
+    "source": "ADR-006: a 32-byte value in an address field is refused."
+  },
+  {
+    "error": "evm.invalid_number",
+    "input": {
+      "args": [
+        "256"
+      ],
+      "signature": "f(uint8)"
+    },
+    "name": "amount-too-large",
+    "source": "Input check: 2^8 does not fit uint8."
+  }
+]

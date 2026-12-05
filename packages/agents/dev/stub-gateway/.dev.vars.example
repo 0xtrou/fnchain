@@ -1,0 +1,2 @@
+# Local dev only.
+INTERNAL_SECRET=dev-internal-secret

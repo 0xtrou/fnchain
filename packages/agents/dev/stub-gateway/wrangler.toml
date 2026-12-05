@@ -1,0 +1,5 @@
+# Dev only: stands in for gbx-gateway-gateway. Never deployed.
+name = "gbx-gateway-gateway"
+main = "index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false

@@ -1,0 +1,84 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { logout } from "@/app/app/actions";
+import { Menu } from "./Icons";
+import { ThemeToggle } from "./ThemeToggle";
+
+export type IconName = "overview" | "key" | "apps" | "usage" | "card" | "perks" | "draws" | "book" | "user" | "shield" | "sliders" | "back";
+export type NavItem = { href: string; label: string; icon: IconName; exact?: boolean };
+export type NavGroup = { label?: string; items: NavItem[] };
+
+const paths: Record<IconName, string> = {
+  overview: "M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+  key: "M14.5 9.5a4 4 0 1 1-1.2 2.8L4 21v-3l2-2v-2h2l2-2 1.3-1.3",
+  apps: "M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  usage: "M4 20V10M10 20V4M16 20v-8M22 20H2",
+  card: "M3 6h18v12H3zM3 10h18M7 15h3",
+  perks: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.5 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",
+  draws: "M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01",
+  book: "M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4zM5 16a4 4 0 0 1 4-4h10",
+  user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4",
+  sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4",
+  back: "M15 5l-7 7 7 7",
+};
+
+function Icon({ name }: { name: IconName }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="nav-ico">
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+export function SideNav({ title, sub, groups, signOut = true, label }: { title: string; sub?: string | null; groups: NavGroup[]; signOut?: boolean; label: string }) {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  return (
+    <aside className="app-side">
+      <div className="app-side-top">
+        <Link href="/" className="logo" style={{ padding: "4px 10px 12px" }}>
+          <span className="mark" aria-hidden="true" />
+          Gumpbox API
+        </Link>
+        <span style={{ flex: 1 }} className="m-only" />
+        <ThemeToggle />
+        <button type="button" className="theme-toggle m-only" aria-label="Menu" aria-expanded={open} aria-controls="side-nav" onClick={() => setOpen((v) => !v)}>
+          <Menu />
+        </button>
+      </div>
+      <div className="app-acct m-hide">
+        <b>{title}</b>
+        {sub && <span className="faint"> · {sub}</span>}
+      </div>
+      <nav id="side-nav" aria-label={label} className={open ? "app-nav open" : "app-nav"}>
+        {groups.map((g, gi) => (
+          <div key={g.label ?? gi} className="nav-group" role="group" aria-label={g.label}>
+            {g.label && <div className="nav-grp-label">{g.label}</div>}
+            {g.items.map((i) => {
+              const cur = i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`);
+              return (
+                <Link key={i.href} href={i.href} aria-current={cur ? "page" : undefined} onClick={() => setOpen(false)}>
+                  <Icon name={i.icon} />
+                  {i.label}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
+        {signOut && (
+          <form action={logout} className="nav-group nav-signout">
+            <button type="submit" className="linkbtn">Sign out</button>
+          </form>
+        )}
+      </nav>
+      <span style={{ flex: 1 }} className="m-hide" />
+      <div className="app-foot m-hide">
+        <ThemeToggle />
+      </div>
+    </aside>
+  );
+}

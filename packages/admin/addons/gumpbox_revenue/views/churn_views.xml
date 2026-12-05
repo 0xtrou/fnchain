@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_gumpbox_account_churn_list" model="ir.ui.view">
+    <field name="name">gumpbox.account.churn.list</field>
+    <field name="model">gumpbox.account</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="email"/>
+        <field name="name"/>
+        <field name="plan" widget="badge"/>
+        <field name="billing"/>
+        <field name="revenue"/>
+        <field name="months_active"/>
+        <field name="signup_date"/>
+        <field name="write_date" string="Canceled around"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_gumpbox_account_churn_search" model="ir.ui.view">
+    <field name="name">gumpbox.account.churn.search</field>
+    <field name="model">gumpbox.account</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="email"/>
+        <filter name="churned_30" string="Churned in the last 30 days"
+                domain="[('status', '=', 'canceled'), ('write_date', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+        <filter name="canceled" string="All canceled" domain="[('status', '=', 'canceled')]"/>
+        <separator/>
+        <filter name="by_plan" string="Plan" context="{'group_by': 'plan'}"/>
+        <filter name="by_billing" string="Billing" context="{'group_by': 'billing'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_gumpbox_churn" model="ir.actions.act_window">
+    <field name="name">Churn</field>
+    <field name="res_model">gumpbox.account</field>
+    <field name="view_mode">list</field>
+    <field name="search_view_id" ref="view_gumpbox_account_churn_search"/>
+    <field name="context">{'search_default_churned_30': 1}</field>
+  </record>
+  <record id="action_churn_view_list" model="ir.actions.act_window.view">
+    <field name="sequence" eval="1"/>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="view_gumpbox_account_churn_list"/>
+    <field name="act_window_id" ref="action_gumpbox_churn"/>
+  </record>
+</odoo>
