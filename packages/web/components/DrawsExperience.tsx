@@ -5,27 +5,61 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { pullDraws } from "@/app/app/actions";
 import type { DrawState, Pull } from "@/lib/api/types";
 
-export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; span: number; icon: string };
+export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; span: number; icon: string; kind: string; no: number; total: number };
 export type RarityView = { id: string; name: string; weight: number; color: string; from: string; to: string; glow: string };
 
-type CardProps = { name: string; rarity: string; rarityLabel: string; icon: string; r: RarityView; stars: number; big?: boolean };
+type CardProps = { name: string; rarity: string; rarityLabel: string; icon: string; r: RarityView; kind: string; no: number; total: number; symbol: string; big?: boolean };
 
-function GameCard({ name, rarityLabel, icon, r, stars, big, rarity }: CardProps) {
+/** Pokemon-style card: gold frame, name bar with an energy badge, art window, text box, number and rarity mark.
+ *  Foil follows the pointer on epic and legendary (and a little on rare). */
+function GameCard({ name, rarityLabel, icon, r, kind, no, total, symbol, big, rarity }: CardProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  function move(e: React.PointerEvent<HTMLDivElement>) {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const b = el.getBoundingClientRect();
+    const x = (e.clientX - b.left) / b.width;
+    const y = (e.clientY - b.top) / b.height;
+    el.style.setProperty("--mx", `${Math.round(x * 100)}%`);
+    el.style.setProperty("--my", `${Math.round(y * 100)}%`);
+    el.style.setProperty("--ry", `${((x - 0.5) * 18).toFixed(1)}deg`);
+    el.style.setProperty("--rx", `${((0.5 - y) * 18).toFixed(1)}deg`);
+    el.style.setProperty("--fo", "1");
+  }
+  function leave() {
+    const el = ref.current;
+    if (!el) return;
+    for (const k of ["--mx", "--my", "--rx", "--ry", "--fo"]) el.style.removeProperty(k);
+  }
   return (
-    <div className={`gcard r-${rarity}${big ? " big" : ""}`} style={{ "--c1": r.from, "--c2": r.to, "--glow": r.glow } as React.CSSProperties}>
-      <div className="gframe">
-        <div className="gtop">
-          <span className="grar">{rarityLabel}</span>
-          <span className="gstars" aria-hidden="true">{"★".repeat(stars)}</span>
+    <div
+      ref={ref}
+      onPointerMove={move}
+      onPointerLeave={leave}
+      className={`pcard r-${rarity}${big ? " big" : ""}`}
+      style={{ "--c1": r.from, "--c2": r.to, "--glow": r.glow } as React.CSSProperties}
+    >
+      <div className="pc-in">
+        <div className="pc-name">
+          <span className="pc-stage">{rarityLabel}</span>
+          <b>{name}</b>
+          <span className="pc-energy" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={icon} /></svg>
+          </span>
         </div>
-        <div className="gart">
-          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d={icon} />
-          </svg>
+        <div className="pc-art">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+          <i className="pc-sparkle" aria-hidden="true" />
         </div>
-        <div className="gname">{name}</div>
+        <div className="pc-kind">{kind}</div>
+        <div className="pc-text">{name}. Added to your account right away.</div>
+        <div className="pc-foot">
+          <span>{String(no).padStart(2, "0")}/{String(total).padStart(2, "0")}</span>
+          <span className="pc-mark" aria-label={rarityLabel}>{symbol}</span>
+        </div>
       </div>
-      <i className="gshine" aria-hidden="true" />
+      <i className="pc-foil" aria-hidden="true" />
+      <i className="pc-glare" aria-hidden="true" />
     </div>
   );
 }
@@ -68,7 +102,8 @@ export function DrawsExperience({
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const doneRef = useRef<HTMLButtonElement>(null);
-  const starsOf = (id: string) => Math.max(1, rarities.findIndex((x) => x.id === id) + 1);
+  // Common, rare, epic, legendary get a circle, a diamond, a star and two stars, as on trading cards.
+  const symbolOf = (id: string) => ["●", "◆", "★", "★★"][Math.max(0, rarities.findIndex((x) => x.id === id))] ?? "●";
   const byId = Object.fromEntries(rarities.map((r) => [r.id, r]));
   const label = Object.fromEntries(tiles.map((t) => [t.id, t.name]));
   const rarityLabel = Object.fromEntries(rarities.map((r) => [r.id, r.name]));
@@ -127,7 +162,7 @@ export function DrawsExperience({
               const r = byId[t.rarity]!;
               return (
                 <div key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`}>
-                  <GameCard name={t.name} rarity={t.rarity} rarityLabel={t.rarityLabel} icon={t.icon} r={r} stars={starsOf(t.rarity)} />
+                  <GameCard name={t.name} rarity={t.rarity} rarityLabel={t.rarityLabel} icon={t.icon} r={r} kind={t.kind} no={t.no} total={t.total} symbol={symbolOf(t.rarity)} />
                 </div>
               );
             })}
@@ -180,7 +215,7 @@ export function DrawsExperience({
                 const t = tiles.find((x) => x.id === p.reward.id);
                 return (
                   <FlipCard key={p.id} delay={500 + i * 280}>
-                    <GameCard name={p.rewardName} rarity={p.rarity} rarityLabel={p.rarityLabel} icon={t?.icon ?? "M12 5v14M5 12h14"} r={r} stars={starsOf(p.rarity)} big={results.length === 1} />
+                    <GameCard name={p.rewardName} rarity={p.rarity} rarityLabel={p.rarityLabel} icon={t?.icon ?? "M12 5v14M5 12h14"} r={r} kind={t?.kind ?? "Reward"} no={t?.no ?? 0} total={t?.total ?? tiles.length} symbol={symbolOf(p.rarity)} big={results.length === 1} />
                   </FlipCard>
                 );
               })}

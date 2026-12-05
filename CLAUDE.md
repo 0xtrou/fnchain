@@ -23,7 +23,8 @@
 1. **Stack** ([ADR-005](governance/adrs/ADR-005-stack-rust-backend-nextjs-frontend.md)):
    - backend code is **Rust**: `workers-rs` on Cloudflare, Rust containers;
    - the frontend is **Next.js** (TypeScript);
-   - everything else is **TypeScript**, run with bun. No `.js`/`.mjs` files.
+   - everything else is **TypeScript**, run with bun. No `.js`/`.mjs` files;
+   - one exception: `packages/admin` is an Odoo addon in Python ([ADR-023](governance/adrs/ADR-023-admin-on-odoo.md)).
 2. **Functional APIs only** ([ADR-001](governance/adrs/ADR-001-functional-apis-only.md)): no detection, labelling, risk scores or data moats.
 3. **No private keys, ever** ([ADR-006](governance/adrs/ADR-006-non-custodial-no-private-keys.md)): never accept, generate, store or log keys, seeds or mnemonics. Return unsigned transactions.
 4. **Catalog first** ([ADR-010](governance/adrs/ADR-010-catalog-and-config-as-source-of-truth.md)):
@@ -63,6 +64,7 @@ packages/                         one package per business domain (ADR-019): log
   gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
   catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
+  admin/                                                 internal ERP and CRM (Odoo addon, ADR-023)
   docs/                                                  gbx-docs generator and generated/ reference (ADR-020)
   shared/                                                core types and RPC client only, no business logic
 ```
