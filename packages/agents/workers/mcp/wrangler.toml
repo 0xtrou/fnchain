@@ -7,7 +7,6 @@ workers_dev = false
 command = "worker-build --release"
 
 [vars]
-ENVIRONMENT = "dev"
 # Public URLs, used in the OAuth discovery documents (RFC 9728).
 MCP_RESOURCE = "http://127.0.0.1:8792/mcp"
 OAUTH_ISSUER = "http://127.0.0.1:8788"

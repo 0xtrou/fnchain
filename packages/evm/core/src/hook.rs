@@ -15,6 +15,9 @@ pub const FLAG_MASK: u16 = (1 << 14) - 1;
 pub const DEFAULT_ITERATIONS: u64 = 40_000;
 /// Most salts tried in one call.
 pub const MAX_ITERATIONS: u64 = 200_000;
+/// Largest init code, as in EIP-3860 (2 * 24576 bytes). Hashing it is the only
+/// per-call cost that grows with the input, so this bounds it.
+pub const MAX_INIT_CODE_BYTES: usize = 49_152;
 
 /// Hook permission names and bits, as in `Hooks.sol`.
 pub const FLAGS: [(&str, u16); 14] = [
@@ -107,6 +110,24 @@ fn hook_address(deployer: &Address, salt: &U256, code_hash: &B256) -> Address {
 }
 
 pub fn salt(input: SaltInput) -> ApiResult<SaltOutput> {
+    if input.flags.len() > FLAGS.len() {
+        return Err(ApiError::invalid(
+            "flags",
+            format!("At most {} flags, one per permission.", FLAGS.len()),
+        ));
+    }
+    if input
+        .init_code
+        .as_deref()
+        .is_some_and(|c| c.len() > 2 + 2 * MAX_INIT_CODE_BYTES)
+    {
+        return Err(ApiError::invalid(
+            "init_code",
+            format!(
+                "Init code is at most {MAX_INIT_CODE_BYTES} bytes (EIP-3860). Send `init_code_hash` instead."
+            ),
+        ));
+    }
     let deployer = util::address("deployer", &input.deployer)?;
     let code_hash = match (&input.init_code_hash, &input.init_code) {
         (Some(h), None) => util::b256("init_code_hash", h)?,
@@ -190,6 +211,42 @@ mod tests {
             a.to_checksum(None),
             "0x4D1A2e2bB4F88F0250f26Ffff098B0b30B26BF38"
         );
+    }
+
+    fn input(extra: serde_json::Value) -> SaltInput {
+        let mut v = serde_json::json!({
+            "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
+            "init_code_hash": format!("0x{}", "ab".repeat(32)),
+            "flags": ["beforeSwap"],
+        });
+        v.as_object_mut()
+            .unwrap()
+            .extend(extra.as_object().unwrap().clone());
+        serde_json::from_value(v).unwrap()
+    }
+
+    /// L7: what grows with the input is bounded.
+    #[test]
+    fn inputs_that_grow_the_work_are_capped() {
+        let many: Vec<&str> = vec!["beforeSwap"; 15];
+        let e = salt(input(serde_json::json!({ "flags": many }))).unwrap_err();
+        assert_eq!(e.field.as_deref(), Some("flags"));
+        let big = format!("0x{}", "00".repeat(MAX_INIT_CODE_BYTES + 1));
+        let e = salt(input(
+            serde_json::json!({ "init_code_hash": null, "init_code": big }),
+        ))
+        .unwrap_err();
+        assert_eq!(e.field.as_deref(), Some("init_code"));
+        let e = salt(input(
+            serde_json::json!({ "max_iterations": MAX_ITERATIONS + 1 }),
+        ))
+        .unwrap_err();
+        assert_eq!(e.field.as_deref(), Some("max_iterations"));
+        let ok = format!("0x{}", "00".repeat(MAX_INIT_CODE_BYTES));
+        let r = salt(input(
+            serde_json::json!({ "init_code_hash": null, "init_code": ok, "max_iterations": 10 }),
+        ));
+        assert!(r.is_ok() || r.unwrap_err().code() == "evm.salt_not_found");
     }
 
     #[test]

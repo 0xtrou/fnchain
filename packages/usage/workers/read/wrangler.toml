@@ -7,7 +7,6 @@ workers_dev = false
 command = "worker-build --release"
 
 [vars]
-ENVIRONMENT = "dev"
 
 [[d1_databases]]
 binding = "CORE"
