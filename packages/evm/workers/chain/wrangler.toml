@@ -1,0 +1,15 @@
+name = "gbx-evm-chain"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+ENVIRONMENT = "dev"
+
+# Node URLs are secrets: RPC_<NETWORK> (evm:1 -> RPC_EVM_1). See .dev.vars.example.
+
+[observability]
+enabled = true
