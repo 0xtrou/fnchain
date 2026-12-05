@@ -69,7 +69,7 @@ The cron is the single task registry in `packages/billing/core/src/tasks.rs` (DE
 | `admin_outbox` | delivered + 7 days | `billing.cleanup` | added |
 | `usage_call` | 30 days (ADR-031; was 7) | indexer `PRUNE`, every batch (existing) | existing |
 | `usage_minute` | 100 days (dashboard max is 90) | indexer deletes up to 200 old minutes of each account it indexes, every batch | added. An account that stops calling keeps its rows. |
-| raw events and audit objects in R2 | forever (400-day bucket rule) | none for `audit/`: add a prefix rule (31 days) before launch (ADR-031). Raw NDJSON: NDJSON, one object per batch, keyed by event ids. Add an R2 lifecycle rule when a retention is decided. | recommended |
+| raw events and audit objects in R2 | `raw/` 400 days (DEC-040), `audit/` kept (DEC-046) | prefix rules in `r2_expire_prefix`. Raw NDJSON: NDJSON, one object per batch, keyed by event ids. Add an R2 lifecycle rule when a retention is decided. | recommended |
 | `credit_ledger` | forever | none: a financial record | documented |
 | `benefit_trial`, `free_grant`, `draw`, `invoice`, `billing_order` | forever | none: their ids are idempotency keys or records | documented |
 | `oauth_client` (DCR) | forever | none. Registration is rate limited per day, so growth is bounded; deleting clients with no grant needs an index on `agent_grant(client_id)`. | recommended |
