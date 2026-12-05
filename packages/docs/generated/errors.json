@@ -325,6 +325,18 @@
       "type": "unauthorized"
     },
     {
+      "code": "identity.magic_link_other_browser",
+      "description": "A sign-in link only works in the browser that asked for it, so a link someone else sends you cannot sign you into their account.",
+      "docs": "https://snapfzz.com/docs/errors/identity.magic_link_other_browser",
+      "fix": "Open the link in the browser where you asked for it, or ask for a new link in this one.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Sign-in link opened in another browser",
+      "type": "unauthorized"
+    },
+    {
       "code": "identity.too_many_keys",
       "description": "An account can have at most 50 active keys.",
       "docs": "https://snapfzz.com/docs/errors/identity.too_many_keys",

@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { backend } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
-import { sessionCookie } from "@/lib/api/session";
+import { LINK_BROWSER_COOKIE, sessionCookie } from "@/lib/api/session";
 import { safeNext } from "@/lib/safe-next";
 
 export async function GET(req: NextRequest) {
@@ -9,18 +9,21 @@ export async function GET(req: NextRequest) {
   const next = safeNext(req.nextUrl.searchParams.get("next"));
   // The sign-in page shows a fixed text for this key. Nothing from the query string
   // or the backend is echoed there, so a link cannot put its own words on the page.
-  const fail = (key: "invalid_link" | "failed") => {
+  const fail = (key: "invalid_link" | "other_browser" | "failed") => {
     const url = new URL("/signin", req.url);
     url.searchParams.set("error", key);
     return NextResponse.redirect(url);
   };
   if (!token || token.length > 200) return fail("invalid_link");
   try {
-    const res = await backend().verify({ token });
+    const browser = req.cookies.get(LINK_BROWSER_COOKIE)?.value;
+    const res = await backend().verify({ token, browser });
     const out = NextResponse.redirect(new URL(next, req.url));
     out.cookies.set(sessionCookie(res.session_token, res.expires_at));
+    out.cookies.delete({ name: LINK_BROWSER_COOKIE, path: "/auth" });
     return out;
   } catch (e) {
+    if (isApiError(e) && e.code === "identity.magic_link_other_browser") return fail("other_browser");
     return fail(isApiError(e) ? "invalid_link" : "failed");
   }
 }

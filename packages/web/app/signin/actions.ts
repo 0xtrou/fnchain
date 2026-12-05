@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { backend } from "@/lib/api";
-import { sessionCookie } from "@/lib/api/session";
+import { LINK_BROWSER_COOKIE, linkBrowserCookie, newLinkBrowser, sessionCookie } from "@/lib/api/session";
 import type { PasskeyAssertion, PasskeyLoginOptions } from "@/lib/api/types";
 import { isApiError } from "@/lib/api/errors";
 import { safeNext } from "@/lib/safe-next";
@@ -14,7 +14,11 @@ export async function sendMagicLink(_prev: SignInState, form: FormData): Promise
   const next = safeNext(String(form.get("next") ?? ""));
   if (!email) return { error: "Enter your email address." };
   try {
-    const res = await backend().magicLink({ email, next });
+    // Reuse this browser's binding, so an earlier link from the same browser still works.
+    const jar = await cookies();
+    const browser = jar.get(LINK_BROWSER_COOKIE)?.value ?? newLinkBrowser();
+    const res = await backend().magicLink({ email, next, browser });
+    jar.set(linkBrowserCookie(browser));
     return { sent: { email, devLink: res.dev_link } };
   } catch (e) {
     return { error: isApiError(e) ? e.message : "Could not send the sign-in link. Try again." };

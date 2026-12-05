@@ -46,7 +46,7 @@ type State = {
   orders: Order[];
   pulls: Pull[];
   payLinks: Map<string, PayLinkRecord>;
-  magic: Map<string, string>;
+  magic: Map<string, { email: string; browser: string }>;
   passkeys: Passkey[];
   seq: number;
   /** Rarity ranks dropped since the start of the month, for the monthly guarantee. */
@@ -337,17 +337,21 @@ export function createMock(opts: MockOptions = {}) {
   }
 
   const backend: Backend = {
-    async magicLink({ email, next }) {
+    async magicLink({ email, next, browser }) {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
         throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a valid email address.", field: "email" });
       }
       const token = `mock-${nextId("ml")}`;
-      state.magic.set(token, email);
+      state.magic.set(token, { email, browser });
       const base = process.env.SNAPFZZ_WEB_ORIGIN?.replace(/\/$/, "") ?? "";
       return { sent: true, dev_link: `${base}/auth/callback?token=${token}&next=${encodeURIComponent(next ?? "/app")}` };
     },
-    async verify({ token }) {
-      const email = state.magic.get(token);
+    async verify({ token, browser }) {
+      const link = state.magic.get(token);
+      if (link && link.browser !== browser) {
+        throw new ApiError(401, { type: "unauthorized", code: "identity.magic_link_other_browser", message: "Open the link in the browser where you asked for it." });
+      }
+      const email = link?.email;
       if (!email) throw new ApiError(400, { type: "invalid_input", code: "invalid_token", message: "This sign-in link has expired. Request a new one." });
       state.magic.delete(token);
       state.account.email = email;

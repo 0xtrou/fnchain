@@ -29,16 +29,17 @@ describe("session", () => {
   });
   test("magic link then verify gives a session", async () => {
     const { backend } = make();
-    const ml = await backend.magicLink({ email: "a@b.com", next: "/app" });
+    const ml = await backend.magicLink({ email: "a@b.com", next: "/app", browser: "b1" });
     expect(ml.dev_link).toContain("/auth/callback?token=");
     const token = new URL(ml.dev_link!, "http://x").searchParams.get("token")!;
-    const v = await backend.verify({ token });
+    expect(await backend.verify({ token, browser: "other" }).catch((e) => e.code)).toBe("identity.magic_link_other_browser");
+    const v = await backend.verify({ token, browser: "b1" });
     expect(v.account.email).toBe("a@b.com");
-    expect(await backend.verify({ token }).catch((e) => e.status)).toBe(400);
+    expect(await backend.verify({ token, browser: "b1" }).catch((e) => e.status)).toBe(400);
   });
   test("rejects a bad email", async () => {
     const { backend } = make();
-    const err = await backend.magicLink({ email: "nope" }).catch((e) => e);
+    const err = await backend.magicLink({ email: "nope", browser: "b1" }).catch((e) => e);
     expect(err.field).toBe("email");
   });
 });
