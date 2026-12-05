@@ -10,6 +10,8 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
     vec![
         ("platform", gbx_shared_core::codes::ALL),
         ("identity", gbx_identity_core::errors::ALL),
+        ("usage", gbx_usage_core::errors::ALL),
+        ("agents", gbx_agents_core::errors::ALL),
     ]
 }
 

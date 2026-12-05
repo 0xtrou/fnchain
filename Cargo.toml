@@ -33,6 +33,7 @@ gbx-shared-engine = { path = "packages/shared/engine" }
 gbx-identity-core = { path = "packages/identity/core" }
 gbx-billing-core = { path = "packages/billing/core" }
 gbx-usage-core = { path = "packages/usage/core" }
+gbx-agents-core = { path = "packages/agents/core" }
 gbx-gateway-core = { path = "packages/gateway/core" }
 gbx-evm-core = { path = "packages/evm/core" }
 alloy-primitives = { version = "1.7", default-features = false, features = ["std", "k256"] }
