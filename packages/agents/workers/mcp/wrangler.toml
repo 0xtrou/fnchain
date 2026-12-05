@@ -1,0 +1,29 @@
+name = "gbx-agents-mcp"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+ENVIRONMENT = "dev"
+# Public URLs, used in the OAuth discovery documents (RFC 9728).
+MCP_RESOURCE = "http://127.0.0.1:8792/mcp"
+OAUTH_ISSUER = "http://127.0.0.1:8788"
+
+# Key and token cache written by identity, read here to answer 401 before any tool runs.
+[[kv_namespaces]]
+binding = "KEYS"
+id = "gbx-keys"
+
+[[services]]
+binding = "AUTH"
+service = "gbx-identity-auth"
+
+[[services]]
+binding = "GATEWAY"
+service = "gbx-gateway-gateway"
+
+[observability]
+enabled = true

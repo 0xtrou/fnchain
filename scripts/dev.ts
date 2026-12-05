@@ -127,11 +127,13 @@ const targetOf = (w: Worker) => w.name.split('-')[1] ?? w.name;
 
 /** A dev copy of a Worker's wrangler.toml for the shared session: absolute `main`, no `[build]`
  *  (wrangler runs every [build] in the primary's directory, so the Workers are built here). */
-function sessionConfig(w: Worker): string {
+function sessionConfig(w: Worker, indexerRuns: boolean): string {
   const dir = join(ROOT, w.dir);
   let text = readFileSync(join(dir, 'wrangler.toml'), 'utf8');
   text = text.replace(/^main\s*=\s*"([^"]+)"/m, (_m, main: string) => `main = "${resolve(dir, main)}"`);
   text = text.replace(/^\[build\][\s\S]*?(?=^\[|(?![\s\S]))/m, '');
+  // A queue has one consumer: when the real indexer runs, the billing stub stops collecting events.
+  if (indexerRuns && w.dir.includes('billing-stub')) text = text.replace(/^\[\[queues\.consumers\]\][\s\S]*?(?=^\[|(?![\s\S]))/m, '');
   const out = join(CONFIGS, w.name);
   mkdirSync(out, { recursive: true });
   writeFileSync(join(out, 'wrangler.toml'), text);
@@ -170,7 +172,7 @@ async function buildAll(workers: Worker[]): Promise<void> {
 function startSession(workers: Worker[]): { name: string; pid: number; logFile: string } {
   const logFile = join(LOGS, 'wrangler.log');
   const fd = openSync(logFile, 'w');
-  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w))];
+  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w, workers.some((x) => x.name === 'gbx-usage-indexer')))];
   const args = ['wrangler', 'dev', ...configs.flatMap((c) => ['-c', c]), '--port', String(ROUTER_PORT), '--ip', '127.0.0.1',
     '--persist-to', PERSIST, '--inspector-port', '9330'];
   const child = spawn('bunx', args, {

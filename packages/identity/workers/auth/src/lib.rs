@@ -1,9 +1,12 @@
 //! `gbx-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
 //! plus internal endpoints for the gateway and billing.
 
+mod connections;
 mod email;
 mod keys;
+mod oauth;
 mod signin;
+mod token;
 
 use gbx_shared_core::{ApiError, codes};
 use gbx_shared_edge as edge;
@@ -77,7 +80,47 @@ async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Resp
         serde_json::json!({ "method": method.to_string(), "path": path, "status": status, "code": code,
             "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
-    edge::respond(result, &rid)
+    let mut res = edge::respond(result, &rid)?;
+    if path.starts_with("/oauth/") || path.starts_with("/.well-known/") {
+        cors(&mut res)?;
+    }
+    Ok(res)
+}
+
+/// Browser-based MCP clients call the metadata, registration and token
+/// endpoints from another origin. No cookies are involved, so `*` is safe.
+fn cors(res: &mut Response) -> worker::Result<()> {
+    let h = res.headers_mut();
+    h.set("Access-Control-Allow-Origin", "*")?;
+    h.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")?;
+    h.set(
+        "Access-Control-Allow-Headers",
+        "Content-Type, Authorization, MCP-Protocol-Version",
+    )?;
+    Ok(())
+}
+
+/// Token, registration and revocation answer in RFC 6749 shape. Other failures
+/// (rate limit, internal) keep the platform shape.
+fn oauth_reply(
+    r: Result<serde_json::Value, ApiError>,
+    status: u16,
+    rid: &str,
+) -> Result<Response, ApiError> {
+    let wrap = |s: u16, v: &serde_json::Value| {
+        let mut res = edge::json(s, v, rid).map_err(edge::internal("response"))?;
+        res.headers_mut()
+            .set("Pragma", "no-cache")
+            .map_err(edge::internal("header"))?;
+        Ok(res)
+    };
+    match r {
+        Ok(v) => wrap(status, &v),
+        Err(e) if e.code().starts_with("identity.oauth") => {
+            wrap(e.status(), &gbx_identity_core::oauth::oauth_error_body(&e))
+        }
+        Err(e) => Err(e),
+    }
 }
 
 async fn route(
@@ -134,6 +177,40 @@ async fn route(
                 200,
                 serde_json::json!({ "account": a.to_json(), "status": a.status }),
             )
+        }
+        (Method::Options, _)
+            if path.starts_with("/oauth/") || path.starts_with("/.well-known/") =>
+        {
+            Ok(Response::empty()
+                .map_err(edge::internal("response"))?
+                .with_status(204))
+        }
+        (Method::Get, [".well-known", "oauth-authorization-server"]) => {
+            out(200, oauth::metadata(env))
+        }
+        (Method::Post, ["oauth", "register"]) => {
+            oauth_reply(oauth::register(req, env).await, 201, rid)
+        }
+        (Method::Post, ["oauth", "token"]) => oauth_reply(token::token(req, env).await, 200, rid),
+        (Method::Post, ["oauth", "revoke"]) => oauth_reply(token::revoke(req, env).await, 200, rid),
+        (Method::Get, ["v1", "oauth", "authorize-info"]) => {
+            out(200, oauth::authorize_info(req, env).await?)
+        }
+        (Method::Post, ["v1", "oauth", "authorize"]) => out(200, oauth::authorize(req, env).await?),
+        (Method::Get, ["v1", "connections"]) => out(200, connections::list(req, env).await?),
+        (Method::Patch, ["v1", "connections", id]) => {
+            out(200, connections::update(req, env, id).await?)
+        }
+        (Method::Delete, ["v1", "connections", id]) => {
+            out(200, connections::disconnect(req, env, id).await?)
+        }
+        (Method::Post, ["internal", "tokens", "lookup"]) => {
+            edge::require_internal(req, env)?;
+            out(200, token::lookup(req, env).await?)
+        }
+        (Method::Get, ["internal", "connections", id]) => {
+            edge::require_internal(req, env)?;
+            out(200, connections::internal_get(env, id).await?)
         }
         (Method::Get, ["health"]) => out(
             200,
