@@ -13,7 +13,7 @@ Admin (`SNAPFZZ_ADMIN_TOKEN`): `GET /v1/admin/orders`, `POST /v1/admin/payment-l
 Internal (signed): `POST /internal/do/{account}/{live|test}/{call}` forwards to `AccountDO`; `GET /internal/tasks` and `POST /internal/tasks/{task_id}` list and run the periodic tasks.
 
 Scheduled tasks (DEC-035): the platform has one cron trigger, `*/15 * * * *` on this Worker. Each tick runs the tasks of `core/src/tasks.rs` that are due, by `task_id` (`billing.periods`, `billing.odoo_flush`, and daily `billing.cleanup` and `identity.cleanup`). A new periodic job is a new entry there, never a new cron trigger; a task for another domain calls that domain's Worker with a signed internal request.
-Dev (`DEV_PAYMENTS=1`): `GET /dev/checkout/{order}`, `POST /dev/checkout/{order}/pay`, `POST /dev/renew`.
+Dev (`ENVIRONMENT=dev`, `DEV_MODE=1` and `DEV_PAYMENTS=1`, all only in `.dev.vars`): `GET /dev/checkout/{order}`, `POST /dev/checkout/{order}/pay`, `POST /dev/renew`.
 
 ## Payments
 Every payment arrives as a webhook handled by one code path. Polar sends signed events. The dev provider builds the same signed `order.paid` event when "Pay" is pressed. Fulfilment is idempotent on a ref (`order:{id}`, `draw:{id}:{n}`), so a retried webhook finishes the work without granting twice. A failed call never costs credits (the DO releases its reservation).

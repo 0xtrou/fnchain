@@ -146,6 +146,30 @@ pub fn quote_plan(
     })
 }
 
+/// The least a subscription cycle payment may be before tax, from config: the
+/// plan's list price for the period less the standard annual discount, or less
+/// the offer of the promotion the subscription started under, whichever is
+/// lower. Won next-invoice discounts are settled as refunds, never in the
+/// charge. `None` for an unknown plan.
+pub fn renewal_floor_cents(
+    p: &Pricing,
+    plan_id: &str,
+    billing: Billing,
+    promotion_id: Option<&str>,
+) -> Option<i64> {
+    let plan = p.plan(plan_id)?;
+    let list = plan.price_usd_month * 100 * billing.months();
+    let standard = match billing {
+        Billing::Year => list - percent_of(list, p.annual.discount_pct()),
+        Billing::Month => list,
+    };
+    let promo = promotion_id
+        .and_then(|id| p.promotions.iter().find(|pr| pr.id == id))
+        .and_then(|pr| pr.offers.iter().find(|o| o.billing == billing.offer_name()))
+        .map(|o| list - percent_of(list, o.percent_off));
+    Some(promo.map_or(standard, |x| x.min(standard)))
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TopupQuote {
     pub credits: i64,
@@ -294,6 +318,33 @@ mod tests {
         assert_eq!(q.next_invoice_discount_usd_cents, 7_450);
         assert_eq!(q.discount_usd_cents, 7_450);
         assert_eq!(q.list_usd_cents - q.discount_usd_cents, q.total_usd_cents);
+    }
+
+    #[test]
+    fn renewal_floor_comes_from_config() {
+        let p = Pricing::get();
+        let plan = p.plan("pro").unwrap();
+        let list = plan.price_usd_month * 100;
+        assert_eq!(
+            renewal_floor_cents(p, "pro", Billing::Month, None),
+            Some(list)
+        );
+        let year = list * 12;
+        assert_eq!(
+            renewal_floor_cents(p, "pro", Billing::Year, None),
+            Some(year - percent_of(year, p.annual.discount_pct()))
+        );
+        // A subscription that started under a promotion may renew at its price.
+        assert_eq!(
+            renewal_floor_cents(p, "pro", Billing::Month, Some("year-end-2026")),
+            Some(list - percent_of(list, 35))
+        );
+        // An unknown promotion id changes nothing; an unknown plan has no floor.
+        assert_eq!(
+            renewal_floor_cents(p, "pro", Billing::Month, Some("nope")),
+            Some(list)
+        );
+        assert_eq!(renewal_floor_cents(p, "gold", Billing::Month, None), None);
     }
 
     #[test]

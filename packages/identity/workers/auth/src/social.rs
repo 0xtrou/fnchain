@@ -67,11 +67,27 @@ fn redirect(to: &str) -> Result<Response, ApiError> {
         .with_headers(h))
 }
 
+/// The key the sign-in page turns into a fixed text. Only these five exist, so
+/// nothing a provider or a stranger sends is ever shown on the page.
+fn error_key(message: &str) -> &'static str {
+    if message.contains("cancelled") {
+        "cancelled"
+    } else if message.contains("took too long") {
+        "expired"
+    } else if message.contains("not available") {
+        "unavailable"
+    } else if message.contains("email") {
+        "no_email"
+    } else {
+        "failed"
+    }
+}
+
 fn to_signin_error(env: &Env, message: &str) -> Result<Response, ApiError> {
     redirect(&format!(
         "{}/signin?error={}",
         web_origin(env),
-        social::urlencode(message)
+        error_key(message)
     ))
 }
 
@@ -160,6 +176,24 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
     redirect(&url)
 }
 
+#[cfg(test)]
+mod tests {
+    use super::error_key;
+
+    #[test]
+    fn failures_map_to_a_fixed_set_of_keys() {
+        assert_eq!(error_key("Sign-in was cancelled."), "cancelled");
+        assert_eq!(error_key("Sign-in took too long. Try again."), "expired");
+        assert_eq!(error_key("Google sign-in is not available."), "unavailable");
+        assert_eq!(
+            error_key("The email address is not verified with the provider"),
+            "no_email"
+        );
+        assert_eq!(error_key("<script>alert(1)</script>"), "failed");
+        assert_eq!(error_key("The provider rejected the sign-in."), "failed");
+    }
+}
+
 #[derive(Deserialize)]
 struct StateRow {
     provider: String,
@@ -209,8 +243,10 @@ pub async fn callback(req: &mut Request, env: &Env, name: &str) -> Result<Respon
     };
     let mut params = query(req);
     if req.method() == Method::Post {
-        let body = req.text().await.unwrap_or_default();
-        params.extend(social::parse_form(&body));
+        let body = edge::read_body(req, edge::MAX_SMALL_BODY)
+            .await
+            .map_err(|_| ApiError::of(&codes::INVALID_INPUT))?;
+        params.extend(social::parse_form(&String::from_utf8_lossy(&body)));
     }
     match complete(env, p, &params).await {
         Ok((token, next)) => {
@@ -229,7 +265,7 @@ pub async fn callback(req: &mut Request, env: &Env, name: &str) -> Result<Respon
             edge::log(
                 DOMAIN,
                 "social_signin",
-                json!({ "provider": p.as_str(), "ok": false }),
+                json!({ "provider": p.as_str(), "ok": false, "cause": message }),
             );
             to_signin_error(env, &message)
         }

@@ -15,10 +15,19 @@ async function hmacHex(secret: string, data: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function sha256Hex(data: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Same string as snapfzz_shared_core::internal: ts, METHOD, path, query, sha256(body). */
 async function signed(req: Request, env: Env): Promise<boolean> {
   const [ts, sig] = (req.headers.get("x-snapfzz-internal") ?? "").split(".");
   if (!ts || !sig || Math.abs(Date.now() - Number(ts)) > 60_000) return false;
-  return (await hmacHex(env.INTERNAL_SECRET, `${ts}\n${req.method}\n${new URL(req.url).pathname}`)) === sig;
+  const url = new URL(req.url);
+  const body = await req.clone().text();
+  const msg = `${ts}\n${req.method.toUpperCase()}\n${url.pathname}\n${url.search.replace(/^\?/, "")}\n${await sha256Hex(body)}`;
+  return (await hmacHex(env.INTERNAL_SECRET, msg)) === sig;
 }
 
 export default {

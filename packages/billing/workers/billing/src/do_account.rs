@@ -14,10 +14,11 @@ use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 use snapfzz_billing_core::account::{
-    Account, Grant, RateBucket, Reservation, ReserveError, ReserveRequest,
+    Account, Grant, RateBucket, Reservation, ReserveError, ReserveRequest, day_of, ms_to_next_day,
+    within_daily_limit,
 };
 use snapfzz_billing_core::entitlements::Settings;
-use snapfzz_billing_core::errors::{INVALID_GRANT, RESERVATION_NOT_FOUND};
+use snapfzz_billing_core::errors::{DAILY_LIMIT_REACHED, INVALID_GRANT, RESERVATION_NOT_FOUND};
 use snapfzz_billing_core::paylink::{self, PayClaims};
 use snapfzz_billing_core::selection::{PaySuggestion, suggest};
 use snapfzz_billing_core::view::state_view;
@@ -94,6 +95,8 @@ impl AccountDO {
             "CREATE TABLE IF NOT EXISTS grant_ref(ref TEXT PRIMARY KEY, at INTEGER NOT NULL)",
             "CREATE TABLE IF NOT EXISTS usage_hour (hour INTEGER PRIMARY KEY, credits INTEGER NOT NULL, calls INTEGER NOT NULL, \
              flushed_credits INTEGER NOT NULL DEFAULT 0, flushed_calls INTEGER NOT NULL DEFAULT 0)",
+            "CREATE TABLE IF NOT EXISTS key_day (key_id TEXT NOT NULL, day INTEGER NOT NULL, credits INTEGER NOT NULL, \
+             PRIMARY KEY (key_id, day))",
         ] {
             self.exec(q, vec![])?;
         }
@@ -147,6 +150,49 @@ impl AccountDO {
     fn open_reservations(&self) -> ApiResult<i64> {
         let n: Vec<Count> = self.rows("SELECT COUNT(*) AS n FROM reservation", vec![])?;
         Ok(n.first().map_or(0, |c| c.n))
+    }
+
+    /// Credits a connection has spent on a UTC day (committed calls).
+    fn spent_on(&self, key_id: &str, day: i64) -> ApiResult<i64> {
+        #[derive(Deserialize)]
+        struct S {
+            credits: i64,
+        }
+        let rows: Vec<S> = self.rows(
+            "SELECT credits FROM key_day WHERE key_id = ? AND day = ?",
+            vec![key_id.into(), day.into()],
+        )?;
+        Ok(rows.first().map_or(0, |r| r.credits))
+    }
+
+    /// Credits held by open reservations of a connection.
+    fn held_by(&self, key_id: &str) -> ApiResult<i64> {
+        let rows: Vec<JsonRow> = self.rows("SELECT json FROM reservation", vec![])?;
+        Ok(rows
+            .iter()
+            .filter_map(|r| serde_json::from_str::<Reservation>(&r.json).ok())
+            .filter(|r| r.key_id == key_id)
+            .fold(0i64, |n, r| n.saturating_add(r.credits)))
+    }
+
+    /// Refuse a call that would take a connection past its daily limit.
+    fn check_daily_limit(&self, input: &ReserveRequest, price: i64, now: i64) -> ApiResult<()> {
+        let Some(limit) = input.daily_limit_credits else {
+            return Ok(());
+        };
+        let spent = self.spent_on(&input.key_id, day_of(now))?;
+        let held = self.held_by(&input.key_id)?;
+        if within_daily_limit(limit, spent, held, price) {
+            return Ok(());
+        }
+        Err(ApiError::new(
+            &DAILY_LIMIT_REACHED,
+            format!(
+                "This connection reached its daily limit of {limit} credits. It resets at 00:00 UTC."
+            ),
+        )
+        .with("daily_limit_credits", limit)
+        .with("retry_after_s", (ms_to_next_day(now) + 999) / 1000))
     }
 
     /// Wake at `at` (Unix ms) unless an earlier alarm is already set.
@@ -236,6 +282,8 @@ impl AccountDO {
         let tier = Self::tier_of(&input.api_id, input.api_version)?;
         match a.reserve(p, &tier, &input, now) {
             Ok(r) => {
+                // `a` is only a copy until saved, so a refusal here leaves no trace.
+                self.check_daily_limit(&input, r.credits, now)?;
                 let json =
                     serde_json::to_string(&r).map_err(|e| ApiError::internal(e.to_string()))?;
                 self.exec(
@@ -308,6 +356,13 @@ impl AccountDO {
             vec![b.reservation_id.into()],
         )?;
         if (200..300).contains(&b.status) {
+            if charged > 0 && r.key_id.starts_with("agt_") {
+                self.exec(
+                    "INSERT INTO key_day (key_id, day, credits) VALUES (?, ?, ?) \
+                     ON CONFLICT(key_id, day) DO UPDATE SET credits = credits + excluded.credits",
+                    vec![r.key_id.clone().into(), day_of(now).into(), charged.into()],
+                )?;
+            }
             self.exec(
                 "INSERT INTO usage_hour (hour, credits, calls) VALUES (?, ?, 1) \
                  ON CONFLICT(hour) DO UPDATE SET credits = credits + excluded.credits, calls = calls + 1",
@@ -475,6 +530,10 @@ impl AccountDO {
             )?;
         }
         // Old hours are in the ledger; keep two days for the next write.
+        self.exec(
+            "DELETE FROM key_day WHERE day < ?",
+            vec![(day_of(now) - 2).into()],
+        )?;
         self.exec("DELETE FROM usage_hour WHERE hour < ? AND credits = flushed_credits AND calls = flushed_calls", vec![(now / 3_600_000 - 48).into()])?;
         Ok(())
     }
@@ -509,7 +568,7 @@ impl DurableObject for AccountDO {
         }
         match r {
             Ok(v) => edge::json(200, &v, &rid),
-            Err(e) => edge::error(&e, &rid),
+            Err(e) => edge::error(&e, DOMAIN, &rid),
         }
     }
 

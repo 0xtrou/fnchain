@@ -400,14 +400,10 @@ pub fn validate_claims(
     if email.is_empty() {
         return fail("The provider did not share an email address");
     }
-    // Apple always sends `email_verified` with an email; Google can send an
-    // unverified one. Both must not say false.
-    let flag = claims.get("email_verified");
-    let verified = match p {
-        Provider::Apple => flag.is_none() || truthy(flag),
-        _ => truthy(flag),
-    };
-    if !verified {
+    // The provider must say the email is verified. A missing flag is not a yes:
+    // an account is joined to an existing one by email, so this is the check
+    // that keeps a stranger from taking over an address.
+    if !truthy(claims.get("email_verified")) {
         return fail("The email address is not verified with the provider");
     }
     let email =
@@ -612,6 +608,11 @@ mod tests {
         let mut bad = c.clone();
         bad["iss"] = "https://accounts.google.com".into();
         assert!(validate_claims(Provider::Apple, &bad, "com.example.web", "n", NOW).is_err());
+        let mut unflagged = c.clone();
+        unflagged.as_object_mut().unwrap().remove("email_verified");
+        assert!(validate_claims(Provider::Apple, &unflagged, "com.example.web", "n", NOW).is_err());
+        unflagged["email_verified"] = false.into();
+        assert!(validate_claims(Provider::Apple, &unflagged, "com.example.web", "n", NOW).is_err());
         let mut no_email = c;
         no_email.as_object_mut().unwrap().remove("email");
         assert!(validate_claims(Provider::Apple, &no_email, "com.example.web", "n", NOW).is_err());

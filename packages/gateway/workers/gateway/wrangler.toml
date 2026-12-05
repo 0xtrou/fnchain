@@ -7,7 +7,6 @@ workers_dev = false
 command = "worker-build --release"
 
 [vars]
-ENVIRONMENT = "dev"
 # Origin that feedback URLs are built on (ADR-026).
 API_ORIGIN = "http://127.0.0.1:8787"
 # A domain Worker that does not answer in this time counts as a failed call.

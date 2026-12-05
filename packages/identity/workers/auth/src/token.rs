@@ -1,9 +1,10 @@
 //! Token endpoint (authorization code with PKCE, refresh with rotation),
 //! revocation, and the gateway's lookup of OAuth access tokens.
 
+use crate::connections::revoke_family;
 use crate::db;
-use crate::keys::{KeyInfo, cache};
-use crate::oauth::{client, resource};
+use crate::keys::{KEY_CACHE_TTL_S, KeyInfo, TOMBSTONE_TTL_S, cache};
+use crate::oauth::{known_client, resource};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use snapfzz_identity_core::errors::{
@@ -25,13 +26,13 @@ fn grant_err(m: &str) -> ApiError {
 /// Parse a form body. A repeated parameter is `invalid_request` (RFC 6749 §3.2).
 async fn form(req: &mut Request) -> Result<HashMap<String, String>, ApiError> {
     let bad = |m: &str| ApiError::new(&OAUTH_INVALID_REQUEST, m.to_string());
-    let text = req
-        .text()
+    let bytes = edge::read_body(req, 16 * 1024)
         .await
-        .map_err(|_| bad("Body could not be read."))?;
-    if text.len() > 16 * 1024 {
-        return Err(bad("Body is too large."));
-    }
+        .map_err(|e| match e.code() {
+            "body_too_large" => bad("Body is too large."),
+            _ => bad("Body could not be read."),
+        })?;
+    let text = String::from_utf8(bytes).map_err(|_| bad("Body is not valid UTF-8."))?;
     let pairs = o::parse_form(&text).ok_or_else(|| bad("Body is not valid form data."))?;
     let mut m = HashMap::new();
     for (k, v) in pairs {
@@ -112,8 +113,10 @@ pub async fn token(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
             "Tokens are only issued for the Snapfzz MCP server.",
         ));
     }
-    // Public clients only: the client must exist, but it holds no secret.
-    client(env, need(&f, "client_id")?).await?;
+    // Public clients only: the client must exist, but it holds no secret. This
+    // endpoint has no sign-in, so it only looks up clients it already knows;
+    // it never fetches a client metadata document (M3).
+    known_client(env, need(&f, "client_id")?).await?;
     match need(&f, "grant_type")? {
         "authorization_code" => exchange_code(env, &f).await,
         "refresh_token" => refresh(env, &f).await,
@@ -144,19 +147,9 @@ async fn exchange_code(env: &Env, f: &HashMap<String, String>) -> Result<Value, 
     )
     .await?;
     let row = row.ok_or_else(|| grant_err("The code is not valid."))?;
-    if row.used_at.is_some() || row.expires_at <= now {
-        return Err(grant_err("The code expired or was already used."));
-    }
-    // Single use: only the request that flips used_at wins.
-    let changed = edge::d1::run(
-        &db(env)?,
-        "UPDATE oauth_code SET used_at = ?2 WHERE hash = ?1 AND used_at IS NULL",
-        &[(&hash).into(), now.into()],
-    )
-    .await?;
-    if changed != 1 {
-        return Err(grant_err("The code expired or was already used."));
-    }
+    // Everything the request must prove is checked first. A stranger holding a
+    // stolen code, without its verifier, then cannot use it up (which would
+    // lock the real app out) and cannot trigger the replay revocation below.
     if row.client_id != need(f, "client_id")? {
         return Err(grant_err("The code was issued to another app."));
     }
@@ -168,8 +161,54 @@ async fn exchange_code(env: &Env, f: &HashMap<String, String>) -> Result<Value, 
     if !o::verify_pkce(&row.code_challenge, verifier) {
         return Err(grant_err("code_verifier does not match the challenge."));
     }
+    if row.expires_at <= now {
+        return Err(grant_err("The code expired or was already used."));
+    }
+    // Single use: only the request that flips used_at wins. A code that was
+    // already used and is presented again with a correct verifier is a replay
+    // (RFC 6749 §4.1.2): what it issued is revoked.
+    let changed = if row.used_at.is_some() {
+        0
+    } else {
+        edge::d1::run(
+            &db(env)?,
+            "UPDATE oauth_code SET used_at = ?2 WHERE hash = ?1 AND used_at IS NULL",
+            &[(&hash).into(), now.into()],
+        )
+        .await?
+    };
+    if changed != 1 {
+        revoke_replayed(env, &row.grant_id, "code").await?;
+        return Err(grant_err("The code expired or was already used."));
+    }
     grant_state(env, &row.grant_id).await?;
     issue(env, &row.grant_id, &row.scopes).await
+}
+
+/// A code or refresh token that was already spent came back: end the grant and
+/// all its tokens, and say so in the log (no token, only the ids).
+async fn revoke_replayed(env: &Env, grant_id: &str, what: &str) -> Result<(), ApiError> {
+    #[derive(Deserialize)]
+    struct G {
+        account_id: String,
+        revoked_at: Option<i64>,
+    }
+    let g: Option<G> = edge::d1::first(
+        &db(env)?,
+        "SELECT account_id, revoked_at FROM agent_grant WHERE id = ?1",
+        &[grant_id.into()],
+    )
+    .await?;
+    let Some(g) = g.filter(|g| g.revoked_at.is_none()) else {
+        return Ok(());
+    };
+    revoke_family(env, grant_id, &g.account_id).await?;
+    edge::log(
+        crate::DOMAIN,
+        "oauth_reuse_revoked",
+        json!({ "grant_id": grant_id, "account_id": g.account_id, "what": what }),
+    );
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -192,14 +231,27 @@ async fn refresh(env: &Env, f: &HashMap<String, String>) -> Result<Value, ApiErr
     )
     .await?;
     let row = row.ok_or_else(|| grant_err("The refresh token is not valid."))?;
-    if row.rotated_at.is_some() || row.revoked_at.is_some() || row.refresh_expires_at <= now {
+    if row.revoked_at.is_some() || row.refresh_expires_at <= now {
         return Err(grant_err(
             "The refresh token expired, was used or was revoked.",
         ));
     }
+    // The client is checked first, so only the app the token was issued to can
+    // cause a revocation.
     let g = grant_state(env, &row.grant_id).await?;
     if g.client_id != need(f, "client_id")? {
         return Err(grant_err("The refresh token was issued to another app."));
+    }
+    if let Some(at) = row.rotated_at {
+        // A rotated refresh token is spent. Presented again later, it was copied:
+        // the whole family is revoked. Within a few seconds it is more likely a
+        // retry after a lost response, which is only refused.
+        if o::is_reuse(at, now) {
+            revoke_replayed(env, &row.grant_id, "refresh").await?;
+        }
+        return Err(grant_err(
+            "The refresh token expired, was used or was revoked.",
+        ));
     }
     // A refresh may narrow the scopes, never widen them.
     let scopes = match f.get("scope").filter(|s| !s.is_empty()) {
@@ -275,8 +327,54 @@ pub async fn cache_revoked(
         key_id: grant_id.into(),
         mode: Mode::Live,
         revoked: true,
+        // Empty scopes, not `None`: the entry is final, not a stale one to refresh.
+        scopes: Some(Vec::new()),
+        daily_limit_credits: None,
     };
-    cache(env, access_hash, &info, 300).await
+    cache(env, access_hash, &info, TOMBSTONE_TTL_S).await
+}
+
+/// The limit in credits for a stored daily limit in USD cents.
+fn limit_credits(usd_cents: Option<i64>) -> Option<i64> {
+    usd_cents.map(o::daily_limit_credits)
+}
+
+/// Rewrite the gateway's cached entries for a grant's live access tokens, so a
+/// changed daily limit applies at once instead of after the cache lifetime.
+pub async fn recache_grant(env: &Env, grant_id: &str) -> Result<(), ApiError> {
+    #[derive(Deserialize)]
+    struct Live {
+        access_hash: String,
+        scopes: String,
+        access_expires_at: i64,
+        account_id: String,
+        daily_limit_usd_cents: Option<i64>,
+    }
+    let now = edge::now_ms();
+    let rows: Vec<Live> = edge::d1::all(
+        &db(env)?,
+        "SELECT t.access_hash, t.scopes, t.access_expires_at, g.account_id, g.daily_limit_usd_cents \
+         FROM oauth_token t JOIN agent_grant g ON g.id = t.grant_id \
+         WHERE t.grant_id = ?1 AND t.revoked_at IS NULL AND g.revoked_at IS NULL AND t.access_expires_at > ?2",
+        &[grant_id.into(), now.into()],
+    )
+    .await?;
+    for r in rows {
+        let ttl = (((r.access_expires_at - now) / 1000).max(0) as u64).min(KEY_CACHE_TTL_S);
+        if ttl < 60 {
+            continue;
+        }
+        let info = KeyInfo {
+            account_id: r.account_id,
+            key_id: grant_id.into(),
+            mode: Mode::Live,
+            revoked: false,
+            scopes: Some(o::split_scopes(&r.scopes)),
+            daily_limit_credits: limit_credits(r.daily_limit_usd_cents),
+        };
+        cache(env, &r.access_hash, &info, ttl).await?;
+    }
+    Ok(())
 }
 
 #[derive(Deserialize)]
@@ -292,6 +390,8 @@ struct LookupRow {
     account_id: String,
     grant_revoked_at: Option<i64>,
     status: String,
+    scopes: String,
+    daily_limit_usd_cents: Option<i64>,
 }
 
 /// Internal: `POST /internal/tokens/lookup {hash}` with `hash = key_hash(KEY_PEPPER, token)`.
@@ -299,10 +399,11 @@ struct LookupRow {
 /// where `key_id` is the connection (agent grant) id. Unknown and expired
 /// tokens are `identity.invalid_token`.
 pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: LookupInput = edge::read_json(req).await?;
+    let input: LookupInput = edge::read_internal_json(req, env, edge::MAX_SMALL_BODY).await?;
     let row: Option<LookupRow> = edge::d1::first(
         &db(env)?,
-        "SELECT t.access_expires_at, t.revoked_at, g.id AS grant_id, g.account_id, g.revoked_at AS grant_revoked_at, a.status \
+        "SELECT t.access_expires_at, t.revoked_at, g.id AS grant_id, g.account_id, g.revoked_at AS grant_revoked_at, a.status, \
+         t.scopes, g.daily_limit_usd_cents \
          FROM oauth_token t JOIN agent_grant g ON g.id = t.grant_id JOIN account a ON a.id = g.account_id \
          WHERE t.access_hash = ?1",
         &[(&input.hash).into()],
@@ -323,11 +424,19 @@ pub async fn lookup(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
         revoked: row.revoked_at.is_some()
             || row.grant_revoked_at.is_some()
             || row.status != "active",
+        scopes: Some(o::split_scopes(&row.scopes)),
+        daily_limit_credits: limit_credits(row.daily_limit_usd_cents),
     };
     // KV keeps entries at least 60 s; never cache past the token's own expiry.
     let remaining_s = ((row.access_expires_at - now) / 1000).max(0) as u64;
     if info.revoked || remaining_s >= 60 {
-        cache(env, &input.hash, &info, remaining_s.clamp(60, 300)).await?;
+        cache(
+            env,
+            &input.hash,
+            &info,
+            remaining_s.clamp(60, KEY_CACHE_TTL_S),
+        )
+        .await?;
     }
     if !info.revoked {
         edge::d1::run(

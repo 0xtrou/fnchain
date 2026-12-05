@@ -63,7 +63,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
                 <Link href={`/signin?next=${encodeURIComponent(back)}`} style={{ textDecoration: "underline" }}>Not you?</Link>
               </p>
             </div>
-            <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} host={info.redirect_host} />
+            <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} warning={info.warning ?? null} host={info.redirect_host} />
           </>
         ) : (
           <>

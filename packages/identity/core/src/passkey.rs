@@ -19,6 +19,7 @@ pub const TIMEOUT_MS: i64 = 60_000;
 pub const ALG_ES256: i64 = -7;
 
 const FLAG_UP: u8 = 0x01;
+const FLAG_UV: u8 = 0x04;
 const FLAG_AT: u8 = 0x40;
 
 /// Why a check failed. Workers map these to one registered error code each
@@ -33,6 +34,7 @@ pub enum Reason {
     BadAuthData,
     BadRpIdHash,
     UserNotPresent,
+    UserNotVerified,
     BadPublicKey,
     UnsupportedAlg,
     BadSignature,
@@ -49,6 +51,9 @@ impl Reason {
             Reason::BadAuthData => "The authenticator data is not valid.",
             Reason::BadRpIdHash => "The authenticator data is for another site.",
             Reason::UserNotPresent => "The authenticator did not confirm user presence.",
+            Reason::UserNotVerified => {
+                "The authenticator did not verify the user (PIN, fingerprint or face)."
+            }
             Reason::BadPublicKey => "The public key is not valid.",
             Reason::UnsupportedAlg => "Only ES256 (P-256) passkeys are supported.",
             Reason::BadSignature => "The signature is not valid.",
@@ -210,6 +215,11 @@ pub fn verify_assertion(
 ) -> Result<u32, Reason> {
     check_client_data(client_data_json, "webauthn.get", challenge, rp)?;
     let ad = parse_auth_data(authenticator_data, rp)?;
+    // A passkey is the only factor at sign-in, so the device must have checked
+    // the person (PIN, fingerprint or face), not only that someone touched it.
+    if ad.flags & FLAG_UV == 0 {
+        return Err(Reason::UserNotVerified);
+    }
     let key = VerifyingKey::from_sec1_bytes(public_key).map_err(|_| Reason::BadPublicKey)?;
     let sig = Signature::from_der(signature).map_err(|_| Reason::BadSignature)?;
     let mut signed = authenticator_data.to_vec();
@@ -300,7 +310,7 @@ mod tests {
 
     #[test]
     fn assertion_zero_counter_authenticators() {
-        let (cd, ad, sig) = assertion(0x01, 0);
+        let (cd, ad, sig) = assertion(0x05, 0);
         assert_eq!(check(&cd, &ad, &sig, 0), Ok(0));
     }
 
@@ -346,20 +356,20 @@ mod tests {
 
     #[test]
     fn assertion_bad_signature() {
-        let (cd, ad, mut sig) = assertion(1, 1);
+        let (cd, ad, mut sig) = assertion(0x05, 1);
         let n = sig.len() - 1;
         sig[n] ^= 0x01;
         assert_eq!(check(&cd, &ad, &sig, 0), Err(Reason::BadSignature));
-        let (cd, ad, _) = assertion(1, 1);
+        let (cd, ad, _) = assertion(0x05, 1);
         assert_eq!(check(&cd, &ad, b"junk", 0), Err(Reason::BadSignature));
         // Signed over other data.
-        let (_, _, other) = assertion(1, 2);
+        let (_, _, other) = assertion(0x05, 2);
         assert_eq!(check(&cd, &ad, &other, 0), Err(Reason::BadSignature));
     }
 
     #[test]
     fn assertion_other_key() {
-        let (cd, ad, sig) = assertion(1, 1);
+        let (cd, ad, sig) = assertion(0x05, 1);
         let other = SigningKey::from_bytes(&[9u8; 32].into()).unwrap();
         let pk = other.verifying_key().to_encoded_point(false);
         let r = verify_assertion(&rp(), CHALLENGE, pk.as_bytes(), 0, &cd, &ad, &sig);
@@ -383,6 +393,14 @@ mod tests {
     }
 
     #[test]
+    fn assertion_needs_user_verification() {
+        let (cd, ad, sig) = assertion(0x01, 1);
+        assert_eq!(check(&cd, &ad, &sig, 0), Err(Reason::UserNotVerified));
+        let (cd, ad, sig) = assertion(0x05, 1);
+        assert_eq!(check(&cd, &ad, &sig, 0), Ok(1));
+    }
+
+    #[test]
     fn assertion_short_auth_data() {
         let cd = client_data("webauthn.get", CHALLENGE, ORIGIN);
         assert_eq!(check(&cd, &[0u8; 10], b"x", 0), Err(Reason::BadAuthData));
@@ -390,11 +408,11 @@ mod tests {
 
     #[test]
     fn assertion_counter_replay() {
-        let (cd, ad, sig) = assertion(1, 5);
+        let (cd, ad, sig) = assertion(0x05, 5);
         assert_eq!(check(&cd, &ad, &sig, 5), Err(Reason::CounterReplay));
         assert_eq!(check(&cd, &ad, &sig, 9), Err(Reason::CounterReplay));
         // A counter that was non-zero must not drop to zero.
-        let (cd, ad, sig) = assertion(1, 0);
+        let (cd, ad, sig) = assertion(0x05, 0);
         assert_eq!(check(&cd, &ad, &sig, 3), Err(Reason::CounterReplay));
     }
 
@@ -453,7 +471,7 @@ mod tests {
         let (x, y) = xy();
         let att = attestation(0x45, b"cred-1", &cose_key(0x26, 1, &x, &y), RP_ID);
         let c = register(&att).unwrap();
-        let (cd, ad, sig) = assertion(1, 1);
+        let (cd, ad, sig) = assertion(0x05, 1);
         let r = verify_assertion(
             &rp(),
             CHALLENGE,

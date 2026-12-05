@@ -12,7 +12,7 @@ pub mod plan;
 pub use account::{
     CommitReply, CommitRequest, ReleaseRequest, ReserveReply, ReserveRequest, Settle,
 };
-pub use auth::KeyInfo;
+pub use auth::{KeyInfo, NegativeCache};
 pub use meta::ResponseMeta;
 pub use plan::CallPlan;
 

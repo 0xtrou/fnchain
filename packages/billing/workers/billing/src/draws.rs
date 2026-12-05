@@ -47,7 +47,7 @@ async fn subscription(env: &Env, account: &str) -> ApiResult<SubRow> {
 
 /// `POST /v1/draws/pull`.
 pub async fn pull_many(req: &mut Request, env: &Env, account: &str) -> ApiResult<Value> {
-    let input: PullInput = edge::read_json(req).await?;
+    let input: PullInput = edge::read_small_json(req).await?;
     if input.count < 1 {
         return Err(ApiError::invalid("count", "Pull at least one."));
     }

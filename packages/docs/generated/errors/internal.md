@@ -29,7 +29,7 @@ Retry. If it keeps failing, contact support with the request id.
     "code": "internal",
     "docs": "https://snapfzz.com/docs/errors/internal",
     "fix": "Retry. If it keeps failing, contact support with the request id.",
-    "message": "Internal error",
+    "message": "Something went wrong on our side. Retry, and quote the request id if it keeps failing.",
     "request_id": "req_0190…",
     "retryable": true,
     "type": "internal"

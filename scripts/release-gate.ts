@@ -18,6 +18,7 @@ const steps: Step[] = [
   { name: 'file length (< 1,000 lines)', cmd: ['bun', 'scripts/check-lines.ts'] },
   { name: 'no unfinished-code markers', cmd: ['bun', 'scripts/check-comments.ts'] },
   { name: 'commit messages', cmd: ['bunx', 'commitlint', ...range()] },
+  { name: 'script tests (deploy guard)', cmd: ['bun', 'test', 'scripts'] },
   { name: 'catalog README matches apis.json', cmd: ['bun', 'run', 'catalog:check'] },
   { name: 'pricing config is valid', cmd: ['bun', 'run', 'config:check'] },
   { name: 'SQL statements use indexes', cmd: ['bun', 'scripts/check-sql-plans.ts'] },

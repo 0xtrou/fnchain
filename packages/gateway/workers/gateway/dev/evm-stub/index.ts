@@ -27,14 +27,21 @@ async function hmacHex(secret: string, data: string): Promise<string> {
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Same check as snapfzz_shared_core::internal::verify. */
+async function sha256Hex(data: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(data));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Same check as snapfzz_shared_core::internal::verify: ts, METHOD, path, query, sha256(body). */
 async function signedByGateway(req: Request, env: Env): Promise<boolean> {
   const header = req.headers.get("x-snapfzz-internal") ?? "";
   const [ts, sig] = header.split(".");
   if (!ts || !sig || !env.INTERNAL_SECRET) return false;
   if (Math.abs(Date.now() - Number(ts)) > MAX_SKEW_MS) return false;
-  const path = new URL(req.url).pathname;
-  return (await hmacHex(env.INTERNAL_SECRET, `${ts}\n${req.method}\n${path}`)) === sig;
+  const url = new URL(req.url);
+  const body = await req.clone().text();
+  const msg = `${ts}\n${req.method.toUpperCase()}\n${url.pathname}\n${url.search.replace(/^\?/, "")}\n${await sha256Hex(body)}`;
+  return (await hmacHex(env.INTERNAL_SECRET, msg)) === sig;
 }
 
 function error(status: number, type: string, code: string, message: string): Response {
