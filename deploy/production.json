@@ -65,7 +65,8 @@
       },
       "secrets": [
         "INTERNAL_SECRET",
-        "FEEDBACK_SECRET"
+        "FEEDBACK_SECRET",
+        "SNAPFZZ_ADMIN_TOKEN"
       ]
     },
     {

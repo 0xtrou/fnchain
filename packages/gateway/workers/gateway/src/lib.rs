@@ -42,8 +42,8 @@ fn reply(
     Ok(res)
 }
 
-/// `/v1/feedback/*` goes to the feedback Worker as it came in (ADR-026). It has
-/// no key, no credits and no feedback URL of its own.
+/// `/v1/feedback/*` and the team's `/v1/admin/feedback/*` (ADR-032) go to the feedback Worker as
+/// they came in (ADR-026). They have no key, no credits and no feedback URL of their own.
 async fn forward_feedback(req: Request, env: &Env, rid: &str) -> worker::Result<Response> {
     let sent = match env.service("FEEDBACK") {
         Ok(f) => f.fetch_request(req).await.map_err(|e| e.to_string()),
@@ -294,7 +294,10 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
             add_cors(&mut res)?;
             Ok(res)
         }
-        _ if path == "/v1/feedback" || path.starts_with("/v1/feedback/") => {
+        _ if path == "/v1/feedback"
+            || path.starts_with("/v1/feedback/")
+            || path.starts_with("/v1/admin/feedback/") =>
+        {
             forward_feedback(req, &env, &rid).await
         }
         _ if path.starts_with("/v1/") => api_call(req, env, &ctx, rid, started).await,

@@ -1034,15 +1034,51 @@
     },
     {
       "code": "feedback.secret_detected",
-      "description": "The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report was not saved and the feedback link still works.",
+      "description": "The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report or reply was not saved. A feedback link still works after a rejected report.",
       "docs": "https://snapfzz.com/docs/errors/feedback.secret_detected",
-      "fix": "Remove the secret from `message` and `expected`, then send the report again. Describe the problem without credentials.",
+      "fix": "Remove the secret from `message`, `expected` or `body`, then send it again. Describe the problem without credentials.",
       "owner": "feedback",
       "retryable": false,
       "since": "0.1.0",
       "status": 400,
       "title": "Report contains something that looks like a secret",
       "type": "invalid_input"
+    },
+    {
+      "code": "feedback.ticket_not_found",
+      "description": "No ticket with this id belongs to the signed-in account. A ticket of another account looks the same.",
+      "docs": "https://snapfzz.com/docs/errors/feedback.ticket_not_found",
+      "fix": "Pick a ticket from the list in Feedback.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "Feedback ticket not found",
+      "type": "not_found"
+    },
+    {
+      "code": "feedback.ticket_full",
+      "description": "A ticket holds at most 200 messages. Longer conversations belong in a new report.",
+      "docs": "https://snapfzz.com/docs/errors/feedback.ticket_full",
+      "fix": "Send a new report through the feedback URL of a later response.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Ticket has too many messages",
+      "type": "conflict"
+    },
+    {
+      "code": "feedback.admin_unauthorized",
+      "description": "The team endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
+      "docs": "https://snapfzz.com/docs/errors/feedback.admin_unauthorized",
+      "fix": "Use the service token configured for the admin app.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Admin token is not valid",
+      "type": "unauthorized"
     }
   ],
   "shape": "FR-GW-5",
