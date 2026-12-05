@@ -31,6 +31,8 @@ Every internal HTTP call is signed with `X-Gbx-Internal` (`gbx_shared_core::inte
 - `POST /internal/keys/lookup {hash}` → `KeyInfo`. The gateway first reads KV `key:<hash>`; `hash = gbx_identity_core::key_hash(KEY_PEPPER, key)`.
 - `POST /internal/sessions/verify` with the dashboard's `Authorization: Bearer gbxs.…` → `{account}`. Every other Worker resolves dashboard sessions through this call.
 - `GET /internal/accounts/{id}` → `{account, status}`.
+- `POST /internal/tokens/lookup {hash}` → `KeyInfo` for an OAuth access token (`gbxo_…`, same `key_hash`). `key_id` is the agent connection id (`agt_…`), `mode` is always `live`. Unknown or expired: 401 `identity.invalid_token`. The gateway and the MCP Worker read KV `key:<hash>` first, as for API keys.
+- `GET /internal/connections/{id}` → the connection (account, client, daily limit in USD cents, revoked).
 
 ## 3. Gateway → AccountDO (billing)
 Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in and out:
@@ -62,6 +64,8 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 
 ## 7. Usage
 - Indexer: batches of `RawEvent` → R2 `raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson` and upserts D1 `usage_minute(account_id, mode, api_id, api_version, key_id, minute, calls, ok, errors, credits)`.
+- `minute` is Unix ms truncated to the minute. `credits` is the list price of 2xx calls and 0 otherwise, because `RawEvent` carries no charged amount. Table `usage_call(event_id PK, …)` makes the indexer idempotent: it inserts with `OR IGNORE`, then recomputes each touched `usage_minute` cell from `usage_call` (kept 7 days).
+- MCP invoke sets `X-Gbx-Channel: mcp` on the gateway call, signed with `X-Gbx-Internal`; the raw event channel is `mcp`.
 - Read Worker serves `console-api.md` §5 from `usage_minute`.
 
 ## 8. Changes

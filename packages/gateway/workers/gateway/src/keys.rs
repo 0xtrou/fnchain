@@ -17,19 +17,27 @@ async fn cached(env: &Env, hash: &str) -> Option<KeyInfo> {
         .flatten()
 }
 
-async fn lookup(env: &Env, hash: &str) -> Result<KeyInfo, ApiError> {
+async fn lookup(env: &Env, hash: &str, oauth: bool) -> Result<KeyInfo, ApiError> {
+    let path = if oauth {
+        "/internal/tokens/lookup"
+    } else {
+        "/internal/keys/lookup"
+    };
     let reply = edge::call(
         env,
         edge::InternalCall {
             binding: "AUTH",
             method: Method::Post,
-            path: "/internal/keys/lookup".into(),
+            path: path.into(),
             body: Some(json!({ "hash": hash })),
             headers: vec![],
         },
     )
     .await?;
-    if reply.status == 401 || reply.body.pointer("/error/code") == Some(&Value::from("invalid_key"))
+    let code = reply.body.pointer("/error/code");
+    if reply.status == 401
+        || code == Some(&Value::from("invalid_key"))
+        || code == Some(&Value::from("identity.invalid_token"))
     {
         return Err(ApiError::of(&codes::INVALID_KEY));
     }
@@ -46,7 +54,7 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError>
     let hash = gbx_identity_core::key_hash(&pepper, &key);
     let info = match cached(env, &hash).await {
         Some(i) => i,
-        None => lookup(env, &hash).await?,
+        None => lookup(env, &hash, gbx_gateway_core::auth::is_access_token(&key)).await?,
     };
     info.accept(mode)
 }

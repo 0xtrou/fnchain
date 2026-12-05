@@ -1,0 +1,15 @@
+# Dev only: the real usage read Worker inside the local stack. No [build]: run
+# `worker-build --release` in packages/usage/workers/read first.
+name = "gbx-usage-read"
+main = "../../../usage/workers/read/build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[d1_databases]]
+binding = "CORE"
+database_name = "gbx-core"
+database_id = "00000000-0000-0000-0000-00000000c0re"
+
+[[services]]
+binding = "AUTH"
+service = "gbx-identity-auth"
