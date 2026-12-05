@@ -4,7 +4,7 @@
 - **AI-first** (2026-12-05): agents use the service; the UI is for humans to watch and pay. "Pay dễ dàng cho human, sử dụng dịch vụ dễ dàng cho agent." Every flow must work for an agent without a web page; every payment must be one step for a person (agent hands them a `pay_url`).
 - **Agent-first** (2026-12-05): "easy for agent first". MCP, CLI and LLM search over the catalog come first; connecting an agent must be very simple (ADR-0012).
 - **Wording**: follow the `gumpbox-wording` skill (gumpbox-hq `.claude/skills/gumpbox-wording`, DEC-037). The owner calls hype and filler "slop": no taglines, no marketing adjectives, short sentence-case labels.
-- **Visual taste**: rejected the Gumpbox console design system (yellow, Binance-style) for this product as "xấu, taste khác". Working direction: dark developer tool, Geist + Geist Mono, one accent (UI canvas in `docs/design/README.md`), pending approval.
+- **Visual taste**: rejected the Gumpbox console design system (yellow, Binance-style) as "xấu, taste khác", then a dark terminal-style site as "kỳ cục". Wants a normal SaaS site with nav, legal pages, account, docs/guides, blog. Gave Tripo Studio (pricing page, mystery-box draw) as the reference for pricing and draws: annual/monthly toggle with discount badge, struck-through price, big price, credits shown as "≈ N calls", glowing reward tiles, a bottom bar with "Draws left · Draw ×1 · Draw ×10". Canvas in `docs/design/README.md`.
 - **Style**: wants concrete recommendations, not surveys of options. Short answers. Ask only when blocked.
 - **Product taste**:
   - Wants **functional APIs** (input → output) that scale with compute and logic. Rejects detection, labelling and data-moat products.
