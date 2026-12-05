@@ -1,20 +1,215 @@
 {
-  "$comment": "Benefits a subscriber picks each month (number of slots comes from the plan). list_value_usd_month is the value shown to customers, not our cost. min_plan gates a benefit to PRO or MAX.",
+  "$comment": "Benefits a subscriber picks each month (number of slots comes from the plan). list_value_usd_month is the value shown to customers, not our cost. min_plan gates a benefit to PRO or MAX. name and description are English (ADR-013); *_vi keep the Vietnamese copy. effect says what the server does; benefits whose effect the server does not implement yet are shown but cannot be picked.",
   "benefits": [
-    { "id": "pnl_unlimited", "name": "Card PnL không giới hạn", "description": "Card PnL và chart ảnh không trừ credit", "list_value_usd_month": 20, "min_plan": "lite" },
-    { "id": "wallet_x2", "name": "Wallet ×2", "description": "Gấp đôi credit cho build tx, decode, verify chữ ký", "list_value_usd_month": 25, "min_plan": "lite" },
-    { "id": "ton_payout_10k", "name": "TON payout 10k", "description": "10.000 người nhận payout mỗi tháng", "list_value_usd_month": 30, "min_plan": "lite" },
-    { "id": "zklogin_2k", "name": "zkLogin 2.000 proof", "description": "2.000 proof Sui mỗi tháng", "list_value_usd_month": 20, "min_plan": "lite" },
-    { "id": "tax_report", "name": "Báo cáo thuế", "description": "1 ví mỗi tháng", "list_value_usd_month": 49, "min_plan": "lite" },
-    { "id": "vanity_easy", "name": "Địa chỉ đẹp", "description": "1 địa chỉ mức dễ mỗi tháng", "list_value_usd_month": 19, "min_plan": "lite" },
-    { "id": "rate_x2", "name": "Rate limit ×2", "description": "Gấp đôi request mỗi giây", "list_value_usd_month": 15, "min_plan": "lite" },
-    { "id": "rollover_3m", "name": "Giữ credit dư 3 tháng", "description": "Credit chưa dùng không mất", "list_value_usd_month": 10, "min_plan": "lite" },
-    { "id": "x402_no_markup", "name": "Agent không phụ phí", "description": "Lượt gọi x402 tính theo giá gói", "list_value_usd_month": 15, "min_plan": "lite" },
-    { "id": "logs_30d", "name": "Log và retry 30 ngày", "description": "Lưu log, webhook tự thử lại", "list_value_usd_month": 10, "min_plan": "lite" },
-    { "id": "merkle_monthly", "name": "Merkle airdrop", "description": "1 đợt mỗi tháng, đến 200 nghìn dòng", "list_value_usd_month": 99, "min_plan": "pro" },
-    { "id": "priority_queue", "name": "Hàng đợi ưu tiên", "description": "Job nặng chạy trước", "list_value_usd_month": 40, "min_plan": "pro" },
-    { "id": "white_label_cards", "name": "Card white-label", "description": "Card PnL mang logo riêng", "list_value_usd_month": 50, "min_plan": "pro" },
-    { "id": "dedicated_engineer", "name": "Kỹ sư riêng", "description": "Nhóm Telegram với kỹ sư", "list_value_usd_month": 200, "min_plan": "max" },
-    { "id": "sla_9999", "name": "SLA 99,99%", "description": "Cam kết uptime, có bồi hoàn", "list_value_usd_month": 150, "min_plan": "max" }
+    {
+      "id": "pnl_unlimited",
+      "name": "Unlimited PnL cards",
+      "description": "PnL cards and chart images cost no credits",
+      "name_vi": "Card PnL không giới hạn",
+      "description_vi": "Card PnL và chart ảnh không trừ credit",
+      "list_value_usd_month": 20,
+      "min_plan": "lite",
+      "effect": {
+        "type": "free_apis",
+        "apis": [
+          "multi.card.pnl",
+          "multi.chart.render"
+        ]
+      }
+    },
+    {
+      "id": "wallet_x2",
+      "name": "Wallet ×2",
+      "description": "Half the credits for building transactions, decoding and verifying signatures",
+      "name_vi": "Wallet ×2",
+      "description_vi": "Gấp đôi credit cho build tx, decode, verify chữ ký",
+      "list_value_usd_month": 25,
+      "min_plan": "lite",
+      "effect": {
+        "type": "credits_multiplier",
+        "percent": 50,
+        "apis": [
+          "multi.tx.build",
+          "evm.tx.decode",
+          "solana.tx.decode",
+          "evm.sig.verify",
+          "solana.sig.verify",
+          "ton.proof.verify"
+        ]
+      }
+    },
+    {
+      "id": "ton_payout_10k",
+      "name": "TON payouts 10k",
+      "description": "Up to 10,000 payout recipients a month",
+      "name_vi": "TON payout 10k",
+      "description_vi": "10.000 người nhận payout mỗi tháng",
+      "list_value_usd_month": 30,
+      "min_plan": "lite",
+      "effect": {
+        "type": "monthly_quota",
+        "api": "ton.payout.batch",
+        "unit": "recipients",
+        "amount": 10000
+      }
+    },
+    {
+      "id": "zklogin_2k",
+      "name": "2,000 zkLogin proofs",
+      "description": "2,000 Sui zkLogin proofs a month",
+      "name_vi": "zkLogin 2.000 proof",
+      "description_vi": "2.000 proof Sui mỗi tháng",
+      "list_value_usd_month": 20,
+      "min_plan": "lite",
+      "effect": {
+        "type": "monthly_free_calls",
+        "api": "sui.zklogin.prove",
+        "calls": 2000
+      }
+    },
+    {
+      "id": "tax_report",
+      "name": "Tax report",
+      "description": "One wallet a month",
+      "name_vi": "Báo cáo thuế",
+      "description_vi": "1 ví mỗi tháng",
+      "list_value_usd_month": 49,
+      "min_plan": "lite",
+      "effect": {
+        "type": "monthly_free_calls",
+        "api": "multi.tax.report",
+        "calls": 1
+      }
+    },
+    {
+      "id": "vanity_easy",
+      "name": "Vanity address",
+      "description": "One easy vanity address a month",
+      "name_vi": "Địa chỉ đẹp",
+      "description_vi": "1 địa chỉ mức dễ mỗi tháng",
+      "list_value_usd_month": 19,
+      "min_plan": "lite",
+      "effect": {
+        "type": "monthly_free_calls",
+        "api": "multi.vanity.address",
+        "calls": 1,
+        "max_difficulty": "easy"
+      }
+    },
+    {
+      "id": "rate_x2",
+      "name": "Rate limit ×2",
+      "description": "Twice the requests per second",
+      "name_vi": "Rate limit ×2",
+      "description_vi": "Gấp đôi request mỗi giây",
+      "list_value_usd_month": 15,
+      "min_plan": "lite",
+      "effect": {
+        "type": "rate_multiplier",
+        "value": 2
+      }
+    },
+    {
+      "id": "rollover_3m",
+      "name": "Keep unused credits 3 months",
+      "description": "Unused plan credits carry over for 3 months",
+      "name_vi": "Giữ credit dư 3 tháng",
+      "description_vi": "Credit chưa dùng không mất",
+      "list_value_usd_month": 10,
+      "min_plan": "lite",
+      "effect": {
+        "type": "rollover",
+        "months": 3
+      }
+    },
+    {
+      "id": "x402_no_markup",
+      "name": "No agent markup",
+      "description": "x402 calls cost your plan rate",
+      "name_vi": "Agent không phụ phí",
+      "description_vi": "Lượt gọi x402 tính theo giá gói",
+      "list_value_usd_month": 15,
+      "min_plan": "lite",
+      "effect": {
+        "type": "x402_plan_price"
+      }
+    },
+    {
+      "id": "logs_30d",
+      "name": "30-day logs and retries",
+      "description": "Logs kept and webhooks retried for 30 days",
+      "name_vi": "Log và retry 30 ngày",
+      "description_vi": "Lưu log, webhook tự thử lại",
+      "list_value_usd_month": 10,
+      "min_plan": "lite",
+      "effect": {
+        "type": "retention_days",
+        "days": 30
+      }
+    },
+    {
+      "id": "merkle_monthly",
+      "name": "Merkle airdrop",
+      "description": "One airdrop a month, up to 200,000 rows",
+      "name_vi": "Merkle airdrop",
+      "description_vi": "1 đợt mỗi tháng, đến 200 nghìn dòng",
+      "list_value_usd_month": 99,
+      "min_plan": "pro",
+      "effect": {
+        "type": "monthly_free_calls",
+        "api": "evm.merkle.airdrop",
+        "calls": 1,
+        "max_rows": 200000
+      }
+    },
+    {
+      "id": "priority_queue",
+      "name": "Priority queue",
+      "description": "Heavy jobs run first",
+      "name_vi": "Hàng đợi ưu tiên",
+      "description_vi": "Job nặng chạy trước",
+      "list_value_usd_month": 40,
+      "min_plan": "pro",
+      "effect": {
+        "type": "priority_queue"
+      }
+    },
+    {
+      "id": "white_label_cards",
+      "name": "White-label cards",
+      "description": "PnL cards with your logo",
+      "name_vi": "Card white-label",
+      "description_vi": "Card PnL mang logo riêng",
+      "list_value_usd_month": 50,
+      "min_plan": "pro",
+      "effect": {
+        "type": "white_label"
+      }
+    },
+    {
+      "id": "dedicated_engineer",
+      "name": "Dedicated engineer",
+      "description": "A named engineer for your integration",
+      "name_vi": "Kỹ sư riêng",
+      "description_vi": "Nhóm Telegram với kỹ sư",
+      "list_value_usd_month": 200,
+      "min_plan": "max",
+      "effect": {
+        "type": "service"
+      }
+    },
+    {
+      "id": "sla_9999",
+      "name": "99.99% SLA",
+      "description": "Uptime commitment of 99.99%",
+      "name_vi": "SLA 99,99%",
+      "description_vi": "Cam kết uptime, có bồi hoàn",
+      "list_value_usd_month": 150,
+      "min_plan": "max",
+      "effect": {
+        "type": "sla",
+        "percent": 99.99
+      }
+    }
   ]
 }
