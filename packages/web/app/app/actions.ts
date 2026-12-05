@@ -1,0 +1,101 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { backend, sessionToken } from "@/lib/api";
+import { isApiError } from "@/lib/api/errors";
+import { SESSION_COOKIE } from "@/lib/api/session";
+import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, Pull, Quote } from "@/lib/api/types";
+
+export type Result<T> = { ok: true; data: T } | { ok: false; message: string; field?: string };
+
+const fail = (message: string): Result<never> => ({ ok: false, message });
+
+/** Runs a signed-in call. Errors become a result the form can show. A 401 sends the person to sign in. */
+async function run<T>(fn: (api: Backend, token: string) => Promise<T>): Promise<Result<T>> {
+  const token = await sessionToken();
+  if (!token) redirect("/signin");
+  let unauthorized = false;
+  let out: Result<T>;
+  try {
+    out = { ok: true, data: await fn(backend(), token) };
+  } catch (e) {
+    if (isApiError(e)) {
+      unauthorized = e.unauthorized;
+      out = { ok: false, message: e.message, field: e.field };
+    } else {
+      out = fail("Something went wrong. Try again.");
+    }
+  }
+  if (unauthorized) redirect("/signin");
+  return out;
+}
+
+const refresh = () => revalidatePath("/app", "layout");
+
+export async function createKey(name: string, mode: KeyMode) {
+  const r = await run((api, t) => api.createKey(t, { name, mode }));
+  if (r.ok) refresh();
+  return r;
+}
+export async function rollKey(id: string) {
+  const r = await run((api, t) => api.rollKey(t, id));
+  if (r.ok) refresh();
+  return r;
+}
+export async function revokeKey(id: string) {
+  const r = await run((api, t) => api.revokeKey(t, id));
+  if (r.ok) refresh();
+  return r;
+}
+
+export async function getQuote(plan_id: string, billing: BillingPeriod): Promise<Result<Quote>> {
+  return run((api, t) => api.quote(t, { plan_id, billing }));
+}
+
+/** Creates the order and sends the browser to the payment page. Returns only on error. */
+export async function startCheckout(plan_id: string, billing: BillingPeriod): Promise<Result<never>> {
+  const r = await run((api, t) => api.checkout(t, { plan_id, billing }));
+  if (!r.ok) return r;
+  redirect(r.data.checkout_url);
+}
+export async function startTopup(credits: number): Promise<Result<never>> {
+  const r = await run((api, t) => api.topup(t, { credits }));
+  if (!r.ok) return r;
+  redirect(r.data.checkout_url);
+}
+
+export async function saveCap(cap_credits: number | null): Promise<Result<BillingState>> {
+  const r = await run((api, t) => api.setCap(t, { cap_credits }));
+  if (r.ok) refresh();
+  return r;
+}
+export async function cancelSubscription(): Promise<Result<BillingState>> {
+  const r = await run((api, t) => api.cancel(t));
+  if (r.ok) refresh();
+  return r;
+}
+export async function saveBenefits(selected: string[]): Promise<Result<BillingState>> {
+  const r = await run((api, t) => api.setBenefits(t, { selected }));
+  if (r.ok) refresh();
+  return r;
+}
+export async function pullDraws(count: number): Promise<Result<{ pulls: Pull[]; draws: DrawState }>> {
+  const r = await run((api, t) => api.pull(t, { count }));
+  if (r.ok) refresh();
+  return r;
+}
+
+export async function logout() {
+  const token = await sessionToken();
+  if (token) {
+    try {
+      await backend().logout(token);
+    } catch {
+      // the cookie is cleared either way
+    }
+  }
+  (await cookies()).delete(SESSION_COOKIE);
+  redirect("/");
+}
