@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { backend } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
-import { SESSION_COOKIE } from "@/lib/api/session";
+import { sessionCookie } from "@/lib/api/session";
 import { safeNext } from "@/lib/safe-next";
 
 export async function GET(req: NextRequest) {
@@ -16,13 +16,7 @@ export async function GET(req: NextRequest) {
   try {
     const res = await backend().verify({ token });
     const out = NextResponse.redirect(new URL(next, req.url));
-    out.cookies.set(SESSION_COOKIE, res.session_token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      expires: new Date(res.expires_at),
-    });
+    out.cookies.set(sessionCookie(res.session_token, res.expires_at));
     return out;
   } catch (e) {
     return fail(isApiError(e) ? e.message : "Could not sign you in. Try again.");

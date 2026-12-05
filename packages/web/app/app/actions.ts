@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { backend, sessionToken } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import { SESSION_COOKIE } from "@/lib/api/session";
-import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, Pull, Quote } from "@/lib/api/types";
+import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, Pull, Quote } from "@/lib/api/types";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string; field?: string };
 
@@ -63,6 +63,20 @@ export async function rollKey(id: string) {
 export async function revokeKey(id: string) {
   const r = await run((api, t) => api.revokeKey(t, id));
   if (r.ok) refresh();
+  return r;
+}
+
+export async function passkeyOptions() {
+  return run((api, t) => api.passkeyRegisterOptions(t));
+}
+export async function addPasskey(input: PasskeyAttestation) {
+  const r = await run((api, t) => api.passkeyRegister(t, input));
+  if (r.ok) revalidatePath("/account/security");
+  return r;
+}
+export async function removePasskey(id: string) {
+  const r = await run((api, t) => api.deletePasskey(t, id));
+  if (r.ok) revalidatePath("/account/security");
   return r;
 }
 
