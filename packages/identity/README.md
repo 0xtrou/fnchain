@@ -18,7 +18,7 @@ Who is calling: people (sessions) and agents or apps (API keys).
 - Keys are `snapfzz_live_` / `snapfzz_test_` + 43 base62 characters. Only `HMAC-SHA256(KEY_PEPPER, key)` is stored. The secret is shown once.
 - Revoking or rolling a key writes `revoked: true` into the KV cache at once. Other locations may serve the old entry until KV propagates (up to 60 s).
 - Sessions last 12 hours. Every dashboard request checks the `session` row, so signing out takes effect at once.
-- Magic links work once and last 15 minutes. Each email gets at most 5 links an hour. With `ENVIRONMENT=dev` the link is returned as `dev_link` instead of emailed.
+- Magic links work once and last 15 minutes. Each email gets at most 5 links an hour. With `ENVIRONMENT=dev` and `DEV_MODE=1` (both only in `.dev.vars`) the link is returned as `dev_link` instead of emailed; any other environment, including a missing one, mails it or refuses.
 
 ## Secrets
 `INTERNAL_SECRET`, `SESSION_SECRET` (shared with billing and read, which verify sessions), `KEY_PEPPER`, `EMAIL_API_KEY` (not in dev). Social sign-in, each optional: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `X_CLIENT_ID`, `X_CLIENT_SECRET`.

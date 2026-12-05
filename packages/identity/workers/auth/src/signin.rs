@@ -20,18 +20,30 @@ struct LinkInput {
     next: Option<String>,
 }
 
-/// Only same-site paths are allowed after sign-in.
+/// Only same-site paths are allowed after sign-in (rules in the core).
 pub(crate) fn safe_next(next: Option<String>) -> String {
-    match next {
-        Some(n) if n.starts_with('/') && !n.starts_with("//") && n.len() <= 200 => n,
-        _ => "/app".into(),
-    }
+    snapfzz_identity_core::safe_next(next.as_deref())
 }
 
+/// Magic links one address may ask for per hour, whatever email it types.
+const MAX_LINK_REQUESTS_PER_IP_PER_HOUR: i64 = 10;
+
 pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: LinkInput = edge::read_json(req).await?;
+    let input: LinkInput = edge::read_small_json(req).await?;
     let email = normalize_email(&input.email)?;
     let next = safe_next(input.next);
+    if let Some(ip) = edge::client_ip(req)
+        && let Err(retry) = edge::rate_limit(
+            env,
+            "magic-ip",
+            &ip,
+            MAX_LINK_REQUESTS_PER_IP_PER_HOUR,
+            3600,
+        )
+        .await
+    {
+        return Err(ApiError::of(&EMAIL_RATE_LIMITED).with("retry_after_s", retry));
+    }
     let db = db(env)?;
     let now = edge::now_ms();
 
@@ -62,8 +74,9 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
         "{web}/auth/callback?token={token}&next={}",
         urlencode(&next)
     );
-    let dev = edge::var(env, "ENVIRONMENT").as_deref() == Some("dev");
-    if dev {
+    // The link is returned in the response only in dev mode (`ENVIRONMENT=dev`
+    // and `DEV_MODE=1`). Anything else, including an unknown environment, mails it.
+    if edge::dev_mode(env)? {
         return Ok(json!({ "sent": true, "dev_link": link }));
     }
     email::send_sign_in(env, &email, &link).await?;
@@ -121,7 +134,7 @@ pub(crate) async fn find_or_create_account(
 }
 
 pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let input: VerifyInput = edge::read_json(req).await?;
+    let input: VerifyInput = edge::read_small_json(req).await?;
     let db = db(env)?;
     let now = edge::now_ms();
     let hash = token_hash(input.token.trim());
