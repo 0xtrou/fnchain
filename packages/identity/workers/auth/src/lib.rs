@@ -5,6 +5,7 @@ mod connections;
 mod email;
 mod keys;
 mod oauth;
+mod passkeys;
 mod signin;
 mod token;
 
@@ -145,6 +146,18 @@ async fn route(
                 .map_err(edge::internal("response"))?
                 .with_status(204))
         }
+        (Method::Post, ["v1", "auth", "passkey", "options"]) => {
+            out(200, passkeys::auth_options(req, env).await?)
+        }
+        (Method::Post, ["v1", "auth", "passkey", "verify"]) => {
+            out(200, passkeys::auth_verify(req, env).await?)
+        }
+        (Method::Post, ["v1", "passkeys", "options"]) => {
+            out(200, passkeys::register_options(req, env).await?)
+        }
+        (Method::Get, ["v1", "passkeys"]) => out(200, passkeys::list(req, env).await?),
+        (Method::Post, ["v1", "passkeys"]) => out(201, passkeys::register(req, env).await?),
+        (Method::Delete, ["v1", "passkeys", id]) => out(200, passkeys::delete(req, env, id).await?),
         (Method::Get, ["v1", "me"]) => {
             let a = session_account(req, env).await?;
             out(200, serde_json::json!({ "account": a.to_json() }))
