@@ -16,8 +16,8 @@ export default async function HomePage() {
         </Link>
         <h1 className="h1">Blockchain APIs for developers and agents</h1>
         <p className="lead">
-          Decode, build, quote, verify and render on-chain data across EVM, Solana, TON, Sui and Bitcoin. Each API takes an input and returns an
-          output. Your agent finds the right API and calls it, and you see every call and its cost.
+          {apis} ready-made APIs to decode, build, quote and verify on EVM, Solana, TON, Sui and Bitcoin. Your agent picks the right one on its
+          own. You pay only for calls that work.
         </p>
         <div className="cta-row">
           <Link className="btn dark" href="/signin">
