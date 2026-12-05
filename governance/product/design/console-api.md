@@ -180,7 +180,7 @@ type X402Settlement = { id: string; payer: string; chain: string; asset: string;
   amount_usd_cents: number; day: string; tx: string | null };
 ```
 
-**Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
+**Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
 
 | `type` | `data` |
 |---|---|

@@ -1,0 +1,42 @@
+// Gumpbox tokens. Values come from packages/design-system/canvas/site.css.
+// This file only declares variables; it is loaded before Odoo's own defaults.
+
+$gbx-ink: #0A0A0A;
+$gbx-lime: #C8F031;
+$gbx-bg: #FFFFFF;
+$gbx-bg2: #FAFAFA;
+$gbx-bg3: #F2F2F2;
+$gbx-line: #EAEAEA;
+$gbx-line2: #D4D4D4;
+$gbx-muted: #5C5C5C;
+$gbx-faint: #8F8F8F;
+$gbx-ok: #15803D;
+$gbx-bad: #B91C1C;
+$gbx-warn: #A16207;
+
+// Brand
+$o-community-color: $gbx-ink;
+$o-brand-odoo: $gbx-ink;
+$o-brand-primary: $gbx-ink;
+$o-brand-secondary: $gbx-muted;
+
+// Status colors
+$o-success: $gbx-ok;
+$o-danger: $gbx-bad;
+$o-warning: $gbx-warn;
+
+// Neutral greys
+$o-gray-100: $gbx-bg2;
+$o-gray-200: $gbx-bg3;
+$o-gray-300: $gbx-line;
+$o-gray-400: $gbx-line2;
+$o-gray-500: $gbx-faint;
+$o-gray-600: $gbx-muted;
+$o-gray-900: $gbx-ink;
+
+// Shape and type (Bootstrap variables, used by Odoo)
+$border-radius: 8px;
+$border-radius-lg: 12px;
+$border-color: $gbx-line;
+$font-family-sans-serif: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

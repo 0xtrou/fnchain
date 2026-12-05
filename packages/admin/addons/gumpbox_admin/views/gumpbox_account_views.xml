@@ -79,11 +79,10 @@
         <filter name="paying" string="Paying" domain="[('plan', '!=', 'none'), ('status', '=', 'active')]"/>
         <filter name="free" string="No plan" domain="[('plan', '=', 'none')]"/>
         <filter name="past_due" string="Past due" domain="[('status', '=', 'past_due')]"/>
-        <group string="Group by">
-          <filter name="by_plan" string="Plan" context="{'group_by': 'plan'}"/>
-          <filter name="by_source" string="Source" context="{'group_by': 'utm_source'}"/>
-          <filter name="by_month" string="Signup month" context="{'group_by': 'signup_date:month'}"/>
-        </group>
+        <separator/>
+        <filter name="by_plan" string="Plan" context="{'group_by': 'plan'}"/>
+        <filter name="by_source" string="Source" context="{'group_by': 'utm_source'}"/>
+        <filter name="by_month" string="Signup month" context="{'group_by': 'signup_date:month'}"/>
       </search>
     </field>
   </record>
