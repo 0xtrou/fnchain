@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_gumpbox_root" name="Gumpbox" sequence="5" web_icon="gumpbox_admin,static/description/icon.png"/>
+  <menuitem id="menu_gumpbox_leads" name="Lead pipeline" parent="menu_gumpbox_root" action="crm.crm_lead_action_pipeline" sequence="10"/>
+  <menuitem id="menu_gumpbox_accounts" name="Accounts" parent="menu_gumpbox_root" action="action_gumpbox_account" sequence="20"/>
+  <menuitem id="menu_gumpbox_orders" name="Orders" parent="menu_gumpbox_root" action="action_gumpbox_order" sequence="30"/>
+  <menuitem id="menu_gumpbox_events" name="Webhook events" parent="menu_gumpbox_root" action="action_gumpbox_event" sequence="90" groups="sales_team.group_sale_manager"/>
+</odoo>

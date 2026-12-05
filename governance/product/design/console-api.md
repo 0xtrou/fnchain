@@ -157,5 +157,36 @@ curl -s https://api.<domain>/v1/evm/tx/decode \
 
 Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining`.
 
-## 7. Changes
+## 7. Admin API and webhooks (for the Odoo admin, ADR-023)
+
+Used only by `packages/admin`. Not called by the web app.
+
+**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `GBX_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
+
+| Method and path | Response |
+|---|---|
+| `GET /v1/admin/accounts?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "accounts": [AdminAccount], "next_cursor": "…" \| null }` |
+| `GET /v1/admin/orders?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "orders": [AdminOrder], "next_cursor": "…" \| null }` |
+
+```ts
+type AdminAccount = { id: string; email: string; name: string | null; created_at: string;
+  plan_id: "lite" | "pro" | "max" | null; billing: "month" | "year" | null; status: "active" | "past_due" | "canceled";
+  credits_left: number; keys_active: number; last_call_at: string | null;
+  utm?: { source?: string; medium?: string; campaign?: string } };
+type AdminOrder = Order & { account_id: string };
+```
+
+**Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
+
+| `type` | `data` |
+|---|---|
+| `account.created` | `{ "account": AdminAccount }` |
+| `key.created` | `{ "account": AdminAccount }` |
+| `usage.first_call` | `{ "account": AdminAccount }` |
+| `order.paid` | `{ "account": AdminAccount, "order": AdminOrder }` |
+| `subscription.canceled` | `{ "account": AdminAccount }` |
+
+Each event moves the account's lead in the CRM pipeline: New signup, Key created, First API call, Paid, Cancelled.
+
+## 8. Changes
 Change this contract in the same PR as the code on both sides.

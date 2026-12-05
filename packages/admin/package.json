@@ -1,0 +1,11 @@
+{
+  "name": "@gumpbox-api/admin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Internal ERP and CRM: Odoo Community with the gumpbox_admin addon (ADR-023).",
+  "scripts": {
+    "check": "python3 -m compileall -q addons && python3 -c \"import glob,xml.dom.minidom as m;[m.parse(f) for f in glob.glob('addons/**/*.xml',recursive=True)]\"",
+    "up": "docker compose --env-file .env up -d",
+    "down": "docker compose down"
+  }
+}
