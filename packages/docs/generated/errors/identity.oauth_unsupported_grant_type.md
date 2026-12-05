@@ -1,6 +1,6 @@
 # `identity.oauth_unsupported_grant_type`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Grant type is not supported.**
 
@@ -27,7 +27,7 @@ Use the authorization code flow with PKCE.
 {
   "error": {
     "code": "identity.oauth_unsupported_grant_type",
-    "docs": "https://gumpbox.com/docs/errors/identity.oauth_unsupported_grant_type",
+    "docs": "https://platform.snapfzz.com/docs/errors/identity.oauth_unsupported_grant_type",
     "fix": "Use the authorization code flow with PKCE.",
     "message": "Grant type is not supported",
     "request_id": "req_0190…",

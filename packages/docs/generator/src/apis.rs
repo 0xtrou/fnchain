@@ -3,8 +3,8 @@
 
 use crate::live::{Live, Version};
 use crate::render::{Files, banner_md, pretty};
-use gbx_shared_core::{ErrorType, VERSION};
 use serde_json::{Map, Value, json};
+use snapfzz_shared_core::{ErrorType, VERSION};
 use std::collections::BTreeMap;
 
 fn credits(v: &Version) -> String {
@@ -45,7 +45,7 @@ pub fn pages(files: &mut Files, apis: &[Live]) {
             api.entry.chain,
             d.spec.version
         );
-        home.push_str("## Versions\n\nEach major version is its own product, with its own price, docs and support dates. Pin one with the `Gumpbox-Version` header; without it you get the default.\n\n| Version | Status | Tier | Credits | Released | Deprecated | Sunset |\n|---|---|---|---|---|---|---|\n");
+        home.push_str("## Versions\n\nEach major version is its own product, with its own price, docs and support dates. Pin one with the `Snapfzz-Version` header; without it you get the default.\n\n| Version | Status | Tier | Credits | Released | Deprecated | Sunset |\n|---|---|---|---|---|---|---|\n");
         for v in &api.versions {
             let date = |d: &Option<String>| d.clone().unwrap_or_else(|| "-".into());
             home.push_str(&format!(
@@ -71,7 +71,7 @@ pub fn pages(files: &mut Files, apis: &[Live]) {
 fn version_page(api: &Live, v: &Version) -> String {
     let s = &v.spec;
     let mut page = format!(
-        "# `{id}` v{m}\n\n{banner}\n{summary}.\n\n{desc}\n\n| | |\n|---|---|\n| Endpoint | `{ep}` |\n| Version | {ver} ({status}) |\n| Pin | `Gumpbox-Version: {m}` |\n| Tier | `{tier}` ({credits} credits per successful call) |\n| Released | {rel} |\n",
+        "# `{id}` v{m}\n\n{banner}\n{summary}.\n\n{desc}\n\n| | |\n|---|---|\n| Endpoint | `{ep}` |\n| Version | {ver} ({status}) |\n| Pin | `Snapfzz-Version: {m}` |\n| Tier | `{tier}` ({credits} credits per successful call) |\n| Released | {rel} |\n",
         id = s.id,
         m = v.major,
         banner = banner_md(),
@@ -170,7 +170,7 @@ pub fn openapi(apis: &[Live]) -> Value {
             "tags": [api.entry.chain.clone()],
             "x-default-version": d.spec.version, "x-credit-tier": d.cat.credit_tier, "x-credits": d.credits(),
             "x-versions": versions,
-            "parameters": [{ "name": "Gumpbox-Version", "in": "header", "required": false,
+            "parameters": [{ "name": "Snapfzz-Version", "in": "header", "required": false,
                 "description": "Major version to call. Without it the default version answers.",
                 "schema": { "type": "string", "enum": majors } }],
             "requestBody": { "required": true, "content": { "application/json": {
@@ -202,19 +202,19 @@ pub fn openapi(apis: &[Live]) -> Value {
     }
     json!({
         "openapi": "3.1.0",
-        "info": { "title": "Gumpbox API", "version": VERSION,
-            "description": "Generated from code by gbx-docs. Do not edit." },
-        "servers": [{ "url": "https://api.gumpbox.com" }],
+        "info": { "title": "Snapfzz API", "version": VERSION,
+            "description": "Generated from code by snapfzz-docs. Do not edit." },
+        "servers": [{ "url": "https://api.snapfzz.com" }],
         "security": [{ "bearer": [] }],
         "paths": paths,
         "components": { "schemas": schemas,
-            "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "description": "gbx_live_… or gbx_test_… key" } } }
+            "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "description": "snapfzz_live_… or snapfzz_test_… key" } } }
     })
 }
 
 pub fn llms(apis: &[Live]) -> String {
     let mut s = format!(
-        "# Gumpbox API\n\n> Crypto APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer gbx_live_…`. Failed calls cost no credits. Pin a major with `Gumpbox-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://gumpbox.com/docs/errors/\n\n## Live APIs\n\n"
+        "# Snapfzz API\n\n> Crypto APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://platform.snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
     );
     if apis.is_empty() {
         s.push_str("No API is live yet.\n");
@@ -227,7 +227,7 @@ pub fn llms(apis: &[Live]) -> String {
             .map(|v| format!("v{} {}", v.major, v.status()))
             .collect();
         s.push_str(&format!(
-            "- [{id}](https://gumpbox.com/docs/apis/{id}/v{m}.md): `{ep}`. {sum}. Versions: {vs}; default {ver}.\n",
+            "- [{id}](https://platform.snapfzz.com/docs/apis/{id}/v{m}.md): `{ep}`. {sum}. Versions: {vs}; default {ver}.\n",
             id = api.id(), m = d.major, ep = endpoint(api), sum = d.spec.summary, vs = majors.join(", "), ver = d.spec.version
         ));
     }

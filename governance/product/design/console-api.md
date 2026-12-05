@@ -10,15 +10,15 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 
 | Worker | Env var in `packages/web` | Local dev | Production |
 |---|---|---|---|
-| `gbx-identity-auth` | `GBX_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
-| `gbx-billing-billing` | `GBX_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
-| `gbx-usage-read` | `GBX_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
-| `gbx-gateway-gateway` (public API) | `GBX_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
+| `snapfzz-identity-auth` | `SNAPFZZ_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
+| `snapfzz-billing-billing` | `SNAPFZZ_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
+| `snapfzz-usage-read` | `SNAPFZZ_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
+| `snapfzz-gateway-gateway` (public API) | `SNAPFZZ_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
 
 - The web app calls these from **server code only** (route handlers, server actions, server components).
 - Signed-in calls send `Authorization: Bearer <session_token>`.
-- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `gbx_session`. The browser never sees the token in JavaScript.
-- `GBX_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
+- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `snapfzz_session`. The browser never sees the token in JavaScript.
+- `SNAPFZZ_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
 
 ## 2. Conventions
 
@@ -41,7 +41,7 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 | `PATCH /v1/me` | `{ "name": "Linh" }` or `{ "name": null }` | `200 { "account": Account }`. Added for the account page (`/app/account`). Name is at most 80 characters. |
 | `GET /v1/me` | — | `200 { "account": Account }` |
 | `GET /v1/keys` | — | `200 { "keys": [ApiKey] }` (newest first, revoked included) |
-| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "gbx_live_…" }`. `secret` is shown once. |
+| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "snapfzz_live_…" }`. `secret` is shown once. |
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
 
@@ -151,7 +151,7 @@ The dashboard does not call it. The docs and the home page show examples against
 
 ```bash
 curl -s https://api.<domain>/v1/evm/tx/decode \
-  -H "Authorization: Bearer $GUMPBOX_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $SNAPFZZ_KEY" -H "Content-Type: application/json" \
   -d '{"tx":"0x02f8…"}'
 ```
 
@@ -161,7 +161,7 @@ Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining`.
 
 Used only by `packages/admin`. Not called by the web app.
 
-**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `GBX_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
+**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `SNAPFZZ_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
 
 | Method and path | Response |
 |---|---|
@@ -180,7 +180,7 @@ type X402Settlement = { id: string; payer: string; chain: string; asset: string;
   amount_usd_cents: number; day: string; tx: string | null };
 ```
 
-**Webhook** (platform to Odoo): `POST {ODOO}/gumpbox/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Gumpbox-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
+**Webhook** (platform to Odoo): `POST {ODOO}/snapfzz/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Snapfzz-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
 
 | `type` | `data` |
 |---|---|

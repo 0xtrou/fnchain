@@ -1,6 +1,6 @@
 # `spending_cap_reached`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Spending cap reached.**
 
@@ -27,7 +27,7 @@ Raise or remove the cap in Billing, or wait for the next period.
 {
   "error": {
     "code": "spending_cap_reached",
-    "docs": "https://gumpbox.com/docs/errors/spending_cap_reached",
+    "docs": "https://platform.snapfzz.com/docs/errors/spending_cap_reached",
     "fix": "Raise or remove the cap in Billing, or wait for the next period.",
     "message": "Spending cap reached",
     "request_id": "req_0190…",

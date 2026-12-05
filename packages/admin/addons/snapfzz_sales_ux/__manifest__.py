@@ -1,0 +1,20 @@
+{
+    "name": "Snapfzz Sales UX",
+    "version": "19.0.1.0.0",
+    "category": "Sales/CRM",
+    "summary": "Lightning-style opportunity, pipeline and quotation screens on Odoo CRM and Sales",
+    "description": "Path bar, highlights panel, tabbed record page, pipeline cards, list filters, sales home and a quotation summary row.",
+    "author": "Snapfzz",
+    "license": "LGPL-3",
+    "depends": ["snapfzz_admin", "crm", "sale_management"],
+    "data": [
+        "views/crm_lead_form_views.xml",
+        "views/crm_lead_kanban_views.xml",
+        "views/crm_lead_list_views.xml",
+        "views/crm_lead_analysis_views.xml",
+        "views/sale_order_views.xml",
+        "views/menu.xml",
+    ],
+    "installable": True,
+    "application": False,
+}

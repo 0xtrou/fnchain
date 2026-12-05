@@ -117,7 +117,7 @@ pub struct Catalog {
 }
 
 impl ApiEntry {
-    /// Pick the version to serve. `requested` is the `Gumpbox-Version` header
+    /// Pick the version to serve. `requested` is the `Snapfzz-Version` header
     /// (`2` or `2.0.0`); `None` gives the default: highest stable, else highest beta.
     pub fn resolve_version(
         &self,

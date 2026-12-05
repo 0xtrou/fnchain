@@ -1,6 +1,6 @@
 # `evm.calldata.encode`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Encode a function call from JSON.
 
@@ -12,7 +12,7 @@ Encode a function call from JSON.
 
 ## Versions
 
-Each major version is its own product, with its own price, docs and support dates. Pin one with the `Gumpbox-Version` header; without it you get the default.
+Each major version is its own product, with its own price, docs and support dates. Pin one with the `Snapfzz-Version` header; without it you get the default.
 
 | Version | Status | Tier | Credits | Released | Deprecated | Sunset |
 |---|---|---|---|---|---|---|

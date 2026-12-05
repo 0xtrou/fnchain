@@ -2,12 +2,12 @@
 //! MCP apps. Both resolve to `KeyInfo` (account, key or connection id, mode).
 //! The gateway checks the same credential again on every `invoke`.
 
-use gbx_identity_core::errors::INVALID_TOKEN;
-use gbx_identity_core::{key_hash, key_mode, oauth};
-use gbx_shared_core::event::Mode;
-use gbx_shared_core::{ApiError, codes};
-use gbx_shared_edge::{self as edge, InternalCall};
 use serde::Deserialize;
+use snapfzz_identity_core::errors::INVALID_TOKEN;
+use snapfzz_identity_core::{key_hash, key_mode, oauth};
+use snapfzz_shared_core::event::Mode;
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_edge::{self as edge, InternalCall};
 use worker::{Env, Method, Request};
 
 #[derive(Debug, Deserialize)]
@@ -32,7 +32,7 @@ fn reject_query_credentials(req: &Request) -> Result<(), ApiError> {
         if matches!(
             k.as_str(),
             "api_key" | "apikey" | "key" | "token" | "access_token"
-        ) || v.starts_with("gbx")
+        ) || v.starts_with("snapfzz")
         {
             return Err(ApiError::invalid(
                 "query",

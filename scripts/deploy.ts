@@ -2,13 +2,14 @@
  * Production deploy (DEC-032). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
- *   bun scripts/deploy.ts <name>...  only these Workers (e.g. gbx-gateway-gateway)
+ *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
+ *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
  *
  * Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Settings and resource ids come from
  * deploy/production.json. Generated configs go to .deploy/ (gitignored).
  *
  * Secrets: a platform secret (INTERNAL_SECRET, SESSION_SECRET, KEY_PEPPER, FEEDBACK_SECRET,
- * GBX_ADMIN_TOKEN) is set on a Worker only when that Worker does not have it yet. Values are
+ * SNAPFZZ_ADMIN_TOKEN) is set on a Worker only when that Worker does not have it yet. Values are
  * generated once into .deploy/secrets.json; keep a copy in the password manager. KEY_PEPPER is
  * never regenerated once any Worker has it, because every API key hash depends on it.
  */
@@ -71,7 +72,7 @@ function productionToml(w: WorkerCfg): string {
     }
     if (t.startsWith('migrations_dir')) continue;
     if (t.startsWith('database_id')) {
-      out.push(`database_id = "${cfg.d1['gbx-core']}"`);
+      out.push(`database_id = "${cfg.d1['snapfzz-core']}"`);
       continue;
     }
     if (table === 'kv_namespaces' && t.startsWith('id =')) {
@@ -112,9 +113,9 @@ function migrate(): void {
   const conf = join(OUT, 'd1.toml');
   writeFileSync(
     conf,
-    `name = "gbx-deploy-d1"\n[[d1_databases]]\nbinding = "CORE"\ndatabase_name = "gbx-core"\ndatabase_id = "${cfg.d1['gbx-core']}"\n`,
+    `name = "snapfzz-deploy-d1"\n[[d1_databases]]\nbinding = "CORE"\ndatabase_name = "snapfzz-core"\ndatabase_id = "${cfg.d1['snapfzz-core']}"\n`,
   );
-  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'gbx-core', '--remote', '-c', conf, '--yes', ...extra]);
+  const exec = (extra: string[]) => wrangler(['d1', 'execute', 'snapfzz-core', '--remote', '-c', conf, '--yes', ...extra]);
   exec(['--command', 'CREATE TABLE IF NOT EXISTS _deploy_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)']);
   const done = new Set<string>();
   const rows = JSON.parse(exec(['--json', '--command', 'SELECT name FROM _deploy_migrations']));
@@ -140,7 +141,7 @@ function existingSecrets(name: string): Set<string> {
 function loadSecrets(peppered: boolean): Record<string, string> {
   const gen = () => randomBytes(32).toString('base64url');
   const s: Record<string, string> = existsSync(SECRETS_FILE) ? JSON.parse(readFileSync(SECRETS_FILE, 'utf8')) : {};
-  for (const k of ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'GBX_ADMIN_TOKEN']) s[k] ??= gen();
+  for (const k of ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN']) s[k] ??= gen();
   if (!s.KEY_PEPPER && !peppered) s.KEY_PEPPER = gen();
   writeFileSync(SECRETS_FILE, `${JSON.stringify(s, null, 2)}\n`, { mode: 0o600 });
   return s;
@@ -207,9 +208,13 @@ function main(): void {
   mkdirSync(OUT, { recursive: true });
   const args = process.argv.slice(2);
   if (args[0] === 'migrate') return migrate();
-  const only = new Set(args);
   const peppered = cfg.workers.some((w) => (w.secrets ?? []).includes('KEY_PEPPER') && existingSecrets(w.name).has('KEY_PEPPER'));
   const values = loadSecrets(peppered);
+  if (args[0] === 'secrets') {
+    for (const w of cfg.workers) putSecrets(w, values);
+    return;
+  }
+  const only = new Set(args);
   if (only.size === 0) migrate();
   for (const w of cfg.workers) if (only.size === 0 || only.has(w.name)) deployWorker(w, values);
   if (only.size === 0 || only.has(cfg.web.name)) deployWeb();

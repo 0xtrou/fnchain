@@ -9,11 +9,11 @@
 
 pub mod errors;
 
-use gbx_shared_core::event::{Mode, RawEvent};
-use gbx_shared_core::{ApiError, time};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
+use snapfzz_shared_core::event::{Mode, RawEvent};
+use snapfzz_shared_core::{ApiError, time};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub const MINUTE_MS: i64 = 60_000;
@@ -324,7 +324,7 @@ pub fn recent(rows: &[RecentRow]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use gbx_shared_core::event::Channel;
+    use snapfzz_shared_core::event::Channel;
 
     fn ev(id: &str, acc: &str, ts: i64, status: u16, credits: i64) -> RawEvent {
         RawEvent {

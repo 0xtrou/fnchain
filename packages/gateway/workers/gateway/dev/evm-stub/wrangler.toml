@@ -1,6 +1,6 @@
-# Dev only: stands in for gbx-evm-chain. Answers `POST /internal/call` the way
+# Dev only: stands in for snapfzz-evm-chain. Answers `POST /internal/call` the way
 # a domain Worker does, with switches for failure paths. Never deployed.
-name = "gbx-evm-chain"
+name = "snapfzz-evm-chain"
 main = "index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -10,4 +10,4 @@ workers_dev = false
 [[durable_objects.bindings]]
 name = "ACCOUNTS"
 class_name = "AccountDO"
-script_name = "gbx-billing-billing"
+script_name = "snapfzz-billing-billing"

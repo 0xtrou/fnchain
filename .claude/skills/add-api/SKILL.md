@@ -28,7 +28,7 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 
 ## 5. Register it in the engine (ADR-027)
 - Build the version with `Api::builder::<In, Out>("<id>", "1.0.0").summary(..).description(..).errors(&[..]).vectors(include_str!(..)).handler(f)`; use `.handler_async(f)` when it reads chain state through `ctx.rpc(..)`.
-- Add one `.api(..)` line to `engine()` in `packages/<chain>/core/src/lib.rs`. No route code: the Worker is `gbx_shared_edge::serve::serve(&engine(), req, env)` and the gateway routes from the catalog.
+- Add one `.api(..)` line to `engine()` in `packages/<chain>/core/src/lib.rs`. No route code: the Worker is `snapfzz_shared_edge::serve::serve(&engine(), req, env)` and the gateway routes from the catalog.
 - Add the catalog `versions` entry for the major (`status`, `credit_tier`, `released_at`) — see `catalog-update`.
 - A breaking change is a new major: a second builder with `"2.0.0"`, a new catalog version, the old one kept until sunset (ADR-025). A compatible change bumps the minor (schema changed) or patch (same schemas).
 
@@ -46,7 +46,7 @@ bun run gate   # the release gate: lines, comments, fmt, clippy, tests, catalog,
 Then call it locally with `wrangler dev` and confirm `X-Credits-Used` matches the tier.
 
 ## 8. Errors, spec and docs (ADR-020, ADR-022)
-- Every error the API can return is a registered code: declare domain codes with `gbx_shared_core::errors!` in `packages/<chain>/core/src/errors.rs` (`<chain>.<name>`, title, description, fix, retryable, since). Build errors only with `ApiError::new(&errors::X, msg)`.
+- Every error the API can return is a registered code: declare domain codes with `snapfzz_shared_core::errors!` in `packages/<chain>/core/src/errors.rs` (`<chain>.<name>`, title, description, fix, retryable, since). Build errors only with `ApiError::new(&errors::X, msg)`.
 - The engine is the spec: summary, description, types, errors and vectors come from the builder. List a new domain's `engine()` and error registry in `packages/docs/generator/src/registry.rs`.
 - `bun run docs:build` regenerates the error pages, OpenAPI, the API's per-version pages, `versions.lock.json`, `llms.txt` and the MCP data (`mcp.json`). The API appears in MCP as resource `<chain>.<area>`, action `<action>`. Commit the generated files: the release gate runs `docs:check`.
 - No file of 1,000 lines or more, no TODO-style markers (ADR-021).

@@ -1,8 +1,8 @@
 # Pricing reference
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
-From `packages/pricing/*.json` (version `97ba00f28029`).
+From `packages/pricing/*.json` (version `26f8e56867fc`).
 
 ## Plans
 

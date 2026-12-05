@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_snapfzz_workflow_list" model="ir.ui.view">
+    <field name="name">snapfzz.workflow.list</field>
+    <field name="model">snapfzz.workflow</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="name"/>
+        <field name="code"/>
+        <field name="trigger" widget="badge"/>
+        <field name="rule_model"/>
+        <field name="action"/>
+        <field name="cooldown_days"/>
+        <field name="max_per_run"/>
+        <field name="dry_run" widget="boolean_toggle"/>
+        <field name="active" widget="boolean_toggle"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_workflow_form" model="ir.ui.view">
+    <field name="name">snapfzz.workflow.form</field>
+    <field name="model">snapfzz.workflow</field>
+    <field name="arch" type="xml">
+      <form>
+        <header>
+          <button name="action_run_now" type="object" string="Run now" class="btn-primary"
+                  invisible="not active"
+                  confirm="Run this workflow now? If Dry run is off, emails and changes happen for real."/>
+          <button name="action_run_dry" type="object" string="Run as dry run" invisible="not active"/>
+        </header>
+        <sheet>
+          <widget name="web_ribbon" title="Dry run" bg_color="text-bg-warning" invisible="not dry_run"/>
+          <group>
+            <group string="Rule">
+              <field name="name"/>
+              <field name="code"/>
+              <field name="trigger"/>
+              <field name="rule_model"/>
+              <field name="active"/>
+            </group>
+            <group string="Limits">
+              <field name="dry_run"/>
+              <field name="cooldown_days"/>
+              <field name="max_per_record"/>
+              <field name="max_per_run"/>
+              <field name="credits_threshold" invisible="rule_model != 'snapfzz.account'"/>
+            </group>
+          </group>
+          <group string="Match">
+            <field name="domain" widget="text" nolabel="1" colspan="2"/>
+          </group>
+          <group string="Action">
+            <field name="action"/>
+            <field name="template_id" invisible="action != 'send_mail'" required="action == 'send_mail'"/>
+            <field name="stage_xmlid" invisible="action != 'move_stage'" required="action == 'move_stage'"/>
+            <field name="activity_summary" invisible="action != 'create_activity'" required="action == 'create_activity'"/>
+            <field name="activity_user_id" invisible="action != 'create_activity'"/>
+            <field name="tag_name" required="action == 'tag'"/>
+          </group>
+          <notebook>
+            <page string="Description" name="description">
+              <field name="description"/>
+            </page>
+            <page string="Runs" name="runs">
+              <field name="run_ids" readonly="1">
+                <list>
+                  <field name="started"/>
+                  <field name="dry_run"/>
+                  <field name="matched"/>
+                  <field name="acted"/>
+                  <field name="skipped"/>
+                  <field name="errors"/>
+                  <field name="held"/>
+                </list>
+              </field>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_workflow_search" model="ir.ui.view">
+    <field name="name">snapfzz.workflow.search</field>
+    <field name="model">snapfzz.workflow</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="name"/>
+        <field name="code"/>
+        <filter name="live" string="Live" domain="[('dry_run', '=', False)]"/>
+        <filter name="dry" string="Dry run" domain="[('dry_run', '=', True)]"/>
+        <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_snapfzz_workflow" model="ir.actions.act_window">
+    <field name="name">Workflows</field>
+    <field name="res_model">snapfzz.workflow</field>
+    <field name="view_mode">list,form</field>
+  </record>
+</odoo>

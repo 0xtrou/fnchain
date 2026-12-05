@@ -1,5 +1,5 @@
 [package]
-name = "gbx-feedback-feedback"
+name = "snapfzz-feedback-feedback"
 description = "Feedback Worker: one-time feedback URLs from every API response, reports for the signed-in account."
 edition.workspace = true
 version.workspace = true
@@ -11,9 +11,9 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-edge.workspace = true
-gbx-feedback-core.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-feedback-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

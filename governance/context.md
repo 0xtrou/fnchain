@@ -1,14 +1,14 @@
-# Gumpbox API Platform — Context
+# Snapfzz API Platform — Context
 
 One-page summary for every agent. Read it first, and update it when something durable changes. Facts are marked:
 - **[Founder]**: stated by the founder;
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
-- [Founder] A crypto API-as-a-service under Gumpbox (https://gumpbox.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
+- [Founder] A crypto API-as-a-service under Snapfzz (https://snapfzz.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
 - [Founder] **Credits and pricing:**
   - credits under exactly three plans, LITE / PRO / MAX, each with chosen benefits and gacha pulls (ADR-004);
   - x402 pay-per-call for agents.
@@ -31,12 +31,12 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
     - web wired to the real backend.
   - Proof: `bun run dev:stack` + `bun run test:e2e` passes 17 of 17 steps (sign-in → keys → checkout → calls → failed calls free → versions → feedback → draw → top-up → insufficient credits → usage → MCP).
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
-  - Merged into main on 2026-12-05. Production deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`): web on `platform.gumpbox.com` (replaces `gumpbox-console`), API on `api.gumpbox.com`, plus `auth.`, `billing.`, `usage.`, `mcp.` (DEC-032). Sign-in email through Resend (DEC-033).
+  - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): web on `platform.snapfzz.com`, API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@snapfzz.com` (DEC-033, DEC-034); it needs a Resend key scoped to snapfzz.com. The repo moves to the Snapfzz GitHub org (founder transfers it).
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
 ## Admin (ADR-023, DEC-024, DEC-025)
-- [Founder] The internal admin is Odoo Community with the `gumpbox_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
+- [Founder] The internal admin is Odoo Community with the `snapfzz_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
 - Odoo runs on the VPS behind a Cloudflare Tunnel and Access, not on Cloudflare compute (DEC-031, MEM-016).
 - Five addons in `packages/admin` (admin, theme, sales UX, revenue, workflows). They were installed and tested on a real Odoo 19 test database (28 tests pass) but have never run against the real platform: the admin API and webhook sender on the Workers do not exist yet. Sales are managed in Odoo; price definitions stay in `packages/pricing` and are synced to Odoo products (ADR-024).
 - Open web items from the platform session: version picker per API (ADR-025) and a feedback reports page (ADR-026).
@@ -64,10 +64,10 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 - [Founder] **Answers:** short and concrete, with one recommendation, not a survey of options. Ask only when blocked.
 - [Founder] **Wording:** follow the `gumpbox-wording` skill in gumpbox-hq (DEC-037 there). The founder calls hype and filler "slop": no taglines, no marketing adjectives, short sentence-case labels.
 - [Founder] **Visual taste:**
-  - Rejected the Gumpbox console design system (yellow, Binance-style) as "xấu, taste khác", and a dark terminal-style site as "kỳ cục".
+  - Rejected the Snapfzz console design system (yellow, Binance-style) as "xấu, taste khác", and a dark terminal-style site as "kỳ cục".
   - Wants a normal SaaS site, with both light and dark mode.
   - Reference: Tripo Studio for pricing and draws.
-  - The logo reuses the existing Gumpbox mark (gumpbox-hq DEC-047).
+  - The logo is the orange lightning mark from `0xtrou/snapfzz` (DEC-034), in `packages/design-system/brand`.
   - Canvas: [`product/design/README.md`](product/design/README.md).
 - [Founder] **Product taste:**
   - Functional APIs that scale with compute and logic. No detection, labelling or data moats (ADR-001).
@@ -92,14 +92,13 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 
 ## Chain heads
 - ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-033](decisions/DEC-033-email-provider-resend.md). Open: DEC-001 to DEC-014 (DEC-002 only for the product name).
+- DEC: [DEC-034](decisions/DEC-034-rebrand-to-snapfzz.md). Open: DEC-001, DEC-003 to DEC-014.
 - MEM: [MEM-017](memory/MEM-017-local-dev-stack.md).
 
 ## Open decisions (founder)
 | DEC | Question |
 |---|---|
 | [DEC-001](decisions/DEC-001-polar-account-and-entity.md) | Polar approval and the entity name |
-| [DEC-002](decisions/DEC-002-product-domain-and-name.md) | Product name (domain decided in DEC-032) |
 | [DEC-003](decisions/DEC-003-external-gpu-provider.md) | External GPU provider |
 | [DEC-004](decisions/DEC-004-rpc-providers.md) | RPC providers, two per chain |
 | [DEC-005](decisions/DEC-005-dashboard-auth.md) | Dashboard sign-in methods |

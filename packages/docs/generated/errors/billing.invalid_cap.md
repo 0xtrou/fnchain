@@ -1,6 +1,6 @@
 # `billing.invalid_cap`
 
-<!-- Generated from code by gbx-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Spending cap is not valid.**
 
@@ -27,7 +27,7 @@ Send cap_credits as a whole number of credits, or null.
 {
   "error": {
     "code": "billing.invalid_cap",
-    "docs": "https://gumpbox.com/docs/errors/billing.invalid_cap",
+    "docs": "https://platform.snapfzz.com/docs/errors/billing.invalid_cap",
     "fix": "Send cap_credits as a whole number of credits, or null.",
     "message": "Spending cap is not valid",
     "request_id": "req_0190…",

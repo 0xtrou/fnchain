@@ -1,1 +1,1 @@
-export const SESSION_COOKIE = "gbx_session";
+export const SESSION_COOKIE = "snapfzz_session";

@@ -2,9 +2,9 @@
 
 use crate::data::{Action, McpData, Resource, Ver, search};
 use crate::errors;
-use gbx_shared_core::catalog::{CHAINS, parse_major};
-use gbx_shared_core::{ApiError, ErrorDef};
 use serde_json::{Map, Value, json};
+use snapfzz_shared_core::catalog::{CHAINS, parse_major};
+use snapfzz_shared_core::{ApiError, ErrorDef};
 
 pub const LIST_RESOURCES: &str = "list_resources";
 pub const LIST_ACTIONS: &str = "list_resource_actions";
@@ -23,7 +23,7 @@ pub fn definitions() -> Value {
         {
             "name": LIST_RESOURCES,
             "title": "List resources",
-            "description": "Start here. Lists the resource groups of the Gumpbox API Platform (functional crypto APIs such as `evm.tx`). Pass `query` to rank them by what you want to do, for example \"decode a transaction\", and `chain` to keep one chain (`evm`). Next: list_resource_actions.",
+            "description": "Start here. Lists the resource groups of the Snapfzz API Platform (functional crypto APIs such as `evm.tx`). Pass `query` to rank them by what you want to do, for example \"decode a transaction\", and `chain` to keep one chain (`evm`). Next: list_resource_actions.",
             "inputSchema": { "type": "object", "properties": {
                 "query": { "type": "string", "description": "What you want to do, in plain words." },
                 "chain": { "type": "string", "description": "Keep one chain: evm, solana, ton, sui, bitcoin or multi." } },
@@ -226,7 +226,7 @@ pub struct InvokePlan {
     pub method: String,
     /// Path and query, for example `/v1/evm/tx/decode`.
     pub path: String,
-    /// Value of `Gumpbox-Version` (the major), when the caller asked for one.
+    /// Value of `Snapfzz-Version` (the major), when the caller asked for one.
     pub version: Option<String>,
     pub body: Option<Value>,
 }

@@ -1,5 +1,5 @@
 [package]
-name = "gbx-usage-read"
+name = "snapfzz-usage-read"
 description = "Read Worker: dashboard usage for the signed-in account, from the indexer's D1 aggregates."
 edition.workspace = true
 version.workspace = true
@@ -11,9 +11,9 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gbx-shared-core.workspace = true
-gbx-shared-edge.workspace = true
-gbx-usage-core.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-usage-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

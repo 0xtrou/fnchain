@@ -1,6 +1,6 @@
 [package]
-name = "gbx-evm-chain"
-description = "Worker gbx-evm-chain: runs the EVM engine (ADR-027) behind the gateway. Signed internal calls only."
+name = "snapfzz-evm-chain"
+description = "Worker snapfzz-evm-chain: runs the EVM engine (ADR-027) behind the gateway. Signed internal calls only."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
@@ -11,6 +11,6 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-gbx-shared-edge.workspace = true
-gbx-evm-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-evm-core.workspace = true
 worker.workspace = true
