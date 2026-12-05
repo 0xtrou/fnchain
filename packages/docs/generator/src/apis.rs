@@ -216,7 +216,7 @@ pub fn openapi(apis: &[Live]) -> Value {
 
 pub fn llms(apis: &[Live]) -> String {
     let mut s = format!(
-        "# Snapfzz\n\n> Crypto APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. One credit is USD 0.01; `X-Credits-Used` and `X-Credits-Remaining` are credits with up to three decimals (`0.001`). Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
+        "# Snapfzz\n\n> Blockchain APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. One credit is USD 0.01; `X-Credits-Used` and `X-Credits-Remaining` are credits with up to three decimals (`0.001`). Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
     );
     if apis.is_empty() {
         s.push_str("No API is live yet.\n");

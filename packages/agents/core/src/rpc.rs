@@ -31,7 +31,7 @@ fn result(id: Value, r: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "result": r })
 }
 
-const INSTRUCTIONS: &str = "Snapfzz: small functional crypto APIs (input to output) across EVM, Solana, TON, Sui and Bitcoin. Call list_resources first (pass `query` to search), then list_resource_actions, then get_resource_action_schema, then invoke_resource_action. Calls use credits; failed calls cost nothing. Nothing here signs: transaction APIs return unsigned transactions.";
+const INSTRUCTIONS: &str = "Snapfzz: small functional blockchain APIs (input to output). Call list_resources first (pass `query` to search), then list_resource_actions, then get_resource_action_schema, then invoke_resource_action. Calls use credits; failed calls cost nothing. Nothing here signs: transaction APIs return unsigned transactions.";
 
 fn initialize(params: &Map<String, Value>) -> Value {
     let wanted = params
