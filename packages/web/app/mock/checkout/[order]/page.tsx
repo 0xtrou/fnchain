@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { getMock } from "@/lib/api/mock";
 import { isMock } from "@/lib/env";
-import { formatNumber, formatUsd } from "@/lib/pricing";
+import { formatCredits } from "@/lib/credits";
+import { formatUsd } from "@/lib/pricing";
 import { safeNext } from "@/lib/safe-next";
 import { payMockOrder } from "./actions";
 
@@ -22,7 +23,7 @@ export default async function MockCheckout({ params, searchParams }: { params: P
       <div className="card center-card wide">
         <h1 style={{ fontSize: 24, lineHeight: "32px", fontWeight: 600 }}>Pay {formatUsd(order.total_usd_cents)}</h1>
         <p className="muted">
-          {order.kind === "topup" ? `Top-up of ${formatNumber(order.credits ?? 0)} credits` : `${(order.plan_id ?? "").toUpperCase()} plan, billed ${order.billing === "year" ? "yearly" : "monthly"}`}
+          {order.kind === "topup" ? `Top-up of ${formatCredits(order.credits ?? 0)} credits` : `${(order.plan_id ?? "").toUpperCase()} plan, billed ${order.billing === "year" ? "yearly" : "monthly"}`}
         </p>
         <p className="notice">Order {order.id} is {order.status}. No money moves in mock mode.</p>
         <form action={action}>

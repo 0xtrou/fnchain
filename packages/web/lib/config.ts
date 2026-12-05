@@ -13,8 +13,10 @@ export type PlanConfig = {
   name: string;
   highlight?: string;
   price_usd_month: number;
+  /** Whole credits a month (one credit is USD 0.01, ADR-029). */
   credits_month: number;
-  overage_usd_per_million_credits: number;
+  /** Whole USD per 1,000 credits. */
+  overage_usd_per_thousand_credits: number;
   benefit_slots: number;
   gacha_pulls_month: number;
   gacha_monthly_guarantee: string | null;
@@ -39,7 +41,8 @@ export type PromotionConfig = {
 export type TierConfig = {
   id: string;
   label: string;
-  credits: number | null;
+  /** Credits per call as a credit string ("0.005"); null when quoted. */
+  credits: string | null;
   quoted?: boolean;
   runtime: string;
 };
@@ -69,7 +72,8 @@ export type ApiEntry = {
   group: string;
   runtime: string;
   credit_tier: string;
-  credits_per_call: number | null;
+  /** Credits per call as a credit string ("0.001"); null when quoted. */
+  credits_per_call: string | null;
 };
 
 export type ApiGroup = { id: string; name_vi: string; why_vi: string };
@@ -78,13 +82,22 @@ export const plans = plansJson.plans as PlanConfig[];
 export const annual = plansJson.annual as AnnualConfig;
 export const promotions = promotionsJson.promotions as PromotionConfig[];
 export const tiers = tiersJson.tiers as TierConfig[];
-export const creditReferenceUsd = tiersJson.credit_reference_usd;
+/** USD cents one credit is worth at list price (1). */
+export const creditReferenceUsdCents: number = tiersJson.credit_reference_usd_cents;
 export const benefits = benefitsJson.benefits as BenefitConfig[];
 export const rarities = gachaJson.rarities as RarityConfig[];
 export const rewards = gachaJson.rewards as RewardConfig[];
 export const legendaryHardPity = gachaJson.pity.legendary_hard_pity;
 export const catalog = apis.apis as ApiEntry[];
 export const testMode = plansJson.test_mode as { credits_month: number; rate_limit_rps: number; tiers_allowed: string[] };
+/** Prepaid top-ups, in whole credits; the price is USD cents per 1,000 credits. */
+export const topup = plansJson.topup as {
+  min_credits: number;
+  max_credits: number;
+  step_credits: number;
+  suggested_credits: number;
+  usd_cents_per_thousand_credits: number;
+};
 export const catalogGroups = apis.groups as ApiGroup[];
 
 export function planById(id: string): PlanConfig {

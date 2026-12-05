@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { cancelSubscription, getQuote, saveCap, startCheckout, startTopup } from "@/app/app/actions";
 import type { BillingPeriod, Quote } from "@/lib/api/types";
+import { MC_PER_CREDIT, formatCredits } from "@/lib/credits";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
 import { QuoteSkeleton } from "./Skeleton";
 
+/** `credits` are whole credits a month, from config. */
 export type PlanOption = { id: string; name: string; credits: number; listMonthCents: number };
 
 export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: { plans: PlanOption[]; currentPlan: string | null; currentBilling: BillingPeriod | null; yearlyHint: string }) {
@@ -108,8 +110,9 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
   );
 }
 
+/** `options` are whole credits, from the top-up config. */
 export function TopUp({ options }: { options: number[] }) {
-  const [credits, setCredits] = useState(options[0] ?? 1_000_000);
+  const [credits, setCredits] = useState(options[0] ?? 0);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -155,9 +158,11 @@ export function TopUp({ options }: { options: number[] }) {
   );
 }
 
+/** `cap` and `overageUsed` are millicredits; the cap is edited in whole credits. */
 export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUsed: number }) {
+  const whole = cap === null ? "" : String(Math.floor(cap / MC_PER_CREDIT));
   const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(cap === null ? "" : String(cap));
+  const [value, setValue] = useState(whole);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function save(e: React.FormEvent) {
@@ -177,7 +182,7 @@ export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUse
     });
   }
   function edit() {
-    setValue(cap === null ? "" : String(cap));
+    setValue(whole);
     setError(null);
     setEditing(true);
   }
@@ -188,9 +193,9 @@ export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUse
         <button type="button" className="btn sm" onClick={edit}>Edit cap</button>
       </div>
       <div>
-        {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatNumber(cap)}</span><span className="muted"> credits a month</span></>}
+        {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatCredits(cap)}</span><span className="muted"> credits a month</span></>}
       </div>
-      <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatNumber(overageUsed)} credits. Calls stop at the cap.</div>
+      <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatCredits(overageUsed)} credits. Calls stop at the cap.</div>
       <Sheet
         open={editing}
         onClose={() => setEditing(false)}

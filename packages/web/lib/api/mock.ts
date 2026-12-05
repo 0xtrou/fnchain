@@ -1,6 +1,7 @@
 // SNAPFZZ_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
 // Draw odds, plan prices and the promotion come from the config packages, like the real service.
-import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards } from "../config";
+import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards, topup as topupConfig } from "../config";
+import { MC_PER_CREDIT, formatCredits, toMc } from "../credits";
 import { OAUTH_SCOPES } from "../oauth";
 import { now as envNow } from "../env";
 import { activePromotion, planPerks, planPrice } from "../pricing";
@@ -26,7 +27,9 @@ import type {
 } from "./types";
 
 export const MOCK_SESSION = "mock_session";
-const TOPUP_CENTS_PER_MILLION = 1200;
+// Every credit amount here is millicredits, like the backend (ADR-029). Cents per 1,000 credits
+// is cents per 1,000,000 mc.
+const TOPUP_CENTS_PER_MILLION_MC = topupConfig.usd_cents_per_thousand_credits;
 const DAY = 86_400_000;
 
 type MockOptions = { now?: () => Date; rng?: () => number };
@@ -158,7 +161,7 @@ export function createMock(opts: MockOptions = {}) {
       balance: {
         monthly: 11_204_310,
         bonus: 0,
-        prepaid: 1_000_000,
+        prepaid: 1_000_000, // millicredits: 1,000 credits
         total: 12_204_310,
         overage_used: 0,
         cap_credits: 30_000_000,
@@ -191,7 +194,7 @@ export function createMock(opts: MockOptions = {}) {
     kind: "topup",
     plan_id: null,
     credits: 5_000_000,
-    amount_usd_cents: 5 * TOPUP_CENTS_PER_MILLION,
+    amount_usd_cents: 5 * TOPUP_CENTS_PER_MILLION_MC,
     account_email_hint: "l***@acme.dev",
     expires_at: iso(2 * DAY),
     account_email: state.account.email,
@@ -257,7 +260,7 @@ export function createMock(opts: MockOptions = {}) {
         period_end: new Date(clock().getTime() + (billing === "year" ? 365 : 30) * DAY).toISOString(),
         cancel_at_period_end: false,
       };
-      b.balance.monthly = plan.credits_month;
+      b.balance.monthly = toMc(plan.credits_month);
       b.balance.total = b.balance.monthly + b.balance.bonus + b.balance.prepaid;
       b.benefits.slots = perks.slots;
       b.benefits.selected = b.benefits.selected.slice(0, perks.slots);
@@ -279,7 +282,7 @@ export function createMock(opts: MockOptions = {}) {
       total_usd_cents: price.total_cents,
       promotion_id: price.promotion_id,
       promotion_months: price.promotion_id ? price.discount_months : null,
-      credits_month: plan.credits_month,
+      credits_month: toMc(plan.credits_month),
     };
   }
 
@@ -323,7 +326,7 @@ export function createMock(opts: MockOptions = {}) {
     };
     state.pulls.unshift(pull);
     if (reward.effect.type === "credits_flat") {
-      const v = Number(reward.effect.value);
+      const v = toMc(Number(reward.effect.value));
       state.billing.balance.bonus += v;
       state.billing.balance.total += v;
     }
@@ -553,17 +556,23 @@ export function createMock(opts: MockOptions = {}) {
     },
     async topup(token, { credits }) {
       authed(token);
-      if (!Number.isInteger(credits) || credits < 100_000) {
-        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Top up at least 100,000 credits.", field: "credits" });
+      const [min, max, step] = [toMc(topupConfig.min_credits), toMc(topupConfig.max_credits), toMc(topupConfig.step_credits)];
+      if (!Number.isInteger(credits) || credits < min || credits > max || credits % step !== 0) {
+        throw new ApiError(400, {
+          type: "invalid_input",
+          code: "billing.topup_out_of_range",
+          message: `Top up between ${formatCredits(min)} and ${formatCredits(max)} credits, in steps of ${formatCredits(step)}.`,
+          field: "credits",
+        });
       }
-      const amount = Math.round((credits * TOPUP_CENTS_PER_MILLION) / 1_000_000);
+      const amount = Math.ceil((credits * TOPUP_CENTS_PER_MILLION_MC) / 1_000_000);
       const order: Order = { id: nextId("ord"), kind: "topup", status: "pending", plan_id: null, billing: null, credits, total_usd_cents: amount, created_at: iso() };
       state.orders.unshift(order);
       return { checkout_url: `/mock/checkout/${order.id}?return=${encodeURIComponent(`/app/billing?order=${order.id}`)}`, order_id: order.id, amount_usd_cents: amount };
     },
     async setCap(token, { cap_credits }) {
       authed(token);
-      if (cap_credits !== null && (!Number.isInteger(cap_credits) || cap_credits < 0)) {
+      if (cap_credits !== null && (!Number.isInteger(cap_credits) || cap_credits < 0 || cap_credits % MC_PER_CREDIT !== 0)) {
         throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a whole number of credits.", field: "cap_credits" });
       }
       state.billing.balance.cap_credits = cap_credits;
@@ -637,7 +646,7 @@ export function createMock(opts: MockOptions = {}) {
           api_id: api,
           key_id: keys[Math.floor(r() * keys.length)]?.id ?? "key_unknown",
           status: failed ? 422 : 200,
-          credits: failed ? 0 : (entry?.credits_per_call ?? 1),
+          credits: failed ? 0 : toMc(entry?.credits_per_call ?? "0.001"),
           latency_ms: 8 + Math.floor(r() * 90),
         });
         t -= Math.floor(20_000 + r() * 400_000);

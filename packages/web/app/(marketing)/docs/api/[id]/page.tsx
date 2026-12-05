@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
-import { apiById, catalog, creditReferenceUsd } from "@/lib/config";
+import { apiById, catalog, creditReferenceUsdCents } from "@/lib/config";
+import { toMc, usdForMc } from "@/lib/credits";
 import { chainName, groupName, tierName } from "@/lib/labels";
 import { API_URL } from "@/lib/site";
 
@@ -41,7 +42,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
         <div><dt>Tier</dt><dd>{tierName(api.credit_tier)}</dd></div>
         <div>
           <dt>Credits per call</dt>
-          <dd>{credits === null ? "Quoted per job" : `${credits.toLocaleString("en-US")} (about $${(credits * creditReferenceUsd).toFixed(5)})`}</dd>
+          <dd>{credits === null ? "Quoted per job" : `${credits} (${usdForMc(toMc(credits), creditReferenceUsdCents)})`}</dd>
         </div>
       </dl>
       <h2 className="docs-h2">Input and output</h2>

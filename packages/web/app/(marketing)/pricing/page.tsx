@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PricingHero, type HeroPlan } from "@/components/PricingHero";
 import { Check } from "@/components/Icons";
-import { annual, catalog, legendaryHardPity, plans, rarities, rewards, tiers } from "@/lib/config";
+import { annual, catalog, legendaryHardPity, plans, rarities, rewards, tiers, creditReferenceUsdCents } from "@/lib/config";
 import { guaranteeLabels, rarityName, rewardName, tierName } from "@/lib/labels";
 import { apisLine, decodeCalls, perkLine, planColors, planTaglines, slaLine } from "@/lib/plan-copy";
 import { formatNumber, formatUsd } from "@/lib/pricing";
@@ -20,7 +20,7 @@ export default async function PricingPage() {
     const price = prices.find((x) => x.id === p.id)!;
     const m = perkLine(p, "month");
     const y = perkLine(p, "year");
-    const sla = slaLine(p) ?? `Overage ${formatUsd(p.overage_usd_per_million_credits * 100, { whole: true })} per 1M credits`;
+    const sla = slaLine(p) ?? `Overage ${formatUsd(p.overage_usd_per_thousand_credits * 100, { whole: true })} per 1,000 credits`;
     return {
       id: p.id,
       name: p.name,
@@ -101,7 +101,7 @@ export default async function PricingPage() {
             <tbody>
               <tr className="grp"><th scope="colgroup">Usage</th><td /><td className="p" /><td /></tr>
               <Row label="Monthly credits" cells={plans.map((p) => <span key={p.id} className="num">{formatNumber(p.credits_month)}</span>)} />
-              <Row label="Overage per 1M credits" cells={plans.map((p) => <span key={p.id} className="num">{formatUsd(p.overage_usd_per_million_credits * 100)}</span>)} />
+              <Row label="Overage per 1,000 credits" cells={plans.map((p) => <span key={p.id} className="num">{formatUsd(p.overage_usd_per_thousand_credits * 100)}</span>)} />
               <Row label="Requests per second" cells={plans.map((p) => <span key={p.id} className="num">{formatNumber(p.rate_limit_rps)}</span>)} />
               <tr className="grp"><th scope="colgroup">APIs and tools</th><td /><td className="p" /><td /></tr>
               <Row label="Instant, light and document APIs" cells={plans.map((p) => <Yes key={p.id} />)} />
@@ -145,7 +145,7 @@ export default async function PricingPage() {
         <div className="card" style={{ overflow: "hidden" }}>
           <div style={{ padding: "24px 24px 16px" }} className="stack">
             <h3 className="h3">Credits per call</h3>
-            <p className="muted" style={{ fontSize: 14 }}>Charged only when a call succeeds. 1 credit is about $0.00001.</p>
+            <p className="muted" style={{ fontSize: 14 }}>Charged only when a call succeeds. 1 credit is {formatUsd(creditReferenceUsdCents)}.</p>
           </div>
           <table className="lt">
             <colgroup><col style={{ width: "30%" }} /><col /><col style={{ width: "22%" }} /></colgroup>
@@ -155,7 +155,7 @@ export default async function PricingPage() {
                 <tr key={t.id}>
                   <td style={{ fontWeight: 500 }}>{tierName(t.id)}</td>
                   <td><span className="mono muted" style={{ wordBreak: "break-all" }}>{exampleFor(t.id) ?? "—"}</span></td>
-                  <td className="r">{t.credits === null ? "Quoted" : formatNumber(t.credits)}</td>
+                  <td className="r">{t.credits === null ? "Quoted" : t.credits}</td>
                 </tr>
               ))}
             </tbody>

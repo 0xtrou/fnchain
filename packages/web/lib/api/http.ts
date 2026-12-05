@@ -1,6 +1,33 @@
 // Real client: one small typed wrapper per Worker (auth, billing, read). Server code only.
+import { creditString, toMc, toMcOrNull } from "../credits";
 import { errorFromResponse } from "./errors";
-import type { Backend } from "./types";
+import type { Backend, Balance, BillingState, Order, PayLink, Quote, Usage, UsageCall } from "./types";
+
+// The wire carries credit strings (ADR-029); the app holds millicredits. These convert replies.
+type Wire = string | number;
+type WireBalance = Omit<Balance, "monthly" | "bonus" | "prepaid" | "total" | "overage_used" | "cap_credits"> & {
+  monthly: Wire; bonus: Wire; prepaid: Wire; total: Wire; overage_used: Wire; cap_credits: Wire | null;
+};
+const balanceMc = (b: WireBalance): Balance => ({
+  ...b,
+  monthly: toMc(b.monthly),
+  bonus: toMc(b.bonus),
+  prepaid: toMc(b.prepaid),
+  total: toMc(b.total),
+  overage_used: toMc(b.overage_used),
+  cap_credits: toMcOrNull(b.cap_credits),
+});
+type WireState = Omit<BillingState, "balance" | "test_balance"> & { balance: WireBalance; test_balance: WireBalance };
+const stateMc = (s: WireState): BillingState => ({ ...s, balance: balanceMc(s.balance), test_balance: balanceMc(s.test_balance) });
+type WithCredits<T, K extends keyof T> = Omit<T, K> & { [P in K]: Wire | null };
+const quoteMc = (q: WithCredits<Quote, "credits_month">): Quote => ({ ...q, credits_month: toMc(q.credits_month ?? 0) });
+const orderMc = (o: WithCredits<Order, "credits">): Order => ({ ...o, credits: toMcOrNull(o.credits) });
+const linkMc = (l: WithCredits<PayLink, "credits">): PayLink => ({ ...l, credits: toMcOrNull(l.credits) });
+const usageMc = (u: { days: { credits: Wire }[]; by_api: { credits: Wire }[]; by_key: { credits: Wire }[]; totals: { credits: Wire } }): Usage => {
+  const c = <T extends { credits: Wire }>(x: T) => ({ ...x, credits: toMc(x.credits) });
+  return { days: u.days.map(c), by_api: u.by_api.map(c), by_key: u.by_key.map(c), totals: c(u.totals) } as Usage;
+};
+const callsMc = (r: { calls: (Omit<UsageCall, "credits"> & { credits: Wire })[] }) => ({ calls: r.calls.map((x) => ({ ...x, credits: toMc(x.credits) })) });
 
 type Init = { method?: string; token?: string; body?: unknown };
 
@@ -51,21 +78,28 @@ export function createHttpBackend(o: Origins): Backend {
     updateConnection: (token, id, body) => auth(`/v1/connections/${enc(id)}`, { method: "PATCH", token, body }),
     revokeConnection: (token, id) => auth(`/v1/connections/${enc(id)}`, { method: "DELETE", token }),
 
-    payLink: (t) => bill(`/v1/pay/${enc(t)}`),
+    payLink: async (t) => linkMc(await bill(`/v1/pay/${enc(t)}`)),
     payCheckout: (t) => bill(`/v1/pay/${enc(t)}/checkout`, { method: "POST" }),
 
-    billing: (token) => bill("/v1/billing", { token }),
-    quote: (token, body) => bill("/v1/billing/quote", { method: "POST", token, body }),
-    checkout: (token, body) => bill("/v1/billing/checkout", { method: "POST", token, body }),
-    topup: (token, body) => bill("/v1/billing/topup", { method: "POST", token, body }),
-    setCap: (token, body) => bill("/v1/billing/cap", { method: "PUT", token, body }),
-    cancel: (token) => bill("/v1/billing/cancel", { method: "POST", token }),
-    orders: (token) => bill("/v1/billing/orders", { token }),
-    setBenefits: (token, body) => bill("/v1/benefits", { method: "PUT", token, body }),
+    billing: async (token) => stateMc(await bill("/v1/billing", { token })),
+    quote: async (token, body) => quoteMc(await bill("/v1/billing/quote", { method: "POST", token, body })),
+    checkout: async (token, body) => {
+      const r = await bill<{ checkout_url: string; order_id: string; quote: WithCredits<Quote, "credits_month"> }>("/v1/billing/checkout", { method: "POST", token, body });
+      return { ...r, quote: quoteMc(r.quote) };
+    },
+    topup: (token, { credits }) => bill("/v1/billing/topup", { method: "POST", token, body: { credits: creditString(credits) } }),
+    setCap: async (token, { cap_credits }) =>
+      stateMc(await bill("/v1/billing/cap", { method: "PUT", token, body: { cap_credits: cap_credits === null ? null : creditString(cap_credits) } })),
+    cancel: async (token) => stateMc(await bill("/v1/billing/cancel", { method: "POST", token })),
+    orders: async (token) => {
+      const r = await bill<{ orders: WithCredits<Order, "credits">[] }>("/v1/billing/orders", { token });
+      return { orders: r.orders.map(orderMc) };
+    },
+    setBenefits: async (token, body) => stateMc(await bill("/v1/benefits", { method: "PUT", token, body })),
     pull: (token, body) => bill("/v1/draws/pull", { method: "POST", token, body }),
     drawHistory: (token) => bill("/v1/draws/history", { token }),
 
-    usage: (token, q) => read(`/v1/usage?days=${q.days}&mode=${q.mode}`, { token }),
-    usageCalls: (token, q) => read(`/v1/usage/calls?limit=${q.limit}&mode=${q.mode}`, { token }),
+    usage: async (token, q) => usageMc(await read(`/v1/usage?days=${q.days}&mode=${q.mode}`, { token })),
+    usageCalls: async (token, q) => callsMc(await read(`/v1/usage/calls?limit=${q.limit}&mode=${q.mode}`, { token })),
   };
 }

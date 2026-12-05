@@ -7,6 +7,7 @@ import { backend, sessionToken } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import { SESSION_COOKIE } from "@/lib/api/session";
 import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, Pull, Quote } from "@/lib/api/types";
+import { toMc } from "@/lib/credits";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string; field?: string };
 
@@ -90,14 +91,16 @@ export async function startCheckout(plan_id: string, billing: BillingPeriod): Pr
   if (!r.ok) return r;
   redirect(r.data.checkout_url);
 }
+/** Top up `credits` whole credits. */
 export async function startTopup(credits: number): Promise<Result<never>> {
-  const r = await run((api, t) => api.topup(t, { credits }));
+  const r = await run((api, t) => api.topup(t, { credits: toMc(credits) }));
   if (!r.ok) return r;
   redirect(r.data.checkout_url);
 }
 
+/** Set the overage cap in whole credits, or null for no cap. */
 export async function saveCap(cap_credits: number | null): Promise<Result<BillingState>> {
-  const r = await run((api, t) => api.setCap(t, { cap_credits }));
+  const r = await run((api, t) => api.setCap(t, { cap_credits: cap_credits === null ? null : toMc(cap_credits) }));
   if (r.ok) refresh();
   return r;
 }
