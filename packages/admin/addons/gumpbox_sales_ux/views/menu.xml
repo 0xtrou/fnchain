@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_gx_sales_home" name="Sales home" parent="gumpbox_admin.menu_gumpbox_root"
+            action="action_gx_sales_home" sequence="1"/>
+  <menuitem id="menu_gx_leads_by_source" name="Leads by source" parent="gumpbox_admin.menu_gumpbox_root"
+            action="action_gx_leads_by_source" sequence="2"/>
+  <menuitem id="menu_gx_won_revenue" name="Won revenue by month" parent="gumpbox_admin.menu_gumpbox_root"
+            action="action_gx_won_revenue" sequence="3"/>
+  <menuitem id="menu_gx_leads" name="All leads" parent="gumpbox_admin.menu_gumpbox_root"
+            action="action_gx_leads" sequence="5"/>
+</odoo>
