@@ -54,13 +54,17 @@ fn web_origin(env: &Env) -> String {
 }
 
 fn redirect(to: &str) -> Result<Response, ApiError> {
+    // Built by hand: Response::redirect has immutable headers, and the edge adds its own afterwards.
     let url = Url::parse(to).map_err(edge::internal("redirect url"))?;
-    let mut res = Response::redirect_with_status(url, 302).map_err(edge::internal("redirect"))?;
-    let h = res.headers_mut();
-    h.set("Cache-Control", "no-store")
+    let h = worker::Headers::new();
+    h.set("Location", url.as_str())
+        .and_then(|_| h.set("Cache-Control", "no-store"))
         .and_then(|_| h.set("Referrer-Policy", "no-referrer"))
         .map_err(edge::internal("header"))?;
-    Ok(res)
+    Ok(Response::empty()
+        .map_err(edge::internal("redirect"))?
+        .with_status(302)
+        .with_headers(h))
 }
 
 fn to_signin_error(env: &Env, message: &str) -> Result<Response, ApiError> {
