@@ -3,7 +3,7 @@ import Link from "next/link";
 import { SignInForm } from "@/components/SignInForm";
 import { SocialSignIn, type SocialLink } from "@/components/SocialSignIn";
 import { backend } from "@/lib/api";
-import { isMock, origin } from "@/lib/env";
+import { isMock } from "@/lib/env";
 import { Logo } from "@/components/Logo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { safeNext } from "@/lib/safe-next";
@@ -27,7 +27,7 @@ async function socialLinks(next: string): Promise<SocialLink[]> {
   const start = (id: string) =>
     isMock()
       ? `/mock/social/${id}${q}`
-      : `${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${id}/start${q}`;
+      : `/auth/social/${id}${q}`;
   return PROVIDERS.filter((p) => on[p.id]).map((p) => ({
     ...p,
     href: start(p.id),
