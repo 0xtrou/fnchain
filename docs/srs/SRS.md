@@ -198,6 +198,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-GA-7** Odds and reward lists shown in the UI are rendered from the same config the server uses.
 
 ### 3.8 Agent channel
+- **FR-AG-0** Agents are the primary user: every API is discoverable through `search_apis` / `GET /v1/search`, described by `describe_api`, and callable by `call_api`, from the MCP server, the CLI and HTTP ([ADR-0012](../decisions/0012-agent-first-mcp-and-llm-search.md)). Design: [`docs/design/phase-0-technical-design.md`](../design/phase-0-technical-design.md).
 - **FR-AG-1** A remote **MCP server** (Rust, on Workers) exposes catalog APIs as tools, generated from `apis.json` and the Rust schemas. Tool names use the API id (`solana.tx.decode`).
 - **FR-AG-2** MCP authenticates with an API key or OAuth; calls are metered like HTTP calls.
 - **FR-AG-3** **x402** pay-per-call for keyless requests on `instant` and `light` tiers: the gateway answers `402` with a USDC payment requirement, verifies payment, then serves the call. x402 price is roughly 10× plan price per credit; the response includes a hint to subscribe.
@@ -207,7 +208,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-UI-2** Docs site: generated API reference (OpenAPI), guides per chain, SDK docs.
 - **FR-UI-3** Dashboard: sign up / sign in, API keys (create, roll, revoke), usage charts by API and day, credit balance and cap, plan and billing, benefit selection, gacha machine with pull history and pity counter, webhooks (create, test, delivery log), job list, quotes.
 - **FR-UI-4** The gacha UI animates results returned by the server and shows odds from config (FR-GA-7). It shows no extra rules text beyond odds, guarantees and pity.
-- **FR-UI-5** Vietnamese and English UI; Vietnamese is the default for VN visitors.
+- **FR-UI-5** English UI by default for all visitors; Vietnamese is an optional locale later ([ADR-0013](../decisions/0013-international-market-english-first.md)). Copy follows the `gumpbox-wording` skill (gumpbox-hq, DEC-037).
 - **FR-UI-6** Admin console (role-gated): accounts, manual credit grants, refunds, abuse suspensions, config preview.
 
 ### 3.10 Billing and payments
@@ -319,9 +320,9 @@ Header `X-Gumpbox-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 | Phase | Content | Exit criteria |
 |---|---|---|
 | 0. Foundation | Monorepo, CI, gateway Worker skeleton, auth, Account DO, ledger, error format, OpenAPI generation, Next.js app shell | Test key can call a stub API, credits debited, dashboard shows usage |
-| 1. MVP APIs | Section 3.3 set, plans + billing, benefits, gacha, TS SDK, docs | 16 APIs live with golden vectors; first paying customers |
+| 1. MVP APIs + agent path | Section 3.3 set, plans + billing, benefits, gacha, TS SDK, docs; MCP server, LLM search, CLI, `llms.txt` ([ADR-0012](../decisions/0012-agent-first-mcp-and-llm-search.md)) | 16 APIs live with golden vectors; first paying customers |
 | 2. Jobs | Queues/Workflows, uploads, webhooks, Browser Run (PDF), Containers; ledger/tax, Merkle, compile, NFT preview | Job APIs with refund on failure, webhook retries |
-| 3. Agents | MCP server, x402 | An agent can discover and call APIs and pay per call |
+| 3. Agents | x402 pay per call, MCP OAuth polish | An agent without an account can pay per call |
 | 4. GPU and ZK | Quotes, external GPU pool, vanity/CREATE2/CREATE3, zkLogin prover, ZK proving | Quoted jobs end to end |
 | 5. Breadth | Remaining catalog APIs by volume rank | Catalog coverage ≥ 80% |
 

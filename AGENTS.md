@@ -10,10 +10,11 @@ Guide for any coding agent (Claude Code, Codex, Cursor, others) working in this 
 ## Read before you start
 1. [`memory/owner-preferences.md`](memory/owner-preferences.md) — what the owner wants and has rejected. **Every session.**
 2. [`docs/srs/SRS.md`](docs/srs/SRS.md) — requirements with stable IDs (`FR-*`, `NFR-*`).
-3. [`docs/decisions/`](docs/decisions/README.md) — ADRs. Don't contradict an Accepted ADR without writing a new one.
-4. [`docs/catalog/apis.json`](docs/catalog/apis.json) — every API (id, endpoint, tier, runtime). Human view: [`docs/catalog/README.md`](docs/catalog/README.md).
-5. [`config/pricing/`](config/pricing) — plans, credit tiers, benefits, gacha.
-6. [`memory/open-questions.md`](memory/open-questions.md) — don't guess these; ask the owner.
+3. [`docs/design/`](docs/design/README.md) — Phase 0 technical design and UI direction.
+4. [`docs/decisions/`](docs/decisions/README.md) — ADRs. Don't contradict an Accepted ADR without writing a new one.
+5. [`docs/catalog/apis.json`](docs/catalog/apis.json) — every API (id, endpoint, tier, runtime). Human view: [`docs/catalog/README.md`](docs/catalog/README.md).
+6. [`config/pricing/`](config/pricing) — plans, credit tiers, benefits, gacha.
+7. [`memory/open-questions.md`](memory/open-questions.md) — don't guess these; ask the owner.
 
 ## Hard rules
 1. **Stack** ([ADR-0005](docs/decisions/0005-stack-rust-backend-nextjs-frontend.md)): backend code is **Rust** (`workers-rs` on Cloudflare, Rust containers). Frontend is **Next.js** (TypeScript). Everything else is **TypeScript** — no `.js`/`.mjs` files.
@@ -75,7 +76,7 @@ Requires Node ≥ 22.6, pnpm 10, Rust stable with the `wasm32-unknown-unknown` t
 - TypeScript: `strict: true`, ESM, no `any` without a comment explaining why.
 - Commits: Conventional Commits (`feat(solana): add tx decode`), reference requirement IDs when relevant (`FR-CR-3`).
 - Branches: `feat/<area>-<short>`; small PRs, one API or one platform feature each.
-- Docs: English in the repo; product UI copy Vietnamese-first + English.
+- Docs: English in the repo. Product UI copy is English-first ([ADR-0013](docs/decisions/0013-international-market-english-first.md)) and follows the `gumpbox-wording` skill in gumpbox-hq (DEC-037): plain SaaS words, no hype, short sentence-case labels.
 
 ## When you finish
 - Tests, `pnpm catalog:check`, `pnpm config:check` pass.

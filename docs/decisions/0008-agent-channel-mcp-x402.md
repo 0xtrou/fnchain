@@ -1,6 +1,6 @@
 # 0008. Agents reach us through MCP and x402
 
-- Status: Accepted
+- Status: Superseded by 0012
 - Date: 2026-12-03
 
 ## Context

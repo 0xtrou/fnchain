@@ -1,6 +1,10 @@
 # Owner preferences
 
-- **Language**: the owner writes in Vietnamese and is addressed as "anh" (the assistant calls itself "em"). Reply to the owner in Vietnamese. Repo docs and code are in English; user-facing product copy is Vietnamese-first with English.
+- **Language**: the owner writes in Vietnamese and is addressed as "anh" (the assistant calls itself "em"). Reply to the owner in Vietnamese. Repo docs, code and product copy are in English: the market is international (2026-12-05, ADR-0013).
+- **AI-first** (2026-12-05): agents use the service; the UI is for humans to watch and pay. "Pay dễ dàng cho human, sử dụng dịch vụ dễ dàng cho agent." Every flow must work for an agent without a web page; every payment must be one step for a person (agent hands them a `pay_url`).
+- **Agent-first** (2026-12-05): "easy for agent first". MCP, CLI and LLM search over the catalog come first; connecting an agent must be very simple (ADR-0012).
+- **Wording**: follow the `gumpbox-wording` skill (gumpbox-hq `.claude/skills/gumpbox-wording`, DEC-037). The owner calls hype and filler "slop": no taglines, no marketing adjectives, short sentence-case labels.
+- **Visual taste**: rejected the Gumpbox console design system (yellow, Binance-style) for this product as "xấu, taste khác". Working direction: dark developer tool, Geist + Geist Mono, one accent (UI canvas in `docs/design/README.md`), pending approval.
 - **Style**: wants concrete recommendations, not surveys of options. Short answers. Ask only when blocked.
 - **Product taste**:
   - Wants **functional APIs** (input → output) that scale with compute and logic. Rejects detection, labelling and data-moat products.
