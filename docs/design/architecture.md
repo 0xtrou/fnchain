@@ -161,7 +161,11 @@ It no longer takes per-request calls, so the ~1,000 req/s per-object limit stops
 | `usage_minute`, `usage_day`, adjustments | `indexer` | Iceberg billing tables + D1 read shards |
 | Job lifecycle | `jobs` | `JobDO` per job; raw job events to `raw_events` |
 
-- **Basin Pipelines has no workers-rs binding** (checked 2026-12-05). Rust calls the HTTP ingest endpoint. A thin TypeScript ingest Worker with the native binding is the fallback, and it needs the owner's OK (Q-15).
+- **Basin Pipelines has no typed binding in workers-rs** (checked 2026-12-05). The gateway still calls the native binding from Rust:
+  - read it from `env` as a `JsValue`, and call its `send()` through a small `wasm-bindgen` extern;
+  - this is a spike in Phase 0.
+
+  If the spike fails, Rust posts to the HTTP ingest endpoint instead. No TypeScript Worker is planned.
 - **Basin SQL limits are not verified yet** (its limits page was missing on 2026-12-05). If it cannot aggregate a window within a minute, the fallback transport is sharded Queues `events-0..7`: the indexer aggregates batches in memory and writes the raw rows to R2 itself.
 
 ### 4.1 Chain data on R2 (ADR-0016)
@@ -219,7 +223,7 @@ Assume 5,000 API calls/s at peak and 20,000 active accounts.
 | ID | Item | Plan |
 |---|---|---|
 | R-6 | D1 read replication is still beta | Dashboard reads work without it (primary only); turn it on when GA |
-| R-7 | No Basin Pipelines binding in workers-rs | HTTP ingest from Rust; TS ingest Worker only with owner OK |
+| R-7 | No typed Basin Pipelines binding in workers-rs | Call the binding through a `wasm-bindgen` extern (Phase 0 spike); fallback: HTTP ingest from Rust |
 | R-8 | No DO point-in-time-restore API in workers-rs | Resolved by ADR-0016: the AccountDO is rebuilt from the D1 ledger |
 | R-9 | Leases and delayed settlement move correctness into the gateway and the indexer | Property tests: leases never exceed the balance plus the cap; settlement is idempotent; recomputing a window gives the same result; the daily reconciliation diff is 0 in a soak test |
 | R-11 | A raw event is lost (Pipelines and the fallback Queue both fail) | The call goes unbilled, which errs toward the customer. `events_lost` alert. Target < 0.001% |

@@ -37,4 +37,4 @@ Details in [`docs/design/architecture.md`](../design/architecture.md) §3.
   - the per-request `reserve`/`commit` in the Phase 0 design §3–§4.
 - Open:
   - Basin SQL limits are not verified. The fallback is sharded Queues aggregated in memory.
-  - There is no Pipelines binding in workers-rs (HTTP ingest; TypeScript ingest Worker only with owner OK, Q-15).
+  - There is no typed Pipelines binding in workers-rs. Rust calls the binding through a `wasm-bindgen` extern (Phase 0 spike), with HTTP ingest as the fallback.
