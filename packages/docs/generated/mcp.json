@@ -288,6 +288,7 @@
           "description": "Builds calldata from a function signature or JSON ABI and JSON arguments. Integers are decimal strings, addresses and bytes are 0x hex, tuples and arrays are JSON arrays. Returns the selector and the canonical signature too.",
           "errors": [
             "evm.invalid_abi",
+            "evm.type_too_complex",
             "evm.abi_args_mismatch",
             "evm.invalid_hex",
             "evm.invalid_address",
@@ -384,6 +385,7 @@
               "deprecated_at": null,
               "errors": [
                 "evm.invalid_abi",
+                "evm.type_too_complex",
                 "evm.abi_args_mismatch",
                 "evm.invalid_hex",
                 "evm.invalid_address",
@@ -930,6 +932,7 @@
             "evm.invalid_address",
             "evm.invalid_signature",
             "evm.invalid_typed_data",
+            "evm.type_too_complex",
             "evm.forbidden_secret",
             "evm.abi_args_mismatch"
           ],
@@ -1079,6 +1082,7 @@
                 "evm.invalid_address",
                 "evm.invalid_signature",
                 "evm.invalid_typed_data",
+                "evm.type_too_complex",
                 "evm.forbidden_secret",
                 "evm.abi_args_mismatch"
               ],
@@ -1235,6 +1239,7 @@
             "evm.invalid_hex",
             "evm.invalid_address",
             "evm.invalid_abi",
+            "evm.type_too_complex",
             "evm.abi_args_mismatch",
             "evm.forbidden_secret"
           ],
@@ -1439,6 +1444,7 @@
                 "evm.invalid_hex",
                 "evm.invalid_address",
                 "evm.invalid_abi",
+                "evm.type_too_complex",
                 "evm.abi_args_mismatch",
                 "evm.forbidden_secret"
               ],
@@ -1961,8 +1967,10 @@
           "errors": [
             "evm.invalid_hex",
             "evm.tx_decode_failed",
+            "evm.too_many_authorizations",
             "evm.invalid_signature",
             "evm.invalid_abi",
+            "evm.type_too_complex",
             "evm.calldata_decode_failed"
           ],
           "example": {
@@ -2358,8 +2366,10 @@
               "errors": [
                 "evm.invalid_hex",
                 "evm.tx_decode_failed",
+                "evm.too_many_authorizations",
                 "evm.invalid_signature",
                 "evm.invalid_abi",
+                "evm.type_too_complex",
                 "evm.calldata_decode_failed"
               ],
               "example": {

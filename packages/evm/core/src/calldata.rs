@@ -72,6 +72,7 @@ pub fn encode_v1() -> Api {
         .description("Builds calldata from a function signature or JSON ABI and JSON arguments. Integers are decimal strings, addresses and bytes are 0x hex, tuples and arrays are JSON arrays. Returns the selector and the canonical signature too.")
         .errors(&[
             &errors::INVALID_ABI,
+            &errors::TYPE_TOO_COMPLEX,
             &errors::ABI_ARGS_MISMATCH,
             &errors::INVALID_HEX,
             &errors::INVALID_ADDRESS,
