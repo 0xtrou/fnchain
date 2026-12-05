@@ -86,17 +86,17 @@ Mỗi lần đăng nhập hay xác thực là một lượt gọi. Là cửa và
 | `sui.sig.verify` | `POST /v1/sui/sig/verify` | Sui: verify chữ ký đa scheme | sui | ed25519, secp256k1/r1, passkey, multisig, zkLogin → hợp lệ | ●●●○○ | ⚡ <5 ms | 1 | worker | RPC, JWKS | ✅ 6 scheme chữ ký; zkLogin cần JWKS và epoch on-chain | — |
 | `sui.zklogin.address` | `POST /v1/sui/zklogin/address` | Sui: địa chỉ zkLogin | sui | JWT (iss, sub, aud) + salt → địa chỉ Sui | ●●●○○ | ⚡ <5 ms | 1 | worker | JWKS | — | — |
 | `sui.zklogin.prove` | `POST /v1/sui/zklogin/prove (job)` | Sui: zkLogin prover | sui | JWT + ephemeral key + salt → ZK proof | ●●●○○ | 🔥 container | 500 | container | CT, JWKS | ✅ Prover Groth16 nặng RAM và CPU, khóa JWKS của Google/Apple xoay vòng liên tục | — |
-| `multi.vrf` | `POST /v1/crypto/vrf/prove, /verify` | VRF ngẫu nhiên kiểm chứng | multi | seed → số ngẫu nhiên + proof | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
+| `multi.vrf` | `POST /v1/vrf/prove, /verify` | VRF ngẫu nhiên kiểm chứng | multi | seed → số ngẫu nhiên + proof | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
 | `evm.proof.verify` | `POST /v1/evm/proof/verify` | Verify proof (MPT, storage, ZK) | evm | proof → hợp lệ hay không | ●●○○○ | 🔸 5–100 ms | 5 | worker | RPC | — | — |
 | `multi.zk.prove` | `POST /v1/zk/prove (job)` | ZK proving | multi | circuit (Circom, Noir, SP1) + input → proof | ●●○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Phải vận hành đội GPU; mỗi hệ proof (Circom, Noir, SP1) một toolchain riêng | — |
 | `bitcoin.sig.verify` | `POST /v1/bitcoin/sig/verify` | BTC: verify BIP-322 | bitcoin | message + chữ ký → địa chỉ, hợp lệ | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
 | `sui.multisig.address` | `POST /v1/sui/multisig/address` | Sui: địa chỉ multisig | sui | public key + trọng số + ngưỡng → địa chỉ | ●○○○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `multi.timelock.encrypt` | `POST /v1/crypto/timelock/encrypt, /decrypt` | Timelock encryption | multi | thông điệp + thời điểm → bản mã chỉ mở được sau đó (drand) | ●○○○○ | 🔸 5–100 ms | 5 | worker | DR | — | — |
-| `evm.bls.aggregate` | `POST /v1/crypto/bls/aggregate` | Gộp chữ ký BLS | evm | danh sách chữ ký → chữ ký gộp + verify | ●○○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
+| `multi.timelock.encrypt` | `POST /v1/timelock/encrypt, /decrypt` | Timelock encryption | multi | thông điệp + thời điểm → bản mã chỉ mở được sau đó (drand) | ●○○○○ | 🔸 5–100 ms | 5 | worker | DR | — | — |
+| `evm.bls.aggregate` | `POST /v1/evm/bls/aggregate` | Gộp chữ ký BLS | evm | danh sách chữ ký → chữ ký gộp + verify | ●○○○○ | 🔸 5–100 ms | 5 | worker | — | — | — |
 
 ## 5. Hình ảnh và lan truyền (`viz`)
 
-Sàn, bot Telegram, app trading dùng để kéo người dùng mới. Gắn trực tiếp với tăng trưởng.
+Sàn, bot Telegram, app ví dùng để kéo người dùng mới. Gắn trực tiếp với tăng trưởng.
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -126,14 +126,14 @@ Biến bytes thành JSON đọc được. Giá mỗi lượt thấp nhưng volum
 | `evm.codec.rlp-ssz` | `POST /v1/evm/codec/rlp, /ssz` | RLP / SSZ encode-decode | evm | dữ liệu ↔ RLP, SSZ | ●●○○○ | ⚡ <5 ms | 1 | worker | — | — | v1 stable |
 | `bitcoin.xpub.derive` | `POST /v1/bitcoin/xpub/derive` | xpub → địa chỉ hàng loạt | bitcoin | xpub + path + khoảng index → hàng triệu địa chỉ | ●●○○○ | 🔸 5–100 ms | 5 | queue-r2 | — | — | — |
 
-## 7. Phân phối và airdrop (`dist`)
+## 7. Phân phối theo lô (`dist`)
 
-Theo đợt, mỗi job lớn và trả tiền cao. Dự án launch, airdrop, NFT.
+Theo đợt, mỗi job lớn và trả tiền cao. Dự án phát hành, phân phối theo danh sách, NFT.
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `solana.cnft.verify` | `POST /v1/solana/cnft/verify` | Solana: leaf hash / proof cNFT | solana | dữ liệu cNFT + proof → hợp lệ | ●●●○○ | ⚡ <5 ms | 1 | worker | — | — | — |
-| `evm.merkle.airdrop` | `POST /v1/evm/merkle/airdrop (job)` | Merkle airdrop EVM | evm | CSV hàng triệu dòng → root + proof từng ví | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
+| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | Merkle distribution EVM | evm | CSV hàng triệu dòng → root + proof từng ví | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
 | `solana.merkle.distributor` | `POST /v1/solana/merkle/distributor (job)` | Solana: merkle distributor | solana | CSV → root + proof theo format Jito / Meteora | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |
 | `sui.walrus.encode` | `POST /v1/sui/walrus/encode (job)` | Sui: Walrus file → blob ID | sui | file → erasure coding → blob ID + phần đã mã hóa | ●●○○○ | 🔶 0.1–5 s | 50 | container | CT, ST | — | — |
 | `multi.ipfs.car` | `POST /v1/ipfs/car (job)` | File → CID / CAR | multi | file lớn → CID, CAR sẵn sàng upload IPFS | ●●○○○ | 🔶 0.1–5 s | 50 | queue-r2 | — | — | — |

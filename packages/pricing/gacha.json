@@ -149,11 +149,11 @@
     {
       "id": "merkle_1",
       "rarity": "epic",
-      "name": "1 free Merkle airdrop",
-      "name_vi": "1 đợt Merkle airdrop miễn phí",
+      "name": "1 free Merkle distribution",
+      "name_vi": "1 đợt Merkle distribution miễn phí",
       "effect": {
         "type": "free_jobs",
-        "api": "evm.merkle.airdrop",
+        "api": "evm.merkle.distribution",
         "jobs": 1
       },
       "list_value_usd": 99
@@ -213,7 +213,7 @@
       "grants": [
         { "type": "credits_flat", "value": 10000000 },
         { "type": "free_jobs", "api": "multi.tax.report", "jobs": 1 },
-        { "type": "free_jobs", "api": "evm.merkle.airdrop", "jobs": 1 },
+        { "type": "free_jobs", "api": "evm.merkle.distribution", "jobs": 1 },
         { "type": "benefit_trial", "benefit": "priority_queue", "days": 30 }
       ]
     }

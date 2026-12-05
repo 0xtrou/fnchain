@@ -92,7 +92,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 
 ## Chain heads
 - ADR: [ADR-027](adrs/ADR-027-api-engine-factory-builder.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-038](decisions/DEC-038-sign-in-methods.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- DEC: [DEC-039](decisions/DEC-039-infrastructure-wording.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
 - MEM: [MEM-019](memory/MEM-019-polar-production-setup.md).
 
 ## Open decisions (founder)
