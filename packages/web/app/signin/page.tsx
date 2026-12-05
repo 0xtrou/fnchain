@@ -34,6 +34,16 @@ async function socialLinks(next: string): Promise<SocialLink[]> {
   }));
 }
 
+/** The only texts `?error=` can show. Unknown keys show nothing. */
+const SIGNIN_ERRORS: Record<string, string> = {
+  invalid_link: "This sign-in link is not valid or has expired. Request a new one.",
+  failed: "Could not sign you in. Try again.",
+  cancelled: "Sign-in was cancelled.",
+  expired: "Sign-in took too long. Try again.",
+  unavailable: "That sign-in option is not available right now.",
+  no_email: "The provider did not share a verified email address.",
+};
+
 export default async function SignInPage({
   searchParams,
 }: {
@@ -62,7 +72,7 @@ export default async function SignInPage({
           </h1>
           <SocialSignIn links={links} next={next} />
           <div className="auth-or">or</div>
-          <SignInForm next={next} initialError={sp.error} />
+          <SignInForm next={next} initialError={sp.error ? SIGNIN_ERRORS[sp.error] : undefined} />
         </div>
         <p
           className="muted"

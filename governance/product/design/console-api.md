@@ -35,7 +35,7 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 
 | Method and path | Body | Response |
 |---|---|---|
-| `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev`, so local sign-in works without email. |
+| `POST /v1/auth/magic-link` | `{ "email": "a@b.com", "next": "/app" }` | `200 { "sent": true, "dev_link": "http://…/auth/callback?token=…" }`. `dev_link` is only present when the Worker runs with `ENVIRONMENT=dev` and `DEV_MODE=1`, so local sign-in works without email. Besides the 5 links an hour per email, one address may ask for 10 an hour (`429 identity.email_rate_limited`). `next` must be a same-site path: it is replaced by `/app` when it has a second leading slash, a backslash, a control or non-ASCII character, or is longer than 200 characters. |
 | `POST /v1/auth/verify` | `{ "token": "…" }` | `200 { "session_token": "…", "expires_at": "…", "account": Account, "new_account": true }` |
 | `GET /v1/auth/providers` | — | `200 { "providers": { "google": bool, "apple": bool, "x": bool } }`. A provider is `true` when all its secrets are set. The sign-in page shows only those buttons. |
 | `GET /v1/auth/social/{google\|apple\|x}/start?next=/app` | — | `302` to the provider's authorize URL (state, PKCE, nonce stored in D1 for 10 minutes, single use). Unknown provider: `404 route_not_found`. Provider not configured: `302` to `{WEB_ORIGIN}/signin?error=…`. |
@@ -53,7 +53,7 @@ Google, Apple and X only vouch for a verified email. The account is the one with
 
 - Google: OIDC. The `id_token` is checked against Google's JWKS (RS256) for `iss`, `aud`, `exp`, `nonce` and `email_verified`.
 - Apple: `form_post` response mode (the callback also accepts `POST`). The client secret is an ES256 JWT signed with the team's `.p8` key. The `id_token` is checked against Apple's JWKS. Apple's token endpoint does not document PKCE, so Apple gets state and nonce only.
-- X: OAuth 2.0 with PKCE and scopes `users.read tweet.read users.email`, then `GET /2/users/me?user.fields=confirmed_email`. No confirmed email means the sign-in fails with a message.
+- X: OAuth 2.0 with PKCE and scopes `users.read tweet.read users.email`, then `GET /2/users/me?user.fields=confirmed_email`. No confirmed email means the sign-in fails. A failed social sign-in redirects to `/signin?error=<key>` with one of `cancelled`, `expired`, `unavailable`, `no_email`, `failed`; the web app owns the texts, and any other value shows nothing. Passkey sign-in requires user verification (`user_verification: "required"`; the authenticator data must carry the UV flag).
 
 Redirect URIs to register with each provider (`OAUTH_ISSUER` is the auth Worker's public origin; locally `http://127.0.0.1:8788`):
 
@@ -95,7 +95,9 @@ The MCP server (ADR-022) is an OAuth 2.1 resource server. When a client such as 
 | `DELETE /v1/connections/{id}` | — | `200 { "connection": Connection }` (with `revoked_at` set). Its tokens stop working at once. |
 
 ```ts
-type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean; redirect_host: string;
+type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean;
+  client_kind: "dcr" | "cimd"; warning: string | null; // set when the app registered itself: shown on the consent page
+  redirect_host: string;
   scopes: { id: string; label: string; description: string }[] };
 type Connection = { id: string; client_id: string; client_name: string; scopes: string[];
   daily_limit_usd_cents: number | null; spent_today_usd_cents: number;

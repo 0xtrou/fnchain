@@ -18,6 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { join, resolve } from 'node:path';
+import { assertProduction } from './deploy-guard';
 
 const ROOT = resolve(import.meta.dir, '..');
 const OUT = join(ROOT, '.deploy');
@@ -149,7 +150,13 @@ function loadSecrets(peppered: boolean): Record<string, string> {
   return s;
 }
 
+/** Dev mode must never reach production (M1): checked before anything is built or set. */
+function guard(w: WorkerCfg): void {
+  assertProduction(w.name, w.vars, [...(w.secrets ?? []), ...Object.keys(w.from_env ?? {})], productionToml(w));
+}
+
 function putSecrets(w: WorkerCfg, values: Record<string, string>): void {
+  guard(w);
   const have = existingSecrets(w.name);
   for (const k of w.secrets ?? []) {
     if (have.has(k)) continue;
@@ -170,6 +177,7 @@ function putSecrets(w: WorkerCfg, values: Record<string, string>): void {
 
 function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
   const dir = join(ROOT, w.dir);
+  guard(w);
   log(`building ${w.name}`);
   run(['worker-build', '--release'], dir);
   const conf = join(OUT, `${w.name}.toml`);
@@ -188,6 +196,7 @@ function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
 function deployWeb(): void {
   const web = cfg.web;
   const dir = join(ROOT, web.dir);
+  for (const k of Object.keys(web.vars)) if (/^DEV_/.test(k)) throw new Error(`${web.name}: ${k} is a dev-only setting and cannot be deployed`);
   log(`building ${web.name}`);
   run(['bun', 'run', 'sync:brand'], dir);
   run(['bunx', 'opennextjs-cloudflare', 'build'], dir);

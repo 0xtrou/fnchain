@@ -102,7 +102,10 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> worker::Result<Response
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let path = req.path();
-    let result = route(&req, &env, &path, &rid).await;
+    let result = match edge::check_environment(&env) {
+        Ok(()) => route(&req, &env, &path, &rid).await,
+        Err(e) => Err(e),
+    };
     let (status, code) = match &result {
         Ok(r) => (r.status_code(), None),
         Err(e) => (e.status(), Some(e.code())),
@@ -113,7 +116,7 @@ async fn fetch(req: Request, env: Env, _ctx: Context) -> worker::Result<Response
         json!({ "method": req.method().to_string(), "path": path, "status": status, "code": code,
             "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
-    edge::respond(result, &rid)
+    edge::respond(result, DOMAIN, &rid)
 }
 
 async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Response, ApiError> {

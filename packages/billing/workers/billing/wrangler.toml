@@ -7,7 +7,6 @@ workers_dev = false
 command = "worker-build --release"
 
 [vars]
-ENVIRONMENT = "dev"
 WEB_ORIGIN = "http://127.0.0.1:3000"
 BILLING_ORIGIN = "http://127.0.0.1:8789"
 POLAR_API_BASE = "https://sandbox-api.polar.sh"

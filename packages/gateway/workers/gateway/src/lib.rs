@@ -12,7 +12,6 @@ use snapfzz_gateway_core::account::{credits_after, settle};
 use snapfzz_gateway_core::event::{Finished, channel, raw_event};
 use snapfzz_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
 use snapfzz_shared_core::event::Channel;
-use snapfzz_shared_core::internal;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, VERSION, codes};
 use snapfzz_shared_edge as edge;
@@ -54,7 +53,7 @@ async fn forward_feedback(req: Request, env: &Env, rid: &str) -> worker::Result<
         Ok(r) => r,
         Err(e) => {
             let err = ApiError::upstream(format!("feedback: {e}"));
-            let mut res = edge::error(&err, rid)?;
+            let mut res = edge::error(&err, DOMAIN, rid)?;
             add_cors(&mut res)?;
             return Ok(res);
         }
@@ -166,10 +165,15 @@ async fn api_call(
     rid: String,
     started: i64,
 ) -> worker::Result<Response> {
+    if let Err(e) = edge::check_environment(&env) {
+        let mut res = edge::error(&e, DOMAIN, &rid)?;
+        add_cors(&mut res)?;
+        return Ok(res);
+    }
     let feedback_secret = match edge::secret(&env, "FEEDBACK_SECRET") {
         Ok(s) => s,
         Err(e) => {
-            let mut res = edge::error(&e, &rid)?;
+            let mut res = edge::error(&e, DOMAIN, &rid)?;
             add_cors(&mut res)?;
             return Ok(res);
         }
@@ -177,28 +181,35 @@ async fn api_call(
     let origin = origin(&req, &env);
     let method = req.method().to_string();
     let path = req.path();
-    let signed = req
-        .headers()
-        .get(internal::HEADER)
-        .ok()
-        .flatten()
-        .zip(edge::secret(&env, "INTERNAL_SECRET").ok())
-        .is_some_and(|(h, s)| internal::verify(&s, started, &method, &path, &h));
+    let colo = req.cf().map(|c| c.colo()).unwrap_or_default();
+
+    let mut trace = Trace::default();
+    let outcome = call::run(&mut req, &env, &rid, &mut trace).await;
+    // The signature covers the body, so it can only be checked once it was read.
     let channel = channel(
         req.headers()
             .get("X-Snapfzz-Channel")
             .ok()
             .flatten()
             .as_deref(),
-        signed,
+        trace.internal_signed,
     );
-    let colo = req.cf().map(|c| c.colo()).unwrap_or_default();
-
-    let mut trace = Trace::default();
-    let outcome = call::run(&mut req, &env, &rid, &mut trace).await;
     let (status, mut body, api_version) = match outcome {
         Ok(Success { body, api_version }) => (200, body, api_version),
-        Err(Failure { status, body }) => (status, body, None),
+        Err(Failure {
+            status,
+            body,
+            detail,
+        }) => {
+            if let Some(detail) = detail {
+                edge::log(
+                    DOMAIN,
+                    "error_detail",
+                    json!({ "request_id": rid, "detail": detail }),
+                );
+            }
+            (status, body, None)
+        }
     };
     let error_code = body
         .pointer("/error/code")
@@ -221,7 +232,9 @@ async fn api_call(
     let (credits_used, credits_remaining) = match &trace.reservation {
         Some(h) => {
             let (used, remaining) = credits_after(h, settle(trace.upstream_status));
-            (used, Some(remaining))
+            // The balance is only for connections granted `usage`.
+            let may_see = trace.account.as_ref().is_none_or(|a| a.allows("usage"));
+            (used, may_see.then_some(remaining))
         }
         None => (0, None),
     };
@@ -286,7 +299,7 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
         }
         _ if path.starts_with("/v1/") => api_call(req, env, &ctx, rid, started).await,
         _ => {
-            let mut res = edge::error(&ApiError::of(&codes::ROUTE_NOT_FOUND), &rid)?;
+            let mut res = edge::error(&ApiError::of(&codes::ROUTE_NOT_FOUND), DOMAIN, &rid)?;
             add_cors(&mut res)?;
             Ok(res)
         }

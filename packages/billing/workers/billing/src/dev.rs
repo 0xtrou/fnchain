@@ -7,6 +7,8 @@ use crate::{provider, push, webhooks};
 use serde_json::{Value, json};
 use snapfzz_billing_core::errors::{DEV_PAYMENTS_OFF, ORDER_NOT_PAYABLE};
 use snapfzz_billing_core::polar;
+use snapfzz_billing_core::quote::{Billing, renewal_floor_cents};
+use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::time::rfc3339;
 use snapfzz_shared_core::{ApiError, ApiResult, codes};
 use snapfzz_shared_edge::{self as edge};
@@ -95,7 +97,11 @@ fn order_event(o: &OrderRow, reason: &str) -> Value {
         "data": {
             "id": format!("dev_po_{}", o.id),
             "billing_reason": reason,
+            "net_amount": o.total_usd_cents,
             "total_amount": o.total_usd_cents,
+            "tax_amount": 0,
+            "currency": "usd",
+            "checkout_id": o.provider_ref,
             "subscription_id": (o.kind == "subscription").then(|| format!("dev_sub_{}", o.account_id)),
             "metadata": { "order_id": o.id, "account_id": o.account_id, "kind": o.kind,
                 "plan_id": o.plan_id, "billing": o.billing, "credits": o.credits },
@@ -143,14 +149,15 @@ pub async fn renew(env: &Env, account: &str) -> ApiResult<Value> {
     let s = store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
-    let plan = snapfzz_shared_core::pricing::Pricing::get()
-        .plan(&s.plan_id)
-        .map_or(0, |p| p.price_usd_month * 100);
+    let plan = Billing::parse(&s.billing)
+        .and_then(|b| renewal_floor_cents(Pricing::get(), &s.plan_id, b, s.promotion_id.as_deref()))
+        .unwrap_or(0);
     let n = edge::now_ms();
     let body = json!({
         "type": "order.paid",
         "data": { "id": format!("dev_cycle_{account}_{n}"), "billing_reason": "subscription_cycle",
-            "total_amount": plan, "subscription_id": s.provider_ref,
+            "net_amount": plan, "total_amount": plan, "tax_amount": 0, "currency": "usd",
+            "subscription_id": s.provider_ref,
             "metadata": { "account_id": account }, "customer": { "external_id": account } }
     });
     deliver(env, &format!("dev_evt_cycle_{account}_{n}"), &body).await

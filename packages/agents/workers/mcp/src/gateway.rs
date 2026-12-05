@@ -33,11 +33,19 @@ pub async fn invoke(
     };
     let headers = Headers::new();
     let set = |k: &str, v: &str| headers.set(k, v).map_err(edge::internal("header"));
-    // The signature covers the path without the query, as the gateway verifies it.
-    let signed_path = plan.path.split('?').next().unwrap_or(&plan.path);
+    // The signature covers the path, the query and the body, as the gateway verifies it.
+    let (signed_path, query) = internal::split_query(&plan.path);
+    let payload = plan.body.as_ref().map(Value::to_string).unwrap_or_default();
     set(
         internal::HEADER,
-        &internal::sign(&secret, edge::now_ms(), method.as_ref(), signed_path),
+        &internal::sign(
+            &secret,
+            edge::now_ms(),
+            method.as_ref(),
+            signed_path,
+            query,
+            payload.as_bytes(),
+        ),
     )?;
     set("Authorization", &format!("Bearer {token}"))?;
     set("Content-Type", "application/json")?;
@@ -49,8 +57,8 @@ pub async fn invoke(
     }
     let mut init = RequestInit::new();
     init.with_method(method).with_headers(headers);
-    if let Some(b) = &plan.body {
-        init.with_body(Some(b.to_string().into()));
+    if plan.body.is_some() {
+        init.with_body(Some(payload.into()));
     }
     let url = format!("https://gateway.internal{}", plan.path);
     let req = Request::new_with_init(&url, &init).map_err(edge::internal("request"))?;

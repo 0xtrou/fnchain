@@ -10,7 +10,7 @@ use alloy_primitives::{Address, B256, Signature, eip191_hash_message};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, ApiResult};
+use snapfzz_shared_core::{ApiError, ApiResult, networks};
 use snapfzz_shared_engine::{Api, Ctx};
 
 /// What was signed.
@@ -144,6 +144,14 @@ async fn is_valid_1271(
 }
 
 pub async fn verify(input: VerifyInput, ctx: Ctx) -> ApiResult<VerifyOutput> {
+    if let Some(n) = input.network.as_deref()
+        && !networks::is_allowed(n)
+    {
+        return Err(ApiError::invalid(
+            "network",
+            "Unsupported network. Send one of the supported networks, for example `evm:1`.",
+        ));
+    }
     util::reject_key_like("signature", &input.signature, &[])?;
     let sig = util::hex_bytes("signature", &input.signature)?;
     let hash = digest(&input)?;
@@ -217,4 +225,54 @@ pub fn verify_v1() -> Api {
         ])
         .vectors(include_str!("../../vectors/evm.sig.verify.v1.json"))
         .handler_async(verify)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn run(input: Value) -> ApiResult<Value> {
+        let e = crate::engine();
+        futures::executor::block_on(async {
+            e.dispatch("evm.sig.verify", 1, input, Ctx::pure())
+                .await
+                .map(|(v, _)| v)
+        })
+    }
+
+    fn base(network: Value) -> Value {
+        json!({
+            "kind": "hash",
+            "message": format!("0x{}", "11".repeat(32)),
+            "signature": format!("0x{}", "22".repeat(65)),
+            "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "network": network,
+        })
+    }
+
+    /// L8: a network name is checked against the list before it can name a secret.
+    #[test]
+    fn unlisted_networks_are_refused_before_any_node_call() {
+        for bad in [
+            "EVM:1",
+            "evm-1",
+            "evm:1 ",
+            "internal_secret",
+            "evm:999999",
+            "../x",
+        ] {
+            let e = run(base(json!(bad))).unwrap_err();
+            assert_eq!(e.code(), "invalid_input", "{bad:?}");
+            assert_eq!(e.field.as_deref(), Some("network"), "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn a_listed_network_reaches_the_node_port() {
+        // `Ctx::pure()` has no node, so a listed network gets as far as the RPC
+        // and fails there, not at validation.
+        let e = run(base(json!("evm:1"))).unwrap_err();
+        assert_ne!(e.field.as_deref(), Some("network"));
+    }
 }

@@ -12,7 +12,7 @@ const LIMITS: { label: string; cents: number | null }[] = [
   { label: "No limit", cents: null },
 ];
 
-export function ConsentForm({ params, clientName, scopes, verified, host }: { params: OAuthParams; clientName: string; scopes: { id: string; label: string; description: string }[]; verified: boolean; host: string }) {
+export function ConsentForm({ params, clientName, scopes, verified, warning, host }: { params: OAuthParams; clientName: string; scopes: { id: string; label: string; description: string }[]; verified: boolean; warning: string | null; host: string }) {
   const [limit, setLimit] = useState<number | null>(500);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -56,7 +56,7 @@ export function ConsentForm({ params, clientName, scopes, verified, host }: { pa
       </fieldset>
       {!verified && (
         <p className="notice warn-box" role="note">
-          This app is not verified. After you allow, you go to <b className="mono">{host}</b>.
+          {warning ?? "This app is not verified."} After you allow, you go to <b className="mono">{host}</b>.
         </p>
       )}
       {error && <p className="form-error" role="alert">{error}</p>}

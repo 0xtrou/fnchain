@@ -7,7 +7,6 @@ workers_dev = false
 command = "worker-build --release"
 
 [vars]
-ENVIRONMENT = "dev"
 
 # Node URLs are secrets: RPC_<NETWORK> (evm:1 -> RPC_EVM_1). See .dev.vars.example.
 
