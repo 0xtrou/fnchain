@@ -1,0 +1,43 @@
+name = "gbx-gateway-gateway"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+ENVIRONMENT = "dev"
+# Origin that feedback URLs are built on (ADR-026).
+API_ORIGIN = "http://127.0.0.1:8787"
+# A domain Worker that does not answer in this time counts as a failed call.
+UPSTREAM_TIMEOUT_MS = "30000"
+
+[[kv_namespaces]]
+binding = "KEYS"
+id = "gbx-keys"
+
+[[queues.producers]]
+binding = "EVENTS"
+queue = "gbx-raw-events"
+
+# The AccountDO class is exported by the billing Worker.
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "AccountDO"
+script_name = "gbx-billing-billing"
+
+[[services]]
+binding = "AUTH"
+service = "gbx-identity-auth"
+
+[[services]]
+binding = "FEEDBACK"
+service = "gbx-feedback-feedback"
+
+[[services]]
+binding = "CHAIN_EVM"
+service = "gbx-evm-chain"
+
+[observability]
+enabled = true
