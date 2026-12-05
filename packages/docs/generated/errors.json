@@ -335,6 +335,54 @@
       "status": 429,
       "title": "Too many sign-in emails",
       "type": "rate_limited"
+    },
+    {
+      "code": "feedback.invalid_token",
+      "description": "The token in the feedback URL is malformed, was not issued by us, or was altered.",
+      "docs": "https://gumpbox.com/docs/errors/feedback.invalid_token",
+      "fix": "Use the `X-Feedback-Url` header (or `error.feedback_url`) of the response you want to report, unchanged.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Feedback link is not valid",
+      "type": "unauthorized"
+    },
+    {
+      "code": "feedback.expired",
+      "description": "Feedback links work for 7 days after the request.",
+      "docs": "https://gumpbox.com/docs/errors/feedback.expired",
+      "fix": "Make the call again and use the new response's feedback URL, or report through the dashboard.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 410,
+      "title": "Feedback link expired",
+      "type": "gone"
+    },
+    {
+      "code": "feedback.already_submitted",
+      "description": "A feedback URL works once. A report for this request is already stored.",
+      "docs": "https://gumpbox.com/docs/errors/feedback.already_submitted",
+      "fix": "Make the call again to get a new feedback URL if you have another report.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Feedback already sent for this request",
+      "type": "conflict"
+    },
+    {
+      "code": "feedback.secret_detected",
+      "description": "The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report was not saved and the feedback link still works.",
+      "docs": "https://gumpbox.com/docs/errors/feedback.secret_detected",
+      "fix": "Remove the secret from `message` and `expected`, then send the report again. Describe the problem without credentials.",
+      "owner": "feedback",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Report contains something that looks like a secret",
+      "type": "invalid_input"
     }
   ],
   "shape": "FR-GW-5",
