@@ -93,7 +93,7 @@ Last updated: 2026-12-05. Rebranded to Snapfzz (DEC-034). MVP started (DEC-020):
 
 ## Chain heads
 - ADR: [ADR-028](adrs/ADR-028-account-do-in-its-own-worker.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-041](decisions/DEC-041-product-name-snapfzz.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- DEC: [DEC-043](decisions/DEC-043-https-on-every-host.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
 - MEM: [MEM-021](memory/MEM-021-polar-sandbox-payment-e2e.md).
 
 ## Open decisions (founder)
