@@ -12,11 +12,12 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
         ("identity", gbx_identity_core::errors::ALL),
         ("usage", gbx_usage_core::errors::ALL),
         ("agents", gbx_agents_core::errors::ALL),
+        ("evm", gbx_evm_core::errors::ALL),
         ("feedback", gbx_feedback_core::errors::ALL),
     ]
 }
 
 /// One API engine per API domain (ADR-027).
 pub fn engines() -> Vec<Result<Engine, String>> {
-    Vec::new()
+    vec![Ok(gbx_evm_core::engine())]
 }

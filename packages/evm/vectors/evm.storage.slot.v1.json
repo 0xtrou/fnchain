@@ -1,0 +1,173 @@
+[
+  {
+    "input": {
+      "base_slot": "0",
+      "path": [
+        {
+          "key": "0x000000000000000000000000000000000000dEaD",
+          "key_type": "address",
+          "op": "mapping"
+        }
+      ]
+    },
+    "name": "erc20-balance-of-owner",
+    "output": {
+      "slot": "0x44ad89ba62b98ff34f51403ac22759b55759460c0bb5521eb4b6ee3cff49cf83",
+      "steps": [
+        {
+          "op": "mapping",
+          "slot": "0x44ad89ba62b98ff34f51403ac22759b55759460c0bb5521eb4b6ee3cff49cf83"
+        }
+      ]
+    },
+    "source": "balances mapping at slot 0, key an address: keccak256(pad32(address) . pad32(0)). Cross-checked with an independent keccak implementation."
+  },
+  {
+    "input": {
+      "base_slot": "1",
+      "path": [
+        {
+          "key": "0x000000000000000000000000000000000000dEaD",
+          "key_type": "address",
+          "op": "mapping"
+        },
+        {
+          "key": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+          "key_type": "address",
+          "op": "mapping"
+        }
+      ]
+    },
+    "name": "erc20-allowance-nested",
+    "output": {
+      "slot": "0xb4c14d71275dcdcce4f51d6a88bf9bdfec0ff35b4818b3fcea4905ed8cefbcd3",
+      "steps": [
+        {
+          "op": "mapping",
+          "slot": "0xb34209a263f6c38fe55f099e9e70f9d67e93982480ff3234a5e0108028ad164d"
+        },
+        {
+          "op": "mapping",
+          "slot": "0xb4c14d71275dcdcce4f51d6a88bf9bdfec0ff35b4818b3fcea4905ed8cefbcd3"
+        }
+      ]
+    },
+    "source": "allowances mapping(address => mapping(address => uint256)) at slot 1. Cross-checked."
+  },
+  {
+    "input": {
+      "base_slot": "3",
+      "path": [
+        {
+          "index": "2",
+          "op": "dynamic_array"
+        }
+      ]
+    },
+    "name": "dynamic-array-element",
+    "output": {
+      "slot": "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85d",
+      "steps": [
+        {
+          "op": "dynamic_array",
+          "slot": "0xc2575a0e9e593c00f959f8c92f12db2869c3395a3b0502d05e2516446f71f85d"
+        }
+      ]
+    },
+    "source": "uint256[] at slot 3, element 2: keccak256(pad32(3)) + 2. Cross-checked."
+  },
+  {
+    "input": {
+      "base_slot": "5",
+      "path": [
+        {
+          "key": "gumpbox",
+          "key_type": "string",
+          "op": "mapping"
+        },
+        {
+          "offset": "2",
+          "op": "struct"
+        }
+      ]
+    },
+    "name": "struct-in-mapping-by-string",
+    "output": {
+      "slot": "0x95bd47d1a52b79a7e6238f2cad8ab62d9e8744d52fd7a57c2fca029e42b84ccd",
+      "steps": [
+        {
+          "op": "mapping",
+          "slot": "0x95bd47d1a52b79a7e6238f2cad8ab62d9e8744d52fd7a57c2fca029e42b84ccb"
+        },
+        {
+          "op": "struct",
+          "slot": "0x95bd47d1a52b79a7e6238f2cad8ab62d9e8744d52fd7a57c2fca029e42b84ccd"
+        }
+      ]
+    },
+    "source": "mapping(string => Struct) at slot 5, member at offset 2. Cross-checked."
+  },
+  {
+    "input": {
+      "base_slot": "7",
+      "path": [
+        {
+          "index": "3",
+          "op": "fixed_array"
+        }
+      ]
+    },
+    "name": "fixed-array-element",
+    "output": {
+      "slot": "0x000000000000000000000000000000000000000000000000000000000000000a",
+      "steps": [
+        {
+          "op": "fixed_array",
+          "slot": "0x000000000000000000000000000000000000000000000000000000000000000a"
+        }
+      ]
+    },
+    "source": "uint256[4] at slot 7, element 3 is slot 10."
+  },
+  {
+    "input": {
+      "base_slot": "0x10"
+    },
+    "name": "no-path",
+    "output": {
+      "slot": "0x0000000000000000000000000000000000000000000000000000000000000010",
+      "steps": []
+    },
+    "source": "An empty path returns the base slot."
+  },
+  {
+    "error": "evm.invalid_number",
+    "input": {
+      "base_slot": "0",
+      "path": [
+        {
+          "element_slots": 4,
+          "index": "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+          "op": "fixed_array"
+        }
+      ]
+    },
+    "name": "index-overflow",
+    "source": "Input check: index * element_slots exceeds 256 bits."
+  },
+  {
+    "error": "evm.invalid_abi",
+    "input": {
+      "base_slot": "0",
+      "path": [
+        {
+          "key": "1",
+          "key_type": "uintt",
+          "op": "mapping"
+        }
+      ]
+    },
+    "name": "unknown-key-type",
+    "source": "Input check."
+  }
+]
