@@ -46,7 +46,7 @@ class TestWorkflowEngine(TransactionCase):
         return self.env["gumpbox.workflow"].create(vals)
 
     def _mail_count(self):
-        return self.env["mail.mail"].search_count([("email_to", "like", "@wftest.example")])
+        return self.env["mail.mail"].search_count([("recipient_ids.email", "like", "@wftest.example")])
 
     # ---- Domain validation ----
 
