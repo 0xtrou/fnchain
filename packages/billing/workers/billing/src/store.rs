@@ -657,7 +657,14 @@ pub struct DrawRow {
 }
 
 /// Save new counters and the pulls made, in one transaction, only if nobody
-/// else changed the counters since `version`.
+/// else changed the counters since `version`. Returns whether this call won.
+///
+/// The pulls are inserted first, each only while the counters still have the
+/// version this call read, and the counters are bumped last. A D1 batch is one
+/// transaction, so a second call that read the same version finds the version
+/// moved by then: it inserts no pull and its update matches no row. (With the
+/// bump first, the loser's inserts would see the winner's new version and
+/// pass, so one pull paid for several draws.)
 pub async fn save_draws(
     db: &D1Database,
     account: &str,
@@ -667,22 +674,8 @@ pub async fn save_draws(
     now: i64,
 ) -> ApiResult<bool> {
     let best = st.period_best.map(|b| b as i64);
-    let mut stmts = vec![d1::stmt(
-        db,
-        "UPDATE draw_state SET pity = ?2, pulls_carried = ?3, pulls_current = ?4, period_best = ?5, \
-         version = version + 1, updated_at = ?6 WHERE account_id = ?1 AND version = ?7",
-        &[
-            account.into(),
-            st.pity.into(),
-            st.pulls_carried.into(),
-            st.pulls_current.into(),
-            best.into(),
-            now.into(),
-            version.into(),
-        ],
-    )?];
+    let mut stmts = Vec::with_capacity(pulls.len() + 1);
     for p in pulls {
-        // Only inserted when the update above matched (the version moved on by one).
         stmts.push(d1::stmt(
             db,
             "INSERT INTO draw (id, account_id, period_start, rarity, reward_id, pity_before, pity_after, guaranteed, applied, created_at) \
@@ -697,13 +690,44 @@ pub async fn save_draws(
                 p.pity_after.into(),
                 (p.guaranteed as i64).into(),
                 now.into(),
-                (version + 1).into(),
+                version.into(),
             ],
         )?);
     }
+    stmts.push(d1::stmt(
+        db,
+        "UPDATE draw_state SET pity = ?2, pulls_carried = ?3, pulls_current = ?4, period_best = ?5, \
+         version = version + 1, updated_at = ?6 WHERE account_id = ?1 AND version = ?7",
+        &[
+            account.into(),
+            st.pity.into(),
+            st.pulls_carried.into(),
+            st.pulls_current.into(),
+            best.into(),
+            now.into(),
+            version.into(),
+        ],
+    )?);
     d1::batch(db, stmts).await?;
-    let (_, v) = draw_state(db, account).await?;
-    Ok(v == version + 1)
+    // The inserts are all or nothing, so the first pull says who won.
+    Ok(match pulls.first() {
+        Some(first) => draw_exists(db, &first.id).await?,
+        None => false,
+    })
+}
+
+async fn draw_exists(db: &D1Database, id: &str) -> ApiResult<bool> {
+    #[derive(Deserialize)]
+    struct N {
+        n: i64,
+    }
+    let n: Option<N> = d1::first(
+        db,
+        "SELECT COUNT(*) AS n FROM draw WHERE id = ?1",
+        &[id.into()],
+    )
+    .await?;
+    Ok(n.is_some_and(|n| n.n > 0))
 }
 
 /// Overwrite the draw counters (a new period's grant).
