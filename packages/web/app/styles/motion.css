@@ -4,7 +4,11 @@
 /* Enter: a section fades in and rises a few pixels. The final frame is transform: none, so nothing keeps a containing block. */
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-main > *, .app-main > :not(.sk-root), .center-main > * { animation: rise-in var(--t-slow) var(--ease) backwards; }
+/* Public pages only rise, without the fade: text that starts at opacity 0 is not painted until the
+   animation runs, which pushes the largest paint (PageSpeed LCP) behind the scripts. */
+@keyframes rise-only { from { transform: translateY(6px); } to { transform: none; } }
+main > * { animation: rise-only var(--t-slow) var(--ease) backwards; }
+.app-main > :not(.sk-root), .center-main > * { animation: rise-in var(--t-slow) var(--ease) backwards; }
 .draws-body > * { animation: rise-in var(--t-slow) var(--ease) backwards; }
 .sk-root .draws-body > * { animation: none; }
 
