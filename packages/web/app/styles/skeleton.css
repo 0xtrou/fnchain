@@ -1,0 +1,21 @@
+/* Loading skeletons (components/Skeleton.tsx). They reuse the real layout classes; these rules only paint the placeholders. */
+:root { --sk: color-mix(in srgb, var(--ink) 8%, var(--bg)); --sk-hi: color-mix(in srgb, var(--ink) 7%, transparent); }
+.sk-root { display: contents; }
+.sk, .sk-t, .sk-ink { background-color: var(--sk); position: relative; overflow: hidden; }
+.sk { display: block; flex: none; border-radius: 6px; }
+.sk.c { border-radius: 50%; }
+/* Text placeholders: a bar that sits on the text line, so the line keeps the height of real text. */
+.sk-t { display: inline-block; height: 0.72em; vertical-align: middle; border-radius: 4px; max-width: 100%; }
+/* Known text, painted over: same wrapping and size as the real string. */
+.sk-ink { color: transparent; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; user-select: none; background-clip: border-box; }
+.sk::after, .sk-t::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--sk-hi), transparent); animation: sk-shimmer 1.4s var(--ease, ease-out) infinite;
+}
+@keyframes sk-shimmer { to { transform: translateX(100%); } }
+.sk-bars { align-items: flex-end; }
+.sk-bars > .sk { flex: 1; min-width: 4px; border-radius: 3px 3px 0 0; }
+@media (max-width: 640px) { .sk-bars > .sk { min-width: 0; } .conn .sk.conn-btn { margin-left: 56px; } }
+.sk-pcard { aspect-ratio: 5 / 7; width: 100%; border-radius: 14px; background-color: #1a1a1a; }
+.sk-pcard::after { background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.06), transparent); }
+@media (prefers-reduced-motion: reduce) { .sk::after, .sk-t::after { animation: none; display: none; } }

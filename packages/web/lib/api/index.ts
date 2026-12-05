@@ -6,13 +6,13 @@ import { redirect } from "next/navigation";
 import { isMock, origin } from "../env";
 import { isApiError } from "./errors";
 import { createHttpBackend } from "./http";
-import { getMock } from "./mock";
+import { getMock, withMockDelay } from "./mock";
 import type { Backend } from "./types";
 
 export { SESSION_COOKIE } from "./session";
 
 export function backend(): Backend {
-  if (isMock()) return getMock().backend;
+  if (isMock()) return withMockDelay(getMock().backend);
   return createHttpBackend({ auth: origin("SNAPFZZ_AUTH_ORIGIN"), billing: origin("SNAPFZZ_BILLING_ORIGIN"), read: origin("SNAPFZZ_READ_ORIGIN") });
 }
 
