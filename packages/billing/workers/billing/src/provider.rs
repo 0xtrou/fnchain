@@ -116,6 +116,10 @@ async fn polar_checkout(
             "plan_id": order.plan_id, "billing": order.billing, "credits": order.credits,
         },
     });
+    // Polar metadata values must be strings, numbers or booleans: a top-up has no plan or period.
+    if let Some(meta) = body["metadata"].as_object_mut() {
+        meta.retain(|_, v| !v.is_null());
+    }
     if order.kind == "topup" {
         body["amount"] = json!(order.total_usd_cents);
     }
