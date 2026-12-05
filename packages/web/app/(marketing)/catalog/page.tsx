@@ -9,7 +9,7 @@ export default function CatalogPage() {
   const rows: CatalogRow[] = catalog.map((a) => ({
     id: a.id,
     endpoint: a.endpoint,
-    // The catalog descriptions are Vietnamese for now. English fields are an open item.
+    // apis.json has only Vietnamese names (name_vi).
     summary: a.name_vi,
     chain: a.chain,
     chainLabel: chainName(a.chain),

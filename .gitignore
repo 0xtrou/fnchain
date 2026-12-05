@@ -33,3 +33,5 @@ out/
 
 # Agent worktrees
 .claude/worktrees/
+build/
+.dev-state/
