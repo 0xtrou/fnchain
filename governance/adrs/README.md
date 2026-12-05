@@ -39,3 +39,6 @@ Template:
 | [ADR-020](ADR-020-error-codes-and-docs-from-code.md) | Error codes (`type` + `code`) from registries in code; OpenAPI, API pages, error knowledge base, `llms.txt` and pricing tables generated from code and checked | Accepted |
 | [ADR-021](ADR-021-local-release-gate.md) | Husky release gate on merge into main (not CI); files under 1,000 lines; no unfinished-code markers | Accepted |
 | [ADR-022](ADR-022-mcp-four-discovery-tools.md) | MCP server: four tools (`list_resources`, `list_resource_actions`, `get_resource_action_schema`, `invoke_resource_action`), data generated from code | Accepted |
+| [ADR-023](ADR-023-api-versions-as-products.md) | Each major version of an API is a product (own price, docs, dates); at most three live; minor/patch stay backward compatible, checked by a schema lock | Accepted |
+| [ADR-024](ADR-024-one-time-feedback-urls.md) | One-time, signed feedback URL on every API response; new `feedback` domain | Accepted |
+| [ADR-025](ADR-025-api-engine-factory-builder.md) | API engine: every API version built with `ApiBuilder`, one `Engine` per domain used by Workers, golden-vector tests and docs | Accepted |

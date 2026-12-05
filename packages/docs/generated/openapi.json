@@ -14,6 +14,10 @@
                 "format": "uri",
                 "type": "string"
               },
+              "feedback_url": {
+                "format": "uri",
+                "type": "string"
+              },
               "field": {
                 "type": "string"
               },
@@ -37,6 +41,7 @@
                   "forbidden_tier",
                   "forbidden",
                   "not_found",
+                  "gone",
                   "conflict",
                   "rate_limited",
                   "job_failed",
