@@ -4,3 +4,5 @@ access_gumpbox_account_manager,gumpbox.account manager,model_gumpbox_account,sal
 access_gumpbox_order_user,gumpbox.order user,model_gumpbox_order,base.group_user,1,0,0,0
 access_gumpbox_order_manager,gumpbox.order manager,model_gumpbox_order,sales_team.group_sale_manager,1,1,1,1
 access_gumpbox_event_manager,gumpbox.event manager,model_gumpbox_event,sales_team.group_sale_manager,1,0,0,0
+access_gumpbox_settlement_user,gumpbox.x402.settlement user,model_gumpbox_x402_settlement,base.group_user,1,0,0,0
+access_gumpbox_settlement_manager,gumpbox.x402.settlement manager,model_gumpbox_x402_settlement,sales_team.group_sale_manager,1,1,1,1

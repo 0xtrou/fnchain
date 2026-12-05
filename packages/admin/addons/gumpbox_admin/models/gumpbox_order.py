@@ -3,6 +3,7 @@ from odoo import api, fields, models
 
 class GumpboxOrder(models.Model):
     _name = "gumpbox.order"
+    _inherit = ["gumpbox.sales.mixin"]
     _description = "Gumpbox platform order"
     _order = "ordered_at desc, id desc"
 
@@ -40,5 +41,21 @@ class GumpboxOrder(models.Model):
         rec = self.search([("external_id", "=", vals["external_id"])], limit=1)
         if rec:
             rec.write(vals)
-            return rec
-        return self.create(vals)
+        else:
+            rec = self.create(vals)
+        if rec.status == "paid":
+            rec._book_sale()
+        return rec
+
+    def _book_sale(self):
+        """Create the sales order and invoice for a paid order, once."""
+        self.ensure_one()
+        if self.kind == "topup":
+            xmlid, label = "gumpbox_admin.product_topup", f"Credit top-up, {self.credits:,} credits"
+        else:
+            xmlid = f"gumpbox_admin.product_{self.plan}_{self.billing}"
+            label = f"{(self.plan or '').upper()} plan, {self.billing}ly"
+            if not self.env.ref(xmlid, raise_if_not_found=False):
+                self.sale_error = f"No product for {self.plan}/{self.billing}"
+                return
+        self._create_sale_documents(self.account_id.partner_id, xmlid, self.amount_cents, label)
