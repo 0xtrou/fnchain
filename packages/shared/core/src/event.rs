@@ -46,6 +46,9 @@ pub struct RawEvent {
     pub key_id: String,
     pub mode: Mode,
     pub api_id: String,
+    /// Major version served (ADR-023); 0 when the request never reached a version.
+    #[serde(default)]
+    pub api_version: u32,
     pub tier: String,
     /// HTTP status returned to the client. Only 2xx is billed (FR-CR-2).
     pub status: u16,

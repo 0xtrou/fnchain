@@ -24,7 +24,42 @@ pub struct ApiEntry {
     pub dependencies: Vec<String>,
     pub credit_tier: String,
     pub credits_per_call: Option<i64>,
+    /// Released major versions (ADR-023). Empty until the API has code.
+    #[serde(default)]
+    pub versions: Vec<ApiVersion>,
 }
+
+/// Lifecycle of a major version.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VersionStatus {
+    Beta,
+    Stable,
+    Deprecated,
+    Sunset,
+}
+
+/// One major version of an API: its own price tier and support dates.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ApiVersion {
+    pub major: u32,
+    pub status: VersionStatus,
+    pub credit_tier: String,
+    /// `YYYY-MM-DD`.
+    pub released_at: String,
+    pub deprecated_at: Option<String>,
+    pub sunset_at: Option<String>,
+}
+
+impl ApiVersion {
+    /// Live on `today` (`YYYY-MM-DD`): not sunset and the sunset date not reached.
+    pub fn live_on(&self, today: &str) -> bool {
+        self.status != VersionStatus::Sunset && self.sunset_at.as_deref().is_none_or(|d| today < d)
+    }
+}
+
+/// Max live majors per API (ADR-023).
+pub const MAX_LIVE_VERSIONS: usize = 3;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Group {
@@ -82,6 +117,53 @@ pub struct Catalog {
 }
 
 impl ApiEntry {
+    /// Pick the version to serve. `requested` is the `Gumpbox-Version` header
+    /// (`2` or `2.0.0`); `None` gives the default: highest stable, else highest beta.
+    pub fn resolve_version(
+        &self,
+        requested: Option<&str>,
+        today: &str,
+    ) -> Result<&ApiVersion, crate::ApiError> {
+        use crate::{ApiError, codes};
+        match requested.map(str::trim).filter(|r| !r.is_empty()) {
+            Some(r) => {
+                let major: u32 =
+                    parse_major(r).ok_or_else(|| ApiError::of(&codes::INVALID_VERSION))?;
+                let v = self
+                    .versions
+                    .iter()
+                    .find(|v| v.major == major)
+                    .ok_or_else(|| {
+                        ApiError::new(
+                            &codes::API_VERSION_NOT_FOUND,
+                            format!("{} has no version {major}.", self.id),
+                        )
+                    })?;
+                if !v.live_on(today) {
+                    return Err(ApiError::new(
+                        &codes::API_VERSION_SUNSET,
+                        format!("{}@{major} was retired.", self.id),
+                    )
+                    .with("sunset_at", v.sunset_at.clone().unwrap_or_default()));
+                }
+                Ok(v)
+            }
+            None => {
+                let live = || self.versions.iter().filter(|v| v.live_on(today));
+                live()
+                    .filter(|v| v.status == VersionStatus::Stable)
+                    .max_by_key(|v| v.major)
+                    .or_else(|| {
+                        live()
+                            .filter(|v| v.status == VersionStatus::Beta)
+                            .max_by_key(|v| v.major)
+                    })
+                    .or_else(|| live().max_by_key(|v| v.major))
+                    .ok_or_else(|| ApiError::of(&codes::API_NOT_AVAILABLE))
+            }
+        }
+    }
+
     /// Job APIs end their endpoint with `(job)` or `(job, quoted)`.
     pub fn is_job(&self) -> bool {
         self.endpoint.contains("(job")
@@ -108,6 +190,15 @@ impl ApiEntry {
     }
     pub fn method(&self) -> &str {
         self.endpoint.split(' ').next().unwrap_or("POST")
+    }
+}
+
+/// `2` or `2.0.0` → 2. Minor and patch are not selectable (ADR-023).
+pub fn parse_major(s: &str) -> Option<u32> {
+    let s = s.strip_prefix('v').unwrap_or(s);
+    match s.split_once('.') {
+        None => s.parse().ok(),
+        Some((m, rest)) => (rest == "0.0").then(|| m.parse().ok()).flatten(),
     }
 }
 
@@ -223,6 +314,58 @@ mod tests {
         );
         let m = c.route("POST", "/v1/address/convert").unwrap();
         assert_eq!(m.domain(), "util");
+    }
+
+    fn api_with(versions: Vec<ApiVersion>) -> ApiEntry {
+        let mut a = Catalog::get().api("evm.tx.decode").cloned().unwrap();
+        a.versions = versions;
+        a
+    }
+    fn v(major: u32, status: VersionStatus, sunset: Option<&str>) -> ApiVersion {
+        ApiVersion {
+            major,
+            status,
+            credit_tier: "instant".into(),
+            released_at: "2026-01-01".into(),
+            deprecated_at: None,
+            sunset_at: sunset.map(str::to_string),
+        }
+    }
+
+    #[test]
+    fn versions_resolve() {
+        let a = api_with(vec![
+            v(1, VersionStatus::Deprecated, Some("2027-01-01")),
+            v(2, VersionStatus::Stable, None),
+            v(3, VersionStatus::Beta, None),
+        ]);
+        let t = "2026-12-05";
+        assert_eq!(a.resolve_version(None, t).unwrap().major, 2);
+        assert_eq!(a.resolve_version(Some("3"), t).unwrap().major, 3);
+        assert_eq!(a.resolve_version(Some("1.0.0"), t).unwrap().major, 1);
+        assert_eq!(
+            a.resolve_version(Some("1"), "2027-01-01")
+                .unwrap_err()
+                .code(),
+            "api_version_sunset"
+        );
+        assert_eq!(
+            a.resolve_version(Some("9"), t).unwrap_err().code(),
+            "api_version_not_found"
+        );
+        assert_eq!(
+            a.resolve_version(Some("1.2.0"), t).unwrap_err().code(),
+            "invalid_version"
+        );
+        let beta_only = api_with(vec![v(1, VersionStatus::Beta, None)]);
+        assert_eq!(beta_only.resolve_version(None, t).unwrap().major, 1);
+        assert_eq!(
+            api_with(vec![])
+                .resolve_version(None, t)
+                .unwrap_err()
+                .code(),
+            "api_not_available"
+        );
     }
 
     #[test]
