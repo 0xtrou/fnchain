@@ -211,10 +211,55 @@ dependencies = [
 name = "gbx-docs"
 version = "0.1.0"
 dependencies = [
+ "gbx-feedback-core",
  "gbx-identity-core",
  "gbx-shared-core",
  "gbx-shared-engine",
  "serde_json",
+]
+
+[[package]]
+name = "gbx-feedback-core"
+version = "0.1.0"
+dependencies = [
+ "gbx-shared-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "gbx-feedback-feedback"
+version = "0.1.0"
+dependencies = [
+ "gbx-feedback-core",
+ "gbx-shared-core",
+ "gbx-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "gbx-gateway-core"
+version = "0.1.0"
+dependencies = [
+ "gbx-shared-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "gbx-gateway-gateway"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "gbx-gateway-core",
+ "gbx-identity-core",
+ "gbx-shared-core",
+ "gbx-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
 ]
 
 [[package]]
