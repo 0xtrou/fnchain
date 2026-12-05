@@ -11,6 +11,7 @@ export type HeroPlan = {
   tagline: string;
   color: string;
   popular: boolean;
+  highlight?: string;
   month: HeroPrice;
   year: HeroPrice;
   credits: string;
@@ -118,7 +119,7 @@ export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: H
             const showOff = price.percent_off > 0;
             return (
               <div key={p.id} className={p.popular ? "pc-wrap pop" : "pc-wrap"}>
-                {p.popular && <div className="pc-pop">Most popular</div>}
+                {p.popular && <div className="pc-pop">{p.highlight}</div>}
                 <div className="pc" style={p.popular ? { borderColor: "#141414" } : undefined}>
                   {showOff && <span className="rib">{price.percent_off}% off</span>}
                   <div>

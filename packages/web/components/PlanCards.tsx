@@ -12,7 +12,7 @@ export function PlanCards({ sale }: { sale: Sale | null }) {
     <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", alignItems: "stretch" }}>
       {plans.map((plan) => {
         const price = prices.find((p) => p.id === plan.id)!;
-        const popular = plan.id === "pro";
+        const popular = Boolean(plan.highlight);
         const slots = plan.benefit_slots;
         const items = [
           `${formatNumber(plan.credits_month)} credits a month`,
@@ -31,7 +31,7 @@ export function PlanCards({ sale }: { sale: Sale | null }) {
               <div className="plan-name">
                 <span className="swatch" style={{ background: planColors[plan.id] }} />
                 <b style={{ fontWeight: 600, fontSize: 16 }}>{plan.name[0] + plan.name.slice(1).toLowerCase()}</b>
-                {popular && <span className="pop-tag">Most popular</span>}
+                {plan.highlight && <span className="pop-tag">{plan.highlight}</span>}
               </div>
               <span className="muted" style={{ fontSize: 14 }}>
                 {planTaglines[plan.id]}

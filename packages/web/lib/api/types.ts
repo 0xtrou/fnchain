@@ -126,6 +126,7 @@ export interface Backend {
   verify(input: { token: string }): Promise<{ session_token: string; expires_at: string; account: Account; new_account: boolean }>;
   logout(token: string): Promise<void>;
   me(token: string): Promise<{ account: Account }>;
+  updateMe(token: string, input: { name: string | null }): Promise<{ account: Account }>;
   listKeys(token: string): Promise<{ keys: ApiKey[] }>;
   createKey(token: string, input: { name: string; mode: KeyMode }): Promise<{ key: ApiKey; secret: string }>;
   rollKey(token: string, id: string): Promise<{ key: ApiKey; secret: string }>;

@@ -14,6 +14,9 @@ const nav: { group: string; items: { href: string; label: string }[] }[] = [
     items: [
       { href: "/docs/api", label: "All APIs" },
       { href: "/catalog", label: "Catalog browser" },
+      { href: "/docs/errors", label: "Errors" },
+      { href: "/llms.txt", label: "llms.txt" },
+      { href: "/openapi.json", label: "OpenAPI" },
     ],
   },
   { group: "Account", items: [{ href: "/app/keys", label: "API keys" }, { href: "/pricing", label: "Credits and plans" }] },

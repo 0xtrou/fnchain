@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BenefitsPicker, type BenefitView } from "@/components/BenefitsPicker";
 import { withSession } from "@/lib/api";
-import { benefits, planAtLeast } from "@/lib/config";
+import { benefits, isPickable, planAtLeast } from "@/lib/config";
 import { benefitDescription, benefitName } from "@/lib/labels";
 import { formatIsoDay } from "@/lib/pricing";
 
@@ -16,6 +16,7 @@ export default async function BenefitsPage() {
     description: benefitDescription(b.id),
     minPlan: b.min_plan.toUpperCase(),
     locked: !planAtLeast(plan, b.min_plan),
+    soon: !isPickable(b),
   }));
   return (
     <>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { AgentTabs, type AgentTab } from "@/components/AgentTabs";
 import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
@@ -36,6 +37,7 @@ export default function DocsPage() {
       active="/docs"
       toc={[
         { id: "url", label: "Server URL" },
+        { id: "tools", label: "Tools" },
         { id: "one-click", label: "Add in one click" },
         { id: "command", label: "Add with a command" },
         { id: "api-key", label: "Use an API key instead" },
@@ -55,6 +57,15 @@ export default function DocsPage() {
         <CopyButton text={MCP_URL} className="btn dark" style={{ height: 44 }} />
       </div>
 
+      <h2 id="tools" className="docs-h2">Tools</h2>
+      <p className="muted">The server has four tools. An agent finds what it needs, reads the schema and calls it.</p>
+      <ol className="tool-list">
+        <li><span className="mono">list_resources</span><span className="muted">Find resources by chain or topic.</span></li>
+        <li><span className="mono">list_resource_actions</span><span className="muted">See what a resource can do.</span></li>
+        <li><span className="mono">get_resource_action_schema</span><span className="muted">Read the input and output of an action.</span></li>
+        <li><span className="mono">invoke_resource_action</span><span className="muted">Call it. Charged only when it succeeds.</span></li>
+      </ol>
+
       <h2 id="one-click" className="docs-h2">Add in one click</h2>
       <div className="one-grid m-1col">
         {oneClick.map((o) => (
@@ -71,7 +82,7 @@ export default function DocsPage() {
 
       <h2 id="api-key" className="docs-h2">Use an API key instead</h2>
       <p className="muted">
-        For CI or machines without a browser. Create a key under <a href="/app/keys" style={{ textDecoration: "underline" }}>API keys</a> and send it as a header.
+        For CI or machines without a browser. Create a key under <Link href="/app/keys" style={{ textDecoration: "underline" }}>API keys</Link> and send it as a header.
       </p>
       <pre className="code">{`claude mcp add --transport http gumpbox \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $GUMPBOX_API_KEY"`}</pre>
 
@@ -89,7 +100,7 @@ export default function DocsPage() {
         <CopyButton text={curl.replace(/\\\n\s+/g, " ")} className="btn sm code-copy" />
       </div>
       <p className="muted">
-        Find routes in the <a href="/docs/api" style={{ textDecoration: "underline" }}>API reference</a> or the <a href="/catalog" style={{ textDecoration: "underline" }}>catalog</a>.
+        Find routes in the <Link href="/docs/api" style={{ textDecoration: "underline" }}>API reference</Link> or the <Link href="/catalog" style={{ textDecoration: "underline" }}>catalog</Link>.
       </p>
     </DocsShell>
   );

@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { saveBenefits } from "@/app/app/actions";
 
-export type BenefitView = { id: string; name: string; description: string; minPlan: string; locked: boolean };
+export type BenefitView = { id: string; name: string; description: string; minPlan: string; locked: boolean; soon: boolean };
 
 export function BenefitsPicker({ items, slots, selected: initial, canChange }: { items: BenefitView[]; slots: number; selected: string[]; canChange: boolean }) {
   const [selected, setSelected] = useState<string[]>(initial);
@@ -39,13 +39,13 @@ export function BenefitsPicker({ items, slots, selected: initial, canChange }: {
         <legend className="sr">Perks</legend>
         {items.map((b) => {
           const on = selected.includes(b.id);
-          const blocked = b.locked || (!on && full);
+          const blocked = b.locked || b.soon || (!on && full);
           return (
-            <label key={b.id} className={`benefit${on ? " on" : ""}${b.locked ? " locked" : ""}`} style={!b.locked && blocked ? { opacity: 0.6, cursor: "not-allowed" } : undefined}>
+            <label key={b.id} className={`benefit${on ? " on" : ""}${b.locked || b.soon ? " locked" : ""}`} style={!b.locked && !b.soon && blocked ? { opacity: 0.6, cursor: "not-allowed" } : undefined}>
               <input type="checkbox" checked={on} disabled={blocked} onChange={() => toggle(b.id)} />
               <span>
                 <b>{b.name}</b>
-                {b.locked && <span className="badge" style={{ marginLeft: 8 }}>{b.minPlan} plan</span>}
+                {b.soon ? <span className="badge" style={{ marginLeft: 8 }}>Coming soon</span> : b.locked && <span className="badge" style={{ marginLeft: 8 }}>{b.minPlan} plan</span>}
                 <span className="d">{b.description}</span>
               </span>
             </label>

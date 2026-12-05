@@ -34,6 +34,7 @@
       "dependencies": {
         "@gumpbox-api/catalog": "workspace:*",
         "@gumpbox-api/design-system": "workspace:*",
+        "@gumpbox-api/docs": "workspace:*",
         "@gumpbox-api/pricing": "workspace:*",
         "geist": "1.9.2",
         "next": "16.5.0",

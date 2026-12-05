@@ -37,3 +37,22 @@ jobs:
         run: bun run catalog:check
       - name: Pricing config is valid
         run: bun run config:check
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run --filter @gumpbox-api/web typecheck
+      - name: Lint
+        run: bun run --filter @gumpbox-api/web lint
+      - name: Test
+        run: bun run --filter @gumpbox-api/web test
+      - name: Build
+        run: bun run --filter @gumpbox-api/web build
+        env:
+          GBX_MOCK: "1"

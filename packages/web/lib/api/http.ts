@@ -32,6 +32,7 @@ export function createHttpBackend(o: Origins): Backend {
     verify: (body) => auth("/v1/auth/verify", { method: "POST", body }),
     logout: (token) => auth("/v1/auth/logout", { method: "POST", token }),
     me: (token) => auth("/v1/me", { token }),
+    updateMe: (token, body) => auth("/v1/me", { method: "PATCH", token, body }),
     listKeys: (token) => auth("/v1/keys", { token }),
     createKey: (token, body) => auth("/v1/keys", { method: "POST", token, body }),
     rollKey: (token, id) => auth(`/v1/keys/${enc(id)}/roll`, { method: "POST", token }),

@@ -26,7 +26,8 @@ export default async function PricingPage() {
       name: p.name,
       tagline: planTaglines[p.id]!,
       color: p.id === "lite" ? "#FAFAFA" : planColors[p.id]!,
-      popular: p.id === "pro",
+      popular: Boolean(p.highlight),
+      highlight: p.highlight,
       month: price.month,
       year: price.year,
       credits: formatNumber(p.credits_month),
@@ -79,17 +80,17 @@ export default async function PricingPage() {
                   </span>
                 </th>
                 {plans.map((p) => (
-                  <th key={p.id} scope="col" className={p.id === "pro" ? "p" : undefined}>
+                  <th key={p.id} scope="col" className={p.highlight ? "p" : undefined}>
                     <div className="stack" style={{ gap: 12 }}>
                       <div className="plan-name">
                         <span className="swatch" style={{ background: planColors[p.id] }} />
                         <span style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)" }}>{cap(p.name)}</span>
-                        {p.id === "pro" && <span className="pop-tag">Most popular</span>}
+                        {p.highlight && <span className="pop-tag">{p.highlight}</span>}
                       </div>
                       <span className="muted" style={{ fontWeight: 400, fontSize: 13 }}>
                         {planTaglines[p.id]}
                       </span>
-                      <Link className={`btn sm${p.id === "pro" ? " dark" : ""}`} href="/signin" style={{ alignSelf: "flex-start" }}>
+                      <Link className={`btn sm${p.highlight ? " dark" : ""}`} href="/signin" style={{ alignSelf: "flex-start" }}>
                         Get {cap(p.name)}
                       </Link>
                     </div>
