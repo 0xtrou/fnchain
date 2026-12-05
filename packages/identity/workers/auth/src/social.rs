@@ -156,6 +156,13 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
         .ok_or_else(|| ApiError::internal("client id"))?;
     let q = query(req);
     let next = safe_next(get(&q, "next").map(str::to_string));
+    // The web app's hash of its sign-in binding (DEC-049); the issued link carries it.
+    let Some(browser_hash) = get(&q, "browser")
+        .filter(|h| is_sha256_hex(h))
+        .map(str::to_string)
+    else {
+        return to_signin_error(env, "Sign-in request is not valid.");
+    };
     let now = edge::now_ms();
     let db = db(env)?;
 
@@ -170,8 +177,8 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
     .await?;
     edge::d1::run(
         &db,
-        "INSERT INTO social_state (hash, provider, verifier, nonce, next, created_at, expires_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO social_state (hash, provider, verifier, nonce, next, created_at, expires_at, browser_hash) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         &[
             (&token_hash(&state)).into(),
             p.as_str().into(),
@@ -180,6 +187,7 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
             (&next).into(),
             now.into(),
             (now + social::STATE_TTL_MS).into(),
+            (&browser_hash).into(),
         ],
     )
     .await?;
@@ -229,6 +237,12 @@ struct StateRow {
     next: String,
     expires_at: i64,
     used_at: Option<i64>,
+    browser_hash: Option<String>,
+}
+
+/// A lowercase SHA-256 hex digest, as the web app sends its binding hash.
+fn is_sha256_hex(s: &str) -> bool {
+    s.len() == 64 && s.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f'))
 }
 
 /// Look up the state and use it up. Only the request that flips `used_at` wins.
@@ -242,7 +256,7 @@ async fn consume_state(
     let hash = token_hash(state);
     let row: Option<StateRow> = edge::d1::first(
         db,
-        "SELECT provider, verifier, nonce, next, expires_at, used_at FROM social_state WHERE hash = ?1",
+        "SELECT provider, verifier, nonce, next, expires_at, used_at, browser_hash FROM social_state WHERE hash = ?1",
         &[(&hash).into()],
     )
     .await?;
@@ -332,8 +346,8 @@ async fn complete(
     let token = ids::base62(&edge::random::<32>()?);
     edge::d1::run(
         &db,
-        "INSERT INTO magic_link (hash, email, next, created_at, expires_at, new_account) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        "INSERT INTO magic_link (hash, email, next, created_at, expires_at, new_account, browser_hash) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
         &[
             (&token_hash(&token)).into(),
             (&account.email).into(),
@@ -341,6 +355,7 @@ async fn complete(
             now.into(),
             (now + MAGIC_LINK_TTL_MS).into(),
             i64::from(new_account).into(),
+            row.browser_hash.as_deref().into(),
         ],
     )
     .await?;
