@@ -5,6 +5,7 @@ import { PlanCards } from "@/components/PlanCards";
 import { UptimeStrip } from "@/components/UptimeStrip";
 import { catalogStats, countWord, joinNames } from "@/lib/catalog-stats";
 import { formatNumber } from "@/lib/pricing";
+import { AgentDemo } from "@/components/AgentDemo";
 import { callCredits, demoHeaders, errorCodeCount, fromPrice, isBeta, liveApisOnEveryPlan, MCP_TOOLS, testCredits } from "@/lib/home-copy";
 import { homeFaq } from "@/lib/home-faq";
 import { currentSale } from "@/lib/sale";
@@ -56,6 +57,9 @@ export default async function HomePage() {
   // A credit string ("0.001"), shown as is: no float math on credits (ADR-029).
   const decodeCredits = callCredits("evm.tx.decode");
   const demoTo = `${demoTx.to.slice(0, 6)}…${demoTx.to.slice(-4)}`;
+  const demoArgs = demoCall.args.map((a) => `${a.name} = ${a.value}`).join(", ").replace(/0x0+([0-9a-fA-F]{4})\b/, "0x…$1");
+  const demoSummary = `EIP-1559 transaction on chain ${demoTx.chain_id}. It calls ${demoCall.signature.split("(")[0]}(${demoArgs}) on ${demoTo}.`;
+  const demoReply = `It is an ERC-20 ${demoCall.signature.split("(")[0]} on chain ${demoTx.chain_id}: ${demoArgs}, on the token at ${demoTo}. Nothing was signed or sent.`;
   const toolWord = countWord(MCP_TOOLS.length);
   return (
     <>
@@ -162,45 +166,19 @@ export default async function HomePage() {
       </section>
 
       <section className="wrap" style={{ paddingBottom: 96 }}>
-        <div className="card demo">
-          <div>
-            <span className="eyebrow">Your agent</span>
-            <pre className="code">
-              <span className="c"># Add the server once</span>
-              {"\n"}claude mcp add --transport http snapfzz \{"\n"}  https://mcp.snapfzz.com/mcp{"\n\n"}
-              <span className="c"># Then ask in plain language</span>
-              {"\n"}&gt; What does this USDC transaction do? 0x02f8b0…{"\n\n"}
-              <span className="k">list_resources</span>
-              {"            "}query &quot;decode a transaction&quot;{"\n"}
-              <span className="k">invoke_resource_action</span>
-              {"   "}evm.tx decode
-            </pre>
-          </div>
-          <div>
-            <span className="eyebrow">Result</span>
-            <div className="card demo-result">
-              <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
-                <span className="mono">evm.tx.decode</span>
-                <span className="pill">{decodeCredits} credits</span>
-              </div>
-              <p style={{ fontSize: 16, lineHeight: "26px" }}>
-                EIP-1559 transaction on chain {demoTx.chain_id}. It calls {demoCall.signature.split("(")[0]}(
-                {demoCall.args.map((a) => `${a.name} = ${a.value}`).join(", ").replace(/0x0+([0-9a-fA-F]{4})\b/, "0x…$1")}) on {demoTo}.
-              </p>
-              <p className="muted" style={{ fontSize: 14 }}>
-                Decoded without an ABI. ERC-20 calls are recognized. Nothing is signed or sent.
-              </p>
-            </div>
-            <div className="card resp-headers mono" aria-label="Response headers over HTTP">
-              {headers.map(([k, v]) => (
-                <div key={k}>
-                  <span className="hk">{k}:</span>
-                  <span>{v}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        <AgentDemo
+          prompt="What does this USDC transaction do? 0x02f8b0…"
+          toolCalls={[
+            { name: "list_resources", args: 'query "decode a transaction"', result: "evm.tx" },
+            { name: "invoke_resource_action", args: "evm.tx decode", result: `200 · ${decodeCredits} credits` },
+          ]}
+          api="evm.tx.decode"
+          credits={decodeCredits}
+          summary={demoSummary}
+          note="Decoded without an ABI. ERC-20 calls are recognized. Nothing is signed or sent."
+          headers={headers}
+          reply={demoReply}
+        />
         <p className="muted" style={{ margin: "20px 0 0", textAlign: "center", fontSize: 14 }}>
           Works with Claude, Claude Code, ChatGPT, Codex, Grok Build, VS Code, Gemini CLI, Goose and other MCP clients.
         </p>
