@@ -159,3 +159,14 @@ code, pre, kbd, samp, .font-monospace {
     border-radius: 999px;
     font-weight: 500;
 }
+
+// The active section entry in the navbar: Odoo paints it with the primary color, which is ink here,
+// so the text must not be ink too.
+.o_main_navbar .o_menu_sections .o_nav_entry.active,
+.o_main_navbar .o_menu_sections .o_nav_entry.focus,
+.o_main_navbar .o_menu_sections .o_nav_entry:focus {
+    background: $gbx-bg3 !important;
+    color: $gbx-ink !important;
+    font-weight: 600;
+    border-radius: 8px;
+}
