@@ -37,6 +37,7 @@ const WEBHOOK_EVENTS = [
   'subscription.canceled',
   'subscription.uncanceled',
   'subscription.revoked',
+  'order.refunded',
   'subscription.past_due',
 ];
 const CHECK = process.argv.includes('--check');

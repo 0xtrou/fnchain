@@ -383,6 +383,22 @@ pub async fn ledger(
         == 1)
 }
 
+/// Credits already taken back for refunds of an order (millicredits, positive).
+pub async fn refunded_credits(db: &D1Database, account: &str, order_id: &str) -> ApiResult<i64> {
+    #[derive(Deserialize)]
+    struct N {
+        n: i64,
+    }
+    let pattern = format!("refund:{order_id}:%");
+    let n: Option<N> = d1::first(
+        db,
+        "SELECT COALESCE(-SUM(delta), 0) AS n FROM credit_ledger WHERE account_id = ?1 AND ref LIKE ?2",
+        &[account.into(), (&pattern).into()],
+    )
+    .await?;
+    Ok(n.map_or(0, |n| n.n))
+}
+
 pub async fn ledger_page(db: &D1Database, account: &str, limit: i64) -> ApiResult<Vec<Value>> {
     #[derive(Deserialize)]
     struct Row {
