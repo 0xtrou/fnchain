@@ -13,12 +13,15 @@ interface Benefit { id: string; min_plan: string; name: string; effect?: { type:
 interface Rarity { id: string; weight: number }
 interface Offer { billing: string; percent_off: number; duration_months: number }
 interface Promotion { id: string; starts_at: string; ends_at: string; plans: string[]; offers: Offer[] }
+interface Bundle { id: string; grants: { type: string; benefit?: string; api?: string; tier?: string }[] }
+interface Topup { min_credits: number; max_credits: number; step_credits: number; suggested_credits: number; usd_cents_per_million_credits: number }
 interface Reward { id: string; rarity: string; effect: { type: string; benefit?: string; api?: string; tier?: string } }
 
 const tiers = load<{ tiers: Tier[] }>('credit-tiers.json').tiers;
 const plans = load<{ plans: Plan[] }>('plans.json').plans;
 const benefits = load<{ benefits: Benefit[] }>('benefits.json').benefits;
-const gacha = load<{ rarities: Rarity[]; rewards: Reward[] }>('gacha.json');
+const gacha = load<{ rarities: Rarity[]; rewards: Reward[]; bundles?: Bundle[] }>('gacha.json');
+const topup = load<{ topup: Topup }>('plans.json').topup;
 const promotions = load<{ promotions: Promotion[] }>('promotions.json').promotions;
 const apis = load<{ apis: { id: string; credit_tier: string }[] }>('../catalog/apis.json').apis;
 
@@ -70,6 +73,30 @@ for (const r of gacha.rewards) {
   if (r.effect.benefit && !benefitIds.has(r.effect.benefit)) errors.push(`reward ${r.id}: unknown benefit ${r.effect.benefit}`);
   if (r.effect.api && !apiIds.has(r.effect.api)) errors.push(`reward ${r.id}: unknown api ${r.effect.api}`);
   if (r.effect.tier && !tierIds.has(r.effect.tier)) errors.push(`reward ${r.id}: unknown tier ${r.effect.tier}`);
+}
+for (const r of gacha.rewards) {
+  if (r.effect.type === 'bundle' && !(gacha.bundles ?? []).some((b) => b.id === (r.effect as { bundle?: string }).bundle)) errors.push(`reward ${r.id}: unknown bundle`);
+}
+for (const b of gacha.bundles ?? []) {
+  for (const g of b.grants) {
+    if (g.type === 'bundle') errors.push(`bundle ${b.id}: bundles cannot nest`);
+    if (g.benefit && !benefitIds.has(g.benefit)) errors.push(`bundle ${b.id}: unknown benefit ${g.benefit}`);
+    if (g.api && !apiIds.has(g.api)) errors.push(`bundle ${b.id}: unknown api ${g.api}`);
+    if (g.tier && !tierIds.has(g.tier)) errors.push(`bundle ${b.id}: unknown tier ${g.tier}`);
+  }
+}
+const whole = (n: number): boolean => Number.isInteger(n) && n > 0;
+if (!topup) errors.push('plans: missing topup');
+else {
+  for (const k of ['min_credits', 'max_credits', 'step_credits', 'suggested_credits', 'usd_cents_per_million_credits'] as const) {
+    if (!whole(topup[k])) errors.push(`topup.${k} must be a positive whole number`);
+  }
+  if (topup.min_credits > topup.max_credits) errors.push('topup: min_credits is above max_credits');
+  if (topup.suggested_credits < topup.min_credits || topup.suggested_credits > topup.max_credits) errors.push('topup: suggested_credits is outside min and max');
+  for (const k of ['min_credits', 'max_credits', 'suggested_credits'] as const) {
+    if (topup[k] % topup.step_credits !== 0) errors.push(`topup.${k} is not a multiple of step_credits`);
+  }
+  if ((topup.step_credits * topup.usd_cents_per_million_credits) % 1_000_000 !== 0) errors.push('topup: a step must cost a whole number of cents');
 }
 for (const a of apis) if (!tierIds.has(a.credit_tier)) errors.push(`api ${a.id}: unknown credit_tier ${a.credit_tier}`);
 

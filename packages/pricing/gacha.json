@@ -205,5 +205,17 @@
         }
       }
     }
+  ],
+  "bundles": [
+    {
+      "id": "launch_pack",
+      "name": "Launch Pack",
+      "grants": [
+        { "type": "credits_flat", "value": 10000000 },
+        { "type": "free_jobs", "api": "multi.tax.report", "jobs": 1 },
+        { "type": "free_jobs", "api": "evm.merkle.airdrop", "jobs": 1 },
+        { "type": "benefit_trial", "benefit": "priority_queue", "days": 30 }
+      ]
+    }
   ]
 }

@@ -59,6 +59,18 @@ pub struct TestMode {
     pub tiers_allowed: Vec<String>,
 }
 
+/// Prepaid credit top-ups (`plans.json` `topup`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Topup {
+    pub min_credits: i64,
+    pub max_credits: i64,
+    /// Credits are bought in whole steps, so every amount is exact in cents.
+    pub step_credits: i64,
+    pub suggested_credits: i64,
+    /// The credit price: USD cents per million credits.
+    pub usd_cents_per_million_credits: i64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum BenefitEffect {
@@ -186,11 +198,21 @@ pub struct Pity {
     pub legendary_hard_pity: i64,
 }
 
+/// A reward bundle: several effects granted together.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Bundle {
+    pub id: String,
+    pub name: String,
+    pub grants: Vec<RewardEffect>,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Gacha {
     pub pity: Pity,
     pub rarities: Vec<Rarity>,
     pub rewards: Vec<Reward>,
+    #[serde(default)]
+    pub bundles: Vec<Bundle>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -220,6 +242,7 @@ struct TiersFile {
 struct PlansFile {
     annual: Annual,
     plans: Vec<Plan>,
+    topup: Topup,
     test_mode: TestMode,
 }
 #[derive(Debug, Deserialize)]
@@ -236,6 +259,7 @@ pub struct Pricing {
     pub tiers: Vec<Tier>,
     pub annual: Annual,
     pub plans: Vec<Plan>,
+    pub topup: Topup,
     pub test_mode: TestMode,
     pub benefits: Vec<Benefit>,
     pub gacha: Gacha,
@@ -267,6 +291,7 @@ impl Pricing {
             tiers: t.tiers,
             annual: p.annual,
             plans: p.plans,
+            topup: p.topup,
             test_mode: p.test_mode,
             benefits: b.benefits,
             gacha: g,
@@ -305,6 +330,9 @@ impl Pricing {
     pub fn benefit(&self, id: &str) -> Option<&Benefit> {
         self.benefits.iter().find(|b| b.id == id)
     }
+    pub fn bundle(&self, id: &str) -> Option<&Bundle> {
+        self.gacha.bundles.iter().find(|b| b.id == id)
+    }
     pub fn reward(&self, id: &str) -> Option<&Reward> {
         self.gacha.rewards.iter().find(|r| r.id == id)
     }
@@ -328,5 +356,7 @@ mod tests {
         assert_eq!(p.annual.discount_pct(), 20);
         assert!(p.benefit("wallet_x2").unwrap().effect.implemented());
         assert_eq!(RewardEffect::bps(0.15), 1500);
+        assert_eq!(p.topup.usd_cents_per_million_credits, 1200);
+        assert!(p.bundle("launch_pack").is_some());
     }
 }
