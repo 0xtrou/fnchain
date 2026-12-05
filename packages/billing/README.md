@@ -4,7 +4,8 @@ Plans, credits and payments. Owns the `AccountDO` balance, the subscription, ord
 
 ## Layout
 - `core/` (`snapfzz-billing-core`): pure Rust, no I/O. Quotes (plans, annual discount, promotions, top-ups), wallet buckets and spend order (monthly, bonus, prepaid, overage within the cap), reservations, benefit effects, gacha (CSPRNG input passed in, pity, monthly guarantee), reward awards, period renewal and rollover, pay links, Polar signature check, the `billing.*` error registry.
-- `workers/billing/` (`snapfzz-billing-billing`, port 8789): the Worker and the `AccountDO` Durable Object.
+- `workers/account/` (`snapfzz-billing-account`, no public route): holds only the `AccountDO` Durable Object (ADR-028). It changes only when the ledger logic changes, so billing deploys never restart it.
+- `workers/billing/` (`snapfzz-billing-billing`, port 8789): the billing Worker. It binds `AccountDO` by `script_name`, as the gateway does.
 
 ## Worker routes
 Public: `GET /v1/pricing`, `GET /v1/pay/{token}`, `POST /v1/pay/{token}/checkout`, `POST /v1/webhooks/polar`.
@@ -23,7 +24,7 @@ Every payment arrives as a webhook handled by one code path. Polar sends signed 
 bun run dev:stack --detach     # builds and starts every Worker, applies migrations
 bun run test:e2e
 ```
-Single Worker: `worker-build --release` then `bunx wrangler dev` in `workers/billing` (needs `.dev.vars`, see `.dev.vars.example`).
+Single Worker: `worker-build --release` then `bunx wrangler dev` in `workers/account` and `workers/billing` (needs `.dev.vars`, see `.dev.vars.example`).
 
 ## Polar settings
 Products and discounts are looked up from environment variables: `POLAR_PRODUCT_{PLAN}_{MONTH|YEAR}`, `POLAR_PRODUCT_TOPUP`, `POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR}`. Secrets: `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`. `bun scripts/polar-setup.ts` creates or updates the products, discounts and webhook in the Snapfzz Polar organization from `packages/pricing`, writes their ids to `deploy/production.json`, and sets `POLAR_WEBHOOK_SECRET` on the Worker. `POLAR_ACCESS_TOKEN` comes from `SNAPFZZ_POLAR_API_KEY` at deploy. Run it again after any price or promotion change.

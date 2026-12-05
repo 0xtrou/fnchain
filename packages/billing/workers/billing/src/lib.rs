@@ -1,5 +1,6 @@
 //! `snapfzz-billing-billing`: plans, checkout, payment webhooks, draws, benefits,
-//! pay links, the admin API for Odoo, and the `AccountDO` Durable Object.
+//! pay links and the admin API for Odoo. `AccountDO` runs in its own Worker,
+//! `snapfzz-billing-account` (ADR-028); this Worker binds it by `script_name`.
 //!
 //! One Worker serves the dashboard endpoints (`console-api.md` §4), the admin
 //! API and webhooks (§7), and the internal passthrough to `AccountDO`
@@ -8,7 +9,6 @@
 mod admin;
 mod checkout;
 mod dev;
-mod do_account;
 mod draws;
 mod fulfil;
 mod odoo;
@@ -19,8 +19,6 @@ mod state;
 mod store;
 mod tasks;
 mod webhooks;
-
-pub use do_account::AccountDO;
 
 use serde_json::{Value, json};
 use snapfzz_billing_core::view::pricing_view;

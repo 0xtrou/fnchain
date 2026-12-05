@@ -4,6 +4,7 @@
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
  *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, DEC-040)
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
+ *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every Worker that uses it
  *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
  *
  * Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Settings and resource ids come from
@@ -11,8 +12,10 @@
  *
  * Secrets: a platform secret (INTERNAL_SECRET, SESSION_SECRET, KEY_PEPPER, FEEDBACK_SECRET,
  * SNAPFZZ_ADMIN_TOKEN) is set on a Worker only when that Worker does not have it yet. Values are
- * generated once into .deploy/secrets.json; keep a copy in the password manager. KEY_PEPPER is
- * never regenerated once any Worker has it, because every API key hash depends on it.
+ * generated once into .deploy/secrets.json; keep a copy in the password manager. A value is
+ * generated only while no Worker has that secret: if the file is lost, it is never refilled with
+ * values that differ from production (restore it, or `rotate` the secret). KEY_PEPPER cannot be
+ * rotated, because every API key hash depends on it.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -141,13 +144,39 @@ function existingSecrets(name: string): Set<string> {
   }
 }
 
-function loadSecrets(peppered: boolean): Record<string, string> {
-  const gen = () => randomBytes(32).toString('base64url');
+const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER'];
+const gen = () => randomBytes(32).toString('base64url');
+
+/** Platform secrets that at least one deployed Worker already has. */
+function deployedSecrets(): Set<string> {
+  const out = new Set<string>();
+  for (const w of cfg.workers) {
+    const wanted = (w.secrets ?? []).filter((k) => PLATFORM_SECRETS.includes(k) && !out.has(k));
+    if (wanted.length === 0) continue;
+    const have = existingSecrets(w.name);
+    for (const k of wanted) if (have.has(k)) out.add(k);
+  }
+  return out;
+}
+
+function loadSecrets(deployed: Set<string>): Record<string, string> {
   const s: Record<string, string> = existsSync(SECRETS_FILE) ? JSON.parse(readFileSync(SECRETS_FILE, 'utf8')) : {};
-  for (const k of ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN']) s[k] ??= gen();
-  if (!s.KEY_PEPPER && !peppered) s.KEY_PEPPER = gen();
+  for (const k of PLATFORM_SECRETS) if (!s[k] && !deployed.has(k)) s[k] = gen();
   writeFileSync(SECRETS_FILE, `${JSON.stringify(s, null, 2)}\n`, { mode: 0o600 });
   return s;
+}
+
+/** A new value for one platform secret, written to the file and set on every Worker that uses it. */
+function rotate(name: string): void {
+  if (!PLATFORM_SECRETS.includes(name) || name === 'KEY_PEPPER') throw new Error(`cannot rotate ${name}`);
+  const s: Record<string, string> = existsSync(SECRETS_FILE) ? JSON.parse(readFileSync(SECRETS_FILE, 'utf8')) : {};
+  s[name] = gen();
+  writeFileSync(SECRETS_FILE, `${JSON.stringify(s, null, 2)}\n`, { mode: 0o600 });
+  for (const w of cfg.workers.filter((x) => (x.secrets ?? []).includes(name))) {
+    guard(w);
+    wrangler(['secret', 'put', name, '--name', w.name], ROOT, s[name]);
+    log(`${w.name}: rotated ${name}`);
+  }
 }
 
 /** Dev mode must never reach production (M1): checked before anything is built or set. */
@@ -236,8 +265,8 @@ function main(): void {
   const args = process.argv.slice(2);
   if (args[0] === 'migrate') return migrate();
   if (args[0] === 'storage') return storage();
-  const peppered = cfg.workers.some((w) => (w.secrets ?? []).includes('KEY_PEPPER') && existingSecrets(w.name).has('KEY_PEPPER'));
-  const values = loadSecrets(peppered);
+  if (args[0] === 'rotate') return rotate(args[1] ?? '');
+  const values = loadSecrets(deployedSecrets());
   if (args[0] === 'secrets') {
     for (const w of cfg.workers) putSecrets(w, values);
     return;

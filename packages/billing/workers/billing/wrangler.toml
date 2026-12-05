@@ -22,13 +22,17 @@ database_name = "snapfzz-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
+# AccountDO runs in snapfzz-billing-account (ADR-028). The tombstone records the
+# transfer; a Worker deployed with `exports` cannot go back to `migrations`.
 [[durable_objects.bindings]]
 name = "ACCOUNTS"
 class_name = "AccountDO"
+script_name = "snapfzz-billing-account"
 
-[[migrations]]
-tag = "v1"
-new_sqlite_classes = ["AccountDO"]
+[exports.AccountDO]
+type = "durable-object"
+state = "transferred"
+transferred_to = "snapfzz-billing-account"
 
 [[services]]
 binding = "AUTH"

@@ -90,6 +90,18 @@
       ]
     },
     {
+      "name": "snapfzz-billing-account",
+      "dir": "packages/billing/workers/account",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "WEB_ORIGIN": "https://platform.snapfzz.com"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
       "name": "snapfzz-billing-billing",
       "dir": "packages/billing/workers/billing",
       "domains": [

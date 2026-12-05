@@ -24,7 +24,7 @@ queue = "snapfzz-raw-events"
 [[durable_objects.bindings]]
 name = "ACCOUNTS"
 class_name = "AccountDO"
-script_name = "snapfzz-billing-billing"
+script_name = "snapfzz-billing-account"
 
 [[services]]
 binding = "AUTH"

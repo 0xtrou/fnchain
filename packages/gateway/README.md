@@ -28,7 +28,7 @@ Every response has `X-Request-Id`, `X-Credits-Used`, `X-Feedback-Url`; success a
 One event for every request that carried a valid key, whether it succeeded or not (status, `error_code`, `credits_list`, lease id). Requests that fail before the account is known (no key, bad key, unknown route) have no account to bill and send none. `channel` is `mcp` or `x402` only when `X-Snapfzz-Channel` arrives with a valid internal signature.
 
 ## Local stack and proof
-The stubs in `workers/gateway/dev/` are for development only and are never deployed: a billing stub (`snapfzz-billing-billing`, an AccountDO that follows contract §3 and collects the raw events) and an EVM stub (`snapfzz-evm-chain`, with switches for failure paths). Identity and feedback run for real.
+The stubs in `workers/gateway/dev/` are for development only and are never deployed: an account stub (`snapfzz-billing-account`, an AccountDO that follows contract §3 and collects the raw events) and an EVM stub (`snapfzz-evm-chain`, with switches for failure paths). Identity and feedback run for real.
 
 ```bash
 cd packages/gateway/workers/gateway
