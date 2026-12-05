@@ -150,12 +150,43 @@ export type OAuthClientInfo = {
 
 export type KeyMode = "live" | "test";
 
+export type SocialProvider = "google" | "apple" | "x";
+export type Passkey = { id: string; name: string; created_at: string; last_used_at: string | null };
+/** WebAuthn options from the auth Worker; byte fields are base64url. */
+export type PasskeyLoginOptions = { challenge: string; rp_id: string; timeout_ms: number; user_verification: string };
+export type PasskeyRegisterOptions = PasskeyLoginOptions & {
+  rp_name: string;
+  user: { id: string; name: string; display_name: string };
+  exclude_credentials: string[];
+};
+export type PasskeyAssertion = {
+  id: string;
+  raw_id: string;
+  type: "public-key";
+  response: { client_data_json: string; authenticator_data: string; signature: string; user_handle: string | null };
+};
+export type PasskeyAttestation = {
+  name?: string;
+  id: string;
+  raw_id: string;
+  type: "public-key";
+  response: { client_data_json: string; attestation_object: string; transports?: string[] };
+};
+type Session = { session_token: string; expires_at: string; account: Account };
+
 /** Everything the web app calls. The real client and the mock both implement this. */
 export interface Backend {
   // auth Worker
   magicLink(input: { email: string; next?: string }): Promise<{ sent: boolean; dev_link?: string }>;
   verify(input: { token: string }): Promise<{ session_token: string; expires_at: string; account: Account; new_account: boolean }>;
   logout(token: string): Promise<void>;
+  providers(): Promise<{ providers: Record<SocialProvider, boolean> }>;
+  passkeyLoginOptions(): Promise<PasskeyLoginOptions>;
+  passkeyLoginVerify(input: PasskeyAssertion): Promise<Session>;
+  passkeyRegisterOptions(token: string): Promise<PasskeyRegisterOptions>;
+  passkeyRegister(token: string, input: PasskeyAttestation): Promise<{ passkey: Passkey }>;
+  listPasskeys(token: string): Promise<{ passkeys: Passkey[] }>;
+  deletePasskey(token: string, id: string): Promise<{ deleted: boolean }>;
   me(token: string): Promise<{ account: Account }>;
   updateMe(token: string, input: { name: string | null }): Promise<{ account: Account }>;
   listKeys(token: string): Promise<{ keys: ApiKey[] }>;

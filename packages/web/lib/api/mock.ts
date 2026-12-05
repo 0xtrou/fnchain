@@ -15,6 +15,7 @@ import type {
   DrawState,
   KeyMode,
   Order,
+  Passkey,
   PayLink,
   PlanId,
   Pull,
@@ -41,6 +42,7 @@ type State = {
   pulls: Pull[];
   payLinks: Map<string, PayLinkRecord>;
   magic: Map<string, string>;
+  passkeys: Passkey[];
   seq: number;
   /** Rarity ranks dropped since the start of the month, for the monthly guarantee. */
   monthBest: number;
@@ -179,6 +181,7 @@ export function createMock(opts: MockOptions = {}) {
     pulls: [],
     payLinks: new Map(),
     magic: new Map(),
+    passkeys: [],
     seq: 100,
     monthBest: 0,
   };
@@ -346,6 +349,49 @@ export function createMock(opts: MockOptions = {}) {
       return { session_token: MOCK_SESSION, expires_at: iso(30 * DAY), account: clone(state.account), new_account: false };
     },
     async logout() {},
+    // Mock sign-in methods: every provider is on, and a passkey is trusted by its id alone.
+    async providers() {
+      return { providers: { google: true, apple: true, x: true } };
+    },
+    async passkeyLoginOptions() {
+      return { challenge: nextId("chal"), rp_id: "localhost", timeout_ms: 60_000, user_verification: "preferred" };
+    },
+    async passkeyLoginVerify({ id }) {
+      const pk = state.passkeys.find((p) => p.id === id);
+      if (!pk) throw new ApiError(400, { type: "invalid_input", code: "passkey_unknown", message: "This passkey is not registered. Sign in with email first." });
+      pk.last_used_at = iso();
+      return { session_token: MOCK_SESSION, expires_at: iso(30 * DAY), account: clone(state.account) };
+    },
+    async passkeyRegisterOptions(token) {
+      authed(token);
+      const a = state.account;
+      return {
+        challenge: nextId("chal"),
+        rp_id: "localhost",
+        rp_name: "Snapfzz",
+        timeout_ms: 60_000,
+        user_verification: "preferred",
+        user: { id: Buffer.from(a.id).toString("base64url"), name: a.email, display_name: a.name ?? a.email },
+        exclude_credentials: state.passkeys.map((p) => p.id),
+      };
+    },
+    async passkeyRegister(token, { id, name }) {
+      authed(token);
+      const passkey: Passkey = { id, name: name?.trim() || "Passkey", created_at: iso(), last_used_at: null };
+      state.passkeys.push(passkey);
+      return { passkey: clone(passkey) };
+    },
+    async listPasskeys(token) {
+      authed(token);
+      return { passkeys: clone(state.passkeys) };
+    },
+    async deletePasskey(token, id) {
+      authed(token);
+      const before = state.passkeys.length;
+      state.passkeys = state.passkeys.filter((p) => p.id !== id);
+      if (state.passkeys.length === before) throw new ApiError(404, { type: "not_found", code: "passkey_not_found", message: "No such passkey." });
+      return { deleted: true };
+    },
     async me(token) {
       authed(token);
       return { account: clone(state.account) };

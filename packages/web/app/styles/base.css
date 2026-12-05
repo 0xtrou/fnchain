@@ -139,3 +139,19 @@ dialog.modal .actions { display: flex; gap: 8px; justify-content: flex-end; marg
 }
 .hint { font-size: 13px; color: var(--muted); }
 .consent-limit legend { padding: 0; margin-bottom: 8px; }
+
+/* Sign-in methods: compact rounded squares with the providers' own marks. */
+.auth-row { display: flex; justify-content: center; gap: 10px; }
+.auth-btn {
+  width: 48px; height: 48px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line2); border-radius: 12px; background: var(--bg); cursor: pointer; padding: 0;
+}
+.auth-btn:hover { border-color: var(--ink); }
+.auth-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.auth-or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 13px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+:root[data-theme="dark"] .mono-logo { filter: invert(1); }
+.logo-tile {
+  width: 32px; height: 32px; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}

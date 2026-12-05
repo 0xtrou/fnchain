@@ -4,6 +4,7 @@ import { AgentTabs, type AgentTab } from "@/components/AgentTabs";
 import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
 import { API_URL, MCP_URL } from "@/lib/site";
+import { ProviderLogo } from "@/components/ProviderLogo";
 
 export const metadata: Metadata = { title: "Connect an agent", description: "Add the Snapfzz MCP server, use the CLI, or call the HTTP API." };
 
@@ -20,10 +21,10 @@ const tabs: AgentTab[] = [
 ];
 
 const oneClick = [
-  { label: "Add to Claude", note: "web, desktop, mobile", href: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Snapfzz&connectorUrl=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp" },
-  { label: "Add to Grok Build", note: "formerly Cursor", href: "cursor://anysphere.cursor-deeplink/mcp/install?name=snapfzz&config=eyJ1cmwiOiJodHRwczovL21jcC5ndW1wYm94LmNvbS9tY3AifQ%3D%3D" },
-  { label: "Add to VS Code", note: "Copilot", href: "https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522snapfzz%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.snapfzz.com%252Fmcp%2522%257D" },
-  { label: "Add to Goose", note: "", href: "goose://extension?url=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp&type=streamable_http&id=snapfzz&name=Snapfzz" },
+  { label: "Add to Claude", logo: "claude", note: "web, desktop, mobile", href: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Snapfzz&connectorUrl=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp" },
+  { label: "Add to Grok Build", logo: "grok", note: "formerly Cursor", href: "cursor://anysphere.cursor-deeplink/mcp/install?name=snapfzz&config=eyJ1cmwiOiJodHRwczovL21jcC5zbmFwZnp6LmNvbS9tY3AifQ%3D%3D" },
+  { label: "Add to VS Code", logo: "vscode", note: "Copilot", href: "https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522snapfzz%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.snapfzz.com%252Fmcp%2522%257D" },
+  { label: "Add to Goose", logo: "goose", note: "", href: "goose://extension?url=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp&type=streamable_http&id=snapfzz&name=Snapfzz" },
 ];
 
 const curl = `curl -s ${API_URL}/v1/evm/tx/decode \\
@@ -70,6 +71,9 @@ export default function DocsPage() {
       <div className="one-grid m-1col">
         {oneClick.map((o) => (
           <a key={o.label} className="one" href={o.href}>
+            <span className="logo-tile">
+              <ProviderLogo id={o.logo} size={18} />
+            </span>
             {o.label}
             {o.note && <span className="faint" style={{ fontWeight: 400, marginLeft: "auto", fontSize: 13 }}>{o.note}</span>}
           </a>
