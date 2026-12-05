@@ -221,7 +221,7 @@ async function syncProducts(): Promise<Record<string, string>> {
 type Benefit = Keyed & { type: string; description: string; properties?: { note?: string | null } };
 
 function wantedBenefits(): { key: string; note: string }[] {
-  return [...plans.map((p) => ({ key: `thanks.plan.${p.id}`, note: planNote(copyPlan(p)) })), { key: 'thanks.topup', note: topupNote() }];
+  return [...plans.map((p) => ({ key: `thanks.plan.${p.id}`, note: planNote() })), { key: 'thanks.topup', note: topupNote() }];
 }
 
 /** Creates or updates each thank-you benefit, then makes sure every product carries its own. */
