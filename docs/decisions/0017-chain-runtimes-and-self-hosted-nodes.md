@@ -46,6 +46,16 @@ Facts checked on 2026-12-05 (sources in `memory/learnings.md`):
   | TON indexer | 64 GB+ | — |
   | Bitcoin Core | 2 GB | ~750 GB full, ~7 GB pruned |
 
+**What the catalog needs** (99 APIs, `docs/catalog/apis.json`):
+
+| Data a call needs | APIs | Source |
+|---|---|---|
+| None (pure input → output) | 49 | No chain access |
+| Current state, point reads (nonce, fee, blockhash, account, code, one tx) | 27 tagged `RPC`; 9 of them have volume ≥ 4 | Provider RPC |
+| History over a range (logs over a block range, an address's tx history) | 2–3: `evm.logs.export` and `multi.ledger.reconcile` (volume 2), partly `multi.ledger.import` | Provider RPC with `eth_getLogs`, Substreams, provider transfer APIs |
+
+The other APIs need compilers, the GPU, a browser, storage, an LLM or JWKS. None needs a node. The 3 Bitcoin APIs are pure.
+
 ## Decision
 1. **Pure logic runs in Rust Workers** (wasm), as the catalog says: decode, encode, sign-free tx building, math and quotes. No node is involved.
 2. **Per-chain runtimes:**
@@ -72,10 +82,8 @@ Facts checked on 2026-12-05 (sources in `memory/learnings.md`):
    - **Solana:** a provider Yellowstone gRPC stream, consumed on the VPS.
    - **Sui:** `sui-indexer-alt-framework` on the VPS, reading checkpoints from the remote checkpoint store, plus provider gRPC.
    - **TON:** the toncenter v3 API, or a provider liteserver.
-   - **Bitcoin:** the only node we host ourselves.
-     - Bitcoin Core plus electrs on the VPS if it gets about 1 TB of disk.
-     - Otherwise Bitcoin Core pruned (about 7 GB), with a provider Esplora for address history.
-4. **What runs on the VPS:**
+   - **Bitcoin:** no node at launch, because the 3 Bitcoin APIs are pure. It is the only chain that fits the VPS. Bitcoin Core plus electrs (about 850 GB) is added when an API needs UTXO or address history.
+4. **Launch needs no indexer client.** Every chain-data call is a point read, served by provider RPC. The VPS is brought in when the first history API ships (`evm.logs.export` in Phase 2), or when provider costs for those APIs justify it. It will run:
    - stream consumers and indexers in Rust: Yellowstone, Sui checkpoints, log backfills;
    - the Bitcoin node;
    - DuckDB.
@@ -90,4 +98,9 @@ Facts checked on 2026-12-05 (sources in `memory/learnings.md`):
 - **TON:** `ton.vm.execute` costs a container until tycho-vm is proven.
 - **Sui:** simulation depends on providers, because the Foundation turned JSON-RPC off. Whether a Worker can call gRPC (HTTP/2 trailers) or needs gRPC-web is not verified; the fallback is a small container.
 - **Self-hosting Ethereum (Reth):** reopened when provider spend on logs and traces exceeds the cost of a 16 GB / 3 TB server.
+- **Order of indexers:**
+  1. EVM log backfill, for `evm.logs.export` and `multi.ledger.reconcile`;
+  2. Solana stream, only if a history API is added;
+  3. a Bitcoin node, only if a UTXO API is added;
+  4. Sui and TON last.
 - **Owner approval:** Q-16.
