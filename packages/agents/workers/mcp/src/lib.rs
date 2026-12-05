@@ -47,7 +47,7 @@ fn protected_resource(env: &Env) -> Value {
         "authorization_servers": [issuer(env)],
         "scopes_supported": ["apis", "usage", "pay_links"],
         "bearer_methods_supported": ["header"],
-        "resource_name": "Snapfzz API Platform",
+        "resource_name": "Snapfzz",
     })
 }
 
