@@ -1,0 +1,150 @@
+// Types copied from governance/product/design/console-api.md. Keep in sync with the contract.
+
+export type Account = { id: string; email: string; name: string | null; created_at: string };
+export type ApiKey = {
+  id: string;
+  name: string;
+  prefix: string;
+  mode: "live" | "test";
+  created_at: string;
+  last_used_at: string | null;
+  revoked_at: string | null;
+};
+
+export type PlanId = "lite" | "pro" | "max";
+export type BillingPeriod = "month" | "year";
+
+export type Plan = {
+  id: PlanId;
+  name: string;
+  credits_month: number;
+  rate_limit_rps: number;
+  benefit_slots: number;
+  gacha_pulls_month: number;
+  gacha_monthly_guarantee: string | null;
+  tiers_allowed: string[];
+  priority_queue: boolean;
+  sla: number | null;
+  overage_usd_cents_per_million_credits: number;
+  price: { month_usd_cents: number; year_usd_cents: number; year_per_month_usd_cents: number };
+};
+
+export type Quote = {
+  plan_id: string;
+  billing: BillingPeriod;
+  list_usd_cents: number;
+  discount_usd_cents: number;
+  total_usd_cents: number;
+  promotion_id: string | null;
+  promotion_months: number | null;
+  credits_month: number;
+};
+
+export type Balance = {
+  monthly: number;
+  bonus: number;
+  prepaid: number;
+  total: number;
+  overage_used: number;
+  cap_credits: number | null;
+  period_end: string | null;
+};
+
+export type DrawState = { pulls_available: number; pity: number; legendary_hard_pity: number; guarantee: string | null };
+
+export type BillingState = {
+  subscription: {
+    plan_id: PlanId;
+    billing: BillingPeriod;
+    status: "active" | "past_due" | "canceled";
+    period_start: string;
+    period_end: string;
+    cancel_at_period_end: boolean;
+  } | null;
+  balance: Balance;
+  test_balance: Balance;
+  benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
+  draws: DrawState;
+  free_calls: { scope: string; remaining: number; until: string | null }[];
+};
+
+export type Pull = {
+  id: string;
+  created_at: string;
+  rarity: string;
+  reward: { id: string; name: string };
+  pity_before: number;
+  pity_after: number;
+  guaranteed: boolean;
+};
+
+export type Order = {
+  id: string;
+  kind: "subscription" | "topup";
+  status: "pending" | "paid" | "failed";
+  plan_id: string | null;
+  billing: string | null;
+  credits: number | null;
+  total_usd_cents: number;
+  created_at: string;
+};
+
+export type PayLink = {
+  token: string;
+  kind: "upgrade" | "topup";
+  plan_id: string | null;
+  credits: number | null;
+  amount_usd_cents: number;
+  account_email_hint: string;
+  expires_at: string;
+};
+
+export type UsageDay = { date: string; calls: number; failed: number; credits: number };
+export type Usage = {
+  days: UsageDay[];
+  by_api: { api_id: string; calls: number; credits: number }[];
+  by_key: { key_id: string; calls: number; credits: number }[];
+  totals: { calls: number; failed: number; credits: number };
+};
+
+export type UsageCall = {
+  ts: string;
+  request_id: string;
+  api_id: string;
+  key_id: string;
+  status: number;
+  credits: number;
+  latency_ms: number;
+};
+
+export type KeyMode = "live" | "test";
+
+/** Everything the web app calls. The real client and the mock both implement this. */
+export interface Backend {
+  // auth Worker
+  magicLink(input: { email: string; next?: string }): Promise<{ sent: boolean; dev_link?: string }>;
+  verify(input: { token: string }): Promise<{ session_token: string; expires_at: string; account: Account; new_account: boolean }>;
+  logout(token: string): Promise<void>;
+  me(token: string): Promise<{ account: Account }>;
+  listKeys(token: string): Promise<{ keys: ApiKey[] }>;
+  createKey(token: string, input: { name: string; mode: KeyMode }): Promise<{ key: ApiKey; secret: string }>;
+  rollKey(token: string, id: string): Promise<{ key: ApiKey; secret: string }>;
+  revokeKey(token: string, id: string): Promise<{ key: ApiKey }>;
+  // billing Worker, public
+  payLink(pathToken: string): Promise<PayLink>;
+  payCheckout(pathToken: string): Promise<{ checkout_url: string }>;
+  // billing Worker, signed in
+  billing(token: string): Promise<BillingState>;
+  quote(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<Quote>;
+  checkout(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<{ checkout_url: string; order_id: string; quote: Quote }>;
+  topup(token: string, input: { credits: number }): Promise<{ checkout_url: string; order_id: string; amount_usd_cents: number }>;
+  setCap(token: string, input: { cap_credits: number | null }): Promise<BillingState>;
+  cancel(token: string): Promise<BillingState>;
+  orders(token: string): Promise<{ orders: Order[] }>;
+  setBenefits(token: string, input: { selected: string[] }): Promise<BillingState>;
+  pull(token: string, input: { count: number }): Promise<{ pulls: Pull[]; draws: DrawState }>;
+  drawHistory(token: string): Promise<{ pulls: Pull[] }>;
+  // read Worker
+  usage(token: string, input: { days: number; mode: KeyMode }): Promise<Usage>;
+  usageCalls(token: string, input: { limit: number; mode: KeyMode }): Promise<{ calls: UsageCall[] }>;
+}
