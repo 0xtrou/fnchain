@@ -28,7 +28,7 @@
         "KEY_PEPPER"
       ],
       "from_env": {
-        "EMAIL_API_KEY": "RESEND_API_KEY"
+        "EMAIL_API_KEY": "SNAPFZZ_RESEND_API_KEY"
       }
     },
     {

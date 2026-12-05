@@ -28,7 +28,7 @@ The founder moved the product to the Snapfzz organization: "đổi qua org snapf
 | `usage.snapfzz.com` | `snapfzz-usage-read` |
 
 - **Gumpbox hostnames:** all `*.gumpbox.com` routes to the old Workers are removed. The old `gumpbox-console` is not restored. Founder: "Gỡ hết, không trả console".
-- **Email:** Resend sends as `Snapfzz <no-reply@updates.snapfzz.com>`, the same subdomain pattern as before (founder: "đổi email thành updates.snapfzz.com"). `updates.snapfzz.com` must be verified in Resend, and `RESEND_API_KEY` at deploy must be allowed to send from it. On 2026-12-05 the key in use only allowed the old Gumpbox domain.
+- **Email:** Resend sends as `Snapfzz <no-reply@updates.snapfzz.com>`, the same subdomain pattern as before (founder: "đổi email thành updates.snapfzz.com"). `updates.snapfzz.com` must be verified in Resend, and the key in `SNAPFZZ_RESEND_API_KEY` (read by `scripts/deploy.ts`) must be allowed to send from it. On 2026-12-05 the key in use only allowed the old Gumpbox domain.
 - **Repository:** it moves to the Snapfzz GitHub organization. The founder transfers it; GitHub redirects the old URL. Until then, links to `Gumpbox/gumpbox-api-platform` stay as they are.
 
 ## Consequences
