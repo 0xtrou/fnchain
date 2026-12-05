@@ -20,10 +20,22 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: ${ODOO_DB_PASSWORD:?set ODOO_DB_PASSWORD in .env}
-    command: ["odoo", "--admin-passwd=${ODOO_MASTER_PASSWORD:?set ODOO_MASTER_PASSWORD in .env}", "--without-demo=all"]
+    # proxy-mode: Odoo sits behind the Cloudflare Tunnel and must trust the forwarded host and scheme.
+    command: ["odoo", "--admin-passwd=${ODOO_MASTER_PASSWORD:?set ODOO_MASTER_PASSWORD in .env}", "--without-demo=all", "--proxy-mode"]
     volumes:
       - odoo-data:/var/lib/odoo
       - ./addons:/mnt/extra-addons:ro
+  # Cloudflare Tunnel: outbound only, so no inbound port is open on the VPS (DEC-031).
+  # Start it with: docker compose --profile tunnel up -d
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    depends_on:
+      - odoo
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
 volumes:
   db-data:
   odoo-data:
