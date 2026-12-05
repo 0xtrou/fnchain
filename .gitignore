@@ -36,3 +36,4 @@ out/
 build/
 .dev-state/
 .claude/worktrees/
+.deploy/
