@@ -113,6 +113,76 @@ pub async fn save_subscription(db: &D1Database, s: &SubRow) -> ApiResult<()> {
     Ok(())
 }
 
+/// The writes below change one thing each. A customer's own request (a cap, a
+/// cancel, a draw reward) must never save a whole row read earlier: a webhook
+/// (revoked, past due) may have changed `status` or `period_end` since, and the
+/// stale row would put them back.
+///
+/// The spending cap, `None` for no cap.
+pub async fn set_cap(
+    db: &D1Database,
+    account: &str,
+    cap_credits: Option<i64>,
+    now: i64,
+) -> ApiResult<()> {
+    d1::run(
+        db,
+        "UPDATE subscription SET cap_credits = ?2, updated_at = ?3 WHERE account_id = ?1",
+        &[account.into(), cap_credits.into(), now.into()],
+    )
+    .await?;
+    Ok(())
+}
+
+/// Stop renewing at the end of the period (`1`) or keep renewing (`0`).
+pub async fn set_cancel_at_period_end(
+    db: &D1Database,
+    account: &str,
+    flag: i64,
+    now: i64,
+) -> ApiResult<()> {
+    d1::run(
+        db,
+        "UPDATE subscription SET cancel_at_period_end = ?2, updated_at = ?3 WHERE account_id = ?1",
+        &[account.into(), flag.into(), now.into()],
+    )
+    .await?;
+    Ok(())
+}
+
+/// The plan a draw gave until `until`.
+pub async fn set_upgrade(
+    db: &D1Database,
+    account: &str,
+    plan_id: &str,
+    until: i64,
+    now: i64,
+) -> ApiResult<()> {
+    d1::run(
+        db,
+        "UPDATE subscription SET upgrade_plan_id = ?2, upgrade_until = ?3, updated_at = ?4 WHERE account_id = ?1",
+        &[account.into(), plan_id.into(), until.into(), now.into()],
+    )
+    .await?;
+    Ok(())
+}
+
+/// Add a won next-invoice discount, in basis points, up to the whole invoice.
+pub async fn add_invoice_discount(
+    db: &D1Database,
+    account: &str,
+    bps: i64,
+    now: i64,
+) -> ApiResult<()> {
+    d1::run(
+        db,
+        "UPDATE subscription SET next_invoice_discount_bps = MIN(10000, next_invoice_discount_bps + ?2), updated_at = ?3 WHERE account_id = ?1",
+        &[account.into(), bps.into(), now.into()],
+    )
+    .await?;
+    Ok(())
+}
+
 /// Subscriptions whose credit period ended and that the monthly job can still
 /// act on: a yearly plan to move into its next month, or a plan that is no
 /// longer in force and has no `lapse` guard yet. Lapsed rows keep their old
