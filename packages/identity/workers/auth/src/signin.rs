@@ -21,7 +21,7 @@ struct LinkInput {
 }
 
 /// Only same-site paths are allowed after sign-in.
-fn safe_next(next: Option<String>) -> String {
+pub(crate) fn safe_next(next: Option<String>) -> String {
     match next {
         Some(n) if n.starts_with('/') && !n.starts_with("//") && n.len() <= 200 => n,
         _ => "/app".into(),
@@ -70,7 +70,7 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
     Ok(json!({ "sent": true }))
 }
 
-fn urlencode(s: &str) -> String {
+pub(crate) fn urlencode(s: &str) -> String {
     s.bytes()
         .map(|b| match b {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => {
@@ -90,8 +90,34 @@ struct VerifyInput {
 #[derive(Deserialize)]
 struct LinkRow {
     email: String,
+    new_account: i64,
     expires_at: i64,
     used_at: Option<i64>,
+}
+
+/// The account for a verified email, created on first sign-in. The flag says
+/// whether this call created it.
+pub(crate) async fn find_or_create_account(
+    db: &worker::D1Database,
+    email: &str,
+    now: i64,
+) -> Result<(AccountRow, bool), ApiError> {
+    const SELECT: &str = "SELECT id, email, name, status, created_at FROM account WHERE email = ?1";
+    let existing: Option<AccountRow> = edge::d1::first(db, SELECT, &[email.into()]).await?;
+    if let Some(a) = existing {
+        return Ok((a, false));
+    }
+    let id = ids::id("acc", &edge::random::<12>()?);
+    edge::d1::run(
+        db,
+        "INSERT INTO account (id, email, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO NOTHING",
+        &[(&id).into(), email.into(), now.into()],
+    )
+    .await?;
+    let a: Option<AccountRow> = edge::d1::first(db, SELECT, &[email.into()]).await?;
+    let a = a.ok_or_else(|| ApiError::internal("account insert lost"))?;
+    let created = a.id == id;
+    Ok((a, created))
 }
 
 pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
@@ -101,7 +127,7 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let hash = token_hash(input.token.trim());
     let link: Option<LinkRow> = edge::d1::first(
         &db,
-        "SELECT email, expires_at, used_at FROM magic_link WHERE hash = ?1",
+        "SELECT email, new_account, expires_at, used_at FROM magic_link WHERE hash = ?1",
         &[(&hash).into()],
     )
     .await?;
@@ -120,33 +146,8 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
         return Err(ApiError::of(&MAGIC_LINK_INVALID));
     }
 
-    let existing: Option<AccountRow> = edge::d1::first(
-        &db,
-        "SELECT id, email, name, status, created_at FROM account WHERE email = ?1",
-        &[(&link.email).into()],
-    )
-    .await?;
-    let (account, new_account) = match existing {
-        Some(a) => (a, false),
-        None => {
-            let id = ids::id("acc", &edge::random::<12>()?);
-            edge::d1::run(
-                &db,
-                "INSERT INTO account (id, email, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO NOTHING",
-                &[(&id).into(), (&link.email).into(), now.into()],
-            )
-            .await?;
-            let a: Option<AccountRow> = edge::d1::first(
-                &db,
-                "SELECT id, email, name, status, created_at FROM account WHERE email = ?1",
-                &[(&link.email).into()],
-            )
-            .await?;
-            let a = a.ok_or_else(|| ApiError::internal("account insert lost"))?;
-            let created = a.id == id;
-            (a, created)
-        }
-    };
+    let (account, created) = find_or_create_account(&db, &link.email, now).await?;
+    let new_account = created || link.new_account == 1;
     if account.status != "active" {
         return Err(ApiError::new(
             &codes::FORBIDDEN,
