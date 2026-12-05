@@ -9,7 +9,7 @@ mod keys;
 use call::{Failure, Success, Trace};
 use serde_json::{Value, json};
 use snapfzz_gateway_core::account::{credits_after, settle};
-use snapfzz_gateway_core::event::{Finished, channel, raw_event};
+use snapfzz_gateway_core::event::{Finished, Wire, channel, exchange, raw_event};
 use snapfzz_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
 use snapfzz_shared_core::event::Channel;
 use snapfzz_shared_core::pricing::Pricing;
@@ -88,6 +88,18 @@ struct Report {
     error_code: Option<String>,
     channel: Channel,
     colo: String,
+    /// What went over the wire, for the audit record (ADR-031).
+    wire: WireCopy,
+}
+
+/// The exchange as the gateway saw it, owned, before it is redacted.
+struct WireCopy {
+    method: String,
+    path: String,
+    query: Option<String>,
+    request_headers: Vec<(String, String)>,
+    response_headers: Vec<(String, String)>,
+    response_body: Value,
 }
 
 /// After the response: commit or release the reservation, then send the one
@@ -123,6 +135,15 @@ async fn settle_and_report(env: Env, r: Report) {
             );
         }
     }
+    let audit = exchange(&Wire {
+        method: &r.wire.method,
+        path: &r.wire.path,
+        query: r.wire.query.as_deref(),
+        request_headers: r.wire.request_headers.clone(),
+        request_body: &r.trace.request_body,
+        response_headers: r.wire.response_headers.clone(),
+        response_body: &r.wire.response_body,
+    });
     let ev = raw_event(&Finished {
         request_id: &r.rid,
         started_ms: r.started,
@@ -144,6 +165,7 @@ async fn settle_and_report(env: Env, r: Report) {
             .map(|h| h.reservation_id.as_str()),
         channel: r.channel,
         colo: &r.colo,
+        exchange: Some(audit),
     });
     let sent = match env.queue("EVENTS") {
         Ok(q) => q.send(&ev).await.map_err(|e| e.to_string()),
@@ -182,6 +204,7 @@ async fn api_call(
     let method = req.method().to_string();
     let path = req.path();
     let colo = req.cf().map(|c| c.colo()).unwrap_or_default();
+    let query = req.url().ok().and_then(|u| u.query().map(str::to_string));
 
     let mut trace = Trace::default();
     let outcome = call::run(&mut req, &env, &rid, &mut trace).await;
@@ -262,6 +285,10 @@ async fn api_call(
                 "status": status, "code": error_code, "credits_mc": credits_used,
                 "request_id": rid, "latency_ms": edge::now_ms() - started }),
     );
+    let request_headers: Vec<(String, String)> = req.headers().entries().collect();
+    let res = reply(status, &body, &response_meta, retry_after)?;
+    // The headers as sent, so the record shows what the client received.
+    let response_headers: Vec<(String, String)> = res.headers().entries().collect();
     let report = Report {
         trace,
         rid,
@@ -270,9 +297,17 @@ async fn api_call(
         error_code,
         channel,
         colo,
+        wire: WireCopy {
+            method,
+            path,
+            query,
+            request_headers,
+            response_headers,
+            response_body: body,
+        },
     };
     ctx.wait_until(settle_and_report(env, report));
-    reply(status, &body, &response_meta, retry_after)
+    Ok(res)
 }
 
 #[event(fetch)]

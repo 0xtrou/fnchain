@@ -31,6 +31,9 @@ pub struct Trace {
     /// The request carried a valid internal signature, which covers its body.
     /// Only then is `X-Snapfzz-Channel` believed (the MCP Worker sets it).
     pub internal_signed: bool,
+    /// The request body as it came in, for the audit record (ADR-031). Empty
+    /// when the request failed before its body was read.
+    pub request_body: Vec<u8>,
 }
 
 /// A failed request: status and a FR-GW-5 body, from us or passed through.
@@ -142,7 +145,9 @@ async fn input(
         }
         return Ok(Value::Object(m));
     }
-    edge::parse_json(&raw)
+    let parsed = edge::parse_json(&raw);
+    t.request_body = raw;
+    parsed
 }
 
 /// Forward to the domain Worker. A Worker that does not answer in time counts
