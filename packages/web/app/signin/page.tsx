@@ -42,6 +42,7 @@ const SIGNIN_ERRORS: Record<string, string> = {
   expired: "Sign-in took too long. Try again.",
   unavailable: "That sign-in option is not available right now.",
   no_email: "The provider did not share a verified email address.",
+  too_many: "Too many sign-in attempts. Try again in an hour.",
 };
 
 export default async function SignInPage({

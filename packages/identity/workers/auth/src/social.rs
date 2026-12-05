@@ -77,7 +77,7 @@ fn redirect_with_cookie(to: &str, cookie: Option<&str>) -> Result<Response, ApiE
         .with_headers(h))
 }
 
-/// The key the sign-in page turns into a fixed text. Only these five exist, so
+/// The key the sign-in page turns into a fixed text. Only these six exist, so
 /// nothing a provider or a stranger sends is ever shown on the page.
 fn error_key(message: &str) -> &'static str {
     if message.contains("cancelled") {
@@ -86,6 +86,8 @@ fn error_key(message: &str) -> &'static str {
         "expired"
     } else if message.contains("not available") {
         "unavailable"
+    } else if message.contains("Too many") {
+        "too_many"
     } else if message.contains("email") {
         "no_email"
     } else {
@@ -132,12 +134,23 @@ fn get<'a>(pairs: &'a [(String, String)], key: &str) -> Option<&'a str> {
         .filter(|v| !v.is_empty())
 }
 
+/// Sign-ins one address may start per hour. Each start stores a row, and the
+/// route needs no sign-in, so without a limit anyone could fill the table.
+const MAX_STARTS_PER_IP_PER_HOUR: i64 = 30;
+
 /// `GET /v1/auth/social/{provider}/start?next=/path`
 pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, ApiError> {
     let p = Provider::parse(name).ok_or_else(|| ApiError::of(&codes::ROUTE_NOT_FOUND))?;
     if !configured(env, p) {
         let msg = format!("{} sign-in is not available.", p.label());
         return to_signin_error(env, &msg);
+    }
+    if let Some(ip) = edge::client_ip(req)
+        && edge::rate_limit(env, "social-ip", &ip, MAX_STARTS_PER_IP_PER_HOUR, 3600)
+            .await
+            .is_err()
+    {
+        return to_signin_error(env, "Too many sign-in attempts. Try again later.");
     }
     let client_id = secret(env, &format!("{}_CLIENT_ID", p.as_str().to_uppercase()))
         .ok_or_else(|| ApiError::internal("client id"))?;
@@ -198,6 +211,10 @@ mod tests {
         assert_eq!(
             error_key("The email address is not verified with the provider"),
             "no_email"
+        );
+        assert_eq!(
+            error_key("Too many sign-in attempts. Try again later."),
+            "too_many"
         );
         assert_eq!(error_key("<script>alert(1)</script>"), "failed");
         assert_eq!(error_key("The provider rejected the sign-in."), "failed");
