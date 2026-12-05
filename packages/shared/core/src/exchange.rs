@@ -20,6 +20,11 @@ pub const BODY_CAP: usize = 32 * 1024;
 pub const HEADER_VALUE_CAP: usize = 512;
 /// Most headers kept for each side.
 pub const MAX_HEADERS: usize = 32;
+/// Longest header name kept; a header with a longer name is dropped. Names are
+/// not cut like values, so without a limit 32 long names fill a queue message.
+pub const HEADER_NAME_CAP: usize = 64;
+/// Longest HTTP method kept. A client chooses the method token freely.
+pub const METHOD_CAP: usize = 16;
 /// Longest path (with query string) kept.
 pub const PATH_CAP: usize = 512;
 /// Larger input is cut before it is parsed and scanned, so one huge body cannot
@@ -95,7 +100,11 @@ fn placeholder(why: &str) -> String {
 
 /// Whether a JSON field or query parameter name says its value is a secret.
 pub fn sensitive_name(name: &str) -> bool {
-    const WORDS: [&str; 18] = [
+    const WORDS: [&str; 22] = [
+        "private",
+        "keystore",
+        "xpriv",
+        "walletkey",
         "privatekey",
         "privkey",
         "secret",
@@ -120,7 +129,7 @@ pub fn sensitive_name(name: &str) -> bool {
         .filter(char::is_ascii_alphanumeric)
         .map(|c| c.to_ascii_lowercase())
         .collect();
-    WORDS.iter().any(|w| n.contains(w))
+    WORDS.iter().any(|w| n.contains(w)) || matches!(n.as_str(), "pk" | "sk" | "wif" | "hdkey")
 }
 
 /// Whether a header must not be stored, from its name alone.
@@ -158,10 +167,27 @@ fn array_secret(items: &[Value]) -> Option<&'static str> {
     None
 }
 
+/// A recovery phrase spread over the fields of one object (`{"w1": "abandon", …}`):
+/// twelve or more fields that each hold one short word.
+fn split_phrase(m: &serde_json::Map<String, Value>) -> Option<&'static str> {
+    if m.len() < 12 {
+        return None;
+    }
+    let words: Option<Vec<&str>> = m
+        .values()
+        .map(|v| {
+            v.as_str()
+                .filter(|s| !s.is_empty() && s.len() <= 8 && !s.contains(' '))
+        })
+        .collect();
+    secrets::detect(&words?.join(" "))
+}
+
 fn scrub(v: &mut Value, hit: &mut bool) {
     let replacement = match v {
         Value::String(s) => secrets::detect(s).map(placeholder),
         Value::Array(a) => array_secret(a).map(placeholder),
+        Value::Object(m) => split_phrase(m).map(placeholder),
         _ => None,
     };
     if let Some(r) = replacement {
@@ -173,7 +199,7 @@ fn scrub(v: &mut Value, hit: &mut bool) {
         Value::Array(a) => a.iter_mut().for_each(|x| scrub(x, hit)),
         Value::Object(m) => {
             for (k, x) in m.iter_mut() {
-                let empty = x.is_null() || x.as_str() == Some("");
+                let empty = x.is_null() || x.is_boolean() || x.as_str() == Some("");
                 if sensitive_name(k) && !empty {
                     *x = Value::String(placeholder("secret field"));
                     *hit = true;
@@ -224,7 +250,14 @@ impl Body {
     pub fn from_bytes(raw: &[u8]) -> Body {
         let cut = raw.len() > SCAN_CAP;
         let text = String::from_utf8_lossy(&raw[..raw.len().min(SCAN_CAP)]);
-        let (text, redacted) = redact_text(&text);
+        let (text, mut redacted) = redact_text(&text);
+        let text = match strip_feedback_urls(&text) {
+            Some(t) => {
+                redacted = true;
+                t
+            }
+            None => text,
+        };
         let (text, capped) = cap(&text, BODY_CAP);
         Body {
             text,
@@ -245,6 +278,34 @@ impl Body {
         drop_feedback_urls(&mut v);
         Body::from_bytes(v.to_string().as_bytes())
     }
+}
+
+const FEEDBACK_PATH: &str = "/v1/feedback/";
+const NOT_STORED: &str = "[not stored: one-time URL]";
+
+/// Replace the token of every one-time feedback URL in a text (ADR-026): a
+/// client can echo a URL it was given into a body, a header or a query string.
+/// `None` when there is none.
+pub fn strip_feedback_urls(text: &str) -> Option<String> {
+    if !text.contains(FEEDBACK_PATH) {
+        return None;
+    }
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(i) = rest.find(FEEDBACK_PATH) {
+        let after = i + FEEDBACK_PATH.len();
+        out.push_str(&rest[..after]);
+        out.push_str(NOT_STORED);
+        let tail = &rest[after..];
+        let n = tail
+            .find(|c: char| {
+                !(c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-' | '~' | '%'))
+            })
+            .unwrap_or(tail.len());
+        rest = &tail[n..];
+    }
+    out.push_str(rest);
+    Some(out)
 }
 
 fn drop_feedback_urls(v: &mut Value) {
@@ -269,27 +330,60 @@ where
     let mut out = BTreeMap::new();
     for (k, v) in all {
         let name = k.as_ref().to_ascii_lowercase();
-        if sensitive_header(&name) || out.len() >= MAX_HEADERS {
+        if name.len() > HEADER_NAME_CAP || sensitive_header(&name) || out.len() >= MAX_HEADERS {
             continue;
         }
         let value = match secrets::detect(v.as_ref()) {
             Some(why) => placeholder(why),
-            None => cap(v.as_ref(), HEADER_VALUE_CAP).0,
+            None => {
+                let value = strip_feedback_urls(v.as_ref()).unwrap_or_else(|| v.as_ref().into());
+                cap(&value, HEADER_VALUE_CAP).0
+            }
         };
         out.insert(name, value);
     }
     out
 }
 
+/// `%41` and `+` decoded, so `private%5Fkey` is seen as `private_key`. Bytes
+/// that are not valid UTF-8 become replacement characters.
+fn percent_decode(s: &str) -> String {
+    let b = s.as_bytes();
+    let mut out = Vec::with_capacity(b.len());
+    let mut i = 0;
+    while i < b.len() {
+        let hex = |c: u8| (c as char).to_digit(16);
+        match b[i] {
+            b'%' if i + 2 < b.len() && hex(b[i + 1]).is_some() && hex(b[i + 2]).is_some() => {
+                out.push((hex(b[i + 1]).unwrap_or(0) * 16 + hex(b[i + 2]).unwrap_or(0)) as u8);
+                i += 3;
+            }
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            c => {
+                out.push(c);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// Path with its query string. Values of secret-looking parameters and values
-/// that look like a secret are replaced.
+/// that look like a secret are replaced. Names and values are read after
+/// percent-decoding, so encoding a name does not hide it.
 pub fn path_with_query(path: &str, query: Option<&str>) -> String {
     let mut out = path.to_string();
     if let Some(q) = query.filter(|q| !q.is_empty()) {
         let parts: Vec<String> = q
             .split('&')
             .map(|p| match p.split_once('=') {
-                Some((k, v)) if sensitive_name(k) || secrets::detect(v).is_some() => {
+                Some((k, v))
+                    if sensitive_name(&percent_decode(k))
+                        || secrets::detect(&percent_decode(v)).is_some() =>
+                {
                     format!("{k}=[redacted]")
                 }
                 _ => p.to_string(),
@@ -298,7 +392,13 @@ pub fn path_with_query(path: &str, query: Option<&str>) -> String {
         out.push('?');
         out.push_str(&parts.join("&"));
     }
+    let out = strip_feedback_urls(&out).unwrap_or(out);
     cap(&out, PATH_CAP).0
+}
+
+/// An HTTP method as kept: upper case and short. The token is the client's.
+pub fn method(raw: &str) -> String {
+    cap(&raw.to_ascii_uppercase(), METHOD_CAP).0
 }
 
 #[cfg(test)]
@@ -470,5 +570,64 @@ mod tests {
         };
         let back: Exchange = serde_json::from_str(&serde_json::to_string(&e).unwrap()).unwrap();
         assert_eq!(back, e);
+    }
+
+    #[test]
+    fn encoded_query_names_and_values_are_read_decoded() {
+        let q = format!("private%5Fkey={HEX64}&a=1&x=seed%20{HEX64}&pri%76ate=zz");
+        assert_eq!(
+            path_with_query("/v1/a", Some(&q)),
+            "/v1/a?private%5Fkey=[redacted]&a=1&x=[redacted]&pri%76ate=[redacted]"
+        );
+        let words = "abandon+ability+about+above+absent+absorb+abstract+absurd+accident+account+accuse+achieve";
+        assert_eq!(
+            path_with_query("/v1/a", Some(&format!("m={words}"))),
+            "/v1/a?m=[redacted]"
+        );
+        assert_eq!(percent_decode("a%2"), "a%2", "a cut escape stays");
+    }
+
+    #[test]
+    fn phrases_in_fields_and_odd_names_are_replaced() {
+        let words = [
+            "abandon", "ability", "about", "above", "absent", "absorb", "abstract", "absurd",
+            "accident", "account", "accuse", "achieve",
+        ];
+        let fields: serde_json::Map<String, Value> = words
+            .iter()
+            .enumerate()
+            .map(|(i, w)| (format!("w{i}"), json!(w)))
+            .collect();
+        let body = json!({ "w": fields, "pk": HEX64, "private_hex": HEX64, "private": true,
+            "list": words.join(",\n") });
+        let b = Body::from_bytes(body.to_string().as_bytes());
+        let v: Value = serde_json::from_str(&b.text).unwrap();
+        assert_eq!(v["w"], "[redacted: recovery phrase]");
+        assert_eq!(v["pk"], "[redacted: secret field]");
+        assert_eq!(v["private_hex"], "[redacted: secret field]");
+        assert_eq!(v["private"], true, "a flag has no secret");
+        assert_eq!(v["list"], "[redacted: recovery phrase]");
+        assert!(!b.text.contains(HEX64));
+    }
+
+    #[test]
+    fn echoed_feedback_urls_are_not_stored_anywhere() {
+        let url = "https://api.snapfzz.com/v1/feedback/fb.AAAA.BBBB";
+        let b = Body::from_bytes(format!("see {url} and {url}!").as_bytes());
+        assert!(!b.text.contains("fb.AAAA") && b.redacted, "{}", b.text);
+        let b = Body::from_bytes(json!({ "u": url }).to_string().as_bytes());
+        assert!(!b.text.contains("fb.AAAA"), "{}", b.text);
+        let h = headers([("referer", url)]);
+        assert!(!h["referer"].contains("fb.AAAA"));
+        assert!(!path_with_query("/v1/a", Some(&format!("u={url}"))).contains("fb.AAAA"));
+    }
+
+    #[test]
+    fn header_names_and_methods_are_limited() {
+        let long = "x".repeat(HEADER_NAME_CAP + 1);
+        let h = headers([(long.as_str(), "v"), ("x-ok", "v")]);
+        assert_eq!(h.keys().collect::<Vec<_>>(), ["x-ok"]);
+        assert_eq!(method("post"), "POST");
+        assert_eq!(method(&"a".repeat(5_000)).len(), METHOD_CAP);
     }
 }
