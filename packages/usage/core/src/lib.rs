@@ -20,6 +20,10 @@ pub const MINUTE_MS: i64 = 60_000;
 pub const DAY_MS: i64 = 86_400_000;
 /// `usage_call` keeps this long. Older events only live in R2.
 pub const CALL_RETENTION_MS: i64 = 7 * DAY_MS;
+/// `usage_minute` keeps this long: the dashboard reads at most 90 days
+/// (`Range::parse`), plus a margin. Older minutes are pruned when the
+/// account's next batch is indexed.
+pub const MINUTE_RETENTION_MS: i64 = 100 * DAY_MS;
 /// Events older than this are archived in R2 but not aggregated: their
 /// `usage_call` rows may already be pruned, so a recompute would be partial.
 pub const LATE_CUTOFF_MS: i64 = CALL_RETENTION_MS - DAY_MS;
