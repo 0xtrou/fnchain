@@ -18,7 +18,7 @@ Resolve with the owner, then record the answer in an ADR and move it to "Resolve
 | Q-13 | Default daily spend limit per agent on the consent screen ($5.00 drawn)? | Shown on the MCP and Connect artboards. |
 | Q-12 | Jobs: Cloudflare Workflows has no Rust API. Jobs on Queues + DO alarms in Rust, or a thin TS Workflow? | Needed before Phase 2 (ADR-0007). |
 | Q-14 | Year-end sale decided (55% off yearly, 35% off monthly, in `config/pricing/promotions.json`). Assumed, please confirm: runs 15 Dec 2026 – 5 Jan 2027; the monthly price lasts 3 months; 55% is off the monthly list price and replaces the 20% annual discount; new plans and upgrades only. | Before 15 Dec 2026. |
-| Q-15 | Approve the data architecture (ADR-0014, `docs/design/architecture.md`): Workers per module; accounts in D1 `core` + sharded D1 `ledger` (ADR-0016) with AccountDO as cache; Basin Pipelines + Analytics Engine for indexing; CQRS read shards in D1. OK to add a thin TypeScript ingest Worker if Basin Pipelines over HTTP from Rust costs too much? | Before Phase 0 PR 4 (D1 migrations). |
+| Q-15 | Approve the data architecture (ADR-0014, `docs/design/architecture.md`): Workers per module; accounts in D1 `core` + sharded D1 `ledger` (ADR-0016) with AccountDO as cache; Basin Pipelines + Analytics Engine for indexing; CQRS read shards in D1. (No TypeScript ingest Worker: Rust calls the Pipelines binding through `wasm-bindgen`, HTTP ingest as fallback.) | Before Phase 0 PR 4 (D1 migrations). |
 
 
 ## Resolved
