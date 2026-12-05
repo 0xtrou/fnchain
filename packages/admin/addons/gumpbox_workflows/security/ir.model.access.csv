@@ -12,6 +12,6 @@ access_gumpbox_agent_account,gumpbox.account agent,gumpbox_admin.model_gumpbox_a
 access_gumpbox_agent_order,gumpbox.order agent,gumpbox_admin.model_gumpbox_order,group_gumpbox_agent,1,0,0,0
 access_gumpbox_agent_lead,crm.lead agent,crm.model_crm_lead,group_gumpbox_agent,1,0,0,0
 access_gumpbox_agent_stage,crm.stage agent,crm.model_crm_stage,group_gumpbox_agent,1,0,0,0
-access_gumpbox_agent_tag,crm.tag agent,crm.model_crm_tag,group_gumpbox_agent,1,0,0,0
+access_gumpbox_agent_tag,crm.tag agent,sales_team.model_crm_tag,group_gumpbox_agent,1,0,0,0
 access_gumpbox_agent_template,mail.template agent,mail.model_mail_template,group_gumpbox_agent,1,0,0,0
 access_gumpbox_agent_activity,mail.activity agent,mail.model_mail_activity,group_gumpbox_agent,1,1,1,0
