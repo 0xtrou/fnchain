@@ -170,7 +170,7 @@ export function createMock(opts: MockOptions = {}) {
 
   const nextId = (prefix: string) => `${prefix}_${(++state.seq).toString(36)}`;
   const authed = (token: string) => {
-    if (token !== MOCK_SESSION) throw new ApiError(401, { code: "unauthorized", message: "Sign in to continue." });
+    if (token !== MOCK_SESSION) throw new ApiError(401, { type: "unauthorized", code: "invalid_session", message: "Sign in to continue." });
   };
   const randomSecret = (mode: KeyMode) => {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
@@ -229,7 +229,7 @@ export function createMock(opts: MockOptions = {}) {
 
   function quoteFor(plan_id: string, billing: BillingPeriod): Quote {
     const plan = plans.find((p) => p.id === plan_id);
-    if (!plan) throw new ApiError(400, { code: "invalid_input", message: "Unknown plan.", field: "plan_id" });
+    if (!plan) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Unknown plan.", field: "plan_id" });
     const promo = activePromotion(promotions, clock(), plan.id);
     const price = planPrice(plan, billing, annual, promo);
     return {
@@ -295,7 +295,7 @@ export function createMock(opts: MockOptions = {}) {
   const backend: Backend = {
     async magicLink({ email, next }) {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-        throw new ApiError(400, { code: "invalid_input", message: "Enter a valid email address.", field: "email" });
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a valid email address.", field: "email" });
       }
       const token = `mock-${nextId("ml")}`;
       state.magic.set(token, email);
@@ -304,7 +304,7 @@ export function createMock(opts: MockOptions = {}) {
     },
     async verify({ token }) {
       const email = state.magic.get(token);
-      if (!email) throw new ApiError(400, { code: "invalid_token", message: "This sign-in link has expired. Request a new one." });
+      if (!email) throw new ApiError(400, { type: "invalid_input", code: "invalid_token", message: "This sign-in link has expired. Request a new one." });
       state.magic.delete(token);
       state.account.email = email;
       return { session_token: MOCK_SESSION, expires_at: iso(30 * DAY), account: clone(state.account), new_account: false };
@@ -314,13 +314,22 @@ export function createMock(opts: MockOptions = {}) {
       authed(token);
       return { account: clone(state.account) };
     },
+    async updateMe(token, { name }) {
+      authed(token);
+      const trimmed = name === null ? null : name.trim();
+      if (trimmed !== null && trimmed.length > 80) {
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Name is too long.", field: "name" });
+      }
+      state.account.name = trimmed || null;
+      return { account: clone(state.account) };
+    },
     async listKeys(token) {
       authed(token);
       return { keys: clone([...state.keys].sort((a, b) => b.created_at.localeCompare(a.created_at))) };
     },
     async createKey(token, { name, mode }) {
       authed(token);
-      if (!name.trim()) throw new ApiError(400, { code: "invalid_input", message: "Name is required.", field: "name" });
+      if (!name.trim()) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Name is required.", field: "name" });
       const secret = randomSecret(mode);
       const key: ApiKey = { id: nextId("key"), name: name.trim(), prefix: secret.slice(0, 13), mode, created_at: iso(), last_used_at: null, revoked_at: null };
       state.keys.unshift(key);
@@ -329,7 +338,7 @@ export function createMock(opts: MockOptions = {}) {
     async rollKey(token, id) {
       authed(token);
       const key = state.keys.find((k) => k.id === id);
-      if (!key || key.revoked_at) throw new ApiError(404, { code: "not_found", message: "Key not found." });
+      if (!key || key.revoked_at) throw new ApiError(404, { type: "not_found", code: "not_found", message: "Key not found." });
       const secret = randomSecret(key.mode);
       key.prefix = secret.slice(0, 13);
       key.last_used_at = null;
@@ -338,7 +347,7 @@ export function createMock(opts: MockOptions = {}) {
     async revokeKey(token, id) {
       authed(token);
       const key = state.keys.find((k) => k.id === id);
-      if (!key) throw new ApiError(404, { code: "not_found", message: "Key not found." });
+      if (!key) throw new ApiError(404, { type: "not_found", code: "not_found", message: "Key not found." });
       key.revoked_at ??= iso();
       return { key: clone(key) };
     },
@@ -346,7 +355,7 @@ export function createMock(opts: MockOptions = {}) {
     async payLink(t) {
       const link = state.payLinks.get(t);
       if (!link || Date.parse(link.expires_at) < clock().getTime()) {
-        throw new ApiError(404, { code: "not_found", message: "This payment link has expired." });
+        throw new ApiError(404, { type: "not_found", code: "not_found", message: "This payment link has expired." });
       }
       const { account_email: _omit, ...pub } = link;
       void _omit;
@@ -354,7 +363,7 @@ export function createMock(opts: MockOptions = {}) {
     },
     async payCheckout(t) {
       const link = state.payLinks.get(t);
-      if (!link) throw new ApiError(404, { code: "not_found", message: "This payment link has expired." });
+      if (!link) throw new ApiError(404, { type: "not_found", code: "not_found", message: "This payment link has expired." });
       const order: Order = {
         id: nextId("ord"),
         kind: link.kind === "topup" ? "topup" : "subscription",
@@ -396,7 +405,7 @@ export function createMock(opts: MockOptions = {}) {
     async topup(token, { credits }) {
       authed(token);
       if (!Number.isInteger(credits) || credits < 100_000) {
-        throw new ApiError(400, { code: "invalid_input", message: "Top up at least 100,000 credits.", field: "credits" });
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Top up at least 100,000 credits.", field: "credits" });
       }
       const amount = Math.round((credits * TOPUP_CENTS_PER_MILLION) / 1_000_000);
       const order: Order = { id: nextId("ord"), kind: "topup", status: "pending", plan_id: null, billing: null, credits, total_usd_cents: amount, created_at: iso() };
@@ -406,7 +415,7 @@ export function createMock(opts: MockOptions = {}) {
     async setCap(token, { cap_credits }) {
       authed(token);
       if (cap_credits !== null && (!Number.isInteger(cap_credits) || cap_credits < 0)) {
-        throw new ApiError(400, { code: "invalid_input", message: "Enter a whole number of credits.", field: "cap_credits" });
+        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a whole number of credits.", field: "cap_credits" });
       }
       state.billing.balance.cap_credits = cap_credits;
       return clone(state.billing);
@@ -423,14 +432,14 @@ export function createMock(opts: MockOptions = {}) {
     async setBenefits(token, { selected }) {
       authed(token);
       const b = state.billing.benefits;
-      if (selected.length > b.slots) throw new ApiError(400, { code: "invalid_input", message: `Pick at most ${b.slots}.`, field: "selected" });
+      if (selected.length > b.slots) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: `Pick at most ${b.slots}.`, field: "selected" });
       const plan = state.billing.subscription?.plan_id ?? "lite";
       const order = ["lite", "pro", "max"];
       for (const id of selected) {
         const cfg = benefitConfig.find((x) => x.id === id);
-        if (!cfg) throw new ApiError(400, { code: "invalid_input", message: "Unknown perk.", field: "selected" });
+        if (!cfg) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Unknown perk.", field: "selected" });
         if (order.indexOf(plan) < order.indexOf(cfg.min_plan)) {
-          throw new ApiError(403, { code: "forbidden_tier", message: `That perk needs the ${cfg.min_plan.toUpperCase()} plan.` });
+          throw new ApiError(403, { type: "forbidden", code: "forbidden_tier", message: `That perk needs the ${cfg.min_plan.toUpperCase()} plan.` });
         }
       }
       b.selected = [...selected];
@@ -439,8 +448,8 @@ export function createMock(opts: MockOptions = {}) {
     async pull(token, { count }) {
       authed(token);
       const d = state.billing.draws;
-      if (!Number.isInteger(count) || count < 1) throw new ApiError(400, { code: "invalid_input", message: "Choose at least 1 draw.", field: "count" });
-      if (d.pulls_available < count) throw new ApiError(402, { code: "no_draws", message: "No draws left this month." });
+      if (!Number.isInteger(count) || count < 1) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Choose at least 1 draw.", field: "count" });
+      if (d.pulls_available < count) throw new ApiError(402, { type: "payment_required", code: "no_pulls_left", message: "No draws left this month." });
       const pulls: Pull[] = [];
       for (let i = 0; i < count; i++) pulls.push(pullOnce());
       return { pulls: clone(pulls), draws: clone(d) as DrawState };

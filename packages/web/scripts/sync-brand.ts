@@ -9,3 +9,9 @@ mkdirSync(dest, { recursive: true });
 for (const file of ["gumpbox-api.svg", "gumpbox-api-32.png", "gumpbox-api-180.png", "gumpbox-api-512.png"]) {
   cpSync(path.join(src, file), path.join(dest, file));
 }
+
+// Generated reference files served as-is (ADR-020): llms.txt for LLM search, openapi.json for tools.
+const gen = path.join(import.meta.dir, "../../docs/generated");
+for (const file of ["llms.txt", "openapi.json"]) {
+  cpSync(path.join(gen, file), path.join(import.meta.dir, "../public", file));
+}

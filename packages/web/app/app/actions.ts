@@ -34,6 +34,11 @@ async function run<T>(fn: (api: Backend, token: string) => Promise<T>): Promise<
 
 const refresh = () => revalidatePath("/app", "layout");
 
+export async function saveProfile(name: string) {
+  const r = await run((api, t) => api.updateMe(t, { name: name.trim() === "" ? null : name }));
+  if (r.ok) refresh();
+  return r;
+}
 export async function createKey(name: string, mode: KeyMode) {
   const r = await run((api, t) => api.createKey(t, { name, mode }));
   if (r.ok) refresh();

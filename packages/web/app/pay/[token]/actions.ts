@@ -6,7 +6,8 @@ import { isApiError } from "@/lib/api/errors";
 
 export type PayState = { error?: string };
 
-export async function startPayment(token: string, _prev: PayState): Promise<PayState> {
+export async function startPayment(token: string, prev: PayState): Promise<PayState> {
+  void prev;
   let url: string;
   try {
     url = (await backend().payCheckout(token)).checkout_url;

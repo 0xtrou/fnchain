@@ -70,11 +70,11 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       <section className="card panel" style={{ padding: 20 }}>
         <h2>Credits</h2>
-        <div className="figs m-2col" style={{ border: 0 }}>
-          <div className="fig" style={{ paddingLeft: 0 }}><span className="fl">Monthly</span><span className="fv" style={{ fontSize: 22 }}>{formatNumber(bd.monthly)}</span></div>
-          <div className="fig"><span className="fl">Bonus</span><span className="fv" style={{ fontSize: 22 }}>{formatNumber(bd.bonus)}</span></div>
-          <div className="fig"><span className="fl">Prepaid</span><span className="fv" style={{ fontSize: 22 }}>{formatNumber(bd.prepaid)}</span><span className="fc">never expire</span></div>
-          <div className="fig"><span className="fl">Total</span><span className="fv" style={{ fontSize: 22 }}>{formatNumber(bd.total)}</span></div>
+        <div className="credit-figs">
+          <div><span className="fl">Monthly</span><span className="cv num">{formatNumber(bd.monthly)}</span></div>
+          <div><span className="fl">Bonus</span><span className="cv num">{formatNumber(bd.bonus)}</span></div>
+          <div><span className="fl">Prepaid</span><span className="cv num">{formatNumber(bd.prepaid)}</span><span className="fc">never expire</span></div>
+          <div><span className="fl">Total</span><span className="cv num">{formatNumber(bd.total)}</span></div>
         </div>
         {billing.free_calls.length > 0 && (
           <p className="muted" style={{ fontSize: 14 }}>

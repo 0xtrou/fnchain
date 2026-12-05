@@ -11,6 +11,7 @@ export type PlanId = "lite" | "pro" | "max";
 export type PlanConfig = {
   id: PlanId;
   name: string;
+  highlight?: string;
   price_usd_month: number;
   credits_month: number;
   overage_usd_per_million_credits: number;
@@ -49,7 +50,12 @@ export type BenefitConfig = {
   description: string;
   list_value_usd_month: number;
   min_plan: PlanId;
+  effect: { type: string; [k: string]: unknown };
 };
+
+/** Benefit effect types the server implements. Others are shown as "Coming soon" and cannot be picked. */
+export const PICKABLE_EFFECTS = ["free_apis", "credits_multiplier", "rate_multiplier", "monthly_free_calls", "rollover"];
+export const isPickable = (b: BenefitConfig) => PICKABLE_EFFECTS.includes(b.effect.type);
 
 export type RarityConfig = { id: string; name: string; weight: number; color: string };
 export type RewardConfig = { id: string; rarity: string; name: string; effect: Record<string, unknown> };
@@ -78,6 +84,7 @@ export const rarities = gachaJson.rarities as RarityConfig[];
 export const rewards = gachaJson.rewards as RewardConfig[];
 export const legendaryHardPity = gachaJson.pity.legendary_hard_pity;
 export const catalog = apis.apis as ApiEntry[];
+export const testMode = plansJson.test_mode as { credits_month: number; rate_limit_rps: number; tiers_allowed: string[] };
 export const catalogGroups = apis.groups as ApiGroup[];
 
 export function planById(id: string): PlanConfig {

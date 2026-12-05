@@ -14,6 +14,7 @@ const items = [
   { href: "/app/billing", label: "Billing" },
   { href: "/app/benefits", label: "Perks" },
   { href: "/app/draws", label: "Draws" },
+  { href: "/app/account", label: "Account" },
 ];
 
 export function AppSide({ email, plan }: { email: string; plan: string | null }) {
