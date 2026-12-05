@@ -3115,6 +3115,7 @@ dependencies = [
 name = "snapfzz-usage-core"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "hex",
  "serde",
  "serde_json",
@@ -3126,6 +3127,7 @@ dependencies = [
 name = "snapfzz-usage-indexer"
 version = "0.1.0"
 dependencies = [
+ "futures",
  "serde",
  "serde_json",
  "snapfzz-shared-core",

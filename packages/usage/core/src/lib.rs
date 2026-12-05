@@ -7,20 +7,23 @@
 //! - `credits` is the tier list price on the event (`credits_list`), before
 //!   benefits; the ledger in billing holds what was actually charged.
 
+pub mod audit;
 pub mod errors;
+pub mod logs;
 
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::event::{Mode, RawEvent};
+use snapfzz_shared_core::event::{Channel, Mode, RawEvent};
 use snapfzz_shared_core::{ApiError, time};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub const MINUTE_MS: i64 = 60_000;
 pub const DAY_MS: i64 = 86_400_000;
-/// `usage_call` keeps this long. Older events only live in R2.
-pub const CALL_RETENTION_MS: i64 = 7 * DAY_MS;
+/// `usage_call` keeps this long (the audit log reads it, ADR-031). Older events
+/// only live in R2.
+pub const CALL_RETENTION_MS: i64 = 30 * DAY_MS;
 /// `usage_minute` keeps this long: the dashboard reads at most 90 days
 /// (`Range::parse`), plus a margin. Older minutes are pruned when the
 /// account's next batch is indexed.
@@ -67,6 +70,13 @@ pub struct CallRow {
     pub ok: bool,
     pub credits: i64,
     pub latency_ms: i64,
+    /// Index fields for the audit log (ADR-031). No bodies.
+    pub method: String,
+    pub path: String,
+    pub error_code: Option<String>,
+    pub channel: Channel,
+    /// An audit object exists in R2 for this call.
+    pub has_exchange: bool,
 }
 
 impl From<&RawEvent> for CallRow {
@@ -84,6 +94,17 @@ impl From<&RawEvent> for CallRow {
             ok: e.billable(),
             credits: credits_of(e),
             latency_ms: e.latency_ms.max(0),
+            method: e
+                .exchange
+                .as_ref()
+                .map_or_else(String::new, |x| x.method.clone()),
+            path: e
+                .exchange
+                .as_ref()
+                .map_or_else(String::new, |x| x.path.clone()),
+            error_code: e.error_code.clone(),
+            channel: e.channel,
+            has_exchange: e.exchange.is_some(),
         }
     }
 }
@@ -164,11 +185,16 @@ pub fn aggregate(events: &[RawEvent]) -> Vec<MinuteRow> {
     m.into_values().collect()
 }
 
-/// Newline-delimited JSON, one event per line.
+/// Newline-delimited JSON, one event per line. The exchange is not repeated
+/// here: it has its own object per request (`audit::key`, ADR-031).
 pub fn ndjson(events: &[RawEvent]) -> String {
     let mut out = String::new();
     for e in events {
-        if let Ok(l) = serde_json::to_string(e) {
+        let slim = RawEvent {
+            exchange: None,
+            ..e.clone()
+        };
+        if let Ok(l) = serde_json::to_string(&slim) {
             out.push_str(&l);
             out.push('\n');
         }
@@ -349,6 +375,7 @@ mod tests {
             channel: Channel::Http,
             colo: String::new(),
             latency_ms: 7,
+            exchange: None,
         }
     }
 
