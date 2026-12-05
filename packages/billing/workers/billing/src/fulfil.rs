@@ -7,7 +7,7 @@ use crate::{odoo, provider, push};
 use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::{build_settings, in_force};
 use snapfzz_billing_core::period::{Cause, Renewal, paid_until, renewal};
-use snapfzz_billing_core::quote::Billing;
+use snapfzz_billing_core::quote::{Billing, overage_cents};
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult, ids};
 use snapfzz_shared_edge as edge;
@@ -243,11 +243,10 @@ async fn overage_invoice(
     let (Some(old), true) = (old, used > 0) else {
         return Ok(());
     };
-    let rate = Pricing::get()
+    let usd_per_thousand = Pricing::get()
         .plan(&old.plan_id)
-        .map_or(0, |p| p.overage_usd_per_thousand_credits * 100);
-    // `used` is millicredits; cents per 1,000 credits is cents per 1,000,000 mc.
-    let amount = (used * rate + 999_999) / 1_000_000;
+        .map_or(0, |p| p.overage_usd_per_thousand_credits);
+    let amount = overage_cents(used, usd_per_thousand);
     store::insert_invoice(
         db,
         &format!("inv_over_{key}"),
@@ -333,27 +332,26 @@ pub async fn run_period(env: &Env, sub: &SubRow, now: i64) -> ApiResult<bool> {
     let view = sub.view();
     let acc = sub.account_id.as_str();
     if !in_force(&view, now) {
-        if store::once(&db, &format!("lapse:{acc}:{}", sub.period_end), now).await? {
-            let r = Renewal {
-                period_start: now,
-                period_end: now,
-                credits: 0,
-                carry_until: None,
-                pulls: 0,
-                slots: 0,
-            };
-            grant_period(
-                env,
-                acc,
-                &r,
-                &format!("lapse:{acc}:{}", sub.period_end),
-                "expiry",
-            )
-            .await?;
-            push::push_settings(env, acc).await?;
-            return Ok(true);
+        // Marked done only after the work, so a failed run is tried again. Every
+        // step is idempotent on the key.
+        let key = format!("lapse:{acc}:{}", sub.period_end);
+        if store::seen_event(&db, &key).await? {
+            return Ok(false);
         }
-        return Ok(false);
+        let r = Renewal {
+            period_start: now,
+            period_end: now,
+            credits: 0,
+            carry_until: None,
+            pulls: 0,
+            slots: 0,
+        };
+        // The period is closing: what was used on overage is billed, not forgiven.
+        let out = grant_period(env, acc, &r, &key, "expiry").await?;
+        overage_invoice(&db, Some(sub), &key, out, now).await?;
+        push::push_settings(env, acc).await?;
+        store::record_event(&db, "internal", &key, "once", now).await?;
+        return Ok(true);
     }
     let billing = Billing::parse(&sub.billing).unwrap_or(Billing::Month);
     if billing != Billing::Year || sub.status != "active" || sub.period_end >= sub.paid_until {
