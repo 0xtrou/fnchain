@@ -124,7 +124,7 @@ flowchart LR
 - **FR-API-1** Each API in `apis.json` is implemented at its `endpoint` with request/response types defined in Rust (`serde` + `schemars`).
 - **FR-API-2** APIs with runtime `worker` are synchronous and return within the tier budget (NFR-PERF-1).
 - **FR-API-3** APIs marked `(job)` in their endpoint are asynchronous (section 3.5).
-- **FR-API-4** Every API ships with **golden test vectors** (known input → known output) taken from specs, reference implementations or on-chain data, stored under `packages/crates/<chain>/tests/vectors/`.
+- **FR-API-4** Every API ships with **golden test vectors** (known input → known output) taken from specs, reference implementations or on-chain data, stored under `packages/<chain>/core/tests/vectors/`.
 - **FR-API-5** APIs that read chain state go through the RPC layer (FR-RPC-*) and MUST accept an optional `rpc_url` override only on PRO and MAX.
 - **FR-API-6** Responses SHOULD include a short `summary` string where it helps an agent (decoders, tx builders), alongside structured data.
 - **FR-API-7** Deterministic APIs MUST return byte-identical output for identical input (enables caching, see NFR-PERF-3).
@@ -254,7 +254,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 
 ### 4.6 Maintainability
 - **NFR-MNT-1** Rust: `cargo fmt`, `cargo clippy -D warnings`, `cargo test` in CI. TypeScript: `tsc --noEmit`, ESLint, Prettier.
-- **NFR-MNT-2** One crate per chain; shared types in `packages/crates/core`. No chain crate depends on another chain crate.
+- **NFR-MNT-2** One domain package per chain (`packages/<chain>`, ADR-019); shared types in `packages/shared/core`. No chain package depends on another chain package.
 
 ---
 

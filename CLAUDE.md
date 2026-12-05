@@ -53,14 +53,26 @@ governance/                       everything that governs the product
   memory/                         MEM-###: one fact or lesson per note
   product/specs/  product/design/ SRS; architecture and design docs
   archive/                        history
-packages/                         everything built or run
-  catalog/  pricing/  design-system/   @gumpbox-api/*: TypeScript and data packages
-  web/  sdk-ts/                   Next.js app, generated SDK (Phase 0+)
-  workers/<name>/                 Rust Workers: gateway, mcp, auth, account, billing, indexer, read, jobs, chain-*, util
-  crates/<name>/                  pure Rust logic (wasm-compatible): core, evm, solana, ton, sui, bitcoin, render, rpc
-  containers/<name>/              Rust services wrapping toolchains (solc, Anchor, Move, Tact, ffmpeg, prover)
+packages/                         one package per business domain (ADR-019): logic, Workers, containers, migrations, tests together
+  gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
+  evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
+  catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
+  shared/                                                core types and RPC client only, no business logic
 ```
-Records and plans go in `governance/`. Anything built, versioned or run goes in `packages/<name>/`.
+Records and plans go in `governance/`. Anything built, versioned or run goes in its domain package `packages/<domain>/`.
+
+Inside a domain:
+- `README.md`: what it owns;
+- `core/`: pure Rust;
+- `workers/<name>/`;
+- `containers/<name>/`;
+- `migrations/`;
+- `vectors/`.
+
+Rules:
+- A domain writes only its own stores.
+- Workers deploy as `gbx-<domain>-<worker>`.
+- Every log line carries `domain`.
 
 ## 5. Chains (records)
 - **ADR:** `governance/adrs/ADR-###-slug.md`, with context, decision and consequences. Index: [`governance/adrs/README.md`](governance/adrs/README.md).
@@ -101,7 +113,7 @@ cargo fmt --all && cargo clippy --all-targets -- -D warnings && cargo test --wor
 cargo build -p <worker> --target wasm32-unknown-unknown --release
 bun run --filter '*' typecheck && bun run --filter '*' test
 bun run --filter @gumpbox-api/web dev
-bunx wrangler dev       # inside packages/workers/<name>
+bunx wrangler dev       # inside packages/<domain>/workers/<name>
 ```
 Requires bun 1.4.4 and Rust stable with the `wasm32-unknown-unknown` target.
 

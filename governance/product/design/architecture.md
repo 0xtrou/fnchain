@@ -32,6 +32,16 @@ Design rule that follows: **the only per-request write is one append to the raw 
 | `chain-evm`, `chain-solana`, `chain-ton`, `chain-sui`, `chain-bitcoin`, `util` | Pure functional APIs | none | — | RPC providers, bundle data |
 | `web` | Next.js site and dashboard (OpenNext) | `gumpbox.com`, `app.` | — | `read`, `auth`, `billing` |
 
+- Code for each Worker lives in its domain package ([ADR-019](../../adrs/ADR-019-packages-by-domain.md)):
+  - `gateway` → `packages/gateway`;
+  - `auth` → `packages/identity`;
+  - `account` and `billing` → `packages/billing`;
+  - `indexer` and `read` → `packages/usage`;
+  - `jobs` → `packages/jobs`;
+  - `mcp` → `packages/agents`;
+  - `chain-*` → `packages/<chain>`;
+  - `util` → `packages/util`;
+  - `web` → `packages/web`.
 - Chain Workers stay stateless and write nothing ([ADR-001](../../adrs/ADR-001-functional-apis-only.md)). They scale without touching any database.
 - Workers talk through service bindings with `fetch` and the internal HMAC header (Phase 0 design §3). Only `gateway`, `mcp`, `auth`, `billing` (webhooks), `read` and `web` have public routes.
 - Each Worker owns its stores: no two Workers write the same table. `core` is written only by `auth` and `billing`, and the read shards only by `indexer`.
@@ -122,7 +132,7 @@ sequenceDiagram
 - **Window:** 1 minute by event time. A window closes at `now − 5 min` (allowed lateness).
 - **Every minute,** for each newly closed window:
   1. Run `SELECT account_id, api_id, key_id, COUNT(DISTINCT event_id), … GROUP BY …` on successful (2xx) events only; failed calls cost nothing (FR-CR-2).
-  2. Apply pricing in `packages/crates/core::metering` with the event's `pricing_version`. That covers benefit effects (FR-CR-9) and free calls. The result is deterministic: rerunning a window gives the same numbers.
+  2. Apply pricing in `packages/usage/core::metering` with the event's `pricing_version`. That covers benefit effects (FR-CR-9) and free calls. The result is deterministic: rerunning a window gives the same numbers.
 - **Settle:** `POST /settle` to each AccountDO with `ref = usage:{account}:{minute}`. It is idempotent: replays and reruns are no-ops. The DO charges the actual credits and closes the leases used in that window, returning what was not spent.
 - **Ledger (ADR-016):** when an hour closes, `indexer` sums that hour's `usage_minute` rows. It writes one usage row per account to D1 `ledger`, with `ref = usage:{account}:{hour}`, then tells the AccountDO the hour is committed. Order: D1 first, then the DO.
 - **Write read models:** to the D1 read shards and the Iceberg `usage_minute` billing table. Invoices and overage (FR-CR-6) are computed from `usage_minute`.

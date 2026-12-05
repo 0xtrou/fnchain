@@ -11,26 +11,26 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 - Look up the entry in `packages/catalog/apis.json` by `id` (e.g. `solana.tx.decode`). Note `endpoint`, `chain`, `credit_tier`, `runtime`, `dependencies`.
 - Not in the catalog? Add it first with the `catalog-update` skill. Never ship an API that is not in the catalog.
 
-## 2. Define the types (packages/crates/<chain>)
-- Request and response structs in `packages/crates/<chain>/src/<area>/types.rs` with `serde::{Serialize, Deserialize}` and `schemars::JsonSchema`. Use `#[serde(deny_unknown_fields)]` on requests.
+## 2. Define the types (packages/<chain>/core)
+- Request and response structs in `packages/<chain>/core/src/<area>/types.rs` with `serde::{Serialize, Deserialize}` and `schemars::JsonSchema`. Use `#[serde(deny_unknown_fields)]` on requests.
 - Amounts as strings of integers in the smallest unit (wei, lamports, nanoton, MIST, sats) plus a decimal string for display. Never floats for money.
 - Add a short `summary: Option<String>` to responses where it helps an agent.
 
 ## 3. Write the logic (pure)
-- `packages/crates/<chain>` has no network, clock or randomness. Inputs it needs from the chain (pool state, ALTs, IDL) are function parameters.
+- `packages/<chain>/core` has no network, clock or randomness. Inputs it needs from the chain (pool state, ALTs, IDL) are function parameters.
 - Must compile for `wasm32-unknown-unknown` when the runtime is `worker`: `cargo build -p <crate> --target wasm32-unknown-unknown`.
 - Reject key-like inputs (`forbidden_secret`) — see [ADR-006](../../../governance/adrs/ADR-006-non-custodial-no-private-keys.md).
 
 ## 4. Golden vectors first
-- Put fixtures in `packages/crates/<chain>/tests/vectors/<api-id>.json`: `[{ "name", "input", "output", "source" }]`. Source = spec, reference implementation or on-chain tx/account with its hash.
+- Put fixtures in `packages/<chain>/core/tests/vectors/<api-id>.json`: `[{ "name", "input", "output", "source" }]`. Source = spec, reference implementation or on-chain tx/account with its hash.
 - Write the test that loops over vectors before the implementation. Add property tests (`proptest`) for math: AMM, fees, Merkle.
 - Quotes must match on-chain results to the smallest unit (NFR-COR-2).
 
-## 5. Wire the route (packages/workers/chain-<chain>)
+## 5. Wire the route (packages/<chain>/workers/chain-<chain>)
 - Add the handler for the catalog `endpoint`. Parse → validate (schema) → call crate → serialize.
-- If it needs RPC, use `packages/crates/rpc` (multi-provider, failover). Never call providers directly.
+- If it needs RPC, use `packages/shared/rpc` (multi-provider, failover). Never call providers directly.
 - The gateway handles auth, credits and rate limit; the chain Worker trusts the gateway via service binding only.
-- Runtime not `worker`? Implement as a job (`packages/workers/jobs`, `packages/containers/*`) per [ADR-007](../../../governance/adrs/ADR-007-async-jobs-and-gpu.md): `202` + `job_id`, refund on failure.
+- Runtime not `worker`? Implement as a job (`packages/jobs/workers/jobs`, `packages/<domain>/containers/*`) per [ADR-007](../../../governance/adrs/ADR-007-async-jobs-and-gpu.md): `202` + `job_id`, refund on failure.
 
 ## 6. Metering and limits
 - Credits come from the API's `credit_tier` via `packages/pricing/credit-tiers.json`. Do not hard-code numbers.
