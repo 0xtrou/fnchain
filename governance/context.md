@@ -25,6 +25,10 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
   - UI: a separate session builds `packages/web` on branch `claude/web-ui-mvp` against [`console-api.md`](product/design/console-api.md).
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
+## Admin (ADR-023, DEC-024, DEC-025)
+- [Founder] The internal admin is Odoo Community with the `gumpbox_admin` addon in `packages/admin`: ERP and a Salesforce-style CRM for leads and marketing. No HR modules; the team is agentic workflows, which operate Odoo through its API.
+- The addon compiles but has never been installed on a running Odoo. Try it on a test database before relying on it.
+
 ## Architecture (ADR-014 to ADR-017)
 - **Workers:** one Worker per module. Chain Workers are stateless.
 - **Billing:**
@@ -72,8 +76,8 @@ Last updated: 2026-12-05. MVP started (DEC-020): error codes and docs from code 
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-022](adrs/ADR-022-mcp-four-discovery-tools.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-023](decisions/DEC-023-mcp-four-tools.md). Open: DEC-001 to DEC-014.
+- ADR: [ADR-023](adrs/ADR-023-admin-on-odoo.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-025](decisions/DEC-025-odoo-scope-no-hr-agentic-workflow.md). Open: DEC-001 to DEC-014.
 - MEM: [MEM-014](memory/MEM-014-chain-runtimes-and-nodes.md).
 
 ## Open decisions (founder)

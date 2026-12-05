@@ -41,5 +41,8 @@ bun run --filter @gumpbox-api/admin check    # compiles the Python and parses ev
 ## Status
 Written without a running Odoo (the authoring sandbox has no Docker daemon). It compiles and the XML is well formed, but it has not been installed. Install it on a test database first and fix what Odoo reports. The platform side (admin endpoints, webhook sender) belongs to the backend work and does not exist yet.
 
+## Scope
+Customers, leads, orders and money only. No HR modules and no physical-goods modules ([DEC-025](../../governance/decisions/DEC-025-odoo-scope-no-hr-agentic-workflow.md)). The team is agentic workflows, so agents operate Odoo through its external API and automated actions.
+
 ## Not here yet
 Accounting and invoices. The merchant of record (Polar) invoices customers, so Odoo records orders and revenue first. Journal entries come when the founder asks for them.
