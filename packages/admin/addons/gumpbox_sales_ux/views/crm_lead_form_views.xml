@@ -9,15 +9,13 @@
       <xpath expr="//header/field[@name='stage_id']" position="attributes">
         <attribute name="options">{'clickable': '1', 'fold_field': 'fold'}</attribute>
       </xpath>
-      <!-- Mark as won / Mark as lost, next to the path bar. The stock Won button is replaced. -->
+      <!-- Mark as won next to the path bar. The stock Won button is replaced; the stock Lost button keeps the lost-reason step. -->
       <xpath expr="//header/button[@name='action_set_won_rainbowman']" position="attributes">
         <attribute name="invisible">1</attribute>
       </xpath>
       <xpath expr="//header" position="inside">
         <button name="action_gumpbox_mark_won" string="Mark as won" type="object" class="btn-success"
                 invisible="type == 'lead' or not active or won_status == 'won'"/>
-        <button name="action_gumpbox_mark_lost" string="Mark as lost" type="object" class="btn-secondary"
-                invisible="type == 'lead' or not active"/>
       </xpath>
       <!-- Highlights panel -->
       <xpath expr="//div[@name='button_box']" position="after">
