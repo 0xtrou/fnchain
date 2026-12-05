@@ -1,0 +1,33 @@
+.article { max-width: 720px; padding-top: 48px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 24px; }
+.article .crumbs { font-size: 13px; }
+.article .crumbs a::before { content: "\2039  "; }
+.article-head { display: flex; flex-direction: column; gap: 16px; }
+.article-head .meta { font-size: 13px; }
+.article-head .h1 { font-size: 40px; line-height: 48px; }
+.article-head .summary { font-size: 18px; line-height: 28px; color: var(--muted, inherit); }
+.toc { border: 1px solid var(--line); border-radius: 12px; padding: 16px 20px; font-size: 14px; }
+.toc ol { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.prose { font-size: 16px; line-height: 28px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.prose h2 { font-size: 26px; line-height: 34px; margin-top: 24px; scroll-margin-top: 80px; }
+.prose h3 { font-size: 20px; line-height: 28px; margin-top: 8px; scroll-margin-top: 80px; }
+.prose .anchor { color: inherit; text-decoration: none; }
+.prose .anchor:hover { text-decoration: underline; }
+.prose p, .prose li { overflow-wrap: anywhere; }
+.prose ul, .prose ol { margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 6px; }
+.prose a { text-decoration: underline; text-underline-offset: 3px; }
+.prose :not(pre) > code { font-family: var(--font-mono, monospace); font-size: 0.9em; padding: 1px 6px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--line); overflow-wrap: anywhere; }
+.codefig { margin: 0; min-width: 0; }
+.codefig figcaption { font-size: 12px; margin-bottom: 6px; opacity: 0.7; font-family: var(--font-mono, monospace); }
+.codefig pre { overflow-x: auto; margin: 0; }
+.note { border-left: 3px solid #ff6a1a; background: var(--bg2); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 15px; line-height: 24px; }
+.table-wrap { overflow-x: auto; }
+.prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 22px; }
+.prose th, .prose td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.prose th { font-weight: 600; }
+.sources, .related { border-top: 1px solid var(--line); padding-top: 24px; display: flex; flex-direction: column; gap: 12px; }
+.sources h2, .related h2 { font-size: 20px; line-height: 28px; }
+.sources ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.sources a { text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+.related-grid .card { padding: 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+@media (max-width: 600px) { .article-head .h1 { font-size: 30px; line-height: 38px; } .prose h2 { font-size: 22px; line-height: 30px; } }
