@@ -2,13 +2,14 @@
  * Zone settings for snapfzz.com (DEC-043), from deploy/zone.json.
  *   bun scripts/zone.ts          show what differs from the file
  *   bun scripts/zone.ts apply    set every setting that differs
- * Needs CLOUDFLARE_API_TOKEN with Zone Settings edit on the zone.
+ * Needs CLOUDFLARE_API_TOKEN with Zone Settings edit on the zone, and Bot Management edit for
+ * `bot_management` (DEC-047).
  */
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
-interface ZoneCfg { zone: string; settings: Record<string, Json> }
+interface ZoneCfg { zone: string; settings: Record<string, Json>; bot_management?: Record<string, Json> }
 interface CfResponse<T> { success: boolean; errors: { message: string }[]; result: T }
 
 const ROOT = resolve(import.meta.dir, '..');
@@ -46,6 +47,16 @@ async function main(): Promise<void> {
     if (apply) {
       await cf(`/zones/${id}/settings/${name}`, { method: 'PATCH', body: JSON.stringify({ value: want }) });
       log(`${name}: set`);
+    }
+  }
+  if (cfg.bot_management) {
+    const have = await cf<Record<string, Json>>(`/zones/${id}/bot_management`);
+    const diff = Object.entries(cfg.bot_management).filter(([k, v]) => canonical(have[k] ?? null) !== canonical(v));
+    for (const [k, v] of diff) log(`bot_management.${k}: ${canonical(have[k] ?? null)} → ${canonical(v)}`);
+    drift += diff.length;
+    if (apply && diff.length > 0) {
+      await cf(`/zones/${id}/bot_management`, { method: 'PUT', body: JSON.stringify(cfg.bot_management) });
+      log('bot_management: set');
     }
   }
   log(drift === 0 ? 'zone matches deploy/zone.json' : apply ? 'applied' : `${drift} setting(s) differ; run with apply`);
