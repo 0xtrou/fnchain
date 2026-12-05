@@ -170,3 +170,16 @@ code, pre, kbd, samp, .font-monospace {
     font-weight: 600;
     border-radius: 8px;
 }
+
+// Odoo reads these variables for navbar entries and falls back to the primary color (ink here).
+.o_main_navbar {
+    --NavBar-entry-backgroundColor: transparent;
+    --NavBar-entry-backgroundColor--hover: #{$gbx-bg3};
+    --NavBar-entry-backgroundColor--active: #{$gbx-bg3};
+    --NavBar-entry-color: #{$gbx-ink};
+}
+
+.o_main_navbar .o_menu_sections .o_nav_entry,
+.o_main_navbar .o_menu_sections .dropdown-toggle {
+    background: transparent !important;
+}
