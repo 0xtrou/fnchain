@@ -30,10 +30,9 @@
                 domain="[('active', '=', True), ('stage_id.is_won', '=', False), ('stage_id.name', '!=', 'Cancelled'), ('date_last_stage_update', '&lt;', (datetime.datetime.now() - relativedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S'))]"/>
         <filter name="gx_paid" string="Paid" domain="[('stage_id.is_won', '=', True)]"/>
         <filter name="gx_cancelled" string="Cancelled" domain="[('stage_id.name', '=', 'Cancelled')]"/>
-        <group expand="0" string="Group by">
-          <filter name="gx_group_source" string="Source" context="{'group_by': 'source_id'}"/>
-          <filter name="gx_group_plan" string="Plan" context="{'group_by': 'gumpbox_plan'}"/>
-        </group>
+        <separator/>
+        <filter name="gx_group_source" string="Source" context="{'group_by': 'source_id'}"/>
+        <filter name="gx_group_plan" string="Plan" context="{'group_by': 'gumpbox_plan'}"/>
       </xpath>
     </field>
   </record>
