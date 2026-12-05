@@ -1,0 +1,20 @@
+[package]
+name = "gbx-agents-mcp"
+description = "MCP server Worker (Streamable HTTP): four tools over the generated catalog, calls through the gateway."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+gbx-shared-core.workspace = true
+gbx-shared-edge.workspace = true
+gbx-identity-core.workspace = true
+gbx-agents-core.workspace = true
+worker.workspace = true
+serde.workspace = true
+serde_json.workspace = true

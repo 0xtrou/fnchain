@@ -1,0 +1,3 @@
+INTERNAL_SECRET=dev-internal-secret
+SESSION_SECRET=dev-session-secret
+KEY_PEPPER=dev-key-pepper

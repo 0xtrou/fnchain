@@ -32,3 +32,4 @@ out/
 .claude/settings.local.json
 build/
 .dev-state/
+.claude/worktrees/
