@@ -17,9 +17,15 @@ database_name = "snapfzz-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
+# Key cache (written here) and the ban snapshot `security:snapshot` (read, ADR-033).
 [[kv_namespaces]]
 binding = "KEYS"
 id = "snapfzz-keys"
+
+# Watch events from the edge guard (ADR-033).
+[[services]]
+binding = "SECURITY"
+service = "snapfzz-security-security"
 
 [observability]
 enabled = true
