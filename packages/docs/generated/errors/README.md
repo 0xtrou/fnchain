@@ -23,7 +23,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 |---|---|---|---|---|
 | [`invalid_json`](invalid_json.md) | `invalid_input` | 400 | no | Request body is not valid JSON |
 | [`invalid_input`](invalid_input.md) | `invalid_input` | 400 | no | Input is not valid |
-| [`body_too_large`](body_too_large.md) | `invalid_input` | 400 | no | Request body is larger than 1 MB |
+| [`body_too_large`](body_too_large.md) | `invalid_input` | 413 | no | Request body is larger than 1 MB |
 | [`missing_key`](missing_key.md) | `unauthorized` | 401 | no | No API key was sent |
 | [`invalid_key`](invalid_key.md) | `unauthorized` | 401 | no | API key is not valid |
 | [`invalid_session`](invalid_session.md) | `unauthorized` | 401 | no | Session is not valid |

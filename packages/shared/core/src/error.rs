@@ -107,11 +107,17 @@ pub struct ErrorDef {
     pub retryable: bool,
     /// Platform version that introduced the code.
     pub since: &'static str,
+    /// HTTP status when it differs from the type's (`body_too_large` is 413); 0 means the type's.
+    pub http_status: u16,
 }
 
 impl ErrorDef {
     pub fn status(&self) -> u16 {
-        self.kind.status()
+        if self.http_status == 0 {
+            self.kind.status()
+        } else {
+            self.http_status
+        }
     }
     pub fn docs_url(&self) -> String {
         format!("{ERROR_DOCS_BASE}{}", self.code)
@@ -132,7 +138,7 @@ impl ErrorDef {
 #[macro_export]
 macro_rules! errors {
     ($( $(#[$m:meta])* $name:ident = $code:literal, $kind:ident, retryable: $retry:literal, since: $since:literal,
-        title: $title:literal, description: $desc:literal, fix: $fix:literal; )+) => {
+        $(status: $status:literal,)? title: $title:literal, description: $desc:literal, fix: $fix:literal; )+) => {
         $(
             $(#[$m])*
             pub static $name: $crate::error::ErrorDef = $crate::error::ErrorDef {
@@ -143,6 +149,7 @@ macro_rules! errors {
                 fix: $fix,
                 retryable: $retry,
                 since: $since,
+                http_status: 0 $(+ $status)?,
             };
         )+
         /// Every error code this crate can return, in declaration order.
@@ -161,7 +168,7 @@ pub mod codes {
             title: "Input is not valid",
             description: "A field is missing, has the wrong type, or has a value the API does not accept. The `field` property names it.",
             fix: "Fix the named field and send the request again. Failed calls cost no credits.";
-        BODY_TOO_LARGE = "body_too_large", InvalidInput, retryable: false, since: "0.1.0",
+        BODY_TOO_LARGE = "body_too_large", InvalidInput, retryable: false, since: "0.1.0", status: 413,
             title: "Request body is larger than 1 MB",
             description: "Synchronous APIs accept bodies up to 1 MB (FR-GW-9).",
             fix: "Send a smaller input, or use an upload for large inputs.";
@@ -493,6 +500,8 @@ mod tests {
         check_registry(codes::ALL).unwrap();
         assert_eq!(codes::INSUFFICIENT_CREDITS.status(), 402);
         assert_eq!(codes::RATE_LIMITED.status(), 429);
+        assert_eq!(codes::BODY_TOO_LARGE.status(), 413);
+        assert_eq!(codes::BODY_TOO_LARGE.kind.as_str(), "invalid_input");
     }
 
     #[test]

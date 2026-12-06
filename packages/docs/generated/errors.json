@@ -32,7 +32,7 @@
       "owner": "platform",
       "retryable": false,
       "since": "0.1.0",
-      "status": 400,
+      "status": 413,
       "title": "Request body is larger than 1 MB",
       "type": "invalid_input"
     },
