@@ -2,19 +2,29 @@
 // `snapfzz`, `snapfzz auth status` and `snapfzz --version`. Without colour or on a narrow terminal the
 // mark is left out and the facts stay readable.
 import { type Depth, type Paint, padEnd, paint, width } from "./color";
-import { SIZES, logo } from "./logo";
+import { SIZE, logo } from "./logo";
 
 export type Fact = { label: string; value: string } | { section: string } | { gap: true };
 
 export type PanelOptions = { title: string; subtitle?: string; facts: Fact[]; footer?: string[]; columns?: number };
 
+/** Labels line up within each block; a section heading or a gap starts a new block. */
 function factLines(facts: Fact[], c: Paint): string[] {
-  const labels = facts.flatMap((f) => ("label" in f ? [width(f.label)] : []));
-  const w = Math.max(0, ...labels);
-  return facts.map((f) => {
+  const widths: number[] = [];
+  let start = 0;
+  facts.forEach((f, i) => {
+    const last = i === facts.length - 1;
+    if (!("label" in f) || last) {
+      const end = "label" in f ? i + 1 : i;
+      const w = Math.max(0, ...facts.slice(start, end).map((x) => ("label" in x ? width(x.label) : 0)));
+      for (let j = start; j < end; j++) widths[j] = w;
+      start = i + 1;
+    }
+  });
+  return facts.map((f, i) => {
     if ("gap" in f) return "";
     if ("section" in f) return c.bold(f.section);
-    return `${c.muted(padEnd(f.label, w))}  ${f.value}`;
+    return `${c.muted(padEnd(f.label, widths[i] ?? 0))}  ${f.value}`;
   });
 }
 
@@ -30,8 +40,8 @@ export function panel(o: PanelOptions, depth: Depth): string {
   const right = [...head, ...factLines(o.facts, c)];
   const cols = o.columns ?? process.stdout.columns ?? (Number(process.env.COLUMNS) || 100);
   const rightWidth = Math.max(...right.map(width));
-  const size = depth === 0 ? undefined : SIZES.find((s) => s + rightWidth + 11 <= cols);
-  const mark = size ? logo(depth, size) : [];
+  const fits = depth !== 0 && SIZE + rightWidth + 11 <= cols;
+  const mark = fits ? logo(depth) : [];
   const markWidth = mark.length ? width(mark[0]!) : 0;
   const withMark = mark.length > 0;
 

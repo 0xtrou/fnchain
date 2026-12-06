@@ -148,6 +148,8 @@ export function windowsStore(run: Runner = defaultRunner): CredentialStore {
     },
     set(account, secret) {
       check(account, secret);
+      // A generic credential holds at most 2,560 bytes, and the blob is UTF-16.
+      if (secret.length > 1280) throw new KeychainError("The sign-in is too large for Credential Manager. Set SNAPFZZ_TOKEN instead.");
       const r = ps(`$s = [Console]::In.ReadToEnd(); $e = [SnapfzzCred]::Write('${target(account)}', '${account}', $s); exit $e`, secret);
       if (r.code !== 0) throw new KeychainError(`Credential Manager write failed: ${r.stderr.trim() || `error ${r.code}`}`);
     },

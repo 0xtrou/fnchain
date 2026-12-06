@@ -42,8 +42,10 @@ export function codeFrom(address: string, state: string): string {
   return code;
 }
 
-const PAGE = (title: string, body: string) =>
-  `<!doctype html><meta charset="utf-8"><title>${title}</title><body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#171717"><div style="text-align:center"><div style="font-size:40px;color:#ff9900">&#9889;</div><h1 style="font-size:22px">${title}</h1><p style="color:#737373">${body}</p></div>`;
+const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const PAGE = (title: string, text: string) =>
+  `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#171717"><div style="text-align:center"><div style="font-size:40px;color:#ff9900">&#9889;</div><h1 style="font-size:22px">${esc(title)}</h1><p style="color:#737373">${esc(text)}</p></div>`;
+const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" };
 
 export type Loopback = { redirectUri: string; code: Promise<string>; close(): void };
 
@@ -61,16 +63,25 @@ export async function loopback(state: string, timeoutMs = 5 * 60_000): Promise<L
       res.writeHead(404).end();
       return;
     }
+    // Any page in the browser can request this address. Only an answer carrying our `state` counts;
+    // anything else is turned away and the login keeps waiting.
+    if (url.searchParams.get("state") !== state) {
+      res.writeHead(400, HTML).end(PAGE("Sign-in did not finish", "This answer does not belong to the login in your terminal."));
+      return;
+    }
     try {
       const c = codeFrom(url.toString(), state);
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end(PAGE("Signed in", "You can close this tab and go back to the terminal."));
+      res.writeHead(200, HTML).end(PAGE("Signed in", "You can close this tab and go back to the terminal."));
       settle(c);
     } catch (e) {
-      res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" }).end(PAGE("Sign-in did not finish", (e as Error).message));
+      res.writeHead(400, HTML).end(PAGE("Sign-in did not finish", (e as Error).message));
       fail(e as Error);
     }
   });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
+  await new Promise<void>((r, j) => {
+    server.once("error", j);
+    server.listen(0, "127.0.0.1", r);
+  });
   const port = (server.address() as AddressInfo).port;
   const timer = setTimeout(() => fail(new CliError("Sign-in timed out after 5 minutes.", { exit: EXIT.unauthorized, code: "cli.timeout" })), timeoutMs);
   const close = () => {
@@ -86,7 +97,7 @@ export function pasted(state: string, input: NodeJS.ReadableStream = process.std
   if (!(input as NodeJS.ReadStream).isTTY) return { code: new Promise(() => {}), stop: () => {} };
   const rl = createInterface({ input });
   const code = new Promise<string>((res, rej) => {
-    rl.on("line", (line) => {
+    rl.on("line", (line: string) => {
       if (!line.trim()) return;
       try {
         res(codeFrom(line, state));

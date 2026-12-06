@@ -60,6 +60,17 @@ export function origins(env: NodeJS.ProcessEnv = process.env): Origins {
   return out;
 }
 
+/**
+ * Origins changed by env var to a host that is neither Snapfzz nor this machine. The CLI still uses
+ * them (staging, a proxy), but says so on every run: the sign-in token is sent to those hosts.
+ */
+export function foreign(o: Origins, env: NodeJS.ProcessEnv = process.env): { name: string; host: string }[] {
+  const ours = (h: string) => h === "snapfzz.com" || h.endsWith(".snapfzz.com") || h === "127.0.0.1" || h === "localhost" || h === "[::1]";
+  return (Object.keys(VARS) as (keyof Origins)[])
+    .filter((k) => env[VARS[k]] && !ours(new URL(o[k]).hostname))
+    .map((k) => ({ name: VARS[k], host: new URL(o[k]).host }));
+}
+
 /** The keychain account for these origins, so local and production sign-ins never mix. */
 export function profile(o: Origins): string {
   const host = new URL(o.auth).host.replace(/[^A-Za-z0-9.-]/g, "-");

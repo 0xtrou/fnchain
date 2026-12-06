@@ -1,9 +1,9 @@
 // The signed-in state: OAuth tokens in the OS credential store, refreshed before they expire.
 // Refresh tokens rotate and a reused one revokes the whole connection, so two CLI processes must never
-// refresh at once: a lock file next to nothing secret serializes them, and the loser re-reads the store.
-import { closeSync, mkdirSync, openSync, rmSync, statSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+// refresh at once: a lock file in a private folder serializes them, and the loser re-reads the store.
+import { closeSync, openSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fallbackLockDir, lockDir, privateDir } from "../paths";
 import { CliError, EXIT } from "../errors";
 import type { CredentialStore } from "./keychain";
 
@@ -45,27 +45,35 @@ export function envToken(env: NodeJS.ProcessEnv = process.env): string | null {
 }
 
 export class TokenStore {
+  /** The last value read or written by this process, so one command reads the store once. */
+  private cached: { raw: string | null } | null = null;
+
   constructor(
     readonly store: CredentialStore,
     readonly account: string,
-    private readonly lockDir = join(process.env.XDG_RUNTIME_DIR || tmpdir(), `snapfzz-cli-${safeUser()}`),
+    private readonly dir: string = lockDir(),
   ) {}
 
-  load(): Tokens | null {
-    const raw = this.store.get(this.account);
-    return raw ? decode(raw) : null;
+  /** The stored sign-in. `fresh` reads the store again (another process may have refreshed). */
+  load(fresh = false): Tokens | null {
+    if (fresh || !this.cached) this.cached = { raw: this.store.get(this.account) };
+    return this.cached.raw ? decode(this.cached.raw) : null;
   }
   save(t: Tokens): void {
-    this.store.set(this.account, encode(t));
+    const raw = encode(t);
+    this.store.set(this.account, raw);
+    this.cached = { raw };
   }
   clear(): boolean {
+    this.cached = { raw: null };
     return this.store.delete(this.account);
   }
 
   /** Run `fn` holding the refresh lock. A lock older than 60 s is left by a crash and is taken over. */
   async locked<T>(fn: () => Promise<T>, waitMs = 15_000): Promise<T> {
-    mkdirSync(this.lockDir, { recursive: true, mode: 0o700 });
-    const path = join(this.lockDir, `${this.account.replace(/[^A-Za-z0-9.-]/g, "_")}.lock`);
+    const dir = privateDir(this.dir) ? this.dir : fallbackLockDir();
+    if (dir !== this.dir && !privateDir(dir)) throw new CliError(`No private folder for the sign-in lock (${this.dir}).`, { code: "cli.lock" });
+    const path = join(dir, `${this.account.replace(/[^A-Za-z0-9.-]/g, "_")}.lock`);
     const start = Date.now();
     for (;;) {
       try {
@@ -80,7 +88,7 @@ export class TokenStore {
           }
         })();
         if (age > 60_000) rmSync(path, { force: true });
-        else if (Date.now() - start > waitMs) throw new CliError("Another snapfzz process is refreshing the sign-in. Try again in a moment.");
+        else if (Date.now() - start > waitMs) throw new CliError("Another snapfzz process is refreshing the sign-in. Try again in a moment.", { code: "cli.lock" });
         else await new Promise((r) => setTimeout(r, 100));
       }
     }
@@ -90,10 +98,6 @@ export class TokenStore {
       rmSync(path, { force: true });
     }
   }
-}
-
-function safeUser(): string {
-  return homedir().split(/[\\/]/).filter(Boolean).at(-1)?.replace(/[^A-Za-z0-9_-]/g, "") || "user";
 }
 
 /** Refresh a minute early so a long command does not fail half way. */

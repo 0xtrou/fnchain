@@ -31,12 +31,31 @@ export const approvalError = (message: string, a: Approval | null, fix?: string)
     body: { code: "cli.approval", message, ...(fix ? { fix } : {}), ...(a ? { approval: a } : {}) },
   });
 
-/** Wait until the request is no longer pending. Returns the settled request. */
-export async function waitFor(app: App, id: string): Promise<Approval> {
+/** The approval page, always on the website origin the CLI is configured for, never a link from the answer. */
+export const pageUrl = (app: App, id: string) => new URL(`/app/approvals/${enc(id)}`, app.origins.web).toString();
+
+/**
+ * Wait until the request is no longer pending. Polls every 2 s, slows down when rate limited, and
+ * stops a little after the request's own expiry even if the server has not marked it expired yet.
+ */
+export async function waitFor(app: App, id: string, expiresAt?: string): Promise<Approval> {
+  const deadline = (expiresAt ? Date.parse(expiresAt) : app.now() + 10 * 60_000) + 30_000;
+  let delay = POLL_MS;
   for (;;) {
-    const { approval } = await app.api.get<{ approval: Approval }>("auth", `/v1/approvals/${enc(id)}`);
-    if (approval.status !== "pending") return approval;
-    await app.sleep(POLL_MS);
+    let approval: Approval | null = null;
+    try {
+      ({ approval } = await app.api.get<{ approval: Approval }>("auth", `/v1/approvals/${enc(id)}`));
+      delay = POLL_MS;
+    } catch (e) {
+      if (!(e instanceof CliError) || (e.exit !== EXIT.rateLimited && e.code !== "cli.network")) throw e;
+      delay = Math.min(delay * 2, 30_000);
+    }
+    if (approval && approval.status !== "pending") return approval;
+    if (app.now() > deadline) {
+      if (!approval) throw new CliError("The request could not be checked before it expired.", { code: "cli.network", fix: `See it with snapfzz approvals list.` });
+      return { ...approval, status: "expired" };
+    }
+    await app.sleep(delay);
   }
 }
 
@@ -66,19 +85,20 @@ export async function withApproval<T>(app: App, p: Parsed, action: string, paylo
   const { approval } = await app.api.send<{ approval: Approval }>("auth", "/v1/approvals", "POST", { action, payload });
   const { c } = app;
   app.err(`${c.warn("●")} ${c.bold("Approval needed")}  ${approval.summary}`);
-  app.err(`  Approve it on the website: ${c.link(approval.url, approval.url)}`);
+  const url = pageUrl(app, approval.id);
+  app.err(`  Approve it on the website: ${c.link(url, url)}`);
 
   if (p.flags["no-wait"]) {
     throw approvalError("Waiting for approval on the website.", approval, `When it is approved, run the same command with --approval ${approval.id}.`);
   }
-  if (app.interactive) app.open(approval.url);
+  if (app.interactive) app.open(url);
   app.err(c.muted("  Waiting… (Ctrl-C cancels the request)"));
 
   const off = app.onInterrupt(async () => {
     await app.api.send("auth", `/v1/approvals/${enc(approval.id)}`, "DELETE").catch(() => undefined);
   });
   try {
-    const settled = await waitFor(app, approval.id);
+    const settled = await waitFor(app, approval.id, approval.expires_at);
     if (settled.status !== "approved") throw explain(settled);
     app.err(`${c.ok("✓")} Approved`);
     return await call({ [HEADER]: approval.id });

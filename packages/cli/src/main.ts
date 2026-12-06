@@ -2,11 +2,14 @@
 // commands against a fake server and a fake credential store.
 import type { App } from "./app";
 import { printer } from "./app";
-import { type CredentialStore, osStore } from "./auth/keychain";
+import { type CredentialStore, KeychainError, osStore } from "./auth/keychain";
 import { TokenStore, envToken } from "./auth/tokens";
 import { openBrowser } from "./auth/oauth";
 import { parse } from "./builder";
-import { type Origins, origins as readOrigins, profile } from "./config";
+import { type DocCache, diskCache, noCache } from "./cache";
+import { cacheDir } from "./paths";
+import { join } from "node:path";
+import { type Origins, foreign, origins as readOrigins, profile } from "./config";
 import { CliError, EXIT, usage } from "./errors";
 import { Api, type Fetch } from "./http";
 import { commandHelp, group, overview, suggest } from "./help";
@@ -25,6 +28,9 @@ export type Deps = {
   open?: (url: string) => boolean;
   sleep?: (ms: number) => Promise<void>;
   onSignal?: (fn: () => void) => () => void;
+  cache?: DocCache;
+  write?: (chunk: string | Uint8Array) => void;
+  stdin?: NodeJS.ReadableStream;
 };
 
 const QUICK: [string, string][] = [
@@ -68,6 +74,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     d.err(`snapfzz: ${(e as Error).message}`);
     return EXIT.invalidInput;
   }
+  for (const f of foreign(origins, d.env)) d.err(`snapfzz: ${f.name} points at ${f.host}; your sign-in is sent there.`);
   let store: CredentialStore | Error;
   try {
     store = (d.store ?? (() => osStore()))();
@@ -76,6 +83,8 @@ export async function run(argv: string[], d: Deps): Promise<number> {
   }
   const tokens = store instanceof Error ? null : new TokenStore(store, profile(origins));
   const handlers = new Set<() => Promise<void>>();
+  const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const cache = d.env.SNAPFZZ_NO_CACHE ? noCache : (d.cache ?? diskCache(join(cacheDir(d.env), "docs")));
   const app: App = {
     json,
     quiet,
@@ -84,14 +93,16 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     tokens,
     store,
     interactive: d.isTTY && !json,
-    api: new Api(origins, tokens, d.fetch, d.env),
+    api: new Api(origins, tokens, d.fetch, d.env, cache, sleep),
     out: d.out,
     err: (s) => {
       if (!quiet || s.startsWith("snapfzz:")) d.err(s);
     },
     print: printer(json, quiet, d.out),
     open: (url) => (d.open ?? openBrowser)(url),
-    sleep: d.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
+    sleep,
+    write: d.write ?? ((chunk) => d.out(typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8"))),
+    stdin: d.stdin ?? process.stdin,
     now: () => Date.now(),
     onInterrupt: (fn) => {
       handlers.add(fn);
@@ -169,7 +180,9 @@ function report(e: unknown, app: App, d: Deps): number {
   const err =
     e instanceof CliError
       ? e
-      : new CliError(e instanceof Error ? e.message : String(e), { code: "cli.internal", fix: "If it keeps happening, run with SNAPFZZ_DEBUG=1 and send us the output." });
+      : e instanceof KeychainError
+        ? new CliError(e.message, { code: "cli.credential_store", fix: "Or set SNAPFZZ_TOKEN for this shell." })
+        : new CliError(e instanceof Error ? e.message : String(e), { code: "cli.internal", fix: "If it keeps happening, run with SNAPFZZ_DEBUG=1 and send us the output." });
   if (d.env.SNAPFZZ_DEBUG && e instanceof Error && e.stack) d.err(e.stack);
   if (err.shown) return err.exit;
   if (app.json) {

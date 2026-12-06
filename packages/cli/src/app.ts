@@ -22,6 +22,10 @@ export interface App extends Context {
   now(): number;
   /** Ctrl-C handlers, run before exit. */
   onInterrupt(fn: () => Promise<void>): () => void;
+  /** Write to stdout as is, without a newline (streamed output). */
+  write(chunk: string | Uint8Array): void;
+  /** Standard input, for `--file -` and `--batch -`. */
+  readonly stdin: NodeJS.ReadableStream;
 }
 
 export function printer(json: boolean, quiet: boolean, out: (s: string) => void): App["print"] {

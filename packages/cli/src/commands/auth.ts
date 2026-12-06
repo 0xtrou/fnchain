@@ -38,11 +38,30 @@ async function signIn(app: App, p: Pkce, browser: boolean): Promise<string> {
       form: { grant_type: "authorization_code", code, redirect_uri: lb.redirectUri, client_id: CLIENT_ID, code_verifier: p.verifier },
     });
     const tokens = tokensFrom(tok.data);
-    storeOrFail(app).save(tokens);
+    const store = storeOrFail(app);
+    const previous = (() => {
+      try {
+        return store.load(true);
+      } catch {
+        return null;
+      }
+    })();
+    store.save(tokens);
+    // A second login replaces the first: end the old connection so it does not linger on the website.
+    if (previous && previous.refresh !== tokens.refresh) await revoke(app, previous.refresh);
     return tokens.access;
   } finally {
     lb.close();
     paste.stop();
+  }
+}
+
+async function revoke(app: App, refresh: string): Promise<boolean> {
+  try {
+    await app.api.call("auth", "/oauth/revoke", { auth: "none", form: { token: refresh, client_id: CLIENT_ID } });
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -64,12 +83,16 @@ export const logout = command<App>("auth.logout", "1.0.0")
   .handle(async (_p, app) => {
     const tokens = storeOrFail(app);
     const t = tokens.load();
-    if (t) {
-      // Revoking the refresh token ends the whole CLI connection on the server.
-      await app.api.call("auth", "/oauth/revoke", { auth: "none", form: { token: t.refresh, client_id: CLIENT_ID } }).catch(() => undefined);
-    }
+    // Revoking the refresh token ends the whole CLI connection on the server.
+    const revoked = t ? await revoke(app, t.refresh) : false;
     const removed = tokens.clear();
-    app.print({ signed_out: true, removed }, () => (t ? `${app.c.ok("✓")} Signed out.` : "You were not signed in."));
+    const { c } = app;
+    app.print({ signed_out: true, removed, revoked }, () => {
+      if (!t) return "You were not signed in.";
+      if (revoked) return `${c.ok("✓")} Signed out.`;
+      const web = new URL("/app/connections", app.origins.web);
+      return `${c.ok("✓")} Removed the sign-in from this machine.\n${c.warn("●")} The server could not be reached, so the connection is still active. Disconnect "Snapfzz CLI" at ${c.link(web.toString(), web.toString())}.`;
+    });
   });
 
 export const status = command<App>("auth.status", "1.0.0")
