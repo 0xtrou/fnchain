@@ -1,0 +1,17 @@
+[package]
+name = "snapfzz-security-edge"
+description = "Edge glue of the security domain (ADR-033): runs the guard first on every public Worker, caches the ban snapshot per isolate, reports watch events, refuses banned accounts and emails."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-security-core.workspace = true
+worker.workspace = true
+futures.workspace = true
+serde_json.workspace = true
+hex.workspace = true

@@ -2884,6 +2884,7 @@ dependencies = [
  "serde_json",
  "snapfzz-agents-core",
  "snapfzz-identity-core",
+ "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "worker",
@@ -2913,6 +2914,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "snapfzz-billing-core",
+ "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "wasm-bindgen",
@@ -2942,6 +2944,7 @@ dependencies = [
  "snapfzz-evm-core",
  "snapfzz-feedback-core",
  "snapfzz-identity-core",
+ "snapfzz-security-core",
  "snapfzz-shared-core",
  "snapfzz-shared-engine",
  "snapfzz-usage-core",
@@ -3016,6 +3019,7 @@ dependencies = [
  "serde_json",
  "snapfzz-gateway-core",
  "snapfzz-identity-core",
+ "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "worker",
@@ -3028,6 +3032,7 @@ dependencies = [
  "serde",
  "serde_json",
  "snapfzz-identity-core",
+ "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "worker",
@@ -3047,6 +3052,42 @@ dependencies = [
  "serde_json",
  "sha2",
  "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-security-core"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-security-edge"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "hex",
+ "serde_json",
+ "snapfzz-security-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "snapfzz-security-security"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-security-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "worker",
 ]
 
 [[package]]
@@ -3104,6 +3145,7 @@ dependencies = [
  "futures",
  "serde",
  "serde_json",
+ "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "snapfzz-status-core",
@@ -3143,6 +3185,7 @@ dependencies = [
  "futures",
  "serde",
  "serde_json",
+ "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "snapfzz-usage-core",

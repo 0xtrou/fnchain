@@ -1,0 +1,7 @@
+# Local dev only. Production values are Worker secrets (wrangler secret put).
+INTERNAL_SECRET=dev-internal-secret
+SNAPFZZ_ADMIN_TOKEN=dev-admin-token
+SECURITY_INGEST_SECRET=dev-security-ingest-secret
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1
