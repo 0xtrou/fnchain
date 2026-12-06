@@ -96,21 +96,35 @@ struct ChangedAccount {
 }
 
 /// `GET /v1/admin/accounts?updated_since&cursor&limit`: accounts created, or
-/// whose plan changed, since the position, oldest change first. Odoo's
-/// backfill repairs what the webhook missed. Each row reads the account's
-/// balance from `AccountDO`, so a page holds at most 200.
+/// whose plan changed, since the position, oldest change first (an account
+/// can appear once for each). Odoo's backfill repairs what the webhook missed.
+/// Each row reads the account's balance from `AccountDO`, so a page holds at
+/// most 200.
 pub async fn accounts(req: &Request, env: &Env) -> ApiResult<Value> {
     require_admin(req, env)?;
     let (limit, since, after) = page(req, 200)?;
     let db = push::db(env)?;
+    // Two index-ordered reads (account_created, subscription_updated), merged
+    // here: one sorted query over both would sort every account in a temp B-tree.
+    let args = [since.into(), after.as_str().into(), (limit + 1).into()];
     let mut rows: Vec<ChangedAccount> = edge::d1::all(
         &db,
-        "SELECT id, t FROM (SELECT a.id AS id, MAX(a.created_at, COALESCE(s.updated_at, 0)) AS t \
-         FROM account a LEFT JOIN subscription s ON s.account_id = a.id) \
-         WHERE t > ?1 OR (t = ?1 AND id > ?2) ORDER BY t, id LIMIT ?3",
-        &[since.into(), after.as_str().into(), (limit + 1).into()],
+        "SELECT id, created_at AS t FROM account \
+         WHERE created_at > ?1 OR (created_at = ?1 AND id > ?2) ORDER BY created_at, id LIMIT ?3",
+        &args,
     )
     .await?;
+    let changed: Vec<ChangedAccount> = edge::d1::all(
+        &db,
+        "SELECT account_id AS id, updated_at AS t FROM subscription \
+         WHERE updated_at > ?1 OR (updated_at = ?1 AND account_id > ?2) \
+         ORDER BY updated_at, account_id LIMIT ?3",
+        &args,
+    )
+    .await?;
+    rows.extend(changed);
+    rows.sort_by(|a, b| (a.t, &a.id).cmp(&(b.t, &b.id)));
+    rows.dedup_by(|a, b| a.id == b.id && a.t == b.t);
     let more = rows.len() as i64 > limit;
     rows.truncate(limit as usize);
     let mut accounts = Vec::with_capacity(rows.len());
