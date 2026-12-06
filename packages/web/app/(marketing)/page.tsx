@@ -7,6 +7,7 @@ import { UptimeStrip } from "@/components/UptimeStrip";
 import { catalogStats, countWord, joinNames } from "@/lib/catalog-stats";
 import { formatNumber } from "@/lib/pricing";
 import { AgentDemo } from "@/components/AgentDemo";
+import { HeroVideo } from "@/components/HeroVideo";
 import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { callCredits, demoHeaders, errorCodeCount, fromPrice, isBeta, liveApisOnEveryPlan, MCP_TOOLS, testCredits } from "@/lib/home-copy";
 import { homeFaq } from "@/lib/home-faq";
@@ -67,25 +68,31 @@ export default async function HomePage() {
     <>
       <JsonLd data={[organization(), webSite(), softwareApplication(), faqPage(faq)]} />
       <section className="wrap hero">
-        <ProductHuntBadge />
-        <Link className="pill" href="/catalog">
-          <span className="dot-ok" />
-          Live: {stats.live} {liveNames} APIs and an MCP server
-        </Link>
-        <h1 className="h1">Blockchain transactions, decoded, built and verified in one call.</h1>
-        <p className="lead">
-          Snapfzz turns on-chain work into small APIs with one JSON input and one JSON output. Call them over HTTP, or connect your agent and let it find the
-          right one. A failed call costs nothing.
-        </p>
-        <div className="cta-row">
-          <Link className="btn dark" href="/signin" prefetch={false}>
-            Start building
+        <div className="hero-copy">
+          <ProductHuntBadge />
+          <Link className="pill" href="/catalog">
+            <span className="dot-ok" />
+            Live: {stats.live} {liveNames} APIs and an MCP server
           </Link>
-          <Link className="btn" href="/docs">
-            Connect an agent
-          </Link>
+          <h1 className="h1">Blockchain transactions, decoded, built and verified in one call.</h1>
+          <p className="lead">
+            Snapfzz turns on-chain work into small APIs with one JSON input and one JSON output. Call them over HTTP, or connect your agent and let it find the
+            right one. A failed call costs nothing.
+          </p>
+          <div className="cta-row">
+            <Link className="btn dark" href="/signin" prefetch={false}>
+              Start building
+            </Link>
+            <Link className="btn" href="/docs">
+              Connect an agent
+            </Link>
+          </div>
+          <InstallPrompt />
         </div>
-        <InstallPrompt />
+        <HeroVideo />
+      </section>
+
+      <section className="wrap hero-demo-band">
         <div className="hero-demo">
           <AgentDemo
             prompt="What does this USDC transaction do? 0x02f8b0…"
