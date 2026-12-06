@@ -141,7 +141,8 @@
         "POLAR_PRODUCT_MAX_YEAR": "6fb128cd-fd32-42ac-88fc-ca372536c25e",
         "POLAR_PRODUCT_TOPUP": "ec5da00c-d254-49fc-8a23-d66d1847b972",
         "POLAR_DISCOUNT_YEAR_END_2026_YEAR": "88902862-36fa-4592-823c-4b60ad690c2a",
-        "POLAR_DISCOUNT_YEAR_END_2026_MONTH": "f29cc324-2b37-4b68-81fd-9f3bcf51e047"
+        "POLAR_DISCOUNT_YEAR_END_2026_MONTH": "f29cc324-2b37-4b68-81fd-9f3bcf51e047",
+        "ODOO_WEBHOOK_URL": "https://console.snapfzz.com/snapfzz/webhook"
       },
       "secrets": [
         "INTERNAL_SECRET",

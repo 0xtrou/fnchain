@@ -75,7 +75,7 @@ Odoo stays on the VPS ([DEC-031](../../governance/decisions/DEC-031-odoo-stays-o
 2. A zone Transform Rule (request header) for `http.host eq "console.snapfzz.com"` that sets `X-Snapfzz-Origin` to a random value.
 3. `caddy/console.snapfzz.com.caddy` in `/etc/caddy/sites-enabled/` with `ORIGIN_SECRET` replaced by that value (root:caddy, 640), then `caddy validate` and `systemctl reload caddy`.
 4. A Cloudflare Access application for the hostname with the one-time PIN login and one Allow policy: `hello@snapfzz.com`.
-5. For the platform webhook and the agents, add a **Service Auth** policy with a service token; they send `CF-Access-Client-Id` and `CF-Access-Client-Secret` to `/snapfzz/webhook` and `/jsonrpc`. The webhook is still checked by its HMAC signature in Odoo.
+5. The platform webhook skips Access: a second Access application on `console.snapfzz.com/snapfzz/webhook` with a Bypass policy, and Caddy lets that one path through without the Access JWT (still only from Cloudflare, still with the origin header). Odoo rejects any webhook call without a valid `X-Snapfzz-Signature`. Agents that call `/jsonrpc` use a **Service Auth** policy with a service token (`CF-Access-Client-Id`, `CF-Access-Client-Secret`).
 
 Caddy answers 403 to any request without the header, without the Access JWT, or from outside Cloudflare. The `tunnel` profile in `docker-compose.yml` is the alternative if inbound ports ever close.
 
