@@ -23,7 +23,7 @@
 .table-wrap { overflow-x: auto; }
 .prose table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 22px; }
 .prose th, .prose td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.prose th { font-weight: 600; }
+.prose th { font-size: 12px; font-weight: 500; color: var(--muted); }
 .sources, .related { border-top: 1px solid var(--line); padding-top: 24px; display: flex; flex-direction: column; gap: 12px; }
 .sources h2, .related h2 { font-size: 20px; line-height: 28px; }
 .sources ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }

@@ -132,7 +132,7 @@
 
 /* Sidebar groups and icons */
 .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
-.nav-grp-label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); padding: 4px 10px; }
+.nav-grp-label { font-size: 12px; font-weight: 500; color: var(--faint); padding: 4px 10px; }
 .app-nav a { display: flex; align-items: center; gap: 10px; }
 .nav-ico { flex: none; opacity: 0.85; }
 .app-nav a[aria-current="page"] .nav-ico { opacity: 1; }

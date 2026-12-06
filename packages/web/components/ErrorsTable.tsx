@@ -28,5 +28,5 @@ const columns: ColumnDef<Row, unknown>[] = [
 
 /** Every error code: sort, search, filter by type, status and retry, 25 per page. */
 export function ErrorsTable({ rows }: { rows: Row[] }) {
-  return <DataTable data={rows} columns={columns} searchLabel="Search error codes" noun="error codes" />;
+  return <DataTable data={rows} columns={columns} searchLabel="Search error codes" noun="error codes" rowLinks />;
 }

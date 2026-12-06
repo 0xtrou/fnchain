@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { DataTable } from "./DataTable";
 import { createKey, revokeKey, rollKey } from "@/app/app/actions";
 import type { ApiKey, KeyMode } from "@/lib/api/types";
 import { formatIsoDay, formatTimeUtc } from "@/lib/pricing";
@@ -94,35 +95,44 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
           <div><h2>API keys</h2><p>For servers, bots and CI. Agents in Claude or ChatGPT sign in with MCP instead.</p></div>
           <button type="button" className="btn dark sm" onClick={openCreate}>Create key</button>
         </div>
-        <div className="tbl-scroll">
-          <table className="tbl">
-            <thead>
-              <tr><th>Name</th><th>Key</th><th>Mode</th><th>Created</th><th>Last used</th><th><span className="sr">Actions</span></th></tr>
-            </thead>
-            <tbody>
-              {keys.map((k) => (
-                <tr key={k.id} style={k.revoked_at ? { opacity: 0.55 } : undefined}>
-                  <td><b style={{ fontWeight: 500 }}>{k.name}</b></td>
-                  <td><span className="mono muted">{k.prefix}…</span></td>
-                  <td>
-                    {k.revoked_at ? <span className="badge bad">Revoked</span> : k.mode === "live" ? <span className="badge ok">Live</span> : <span className="badge">Test</span>}
-                  </td>
-                  <td>{formatIsoDay(k.created_at)}</td>
-                  <td>{lastUsed(k)}</td>
-                  <td className="r">
-                    {!k.revoked_at && (
-                      <span className="row" style={{ justifyContent: "flex-end", gap: 2 }}>
-                        <button type="button" className="ia" aria-label={`Roll key ${k.name}`} title="Roll key" onClick={() => openConfirm(k, "roll")} disabled={pending}><Roll /></button>
-                        <button type="button" className="ia" aria-label={`Revoke key ${k.name}`} title="Revoke key" onClick={() => openConfirm(k, "revoke")} disabled={pending}><Trash /></button>
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {keys.length === 0 && <tr><td colSpan={6} className="muted">No keys yet. Create one to start calling the API.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+            data={keys}
+            noun="keys"
+            searchLabel="Search keys"
+            empty="No keys yet. Create one to start calling the API."
+            pageSize={25}
+            columns={[
+              { id: "name", accessorKey: "name", header: "Name", cell: (c) => <b style={{ fontWeight: 500 }}>{c.row.original.name}</b> },
+              { id: "prefix", accessorKey: "prefix", header: "Key", cell: (c) => <span className="mono muted">{c.row.original.prefix}…</span> },
+              {
+                id: "mode",
+                accessorFn: (k) => (k.revoked_at ? "Revoked" : k.mode === "live" ? "Live" : "Test"),
+                header: "Mode",
+                meta: { filter: { label: "Mode", all: "All modes" } },
+                cell: (c) => {
+                  const v = c.getValue() as string;
+                  return <span className={v === "Revoked" ? "badge bad" : v === "Live" ? "badge ok" : "badge"}>{v}</span>;
+                },
+              },
+              { id: "created_at", accessorKey: "created_at", header: "Created", cell: (c) => formatIsoDay(c.row.original.created_at) },
+              { id: "last_used_at", accessorFn: (k) => k.last_used_at ?? "", header: "Last used", cell: (c) => lastUsed(c.row.original) },
+              {
+                id: "actions",
+                header: () => <span className="sr">Actions</span>,
+                enableSorting: false,
+                meta: { align: "right", frozen: "right", label: "Actions" },
+                cell: (c) => {
+                  const k = c.row.original;
+                  return k.revoked_at ? null : (
+                    <span className="row" style={{ justifyContent: "flex-end", gap: 2 }}>
+                      <button type="button" className="ia" aria-label={`Roll key ${k.name}`} title="Roll key" onClick={() => openConfirm(k, "roll")} disabled={pending}><Roll /></button>
+                      <button type="button" className="ia" aria-label={`Revoke key ${k.name}`} title="Revoke key" onClick={() => openConfirm(k, "revoke")} disabled={pending}><Trash /></button>
+                    </span>
+                  );
+                },
+              },
+            ]}
+          />
       </section>
 
       <Sheet

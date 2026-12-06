@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { DocsShell } from "@/components/DocsShell";
-import { Suspense } from "react";
 import { ErrorsTable } from "@/components/ErrorsTable";
 import { errorDocs } from "@/lib/errors-docs";
 
@@ -34,9 +33,7 @@ export default function ErrorsIndex() {
             <p>{errorDocs.length} codes</p>
           </div>
         </div>
-        <Suspense fallback={null}>
-          <ErrorsTable rows={rows} />
-        </Suspense>
+        <ErrorsTable rows={rows} />
       </div>
     </DocsShell>
   );
