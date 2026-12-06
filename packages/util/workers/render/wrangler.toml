@@ -1,0 +1,12 @@
+name = "snapfzz-util-render"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+
+[observability]
+enabled = true

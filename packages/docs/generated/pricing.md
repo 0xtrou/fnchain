@@ -2,7 +2,7 @@
 
 <!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
-From `packages/pricing/*.json` (version `a3c2157c401b`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
+From `packages/pricing/*.json` (version `e0d75fe8b3c5`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
 
 ## Plans
 
@@ -45,7 +45,7 @@ Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100 credits a month, 10 
 | 30-day logs and retries | lite | not yet |
 | Merkle distribution | pro | not yet |
 | Priority queue | pro | not yet |
-| White-label cards | pro | not yet |
+| White-label cards | pro | yes |
 | Dedicated engineer | max | not yet |
 | 99.99% SLA | max | not yet |
 

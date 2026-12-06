@@ -74,6 +74,31 @@
       ]
     },
     {
+      "name": "snapfzz-util-render",
+      "dir": "packages/util/workers/render",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "CLOUDFLARE_ACCOUNT_ID",
+        "BROWSER_RUN_TOKEN"
+      ]
+    },
+    {
+      "name": "snapfzz-solana-chain",
+      "dir": "packages/solana/workers/chain",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "RPC_SOLANA_MAINNET"
+      ]
+    },
+    {
       "name": "snapfzz-feedback-feedback",
       "dir": "packages/feedback/workers/feedback",
       "domains": [],

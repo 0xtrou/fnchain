@@ -1,0 +1,22 @@
+[package]
+name = "snapfzz-solana-core"
+description = "Solana domain logic (ADR-027): token launch card."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-engine.workspace = true
+snapfzz-shared-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+futures.workspace = true
+
+[dev-dependencies]
+base64.workspace = true
+sha2.workspace = true
+hex.workspace = true

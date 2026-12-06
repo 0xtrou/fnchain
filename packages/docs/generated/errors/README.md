@@ -122,6 +122,17 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
 | [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`util.invalid_candles`](util.invalid_candles.md) | `invalid_input` | 400 | no | Candles are not valid |
+| [`util.invalid_decimal`](util.invalid_decimal.md) | `invalid_input` | 400 | no | Number is not a plain decimal |
+| [`util.invalid_option`](util.invalid_option.md) | `invalid_input` | 400 | no | A render option is out of range |
+| [`util.invalid_transfers`](util.invalid_transfers.md) | `invalid_input` | 400 | no | Transfers cannot be drawn |
+| [`util.invalid_document`](util.invalid_document.md) | `invalid_input` | 400 | no | Document data is not valid |
+| [`util.render_failed`](util.render_failed.md) | `internal` | 500 | no | Image could not be rendered |
+| [`solana.invalid_mint`](solana.invalid_mint.md) | `invalid_input` | 400 | no | Mint address is not valid |
+| [`solana.invalid_number`](solana.invalid_number.md) | `invalid_input` | 400 | no | Number is not a plain decimal |
+| [`solana.invalid_option`](solana.invalid_option.md) | `invalid_input` | 400 | no | A render option is out of range |
+| [`solana.mint_not_found`](solana.mint_not_found.md) | `not_found` | 404 | no | Mint account not found |
+| [`solana.render_failed`](solana.render_failed.md) | `internal` | 500 | no | Image could not be rendered |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |

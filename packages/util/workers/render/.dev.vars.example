@@ -1,0 +1,9 @@
+# Copy to .dev.vars (gitignored), or let `bun run dev:stack` generate it.
+INTERNAL_SECRET=dev-internal-secret-change-me
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1
+# Document APIs (multi.invoice.render, multi.receipt.render) render PDFs in Browser Run.
+# A Cloudflare API token with the "Browser Run - Edit" permission, and the account id.
+# BROWSER_RUN_TOKEN=
+# CLOUDFLARE_ACCOUNT_ID=

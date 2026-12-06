@@ -51,6 +51,10 @@ alloy-consensus = { version = "2.7", default-features = false, features = ["std"
 alloy-eips = { version = "2.7", default-features = false, features = ["std"] }
 serde_path_to_error = "0.1"
 getrandom-02 = { package = "getrandom", version = "0.2", features = ["custom"] }
+resvg = { version = "0.50", default-features = false, features = ["text"] }
+snapfzz-shared-render = { path = "packages/shared/render" }
+snapfzz-util-core = { path = "packages/util/core" }
+snapfzz-solana-core = { path = "packages/solana/core" }
 
 [profile.release]
 lto = true

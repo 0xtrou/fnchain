@@ -1,0 +1,14 @@
+name = "snapfzz-solana-chain"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+
+# The node URL is a secret: RPC_SOLANA_MAINNET (solana:mainnet). See .dev.vars.example.
+
+[observability]
+enabled = true

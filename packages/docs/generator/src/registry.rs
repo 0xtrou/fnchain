@@ -14,6 +14,8 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
         ("usage", snapfzz_usage_core::errors::ALL),
         ("agents", snapfzz_agents_core::errors::ALL),
         ("evm", snapfzz_evm_core::errors::ALL),
+        ("util", snapfzz_util_core::errors::ALL),
+        ("solana", snapfzz_solana_core::errors::ALL),
         ("feedback", snapfzz_feedback_core::errors::ALL),
         ("security", snapfzz_security_core::errors::ALL),
     ]
@@ -21,5 +23,9 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
 
 /// One API engine per API domain (ADR-027).
 pub fn engines() -> Vec<Result<Engine, String>> {
-    vec![Ok(snapfzz_evm_core::engine())]
+    vec![
+        Ok(snapfzz_evm_core::engine()),
+        Ok(snapfzz_util_core::engine()),
+        Ok(snapfzz_solana_core::engine()),
+    ]
 }
