@@ -4,12 +4,16 @@
 
 | API | Endpoint | Versions | Default |
 |---|---|---|---|
+| [`evm.aa.userop`](evm.aa.userop/README.md) | `POST /v1/evm/aa/userop` | [v1](evm.aa.userop/v1.md) stable | 1.0.0 |
 | [`evm.tx.batch`](evm.tx.batch/README.md) | `POST /v1/evm/tx/batch` | [v1](evm.tx.batch/v1.md) stable | 1.0.0 |
+| [`evm.fee.l2`](evm.fee.l2/README.md) | `POST /v1/evm/fee/l2` | [v1](evm.fee.l2/v1.md) stable | 1.0.0 |
 | [`evm.tx.decode`](evm.tx.decode/README.md) | `POST /v1/evm/tx/decode` | [v1](evm.tx.decode/v1.md) stable | 1.0.0 |
 | [`evm.calldata.encode`](evm.calldata.encode/README.md) | `POST /v1/evm/calldata/encode` | [v1](evm.calldata.encode/v1.md) stable | 1.0.0 |
 | [`evm.codec.rlp-ssz`](evm.codec.rlp-ssz/README.md) | `POST /v1/evm/codec/rlp, /v1/evm/codec/ssz` | [v1](evm.codec.rlp-ssz/v1.md) stable | 1.0.0 |
 | [`evm.sig.verify`](evm.sig.verify/README.md) | `POST /v1/evm/sig/verify` | [v1](evm.sig.verify/v1.md) stable | 1.0.0 |
+| [`evm.proof.verify`](evm.proof.verify/README.md) | `POST /v1/evm/proof/verify` | [v1](evm.proof.verify/v1.md) stable | 1.0.0 |
 | [`evm.amm.quote`](evm.amm.quote/README.md) | `POST /v1/evm/amm/quote` | [v1](evm.amm.quote/v1.md) beta | 1.0.0 |
 | [`evm.liquidation.price`](evm.liquidation.price/README.md) | `POST /v1/evm/liquidation/price` | [v1](evm.liquidation.price/v1.md) beta | 1.0.0 |
+| [`evm.abi.openapi`](evm.abi.openapi/README.md) | `POST /v1/evm/abi/openapi` | [v1](evm.abi.openapi/v1.md) stable | 1.0.0 |
 | [`evm.storage.slot`](evm.storage.slot/README.md) | `POST /v1/evm/storage/slot` | [v1](evm.storage.slot/v1.md) stable | 1.0.0 |
 | [`evm.uniswap-v4.hook-salt`](evm.uniswap-v4.hook-salt/README.md) | `POST /v1/evm/uniswap-v4/hook-salt` | [v1](evm.uniswap-v4.hook-salt/v1.md) stable | 1.0.0 |

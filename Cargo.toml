@@ -48,6 +48,7 @@ alloy-dyn-abi = { version = "1.7", default-features = false, features = ["std", 
 alloy-json-abi = { version = "1.7", default-features = false, features = ["std", "serde_json"] }
 alloy-sol-types = { version = "1.7", default-features = false, features = ["std"] }
 alloy-consensus = { version = "2.7", default-features = false, features = ["std", "k256"] }
+alloy-trie = { version = "0.9", default-features = false, features = ["std"] }
 alloy-eips = { version = "2.7", default-features = false, features = ["std"] }
 serde_path_to_error = "0.1"
 getrandom-02 = { package = "getrandom", version = "0.2", features = ["custom"] }

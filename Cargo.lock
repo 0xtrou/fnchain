@@ -2974,6 +2974,7 @@ dependencies = [
  "alloy-primitives",
  "alloy-rlp",
  "alloy-sol-types",
+ "alloy-trie",
  "futures",
  "getrandom 0.2.17",
  "schemars 1.2.3",

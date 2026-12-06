@@ -1,4 +1,395 @@
 {
+  "evm.aa.userop@1": {
+    "input": {
+      "$defs": {
+        "UserOpFields": {
+          "additionalProperties": false,
+          "description": "The UserOperation fields. v0.6 uses `init_code` and `paymaster_and_data`; v0.7 uses `factory`, `factory_data` and the `paymaster_*` fields.",
+          "properties": {
+            "call_data": {
+              "description": "What the account runs, 0x hex. `0x` is allowed.",
+              "type": "string"
+            },
+            "call_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "factory": {
+              "description": "v0.7: the account factory.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "factory_data": {
+              "description": "v0.7: the factory call data, 0x hex.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "init_code": {
+              "description": "v0.6: factory address and its call data, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_fee_per_gas": {
+              "description": "Wei per gas.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_priority_fee_per_gas": {
+              "description": "Wei per gas.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "description": "Full nonce (key and sequence), decimal or 0x hex. Or leave it out and put `nonce` in `fill`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster": {
+              "description": "v0.7: the paymaster.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_and_data": {
+              "description": "v0.6: paymaster address followed by its data, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_data": {
+              "description": "v0.7: data for the paymaster, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_post_op_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_verification_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pre_verification_gas": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "description": "The smart account, 20 bytes.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "The signature, if you already have one. It is not part of the hash. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "verification_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "sender",
+            "call_data"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "chain_id": {
+          "description": "The chain id, when the chain is not in the network list. Must agree with `network` when both are sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entry_point": {
+          "description": "The EntryPoint address. Default: the canonical one for `version`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fill": {
+          "default": [],
+          "description": "What to read from the chain: `nonce` (EntryPoint `getNonce`), `fees` (node gas price and tip) and `gas` (the bundler's `eth_estimateUserOperationGas`). Only fields you left out are filled.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "network": {
+          "description": "The network, for example `evm:8453`. Gives the chain id, and is needed for `fill`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nonce_key": {
+          "description": "The 192-bit nonce key used when `nonce` is filled. Default 0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "user_op": {
+          "$ref": "#/$defs/UserOpFields"
+        },
+        "version": {
+          "description": "EntryPoint version: `0.6` or `0.7`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "user_op"
+      ],
+      "title": "UserOpInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "chain_id": {
+          "type": "string"
+        },
+        "entry_point": {
+          "type": "string"
+        },
+        "filled": {
+          "description": "Fields that were read from the chain.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "packed_user_op": {
+          "description": "The operation as the EntryPoint packs it. v0.7: `accountGasLimits`, `gasFees` and `paymasterAndData` are packed. v0.6: the same as `user_op`."
+        },
+        "summary": {
+          "type": "string"
+        },
+        "user_op": {
+          "description": "The unsigned UserOperation in the bundler JSON format (camelCase, hex quantities), ready for `eth_sendUserOperation` once signed."
+        },
+        "user_op_hash": {
+          "description": "What the owner signs: keccak256(abi.encode(keccak256(pack(userOp)), entryPoint, chainId)), 32 bytes hex.",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "entry_point",
+        "chain_id",
+        "user_op",
+        "packed_user_op",
+        "user_op_hash",
+        "filled",
+        "summary"
+      ],
+      "title": "UserOpOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.abi.openapi@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "The contract ABI: a JSON array of fragments, or an artifact object with an `abi` array."
+        },
+        "address": {
+          "description": "The contract's address. Added to the document so a client knows what the endpoints call.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "check_contract": {
+          "default": false,
+          "description": "Ask the node whether `address` holds code (`eth_getCode`). Needs `network` and `address`.",
+          "type": "boolean"
+        },
+        "network": {
+          "description": "The network the contract lives on, for example `evm:1`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "server_url": {
+          "description": "Base URL of the server that will serve these endpoints. Added as `servers` when set.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "Document title. Defaults to a name made from the address, or \"Contract API\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Version of the generated API document. Default `1.0.0`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "abi"
+      ],
+      "title": "OpenApiInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "ContractCheck": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "code_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "is_contract": {
+              "description": "Whether the address holds code.",
+              "type": "boolean"
+            },
+            "network": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "network",
+            "address",
+            "is_contract",
+            "code_bytes"
+          ],
+          "type": "object"
+        },
+        "Endpoint": {
+          "properties": {
+            "kind": {
+              "description": "`read` for view and pure functions, `write` for functions that change state.",
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "operation_id": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "payable": {
+              "type": "boolean"
+            },
+            "selector": {
+              "description": "4-byte selector, 0x hex.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "Canonical signature, for example `transfer(address,uint256)`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "method",
+            "path",
+            "operation_id",
+            "kind",
+            "signature",
+            "selector",
+            "payable"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "contract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContractCheck"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "type": "array"
+        },
+        "event_count": {
+          "description": "Number of events described under `x-events`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "openapi": {
+          "description": "The OpenAPI 3.1 document."
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "openapi",
+        "endpoints",
+        "event_count",
+        "summary"
+      ],
+      "title": "OpenApiOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.amm.quote@1": {
     "input": {
       "$defs": {
@@ -234,6 +625,154 @@
     "status": "stable",
     "version": "1.0.0"
   },
+  "evm.fee.l2@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "description": "The transaction's calldata, 0x hex. Empty (`0x`) for a plain transfer.",
+          "type": "string"
+        },
+        "from": {
+          "description": "Sender, used only to estimate execution gas.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_limit": {
+          "description": "Execution gas you already know. Without it, and with `to`, the node estimates it. On Arbitrum this is the L2 execution gas, without the L1 component.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "description": "A rollup: `evm:10` (Optimism), `evm:8453` (Base), `evm:81457` (Blast), `evm:534352` (Scroll), `evm:42161` (Arbitrum One) or the testnets `evm:84532` and `evm:421614`.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Where the transaction goes. Without it the transaction is a deployment and `gas_limit` is needed for the execution fee.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unsigned_tx": {
+          "description": "OP stack and Scroll price the whole unsigned, RLP-serialized transaction. Send it here for an exact L1 fee; without it `data` is priced alone, which is lower.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Value in wei, used only to estimate execution gas.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "network",
+        "data"
+      ],
+      "title": "FeeInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "data_bytes": {
+          "description": "Size of `data` in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "includes_execution": {
+          "description": "Whether `total_fee_wei` includes the execution fee.",
+          "type": "boolean"
+        },
+        "l1_calldata_gas": {
+          "description": "L1 calldata gas of `data` at 4 per zero byte and 16 per non-zero byte (EIP-2028), before any compression.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "l1_data_fee_wei": {
+          "description": "Cost of posting the data to L1, in wei.",
+          "type": "string"
+        },
+        "l1_gas_units": {
+          "description": "Arbitrum only: the L1 component in L2 gas units (it is already compressed by the chain).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "l2_execution_fee_wei": {
+          "description": "`l2_gas_limit` times `l2_gas_price_wei`. Absent when the gas was not known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "l2_gas_limit": {
+          "description": "Execution gas, given or estimated. Absent when it was not known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "l2_gas_price_wei": {
+          "description": "L2 gas price in wei (`eth_gasPrice`).",
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "nonzero_bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stack": {
+          "description": "`op_stack`, `scroll` or `arbitrum`.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "total_fee_wei": {
+          "description": "L1 data fee plus execution fee. Only the L1 data fee when execution gas was not known.",
+          "type": "string"
+        },
+        "zero_bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "network",
+        "stack",
+        "l1_data_fee_wei",
+        "l2_gas_price_wei",
+        "total_fee_wei",
+        "includes_execution",
+        "data_bytes",
+        "zero_bytes",
+        "nonzero_bytes",
+        "l1_calldata_gas",
+        "summary"
+      ],
+      "title": "FeeOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.liquidation.price@1": {
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -316,6 +855,338 @@
       "type": "object"
     },
     "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.proof.verify@1": {
+    "input": {
+      "$defs": {
+        "ExpectedAccount": {
+          "additionalProperties": false,
+          "description": "The account fields you expect the proof to show. Every field is optional.",
+          "properties": {
+            "balance": {
+              "description": "Wei.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "code_hash": {
+              "description": "Keccak-256 of the account's code, 32 bytes hex.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "storage_hash": {
+              "description": "Root of the account's storage trie, 32 bytes hex.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "StorageProof": {
+          "additionalProperties": false,
+          "description": "One entry of `storageProof` in an `eth_getProof` answer.",
+          "properties": {
+            "key": {
+              "description": "The storage slot: hex or decimal, as eth_getProof returns it.",
+              "type": "string"
+            },
+            "proof": {
+              "description": "Trie nodes from the storage root down, 0x hex each.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "value": {
+              "description": "The value you expect in the slot (hex or decimal). Without it the proof only has to be valid, and the value it shows is reported.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "proof"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExpectedAccount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`account`: the account fields you expect."
+        },
+        "account_proof": {
+          "default": [],
+          "description": "`account`: `accountProof` from eth_getProof.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "address": {
+          "description": "`account`: the address the proof is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "block": {
+          "description": "`account` without `root`: a block number (decimal or 0x hex) or `latest`, `safe`, `finalized`. The root is only as trustworthy as the node.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expect_absent": {
+          "default": false,
+          "description": "`trie`: expect the key to be provably absent.",
+          "type": "boolean"
+        },
+        "hash_key": {
+          "default": false,
+          "description": "`trie`: hash the key with keccak-256 before the lookup, as the state and storage tries do.",
+          "type": "boolean"
+        },
+        "key": {
+          "description": "`trie`: the key, 0x hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "description": "`account` without `root`: the network whose node tells the state root, for example `evm:1`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proof": {
+          "default": [],
+          "description": "`trie`: the proof nodes, 0x hex each.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proof_type": {
+          "description": "`account` (an account proof, plus optional storage proofs against its storage root), `storage` (storage proofs against `root`) or `trie` (one key of any trie). Anything else, such as `zk`, is refused.",
+          "type": "string"
+        },
+        "root": {
+          "description": "The trie root, 32 bytes hex: the state root for `account`, the storage root for `storage`, the trie's root for `trie`. For `account` it may be left out when `network` and `block` are sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "storage_proofs": {
+          "default": [],
+          "description": "`account` and `storage`: `storageProof` from eth_getProof.",
+          "items": {
+            "$ref": "#/$defs/StorageProof"
+          },
+          "type": "array"
+        },
+        "value": {
+          "description": "`trie`: the value you expect at the key, 0x hex (as stored in the leaf).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "proof_type"
+      ],
+      "title": "ProofInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "AccountResult": {
+          "properties": {
+            "balance": {
+              "type": "string"
+            },
+            "code_hash": {
+              "type": "string"
+            },
+            "exists": {
+              "description": "False when the proof shows the account is not in the state trie. It then reads as an empty account.",
+              "type": "boolean"
+            },
+            "nonce": {
+              "type": "string"
+            },
+            "storage_hash": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "exists",
+            "nonce",
+            "balance",
+            "storage_hash",
+            "code_hash"
+          ],
+          "type": "object"
+        },
+        "StorageResult": {
+          "properties": {
+            "exists": {
+              "description": "False when the slot is provably empty.",
+              "type": "boolean"
+            },
+            "key": {
+              "type": "string"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "valid": {
+              "description": "The proof holds and matches the expected value, if one was sent.",
+              "type": "boolean"
+            },
+            "value": {
+              "description": "The value the proof shows, 32 bytes hex. Zero when the slot is empty.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "exists",
+            "valid"
+          ],
+          "type": "object"
+        },
+        "TrieResult": {
+          "properties": {
+            "found": {
+              "description": "Whether the key holds a value.",
+              "type": "boolean"
+            },
+            "value": {
+              "description": "The leaf value, 0x hex, when found.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "found"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "account": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "block_number": {
+          "description": "The block number the node reported, when the root came from a node.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proof_type": {
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why `valid` is false, when it is.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "description": "The root the proofs were checked against.",
+          "type": "string"
+        },
+        "root_source": {
+          "description": "`input`, or `node` when it was read as the state root of `block`.",
+          "type": "string"
+        },
+        "storage": {
+          "items": {
+            "$ref": "#/$defs/StorageResult"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "supported_proof_types": {
+          "description": "The proof types this API verifies. Zero-knowledge proofs are not among them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trie": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrieResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid": {
+          "description": "Every check passed: the proofs hold against the root and match what you expected.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "proof_type",
+        "valid",
+        "root",
+        "root_source",
+        "supported_proof_types",
+        "summary"
+      ],
+      "title": "ProofOutput",
+      "type": "object"
+    },
+    "status": "stable",
     "version": "1.0.0"
   },
   "evm.sig.verify@1": {

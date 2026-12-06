@@ -122,6 +122,10 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
 | [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`evm.unsupported_network`](evm.unsupported_network.md) | `invalid_input` | 400 | no | Network is not supported by this API |
+| [`evm.unsupported_proof_type`](evm.unsupported_proof_type.md) | `invalid_input` | 400 | no | Proof type is not supported |
+| [`evm.bad_node_response`](evm.bad_node_response.md) | `upstream_unavailable` | 503 | yes | The node answered with something unexpected |
+| [`evm.invalid_user_op`](evm.invalid_user_op.md) | `invalid_input` | 400 | no | UserOperation is not valid |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |

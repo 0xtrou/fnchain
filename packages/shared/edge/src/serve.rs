@@ -25,7 +25,8 @@ pub const API_ID: &str = "X-Snapfzz-Api-Id";
 pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
 
 /// Node access from a Worker: `RPC_<NETWORK>` holds the node URL, with the
-/// network upper-cased and `:` as `_` (`evm:1` → `RPC_EVM_1`).
+/// network upper-cased and `:` as `_` (`evm:1` → `RPC_EVM_1`). `bundler:evm:1`
+/// reads `BUNDLER_EVM_1` the same way.
 pub struct EdgeRpc {
     env: Env,
 }
@@ -36,7 +37,7 @@ impl EdgeRpc {
     }
 }
 
-pub use snapfzz_shared_core::networks::rpc_var;
+pub use snapfzz_shared_core::networks::{port_var, rpc_var};
 
 impl Rpc for EdgeRpc {
     fn call(
@@ -45,8 +46,9 @@ impl Rpc for EdgeRpc {
         method: String,
         params: Value,
     ) -> LocalBoxFuture<'static, Result<Value, ApiError>> {
-        // Only a listed network becomes the name of a secret (L8).
-        let url = match rpc_var(&network) {
+        // Only a listed network becomes the name of a secret (L8): its node
+        // (`RPC_*`) or, with the `bundler:` prefix, its ERC-4337 bundler (`BUNDLER_*`).
+        let url = match port_var(&network) {
             Some(var) => crate::secret(&self.env, &var),
             None => Err(ApiError::invalid(
                 "network",
