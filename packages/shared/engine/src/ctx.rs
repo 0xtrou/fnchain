@@ -28,6 +28,9 @@ pub trait Tools {
 #[derive(Clone)]
 pub struct Ctx {
     pub request_id: String,
+    /// The account has the `white_label_cards` perk: rendered images carry no
+    /// Snapfzz branding. Set by the gateway; false everywhere else.
+    pub white_label: bool,
     rpc: Rc<dyn Rpc>,
     tools: Rc<dyn Tools>,
 }
@@ -36,9 +39,14 @@ impl Ctx {
     pub fn new(request_id: impl Into<String>, rpc: Rc<dyn Rpc>) -> Self {
         Ctx {
             request_id: request_id.into(),
+            white_label: false,
             rpc,
             tools: Rc::new(NoTools),
         }
+    }
+    pub fn with_white_label(mut self, on: bool) -> Self {
+        self.white_label = on;
+        self
     }
     /// The same context with a tool runner.
     pub fn with_tools(mut self, tools: Rc<dyn Tools>) -> Self {

@@ -26,6 +26,8 @@ use worker::{Env, Method, Request, Response};
 pub const TOOLS_ORIGIN_VAR: &str = "EVM_CONTAINERS_ORIGIN";
 pub const API_ID: &str = "X-Snapfzz-Api-Id";
 pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
+/// Set to `1` by the gateway when the account has the `white_label` perk.
+pub const WHITE_LABEL: &str = "X-Snapfzz-White-Label";
 
 /// Node access from a Worker. `RPC_<NETWORK>` holds the node URL, with the network upper-cased and `:` as
 /// `_` (`evm:1` is `RPC_EVM_1`); `bundler:evm:1` reads `BUNDLER_EVM_1` the same way. A network without a
@@ -147,8 +149,10 @@ async fn route(
                 .as_deref()
                 .and_then(parse_major)
                 .ok_or_else(|| ApiError::of(&codes::INVALID_VERSION))?;
+            let white_label = header(req, WHITE_LABEL).as_deref() == Some("1");
             let ctx = Ctx::new(rid, Rc::new(EdgeRpc::new(env.clone())))
-                .with_tools(Rc::new(EdgeTools::new(env.clone(), TOOLS_ORIGIN_VAR)));
+                .with_tools(Rc::new(EdgeTools::new(env.clone(), TOOLS_ORIGIN_VAR)))
+                .with_white_label(white_label);
             let (out, api) = engine.dispatch(&id, major, input, ctx).await?;
             let res = crate::json(200, &out, rid).map_err(internal("response"))?;
             res.headers()

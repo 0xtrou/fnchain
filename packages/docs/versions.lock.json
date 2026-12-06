@@ -4705,5 +4705,1965 @@
     },
     "status": "stable",
     "version": "1.0.0"
+  },
+  "multi.card.pnl@1": {
+    "input": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        },
+        "Side": {
+          "enum": [
+            "long",
+            "short"
+          ],
+          "type": "string"
+        },
+        "Theme": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": {
+          "description": "Footer text for accounts with the white-label perk. Ignored for others.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "closed_at": {
+          "description": "Close time, Unix milliseconds. Shown in the footer.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "entry_price": {
+          "$ref": "#/$defs/Num",
+          "description": "Entry price, a decimal string."
+        },
+        "exit_price": {
+          "$ref": "#/$defs/Num",
+          "description": "Exit (or mark) price, a decimal string."
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Format"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`png` (default) or `svg`."
+        },
+        "handle": {
+          "description": "Handle shown top right, such as `@trader`. At most 24 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "leverage": {
+          "description": "Leverage from 1 to 1,000. Shown as `5x` and used to compute the return when `roi_percent` is not sent.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "market": {
+          "description": "Small label after the pair, such as `Perp` or `Spot`. At most 12 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "opened_at": {
+          "description": "Open time, Unix milliseconds. Used for the price-path axis.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "path": {
+          "description": "Price samples from open to close, 2 to 300, oldest first. Draws the price path.",
+          "items": {
+            "$ref": "#/$defs/Num"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "pnl": {
+          "$ref": "#/$defs/Num",
+          "description": "Realized PnL in the quote currency, a signed decimal string such as `\"12840.55\"`."
+        },
+        "quote": {
+          "description": "Quote currency shown after the PnL, such as `USDC`. At most 10 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roi_percent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Return to show, in percent, such as `\"128.40\"`. Default: computed from the prices and leverage."
+        },
+        "scale": {
+          "description": "Pixels per unit, 1 or 2. Default 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "side": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Side"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`long` (default) or `short`."
+        },
+        "size": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Position size in the quote currency, a decimal string."
+        },
+        "symbol": {
+          "description": "Pair shown in the header, such as `SOL/USDC`. At most 24 characters.",
+          "type": "string"
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`dark` (default) or `light`."
+        }
+      },
+      "required": [
+        "symbol",
+        "entry_price",
+        "exit_price",
+        "pnl"
+      ],
+      "title": "PnlIn",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "An image, inline.",
+      "properties": {
+        "alt": {
+          "description": "What the image shows, in one sentence, for agents and screen readers.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Size of the image in bytes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "content_type": {
+          "description": "`image/png` or `image/svg+xml`.",
+          "type": "string"
+        },
+        "data": {
+          "description": "The image: base64 of the PNG, or the SVG text.",
+          "type": "string"
+        },
+        "encoding": {
+          "description": "`base64` for PNG, `utf8` for SVG.",
+          "type": "string"
+        },
+        "format": {
+          "$ref": "#/$defs/Format",
+          "description": "`png` or `svg`."
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "description": "SHA-256 of the image bytes, hex.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "format",
+        "content_type",
+        "width",
+        "height",
+        "encoding",
+        "bytes",
+        "sha256",
+        "alt",
+        "data"
+      ],
+      "title": "ImageOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "multi.chart.render@1": {
+    "input": {
+      "$defs": {
+        "Candle": {
+          "anyOf": [
+            {
+              "description": "`[openTime, open, high, low, close, volume?, ...]`. Anything after the volume is ignored.",
+              "items": {
+                "$ref": "#/$defs/Num"
+              },
+              "type": "array"
+            },
+            {
+              "$ref": "#/$defs/CandleObj"
+            }
+          ],
+          "description": "One candle: a Binance kline row, a CoinGecko OHLC row, or an object."
+        },
+        "CandleObj": {
+          "additionalProperties": false,
+          "properties": {
+            "c": {
+              "$ref": "#/$defs/Num"
+            },
+            "h": {
+              "$ref": "#/$defs/Num"
+            },
+            "l": {
+              "$ref": "#/$defs/Num"
+            },
+            "o": {
+              "$ref": "#/$defs/Num"
+            },
+            "t": {
+              "description": "Open time in Unix milliseconds.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "v": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Num"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Volume in base units. Leave it out to draw no volume bars."
+            }
+          },
+          "required": [
+            "t",
+            "o",
+            "h",
+            "l",
+            "c"
+          ],
+          "type": "object"
+        },
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        },
+        "Theme": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "bollinger": {
+          "description": "Draw Bollinger bands (20, 2). Default false.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "brand_name": {
+          "description": "Footer text for accounts with the white-label perk. Ignored for others.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "candles": {
+          "description": "2 to 1,000 candles, oldest first.",
+          "items": {
+            "$ref": "#/$defs/Candle"
+          },
+          "type": "array"
+        },
+        "ema": {
+          "description": "Exponential moving average periods, up to 4, each 2 to 500. Default none.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Format"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`png` (default) or `svg`."
+        },
+        "height": {
+          "description": "Image height, 320 to 1,200. Default 675.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "interval": {
+          "description": "Shown next to the symbol, such as `1h`. At most 8 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "price_decimals": {
+          "description": "Decimals on prices. Default: chosen from the price level.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "scale": {
+          "description": "Pixels per unit, 1 or 2. Default 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "sma": {
+          "description": "Simple moving average periods, up to 4, each 2 to 500. Default `[7, 25, 99]`; `[]` draws none.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "symbol": {
+          "description": "Shown top left, such as `BTC/USDT`. At most 24 characters.",
+          "type": "string"
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`dark` (default) or `light`."
+        },
+        "volume": {
+          "description": "Draw the volume pane when candles carry volume. Default true.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "width": {
+          "description": "Image width, 480 to 2,000. Default 1200.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "candles",
+        "symbol"
+      ],
+      "title": "ChartIn",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "An image, inline.",
+      "properties": {
+        "alt": {
+          "description": "What the image shows, in one sentence, for agents and screen readers.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Size of the image in bytes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "content_type": {
+          "description": "`image/png` or `image/svg+xml`.",
+          "type": "string"
+        },
+        "data": {
+          "description": "The image: base64 of the PNG, or the SVG text.",
+          "type": "string"
+        },
+        "encoding": {
+          "description": "`base64` for PNG, `utf8` for SVG.",
+          "type": "string"
+        },
+        "format": {
+          "$ref": "#/$defs/Format",
+          "description": "`png` or `svg`."
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "description": "SHA-256 of the image bytes, hex.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "format",
+        "content_type",
+        "width",
+        "height",
+        "encoding",
+        "bytes",
+        "sha256",
+        "alt",
+        "data"
+      ],
+      "title": "ImageOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "multi.flow.render@1": {
+    "input": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        },
+        "Label": {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "name": {
+              "description": "Name to show on the card, at most 32 characters. You provide it; Snapfzz does not label addresses.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "name"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        },
+        "Theme": {
+          "enum": [
+            "dark",
+            "light"
+          ],
+          "type": "string"
+        },
+        "Transfer": {
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "#/$defs/Num",
+              "description": "Amount in the asset's own unit, a positive decimal string."
+            },
+            "asset": {
+              "description": "Asset symbol, such as `ETH` or `USDC`. At most 12 characters.",
+              "type": "string"
+            },
+            "from": {
+              "description": "Sender address or account. At most 80 characters.",
+              "type": "string"
+            },
+            "from_chain": {
+              "description": "Chain of the sender, such as `ethereum` or `solana`. Colours the badge.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "to": {
+              "description": "Receiver address or account. At most 80 characters.",
+              "type": "string"
+            },
+            "to_chain": {
+              "description": "Chain of the receiver. When it differs from `from_chain` the transfer is drawn as a bridge.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "usd": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Num"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Value in USD at the time of the transfer, a decimal string. Needed on every transfer when assets differ."
+            }
+          },
+          "required": [
+            "from",
+            "to",
+            "amount",
+            "asset"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": {
+          "description": "Footer text for accounts with the white-label perk. Ignored for others.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Format"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`svg` (default) or `png`."
+        },
+        "labels": {
+          "description": "Names for addresses, up to 60.",
+          "items": {
+            "$ref": "#/$defs/Label"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "scale": {
+          "description": "Pixels per unit, 1 or 2. Default 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "theme": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Theme"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`dark` (default) or `light`."
+        },
+        "title": {
+          "description": "Title, at most 40 characters. Default `Fund flow`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "transfers": {
+          "description": "1 to 200 transfers between at most 60 addresses.",
+          "items": {
+            "$ref": "#/$defs/Transfer"
+          },
+          "type": "array"
+        },
+        "width": {
+          "description": "Image width, 800 to 2,400. Default: fits the number of hops, at least 1,400.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "transfers"
+      ],
+      "title": "FlowIn",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "An image, inline.",
+      "properties": {
+        "alt": {
+          "description": "What the image shows, in one sentence, for agents and screen readers.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Size of the image in bytes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "content_type": {
+          "description": "`image/png` or `image/svg+xml`.",
+          "type": "string"
+        },
+        "data": {
+          "description": "The image: base64 of the PNG, or the SVG text.",
+          "type": "string"
+        },
+        "encoding": {
+          "description": "`base64` for PNG, `utf8` for SVG.",
+          "type": "string"
+        },
+        "format": {
+          "$ref": "#/$defs/Format",
+          "description": "`png` or `svg`."
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "description": "SHA-256 of the image bytes, hex.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "format",
+        "content_type",
+        "width",
+        "height",
+        "encoding",
+        "bytes",
+        "sha256",
+        "alt",
+        "data"
+      ],
+      "title": "ImageOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "multi.invoice.render@1": {
+    "input": {
+      "$defs": {
+        "Item": {
+          "additionalProperties": false,
+          "properties": {
+            "description": {
+              "description": "What is billed, at most 120 characters.",
+              "type": "string"
+            },
+            "quantity": {
+              "$ref": "#/$defs/Num",
+              "description": "Quantity, a decimal string above zero."
+            },
+            "unit_price": {
+              "$ref": "#/$defs/Num",
+              "description": "Price of one unit in the invoice currency, a decimal string."
+            }
+          },
+          "required": [
+            "description",
+            "quantity",
+            "unit_price"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        },
+        "Party": {
+          "additionalProperties": false,
+          "description": "A person or company on a document.",
+          "properties": {
+            "address": {
+              "description": "Up to 3 lines separated by `\\n`, at most 200 characters in all.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "description": "At most 80 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "At most 80 characters.",
+              "type": "string"
+            },
+            "tax_id": {
+              "description": "Tax or company id, at most 40 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        },
+        "PayTo": {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "description": "Recipient address.",
+              "type": "string"
+            },
+            "amount": {
+              "description": "Amount in the smallest unit (wei, lamports, sats, nanoton or token units), an integer string.",
+              "type": "string"
+            },
+            "asset": {
+              "description": "Asset symbol shown to the payer, at most 12 characters.",
+              "type": "string"
+            },
+            "chain": {
+              "description": "`evm:<chain id>` such as `evm:1`, or `solana`, `bitcoin`, `ton`.",
+              "type": "string"
+            },
+            "decimals": {
+              "description": "Decimals of the asset, 0 to 18.",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "token": {
+              "description": "Token contract, mint or jetton master. Leave out for the chain's native coin.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "chain",
+            "address",
+            "asset",
+            "amount",
+            "decimals"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": {
+          "description": "Footer text for accounts with the white-label perk. Ignored for others.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "buyer": {
+          "$ref": "#/$defs/Party"
+        },
+        "currency": {
+          "description": "Currency code or asset, such as `USD` or `USDC`. At most 8 characters.",
+          "type": "string"
+        },
+        "decimals": {
+          "description": "Decimals of every amount on the invoice, 0 to 8. Default 2.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "discount": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Discount in the invoice currency, taken off before tax."
+        },
+        "due_date": {
+          "description": "Due date, Unix milliseconds.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "issue_date": {
+          "description": "Issue date, Unix milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "items": {
+          "description": "1 to 100 lines.",
+          "items": {
+            "$ref": "#/$defs/Item"
+          },
+          "type": "array"
+        },
+        "notes": {
+          "description": "Free text under the totals, at most 500 characters in up to 6 lines.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "number": {
+          "description": "Invoice number, at most 32 characters.",
+          "type": "string"
+        },
+        "payment": {
+          "description": "Up to 6 ways to pay. Each becomes a payment URI and a QR code.",
+          "items": {
+            "$ref": "#/$defs/PayTo"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "seller": {
+          "$ref": "#/$defs/Party"
+        },
+        "tax_label": {
+          "description": "Name of the tax, such as `VAT`. Default `Tax`. At most 24 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tax_percent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Tax rate in percent, such as `\"8.5\"`."
+        },
+        "total": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The total you expect. The call fails when it is not equal to the computed total."
+        }
+      },
+      "required": [
+        "number",
+        "issue_date",
+        "seller",
+        "buyer",
+        "currency",
+        "items"
+      ],
+      "title": "InvoiceIn",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "PaymentUri": {
+          "properties": {
+            "amount": {
+              "description": "Amount as a decimal string, for display.",
+              "type": "string"
+            },
+            "asset": {
+              "type": "string"
+            },
+            "chain": {
+              "type": "string"
+            },
+            "uri": {
+              "description": "The URI a wallet opens. It is also the content of the QR code.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "chain",
+            "asset",
+            "amount",
+            "uri"
+          ],
+          "type": "object"
+        },
+        "PdfFile": {
+          "description": "The PDF.",
+          "properties": {
+            "bytes": {
+              "description": "Size of the PDF in bytes.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "content_type": {
+              "description": "Always `application/pdf`.",
+              "type": "string"
+            },
+            "data": {
+              "description": "The PDF, base64.",
+              "type": "string"
+            },
+            "encoding": {
+              "description": "Always `base64`.",
+              "type": "string"
+            },
+            "pages": {
+              "description": "Number of A4 pages.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "content_type",
+            "encoding",
+            "bytes",
+            "pages",
+            "sha256",
+            "data"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "discount": {
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/PdfFile"
+        },
+        "payment_uris": {
+          "items": {
+            "$ref": "#/$defs/PaymentUri"
+          },
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "string"
+        },
+        "tax": {
+          "type": "string"
+        },
+        "total": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "subtotal",
+        "discount",
+        "tax",
+        "total",
+        "payment_uris"
+      ],
+      "title": "InvoiceOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "multi.receipt.render@1": {
+    "input": {
+      "$defs": {
+        "Accounts": {
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "description": "Account that holds the asset. Default `Digital assets`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "counter": {
+              "description": "The other side. Default `Accounts payable` for `out` and `Accounts receivable` for `in`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fee": {
+              "description": "Account for the network fee. Default `Network fees`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Direction": {
+          "oneOf": [
+            {
+              "const": "out",
+              "description": "The entity paid (default).",
+              "type": "string"
+            },
+            {
+              "const": "in",
+              "description": "The entity received.",
+              "type": "string"
+            }
+          ]
+        },
+        "Fee": {
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "description": "Fee in the smallest unit of its asset, an integer string.",
+              "type": "string"
+            },
+            "asset": {
+              "description": "Fee asset, such as `ETH`. At most 12 characters.",
+              "type": "string"
+            },
+            "decimals": {
+              "description": "Decimals of the fee asset, 0 to 18.",
+              "format": "uint8",
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "rate": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Num"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Fiat per 1 unit of the fee asset. Needed when `fiat` is set and the fee asset differs from the paid asset."
+            }
+          },
+          "required": [
+            "amount",
+            "asset",
+            "decimals"
+          ],
+          "type": "object"
+        },
+        "Fiat": {
+          "additionalProperties": false,
+          "properties": {
+            "currency": {
+              "description": "Currency code, at most 8 characters.",
+              "type": "string"
+            },
+            "rate": {
+              "$ref": "#/$defs/Num",
+              "description": "Fiat per 1 unit of the paid asset at the time of the transaction."
+            }
+          },
+          "required": [
+            "currency",
+            "rate"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "accounts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Accounts"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amount": {
+          "description": "Amount in the smallest unit, an integer string.",
+          "type": "string"
+        },
+        "asset": {
+          "description": "Paid asset symbol, at most 12 characters.",
+          "type": "string"
+        },
+        "block": {
+          "description": "Block number or slot.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "brand_name": {
+          "description": "Footer text for accounts with the white-label perk. Ignored for others.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "chain": {
+          "description": "Chain name shown on the receipt, such as `Ethereum`. At most 24 characters.",
+          "type": "string"
+        },
+        "decimals": {
+          "description": "Decimals of the paid asset, 0 to 18.",
+          "format": "uint8",
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Direction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`out` (default) or `in`."
+        },
+        "entity": {
+          "description": "Who the receipt is for, at most 80 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fee": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fee"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fiat": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fiat"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Values the entry in fiat. Without it the entry is in the paid asset."
+        },
+        "from": {
+          "type": "string"
+        },
+        "hash": {
+          "description": "Transaction hash or signature, at most 100 characters.",
+          "type": "string"
+        },
+        "memo": {
+          "description": "Note, at most 200 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "timestamp": {
+          "description": "Block time, Unix milliseconds.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "chain",
+        "hash",
+        "timestamp",
+        "from",
+        "to",
+        "asset",
+        "amount",
+        "decimals"
+      ],
+      "title": "ReceiptIn",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "JournalLine": {
+          "properties": {
+            "account": {
+              "type": "string"
+            },
+            "credit": {
+              "description": "Decimal string, empty when the line is a debit.",
+              "type": "string"
+            },
+            "debit": {
+              "description": "Decimal string, empty when the line is a credit.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "account",
+            "debit",
+            "credit"
+          ],
+          "type": "object"
+        },
+        "PdfFile": {
+          "description": "The PDF.",
+          "properties": {
+            "bytes": {
+              "description": "Size of the PDF in bytes.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "content_type": {
+              "description": "Always `application/pdf`.",
+              "type": "string"
+            },
+            "data": {
+              "description": "The PDF, base64.",
+              "type": "string"
+            },
+            "encoding": {
+              "description": "Always `base64`.",
+              "type": "string"
+            },
+            "pages": {
+              "description": "Number of A4 pages.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "sha256": {
+              "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "content_type",
+            "encoding",
+            "bytes",
+            "pages",
+            "sha256",
+            "data"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "currency": {
+          "description": "Currency of the journal lines: the fiat currency, or the paid asset.",
+          "type": "string"
+        },
+        "file": {
+          "$ref": "#/$defs/PdfFile"
+        },
+        "journal": {
+          "description": "Balanced lines: the debits equal the credits to the last digit.",
+          "items": {
+            "$ref": "#/$defs/JournalLine"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "file",
+        "currency",
+        "journal"
+      ],
+      "title": "ReceiptOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "multi.statement.render@1": {
+    "input": {
+      "$defs": {
+        "Entry": {
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "kind": {
+              "description": "`Received`, `Sent`, `Swap` and so on, at most 24 characters.",
+              "type": "string"
+            },
+            "quantity": {
+              "$ref": "#/$defs/Num",
+              "description": "Signed quantity: negative when the asset left."
+            },
+            "time": {
+              "description": "Time, Unix milliseconds.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "value": {
+              "$ref": "#/$defs/Num",
+              "description": "Value in the statement currency at the time, signed like the quantity."
+            }
+          },
+          "required": [
+            "time",
+            "kind",
+            "asset",
+            "quantity",
+            "value"
+          ],
+          "type": "object"
+        },
+        "Holding": {
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "price": {
+              "$ref": "#/$defs/Num",
+              "description": "Price of one unit in the statement currency at the end of the period."
+            },
+            "quantity": {
+              "$ref": "#/$defs/Num",
+              "description": "Quantity at the end of the period, a decimal string."
+            }
+          },
+          "required": [
+            "asset",
+            "quantity",
+            "price"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        },
+        "Party": {
+          "additionalProperties": false,
+          "description": "A person or company on a document.",
+          "properties": {
+            "address": {
+              "description": "Up to 3 lines separated by `\\n`, at most 200 characters in all.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "description": "At most 80 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "At most 80 characters.",
+              "type": "string"
+            },
+            "tax_id": {
+              "description": "Tax or company id, at most 40 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "currency": {
+          "description": "Currency code of every value, at most 8 characters.",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "type": "array"
+        },
+        "holdings": {
+          "items": {
+            "$ref": "#/$defs/Holding"
+          },
+          "type": "array"
+        },
+        "owner": {
+          "$ref": "#/$defs/Party"
+        },
+        "period": {
+          "description": "Period, such as `November 2026`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period",
+        "owner",
+        "currency",
+        "holdings",
+        "entries"
+      ],
+      "title": "StatementIn",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "bytes": {
+          "description": "Size of the result file in bytes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "closing_value": {
+          "description": "Closing value of all holdings, in the statement currency.",
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "pages": {
+          "description": "Number of A4 pages.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "description": "The result file is a PDF.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the PDF, hex. The same input gives the same bytes.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "closing_value",
+        "currency",
+        "pages",
+        "bytes",
+        "sha256",
+        "result_format",
+        "summary"
+      ],
+      "title": "StatementOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "solana.card.launch@1": {
+    "input": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"1000000000\"`, or a JSON number."
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": {
+          "description": "Footer text for accounts with the white-label perk. Ignored for others.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "description": {
+          "description": "One line under the name, at most 60 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fdv_usd": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Fully diluted valuation in USD, a decimal string."
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Format"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`png` (default) or `svg`."
+        },
+        "freeze_authority_revoked": {
+          "description": "Whether the freeze authority is revoked. Read from the mint when left out.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "launched_at": {
+          "description": "Launch time, Unix milliseconds.",
+          "format": "int64",
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "liquidity": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Initial liquidity, a decimal string."
+        },
+        "liquidity_asset": {
+          "description": "Asset of the liquidity. Default `SOL`. At most 8 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "lp_burned_percent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of the liquidity pool tokens that are burned, 0 to 100."
+        },
+        "mint": {
+          "description": "Mint address, base58.",
+          "type": "string"
+        },
+        "mint_authority_revoked": {
+          "description": "Whether the mint authority is revoked. Read from the mint when left out.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "name": {
+          "description": "Token name, at most 32 characters.",
+          "type": "string"
+        },
+        "scale": {
+          "description": "Pixels per unit, 1 or 2. Default 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "supply": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Total supply in whole tokens, a decimal string. Read from the mint when left out."
+        },
+        "symbol": {
+          "description": "Ticker without `$`, at most 12 characters.",
+          "type": "string"
+        },
+        "top10_percent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Num"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of supply held by the 10 largest holders, 0 to 100."
+        },
+        "venue": {
+          "description": "Where it launched, such as `Raydium`. At most 24 characters.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "symbol",
+        "mint"
+      ],
+      "title": "LaunchIn",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "png",
+            "svg"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "description": "An image, inline.",
+      "properties": {
+        "alt": {
+          "description": "What the image shows, in one sentence, for agents and screen readers.",
+          "type": "string"
+        },
+        "bytes": {
+          "description": "Size of the image in bytes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "content_type": {
+          "description": "`image/png` or `image/svg+xml`.",
+          "type": "string"
+        },
+        "data": {
+          "description": "The image: base64 of the PNG, or the SVG text.",
+          "type": "string"
+        },
+        "encoding": {
+          "description": "`base64` for PNG, `utf8` for SVG.",
+          "type": "string"
+        },
+        "format": {
+          "$ref": "#/$defs/Format",
+          "description": "`png` or `svg`."
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "description": "SHA-256 of the image bytes, hex.",
+          "type": "string"
+        },
+        "width": {
+          "description": "Width in pixels.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "format",
+        "content_type",
+        "width",
+        "height",
+        "encoding",
+        "bytes",
+        "sha256",
+        "alt",
+        "data"
+      ],
+      "title": "ImageOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
   }
 }

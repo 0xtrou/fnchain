@@ -112,6 +112,28 @@
       ]
     },
     {
+      "name": "snapfzz-util-render",
+      "dir": "packages/util/workers/render",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "snapfzz-solana-chain",
+      "dir": "packages/solana/workers/chain",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
       "name": "snapfzz-feedback-feedback",
       "dir": "packages/feedback/workers/feedback",
       "domains": [],

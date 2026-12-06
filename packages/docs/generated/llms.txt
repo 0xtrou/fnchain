@@ -20,6 +20,13 @@ Auth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. On
 - [evm.liquidation.price](https://snapfzz.com/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. Versions: v1 beta; default 1.0.0.
 - [evm.lp.optimize](https://snapfzz.com/docs/apis/evm.lp.optimize/v1.md): `POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. Versions: v1 beta; default 1.0.0.
 - [evm.lp.backtest](https://snapfzz.com/docs/apis/evm.lp.backtest/v1.md): `POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. Versions: v1 beta; default 1.0.0.
+- [multi.invoice.render](https://snapfzz.com/docs/apis/multi.invoice.render/v1.md): `POST /v1/invoice/render`. Invoice details to a PDF with payment links and QR codes. Versions: v1 stable; default 1.0.0.
+- [multi.statement.render](https://snapfzz.com/docs/apis/multi.statement.render/v1.md): `POST /v1/statement/render`. Assets and transactions to a monthly statement PDF. Versions: v1 stable; default 1.0.0.
+- [multi.receipt.render](https://snapfzz.com/docs/apis/multi.receipt.render/v1.md): `POST /v1/receipt/render`. Transaction data to a PDF receipt and a journal entry. Versions: v1 stable; default 1.0.0.
+- [multi.card.pnl](https://snapfzz.com/docs/apis/multi.card.pnl/v1.md): `POST /v1/render/pnl-card`. Trade data to a PnL share card. Versions: v1 stable; default 1.0.0.
+- [multi.chart.render](https://snapfzz.com/docs/apis/multi.chart.render/v1.md): `POST /v1/render/chart`. OHLCV candles to a candlestick chart image. Versions: v1 stable; default 1.0.0.
+- [solana.card.launch](https://snapfzz.com/docs/apis/solana.card.launch/v1.md): `POST /v1/render/launch-card`. New token details to a launch card image. Versions: v1 stable; default 1.0.0.
+- [multi.flow.render](https://snapfzz.com/docs/apis/multi.flow.render/v1.md): `POST /v1/render/flow`. Transfer list to a money-flow diagram. Versions: v1 stable; default 1.0.0.
 - [evm.contract.diagram](https://snapfzz.com/docs/apis/evm.contract.diagram/v1.md): `POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. Versions: v1 stable; default 1.0.0.
 - [evm.merkle.distribution](https://snapfzz.com/docs/apis/evm.merkle.distribution/v1.md): `POST /v1/evm/merkle/distribution`. Build a Merkle distribution with a proof for every wallet. Versions: v1 beta; default 1.0.0.
 - [evm.logs.export](https://snapfzz.com/docs/apis/evm.logs.export/v1.md): `POST /v1/evm/logs/export`. Export the decoded logs of an event to a dataset. Versions: v1 beta; default 1.0.0.

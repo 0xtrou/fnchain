@@ -18,6 +18,13 @@
 | [`evm.liquidation.price`](evm.liquidation.price/README.md) | `POST /v1/evm/liquidation/price` | [v1](evm.liquidation.price/v1.md) beta | 1.0.0 |
 | [`evm.lp.optimize`](evm.lp.optimize/README.md) | `POST /v1/evm/lp/optimize` | [v1](evm.lp.optimize/v1.md) beta | 1.0.0 |
 | [`evm.lp.backtest`](evm.lp.backtest/README.md) | `POST /v1/evm/lp/backtest` | [v1](evm.lp.backtest/v1.md) beta | 1.0.0 |
+| [`multi.invoice.render`](multi.invoice.render/README.md) | `POST /v1/invoice/render` | [v1](multi.invoice.render/v1.md) stable | 1.0.0 |
+| [`multi.statement.render`](multi.statement.render/README.md) | `POST /v1/statement/render` | [v1](multi.statement.render/v1.md) stable | 1.0.0 |
+| [`multi.receipt.render`](multi.receipt.render/README.md) | `POST /v1/receipt/render` | [v1](multi.receipt.render/v1.md) stable | 1.0.0 |
+| [`multi.card.pnl`](multi.card.pnl/README.md) | `POST /v1/render/pnl-card` | [v1](multi.card.pnl/v1.md) stable | 1.0.0 |
+| [`multi.chart.render`](multi.chart.render/README.md) | `POST /v1/render/chart` | [v1](multi.chart.render/v1.md) stable | 1.0.0 |
+| [`solana.card.launch`](solana.card.launch/README.md) | `POST /v1/render/launch-card` | [v1](solana.card.launch/v1.md) stable | 1.0.0 |
+| [`multi.flow.render`](multi.flow.render/README.md) | `POST /v1/render/flow` | [v1](multi.flow.render/v1.md) stable | 1.0.0 |
 | [`evm.contract.diagram`](evm.contract.diagram/README.md) | `POST /v1/evm/contract/diagram` | [v1](evm.contract.diagram/v1.md) stable | 1.0.0 |
 | [`evm.merkle.distribution`](evm.merkle.distribution/README.md) | `POST /v1/evm/merkle/distribution` | [v1](evm.merkle.distribution/v1.md) beta | 1.0.0 |
 | [`evm.logs.export`](evm.logs.export/README.md) | `POST /v1/evm/logs/export` | [v1](evm.logs.export/v1.md) beta | 1.0.0 |

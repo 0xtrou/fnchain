@@ -1342,14 +1342,22 @@
       "group": "acct",
       "volume": 2,
       "compute": 2,
-      "runtime": "browser-run",
-      "dependencies": [
-        "BR"
-      ],
+      "runtime": "worker",
+      "dependencies": [],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": "0.02"
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.statement.render",
@@ -1362,16 +1370,25 @@
       "group": "acct",
       "volume": 2,
       "compute": 3,
-      "runtime": "browser-run",
+      "runtime": "queue-r2",
       "dependencies": [
-        "BR",
         "RPC",
         "PRC"
       ],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": "0.02"
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.receipt.render",
@@ -1384,16 +1401,25 @@
       "group": "acct",
       "volume": 2,
       "compute": 2,
-      "runtime": "browser-run",
+      "runtime": "worker",
       "dependencies": [
-        "BR",
         "RPC",
         "PRC"
       ],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": "0.02"
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.tokenomics.schedule",
@@ -1431,7 +1457,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.chart.render",
@@ -1449,7 +1485,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.card.launch",
@@ -1470,7 +1516,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.flow.render",
@@ -1478,7 +1534,7 @@
       "name": "Trace to money flow diagram",
       "name_vi": "Trace → sơ đồ dòng tiền",
       "chain": "multi",
-      "io": "transfer list → SVG sankey / flow",
+      "io": "transfer list → SVG / PNG money-flow diagram",
       "io_vi": "danh sách transfer → SVG sankey / flow",
       "group": "viz",
       "volume": 2,
@@ -1490,7 +1546,17 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.contract.diagram",

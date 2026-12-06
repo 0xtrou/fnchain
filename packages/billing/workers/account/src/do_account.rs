@@ -282,7 +282,7 @@ impl AccountDO {
         if let Some(r) = self.reservation(&id)? {
             return Ok(
                 json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now),
-                "free_ref": r.free_ref, "priority": a.priority(p, now) }),
+                "free_ref": r.free_ref, "priority": a.priority(p, now), "white_label": a.settings.white_label(p, now) }),
             );
         }
         if let Err(retry) = self.bucket.borrow_mut().take(a.settings.rps, now) {
@@ -313,7 +313,7 @@ impl AccountDO {
                 self.wake_by(r.expires_at).await?;
                 Ok(
                     json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now),
-                    "free_ref": r.free_ref, "priority": a.priority(p, now) }),
+                    "free_ref": r.free_ref, "priority": a.priority(p, now), "white_label": a.settings.white_label(p, now) }),
                 )
             }
             Err(ReserveError::ForbiddenTier { tier }) => Err(ApiError::new(

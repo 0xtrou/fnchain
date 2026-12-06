@@ -131,7 +131,7 @@ mod tests {
         );
         // Listed but not implemented, and unknown ids, cannot be picked.
         assert_eq!(
-            validate(p, "max", 5, &sel(&["white_label_cards"]))
+            validate(p, "lite", 1, &sel(&["ton_payout_10k"]))
                 .unwrap_err()
                 .code(),
             "billing.benefit_unavailable"

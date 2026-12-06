@@ -142,6 +142,7 @@ impl BenefitEffect {
             | BenefitEffect::RateMultiplier { .. }
             | BenefitEffect::Rollover { .. }
             | BenefitEffect::PriorityQueue
+            | BenefitEffect::WhiteLabel
             | BenefitEffect::MonthlyCreditsBonus { .. }
             // logs export, x402 price, SLA and the engineer: read from the account settings
             | BenefitEffect::LogsExport

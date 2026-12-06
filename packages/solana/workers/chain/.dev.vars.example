@@ -1,0 +1,7 @@
+# Copy to .dev.vars (gitignored), or let `bun run dev:stack` generate it.
+INTERNAL_SECRET=dev-internal-secret-change-me
+# Optional node URL for the mint lookup of solana.card.launch; without it the public directory answers (ADR-042).
+# RPC_SOLANA_MAINNET=https://api.mainnet-beta.solana.com
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

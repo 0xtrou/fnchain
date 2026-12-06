@@ -1,0 +1,14 @@
+name = "snapfzz-solana-chain"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+
+# Mint lookups use the RPC resolver (ADR-042): the secret RPC_SOLANA_MAINNET when set, else the public directory.
+
+[observability]
+enabled = true

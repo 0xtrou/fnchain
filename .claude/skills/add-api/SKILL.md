@@ -57,3 +57,9 @@ Then call it locally with `wrangler dev` and confirm `X-Credits-Used` matches th
 - `bun run docs:build` regenerates the error pages, OpenAPI, the API's per-version pages, `versions.lock.json`, `llms.txt` and the MCP data (`mcp.json`). The API appears in MCP as resource `<chain>.<area>`, action `<action>`. Commit the generated files: the release gate runs `docs:check`.
 - No file of 1,000 lines or more, no TODO-style markers (ADR-021).
 - If you learned a library quirk or measured a cost, add a MEM note in `governance/memory/` (see `update-memory`).
+
+## 9. Image and document APIs (ADR-043)
+- Build the SVG with `snapfzz_shared_render::Svg` and finish with `image::finish`; the output type is `ImageOut` (inline PNG base64 or SVG text). Use only `+ - * /` and `sqrt` in layout.
+- Read the perk flag from `ctx.white_label` (a `handler_async` handler gets the `Ctx`); drop the Snapfzz mark when it is true.
+- Documents lay out A4 SVG pages with `packages/util/core/src/docs/layout.rs` and call `docs::pdf_file(pages, title)`; vectors pin the PDF's SHA-256 (the bytes repeat). Look at a PDF with `pdftoppm -png`.
+- Vectors: `output_digest` pins a large string by SHA-256, `ctx: { "white_label": true }` sets the perk. Regenerate outputs with the crate's `--example util_vectors` or `solana_vectors`, then look at the PNGs it writes before committing a changed digest.

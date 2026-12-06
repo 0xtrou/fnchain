@@ -10,6 +10,8 @@ members = [
 
 ]
 
+exclude = ["packages/shared/render/vendor/*"]
+
 [workspace.package]
 edition = "2024"
 version = "0.1.0"
@@ -54,6 +56,12 @@ alloy-trie = { version = "0.9", default-features = false, features = ["std"] }
 alloy-eips = { version = "2.7", default-features = false, features = ["std"] }
 serde_path_to_error = "0.1"
 getrandom-02 = { package = "getrandom", version = "0.2", features = ["custom"] }
+resvg = { version = "0.50", default-features = false, features = ["text"] }
+svg2pdf = { path = "packages/shared/render/vendor/svg2pdf", default-features = false, features = ["text"] }
+pdf-writer = "0.12"
+snapfzz-shared-render = { path = "packages/shared/render" }
+snapfzz-util-core = { path = "packages/util/core" }
+snapfzz-solana-core = { path = "packages/solana/core" }
 
 [profile.release]
 lto = true

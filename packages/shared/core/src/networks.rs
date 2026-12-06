@@ -7,7 +7,7 @@
 //! is configured; a new chain adds its networks with its package (add-chain).
 
 /// Networks a node URL may be configured for, as `<chain>:<id>`.
-pub const NETWORKS: [&str; 15] = [
+pub const NETWORKS: [&str; 16] = [
     "evm:1",
     "evm:10",
     "evm:56",
@@ -23,6 +23,7 @@ pub const NETWORKS: [&str; 15] = [
     "evm:11155111",
     "evm:84532",
     "evm:421614",
+    "solana:mainnet",
 ];
 
 /// Whether `network` is exactly one of [`NETWORKS`]. No case folding, no
@@ -62,6 +63,10 @@ mod tests {
     fn only_listed_networks_map_to_a_secret() {
         assert_eq!(rpc_var("evm:1").as_deref(), Some("RPC_EVM_1"));
         assert_eq!(rpc_var("evm:8453").as_deref(), Some("RPC_EVM_8453"));
+        assert_eq!(
+            rpc_var("solana:mainnet").as_deref(),
+            Some("RPC_SOLANA_MAINNET")
+        );
         for bad in [
             "",
             "EVM:1",
@@ -75,7 +80,8 @@ mod tests {
             "internal_secret",
             "../x",
             "evm:1:2",
-            "solana:mainnet",
+            "solana:devnet",
+            "solana:mainnet ",
             "evm:1/../../x",
         ] {
             assert_eq!(rpc_var(bad), None, "{bad:?}");

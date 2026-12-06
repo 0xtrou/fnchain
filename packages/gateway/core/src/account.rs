@@ -46,6 +46,9 @@ pub struct ReserveReply {
     /// The account has the priority queue perk (picked, or won as a trial) now.
     #[serde(default)]
     pub priority: bool,
+    /// The account has an active `white_label` benefit (no Snapfzz branding on images).
+    #[serde(default)]
+    pub white_label: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -120,6 +123,7 @@ mod tests {
             remaining: 95,
             free_ref: None,
             priority: false,
+            white_label: false,
         };
         assert_eq!(credits_after(&r, Settle::Commit), (5, 95));
         assert_eq!(credits_after(&r, Settle::Release), (0, 100));

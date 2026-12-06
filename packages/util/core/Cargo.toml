@@ -1,0 +1,22 @@
+[package]
+name = "snapfzz-util-core"
+description = "Chain-agnostic domain logic (ADR-027): visual APIs (PnL card, chart, money-flow diagram) and document APIs (invoice, statement, receipt)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-engine.workspace = true
+snapfzz-shared-render.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+futures.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+qrcode = { version = "0.14", default-features = false }
+

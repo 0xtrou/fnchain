@@ -1,0 +1,5 @@
+# Copy to .dev.vars (gitignored), or let `bun run dev:stack` generate it.
+INTERNAL_SECRET=dev-internal-secret-change-me
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

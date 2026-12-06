@@ -173,7 +173,16 @@ async fn forward(
     plan: &CallPlan<'_>,
     rid: &str,
     input: Value,
+    white_label: bool,
 ) -> Result<edge::InternalReply, ApiError> {
+    let mut headers = vec![
+        ("X-Snapfzz-Api-Id", plan.api.id.clone()),
+        ("X-Snapfzz-Api-Version", plan.version.major.to_string()),
+        ("X-Request-Id", rid.to_string()),
+    ];
+    if white_label {
+        headers.push(("X-Snapfzz-White-Label", "1".to_string()));
+    }
     let call = edge::call(
         env,
         InternalCall {
@@ -186,11 +195,7 @@ async fn forward(
             }
             .into(),
             body: Some(input),
-            headers: vec![
-                ("X-Snapfzz-Api-Id", plan.api.id.clone()),
-                ("X-Snapfzz-Api-Version", plan.version.major.to_string()),
-                ("X-Request-Id", rid.to_string()),
-            ],
+            headers,
         },
     );
     let limit_ms = edge::var(env, "UPSTREAM_TIMEOUT_MS")
@@ -255,13 +260,17 @@ pub async fn run(
         no_free: false,
     };
     let held = account::reserve(env, &who, &reserve).await?;
-    match held {
-        Reserved::Held(r) => t.reservation = Some(r),
+    let white_label = match held {
+        Reserved::Held(r) => {
+            let on = r.white_label;
+            t.reservation = Some(r);
+            on
+        }
         Reserved::Refused { status, mut body } => {
             who.redact_error(&mut body);
             return Err(Failure::remote(status, body));
         }
-    }
+    };
 
     let body = match (&t.reservation, plan.queued) {
         (Some(reservation), true) => {
@@ -290,7 +299,7 @@ pub async fn run(
         }
         _ => body,
     };
-    let reply = match forward(env, &plan, rid, body).await {
+    let reply = match forward(env, &plan, rid, body, white_label).await {
         Ok(r) => r,
         Err(e) => return Err(e.into()),
     };
