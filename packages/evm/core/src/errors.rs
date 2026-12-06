@@ -83,6 +83,50 @@ snapfzz_shared_core::errors! {
         title: "Position is not valid",
         description: "Collateral, debt or a threshold is zero or out of range, so no liquidation price exists.",
         fix: "Send non-zero collateral and debt, and a liquidation threshold between 1 and 10000 basis points.";
+    DUPLICATE_RECIPIENT = "evm.duplicate_recipient", InvalidInput, retryable: false, since: "0.1.0",
+        title: "A recipient appears more than once",
+        description: "Each address may have one row in a distribution. Two rows for one address would let it claim twice with different proofs.",
+        fix: "Add up the amounts of the repeated address into one row and send the list again.";
+    EMPTY_INPUT = "evm.empty_input", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The input has no rows",
+        description: "The job needs at least one row (or one price point) to work on.",
+        fix: "Send at least one row.";
+    TOO_MANY_ROWS = "evm.too_many_rows", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The input has more rows than one job accepts",
+        description: "A Merkle distribution takes up to 500,000 rows and a price series up to 100,000 points per job, so that the work fits in a Worker's memory and time.",
+        fix: "Split the input into several jobs.";
+    INVALID_CSV = "evm.invalid_csv", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The uploaded CSV is not valid",
+        description: "Every line must be `address,amount` (a header line is allowed). The `row` property gives the line number.",
+        fix: "Fix the named line. Addresses are 0x hex, amounts are non-negative integers in the smallest unit.";
+    INVALID_SERIES = "evm.invalid_series", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The price series is not valid",
+        description: "Prices must be positive decimal numbers, volumes non-negative decimals, and a series needs at least two points.",
+        fix: "Send prices and volumes as decimal strings, one point per period, oldest first.";
+    INVALID_RANGE = "evm.invalid_range", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The price range is not valid",
+        description: "The lower price must be above zero and below the upper price.",
+        fix: "Send a positive `lower` and an `upper` above it, in the same price unit as the series.";
+    INVALID_EVENT = "evm.invalid_event", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The event definition is not valid",
+        description: "The event must be a Solidity event signature with its parameter names, for example `Transfer(address indexed from, address indexed to, uint256 value)`.",
+        fix: "Send the full event signature. Mark indexed parameters with `indexed`.";
+    RANGE_TOO_LARGE = "evm.range_too_large", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The block range is too large for one job",
+        description: "One export covers at most 5,000,000 blocks and at most 800 node requests. The `to_block` must not be before `from_block`.",
+        fix: "Export the range in several jobs, or narrow it with the contract address.";
+    RANGE_TOO_DENSE = "evm.range_too_dense", UpstreamUnavailable, retryable: false, since: "0.1.0",
+        title: "The node refuses even a one-block range",
+        description: "The node keeps answering that the result is too large, even for a single block, or the export would need more than 800 node requests.",
+        fix: "Use a node plan that allows larger results, or split the export by contract address.";
+    WORK_TOO_LARGE = "evm.work_too_large", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The job would simulate too much",
+        description: "One optimization simulates at most 200,000,000 steps (paths times periods times candidate ranges).",
+        fix: "Lower the number of paths, periods or candidate ranges.";
+    EXPORT_TOO_LARGE = "evm.export_too_large", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The export has too many logs",
+        description: "One export holds at most 2,000,000 logs.",
+        fix: "Export a shorter block range.";
 }
 
 #[cfg(test)]

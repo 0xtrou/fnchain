@@ -1,0 +1,262 @@
+[
+  {
+    "name": "eth-usdc-30-days",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range). Prices from SplitMix64 (seed in the input), z = sum of 12 uniforms - 6, p *= max(1 + sigma z, 1e-6).",
+    "input": {
+      "periods": 30,
+      "volume_per_period": "50000",
+      "capital": "10000",
+      "pool_depth": "2000000",
+      "fee_bps": 30,
+      "paths": 100,
+      "seed": 7,
+      "start_price": "2000",
+      "volatility": "0.02"
+    },
+    "output": {
+      "best": {
+        "half_width_bps": 1500,
+        "lower": "1700.00000000",
+        "upper": "2300.00000000",
+        "expected_fees": "275.13690844",
+        "expected_il": "-175.69191048",
+        "expected_net": "99.44499796",
+        "p5_net": "-415.37141237",
+        "time_in_range": "0.95100000"
+      },
+      "volatility": "0.02000000",
+      "start_price": "2000.00000000",
+      "paths": 100,
+      "periods": 30,
+      "candidates": 10,
+      "result_format": "csv",
+      "summary": "Best range 1700.00000000 to 2300.00000000 (+/-1500 bps): expected fees 275.13690844, impermanent loss -175.69191048, net 99.44499796."
+    },
+    "dataset": "half_width_bps,lower,upper,expected_fees,expected_il,expected_net,p5_net,time_in_range\n100,1980.00000000,2020.00000000,248.55606344,-408.24022156,-159.68415811,-881.66932542,0.11033333\n200,1960.00000000,2040.00000000,338.59520468,-385.65809198,-47.06288730,-748.61036601,0.22500000\n300,1940.00000000,2060.00000000,368.35544781,-363.91570722,4.43974060,-713.09572786,0.32566667\n500,1900.00000000,2100.00000000,370.07434723,-323.02225115,47.05209608,-673.87659818,0.48866667\n750,1850.00000000,2150.00000000,350.52775113,-276.51721175,74.01053938,-592.96345572,0.65233333\n1000,1800.00000000,2200.00000000,331.69806049,-236.64319208,95.05486842,-507.42633888,0.79500000\n1500,1700.00000000,2300.00000000,275.13690844,-175.69191048,99.44499796,-415.37141237,0.95100000\n2000,1600.00000000,2400.00000000,219.48489101,-136.09324028,83.39165073,-297.79844262,0.98866667\n3000,1400.00000000,2600.00000000,151.88235182,-91.90949244,59.97285938,-158.15574804,1.00000000\n5000,1000.00000000,3000.00000000,92.51708687,-55.23134928,37.28573759,-93.79470888,1.00000000\n"
+  },
+  {
+    "name": "calm-market-prefers-narrow",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range). Prices from SplitMix64 (seed in the input), z = sum of 12 uniforms - 6, p *= max(1 + sigma z, 1e-6).",
+    "input": {
+      "periods": 20,
+      "volume_per_period": "400000",
+      "capital": "50000",
+      "pool_depth": "10000000",
+      "fee_bps": 5,
+      "paths": 60,
+      "seed": 1,
+      "start_price": "1.0",
+      "volatility": "0.0004",
+      "half_widths_bps": [
+        10,
+        25,
+        50,
+        100,
+        200
+      ]
+    },
+    "output": {
+      "best": {
+        "half_width_bps": 25,
+        "lower": "0.99750000",
+        "upper": "1.00250000",
+        "expected_fees": "3053.71361834",
+        "expected_il": "-15.48116788",
+        "expected_net": "3038.23245046",
+        "p5_net": "2167.44969122",
+        "time_in_range": "0.95416667"
+      },
+      "volatility": "0.00040000",
+      "start_price": "1.00000000",
+      "paths": 60,
+      "periods": 20,
+      "candidates": 5,
+      "result_format": "csv",
+      "summary": "Best range 0.99750000 to 1.00250000 (+/-25 bps): expected fees 3053.71361834, impermanent loss -15.48116788, net 3038.23245046."
+    },
+    "dataset": "half_width_bps,lower,upper,expected_fees,expected_il,expected_net,p5_net,time_in_range\n10,0.99900000,1.00100000,2393.99372133,-25.14745939,2368.84626194,470.12441456,0.65833333\n25,0.99750000,1.00250000,3053.71361834,-15.48116788,3038.23245046,2167.44969122,0.95416667\n50,0.99500000,1.00500000,2665.54678498,-8.41815059,2657.12863439,2630.31293491,0.99916667\n100,0.99000000,1.01000000,2002.46576792,-4.21451931,1998.25124861,1983.71432790,1.00000000\n200,0.98000000,1.02000000,1337.66006785,-2.11231866,1335.54774920,1328.26183910,1.00000000\n"
+  },
+  {
+    "name": "volatile-token-wide-ranges",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range). Prices from SplitMix64 (seed in the input), z = sum of 12 uniforms - 6, p *= max(1 + sigma z, 1e-6).",
+    "input": {
+      "periods": 40,
+      "volume_per_period": "20000",
+      "capital": "5000",
+      "pool_depth": "300000",
+      "fee_bps": 30,
+      "paths": 80,
+      "seed": 11,
+      "start_price": "0.35",
+      "volatility": "0.09",
+      "half_widths_bps": [
+        500,
+        1500,
+        3000,
+        5000,
+        8000
+      ]
+    },
+    "output": {
+      "best": {
+        "half_width_bps": 8000,
+        "lower": "0.07000000",
+        "upper": "0.63000000",
+        "expected_fees": "91.99968532",
+        "expected_il": "-392.43195322",
+        "expected_net": "-300.43226790",
+        "p5_net": "-1427.86838410",
+        "time_in_range": "0.96687500"
+      },
+      "volatility": "0.09000000",
+      "start_price": "0.35000000",
+      "paths": 80,
+      "periods": 40,
+      "candidates": 5,
+      "result_format": "csv",
+      "summary": "Best range 0.07000000 to 0.63000000 (+/-8000 bps): expected fees 91.99968532, impermanent loss -392.43195322, net -300.43226790."
+    },
+    "dataset": "half_width_bps,lower,upper,expected_fees,expected_il,expected_net,p5_net,time_in_range\n500,0.33250000,0.36750000,119.93403195,-938.85082412,-818.91679217,-2028.59194889,0.12406250\n1500,0.29750000,0.40250000,156.25517179,-858.07067291,-701.81550112,-1935.24732727,0.34937500\n3000,0.24500000,0.45500000,148.53795127,-737.49475196,-588.95680069,-1892.55295489,0.59343750\n5000,0.17500000,0.52500000,130.16695848,-587.83395506,-457.66699658,-1859.57983094,0.82937500\n8000,0.07000000,0.63000000,91.99968532,-392.43195322,-300.43226790,-1427.86838410,0.96687500\n"
+  },
+  {
+    "name": "volatility-from-a-price-history",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range). Prices from SplitMix64 (seed in the input), z = sum of 12 uniforms - 6, p *= max(1 + sigma z, 1e-6).",
+    "input": {
+      "periods": 14,
+      "volume_per_period": "30000",
+      "capital": "8000",
+      "pool_depth": "1500000",
+      "fee_bps": 30,
+      "paths": 60,
+      "seed": 3,
+      "prices": [
+        "1800",
+        "1823.5",
+        "1790.25",
+        "1834",
+        "1861.5",
+        "1842",
+        "1799.75",
+        "1820",
+        "1855.25",
+        "1878",
+        "1850.5"
+      ],
+      "half_widths_bps": [
+        200,
+        500,
+        1000,
+        2000
+      ]
+    },
+    "output": {
+      "best": {
+        "half_width_bps": 500,
+        "lower": "1757.97500000",
+        "upper": "1943.02500000",
+        "expected_fees": "171.21794624",
+        "expected_il": "-138.63807485",
+        "expected_net": "32.57987139",
+        "p5_net": "-483.49024013",
+        "time_in_range": "0.76547619"
+      },
+      "volatility": "0.01745716",
+      "start_price": "1850.50000000",
+      "paths": 60,
+      "periods": 14,
+      "candidates": 4,
+      "result_format": "csv",
+      "summary": "Best range 1757.97500000 to 1943.02500000 (+/-500 bps): expected fees 171.21794624, impermanent loss -138.63807485, net 32.57987139."
+    },
+    "dataset": "half_width_bps,lower,upper,expected_fees,expected_il,expected_net,p5_net,time_in_range\n200,1813.49000000,1887.51000000,176.90760388,-177.69014404,-0.78254016,-541.65565200,0.40238095\n500,1757.97500000,1943.02500000,171.21794624,-138.63807485,32.57987139,-483.49024013,0.76547619\n1000,1665.45000000,2035.55000000,115.44332867,-97.88828750,17.55504117,-448.75376845,0.93214286\n2000,1480.40000000,2220.60000000,66.00824086,-55.47687588,10.53136498,-222.60168140,0.99880952\n"
+  },
+  {
+    "name": "both-volatility-and-prices",
+    "source": "Rejected by the API contract",
+    "input": {
+      "start_price": "100",
+      "volatility": "0.02",
+      "prices": [
+        "1",
+        "2",
+        "3"
+      ],
+      "periods": 5,
+      "volume_per_period": "1",
+      "capital": "1"
+    },
+    "error": "invalid_input"
+  },
+  {
+    "name": "neither-volatility-nor-prices",
+    "source": "Rejected by the API contract",
+    "input": {
+      "start_price": "100",
+      "periods": 5,
+      "volume_per_period": "1",
+      "capital": "1"
+    },
+    "error": "invalid_input"
+  },
+  {
+    "name": "flat-price-history",
+    "source": "Rejected by the API contract",
+    "input": {
+      "prices": [
+        "5",
+        "5",
+        "5",
+        "5"
+      ],
+      "periods": 5,
+      "volume_per_period": "1",
+      "capital": "1"
+    },
+    "error": "evm.invalid_series"
+  },
+  {
+    "name": "too-much-work",
+    "source": "Rejected by the API contract",
+    "input": {
+      "start_price": "100",
+      "volatility": "0.02",
+      "periods": 10000,
+      "paths": 10000,
+      "half_widths_bps": [
+        100,
+        200,
+        300
+      ],
+      "volume_per_period": "1",
+      "capital": "1"
+    },
+    "error": "evm.work_too_large"
+  },
+  {
+    "name": "width-of-100-percent",
+    "source": "Rejected by the API contract",
+    "input": {
+      "start_price": "100",
+      "volatility": "0.02",
+      "periods": 5,
+      "half_widths_bps": [
+        10000
+      ],
+      "volume_per_period": "1",
+      "capital": "1"
+    },
+    "error": "invalid_input"
+  },
+  {
+    "name": "zero-periods",
+    "source": "Rejected by the API contract",
+    "input": {
+      "start_price": "100",
+      "volatility": "0.02",
+      "periods": 0,
+      "volume_per_period": "1",
+      "capital": "1"
+    },
+    "error": "invalid_input"
+  }
+]

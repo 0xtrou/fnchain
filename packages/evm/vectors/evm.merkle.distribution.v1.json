@@ -1,0 +1,770 @@
+[
+  {
+    "name": "one-recipient",
+    "source": "@openzeppelin/merkle-tree 1.0.8: StandardMerkleTree.of(values, ['address','uint256']); root, leafHash and getProof(index)",
+    "input": {
+      "rows": [
+        {
+          "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+          "amount": "1000000000000000000"
+        }
+      ]
+    },
+    "output": {
+      "root": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+      "leaf_count": 1,
+      "total_amount": "1000000000000000000",
+      "leaf_encoding": "keccak256(keccak256(abi.encode(address, uint256)))",
+      "result_format": "ndjson",
+      "summary": "Merkle root 0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101 for 1 recipients."
+    },
+    "dataset": [
+      {
+        "index": 0,
+        "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+        "amount": "1000000000000000000",
+        "leaf": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+        "proof": []
+      }
+    ]
+  },
+  {
+    "name": "two-recipients",
+    "source": "@openzeppelin/merkle-tree 1.0.8: StandardMerkleTree.of(values, ['address','uint256']); root, leafHash and getProof(index)",
+    "input": {
+      "rows": [
+        {
+          "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+          "amount": "1000000000000000000"
+        },
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "2000000000000007919"
+        }
+      ]
+    },
+    "output": {
+      "root": "0x127aa0796ed9608c5bcc16ea8b8a4a872fee990e374eebf35eff5a7e55f61f6c",
+      "leaf_count": 2,
+      "total_amount": "3000000000000007919",
+      "leaf_encoding": "keccak256(keccak256(abi.encode(address, uint256)))",
+      "result_format": "ndjson",
+      "summary": "Merkle root 0x127aa0796ed9608c5bcc16ea8b8a4a872fee990e374eebf35eff5a7e55f61f6c for 2 recipients."
+    },
+    "dataset": [
+      {
+        "index": 0,
+        "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+        "amount": "1000000000000000000",
+        "leaf": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+        "proof": [
+          "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be"
+        ]
+      },
+      {
+        "index": 1,
+        "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+        "amount": "2000000000000007919",
+        "leaf": "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+        "proof": [
+          "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "five-recipients-odd",
+    "source": "@openzeppelin/merkle-tree 1.0.8: StandardMerkleTree.of(values, ['address','uint256']); root, leafHash and getProof(index)",
+    "input": {
+      "rows": [
+        {
+          "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+          "amount": "1000000000000000000"
+        },
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "2000000000000007919"
+        },
+        {
+          "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+          "amount": "3000000000000015838"
+        },
+        {
+          "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+          "amount": "4000000000000023757"
+        },
+        {
+          "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+          "amount": "5000000000000031676"
+        }
+      ]
+    },
+    "output": {
+      "root": "0x7e9aa47c2fe36e6b5f34fa3a6fbc75fe1b4f0487cdf4ac2ea2e4f7a20649cf7e",
+      "leaf_count": 5,
+      "total_amount": "15000000000000079190",
+      "leaf_encoding": "keccak256(keccak256(abi.encode(address, uint256)))",
+      "result_format": "ndjson",
+      "summary": "Merkle root 0x7e9aa47c2fe36e6b5f34fa3a6fbc75fe1b4f0487cdf4ac2ea2e4f7a20649cf7e for 5 recipients."
+    },
+    "dataset": [
+      {
+        "index": 0,
+        "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+        "amount": "1000000000000000000",
+        "leaf": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+        "proof": [
+          "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+          "0xf9b7edf0e97c59611294538a3f750f3d678b0685fab44b95922cb182dd33ec15"
+        ]
+      },
+      {
+        "index": 1,
+        "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+        "amount": "2000000000000007919",
+        "leaf": "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+        "proof": [
+          "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+          "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+          "0xeb0c735075413cd3ac245a56e8c3ac8ddeafcafc9b39f51ab062314f131f4826"
+        ]
+      },
+      {
+        "index": 2,
+        "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+        "amount": "3000000000000015838",
+        "leaf": "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+        "proof": [
+          "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+          "0xf9b7edf0e97c59611294538a3f750f3d678b0685fab44b95922cb182dd33ec15"
+        ]
+      },
+      {
+        "index": 3,
+        "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+        "amount": "4000000000000023757",
+        "leaf": "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+        "proof": [
+          "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+          "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+          "0xeb0c735075413cd3ac245a56e8c3ac8ddeafcafc9b39f51ab062314f131f4826"
+        ]
+      },
+      {
+        "index": 4,
+        "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+        "amount": "5000000000000031676",
+        "leaf": "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+        "proof": [
+          "0x955d6439e6f99e2ba2bb10f3bd2656ba90d78ad951e2419a5c958b36b631e5b5",
+          "0xeb0c735075413cd3ac245a56e8c3ac8ddeafcafc9b39f51ab062314f131f4826"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thirteen-recipients",
+    "source": "@openzeppelin/merkle-tree 1.0.8: StandardMerkleTree.of(values, ['address','uint256']); root, leafHash and getProof(index)",
+    "input": {
+      "rows": [
+        {
+          "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+          "amount": "1000000000000000000"
+        },
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "2000000000000007919"
+        },
+        {
+          "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+          "amount": "3000000000000015838"
+        },
+        {
+          "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+          "amount": "4000000000000023757"
+        },
+        {
+          "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+          "amount": "5000000000000031676"
+        },
+        {
+          "address": "0xDB6F73Fac383AcEF02CEb1aC82f045fBA7Af229a",
+          "amount": "6000000000000039595"
+        },
+        {
+          "address": "0x45F3a2829C41C88918b4C60d77D6Ff33EA605388",
+          "amount": "7000000000000047514"
+        },
+        {
+          "address": "0x55716Dcb85215A98430715E1D999D0f3FbaDb060",
+          "amount": "8000000000000055433"
+        },
+        {
+          "address": "0xA5B3Ca0D095F6AFADbF4D60bD30C13EdA08E6248",
+          "amount": "9000000000000063352"
+        },
+        {
+          "address": "0x4027ce8097B910582DC12178f1169C06dCDdaBE4",
+          "amount": "10000000000000071271"
+        },
+        {
+          "address": "0xb58Fe35B209b9dD7Ac0c268c0f2c4f79DE3902c2",
+          "amount": "11000000000000079190"
+        },
+        {
+          "address": "0x7cb6714C9Fa50686424b7DE8bd6b5C32a3a6604D",
+          "amount": "12000000000000087109"
+        },
+        {
+          "address": "0xdAF03D47fc48a78054f7F2c2554863e9C505023B",
+          "amount": "13000000000000095028"
+        }
+      ]
+    },
+    "output": {
+      "root": "0x5b07d8b4ff8f4ea9075acac799401969896579a733cd9ecc9de0cd57661c15c9",
+      "leaf_count": 13,
+      "total_amount": "91000000000000617682",
+      "leaf_encoding": "keccak256(keccak256(abi.encode(address, uint256)))",
+      "result_format": "ndjson",
+      "summary": "Merkle root 0x5b07d8b4ff8f4ea9075acac799401969896579a733cd9ecc9de0cd57661c15c9 for 13 recipients."
+    },
+    "dataset": [
+      {
+        "index": 0,
+        "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+        "amount": "1000000000000000000",
+        "leaf": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+        "proof": [
+          "0x8d1ae9401a6f7eff65dcd90384e6bd3aff4f45192a60d6ea31f07e02d435750a",
+          "0x42f4cc6c8092a07373ef7ef21da53ccd252ad68f155d1dc32f3f175803741685",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 1,
+        "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+        "amount": "2000000000000007919",
+        "leaf": "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+        "proof": [
+          "0x47df7a7f7a31583747d3758f306e3186092c488cbb4ffb4aa7c06e8c99a06f01",
+          "0x9a734e96f0de1f2b55f5b5ae63ffd5d11ecfa2298fbff46bbd056541eed40051",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 2,
+        "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+        "amount": "3000000000000015838",
+        "leaf": "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+        "proof": [
+          "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+          "0x1ca8d4c22c411a4c81e97e475415e711bbe1e490a92d7f8e72ae72b30338e88a",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 3,
+        "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+        "amount": "4000000000000023757",
+        "leaf": "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+        "proof": [
+          "0x75b1a5a4ef3a09b4f647eda52af68ec48d09530cd81559d7975523ada899f339",
+          "0xade6cbac07af3c493ab0a8012a82e9c8b5af6bb2285e4b10e14b3d9ec129d165",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 4,
+        "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+        "amount": "5000000000000031676",
+        "leaf": "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+        "proof": [
+          "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+          "0x1ca8d4c22c411a4c81e97e475415e711bbe1e490a92d7f8e72ae72b30338e88a",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 5,
+        "address": "0xDB6F73Fac383AcEF02CEb1aC82f045fBA7Af229a",
+        "amount": "6000000000000039595",
+        "leaf": "0x01afd5366803fb85cb4d0d90e4eabab2a6d85587662bb775f8594f893b666cfb",
+        "proof": [
+          "0x22c0214eb9c929de4a09affa43fafc5eed2970e03f2674b47d9e2d029febdcc3",
+          "0xff404045aad0f2f8abe357751be2fab51dc0be7ba5ef6b1a7a86429c287909ac",
+          "0xd0269b286f549e4f7f85d0fb495788c9458cdfaf846c13bc3dbfefe76291913b",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 6,
+        "address": "0x45F3a2829C41C88918b4C60d77D6Ff33EA605388",
+        "amount": "7000000000000047514",
+        "leaf": "0x34e82d779f6707ea1be514c82882560107cc9b07533fc437abb6c5d8e586e347",
+        "proof": [
+          "0x40bdc7549a09451383e1df742e1db774918ebbbbd5fe52c65059c383d683c255",
+          "0x8e4a986f62f308319ec4ce984f6f3565ddcd43ba06420bb0f519ee7b56ec3787",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 7,
+        "address": "0x55716Dcb85215A98430715E1D999D0f3FbaDb060",
+        "amount": "8000000000000055433",
+        "leaf": "0x22c0214eb9c929de4a09affa43fafc5eed2970e03f2674b47d9e2d029febdcc3",
+        "proof": [
+          "0x01afd5366803fb85cb4d0d90e4eabab2a6d85587662bb775f8594f893b666cfb",
+          "0xff404045aad0f2f8abe357751be2fab51dc0be7ba5ef6b1a7a86429c287909ac",
+          "0xd0269b286f549e4f7f85d0fb495788c9458cdfaf846c13bc3dbfefe76291913b",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 8,
+        "address": "0xA5B3Ca0D095F6AFADbF4D60bD30C13EdA08E6248",
+        "amount": "9000000000000063352",
+        "leaf": "0x8d1ae9401a6f7eff65dcd90384e6bd3aff4f45192a60d6ea31f07e02d435750a",
+        "proof": [
+          "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+          "0x42f4cc6c8092a07373ef7ef21da53ccd252ad68f155d1dc32f3f175803741685",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 9,
+        "address": "0x4027ce8097B910582DC12178f1169C06dCDdaBE4",
+        "amount": "10000000000000071271",
+        "leaf": "0x40bdc7549a09451383e1df742e1db774918ebbbbd5fe52c65059c383d683c255",
+        "proof": [
+          "0x34e82d779f6707ea1be514c82882560107cc9b07533fc437abb6c5d8e586e347",
+          "0x8e4a986f62f308319ec4ce984f6f3565ddcd43ba06420bb0f519ee7b56ec3787",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 10,
+        "address": "0xb58Fe35B209b9dD7Ac0c268c0f2c4f79DE3902c2",
+        "amount": "11000000000000079190",
+        "leaf": "0x75b1a5a4ef3a09b4f647eda52af68ec48d09530cd81559d7975523ada899f339",
+        "proof": [
+          "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+          "0xade6cbac07af3c493ab0a8012a82e9c8b5af6bb2285e4b10e14b3d9ec129d165",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 11,
+        "address": "0x7cb6714C9Fa50686424b7DE8bd6b5C32a3a6604D",
+        "amount": "12000000000000087109",
+        "leaf": "0xff404045aad0f2f8abe357751be2fab51dc0be7ba5ef6b1a7a86429c287909ac",
+        "proof": [
+          "0x4ca05aa19377525a963c0a31005a61ad8c510ce7bedf97f02aca73b56d813973",
+          "0xd0269b286f549e4f7f85d0fb495788c9458cdfaf846c13bc3dbfefe76291913b",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 12,
+        "address": "0xdAF03D47fc48a78054f7F2c2554863e9C505023B",
+        "amount": "13000000000000095028",
+        "leaf": "0x47df7a7f7a31583747d3758f306e3186092c488cbb4ffb4aa7c06e8c99a06f01",
+        "proof": [
+          "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+          "0x9a734e96f0de1f2b55f5b5ae63ffd5d11ecfa2298fbff46bbd056541eed40051",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "thirteen-recipients-from-csv-upload",
+    "source": "@openzeppelin/merkle-tree 1.0.8: StandardMerkleTree.of(values, ['address','uint256']); root, leafHash and getProof(index)",
+    "input": {
+      "upload_id": "upl_vector"
+    },
+    "uploads": {
+      "upl_vector": "address,amount\r\n0x3e1ee2637cc000ca7473818202d36544035b3470,1000000000000000000\r\n\r\n0x281401cefa62108d8967a632448e1ef6666268b0,2000000000000007919\r\n\r\n0x6081cf9b1a6fa7a96769db72af17e8a3cf9dcf3d,3000000000000015838\r\n\r\n0x9f24333583448d7f7349b8aaae1371e9b221501f,4000000000000023757\r\n\r\n0x31d5d36b2ea038f55dd8ca35c5851533dcaeacf4,5000000000000031676\r\n\r\n0xdb6f73fac383acef02ceb1ac82f045fba7af229a,6000000000000039595\r\n\r\n0x45f3a2829c41c88918b4c60d77d6ff33ea605388,7000000000000047514\r\n\r\n0x55716dcb85215a98430715e1d999d0f3fbadb060,8000000000000055433\r\n\r\n0xa5b3ca0d095f6afadbf4d60bd30c13eda08e6248,9000000000000063352\r\n\r\n0x4027ce8097b910582dc12178f1169c06dcddabe4,10000000000000071271\r\n\r\n0xb58fe35b209b9dd7ac0c268c0f2c4f79de3902c2,11000000000000079190\r\n\r\n0x7cb6714c9fa50686424b7de8bd6b5c32a3a6604d,12000000000000087109\r\n\r\n0xdaf03d47fc48a78054f7f2c2554863e9c505023b,13000000000000095028"
+    },
+    "chunk": 7,
+    "output": {
+      "root": "0x5b07d8b4ff8f4ea9075acac799401969896579a733cd9ecc9de0cd57661c15c9",
+      "leaf_count": 13,
+      "total_amount": "91000000000000617682",
+      "leaf_encoding": "keccak256(keccak256(abi.encode(address, uint256)))",
+      "result_format": "ndjson",
+      "summary": "Merkle root 0x5b07d8b4ff8f4ea9075acac799401969896579a733cd9ecc9de0cd57661c15c9 for 13 recipients."
+    },
+    "dataset": [
+      {
+        "index": 0,
+        "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+        "amount": "1000000000000000000",
+        "leaf": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+        "proof": [
+          "0x8d1ae9401a6f7eff65dcd90384e6bd3aff4f45192a60d6ea31f07e02d435750a",
+          "0x42f4cc6c8092a07373ef7ef21da53ccd252ad68f155d1dc32f3f175803741685",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 1,
+        "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+        "amount": "2000000000000007919",
+        "leaf": "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+        "proof": [
+          "0x47df7a7f7a31583747d3758f306e3186092c488cbb4ffb4aa7c06e8c99a06f01",
+          "0x9a734e96f0de1f2b55f5b5ae63ffd5d11ecfa2298fbff46bbd056541eed40051",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 2,
+        "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+        "amount": "3000000000000015838",
+        "leaf": "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+        "proof": [
+          "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+          "0x1ca8d4c22c411a4c81e97e475415e711bbe1e490a92d7f8e72ae72b30338e88a",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 3,
+        "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+        "amount": "4000000000000023757",
+        "leaf": "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+        "proof": [
+          "0x75b1a5a4ef3a09b4f647eda52af68ec48d09530cd81559d7975523ada899f339",
+          "0xade6cbac07af3c493ab0a8012a82e9c8b5af6bb2285e4b10e14b3d9ec129d165",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 4,
+        "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+        "amount": "5000000000000031676",
+        "leaf": "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+        "proof": [
+          "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+          "0x1ca8d4c22c411a4c81e97e475415e711bbe1e490a92d7f8e72ae72b30338e88a",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 5,
+        "address": "0xDB6F73Fac383AcEF02CEb1aC82f045fBA7Af229a",
+        "amount": "6000000000000039595",
+        "leaf": "0x01afd5366803fb85cb4d0d90e4eabab2a6d85587662bb775f8594f893b666cfb",
+        "proof": [
+          "0x22c0214eb9c929de4a09affa43fafc5eed2970e03f2674b47d9e2d029febdcc3",
+          "0xff404045aad0f2f8abe357751be2fab51dc0be7ba5ef6b1a7a86429c287909ac",
+          "0xd0269b286f549e4f7f85d0fb495788c9458cdfaf846c13bc3dbfefe76291913b",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 6,
+        "address": "0x45F3a2829C41C88918b4C60d77D6Ff33EA605388",
+        "amount": "7000000000000047514",
+        "leaf": "0x34e82d779f6707ea1be514c82882560107cc9b07533fc437abb6c5d8e586e347",
+        "proof": [
+          "0x40bdc7549a09451383e1df742e1db774918ebbbbd5fe52c65059c383d683c255",
+          "0x8e4a986f62f308319ec4ce984f6f3565ddcd43ba06420bb0f519ee7b56ec3787",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 7,
+        "address": "0x55716Dcb85215A98430715E1D999D0f3FbaDb060",
+        "amount": "8000000000000055433",
+        "leaf": "0x22c0214eb9c929de4a09affa43fafc5eed2970e03f2674b47d9e2d029febdcc3",
+        "proof": [
+          "0x01afd5366803fb85cb4d0d90e4eabab2a6d85587662bb775f8594f893b666cfb",
+          "0xff404045aad0f2f8abe357751be2fab51dc0be7ba5ef6b1a7a86429c287909ac",
+          "0xd0269b286f549e4f7f85d0fb495788c9458cdfaf846c13bc3dbfefe76291913b",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 8,
+        "address": "0xA5B3Ca0D095F6AFADbF4D60bD30C13EdA08E6248",
+        "amount": "9000000000000063352",
+        "leaf": "0x8d1ae9401a6f7eff65dcd90384e6bd3aff4f45192a60d6ea31f07e02d435750a",
+        "proof": [
+          "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+          "0x42f4cc6c8092a07373ef7ef21da53ccd252ad68f155d1dc32f3f175803741685",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 9,
+        "address": "0x4027ce8097B910582DC12178f1169C06dCDdaBE4",
+        "amount": "10000000000000071271",
+        "leaf": "0x40bdc7549a09451383e1df742e1db774918ebbbbd5fe52c65059c383d683c255",
+        "proof": [
+          "0x34e82d779f6707ea1be514c82882560107cc9b07533fc437abb6c5d8e586e347",
+          "0x8e4a986f62f308319ec4ce984f6f3565ddcd43ba06420bb0f519ee7b56ec3787",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 10,
+        "address": "0xb58Fe35B209b9dD7Ac0c268c0f2c4f79DE3902c2",
+        "amount": "11000000000000079190",
+        "leaf": "0x75b1a5a4ef3a09b4f647eda52af68ec48d09530cd81559d7975523ada899f339",
+        "proof": [
+          "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+          "0xade6cbac07af3c493ab0a8012a82e9c8b5af6bb2285e4b10e14b3d9ec129d165",
+          "0xa240aea18b15fdd37cafb1880c3d386c9cb1b1b02339d76e30d4cee9fcd6f618",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      },
+      {
+        "index": 11,
+        "address": "0x7cb6714C9Fa50686424b7DE8bd6b5C32a3a6604D",
+        "amount": "12000000000000087109",
+        "leaf": "0xff404045aad0f2f8abe357751be2fab51dc0be7ba5ef6b1a7a86429c287909ac",
+        "proof": [
+          "0x4ca05aa19377525a963c0a31005a61ad8c510ce7bedf97f02aca73b56d813973",
+          "0xd0269b286f549e4f7f85d0fb495788c9458cdfaf846c13bc3dbfefe76291913b",
+          "0x66bfb655c3533bdc537f7acd1c179bfb8f0ee0d8fb8a45c6092194d8e93ab3ca"
+        ]
+      },
+      {
+        "index": 12,
+        "address": "0xdAF03D47fc48a78054f7F2c2554863e9C505023B",
+        "amount": "13000000000000095028",
+        "leaf": "0x47df7a7f7a31583747d3758f306e3186092c488cbb4ffb4aa7c06e8c99a06f01",
+        "proof": [
+          "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+          "0x9a734e96f0de1f2b55f5b5ae63ffd5d11ecfa2298fbff46bbd056541eed40051",
+          "0x690ad18558baee23eaa56212a9d3d725d3ca3b6904a62a0496ff1a5c89722849",
+          "0x6a3ae147a25acdf9945d83f252cab4edbf903bd33c5b301561a9afa3f2a3878a"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "row-order-does-not-change-the-root",
+    "source": "@openzeppelin/merkle-tree 1.0.8: StandardMerkleTree.of(values, ['address','uint256']); root, leafHash and getProof(index)",
+    "input": {
+      "rows": [
+        {
+          "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+          "amount": "5000000000000031676"
+        },
+        {
+          "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+          "amount": "4000000000000023757"
+        },
+        {
+          "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+          "amount": "3000000000000015838"
+        },
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "2000000000000007919"
+        },
+        {
+          "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+          "amount": "1000000000000000000"
+        }
+      ]
+    },
+    "output": {
+      "root": "0x7e9aa47c2fe36e6b5f34fa3a6fbc75fe1b4f0487cdf4ac2ea2e4f7a20649cf7e",
+      "leaf_count": 5,
+      "total_amount": "15000000000000079190",
+      "leaf_encoding": "keccak256(keccak256(abi.encode(address, uint256)))",
+      "result_format": "ndjson",
+      "summary": "Merkle root 0x7e9aa47c2fe36e6b5f34fa3a6fbc75fe1b4f0487cdf4ac2ea2e4f7a20649cf7e for 5 recipients."
+    },
+    "dataset": [
+      {
+        "index": 0,
+        "address": "0x31D5D36B2ea038f55DD8ca35c5851533DCAeaCf4",
+        "amount": "5000000000000031676",
+        "leaf": "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+        "proof": [
+          "0x955d6439e6f99e2ba2bb10f3bd2656ba90d78ad951e2419a5c958b36b631e5b5",
+          "0xeb0c735075413cd3ac245a56e8c3ac8ddeafcafc9b39f51ab062314f131f4826"
+        ]
+      },
+      {
+        "index": 1,
+        "address": "0x9F24333583448D7f7349b8AAAe1371E9b221501f",
+        "amount": "4000000000000023757",
+        "leaf": "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+        "proof": [
+          "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+          "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+          "0xeb0c735075413cd3ac245a56e8c3ac8ddeafcafc9b39f51ab062314f131f4826"
+        ]
+      },
+      {
+        "index": 2,
+        "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+        "amount": "3000000000000015838",
+        "leaf": "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+        "proof": [
+          "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+          "0xf9b7edf0e97c59611294538a3f750f3d678b0685fab44b95922cb182dd33ec15"
+        ]
+      },
+      {
+        "index": 3,
+        "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+        "amount": "2000000000000007919",
+        "leaf": "0x42a5bf39db9e3b9aabb7022822c8de6e6779122a1f0985905cf59ffa58b9e4be",
+        "proof": [
+          "0x5d0d55097099523525c8fd543b2826d05cdff667914dada866be9f7766f8c645",
+          "0xde6f3a9b0a08c79cab779059bc5d7050e8c3e150efa1d93030afae75f825b36a",
+          "0xeb0c735075413cd3ac245a56e8c3ac8ddeafcafc9b39f51ab062314f131f4826"
+        ]
+      },
+      {
+        "index": 4,
+        "address": "0x3E1Ee2637Cc000ca7473818202d36544035b3470",
+        "amount": "1000000000000000000",
+        "leaf": "0xa880d3b6c6fcecfef6fcf429767dc879c45f7c977b0bfc55a218b8856c1a6101",
+        "proof": [
+          "0xb3b06c01fbac68d0829631572c1db626e55bbf60e23d6fabb8fa69b78f5ec559",
+          "0xf9b7edf0e97c59611294538a3f750f3d678b0685fab44b95922cb182dd33ec15"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "duplicate-recipient",
+    "source": "Rejected by the API contract",
+    "input": {
+      "rows": [
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "1"
+        },
+        {
+          "address": "0x281401cefa62108d8967a632448e1ef6666268b0",
+          "amount": "2"
+        }
+      ]
+    },
+    "error": "evm.duplicate_recipient"
+  },
+  {
+    "name": "empty-rows",
+    "source": "Rejected by the API contract",
+    "input": {
+      "rows": []
+    },
+    "error": "evm.empty_input"
+  },
+  {
+    "name": "rows-and-upload",
+    "source": "Rejected by the API contract",
+    "input": {
+      "rows": [
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "1"
+        }
+      ],
+      "upload_id": "upl_x"
+    },
+    "error": "invalid_input"
+  },
+  {
+    "name": "neither-rows-nor-upload",
+    "source": "Rejected by the API contract",
+    "input": {},
+    "error": "invalid_input"
+  },
+  {
+    "name": "bad-address",
+    "source": "Rejected by the API contract",
+    "input": {
+      "rows": [
+        {
+          "address": "0x1234",
+          "amount": "1"
+        }
+      ]
+    },
+    "error": "evm.invalid_address"
+  },
+  {
+    "name": "amount-is-not-an-integer",
+    "source": "Rejected by the API contract",
+    "input": {
+      "rows": [
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "1.5"
+        }
+      ]
+    },
+    "error": "evm.invalid_number"
+  },
+  {
+    "name": "total-overflows-256-bits",
+    "source": "Rejected by the API contract",
+    "input": {
+      "rows": [
+        {
+          "address": "0x281401CEFA62108D8967A632448E1EF6666268B0",
+          "amount": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        },
+        {
+          "address": "0x6081Cf9b1A6fa7A96769DB72aF17E8A3cf9dcf3d",
+          "amount": "1"
+        }
+      ]
+    },
+    "error": "evm.math_overflow"
+  },
+  {
+    "name": "csv-line-has-three-fields",
+    "source": "Rejected by the API contract",
+    "input": {
+      "upload_id": "upl_bad"
+    },
+    "error": "evm.invalid_csv",
+    "uploads": {
+      "upl_bad": "address,amount\n0x281401CEFA62108D8967A632448E1EF6666268B0,1,2\n"
+    }
+  },
+  {
+    "name": "csv-bad-address-on-line-2",
+    "source": "Rejected by the API contract",
+    "input": {
+      "upload_id": "upl_bad"
+    },
+    "error": "evm.invalid_csv",
+    "uploads": {
+      "upl_bad": "0x281401CEFA62108D8967A632448E1EF6666268B0,1\n0xnope,2\n"
+    }
+  },
+  {
+    "name": "unknown-upload",
+    "source": "Rejected by the API contract",
+    "input": {
+      "upload_id": "upl_missing"
+    },
+    "error": "invalid_input"
+  }
+]

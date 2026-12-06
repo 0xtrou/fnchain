@@ -17,6 +17,10 @@ pub mod codec;
 pub mod errors;
 pub mod hook;
 pub mod liquidation;
+pub mod logs;
+pub mod lp;
+pub mod lp_optimize;
+pub mod merkle;
 pub mod sig;
 pub mod storage;
 pub mod tx;
@@ -37,6 +41,10 @@ pub fn engine() -> Engine {
         .api(amm::quote_v1())
         .api(liquidation::price_v1())
         .api(hook::salt_v1())
+        .api(merkle::distribution_v1())
+        .api(lp::backtest_v1())
+        .api(lp_optimize::optimize_v1())
+        .api(logs::export_v1())
         .build()
 }
 
@@ -47,7 +55,7 @@ mod tests {
     #[test]
     fn engine_builds_and_vectors_hold() {
         let e = super::engine();
-        assert_eq!(e.apis().count(), 9, "an API failed to register");
+        assert_eq!(e.apis().count(), 13, "an API failed to register");
         let failures = verify_vectors(&e);
         assert!(
             failures.is_empty(),
