@@ -78,7 +78,7 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 
 ## 7. Usage
 - Indexer: batches of `RawEvent` → R2 `raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson` and upserts D1 `usage_minute(account_id, mode, api_id, api_version, key_id, minute, calls, ok, errors, credits)`.
-- `minute` is Unix ms truncated to the minute. `credits` is the list price of 2xx calls and 0 otherwise, because `RawEvent` carries no charged amount. Table `usage_call(event_id PK, …)` makes the indexer idempotent: it inserts with `OR IGNORE`, then recomputes each touched `usage_minute` cell from `usage_call` (kept 30 days; slim log index with `method`, `path`, `error_code`, `channel`, `has_exchange`, ADR-031). The indexer also writes `audit/{account slug}/{yyyy}/{mm}/{dd}/{request_id}.json` (kept, DEC-046) (redacted request and response) to R2.
+- `minute` is Unix ms truncated to the minute. `credits` is the list price of 2xx calls and 0 otherwise, because `RawEvent` carries no charged amount. Table `usage_call(event_id PK, …)` makes the indexer idempotent: it inserts with `OR IGNORE`, then recomputes each touched `usage_minute` cell from `usage_call` (kept 1 year, DEC-066; slim log index with `method`, `path`, `error_code`, `channel`, `has_exchange`, ADR-031). The indexer also writes `{account_id}/{yyyy}/{mm}/{dd}/{request_id}.json` (kept 1 year by an R2 lifecycle rule, DEC-066) (redacted request and response) to R2.
 - MCP invoke sets `X-Snapfzz-Channel: mcp` on the gateway call, signed with `X-Snapfzz-Internal`; the raw event channel is `mcp`.
 - Read Worker serves `console-api.md` §5 from `usage_minute`, and `GET /v1/logs`, `GET /v1/logs/{request_id}` from `usage_call` and R2 (ADR-031).
 

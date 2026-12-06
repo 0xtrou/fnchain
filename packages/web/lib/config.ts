@@ -59,7 +59,7 @@ export type BenefitConfig = {
 /** Benefit effect types the server implements. Others are shown as "Coming soon" and cannot be picked. */
 export const PICKABLE_EFFECTS = [
   "free_apis", "credits_multiplier", "rate_multiplier", "rollover", "priority_queue",
-  "monthly_free_calls", "retention_days", "x402_plan_price", "sla", "service", "monthly_credits_bonus",
+  "monthly_free_calls", "logs_export", "x402_plan_price", "sla", "service", "monthly_credits_bonus",
 ];
 export const isPickable = (b: BenefitConfig) => PICKABLE_EFFECTS.includes(b.effect.type);
 

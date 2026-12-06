@@ -147,6 +147,13 @@ async fn route(
             let out = tasks::run(env, task_id, now).await?;
             ok(rid, 200, &json!({ "task_id": task_id, "result": out }))
         }
+        // The account's perks as the console shows them, for the Workers that gate a
+        // feature on a benefit (the usage read Worker, `logs_export`).
+        (Method::Get, ["internal", "perks", account]) => {
+            edge::require_internal(req, env)?;
+            let state = push::live_state(env, account).await?;
+            ok(rid, 200, &state.perks_json())
+        }
         (_, ["internal", "do", account, mode, call @ ..]) => {
             passthrough(req, env, account, mode, call, method.clone()).await
         }

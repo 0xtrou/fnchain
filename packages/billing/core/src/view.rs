@@ -131,6 +131,7 @@ impl StateView {
         match &self.perks {
             Some(k) => json!({
                 "log_retention_days": k.log_retention_days,
+                "logs_export": k.logs_export,
                 "x402_plan_price": k.x402_plan_price,
                 "sla_percent": k.sla_percent,
                 "services": k.services,

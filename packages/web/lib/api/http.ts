@@ -129,6 +129,11 @@ export function createHttpBackend(o: Origins): Backend {
       const r = await read<Omit<LogDetail, "log"> & { log: WireLog & LogDetail["log"] }>(`/v1/logs/${enc(id)}`, { token });
       return { ...r, log: { ...r.log, credits: toMc(r.log.credits as unknown as Wire) } };
     },
+    logsExport: async (token) => {
+      const res = await fetch(`${o.read}/v1/logs/export`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      if (!res.ok) throw await errorFromResponse(res);
+      return res;
+    },
     usageCalls: async (token, q) => callsMc(await read(`/v1/usage/calls?limit=${q.limit}&mode=${q.mode}`, { token })),
   };
 }

@@ -10,7 +10,8 @@
   },
   "r2_expire_prefix": {
     "snapfzz-raw": {
-      "raw/": 400
+      "raw/": 400,
+      "acc_": 365
     },
     "snapfzz-jobs": {
       "results/": 7,

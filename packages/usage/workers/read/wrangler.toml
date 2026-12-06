@@ -14,8 +14,9 @@ database_name = "snapfzz-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
-# Audit objects (`audit/{account}/...`, ADR-031) are read by request id after
-# the index row in D1 was found for the signed-in account.
+# Audit objects (`{account_id}/...`, ADR-031, DEC-066) are read by request id after
+# the index row in D1 was found for the signed-in account, and listed by
+# `GET /v1/logs/export` under the account's folder.
 [[r2_buckets]]
 binding = "RAW"
 bucket_name = "snapfzz-raw"
@@ -24,6 +25,11 @@ bucket_name = "snapfzz-raw"
 [[services]]
 binding = "AUTH"
 service = "snapfzz-identity-auth"
+
+# The account's perks (`GET /internal/perks/{account}`): the export needs the benefit `logs_export`.
+[[services]]
+binding = "BILLING"
+service = "snapfzz-billing-billing"
 
 # The ban snapshot `security:snapshot`, read by the edge guard (ADR-033).
 [[kv_namespaces]]

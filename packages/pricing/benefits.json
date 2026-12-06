@@ -133,16 +133,15 @@
       }
     },
     {
-      "id": "logs_30d",
-      "name": "30-day logs and retries",
-      "description": "Logs kept and webhooks retried for 30 days",
-      "name_vi": "Log và retry 30 ngày",
-      "description_vi": "Lưu log, webhook tự thử lại",
+      "id": "logs_export",
+      "name": "Logs export",
+      "description": "Download your whole year of request logs as NDJSON, one request per line",
+      "name_vi": "Xuất log",
+      "description_vi": "Tải log cả năm dạng NDJSON",
       "list_value_usd_month": 10,
       "min_plan": "lite",
       "effect": {
-        "type": "retention_days",
-        "days": 30
+        "type": "logs_export"
       }
     },
     {

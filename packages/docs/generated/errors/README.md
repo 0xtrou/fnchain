@@ -97,6 +97,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |
 | [`usage.log_not_found`](usage.log_not_found.md) | `not_found` | 404 | no | Request not found in the log |
 | [`usage.log_expired`](usage.log_expired.md) | `gone` | 410 | no | Stored request and response are gone |
+| [`usage.logs_export_not_included`](usage.logs_export_not_included.md) | `forbidden` | 403 | no | Logs export is not on the account |
 | [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
 | [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |

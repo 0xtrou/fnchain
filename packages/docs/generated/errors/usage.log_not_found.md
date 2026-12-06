@@ -4,11 +4,11 @@
 
 **Request not found in the log.**
 
-No request with this id belongs to the account, or it is older than the 30 days the log keeps.
+No request with this id belongs to the account, or it is older than the year the log keeps.
 
 ## What to do
 
-Check the request id (`X-Request-Id` of the response) and open it within 30 days.
+Check the request id (`X-Request-Id` of the response) and open it within a year.
 
 ## Details
 
@@ -28,7 +28,7 @@ Check the request id (`X-Request-Id` of the response) and open it within 30 days
   "error": {
     "code": "usage.log_not_found",
     "docs": "https://snapfzz.com/docs/errors/usage.log_not_found",
-    "fix": "Check the request id (`X-Request-Id` of the response) and open it within 30 days.",
+    "fix": "Check the request id (`X-Request-Id` of the response) and open it within a year.",
     "message": "Request not found in the log",
     "request_id": "req_0190…",
     "retryable": false,

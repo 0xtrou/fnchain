@@ -18,7 +18,7 @@ const icons: Record<string, string> = {
   rate_x2: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
   rollover_3m: "M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5",
   x402_no_markup: "M3 12V3h9l9 9-9 9-9-9ZM7.5 7.5h.01",
-  logs_30d: "M4 6h16M4 12h16M4 18h10",
+  logs_export: "M4 6h16M4 12h16M4 18h10",
   merkle_monthly: "M12 3v6M12 9l-6 6M12 9l6 6M6 15v6M18 15v6",
   priority_queue: "M12 19V5M6 11l6-6 6 6",
   white_label_cards: "M3 6h18v12H3zM3 10h18",

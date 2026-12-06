@@ -73,8 +73,8 @@
     "usd_cents_per_thousand_credits": 1200
   },
   "logs": {
-    "$comment": "How long the Logs page keeps an account's requests when no benefit says otherwise. The benefit `logs_30d` (retention_days) raises it. The audit objects on R2 are kept anyway (DEC-046); this is how far back the account can look.",
-    "base_retention_days": 7
+    "$comment": "How long every account's requests are kept, in the Logs page index (D1) and in R2 under the account's folder (DEC-066). The benefit `logs_export` (effect logs_export) lets the account download the whole year as NDJSON. The same number is the lifecycle rule in deploy/production.json (r2_expire_prefix); usage CALL_RETENTION_MS is 365 days too.",
+    "retention_days": 365
   },
   "x402": {
     "$comment": "x402 pay-per-call for agents (ADR-008): a call costs its plan credit price times this multiplier, unless the account has the benefit x402_no_markup (effect x402_plan_price), which charges the plan price.",

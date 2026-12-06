@@ -138,7 +138,6 @@ pub async fn emit(env: &Env, r: &Row, status: u16, error_code: Option<&str>, now
         channel,
         colo: &r.colo,
         exchange: None,
-        retention_days: Pricing::get().logs.base_retention_days,
     });
     let sent = match env.queue("EVENTS") {
         Ok(q) => q.send(&ev).await.map_err(|e| e.to_string()),

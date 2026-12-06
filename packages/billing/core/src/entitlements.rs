@@ -315,12 +315,14 @@ pub fn price_call(
     }
 }
 
-// perks that read the account's benefits at use time: logs, x402 price, SLA, engineer
+// perks that read the account's benefits at use time: logs export, x402 price, SLA, engineer
 /// What an account's live benefits and plan give beyond credits and rate.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Perks {
-    /// Days the Logs page reaches back.
+    /// Days every account's logs are kept (DEC-066).
     pub log_retention_days: i64,
+    /// The account can download its logs as NDJSON (benefit `logs_export`).
+    pub logs_export: bool,
     /// x402 calls cost the plan price, not the agent price.
     pub x402_plan_price: bool,
     /// Uptime commitment in percent: the better of the plan's and a benefit's.
@@ -333,7 +335,8 @@ pub struct Perks {
 /// trial that ends stops giving its perk without a new push.
 pub fn perks(p: &Pricing, settings: &Settings, now: i64) -> Perks {
     let mut out = Perks {
-        log_retention_days: p.logs.base_retention_days,
+        log_retention_days: p.logs.retention_days,
+        logs_export: false,
         x402_plan_price: false,
         sla_percent: settings
             .plan_id
@@ -347,9 +350,7 @@ pub fn perks(p: &Pricing, settings: &Settings, now: i64) -> Perks {
             continue;
         };
         match &b.effect {
-            BenefitEffect::RetentionDays { days } => {
-                out.log_retention_days = out.log_retention_days.max(*days);
-            }
+            BenefitEffect::LogsExport => out.logs_export = true,
             BenefitEffect::X402PlanPrice => out.x402_plan_price = true,
             BenefitEffect::Sla { percent } => {
                 out.sla_percent = Some(out.sla_percent.map_or(*percent, |s| s.max(*percent)));
@@ -635,14 +636,14 @@ mod tests {
         let p = Pricing::get();
         let base = build_settings(p, 10, Some(&sub("max")), &[], &[], &[]);
         let none = perks(p, &base, 10);
-        assert_eq!(none.log_retention_days, p.logs.base_retention_days);
-        assert!(!none.x402_plan_price && none.services.is_empty());
+        assert_eq!(none.log_retention_days, 365);
+        assert!(!none.logs_export && !none.x402_plan_price && none.services.is_empty());
         let picked = build_settings(
             p,
             10,
             Some(&sub("max")),
             &sel(&[
-                "logs_30d",
+                "logs_export",
                 "x402_no_markup",
                 "sla_9999",
                 "dedicated_engineer",
@@ -651,7 +652,8 @@ mod tests {
             &[],
         );
         let got = perks(p, &picked, 10);
-        assert_eq!(got.log_retention_days, 30);
+        assert_eq!(got.log_retention_days, 365, "a year for everyone");
+        assert!(got.logs_export);
         assert!(got.x402_plan_price);
         assert_eq!(got.sla_percent, Some(99.99));
         assert_eq!(got.services, vec!["dedicated_engineer".to_string()]);
@@ -673,14 +675,11 @@ mod tests {
         let got = perks(p, &lite, 10);
         assert_eq!((got.sla_percent, got.services.len()), (None, 0), "MAX only");
         let trial = Trial {
-            benefit: "logs_30d".into(),
+            benefit: "logs_export".into(),
             until: 100,
         };
         let s = build_settings(p, 10, Some(&sub("lite")), &[], &[trial], &[]);
-        assert_eq!(perks(p, &s, 50).log_retention_days, 30);
-        assert_eq!(
-            perks(p, &s, 100).log_retention_days,
-            p.logs.base_retention_days
-        );
+        assert!(perks(p, &s, 50).logs_export);
+        assert!(!perks(p, &s, 100).logs_export, "the trial ended");
     }
 }

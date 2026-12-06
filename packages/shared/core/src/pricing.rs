@@ -75,10 +75,10 @@ pub struct Topup {
     pub usd_cents_per_thousand_credits: i64,
 }
 
-/// How long the Logs page reaches back without a benefit (`plans.json` `logs`).
+/// How long every account's logs are kept (`plans.json` `logs`, DEC-066).
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Logs {
-    pub base_retention_days: i64,
+    pub retention_days: i64,
 }
 
 /// x402 pay-per-call pricing (`plans.json` `x402`).
@@ -121,9 +121,7 @@ pub enum BenefitEffect {
         percent: i64,
     },
     X402PlanPrice,
-    RetentionDays {
-        days: i64,
-    },
+    LogsExport,
     PriorityQueue,
     WhiteLabel,
     Service,
@@ -145,8 +143,8 @@ impl BenefitEffect {
             | BenefitEffect::Rollover { .. }
             | BenefitEffect::PriorityQueue
             | BenefitEffect::MonthlyCreditsBonus { .. }
-            // retention, x402 price, SLA and the engineer: read from the account settings
-            | BenefitEffect::RetentionDays { .. }
+            // logs export, x402 price, SLA and the engineer: read from the account settings
+            | BenefitEffect::LogsExport
             | BenefitEffect::X402PlanPrice
             | BenefitEffect::Sla { .. }
             | BenefitEffect::Service => true,

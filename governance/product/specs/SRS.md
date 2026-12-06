@@ -160,7 +160,7 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 - **FR-JOB-2** Large inputs use `POST /v1/uploads` → presigned R2 URL; the job references the upload id.
 - **FR-JOB-3** `GET /v1/jobs/{id}` returns `queued | running | succeeded | failed | cancelled`, progress if known, and on success a time-limited signed result URL.
 - **FR-JOB-4** Jobs run on Queues + Workflows (chunked work), Containers, Browser Run or the external GPU pool, per the API's `runtime`.
-- **FR-JOB-5** Webhooks: customers register URLs; events `job.succeeded`, `job.failed`, `credits.threshold`. Payloads are signed with HMAC-SHA256 (`X-Snapfzz-Signature`, timestamp included), retried with exponential backoff for 24 h (30 days with `logs_30d`).
+- **FR-JOB-5** Webhooks: customers register URLs; events `job.succeeded`, `job.failed`, `credits.threshold`. Payloads are signed with HMAC-SHA256 (`X-Snapfzz-Signature`, timestamp included), retried with exponential backoff for 24 h.
 - **FR-JOB-6** Hosted GPU APIs require a quote (none today: the salt and vanity tools are local, ADR-040): `POST /v1/quotes` with the job input → price in credits and ETA; `POST /v1/quotes/{id}/accept` starts the job. Quotes expire after 15 minutes.
 - **FR-JOB-7** PRO and MAX can run `heavy`, `container` and `gpu` tiers; LITE gets `forbidden_tier`. MAX jobs go to a priority queue.
 - **FR-JOB-8** Results are kept in R2 for 7 days, then deleted.
@@ -246,7 +246,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **NFR-SEC-2** API keys hashed (SHA-256 with pepper); dashboard sessions use secure, HTTP-only cookies.
 - **NFR-SEC-3** Containers run without credentials to customer data, with network egress restricted to what the job needs.
 - **NFR-SEC-4** Webhook signing secrets are per endpoint and rotatable.
-- **NFR-SEC-5** Request payloads are not logged by default; metadata only. `logs_30d` opts into payload logging for 30 days.
+- **NFR-SEC-5** Request payloads are not logged by default; metadata only. Redacted request and response bodies of every call are kept for 1 year (DEC-066, ADR-031); `logs_export` lets the account download them as NDJSON.
 - **NFR-SEC-6** Every public Worker and the web app run our own security guard before any other work ([ADR-033](../../adrs/ADR-033-own-edge-security-layer.md), DEC-052; no Cloudflare WAF). The guard:
   - refuses banned IPs, fingerprints, accounts, emails and email domains with `security.banned` (403);
   - answers known scanner probes with a 404 (`security.refused` when hard ban is on);

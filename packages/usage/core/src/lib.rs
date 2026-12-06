@@ -9,6 +9,7 @@
 
 pub mod audit;
 pub mod errors;
+pub mod export;
 pub mod logs;
 
 use serde::Deserialize;
@@ -21,16 +22,17 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub const MINUTE_MS: i64 = 60_000;
 pub const DAY_MS: i64 = 86_400_000;
-/// `usage_call` keeps this long (the audit log reads it, ADR-031). Older events
-/// only live in R2.
-pub const CALL_RETENTION_MS: i64 = 30 * DAY_MS;
+/// `usage_call` keeps a year, as R2 does (DEC-066): the audit log lists from it
+/// (ADR-031) and the export reads the objects under the account's folder.
+pub const CALL_RETENTION_MS: i64 = 365 * DAY_MS;
 /// `usage_minute` keeps this long: the dashboard reads at most 90 days
 /// (`Range::parse`), plus a margin. Older minutes are pruned when the
 /// account's next batch is indexed.
 pub const MINUTE_RETENTION_MS: i64 = 100 * DAY_MS;
-/// Events older than this are archived in R2 but not aggregated: their
-/// `usage_call` rows may already be pruned, so a recompute would be partial.
-pub const LATE_CUTOFF_MS: i64 = CALL_RETENTION_MS - DAY_MS;
+/// Events older than this are archived in R2 but not aggregated: the minute
+/// they belong to is already pruned from `usage_minute`, so it would only be
+/// written back and deleted again.
+pub const LATE_CUTOFF_MS: i64 = MINUTE_RETENTION_MS - DAY_MS;
 
 /// Request start truncated to the minute.
 pub fn minute_of(ts_ms: i64) -> i64 {

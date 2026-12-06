@@ -6,7 +6,7 @@ import { ApiError } from "./errors";
 import type { ApiKey, Backend, LogChannel, LogDetail, LogFacet, LogMessage, LogQuery, LogRow } from "./types";
 
 type Entry = { row: LogRow; request: LogMessage; response: LogMessage };
-const RETENTION_DAYS = 30;
+const RETENTION_DAYS = 365;
 const DAY = 86_400_000;
 const CODES: Record<number, { code: string; message: string }> = {
   400: { code: "evm.invalid_hex", message: "`tx` is not valid hex." },
@@ -97,7 +97,7 @@ function facet(rows: Entry[], pick: (r: LogRow) => string): LogFacet {
   return [...m].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }
 
-export function createLogsMock(clock: () => Date, authed: (token: string) => void, keys: () => ApiKey[]): Pick<Backend, "logs" | "logDetail"> {
+export function createLogsMock(clock: () => Date, authed: (token: string) => void, keys: () => ApiKey[]): Pick<Backend, "logs" | "logDetail" | "logsExport"> {
   let cache: Entry[] | null = null;
   const all = () => {
     if (!cache) {
@@ -139,10 +139,15 @@ export function createLogsMock(clock: () => Date, authed: (token: string) => voi
         retention_days: RETENTION_DAYS,
       };
     },
+    async logsExport(token) {
+      authed(token);
+      const lines = all().map((e) => JSON.stringify({ request_id: e.row.request_id, ts: e.row.ts, api_id: e.row.api_id, status: e.row.status, request: e.request, response: e.response }));
+      return new Response(lines.map((l) => `${l}\n`).join(""), { headers: { "Content-Type": "application/x-ndjson" } });
+    },
     async logDetail(token, id): Promise<LogDetail> {
       authed(token);
       const e = all().find((x) => x.row.request_id === id);
-      if (!e) throw new ApiError(404, { type: "not_found", code: "usage.log_not_found", message: "No request with this id in the last 30 days." });
+      if (!e) throw new ApiError(404, { type: "not_found", code: "usage.log_not_found", message: "No request with this id in the last year." });
       return { log: { ...e.row, tier: "instant", colo: "SIN", pricing_version: "p1" }, request: e.request, response: e.response };
     },
   };

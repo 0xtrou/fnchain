@@ -61,7 +61,7 @@ for (const p of plans) {
   if (Object.keys(p).some((k) => k.startsWith('overage'))) errors.push(`plan ${p.id}: plans have no overage price (DEC-050)`);
   if (p.gacha_monthly_guarantee && !rarityIds.includes(p.gacha_monthly_guarantee)) errors.push(`plan ${p.id}: unknown rarity ${p.gacha_monthly_guarantee}`);
 }
-const benefitEffects = new Set(['free_apis', 'credits_multiplier', 'rate_multiplier', 'monthly_free_calls', 'monthly_quota', 'monthly_credits_bonus', 'rollover', 'x402_plan_price', 'retention_days', 'priority_queue', 'white_label', 'service', 'sla']);
+const benefitEffects = new Set(['free_apis', 'credits_multiplier', 'rate_multiplier', 'monthly_free_calls', 'monthly_quota', 'monthly_credits_bonus', 'rollover', 'x402_plan_price', 'logs_export', 'priority_queue', 'white_label', 'service', 'sla']);
 for (const b of benefits) {
   if (!planIds.includes(b.min_plan)) errors.push(`benefit ${b.id}: unknown min_plan ${b.min_plan}`);
   if (!b.name) errors.push(`benefit ${b.id}: missing English name`);

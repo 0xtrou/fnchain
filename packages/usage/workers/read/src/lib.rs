@@ -2,6 +2,8 @@
 //! The session or CLI token is resolved by the auth Worker (`POST /internal/principal`);
 //! the account id always comes from that answer, never from the request.
 
+mod export;
+
 use serde_json::{Value, json};
 use snapfzz_shared_core::{ApiError, codes};
 use snapfzz_shared_edge::{self as edge, InternalCall};
@@ -176,7 +178,8 @@ async fn log_detail(req: &Request, env: &Env, request_id: &str) -> Result<Value,
         return Ok(logs::detail_json(&row, None));
     }
     // The key is made from the verified row, never from the request path alone.
-    let key = usage::audit::key(&account, row.ts, &row.request_id);
+    let key = usage::audit::key(&account, row.ts, &row.request_id)
+        .ok_or_else(|| ApiError::of(&usage::errors::LOG_NOT_FOUND))?;
     let bucket = env
         .bucket("RAW")
         .map_err(edge::internal("r2 binding RAW"))?;
@@ -223,6 +226,10 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
 }
 
 async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Response, ApiError> {
+    if req.method() == Method::Get && path.trim_end_matches('/') == "/v1/logs/export" {
+        let account = account_id(req, env).await?;
+        return export::run(env, &account, rid).await;
+    }
     let out = |v: Value| edge::json(200, &v, rid).map_err(edge::internal("response"));
     match (req.method(), path.trim_end_matches('/')) {
         (Method::Get, "/v1/usage") => out(usage_summary(req, env).await?),

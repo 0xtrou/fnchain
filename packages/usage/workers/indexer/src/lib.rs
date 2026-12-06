@@ -3,8 +3,8 @@
 //! For every batch of raw events it
 //! 1. writes the batch to R2 `RAW` as NDJSON (`raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson`,
 //!    keyed by a hash of the event ids, so a redelivery overwrites the same object);
-//! 2. writes one audit object per request, `audit/{account}/{yyyy}/{mm}/{dd}/{request}.json`
-//!    (the redacted request and response, ADR-031), keyed by the request id;
+//! 2. writes one audit object per request, `{account_id}/{yyyy}/{mm}/{dd}/{request}.json`
+//!    (the redacted request and response, ADR-031, DEC-066), keyed by the request id;
 //! 3. inserts each event into D1 `usage_call`, the slim log index
 //!    (`INSERT OR IGNORE` on `event_id`);
 //! 4. recomputes every touched `(account, mode, minute)` cell of `usage_minute`
@@ -90,7 +90,15 @@ async fn audit(
         let Some(object) = usage::audit::object(e) else {
             continue;
         };
-        let key = usage::audit::key(&e.account_id, e.ts, &e.event_id);
+        let Some(key) = usage::audit::key(&e.account_id, e.ts, &e.event_id) else {
+            // A retry would fail the same way, so the event is skipped, not the batch.
+            edge::log(
+                DOMAIN,
+                "audit_key_refused",
+                json!({ "request_id": e.event_id }),
+            );
+            continue;
+        };
         let bytes = serde_json::to_vec(&object).map_err(edge::internal("audit json"))?;
         let bucket = bucket.clone();
         puts.push(async move { bucket.put(&key, bytes).execute().await });

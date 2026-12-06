@@ -177,7 +177,7 @@ export function createMock(opts: MockOptions = {}) {
       },
       draws: { pulls_available: 2, pity: 19, legendary_hard_pity: legendaryHardPity, guarantee: pro.gacha_monthly_guarantee },
       free_calls: [{ scope: "document", remaining: 200, until: iso(20 * DAY) }],
-      perks: { log_retention_days: 7, x402_plan_price: true, sla_percent: null, services: [] },
+      perks: { log_retention_days: 365, logs_export: false, x402_plan_price: true, sla_percent: null, services: [] },
     },
     orders: [
       { id: "ord_demo_2", kind: "topup", status: "paid", plan_id: null, billing: null, credits: 1_000_000, total_usd_cents: 1200, created_at: iso(-2 * DAY) },
