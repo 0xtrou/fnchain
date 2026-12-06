@@ -20,6 +20,9 @@ pub struct Tier {
     pub credits: Option<Credits>,
     #[serde(default)]
     pub quoted: bool,
+    /// Free local tools (CLI): no credits at all.
+    #[serde(default)]
+    pub free: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -113,6 +116,10 @@ pub enum BenefitEffect {
     Rollover {
         months: i64,
     },
+    /// Each monthly grant has `percent` more credits.
+    MonthlyCreditsBonus {
+        percent: i64,
+    },
     X402PlanPrice,
     RetentionDays {
         days: i64,
@@ -137,6 +144,7 @@ impl BenefitEffect {
             | BenefitEffect::RateMultiplier { .. }
             | BenefitEffect::Rollover { .. }
             | BenefitEffect::PriorityQueue
+            | BenefitEffect::MonthlyCreditsBonus { .. }
             // retention, x402 price, SLA and the engineer: read from the account settings
             | BenefitEffect::RetentionDays { .. }
             | BenefitEffect::X402PlanPrice
@@ -384,7 +392,8 @@ mod tests {
         assert_eq!(p.plans.len(), 3);
         assert_eq!(p.tier_mc("instant"), Some(1));
         assert_eq!(p.tier_mc("container"), Some(500));
-        assert_eq!(p.tier_mc("gpu"), None);
+        assert_eq!(p.tier_mc("local"), None);
+        assert!(p.tier("local").unwrap().free);
         assert_eq!(p.plan("lite").unwrap().credits_month.mc(), 3_000_000);
         assert_eq!(p.test_mode.credits_month.mc(), 100_000);
         assert_eq!(p.gacha.rarities.iter().map(|r| r.weight).sum::<i64>(), 100);

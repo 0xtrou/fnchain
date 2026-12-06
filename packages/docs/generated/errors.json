@@ -169,6 +169,18 @@
       "type": "not_found"
     },
     {
+      "code": "local_tool",
+      "description": "The API is a local tool: it runs on your own machine through the Snapfzz CLI and is free. It is not served over HTTP.",
+      "docs": "https://snapfzz.com/docs/errors/local_tool",
+      "fix": "Install the CLI and run the command named in the API reference, for example `snapfzz salt create2`. No credits were used.",
+      "owner": "platform",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "This tool runs in the CLI",
+      "type": "not_found"
+    },
+    {
       "code": "api_version_not_found",
       "description": "The `Snapfzz-Version` header (or MCP `version`) names a major version this API does not have.",
       "docs": "https://snapfzz.com/docs/errors/api_version_not_found",

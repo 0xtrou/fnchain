@@ -29,11 +29,24 @@ pub struct ApiEntry {
     #[serde(default)]
     pub dependencies: Vec<String>,
     pub credit_tier: String,
-    /// Credits per call as a decimal string (`"0.001"`); `None` when quoted.
+    /// Credits per call as a decimal string (`"0.001"`); `None` for free local tools.
     pub credits_per_call: Option<crate::credits::Credits>,
+    /// Set for tools that run in the CLI on the customer's machine (DEC-062, ADR-041).
+    #[serde(default)]
+    pub local: Option<LocalTool>,
     /// Released major versions (ADR-025). Empty until the API has code.
     #[serde(default)]
     pub versions: Vec<ApiVersion>,
+}
+
+/// How a local tool is used from the CLI. These tools are free and not hosted.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LocalTool {
+    /// CLI command, for example `snapfzz salt create2`.
+    pub command: String,
+    pub input: String,
+    pub output: String,
+    pub example: String,
 }
 
 /// Lifecycle of a major version.
@@ -176,6 +189,10 @@ impl ApiEntry {
     /// Job APIs end their endpoint with `(job)` or `(job, quoted)`.
     pub fn is_job(&self) -> bool {
         self.endpoint.contains("(job")
+    }
+    /// Runs in the CLI, free, not served over HTTP.
+    pub fn is_local(&self) -> bool {
+        self.runtime == "local"
     }
     pub fn is_quoted(&self) -> bool {
         self.endpoint.contains("quoted")
@@ -382,6 +399,8 @@ mod tests {
         let c = Catalog::get();
         assert!(c.api("evm.source.compile").unwrap().is_job());
         assert!(!c.api("evm.tx.decode").unwrap().is_job());
-        assert!(c.api("evm.create2.salt").unwrap().is_quoted());
+        let salt = c.api("evm.create2.salt").unwrap();
+        assert!(salt.is_local() && !salt.is_job() && !salt.is_quoted());
+        assert_eq!(salt.local.as_ref().unwrap().command, "snapfzz salt create2");
     }
 }

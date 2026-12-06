@@ -38,8 +38,7 @@
         "light",
         "document",
         "heavy",
-        "container",
-        "gpu"
+        "container"
       ],
       "priority_queue": false,
       "sla": 99.9,
@@ -59,8 +58,7 @@
         "light",
         "document",
         "heavy",
-        "container",
-        "gpu"
+        "container"
       ],
       "priority_queue": true,
       "sla": 99.95

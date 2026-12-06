@@ -33,3 +33,10 @@ Auth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. On
 - [evm.storage.slot](https://snapfzz.com/docs/apis/evm.storage.slot/v1.md): `POST /v1/evm/storage/slot`. Compute a Solidity storage slot. Versions: v1 stable; default 1.0.0.
 - [evm.vm.execute](https://snapfzz.com/docs/apis/evm.vm.execute/v1.md): `POST /v1/evm/vm/execute`. Run EVM bytecode against a state you supply. Versions: v1 stable; default 1.0.0.
 - [evm.uniswap-v4.hook-salt](https://snapfzz.com/docs/apis/evm.uniswap-v4.hook-salt/v1.md): `POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. Versions: v1 stable; default 1.0.0.
+
+## Local tools (free, run in the CLI)
+
+- [multi.zk.prove](https://snapfzz.com/docs/local/multi.zk.prove.md): `snapfzz zk prove`. ZK proving. Free, runs on your machine.
+- [multi.vanity.address](https://snapfzz.com/docs/local/multi.vanity.address.md): `snapfzz vanity`. Vanity address (split-key). Free, runs on your machine.
+- [evm.create2.salt](https://snapfzz.com/docs/local/evm.create2.salt.md): `snapfzz salt create2`. CREATE2 salt (leading zeros, vanity). Free, runs on your machine.
+- [evm.create3.salt](https://snapfzz.com/docs/local/evm.create3.salt.md): `snapfzz salt create3`. CREATE3, same address on every chain. Free, runs on your machine.

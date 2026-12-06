@@ -979,7 +979,7 @@
     },
     {
       "id": "multi.zk.prove",
-      "endpoint": "POST /v1/zk/prove (job)",
+      "endpoint": "POST /v1/zk/prove",
       "name": "ZK proving",
       "name_vi": "ZK proving",
       "chain": "multi",
@@ -988,14 +988,18 @@
       "group": "auth",
       "volume": 2,
       "compute": 5,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "Needs a GPU fleet; each proof system (Circom, Noir, SP1) has its own toolchain",
-      "credit_tier": "gpu",
-      "credits_per_call": null
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz zk prove",
+        "input": "circuit (Circom, Noir or SP1) and input, with your own toolchain installed",
+        "output": "proof",
+        "example": "snapfzz zk prove --system noir --circuit ./circuit --input input.json"
+      }
     },
     {
       "id": "evm.amm.quote",
@@ -2166,7 +2170,7 @@
     },
     {
       "id": "multi.vanity.address",
-      "endpoint": "POST /v1/vanity/address (job, quoted)",
+      "endpoint": "POST /v1/vanity/address",
       "name": "Vanity address (split-key)",
       "name_vi": "Vanity address (split-key)",
       "chain": "multi",
@@ -2175,18 +2179,22 @@
       "group": "vanity",
       "volume": 2,
       "compute": 5,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "Tuned GPU kernels set the cost; needs a rented GPU fleet",
-      "credit_tier": "gpu",
-      "credits_per_call": null
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz vanity",
+        "input": "pattern and your public key",
+        "output": "a partial key that you combine with your private key on your own machine; the key never leaves it",
+        "example": "snapfzz vanity --chain evm --prefix 0xdead"
+      }
     },
     {
       "id": "evm.create2.salt",
-      "endpoint": "POST /v1/evm/create2/salt (job, quoted)",
+      "endpoint": "POST /v1/evm/create2/salt",
       "name": "CREATE2 salt (leading zeros, vanity)",
       "name_vi": "CREATE2 salt (nhiều số 0, đẹp)",
       "chain": "evm",
@@ -2195,18 +2203,22 @@
       "group": "vanity",
       "volume": 1,
       "compute": 5,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "Tuned GPU kernels and a GPU fleet; competes on hash speed",
-      "credit_tier": "gpu",
-      "credits_per_call": null
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz salt create2",
+        "input": "deployer address, initcode hash, pattern (leading zero bytes or hex prefix)",
+        "output": "salt (bytes32) and the CREATE2 address it gives",
+        "example": "snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4"
+      }
     },
     {
       "id": "evm.create3.salt",
-      "endpoint": "POST /v1/evm/create3/salt (job, quoted)",
+      "endpoint": "POST /v1/evm/create3/salt",
       "name": "CREATE3, same address on every chain",
       "name_vi": "CREATE3 cùng địa chỉ mọi chain",
       "chain": "evm",
@@ -2215,14 +2227,18 @@
       "group": "vanity",
       "volume": 1,
       "compute": 4,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "GPU kernels and address checks across many chains",
-      "credit_tier": "container",
-      "credits_per_call": "0.5"
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz salt create3",
+        "input": "deployer address and pattern (leading zero bytes or hex prefix)",
+        "output": "salt (bytes32) and the CREATE3 address it gives, the same on every EVM chain",
+        "example": "snapfzz salt create3 --deployer 0x… --zeros 4"
+      }
     },
     {
       "id": "evm.uniswap-v4.hook-salt",

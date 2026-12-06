@@ -35,8 +35,11 @@ pub fn all(old_lock: &Value) -> Result<(Files, Value), String> {
 
     errors(&mut files, &regs);
     apis::pages(&mut files, &live);
+    crate::local::pages(&mut files);
     files.insert("openapi.json".into(), pretty(&apis::openapi(&live)));
-    files.insert("llms.txt".into(), apis::llms(&live));
+    let mut llms = apis::llms(&live);
+    llms.push_str(&crate::local::llms());
+    files.insert("llms.txt".into(), llms);
     files.insert("mcp.json".into(), pretty(&apis::mcp(&live)));
     files.insert("pricing.md".into(), pricing());
     files.insert("README.md".into(), index(&live, all_errors.len()));
@@ -167,7 +170,10 @@ fn pricing() -> String {
         s.push_str(&format!(
             "| {} | {} |\n",
             t.label,
-            t.credits.map_or("quoted".into(), group_credits)
+            t.credits.map_or(
+                if t.free { "free (CLI)" } else { "quoted" }.into(),
+                group_credits
+            )
         ));
     }
     s.push_str("\n## Benefits\n\n| Benefit | Min plan | Available |\n|---|---|---|\n");
@@ -217,9 +223,11 @@ fn group(n: i64) -> String {
 
 fn index(live: &[Live], errors: usize) -> String {
     format!(
-        "# Generated reference (version {VERSION})\n\n{}\nEverything in this folder is generated from code. The release gate runs `bun run docs:check` and blocks a merge into main when a file here differs from what the code produces.\n\n| File | Source |\n|---|---|\n| [`errors/`](errors/README.md), `errors.json` | `errors!` registries ({errors} codes) |\n| [`apis/`](apis/README.md), `openapi.json`, `llms.txt`, `mcp.json` | each domain's API engine ({} live APIs, {} live versions) + catalog |\n| [`pricing.md`](pricing.md) | `packages/pricing/*.json` |\n| `../versions.lock.json` | released schemas per major; minor and patch must stay backward compatible |\n",
+        "# Generated reference (version {VERSION})\n\n{}\nEverything in this folder is generated from code. The release gate runs `bun run docs:check` and blocks a merge into main when a file here differs from what the code produces.\n\n| File | Source |\n|---|---|\n| [`errors/`](errors/README.md), `errors.json` | `errors!` registries ({errors} codes) |\n| [`apis/`](apis/README.md), `openapi.json`, `llms.txt`, `mcp.json` | each domain's API engine ({} live APIs, {} live versions) + catalog |\n| [`local/`](local/README.md) | catalog entries that run in the CLI ({} free local tools) |
+| [`pricing.md`](pricing.md) | `packages/pricing/*.json` |\n| `../versions.lock.json` | released schemas per major; minor and patch must stay backward compatible |\n",
         banner_md(),
         live.len(),
-        live.iter().map(|a| a.versions.len()).sum::<usize>()
+        live.iter().map(|a| a.versions.len()).sum::<usize>(),
+        crate::local::tools().len()
     )
 }

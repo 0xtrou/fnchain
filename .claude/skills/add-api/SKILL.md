@@ -40,7 +40,7 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 
 ## 6. Metering and limits
 - Credits come from the API's `credit_tier` via `packages/pricing/credit-tiers.json`. Do not hard-code numbers.
-- Check plan access: LITE cannot call `heavy`, `container`, `gpu` (`forbidden_tier`).
+- Check plan access: LITE cannot call `heavy`, `container` (`forbidden_tier`).
 - Apply benefit effects if relevant (e.g. `pnl_unlimited`, `wallet_x2`), from `packages/pricing/benefits.json`.
 
 ## 7. Verify

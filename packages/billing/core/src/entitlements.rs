@@ -395,7 +395,7 @@ mod tests {
         let s = build_settings(p, 10, Some(&sub("pro")), &sel(&["rate_x2"]), &[], &[]);
         assert_eq!(s.plan_id.as_deref(), Some("pro"));
         assert_eq!(s.rps, 500, "rate_x2 doubles PRO's 250");
-        assert!(s.tiers_allowed.contains(&"gpu".to_string()));
+        assert!(s.tiers_allowed.contains(&"container".to_string()));
         let none = build_settings(p, 10, None, &[], &[], &[]);
         assert_eq!(none.plan_id, None);
         assert_eq!(none.tiers_allowed, vec!["instant", "light", "document"]);

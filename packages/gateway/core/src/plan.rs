@@ -57,6 +57,13 @@ pub fn plan<'a>(
     today: &str,
 ) -> Result<CallPlan<'a>, ApiError> {
     let api = matched.api;
+    if api.is_local() {
+        let command = api.local.as_ref().map_or("the CLI", |l| l.command.as_str());
+        return Err(ApiError::new(
+            &codes::LOCAL_TOOL,
+            format!("{} runs in the CLI, free: `{command}`.", api.id),
+        ));
+    }
     let queued = api.is_job() && api.runtime == "queue-r2";
     if api.is_job() && !queued {
         return Err(ApiError::new(
@@ -110,7 +117,10 @@ mod tests {
         {"id": "multi.format", "endpoint": "POST /v1/util/format", "chain": "multi", "group": "tx",
          "runtime": "worker", "credit_tier": "instant",
          "versions": [{"major": 1, "status": "stable", "credit_tier": "instant", "released_at": "2026-06-01"}]},
-        {"id": "evm.deploy.verify", "endpoint": "POST /v1/evm/deploy/verify (job)", "chain": "evm", "group": "tx",
+        {"id": "evm.create2.salt", "endpoint": "POST /v1/evm/create2/salt", "chain": "evm", "group": "tx",
+         "runtime": "local", "credit_tier": "local", "credits_per_call": null,
+         "local": {"command": "snapfzz salt create2", "input": "i", "output": "o", "example": "e"}},
+                {"id": "evm.deploy.verify", "endpoint": "POST /v1/evm/deploy/verify (job)", "chain": "evm", "group": "tx",
          "runtime": "container", "credit_tier": "heavy",
          "versions": [{"major": 1, "status": "stable", "credit_tier": "heavy", "released_at": "2026-06-01"}]},
         {"id": "evm.merkle.distribution", "endpoint": "POST /v1/evm/merkle/distribution (job)", "chain": "evm", "group": "tx",
@@ -128,6 +138,16 @@ mod tests {
         let m = route(&cat, method, path)?;
         let p = plan(m, Pricing::get(), header, today)?;
         Ok((p.api.id.clone(), p.version.major, p.list_credits, p.binding))
+    }
+
+    #[test]
+    fn local_tools_are_never_priced_or_routed() {
+        let err = run("POST", "/v1/evm/create2/salt", None, "2026-12-05").unwrap_err();
+        assert_eq!(err.code(), "local_tool");
+        assert!(
+            format!("{err:?}").contains("snapfzz salt create2"),
+            "{err:?}"
+        );
     }
 
     #[test]

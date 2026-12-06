@@ -8,13 +8,13 @@ Every planned functional API (input → output). [`apis.json`](./apis.json) is t
 |---|---|
 | Volume | Estimated relative market call volume. 5 = billions of calls/month industry-wide, 1 = niche. A judgment, not a measurement. |
 | Compute | 1 <5 ms CPU · 2 5–100 ms · 3 0.1–5 s or large files · 4 seconds–minutes in a container · 5 needs GPU |
-| Credits | Credits per call from the tier table in [ADR-029](../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md); one credit is USD 0.01. GPU jobs are quoted per job. |
-| Runtime | `worker`, `browser-run`, `queue-r2`, `container`, `external-gpu` |
+| Credits | Credits per call from the tier table in [ADR-029](../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md); one credit is USD 0.01. Local tools run in the CLI and are free. |
+| Runtime | `worker`, `browser-run`, `queue-r2`, `container`, `local` (runs in the CLI, free) |
 | Deps | External services besides the Worker. `LLM` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
 | Versions | Live major versions and their status ([ADR-025](../../governance/adrs/ADR-025-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
 
-**99 APIs** · 67 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
+**99 APIs** · 67 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 11 hard to copy
 
 ## 1. Transactions that work (`tx`)
 
@@ -88,7 +88,7 @@ Every sign-in or verification is a call. The front door of every app.
 | `sui.zklogin.prove` | `POST /v1/sui/zklogin/prove (job)` | Sui: zkLogin prover | sui | JWT + ephemeral key + salt → ZK proof | ●●●○○ | 🔥 container | 0.5 | container | CT, JWKS | ✅ The Groth16 prover is heavy on RAM and CPU; Google and Apple rotate their JWKS keys constantly | — |
 | `multi.vrf` | `POST /v1/vrf/prove, /verify` | Verifiable random numbers (VRF) | multi | seed → random number + proof | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `evm.proof.verify` | `POST /v1/evm/proof/verify` | Verify a proof (account, storage, trie) | evm | proof → valid or not | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | v1 stable |
-| `multi.zk.prove` | `POST /v1/zk/prove (job)` | ZK proving | multi | circuit (Circom, Noir, SP1) + input → proof | ●●○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Needs a GPU fleet; each proof system (Circom, Noir, SP1) has its own toolchain | — |
+| `multi.zk.prove` | `POST /v1/zk/prove` | ZK proving | multi | circuit (Circom, Noir, SP1) + input → proof | ●●○○○ | 💎 GPU | free (CLI) | local | — | — | — |
 | `bitcoin.sig.verify` | `POST /v1/bitcoin/sig/verify` | BTC: verify BIP-322 | bitcoin | message + signature → address, valid | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `sui.multisig.address` | `POST /v1/sui/multisig/address` | Sui: multisig address | sui | public keys + weights + threshold → address | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `multi.timelock.encrypt` | `POST /v1/timelock/encrypt, /decrypt` | Timelock encryption | multi | message + time → ciphertext that opens only after then (drand) | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | DR | — | — |
@@ -171,9 +171,9 @@ Branding, gas savings, the same address on every chain. Few calls, but each job 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `evm.uniswap-v4.hook-salt` | `POST /v1/evm/uniswap-v4/hook-salt` | Uniswap v4 hook address | evm | permission flags → salt (flags only: cheap; with leading zeros: needs GPU) | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
-| `multi.vanity.address` | `POST /v1/vanity/address (job, quoted)` | Vanity address (split-key) | multi | pattern + customer's public key → partial key the customer combines themselves | ●●○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Tuned GPU kernels set the cost; needs a rented GPU fleet | — |
-| `evm.create3.salt` | `POST /v1/evm/create3/salt (job, quoted)` | CREATE3, same address on every chain | evm | deployer + pattern → salt for a vanity address on every chain | ●○○○○ | 🔥 container | 0.5 | external-gpu | GPU | ✅ GPU kernels and address checks across many chains | — |
-| `evm.create2.salt` | `POST /v1/evm/create2/salt (job, quoted)` | CREATE2 salt (leading zeros, vanity) | evm | deployer + initcode hash + pattern → salt | ●○○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Tuned GPU kernels and a GPU fleet; competes on hash speed | — |
+| `multi.vanity.address` | `POST /v1/vanity/address` | Vanity address (split-key) | multi | pattern + customer's public key → partial key the customer combines themselves | ●●○○○ | 💎 GPU | free (CLI) | local | — | — | — |
+| `evm.create3.salt` | `POST /v1/evm/create3/salt` | CREATE3, same address on every chain | evm | deployer + pattern → salt for a vanity address on every chain | ●○○○○ | 🔥 container | free (CLI) | local | — | — | — |
+| `evm.create2.salt` | `POST /v1/evm/create2/salt` | CREATE2 salt (leading zeros, vanity) | evm | deployer + initcode hash + pattern → salt | ●○○○○ | 💎 GPU | free (CLI) | local | — | — | — |
 
 ## 10. Simulation and execution (`sim`)
 

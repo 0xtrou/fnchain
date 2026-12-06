@@ -216,6 +216,10 @@ pub mod codes {
             title: "API is listed but not live yet",
             description: "The API is in the catalog but its implementation has not shipped.",
             fix: "Check the catalog for live APIs. No credits were charged.";
+        LOCAL_TOOL = "local_tool", NotFound, retryable: false, since: "0.1.0",
+            title: "This tool runs in the CLI",
+            description: "The API is a local tool: it runs on your own machine through the Snapfzz CLI and is free. It is not served over HTTP.",
+            fix: "Install the CLI and run the command named in the API reference, for example `snapfzz salt create2`. No credits were used.";
         API_VERSION_NOT_FOUND = "api_version_not_found", NotFound, retryable: false, since: "0.1.0",
             title: "No such version of this API",
             description: "The `Snapfzz-Version` header (or MCP `version`) names a major version this API does not have.",
