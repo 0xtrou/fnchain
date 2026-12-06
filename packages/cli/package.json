@@ -32,18 +32,26 @@
   },
   "files": [
     "dist",
+    "docs",
     "README.md",
     "CHANGELOG.md"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.3"
   },
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
+    "build": "bun scripts/build.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "bun test tests"
+    "test": "bun test tests",
+    "lock:check": "bun scripts/lock.ts --check",
+    "docs": "bun scripts/docs.ts",
+    "docs:check": "bun scripts/docs.ts --check",
+    "scope:check": "bun scripts/scope.ts",
+    "release": "bun scripts/release.ts",
+    "test:e2e": "bun test e2e"
   },
   "devDependencies": {
     "@types/node": "22.19.0"

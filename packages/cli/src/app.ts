@@ -15,6 +15,8 @@ export interface App extends Context {
   /** The credential store, or the reason there is none on this machine. */
   readonly store: CredentialStore | Error;
   readonly interactive: boolean;
+  /** The environment of this run (process.env, or the one a test or embedder gave). */
+  readonly env: NodeJS.ProcessEnv;
   /** `--json`: the data as JSON. Otherwise the text, unless `--quiet` gives a short form. */
   print(data: unknown, text: () => string, quiet?: () => string): void;
   open(url: string): boolean;

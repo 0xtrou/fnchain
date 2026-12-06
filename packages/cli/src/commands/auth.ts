@@ -100,7 +100,7 @@ export const status = command<App>("auth.status", "1.0.0")
   .handle(async (_p, app) => {
     const { c } = app;
     let storeName = app.store instanceof Error ? null : app.store.name;
-    const fromEnv = envToken();
+    const fromEnv = envToken(app.env);
     let saved: ReturnType<NonNullable<App["tokens"]>["load"]> = null;
     try {
       saved = app.tokens?.load() ?? null;
@@ -109,11 +109,12 @@ export const status = command<App>("auth.status", "1.0.0")
       storeName = null;
     }
     if (!fromEnv && !saved) {
+      if (app.json) throw new CliError("You are not signed in.", { exit: EXIT.unauthorized, code: "cli.not_signed_in", fix: "Run snapfzz auth login." });
       app.print(
         { signed_in: false, credential_store: storeName },
         () => panel({ title: "CLI", subtitle: `${VERSION}`, facts: [{ label: "Signed in", value: badge(c, "muted", "no") }, { label: "Credential store", value: storeName ?? c.warn("not available") }], footer: [`Sign in with ${c.bold("snapfzz auth login")}.`, ...(storeName ? [] : [c.muted("No keyring is running here: start one (GNOME Keyring, KWallet) or set SNAPFZZ_TOKEN.")])] }, c.depth),
       );
-      throw new CliError("You are not signed in.", { exit: EXIT.unauthorized, code: "cli.not_signed_in", fix: "Run snapfzz auth login.", shown: !app.json });
+      throw new CliError("You are not signed in.", { exit: EXIT.unauthorized, code: "cli.not_signed_in", fix: "Run snapfzz auth login.", shown: true });
     }
     const [me, billing] = await Promise.all([app.api.get<Me>("auth", "/v1/me"), app.api.get<Billing>("billing", "/v1/billing").catch(() => null)]);
     const sub = billing?.subscription ?? null;

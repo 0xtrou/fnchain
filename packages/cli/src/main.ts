@@ -7,7 +7,7 @@ import { TokenStore, envToken } from "./auth/tokens";
 import { openBrowser } from "./auth/oauth";
 import { parse } from "./builder";
 import { type DocCache, diskCache, noCache } from "./cache";
-import { cacheDir } from "./paths";
+import { cacheDir, lockDir } from "./paths";
 import { join } from "node:path";
 import { type Origins, foreign, origins as readOrigins, profile } from "./config";
 import { CliError, EXIT, usage } from "./errors";
@@ -81,7 +81,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
   } catch (e) {
     store = e as Error;
   }
-  const tokens = store instanceof Error ? null : new TokenStore(store, profile(origins));
+  const tokens = store instanceof Error ? null : new TokenStore(store, profile(origins), lockDir(d.env));
   const handlers = new Set<() => Promise<void>>();
   const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const cache = d.env.SNAPFZZ_NO_CACHE ? noCache : (d.cache ?? diskCache(join(cacheDir(d.env), "docs")));
@@ -93,6 +93,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     tokens,
     store,
     interactive: d.isTTY && !json,
+    env: d.env,
     api: new Api(origins, tokens, d.fetch, d.env, cache, sleep),
     out: d.out,
     err: (s) => {
