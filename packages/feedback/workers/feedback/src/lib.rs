@@ -116,7 +116,7 @@ async fn session_account_id(req: &Request, env: &Env) -> Result<String, ApiError
         edge::InternalCall {
             binding: "AUTH",
             method: Method::Post,
-            path: "/internal/sessions/verify".into(),
+            path: "/internal/principal".into(),
             body: None,
             headers: vec![("Authorization", format!("Bearer {token}"))],
         },

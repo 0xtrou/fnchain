@@ -224,6 +224,8 @@ async fn signed_in(
         }
         (Method::Post, ["v1", "billing", "checkout"]) => {
             let input = checkout::read_plan_input(req).await?;
+            let payload = json!({ "plan_id": input.plan_id, "billing": input.billing.as_str() });
+            push::approved(req, env, who, "billing.checkout", payload).await?;
             let (order, q) = checkout::plan_order(env, &db, acc, &input, "dashboard").await?;
             let url = checkout::start(
                 env,
@@ -237,6 +239,14 @@ async fn signed_in(
         }
         (Method::Post, ["v1", "billing", "topup"]) => {
             let input: checkout::TopupInput = edge::read_small_json(req).await?;
+            push::approved(
+                req,
+                env,
+                who,
+                "billing.topup",
+                json!({ "credits": input.credits.to_string() }),
+            )
+            .await?;
             let order =
                 checkout::topup_order(env, &db, acc, input.credits.mc(), "dashboard").await?;
             let url = checkout::start(
@@ -250,6 +260,7 @@ async fn signed_in(
             ok(rid, 200, &checkout::checkout_json(&url, &order, None))
         }
         (Method::Post, ["v1", "billing", "cancel"]) => {
+            push::approved(req, env, who, "billing.cancel", json!({})).await?;
             ok(rid, 200, &state::cancel(env, acc).await?)
         }
         (Method::Get, ["v1", "billing", "orders"]) => {

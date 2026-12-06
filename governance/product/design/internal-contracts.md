@@ -39,6 +39,8 @@ OAuth scopes and limits: the gateway refuses a call whose token lacks `apis` wit
 ## 2. Identity (exists)
 - `POST /internal/keys/lookup {hash}` → `KeyInfo`. The gateway first reads KV `key:<hash>`; `hash = snapfzz_identity_core::key_hash(KEY_PEPPER, key)`.
 - `POST /internal/sessions/verify` with the dashboard's `Authorization: Bearer snapfzzs.…` → `{account}`. Every other Worker resolves dashboard sessions through this call.
+- `POST /internal/principal` with the caller's bearer token (a session, or a CLI `snapfzzo_…` token with the `console` scope) → `{account, auth: {via: "session"} | {via: "cli", connection_id, scopes, expires_at}}`. Usage, billing and feedback use it (ADR-036); a Worker that changes something sensitive for `via: "cli"` must consume an approval.
+- `POST /internal/approvals/consume {account_id, grant_id, approval_id, action, payload}` → `{ok: true}`. Billing uses its own approvals (`billing.checkout|topup|cancel`) here; identity uses its own in-process. Errors keep the `identity.approval_*` codes.
 - `GET /internal/accounts/{id}` → `{account, status}`.
 - `POST /internal/tokens/lookup {hash}` → `KeyInfo` for an OAuth access token (`snapfzzo_…`, same `key_hash`). `key_id` is the agent connection id (`agt_…`), `mode` is always `live`. Unknown or expired: 401 `identity.invalid_token`. The gateway and the MCP Worker read KV `key:<hash>` first, as for API keys.
 - `GET /internal/connections/{id}` → the connection (account, client, daily limit in USD cents, revoked).

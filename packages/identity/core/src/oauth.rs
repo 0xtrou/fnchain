@@ -19,7 +19,7 @@ pub struct ScopeInfo {
     pub description: &'static str,
 }
 
-pub const SCOPES: [ScopeInfo; 3] = [
+pub const SCOPES: [ScopeInfo; 4] = [
     ScopeInfo {
         id: "apis",
         label: "Search and call APIs",
@@ -35,21 +35,46 @@ pub const SCOPES: [ScopeInfo; 3] = [
         label: "Create payment links",
         description: "Ask you to pay when credits run low. Payment always happens on your page.",
     },
+    ScopeInfo {
+        id: "console",
+        label: "Manage your account from the Snapfzz CLI",
+        description: "Read keys, usage, logs and billing. New keys, plan changes and other sensitive changes still need your approval on this site.",
+    },
 ];
 
+/// The first-party Snapfzz CLI (ADR-036). Built into identity, never registered
+/// or fetched: it is a public client on the person's own machine, signing in
+/// with PKCE through a loopback redirect on any port.
+pub const CLI_CLIENT_ID: &str = "snapfzz-cli";
+pub const CLI_CLIENT_NAME: &str = "Snapfzz CLI";
+pub const CLI_REDIRECT_URI: &str = "http://127.0.0.1/callback";
+
+/// `console` is only for the CLI client.
+pub fn scopes_allowed(scopes: &[&str], client_id: &str) -> bool {
+    !scopes.contains(&"console") || client_id == CLI_CLIENT_ID
+}
+
 /// Every scope string the server accepts, including the aliases.
-pub const SCOPES_SUPPORTED: [&str; 5] = ["apis", "usage", "pay_links", "mcp", "offline_access"];
+pub const SCOPES_SUPPORTED: [&str; 6] = [
+    "apis",
+    "usage",
+    "pay_links",
+    "console",
+    "mcp",
+    "offline_access",
+];
 
 /// Turn a space-separated `scope` into granted scopes, in catalog order.
 /// `mcp` means `apis`; `offline_access` is accepted and changes nothing (public
 /// clients always get a refresh token). An empty request gets `apis`.
 pub fn parse_scopes(raw: &str) -> Result<Vec<&'static str>, ApiError> {
-    let mut granted = [false; 3];
+    let mut granted = [false; 4];
     for s in raw.split_whitespace() {
         match s {
             "apis" | "mcp" => granted[0] = true,
             "usage" => granted[1] = true,
             "pay_links" => granted[2] = true,
+            "console" => granted[3] = true,
             "offline_access" => {}
             other => {
                 return Err(ApiError::new(
@@ -596,6 +621,25 @@ pub fn credits_to_usd_cents(mc: i64) -> i64 {
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn console_scope_only_for_cli() {
+        assert_eq!(
+            parse_scopes("apis usage console").unwrap(),
+            vec!["apis", "usage", "console"]
+        );
+        assert!(scopes_allowed(&["apis", "console"], CLI_CLIENT_ID));
+        assert!(!scopes_allowed(&["console"], "cli_abc"));
+        assert!(scopes_allowed(&["apis"], "cli_abc"));
+        assert!(redirect_allowed(
+            &[CLI_REDIRECT_URI.into()],
+            "http://127.0.0.1:53682/callback"
+        ));
+        assert!(!redirect_allowed(
+            &[CLI_REDIRECT_URI.into()],
+            "https://evil.example/callback"
+        ));
+    }
 
     #[test]
     fn scopes() {

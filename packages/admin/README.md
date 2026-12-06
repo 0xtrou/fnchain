@@ -21,17 +21,20 @@ Install in this order from Apps. Each is a separate addon so one concern changes
 | `snapfzz_sales_ux` | Salesforce Lightning-style screens on CRM and Sales: path bar, highlights row, tabbed record page, pipeline cards, list filters, Sales home. See its README |
 | `snapfzz_revenue` | MRR, ARR, churn, net new MRR, plan mix, top-up and x402 revenue, one snapshot a day. Odoo Community has no Subscriptions app, so this is ours. Definitions in its README |
 | `snapfzz_workflows` | Auditable rules the agents run (stuck signups, dunning, churn follow-up, low credits). Every seed rule starts as a dry run. Agents call it over `/jsonrpc` as a user in the `Snapfzz Agent` group. `snapfzz.plan_credits` mirrors `packages/pricing/plans.json` and must be updated with it |
+| `snapfzz_secrets` | Worker secrets through the Cloudflare API: which are set or missing on each Worker, set or generate one value on every Worker that uses it, change log. Values are never stored (ADR-035). See its README |
 
 ## Layout
 ```
 docker-compose.yml        Odoo 19 and Postgres 16 for the VPS
 .env.example              ODOO_DB_PASSWORD, ODOO_MASTER_PASSWORD (copy to .env, never commit)
 scripts/export-products.ts  writes data/products.xml from packages/pricing (CI checks it is current)
+scripts/export-workers.ts   writes snapfzz_secrets/data/workers.json from deploy/production.json (CI checks it)
 addons/snapfzz_admin/     mirrors, sales documents, webhook, cron, stages, products
 addons/snapfzz_theme/     look and feel
 addons/snapfzz_sales_ux/  Lightning-style CRM and quotation screens
 addons/snapfzz_revenue/   MRR and churn
 addons/snapfzz_workflows/ agent-run rules and the run log
+addons/snapfzz_secrets/   Worker secrets through the Cloudflare API
 ```
 
 ## Run on the VPS
@@ -91,3 +94,4 @@ Customers, leads, orders and money only. No HR modules and no physical-goods mod
 - Full accounting reports and bank reconciliation (Enterprise only, or an OCA module).
 - The platform side of the contract: `GET /v1/admin/accounts|orders`, `POST /v1/admin/payment-links` and the webhook sender.
 - A longer-than-3-months monthly promotion cannot be expressed in an Odoo pricelist; the platform enforces the duration.
+

@@ -97,14 +97,14 @@ The MCP server (ADR-022) is an OAuth 2.1 resource server. When a client such as 
 
 ```ts
 type OAuthClientInfo = { client_id: string; client_name: string; verified: boolean;
-  client_kind: "dcr" | "cimd"; warning: string | null; // set when the app registered itself: shown on the consent page
+  client_kind: "dcr" | "cimd" | "first_party"; warning: string | null; // set when the app registered itself: shown on the consent page
   redirect_host: string;
   scopes: { id: string; label: string; description: string }[] };
 type Connection = { id: string; client_id: string; client_name: string; scopes: string[];
   daily_limit_usd_cents: number | null; spent_today_usd_cents: number;
   created_at: string; last_used_at: string | null; revoked_at: string | null };
 ```
-Scopes: `apis` (search and call APIs), `usage` (read usage and balance), `pay_links` (create payment links). The daily limit is checked by the gateway before each call and returns `insufficient_credits`-class errors with a `pay_url` when reached (DEC-013).
+Scopes: `apis` (search and call APIs), `usage` (read usage and balance), `pay_links` (create payment links), `console` (manage the account from the Snapfzz CLI; only the built-in client `snapfzz-cli` may ask for it, ADR-036). The daily limit is checked by the gateway before each call and returns `insufficient_credits`-class errors with a `pay_url` when reached (DEC-013).
 
 The magic link points to the web app: `{WEB_ORIGIN}/auth/callback?token=…&next=/app`. That page calls `POST /v1/auth/verify`, sets the cookie and redirects to `next`.
 
@@ -113,6 +113,29 @@ type Account = { id: string; email: string; name: string | null; created_at: str
 type ApiKey = { id: string; name: string; prefix: string; mode: "live" | "test";
   created_at: string; last_used_at: string | null; revoked_at: string | null };
 ```
+
+### 3.2 The Snapfzz CLI and approvals (ADR-036)
+The CLI signs in through the OAuth flow above as the built-in client `snapfzz-cli` (redirect `http://127.0.0.1:<any port>/callback`, PKCE) with scopes `apis usage console`. Consent stays on the website. With the `console` scope its access token (`snapfzzo_…`) is accepted wherever a session is, with two limits:
+- **Website only** (`403 identity.session_required`): approving requests, the OAuth consent, adding passkeys, signing out.
+- **Needs an approval** (`403 identity.approval_required`): `POST /v1/keys`, `POST /v1/keys/{id}/roll`, `DELETE /v1/keys/{id}`, `PATCH|DELETE /v1/connections/{id}`, `DELETE /v1/passkeys/{id}`, `POST /v1/billing/checkout|topup|cancel`. The CLI files a request, the person approves it on `{WEB_ORIGIN}/app/approvals/{id}`, and the CLI sends the same call again with `Snapfzz-Approval: <id>`. The call must match the request field for field; the approval works once (`403 identity.approval_invalid` otherwise).
+
+| Method and path | Body | Response |
+|---|---|---|
+| `POST /v1/approvals` | `{ "action": "keys.create", "payload": { "name": "ci", "mode": "test" } }` (CLI token only) | `201 { "approval": Approval }`. At most 20 pending per account (`429 identity.too_many_approvals`). A website session gets `409 conflict`: it changes things directly. |
+| `GET /v1/approvals` | — | `200 { "approvals": [Approval] }`, latest 50 |
+| `GET /v1/approvals/{id}` | — | `200 { "approval": Approval }`, or `404 identity.approval_not_found` |
+| `POST /v1/approvals/{id}/approve` | `{}` (session only) | `200 { "approval": Approval }`; the CLI then has 10 minutes to use it. `409 identity.approval_not_pending` when it is not pending, expired or its connection was disconnected. |
+| `POST /v1/approvals/{id}/deny` | `{}` (session only) | `200 { "approval": Approval }` |
+| `DELETE /v1/approvals/{id}` | — | `200 { "approval": Approval }` with `status: "cancelled"`; the CLI cancels only its own |
+
+Actions and payloads: `keys.create {name, mode}`, `keys.roll {id}`, `keys.revoke {id}`, `connections.update {id, daily_limit_usd_cents}`, `connections.revoke {id}`, `passkeys.delete {id}`, `billing.checkout {plan_id, billing}`, `billing.topup {credits}`, `billing.cancel {}`.
+```ts
+type Approval = { id: string; action: string; summary: string; payload: Record<string, unknown>;
+  status: "pending" | "approved" | "denied" | "used" | "cancelled" | "expired";
+  connection: { id: string; name: string | null };
+  created_at: string; expires_at: string; decided_at: string | null; used_at: string | null; url: string };
+```
+`GET /v1/me` also returns `auth`: `{ "via": "session" }` or `{ "via": "cli", "connection_id", "scopes", "expires_at" }`.
 
 ## 4. Billing Worker (`billing`)
 
@@ -255,4 +278,5 @@ type SecurityEventRow = { id: string; created_at: number; surface: "api" | "mcp"
 
 ## 8. Changes
 Change this contract in the same PR as the code on both sides.
+- 2026-12-06: Snapfzz CLI (ADR-036). `console` scope for the built-in `snapfzz-cli` client, approvals (§3.2), `auth` in `GET /v1/me`. Usage, billing and feedback accept a CLI token for reads; billing plan changes, top-ups and cancels need an approval.
 - 2026-12-06: security admin API (ADR-033). Every public route can now answer `security.banned` (403), `security.refused` (403, only with hard ban on) or `security.too_many_requests` (429, `retry_after_s`). Sign-in, OAuth, feedback and unknown-key bursts answer `security.too_many_requests` instead of `rate_limited`.

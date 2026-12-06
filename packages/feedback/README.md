@@ -12,13 +12,13 @@ Every API response carries a one-time feedback URL (ADR-026). This domain stores
 
 ## Endpoints
 - `POST /v1/feedback/{token}` `{kind, message, expected?, agent?}` → `201 {id}`. No key: the token is the credential. `kind` is `bug`, `wrong_result`, `docs`, `error_message`, `feature`, `idea` or `other`. `message` and `expected` are at most 4,000 characters, `agent` 100.
-- `GET /v1/feedback?limit=&before=` (dashboard session, checked through identity `/internal/sessions/verify`) → `{reports, next_before}`, newest first.
+- `GET /v1/feedback?limit=&before=` (dashboard session or CLI `console` token, checked through identity `/internal/principal`) → `{reports, next_before}`, newest first.
 - `GET /internal/feedback` (signed) → every report, for the team.
 
 ## Tickets (ADR-032)
 A report is a ticket and its first message. Status is `open`, `answered` or `closed`. A reply from the account sets `open` (also on a closed ticket), a reply from the team sets `answered`. A ticket is unread while a team reply is newer than `account_read_at`. At most 200 messages after the report; each is at most 4,000 characters and gets the secret check of a report.
 
-Account endpoints (dashboard session, own tickets only; the gateway forwards `/v1/feedback/*`):
+Account endpoints (dashboard session or CLI token, own tickets only; the gateway forwards `/v1/feedback/*`):
 - `GET /v1/feedback/tickets?status=&kind=&api=&q=&cursor=&limit=` → `{tickets, next_cursor, counts: {status, kind}}`, latest conversation first. `status` is the ticket status; `http_status` is the reported response's.
 - `GET /v1/feedback/tickets/{id}` → `{ticket, messages}`. The first message is the agent's report (`author: agent`, with `expected`).
 - `POST /v1/feedback/tickets/{id}/messages` `{body}` → `201 {ticket, messages}`.

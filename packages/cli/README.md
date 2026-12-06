@@ -1,0 +1,36 @@
+# @snapfzz/cli
+
+The `snapfzz` command: find and call Snapfzz's functional crypto APIs, and manage keys, connected agents, usage, logs and billing from the terminal ([ADR-036](../../governance/adrs/ADR-036-snapfzz-cli-console-scope-approvals.md), [ADR-037](../../governance/adrs/ADR-037-cli-release-cycle.md)).
+
+```bash
+npm install -g @snapfzz/cli
+snapfzz auth login
+snapfzz search swap quote
+snapfzz call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'
+```
+
+Every command, flag and exit code: [docs/reference.md](docs/reference.md) (generated from the code).
+
+## How it works
+
+- **Sign-in.** OAuth with PKCE as the built-in client `snapfzz-cli`, approved on the website like any connected app. The tokens go to the system's credential store: macOS Keychain (`security`), Windows Credential Manager (advapi32 through PowerShell), Secret Service on Linux (`secret-tool`). The secret never appears on a command line. `SNAPFZZ_TOKEN` replaces the store in CI.
+- **Changes need approval.** Creating, rolling or revoking keys, changing or removing connected apps, removing passkeys and payments file a request that the person approves on the website. The change then goes through once, exactly as asked. `--no-wait` and `--approval <id>` split this for scripts.
+- **Streaming.** `logs list --all`, `logs tail` and `call --batch` print results as they arrive (NDJSON with `--json`). `call --raw` streams the response body.
+- **Safe output.** Text from the server is stripped of terminal control characters before it is printed. Redirects are never followed, so a token only goes to the origin it is for.
+- **Fast.** One bundled file with no runtime dependencies, about 80 KB, starting in about 50 ms under Node. One credential-store read per command. The public API list is cached on disk with ETag revalidation.
+
+## Library
+
+The package also exports its parts: `@snapfzz/cli` (`run`, `registry`, `Api`), `/auth` (credential stores, tokens, OAuth helpers), `/builder` (the command factory), `/approvals` and `/tui`.
+
+## Development
+
+```bash
+bun run --filter @snapfzz/cli typecheck
+bun run --filter @snapfzz/cli test          # unit and in-process command tests
+bun run --filter @snapfzz/cli test:e2e      # against bun run dev:stack
+bun packages/cli/scripts/lock.ts --check    # changed commands bumped their version
+bun run docs:build                          # regenerates docs/reference.md too
+```
+
+Every command is built with `command(id, "MAJOR.MINOR.PATCH")` in `src/commands/` and registered in `src/registry.ts`. Commits that touch this package are scoped `cli` and touch nothing else. The version and changelog come from those commits (`scripts/release.ts`).

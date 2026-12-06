@@ -2,9 +2,11 @@
 //! The gateway caches lookups in KV `KEYS` (`key:<hash>`); revoking writes the
 //! cache entry at once.
 
-use crate::{db, session_account};
+use crate::db;
+use crate::principal::{authorize_change, principal};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use snapfzz_identity_core::approvals::change;
 use snapfzz_identity_core::errors::{MAX_ACTIVE_KEYS, TOO_MANY_KEYS};
 use snapfzz_identity_core::{key_hash, key_prefix, new_key};
 use snapfzz_shared_core::event::Mode;
@@ -90,7 +92,7 @@ fn pepper(env: &Env) -> Result<String, ApiError> {
 }
 
 pub async fn list(req: &Request, env: &Env) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = principal(req, env).await?.account;
     let rows: Vec<KeyRow> = edge::d1::all(
         &db(env)?,
         &format!("SELECT {COLS} FROM api_key WHERE account_id = ?1 ORDER BY created_at DESC"),
@@ -144,8 +146,12 @@ async fn insert_key(
 }
 
 pub async fn create(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
     let input: CreateInput = edge::read_small_json(req).await?;
+    let ch = change(
+        "keys.create",
+        &json!({ "name": input.name, "mode": input.mode }),
+    )?;
+    let a = authorize_change(req, env, &ch).await?;
     let name = input.name.trim();
     if name.is_empty() || name.chars().count() > 60 {
         return Err(ApiError::invalid(
@@ -214,7 +220,7 @@ async fn revoke_row(env: &Env, row: &KeyRow) -> Result<i64, ApiError> {
 }
 
 pub async fn roll(req: &Request, env: &Env, id: &str) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = authorize_change(req, env, &change("keys.roll", &json!({ "id": id }))?).await?;
     let old = own_key(env, &a.id, id).await?;
     if old.revoked_at.is_some() {
         return Err(ApiError::new(
@@ -229,7 +235,7 @@ pub async fn roll(req: &Request, env: &Env, id: &str) -> Result<Value, ApiError>
 }
 
 pub async fn revoke(req: &Request, env: &Env, id: &str) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = authorize_change(req, env, &change("keys.revoke", &json!({ "id": id }))?).await?;
     let mut row = own_key(env, &a.id, id).await?;
     if row.revoked_at.is_none() {
         row.revoked_at = Some(revoke_row(env, &row).await?);

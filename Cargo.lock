@@ -2916,6 +2916,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "snapfzz-billing-core",
+ "snapfzz-identity-core",
  "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",

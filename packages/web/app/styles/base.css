@@ -127,6 +127,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--bg); color: var(--ink); width: 100%;
 }
 .input:focus-visible { outline-offset: 0; border-color: var(--ink); }
+/* Every dropdown: our own chevron, 12px in from the right edge, with room so text never runs under it. */
+select.input { appearance: none; -webkit-appearance: none; padding-right: 38px; cursor: pointer; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23737373' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 12px center; background-size: 16px 16px; }
+select.input::-ms-expand { display: none; }
 .notice { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg2); font-size: 14px; }
 .notice.ok { border-color: var(--ok-fill); } .notice.bad { border-color: var(--bad-fill); }
 
@@ -188,7 +193,7 @@ dialog.modal .actions { display: flex; gap: 8px; justify-content: flex-end; marg
 /* DataTable (components/DataTable.tsx): search and filters, sticky header, frozen first column, pages. */
 .dt-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 24px 16px; }
 .dt-search { flex: 1 1 240px; height: 36px; font-size: 14px; }
-.dt-filter { flex: 0 1 auto; width: auto; height: 36px; font-size: 14px; padding-right: 28px; }
+.dt-filter { flex: 0 1 auto; width: auto; height: 36px; font-size: 14px; }
 .dt-scroll { overflow: auto; max-height: 70vh; }
 .dt-table thead th { position: sticky; top: 0; z-index: 2; }
 .dt-table th:first-child, .dt-table td:first-child { position: sticky; left: 0; z-index: 1; background: var(--card); }

@@ -1,6 +1,7 @@
 //! Identity: who is calling. API keys for agents and apps, sessions for people.
 //! Pure: randomness and time are passed in.
 
+pub mod approvals;
 pub mod cbor;
 pub mod errors;
 #[cfg(target_arch = "wasm32")]

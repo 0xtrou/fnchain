@@ -67,9 +67,9 @@ Claude Code does not fall back to OAuth when a header is set and the server answ
 - A mount: `tools/` (the four tools as scripts), `resources/snapfzz/{catalog,pricing,errors,api/<api-id>}`, `skills/snapfzz/SKILL.md` and `references/REFERENCE.md` (also under `resources/skill/`), and `search`.
 - Limits that shape the server: 5-second timeout per read or call, a 30-second cache, no writes. Known client issues are listed in ADR-034.
 
-## 7. CLI (`npx snapfzz`)
-- `packages/cli`, TypeScript (ADR-005), published to npm as `snapfzz`. Calls the public HTTP API only; no business logic.
-- Commands: `login` (device code flow against the same AS), `init --agent` (trial account, pending Q-10), `search`, `describe`, `call`, `keys`, `usage`, `jobs`, `plan`, `mcp install [--print]`.
-- Every command takes `--json`. Exit codes: 0 ok, 2 `invalid_input`, 3 `unauthorized`/`forbidden_*`, 4 `insufficient_credits` (prints `pay_url`), 5 `rate_limited`, 1 anything else.
-- Key storage: `~/.config/snapfzz/credentials.json` (mode 0600) or `SNAPFZZ_API_KEY`.
-- `mcp install` detects Claude Code, Claude Desktop, Grok Build/Cursor, VS Code, Codex, Gemini CLI, opencode, Goose, Devin Desktop and writes each one's config (paths in §2), backing up any file it changes.
+## 7. CLI (`npx @snapfzz/cli`, ADR-036)
+- `packages/cli`, TypeScript (ADR-005), published to npm as `@snapfzz/cli` with the `snapfzz` binary. Calls the public HTTP and console APIs only; no business logic.
+- Sign-in: `snapfzz auth login` runs the OAuth flow of §3 as the built-in client `snapfzz-cli` (PKCE, loopback redirect, consent on the website) with scopes `apis usage console`. Sensitive console changes need an approval on the website (console-api.md §3.2).
+- Every command takes `--json`. Exit codes: 0 ok, 2 `invalid_input`, 3 `unauthorized`/`forbidden_*`, 4 `insufficient_credits` (prints `pay_url`), 5 `rate_limited`, 6 approval denied, expired or still waiting, 1 anything else.
+- Tokens live in the OS credential store (macOS Keychain, Windows Credential Manager, Linux Secret Service), never in a file. `SNAPFZZ_API_KEY` works for `search`, `describe` and `call`.
+- The CLI never writes another agent's config or touches its runtime. `snapfzz mcp list|request|limit|remove` manage MCP connections through the console; agents connect themselves (§2).

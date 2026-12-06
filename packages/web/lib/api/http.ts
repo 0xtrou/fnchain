@@ -86,6 +86,9 @@ export function createHttpBackend(o: Origins): Backend {
     listConnections: (token) => auth("/v1/connections", { token }),
     updateConnection: (token, id, body) => auth(`/v1/connections/${enc(id)}`, { method: "PATCH", token, body }),
     revokeConnection: (token, id) => auth(`/v1/connections/${enc(id)}`, { method: "DELETE", token }),
+    listApprovals: (token) => auth("/v1/approvals", { token }),
+    getApproval: (token, id) => auth(`/v1/approvals/${enc(id)}`, { token }),
+    decideApproval: (token, id, decision) => auth(`/v1/approvals/${enc(id)}/${decision}`, { method: "POST", token, body: {} }),
 
     payLink: async (t) => linkMc(await bill(`/v1/pay/${enc(t)}`)),
     payCheckout: (t) => bill(`/v1/pay/${enc(t)}/checkout`, { method: "POST" }),

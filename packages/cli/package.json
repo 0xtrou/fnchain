@@ -1,0 +1,59 @@
+{
+  "name": "@snapfzz/cli",
+  "version": "0.1.0",
+  "description": "Snapfzz from the terminal: find and call functional crypto APIs, and manage keys, connected agents, usage, logs and billing.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "homepage": "https://snapfzz.com/docs/cli",
+  "bin": {
+    "snapfzz": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./auth": {
+      "types": "./dist/types/auth/index.d.ts",
+      "import": "./dist/auth.js"
+    },
+    "./builder": {
+      "types": "./dist/types/builder.d.ts",
+      "import": "./dist/builder.js"
+    },
+    "./approvals": {
+      "types": "./dist/types/approvals.d.ts",
+      "import": "./dist/approvals.js"
+    },
+    "./tui": {
+      "types": "./dist/types/tui/index.d.ts",
+      "import": "./dist/tui.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test tests",
+    "lock:check": "bun scripts/lock.ts --check",
+    "docs": "bun scripts/docs.ts",
+    "docs:check": "bun scripts/docs.ts --check",
+    "scope:check": "bun scripts/scope.ts",
+    "release": "bun scripts/release.ts",
+    "test:e2e": "bun test e2e"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0"
+  }
+}

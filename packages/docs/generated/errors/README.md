@@ -64,6 +64,12 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.passkey_already_registered`](identity.passkey_already_registered.md) | `conflict` | 409 | no | Passkey is already registered |
 | [`identity.too_many_passkeys`](identity.too_many_passkeys.md) | `conflict` | 409 | no | Too many passkeys |
 | [`identity.passkey_not_found`](identity.passkey_not_found.md) | `not_found` | 404 | no | No such passkey |
+| [`identity.approval_required`](identity.approval_required.md) | `forbidden` | 403 | no | Approval required |
+| [`identity.approval_invalid`](identity.approval_invalid.md) | `forbidden` | 403 | no | Approval cannot be used |
+| [`identity.approval_not_found`](identity.approval_not_found.md) | `not_found` | 404 | no | No such approval request |
+| [`identity.approval_not_pending`](identity.approval_not_pending.md) | `conflict` | 409 | no | Approval request is already settled |
+| [`identity.too_many_approvals`](identity.too_many_approvals.md) | `rate_limited` | 429 | yes | Too many pending approval requests |
+| [`identity.session_required`](identity.session_required.md) | `forbidden` | 403 | no | Sign in on the website for this |
 | [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
 | [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |

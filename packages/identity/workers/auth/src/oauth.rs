@@ -37,7 +37,7 @@ pub fn resource(env: &Env) -> String {
     edge::var(env, "MCP_RESOURCE").unwrap_or_else(|| "http://127.0.0.1:8792/mcp".into())
 }
 
-fn web_origin(env: &Env) -> String {
+pub fn web_origin(env: &Env) -> String {
     edge::var(env, "WEB_ORIGIN").unwrap_or_else(|| "http://127.0.0.1:3000".into())
 }
 
@@ -70,7 +70,7 @@ pub struct Client {
     /// That says where the app is hosted, not who runs it: consent shows the
     /// host, and a self-registered (`dcr`) app is shown as unverified.
     pub verified: bool,
-    /// `dcr` or `cimd`.
+    /// `dcr`, `cimd` or `first_party` (the Snapfzz CLI).
     pub kind: String,
 }
 
@@ -160,6 +160,9 @@ async fn fetch_cimd(env: &Env, client_id: &str) -> Result<Client, ApiError> {
 /// not be able to make us fetch a URL or store a row (M3). A client metadata
 /// URL is known once a signed-in person has started an authorization with it.
 pub async fn known_client(env: &Env, client_id: &str) -> Result<Client, ApiError> {
+    if client_id == o::CLI_CLIENT_ID {
+        return Ok(cli_client());
+    }
     if client_id.is_empty() || client_id.len() > 300 {
         return Err(ApiError::of(&OAUTH_INVALID_CLIENT));
     }
@@ -176,6 +179,9 @@ pub async fn client(env: &Env, client_id: &str) -> Result<Client, ApiError> {
     let unknown = || ApiError::of(&OAUTH_INVALID_CLIENT);
     if client_id.is_empty() || client_id.len() > 300 {
         return Err(unknown());
+    }
+    if client_id == o::CLI_CLIENT_ID {
+        return Ok(cli_client());
     }
     let stored = stored_client(env, client_id).await?;
     if !client_id.starts_with("https://") {
@@ -253,6 +259,17 @@ pub struct AuthParams {
     pub resource: Option<String>,
 }
 
+/// The built-in first-party CLI client (ADR-036).
+fn cli_client() -> Client {
+    Client {
+        id: o::CLI_CLIENT_ID.into(),
+        name: o::CLI_CLIENT_NAME.into(),
+        redirect_uris: vec![o::CLI_REDIRECT_URI.into()],
+        verified: true,
+        kind: "first_party".into(),
+    }
+}
+
 /// Everything checked about an authorization request.
 struct Checked {
     client: Client,
@@ -299,6 +316,13 @@ async fn check(env: &Env, p: &AuthParams) -> Result<Checked, ApiError> {
         ));
     }
     let scopes = o::parse_scopes(&p.scope)?;
+    if !o::scopes_allowed(&scopes, &client.id) {
+        return Err(ApiError::new(
+            &snapfzz_identity_core::errors::OAUTH_INVALID_SCOPE,
+            "Only the Snapfzz CLI can ask for the console scope.",
+        )
+        .with_field("scope"));
+    }
     Ok(Checked { client, scopes })
 }
 

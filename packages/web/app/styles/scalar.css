@@ -62,3 +62,9 @@
 .snapfzz-scalar .introduction-section { padding-top: 24px; padding-bottom: 0; }
 .snapfzz-scalar .introduction-section .section-columns { display: block; }
 .snapfzz-scalar .introduction-card { max-width: none; }
+
+/* No sticky panels: the request and response examples scroll with the page. */
+.snapfzz-scalar .sticky-cards,
+.snapfzz-scalar .examples,
+.snapfzz-scalar .endpoints-card,
+.snapfzz-scalar .t-doc__header { position: static !important; top: auto !important; }

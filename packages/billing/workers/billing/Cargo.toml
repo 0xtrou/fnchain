@@ -15,6 +15,8 @@ snapfzz-shared-core.workspace = true
 snapfzz-shared-edge.workspace = true
 snapfzz-security-edge.workspace = true
 snapfzz-billing-core.workspace = true
+# Approval errors keep their identity codes when billing forwards them (ADR-036).
+snapfzz-identity-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

@@ -73,6 +73,30 @@ snapfzz_shared_core::errors! {
         title: "No such passkey",
         description: "The passkey does not exist on this account.",
         fix: "List your passkeys and use one of those ids.";
+    APPROVAL_REQUIRED = "identity.approval_required", Forbidden, retryable: false, since: "0.1.0",
+        title: "Approval required",
+        description: "This change came from the Snapfzz CLI and needs your approval on the website first. The CLI files the request and waits for you.",
+        fix: "Run the command again and approve the request on the page it opens, or approve it under Approvals in the console.";
+    APPROVAL_INVALID = "identity.approval_invalid", Forbidden, retryable: false, since: "0.1.0",
+        title: "Approval cannot be used",
+        description: "The approval is not approved yet, was denied, expired, was already used, or was for a different change.",
+        fix: "File a new request for exactly this change and approve it.";
+    APPROVAL_NOT_FOUND = "identity.approval_not_found", NotFound, retryable: false, since: "0.1.0",
+        title: "No such approval request",
+        description: "The approval request does not exist on this account.",
+        fix: "List your approval requests and use one of those ids.";
+    APPROVAL_NOT_PENDING = "identity.approval_not_pending", Conflict, retryable: false, since: "0.1.0",
+        title: "Approval request is already settled",
+        description: "The request was already approved, denied, used, cancelled, or it expired.",
+        fix: "File a new request if you still want the change.";
+    TOO_MANY_APPROVALS = "identity.too_many_approvals", RateLimited, retryable: true, since: "0.1.0",
+        title: "Too many pending approval requests",
+        description: "An account can have at most 20 pending approval requests.",
+        fix: "Approve, deny or cancel the pending requests, or wait 10 minutes for them to expire.";
+    SESSION_REQUIRED = "identity.session_required", Forbidden, retryable: false, since: "0.1.0",
+        title: "Sign in on the website for this",
+        description: "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",
+        fix: "Open the console in your browser and do it there.";
 }
 
 /// Most active keys per account.
