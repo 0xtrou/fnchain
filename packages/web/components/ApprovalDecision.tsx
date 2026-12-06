@@ -19,12 +19,12 @@ export function ApprovalDecision({ id }: { id: string }) {
   }
 
   return (
-    <div className="stack" style={{ gap: 12 }}>
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <div className="row" style={{ gap: 8 }}>
-        <button type="button" className="btn" onClick={() => go("deny")} disabled={pending}>{pending && choice === "deny" ? "Denying…" : "Deny"}</button>
+    <>
+      {error && <p className="auth-err" role="alert">{error}</p>}
+      <div className="auth-actions">
         <button type="button" className="btn dark" onClick={() => go("approve")} disabled={pending}>{pending && choice === "approve" ? "Approving…" : "Approve"}</button>
+        <button type="button" className="auth-quiet" onClick={() => go("deny")} disabled={pending}>{pending && choice === "deny" ? "Denying…" : "Deny"}</button>
       </div>
-    </div>
+    </>
   );
 }

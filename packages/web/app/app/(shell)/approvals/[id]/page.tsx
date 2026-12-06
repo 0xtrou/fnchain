@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ApprovalDecision } from "@/components/ApprovalDecision";
+import { AuthDetails } from "@/components/AuthCard";
 import { withSession } from "@/lib/api";
 import { actionLabel, payloadRows, STATUS_LABELS } from "@/lib/approvals";
 import { formatIsoDay } from "@/lib/pricing";
@@ -23,17 +24,16 @@ export default async function ApprovalPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <div className="page-head">
-        <div><h1>{actionLabel(a)}</h1><p>Asked from {a.connection.name ?? "the Snapfzz CLI"} on {formatIsoDay(a.created_at)}.</p></div>
+        <div><h1>{actionLabel(a)}</h1><p>From {a.connection.name ?? "the Snapfzz CLI"} · {formatIsoDay(a.created_at)}</p></div>
         <Link className="btn sm" href="/app/approvals">All requests</Link>
       </div>
-      <section className="card panel" style={{ padding: 24, maxWidth: 640 }}>
-        <div className="row" style={{ gap: 10, alignItems: "center" }}>
+      <section className="card auth-card appr-card">
+        <div className="auth-head">
           <span className={`badge ${status.tone}`}>{status.label}</span>
-          <span className="faint mono" style={{ fontSize: 13 }}>{a.id}</span>
+          <p className="appr-summary">{a.summary}</p>
         </div>
-        <p style={{ fontSize: 17, margin: "16px 0" }}>{a.summary}</p>
         {rows.length > 0 && (
-          <dl className="facts" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
+          <dl className="appr-facts">
             {rows.map(([k, v]) => (
               <div key={k}><dt>{k}</dt><dd className="mono">{v}</dd></div>
             ))}
@@ -41,14 +41,18 @@ export default async function ApprovalPage({ params }: { params: Promise<{ id: s
         )}
         {a.status === "pending" ? (
           <>
-            <p className="notice" role="note" style={{ margin: "16px 0" }}>
-              Approve only if you ran this command yourself. The CLI can then make exactly this change, once, within 10 minutes.
-            </p>
+            <p className="auth-note appr-note" role="note">Approve only if you ran this command yourself.</p>
             <ApprovalDecision id={a.id} />
           </>
         ) : (
-          <p className="muted" style={{ marginTop: 16 }}>{NEXT_STEP[a.status]}</p>
+          <p className="auth-note appr-note">{NEXT_STEP[a.status]}</p>
         )}
+        <AuthDetails>
+          <ul>
+            <li>An approval lets the CLI make exactly this change, once, within 10 minutes.</li>
+            <li>Request <span className="mono">{a.id}</span></li>
+          </ul>
+        </AuthDetails>
       </section>
     </>
   );
