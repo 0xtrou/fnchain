@@ -69,15 +69,13 @@ export default async function HomePage() {
       <JsonLd data={[organization(), webSite(), softwareApplication(), faqPage(faq)]} />
       <section className="wrap hero">
         <div className="hero-copy">
-          <ProductHuntBadge />
           <Link className="pill" href="/catalog">
             <span className="dot-ok" />
             Live: {stats.live} {liveNames} APIs and an MCP server
           </Link>
-          <h1 className="h1">Blockchain transactions, decoded, built and verified in one call.</h1>
+          <h1 className="h1">On-chain work in one call.</h1>
           <p className="lead">
-            Snapfzz turns on-chain work into small APIs with one JSON input and one JSON output. Call them over HTTP, or connect your agent and let it find the
-            right one. A failed call costs nothing.
+            Small APIs with one JSON input and one JSON output. Call them over HTTP, or connect your agent and let it find the right one.
           </p>
           <div className="cta-row">
             <Link className="btn dark" href="/signin" prefetch={false}>
@@ -87,7 +85,10 @@ export default async function HomePage() {
               Connect an agent
             </Link>
           </div>
-          <InstallPrompt />
+          <p className="hero-meta">
+            {stats.live} live APIs · {liveNames} · MCP server and CLI · Failed calls are free
+          </p>
+          <ProductHuntBadge />
         </div>
         <HeroVideo />
       </section>
@@ -108,9 +109,13 @@ export default async function HomePage() {
             headers={headers}
             reply={demoReply}
           />
-          <p className="muted hero-demo-note">
-            Works with Claude, Claude Code, ChatGPT, Codex, Grok Build, VS Code, Gemini CLI, Goose and other MCP clients.
-          </p>
+          <div className="demo-connect">
+            <div>
+              <strong>Connect your agent</strong>
+              <p className="muted">Works with Claude, Claude Code, ChatGPT, Codex, Grok Build, VS Code, Gemini CLI, Goose and other MCP clients.</p>
+            </div>
+            <InstallPrompt />
+          </div>
         </div>
       </section>
 
