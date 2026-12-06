@@ -98,7 +98,7 @@ flowchart LR
 ### 2.5 Assumptions and dependencies
 - Paid RPC providers exist for each chain (at least two per chain for failover).
 - Card payments go through a merchant of record, Polar first ([ADR-011](../../adrs/ADR-011-payments-polar-and-stablecoins.md)); stablecoin payments (USDT/USDC) are supported from day one.
-- The salt and vanity tools run locally in the CLI and are free, so no GPU provider is integrated for them ([ADR-040](../../adrs/ADR-040-salt-and-vanity-tools-run-locally.md), DEC-059). A GPU provider for ZK proving is open (DEC-061).
+- The salt and vanity tools run locally in the CLI and are free, so no GPU provider is integrated for them ([ADR-040](../../adrs/ADR-040-salt-and-vanity-tools-run-locally.md), DEC-059). ZK proving also runs locally and free ([ADR-041](../../adrs/ADR-041-every-gpu-tool-in-the-cli-listed-as-free.md), DEC-062).
 
 ---
 
@@ -331,7 +331,7 @@ Header `X-Snapfzz-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 | 1. MVP APIs + agent path | Section 3.3 set, plans + billing, benefits, gacha, TS SDK, docs; MCP server, LLM search, CLI, `llms.txt` ([ADR-012](../../adrs/ADR-012-agent-first-mcp-and-llm-search.md)) | 16 APIs live with golden vectors; first paying customers |
 | 2. Jobs | Queues/Workflows, uploads, webhooks, Browser Run (PDF), Containers; ledger/tax, Merkle, compile, NFT preview | Job APIs with refund on failure, webhook retries |
 | 3. Agents | x402 pay per call, MCP OAuth polish | An agent without an account can pay per call |
-| 4. GPU and ZK | Local salt and vanity runner in the CLI (ADR-040), zkLogin prover, ZK proving (hosted GPU and quotes only if DEC-061 asks for them) | Salt tools run from the CLI; ZK proving decided |
+| 4. GPU and ZK | Local runners in the CLI for the salt, vanity and ZK proving tools, free and listed as free (ADR-040, ADR-041), zkLogin prover | The GPU tools run from the CLI; docs and marketing list them as free |
 | 5. Breadth | Remaining catalog APIs by volume rank | Catalog coverage ≥ 80% |
 
 ---
