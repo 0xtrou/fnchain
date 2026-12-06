@@ -29,7 +29,7 @@ body:has(.oe_login_form) {
 
 // Snapfzz logo instead of the company logo
 .card:has(.oe_login_form) img[src*="company_logo"] {
-    content: url("/snapfzz_theme/static/src/img/snapfzz-api-lockup-light.svg");
+    content: url("/snapfzz_theme/static/src/img/snapfzz-api-lockup-light.svg?v=2");
     height: 36px;
     width: auto;
     max-width: 100%;
