@@ -14,7 +14,7 @@ const icons: Record<string, string> = {
   ton_payout_10k: "M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z",
   zklogin_2k: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
   tax_report: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5",
-  vanity_easy: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6Z",
+  credits_bonus_5: "M5 19 19 5M7 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z",
   rate_x2: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
   rollover_3m: "M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5",
   x402_no_markup: "M3 12V3h9l9 9-9 9-9-9ZM7.5 7.5h.01",

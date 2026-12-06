@@ -82,18 +82,16 @@
       }
     },
     {
-      "id": "vanity_easy",
-      "name": "Vanity address",
-      "description": "One easy vanity address a month",
-      "name_vi": "Địa chỉ đẹp",
-      "description_vi": "1 địa chỉ mức dễ mỗi tháng",
-      "list_value_usd_month": 19,
+      "id": "credits_bonus_5",
+      "name": "+5% credits",
+      "description": "Each monthly grant has 5% more credits",
+      "name_vi": "+5% credit",
+      "description_vi": "Mỗi tháng nhận thêm 5% credit",
+      "list_value_usd_month": 10,
       "min_plan": "lite",
       "effect": {
-        "type": "monthly_free_calls",
-        "api": "multi.vanity.address",
-        "calls": 1,
-        "max_difficulty": "easy"
+        "type": "monthly_credits_bonus",
+        "percent": 5
       }
     },
     {

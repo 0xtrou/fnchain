@@ -134,17 +134,14 @@
       }
     },
     {
-      "id": "vanity_medium",
+      "id": "credits_bonus_25_month",
       "rarity": "epic",
-      "name": "1 vanity contract address (medium)",
-      "name_vi": "1 địa chỉ contract đẹp (mức vừa)",
+      "name": "+25% credits this month",
+      "name_vi": "+25% credit tháng này",
       "effect": {
-        "type": "free_jobs",
-        "api": "evm.create2.salt",
-        "jobs": 1,
-        "max_difficulty": "medium"
-      },
-      "list_value_usd": 79
+        "type": "credits_pct",
+        "value": 0.25
+      }
     },
     {
       "id": "merkle_1",
