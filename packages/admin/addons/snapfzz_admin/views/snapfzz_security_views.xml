@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Bans (ADR-033): adding or removing one here calls the platform first. -->
+  <record id="view_snapfzz_security_ban_list" model="ir.ui.view">
+    <field name="name">snapfzz.security.ban.list</field>
+    <field name="model">snapfzz.security.ban</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="banned_at"/>
+        <field name="kind" widget="badge"/>
+        <field name="value"/>
+        <field name="note"/>
+        <field name="created_by"/>
+        <field name="external_id" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_security_ban_form" model="ir.ui.view">
+    <field name="name">snapfzz.security.ban.form</field>
+    <field name="model">snapfzz.security.ban</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <group>
+              <field name="kind" readonly="external_id"/>
+              <field name="value" readonly="external_id"/>
+              <field name="note" readonly="external_id"/>
+            </group>
+            <group>
+              <field name="created_by"/>
+              <field name="banned_at"/>
+              <field name="external_id"/>
+            </group>
+          </group>
+          <p class="text-muted">An IP or fingerprint ban answers 403 on every Snapfzz host. A fingerprint ban applies only to clients that are not browser-like. Email, domain and account bans refuse sign-in; an account ban also refuses API and MCP calls. The edge picks up a change within about two minutes.</p>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_security_ban_search" model="ir.ui.view">
+    <field name="name">snapfzz.security.ban.search</field>
+    <field name="model">snapfzz.security.ban</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="value"/>
+        <field name="note"/>
+        <field name="created_by"/>
+        <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_snapfzz_security_ban" model="ir.actions.act_window">
+    <field name="name">Bans</field>
+    <field name="res_model">snapfzz.security.ban</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <!-- Watch events: what the edge guard refused and recorded. -->
+  <record id="view_snapfzz_security_event_list" model="ir.ui.view">
+    <field name="name">snapfzz.security.event.list</field>
+    <field name="model">snapfzz.security.event</field>
+    <field name="arch" type="xml">
+      <list create="0" delete="0" decoration-muted="cross_site" decoration-danger="ban_candidate">
+        <field name="seen_at"/>
+        <field name="surface" widget="badge"/>
+        <field name="kind" widget="badge"/>
+        <field name="signature_id"/>
+        <field name="ip"/>
+        <field name="as_organization"/>
+        <field name="country"/>
+        <field name="fp" optional="hide"/>
+        <field name="status"/>
+        <field name="path"/>
+        <field name="ban_candidate" optional="show"/>
+        <field name="cross_site" optional="hide"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_security_event_form" model="ir.ui.view">
+    <field name="name">snapfzz.security.event.form</field>
+    <field name="model">snapfzz.security.event</field>
+    <field name="arch" type="xml">
+      <form create="0" delete="0" edit="0">
+        <header>
+          <button name="action_ban_ip" string="Ban this IP" type="object" class="btn-primary" invisible="ip_banned or cross_site" confirm="Ban this IP on every Snapfzz host?"/>
+          <button name="action_ban_fp" string="Ban this fingerprint" type="object" invisible="fp_banned or browser_like or cross_site" confirm="Ban this client fingerprint on every Snapfzz host?"/>
+          <button name="action_open_same_ip" string="Events from this IP" type="object"/>
+        </header>
+        <sheet>
+          <group>
+            <group string="Request">
+              <field name="seen_at"/>
+              <field name="surface"/>
+              <field name="kind"/>
+              <field name="signature_id"/>
+              <field name="signature_label"/>
+              <field name="method"/>
+              <field name="path"/>
+              <field name="status"/>
+            </group>
+            <group string="Client">
+              <field name="ip"/>
+              <field name="ip_banned"/>
+              <field name="fp"/>
+              <field name="fp_banned"/>
+              <field name="browser_like"/>
+              <field name="ban_candidate"/>
+              <field name="cross_site"/>
+            </group>
+            <group string="Network">
+              <field name="asn"/>
+              <field name="as_organization"/>
+              <field name="country"/>
+              <field name="city"/>
+              <field name="colo"/>
+            </group>
+          </group>
+          <separator string="Fingerprint components"/>
+          <field name="components" nolabel="1"/>
+          <separator string="Headers"/>
+          <field name="headers" nolabel="1"/>
+        </sheet>
+      </form>
+    </field>
+  </record>
+
+  <record id="view_snapfzz_security_event_search" model="ir.ui.view">
+    <field name="name">snapfzz.security.event.search</field>
+    <field name="model">snapfzz.security.event</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="ip"/>
+        <field name="fp"/>
+        <field name="signature_id"/>
+        <field name="as_organization"/>
+        <field name="path"/>
+        <filter name="candidates" string="Ban candidates" domain="[('ban_candidate', '=', True)]"/>
+        <filter name="not_cross_site" string="Not cross-site" domain="[('cross_site', '=', False)]"/>
+        <separator/>
+        <filter name="severe" string="Severe" domain="[('kind', '=', 'severe')]"/>
+        <filter name="burst" string="Burst" domain="[('kind', '=', 'burst')]"/>
+        <separator/>
+        <filter name="by_ip" string="IP" context="{'group_by': 'ip'}"/>
+        <filter name="by_fp" string="Fingerprint" context="{'group_by': 'fp'}"/>
+        <filter name="by_network" string="Network" context="{'group_by': 'as_organization'}"/>
+        <filter name="by_signature" string="Signature" context="{'group_by': 'signature_id'}"/>
+        <filter name="by_surface" string="Host" context="{'group_by': 'surface'}"/>
+        <filter name="by_day" string="Day" context="{'group_by': 'seen_at:day'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_snapfzz_security_event" model="ir.actions.act_window">
+    <field name="name">Watch events</field>
+    <field name="res_model">snapfzz.security.event</field>
+    <field name="view_mode">list,form</field>
+    <field name="context">{'search_default_not_cross_site': 1}</field>
+  </record>
+
+  <!-- The owner's switches. -->
+  <record id="view_snapfzz_security_settings_form" model="ir.ui.view">
+    <field name="name">snapfzz.security.settings.form</field>
+    <field name="model">snapfzz.security.settings</field>
+    <field name="arch" type="xml">
+      <form>
+        <group>
+          <field name="hard_ban"/>
+          <field name="auto_watch"/>
+          <field name="updated_by"/>
+        </group>
+        <footer>
+          <button name="action_save" string="Save" type="object" class="btn-primary"/>
+          <button string="Cancel" special="cancel"/>
+        </footer>
+      </form>
+    </field>
+  </record>
+
+  <record id="action_snapfzz_security_settings" model="ir.actions.act_window">
+    <field name="name">Security settings</field>
+    <field name="res_model">snapfzz.security.settings</field>
+    <field name="view_mode">form</field>
+    <field name="target">new</field>
+  </record>
+</odoo>
