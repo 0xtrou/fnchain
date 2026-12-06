@@ -1,4 +1,4 @@
-# snapfzz CLI reference (0.1.2)
+# snapfzz CLI reference (0.1.3)
 
 <!-- Generated from the command registry by packages/cli/scripts/docs.ts. Do not edit: run `bun run docs:build`. -->
 

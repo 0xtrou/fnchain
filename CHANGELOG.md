@@ -2,6 +2,22 @@
 
 One version for the whole Snapfzz app: the Workers, the web app, the console addons and `@snapfzz/cli` (DEC-057, ADR-039). Written by `scripts/release.ts` from the conventional commits since the last `v*` tag.
 
+## 0.1.3 (2026-12-06)
+
+### Features
+
+- **web**: hero balanced like a two-column landing, agent prompt joined to the demo (9dac4f5)
+- **web**: simplify approval list and approval card (11798d8)
+- **web**: simplify sign-in, consent and device screens (70c13ce)
+- **web**: launch video in the home hero, two columns with the text on the left (20e3a15)
+- **util**: redraw the fund flow as cards joined by chain-coloured bands (9684af5)
+- **util**: the invoice API makes a payment request with a lighter notice and a balanced page (be6d1b1)
+
+### Fixes
+
+- **util**: From and Bill to are two equal cells across the invoice row (f8b6689)
+- **util**: the invoice is a standard invoice again, with aligned From and Bill to blocks (25a0242)
+
 ## 0.1.2 (2026-12-06)
 
 ### Features

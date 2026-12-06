@@ -1,6 +1,6 @@
 # Pricing reference
 
-<!-- Generated from code by snapfzz-docs 0.1.2 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.3 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 From `packages/pricing/*.json` (version `42b3c96ef28e`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
 
