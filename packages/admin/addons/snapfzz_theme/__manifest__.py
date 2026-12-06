@@ -1,6 +1,6 @@
 {
     "name": "Snapfzz Theme",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Hidden/Tools",
     "summary": "Snapfzz colors, Geist font, logo and sign-in page for the Odoo back office",
     "description": "Light theme that matches the Snapfzz site and console: ink and lime brand colors, Geist fonts, white navbar with the Snapfzz mark, a centered sign-in card and the browser title Snapfzz Admin.",

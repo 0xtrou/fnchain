@@ -1,6 +1,6 @@
 {
     "name": "Snapfzz Secrets",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Administration",
     "summary": "See and set the secrets of every Snapfzz Worker through the Cloudflare API",
     "description": "Lists each Cloudflare Worker with the secrets deploy/production.json says it needs, shows which are missing, and sets a secret on every Worker that uses it. Values are never stored or shown: Cloudflare returns names only.",
