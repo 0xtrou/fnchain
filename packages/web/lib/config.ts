@@ -55,7 +55,7 @@ export type BenefitConfig = {
 };
 
 /** Benefit effect types the server implements. Others are shown as "Coming soon" and cannot be picked. */
-export const PICKABLE_EFFECTS = ["free_apis", "credits_multiplier", "rate_multiplier", "monthly_free_calls", "rollover"];
+export const PICKABLE_EFFECTS = ["free_apis", "credits_multiplier", "rate_multiplier", "rollover"];
 export const isPickable = (b: BenefitConfig) => PICKABLE_EFFECTS.includes(b.effect.type);
 
 export type RarityConfig = { id: string; name: string; weight: number; color: string };

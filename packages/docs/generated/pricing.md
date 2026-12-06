@@ -36,14 +36,14 @@ Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100 credits a month, 10 
 | Unlimited PnL cards | lite | yes |
 | Wallet ×2 | lite | yes |
 | TON payouts 10k | lite | not yet |
-| 2,000 zkLogin proofs | lite | yes |
-| Tax report | lite | yes |
-| Vanity address | lite | yes |
+| 2,000 zkLogin proofs | lite | not yet |
+| Tax report | lite | not yet |
+| Vanity address | lite | not yet |
 | Rate limit ×2 | lite | yes |
 | Keep unused credits 3 months | lite | yes |
 | No agent markup | lite | not yet |
 | 30-day logs and retries | lite | not yet |
-| Merkle distribution | pro | yes |
+| Merkle distribution | pro | not yet |
 | Priority queue | pro | not yet |
 | White-label cards | pro | not yet |
 | Dedicated engineer | max | not yet |

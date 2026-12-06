@@ -1,14 +1,14 @@
 /* Status page (/status) and the landing uptime strip (components/UptimeStrip.tsx). Status colours only:
-   --ok for days and parts without failures, --warn for failed checks, --bad for incidents; grey is no data. */
-:root { --st-none: color-mix(in srgb, var(--ink) 9%, var(--bg)); }
-:root[data-theme="dark"] { --st-none: color-mix(in srgb, var(--ink) 14%, var(--bg)); }
+   green (--ok-fill) for days and parts without failures, amber (--warn-fill) for failed checks, red (--bad-fill)
+   for incidents, grey (--none-fill) for no data. Text uses the matching AA tone (--ok, --warn, --bad). */
+:root { --st-none: var(--none-fill); }
 .st-page { max-width: 1040px; padding-top: 64px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 24px; }
 .st-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
 .st-title { font-size: 48px; line-height: 54px; }
 .st-head .lead { max-width: 640px; }
 
 .st-dot { --c: var(--faint); width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c); color: var(--c); }
-.st-dot.operational { --c: var(--ok); } .st-dot.degraded { --c: var(--warn); } .st-dot.down { --c: var(--bad); }
+.st-dot.operational { --c: var(--ok-fill); } .st-dot.degraded { --c: var(--warn-fill); } .st-dot.down { --c: var(--bad-fill); }
 .st-dot.unknown, .st-dot.ended { --c: var(--faint); }
 .st-dot.operational, .st-dot.down { animation: st-pulse 2.4s var(--ease, ease-out) infinite; }
 @keyframes st-pulse {
@@ -16,11 +16,13 @@
   70%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 0%, transparent); }
 }
 
-.st-banner { --c: var(--faint); display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-color: color-mix(in srgb, var(--c) 35%, var(--line)); background: color-mix(in srgb, var(--c) 5%, var(--card)); }
-.st-banner.operational { --c: var(--ok); } .st-banner.degraded { --c: var(--warn); } .st-banner.down { --c: var(--bad); }
+.st-banner { --c: var(--faint); display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-color: color-mix(in srgb, var(--c) 35%, var(--line)); background: color-mix(in srgb, var(--c) 8%, var(--card)); }
+.st-banner.operational { --c: var(--ok-fill); } .st-banner.degraded { --c: var(--warn-fill); } .st-banner.down { --c: var(--bad-fill); }
+.st-banner.operational .st-banner-title { color: var(--ok); } .st-banner.degraded .st-banner-title { color: var(--warn); }
+.st-banner.down .st-banner-title { color: var(--bad); }
 .st-banner-title { font-size: 18px; line-height: 26px; font-weight: 600; }
 .st-banner .muted { font-size: 14px; }
-.st-mock { border-color: var(--warn); }
+.st-mock { border-color: var(--warn-fill); }
 .st-mock-tag { font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--warn); color: var(--warn); }
 
 .st-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -49,11 +51,11 @@
 .st-bar { --tone: var(--st-none); position: relative; flex: 1; min-width: 0; border-radius: 2px; background: var(--tone); outline: none; transform-origin: bottom;
   animation: st-grow 360ms var(--ease, ease-out) backwards; animation-delay: calc(var(--i, 0) * 4ms); transition: filter var(--t-fast, 120ms) var(--ease, ease-out); }
 .st-bars > .st-bar.sk { flex: 1; border-radius: 2px; animation: none; }
-.st-bar.ok { --tone: color-mix(in srgb, var(--ok) 72%, var(--bg)); }
-.st-bar.warn { --tone: var(--warn); }
-.st-bar.bad { --tone: var(--bad); }
-.st-key.ok { background: color-mix(in srgb, var(--ok) 72%, var(--bg)); } .st-key.warn { background: var(--warn); }
-.st-key.bad { background: var(--bad); } .st-key.none { background: var(--st-none); }
+.st-bar.ok { --tone: var(--ok-fill); }
+.st-bar.warn { --tone: var(--warn-fill); }
+.st-bar.bad { --tone: var(--bad-fill); }
+.st-key.ok { background: var(--ok-fill); } .st-key.warn { background: var(--warn-fill); }
+.st-key.bad { background: var(--bad-fill); } .st-key.none { background: var(--st-none); }
 .st-bar:hover, .st-bar:focus { filter: brightness(1.15) saturate(1.1); }
 :root[data-theme="dark"] .st-bar:hover, :root[data-theme="dark"] .st-bar:focus { filter: brightness(1.25); }
 .st-bar.none:hover, .st-bar.none:focus { background: color-mix(in srgb, var(--ink) 18%, var(--bg)); }

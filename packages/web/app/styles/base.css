@@ -3,7 +3,15 @@
   --bg: #ffffff; --bg2: #fafafa; --bg3: #f2f2f2; --card: #ffffff;
   --line: #eaeaea; --line2: #d4d4d4;
   --ink: #0a0a0a; --on-ink: #ffffff; --muted: #5c5c5c; --faint: #6b6b6b;
-  --brand: #ff9900; --ok: #c2410c; --bad: #b91c1c; --warn: #854d0e;
+  --brand: #ff9900;
+  /* Status palette. Text tones meet WCAG AA (4.5:1) on --bg and --bg3; fills are for dots, bars and keys.
+     ok: success, up, paid. warn: degraded, failed check, pending. bad: down, error, revoked.
+     info: maintenance, in progress. none: no data. */
+  --ok: #166534; --ok-fill: #22c55e;
+  --warn: #854d0e; --warn-fill: #f59e0b;
+  --bad: #b91c1c; --bad-fill: #ef4444;
+  --info: #1d4ed8; --info-fill: #3b82f6;
+  --none-fill: #e5e5e5;
   --band: #0a0a0a; --code: #0a0a0a;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -13,7 +21,11 @@
   --bg: #0a0a0a; --bg2: #111111; --bg3: #1c1c1c; --card: #111111;
   --line: #232323; --line2: #363636;
   --ink: #ededed; --on-ink: #0a0a0a; --muted: #a1a1a1; --faint: #8a8a8a;
-  --ok: #ff9900; --bad: #f87171; --warn: #facc15;
+  --ok: #4ade80; --ok-fill: #22c55e;
+  --warn: #fbbf24; --warn-fill: #f59e0b;
+  --bad: #f87171; --bad-fill: #ef4444;
+  --info: #60a5fa; --info-fill: #3b82f6;
+  --none-fill: #2a2a2a;
   --band: #161616; --code: #161616;
   color-scheme: dark;
 }
@@ -93,7 +105,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: 12px; font-weight: 500; background: var(--bg3); color: var(--muted);
 }
 .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); }
+.badge.ok, .badge.warn, .badge.bad, .badge.info { background: color-mix(in srgb, currentColor 12%, var(--bg)); }
+.badge.ok { color: var(--ok); } .badge.warn { color: var(--warn); } .badge.bad { color: var(--bad); } .badge.info { color: var(--info); }
+.badge.ok::before { background: var(--ok-fill); } .badge.warn::before { background: var(--warn-fill); }
+.badge.bad::before { background: var(--bad-fill); } .badge.info::before { background: var(--info-fill); }
 .meter { display: block; width: 72px; height: 6px; border-radius: 9px; background: var(--bg3); overflow: hidden; }
 .meter > span { display: block; height: 100%; background: var(--ink); border-radius: 9px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
@@ -106,7 +121,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .input:focus-visible { outline-offset: 0; border-color: var(--ink); }
 .notice { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--bg2); font-size: 14px; }
-.notice.ok { border-color: var(--ok); } .notice.bad { border-color: var(--bad); }
+.notice.ok { border-color: var(--ok-fill); } .notice.bad { border-color: var(--bad-fill); }
 
 .theme-toggle {
   width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line2);
