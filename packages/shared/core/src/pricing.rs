@@ -101,6 +101,9 @@ pub enum BenefitEffect {
     MonthlyFreeCalls {
         api: String,
         calls: i64,
+        /// A free call is only used for a job up to this many rows (Merkle distribution).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_rows: Option<i64>,
     },
     MonthlyQuota {
         api: String,
@@ -124,21 +127,26 @@ pub enum BenefitEffect {
 
 impl BenefitEffect {
     /// Whether the server applies this effect today. Benefits whose effect is
-    /// not implemented are shown but cannot be picked. Monthly free calls stay off
-    /// until the APIs they name ship and a per-period grant exists (DEC-051).
+    /// not implemented are shown but cannot be picked. Monthly free calls are on
+    /// once the API they name ships (it has a released version in the catalog):
+    /// billing grants one free-call counter per period (DEC-051).
     pub fn implemented(&self) -> bool {
-        matches!(
-            self,
+        match self {
             BenefitEffect::FreeApis { .. }
-                | BenefitEffect::CreditsMultiplier { .. }
-                | BenefitEffect::RateMultiplier { .. }
-                | BenefitEffect::Rollover { .. }
-                // retention, x402 price, SLA and the engineer: read from the account settings
-                | BenefitEffect::RetentionDays { .. }
-                | BenefitEffect::X402PlanPrice
-                | BenefitEffect::Sla { .. }
-                | BenefitEffect::Service
-        )
+            | BenefitEffect::CreditsMultiplier { .. }
+            | BenefitEffect::RateMultiplier { .. }
+            | BenefitEffect::Rollover { .. }
+            | BenefitEffect::PriorityQueue
+            // retention, x402 price, SLA and the engineer: read from the account settings
+            | BenefitEffect::RetentionDays { .. }
+            | BenefitEffect::X402PlanPrice
+            | BenefitEffect::Sla { .. }
+            | BenefitEffect::Service => true,
+            BenefitEffect::MonthlyFreeCalls { api, .. } => crate::catalog::Catalog::get()
+                .api(api)
+                .is_some_and(|a| !a.versions.is_empty()),
+            _ => false,
+        }
     }
 }
 

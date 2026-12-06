@@ -3,7 +3,7 @@
 
 pub const ALLOW_METHODS: &str = "GET, POST, DELETE, OPTIONS";
 pub const ALLOW_HEADERS: &str =
-    "Authorization, Content-Type, Snapfzz-Version, X-Request-Id, Mcp-Session-Id";
+    "Authorization, Content-Type, Snapfzz-Version, Idempotency-Key, X-Request-Id, Mcp-Session-Id";
 pub const EXPOSE_HEADERS: &str = "X-Request-Id, X-Api-Version, X-Credits-Used, X-Credits-Remaining, \
 X-Feedback-Url, Deprecation, Sunset, Retry-After";
 pub const MAX_AGE_S: &str = "86400";

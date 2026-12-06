@@ -21,6 +21,7 @@ Last updated: 2026-12-06. GPU decision: no hosted GPU; every GPU tool (CREATE2, 
 - [Founder] **International market:** the product and the repo are in English (ADR-013).
 
 ## State
+- Jobs domain (`packages/jobs`, Worker `snapfzz-jobs-jobs`, port 8796): the four queued EVM APIs run on Queues in Rust with results in R2; the perks `priority_queue` and `monthly_free_calls` are on (MEM-042, internal-contracts §8.1). Not deployed: the queues, the R2 bucket and migration 0700 are created at deploy time.
 - Building the MVP (DEC-020): EVM first, full business flow. Branch `claude/gifted-goldberg-4y7db7`.
   - Done: the whole Phase 0 business flow, EVM first, in one PR ([#2](https://github.com/Gumpbox/gumpbox-api-platform/pull/2)):
     - shared core, edge helpers and the API engine (ADR-027);
@@ -103,8 +104,8 @@ Last updated: 2026-12-06. GPU decision: no hosted GPU; every GPU tool (CREATE2, 
 
 ## Chain heads
 - ADR: [ADR-041](adrs/ADR-041-every-gpu-tool-in-the-cli-listed-as-free.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-063](decisions/DEC-063-no-cloud-spend-for-the-local-tools.md). Open: DEC-001, DEC-004 to DEC-014, DEC-060 (DEC-003 is superseded by DEC-059, DEC-061 by DEC-062).
-- MEM: [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-029](memory/MEM-029-own-limiter-replaces-rate-limiting-binding.md), [MEM-030](memory/MEM-030-mcpfs-client-behaviour.md), [MEM-031](memory/MEM-031-url-state-without-usesearchparams.md), [MEM-032](memory/MEM-032-cloudflare-worker-secrets-api.md), [MEM-033](memory/MEM-033-credential-stores-in-ci.md), [MEM-034](memory/MEM-034-forwarded-error-codes-need-the-registry.md), [MEM-035](memory/MEM-035-odoo-static-cache-and-detached-upgrades.md), [MEM-036](memory/MEM-036-vps-mcp-over-json-rpc-and-polar-prod-check.md), [MEM-037](memory/MEM-037-npm-staged-publish-and-tag-pushes.md), [MEM-038](memory/MEM-038-gpu-provider-research-salt-mining.md).
+- DEC: [DEC-065](decisions/DEC-065-container-apis-on-the-vps.md). Open: DEC-001, DEC-004 to DEC-014, DEC-060 (DEC-003 is superseded by DEC-059, DEC-061 by DEC-062).
+- MEM: [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-029](memory/MEM-029-own-limiter-replaces-rate-limiting-binding.md), [MEM-030](memory/MEM-030-mcpfs-client-behaviour.md), [MEM-031](memory/MEM-031-url-state-without-usesearchparams.md), [MEM-032](memory/MEM-032-cloudflare-worker-secrets-api.md), [MEM-033](memory/MEM-033-credential-stores-in-ci.md), [MEM-034](memory/MEM-034-forwarded-error-codes-need-the-registry.md), [MEM-035](memory/MEM-035-odoo-static-cache-and-detached-upgrades.md), [MEM-036](memory/MEM-036-vps-mcp-over-json-rpc-and-polar-prod-check.md), [MEM-037](memory/MEM-037-npm-staged-publish-and-tag-pushes.md), [MEM-038](memory/MEM-038-gpu-provider-research-salt-mining.md), [MEM-039](memory/MEM-039-evm-containers-on-the-vps-and-compiler-pins.md), [MEM-042](memory/MEM-042-jobs-on-queues-credits-held-until-the-end.md).
 
 ## Open decisions (founder)
 | DEC | Question |

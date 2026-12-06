@@ -18,7 +18,11 @@ Auth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. On
 - [evm.amm.quote](https://snapfzz.com/docs/apis/evm.amm.quote/v1.md): `POST /v1/evm/amm/quote`. Quote a constant-product swap. Versions: v1 beta; default 1.0.0.
 - [evm.route.split](https://snapfzz.com/docs/apis/evm.route.split/v1.md): `POST /v1/evm/route/split`. Split an order across constant-product pools. Versions: v1 stable; default 1.0.0.
 - [evm.liquidation.price](https://snapfzz.com/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. Versions: v1 beta; default 1.0.0.
+- [evm.lp.optimize](https://snapfzz.com/docs/apis/evm.lp.optimize/v1.md): `POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. Versions: v1 beta; default 1.0.0.
+- [evm.lp.backtest](https://snapfzz.com/docs/apis/evm.lp.backtest/v1.md): `POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. Versions: v1 beta; default 1.0.0.
 - [evm.contract.diagram](https://snapfzz.com/docs/apis/evm.contract.diagram/v1.md): `POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. Versions: v1 stable; default 1.0.0.
+- [evm.merkle.distribution](https://snapfzz.com/docs/apis/evm.merkle.distribution/v1.md): `POST /v1/evm/merkle/distribution`. Build a Merkle distribution with a proof for every wallet. Versions: v1 beta; default 1.0.0.
+- [evm.logs.export](https://snapfzz.com/docs/apis/evm.logs.export/v1.md): `POST /v1/evm/logs/export`. Export the decoded logs of an event to a dataset. Versions: v1 beta; default 1.0.0.
 - [evm.abi.sdk](https://snapfzz.com/docs/apis/evm.abi.sdk/v1.md): `POST /v1/evm/abi/sdk`. Turn an ABI into a typed TypeScript client. Versions: v1 stable; default 1.0.0.
 - [evm.abi.openapi](https://snapfzz.com/docs/apis/evm.abi.openapi/v1.md): `POST /v1/evm/abi/openapi`. Turn a contract ABI into an OpenAPI document. Versions: v1 stable; default 1.0.0.
 - [evm.natspec.docs](https://snapfzz.com/docs/apis/evm.natspec.docs/v1.md): `POST /v1/evm/natspec/docs`. Turn NatSpec into Markdown docs. Versions: v1 stable; default 1.0.0.

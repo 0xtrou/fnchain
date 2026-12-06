@@ -39,6 +39,7 @@ snapfzz-usage-core = { path = "packages/usage/core" }
 snapfzz-agents-core = { path = "packages/agents/core" }
 snapfzz-gateway-core = { path = "packages/gateway/core" }
 snapfzz-feedback-core = { path = "packages/feedback/core" }
+snapfzz-jobs-core = { path = "packages/jobs/core" }
 snapfzz-evm-core = { path = "packages/evm/core" }
 snapfzz-status-core = { path = "packages/status/core" }
 snapfzz-security-core = { path = "packages/security/core" }

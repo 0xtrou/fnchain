@@ -1,0 +1,482 @@
+[
+  {
+    "name": "eth-usdc-in-range-all-week",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "2000",
+          "volume": "0"
+        },
+        {
+          "price": "2012.5",
+          "volume": "180000"
+        },
+        {
+          "price": "1987.25",
+          "volume": "220000"
+        },
+        {
+          "price": "2030",
+          "volume": "150000"
+        },
+        {
+          "price": "2075.5",
+          "volume": "310000"
+        },
+        {
+          "price": "2041",
+          "volume": "90000"
+        },
+        {
+          "price": "1995.75",
+          "volume": "260000"
+        }
+      ],
+      "lower": "1900",
+      "upper": "2100",
+      "capital": "10000",
+      "fee_bps": 5,
+      "pool_depth": "5000000"
+    },
+    "output": {
+      "periods": 6,
+      "periods_in_range": 6,
+      "time_in_range": "1.00000000",
+      "capital": "10000.00000000",
+      "fees_earned": "45.30096754",
+      "final_value": "9989.40875544",
+      "hold_value": "9989.63742725",
+      "impermanent_loss": "-0.22867180",
+      "impermanent_loss_ratio": "-0.00002289",
+      "net_pnl": "34.70972298",
+      "net_pnl_ratio": "0.00347097",
+      "net_vs_hold": "45.07229574",
+      "final_token0": "2.54591993",
+      "final_token1": "4908.38905153",
+      "result_format": "csv",
+      "summary": "In range 6 of 6 periods; fees 45.30096754, impermanent loss -0.22867180, net 34.70972298."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,2000.00000000,1,10000.00000000,10000.00000000,0.00000000\n1,2012.50000000,1,10028.50827878,10030.47815516,6.73898691\n2,1987.25000000,1,9966.84984350,9968.91228174,14.97552646\n3,2030.00000000,1,10061.85022667,10073.14757239,20.59134888\n4,2075.50000000,1,10113.32880885,10184.08805717,32.19738189\n5,2041.00000000,1,10078.92460642,10099.96834893,35.56687534\n6,1995.75000000,1,9989.40875544,9989.63742725,45.30096754\n"
+  },
+  {
+    "name": "alone-in-the-pool",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "2000",
+          "volume": "0"
+        },
+        {
+          "price": "2012.5",
+          "volume": "180000"
+        },
+        {
+          "price": "1987.25",
+          "volume": "220000"
+        },
+        {
+          "price": "2030",
+          "volume": "150000"
+        },
+        {
+          "price": "2075.5",
+          "volume": "310000"
+        },
+        {
+          "price": "2041",
+          "volume": "90000"
+        },
+        {
+          "price": "1995.75",
+          "volume": "260000"
+        }
+      ],
+      "lower": "1900",
+      "upper": "2100",
+      "capital": "10000",
+      "fee_bps": 30
+    },
+    "output": {
+      "periods": 6,
+      "periods_in_range": 6,
+      "time_in_range": "1.00000000",
+      "capital": "10000.00000000",
+      "fees_earned": "3630.00000000",
+      "final_value": "9989.40875544",
+      "hold_value": "9989.63742725",
+      "impermanent_loss": "-0.22867180",
+      "impermanent_loss_ratio": "-0.00002289",
+      "net_pnl": "3619.40875544",
+      "net_pnl_ratio": "0.36194088",
+      "net_vs_hold": "3629.77132820",
+      "final_token0": "2.54591993",
+      "final_token1": "4908.38905153",
+      "result_format": "csv",
+      "summary": "In range 6 of 6 periods; fees 3630.00000000, impermanent loss -0.22867180, net 3619.40875544."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,2000.00000000,1,10000.00000000,10000.00000000,0.00000000\n1,2012.50000000,1,10028.50827878,10030.47815516,540.00000000\n2,1987.25000000,1,9966.84984350,9968.91228174,1200.00000000\n3,2030.00000000,1,10061.85022667,10073.14757239,1650.00000000\n4,2075.50000000,1,10113.32880885,10184.08805717,2580.00000000\n5,2041.00000000,1,10078.92460642,10099.96834893,2850.00000000\n6,1995.75000000,1,9989.40875544,9989.63742725,3630.00000000\n"
+  },
+  {
+    "name": "leaves-the-range-upwards",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "104",
+          "volume": "1000"
+        },
+        {
+          "price": "112",
+          "volume": "2500"
+        },
+        {
+          "price": "125",
+          "volume": "4000"
+        },
+        {
+          "price": "118",
+          "volume": "800"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "1000",
+      "fee_bps": 30,
+      "pool_depth": "50000"
+    },
+    "output": {
+      "periods": 4,
+      "periods_in_range": 1,
+      "time_in_range": "0.25000000",
+      "capital": "1000.00000000",
+      "fees_earned": "0.87048545",
+      "final_value": "1023.21248799",
+      "hold_value": "1085.60431140",
+      "impermanent_loss": "-62.39182341",
+      "impermanent_loss_ratio": "-0.05747197",
+      "net_pnl": "24.08297344",
+      "net_pnl_ratio": "0.02408297",
+      "net_vs_hold": "-61.52133796",
+      "final_token0": "0.00000000",
+      "final_token1": "1023.21248799",
+      "result_format": "csv",
+      "summary": "In range 1 of 4 periods; fees 0.87048545, impermanent loss -62.39182341, net 24.08297344."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,100.00000000,1,1000.00000000,1000.00000000,0.00000000\n1,104.00000000,1,1015.01522855,1019.02318031,0.87048545\n2,112.00000000,0,1023.21248799,1057.06954093,0.87048545\n3,125.00000000,0,1023.21248799,1118.89487695,0.87048545\n4,118.00000000,0,1023.21248799,1085.60431140,0.87048545\n"
+  },
+  {
+    "name": "leaves-the-range-downwards",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "96",
+          "volume": "1000"
+        },
+        {
+          "price": "88",
+          "volume": "2500"
+        },
+        {
+          "price": "79",
+          "volume": "4000"
+        },
+        {
+          "price": "84",
+          "volume": "800"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "1000",
+      "fee_bps": 30,
+      "pool_depth": "50000"
+    },
+    "output": {
+      "periods": 4,
+      "periods_in_range": 1,
+      "time_in_range": "0.25000000",
+      "capital": "1000.00000000",
+      "fees_earned": "0.87048545",
+      "final_value": "863.82848452",
+      "hold_value": "923.90727875",
+      "impermanent_loss": "-60.07879424",
+      "impermanent_loss_ratio": "-0.06502687",
+      "net_pnl": "-135.30103003",
+      "net_pnl_ratio": "-0.13530103",
+      "net_vs_hold": "-59.20830878",
+      "final_token0": "10.28367243",
+      "final_token1": "0.00000000",
+      "result_format": "csv",
+      "summary": "In range 1 of 4 periods; fees 0.87048545, impermanent loss -60.07879424, net -135.30103003."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,100.00000000,1,1000.00000000,1000.00000000,0.00000000\n1,96.00000000,1,976.80524466,980.97681969,0.87048545\n2,88.00000000,0,904.96317426,942.93045907,0.87048545\n3,79.00000000,0,812.41012234,900.12830337,0.87048545\n4,84.00000000,0,863.82848452,923.90727875,0.87048545\n"
+  },
+  {
+    "name": "enters-below-the-range-single-sided",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "80",
+          "volume": "0"
+        },
+        {
+          "price": "85",
+          "volume": "700"
+        },
+        {
+          "price": "95",
+          "volume": "900"
+        },
+        {
+          "price": "105",
+          "volume": "1200"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "2500",
+      "fee_bps": 100,
+      "pool_depth": "20000"
+    },
+    "output": {
+      "periods": 3,
+      "periods_in_range": 2,
+      "time_in_range": "0.66666667",
+      "capital": "2500.00000000",
+      "fees_earned": "15.44089598",
+      "final_value": "3092.11877399",
+      "hold_value": "3281.25000000",
+      "impermanent_loss": "-189.13122601",
+      "impermanent_loss_ratio": "-0.05763999",
+      "net_pnl": "607.55966997",
+      "net_pnl_ratio": "0.24302387",
+      "net_vs_hold": "-173.69033003",
+      "final_token0": "6.96781890",
+      "final_token1": "2360.49778985",
+      "result_format": "csv",
+      "summary": "In range 2 of 3 periods; fees 15.44089598, impermanent loss -189.13122601, net 607.55966997."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,80.00000000,0,2500.00000000,2500.00000000,0.00000000\n1,85.00000000,0,2656.25000000,2656.25000000,0.00000000\n2,95.00000000,1,2946.62827119,2968.75000000,6.61752685\n3,105.00000000,1,3092.11877399,3281.25000000,15.44089598\n"
+  },
+  {
+    "name": "full-range-matches-constant-product",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "200",
+          "volume": "0"
+        }
+      ],
+      "lower": "0.000001",
+      "upper": "100000000",
+      "capital": "1000",
+      "fee_bps": 30
+    },
+    "output": {
+      "periods": 1,
+      "periods_in_range": 1,
+      "time_in_range": "1.00000000",
+      "capital": "1000.00000000",
+      "fees_earned": "0.00000000",
+      "final_value": "1413.94123005",
+      "hold_value": "1499.77487618",
+      "impermanent_loss": "-85.83364613",
+      "impermanent_loss_ratio": "-0.05723102",
+      "net_pnl": "413.94123005",
+      "net_pnl_ratio": "0.41394123",
+      "net_vs_hold": "-85.83364613",
+      "final_token0": "3.53247677",
+      "final_token1": "707.44587642",
+      "result_format": "csv",
+      "summary": "In range 1 of 1 periods; fees 0.00000000, impermanent loss -85.83364613, net 413.94123005."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,100.00000000,1,1000.00000000,1000.00000000,0.00000000\n1,200.00000000,1,1413.94123005,1499.77487618,0.00000000\n"
+  },
+  {
+    "name": "stable-pair-tight-range",
+    "source": "Independent Python reference of the model in the API description (position amounts x = L(1/sqrt(p) - 1/sqrt(pb)), y = L(sqrt(p) - sqrt(pa)); fees = volume * fee * L/(L + L_pool) while the close is in range).",
+    "input": {
+      "series": [
+        {
+          "price": "1.0001",
+          "volume": "0"
+        },
+        {
+          "price": "0.9999",
+          "volume": "1200000"
+        },
+        {
+          "price": "1.0002",
+          "volume": "900000"
+        },
+        {
+          "price": "1.0000",
+          "volume": "1500000"
+        },
+        {
+          "price": "0.9998",
+          "volume": "700000"
+        }
+      ],
+      "lower": "0.9990",
+      "upper": "1.0010",
+      "capital": "50000",
+      "fee_bps": 1,
+      "pool_depth": "20000000"
+    },
+    "output": {
+      "periods": 4,
+      "periods_in_range": 4,
+      "time_in_range": "1.00000000",
+      "capital": "50000.00000000",
+      "fees_earned": "358.34839285",
+      "final_value": "49992.12897283",
+      "hold_value": "49993.25420032",
+      "impermanent_loss": "-1.12522749",
+      "impermanent_loss_ratio": "-0.00002251",
+      "net_pnl": "350.47736568",
+      "net_pnl_ratio": "0.00700955",
+      "net_vs_hold": "357.22316535",
+      "final_token0": "29988.07820355",
+      "final_token1": "20010.04838492",
+      "result_format": "csv",
+      "summary": "In range 4 of 4 periods; fees 358.34839285, impermanent loss -1.12522749, net 350.47736568."
+    },
+    "dataset": "period,price,in_range,position_value,hold_value,fees_cumulative\n0,1.00010000,1,50000.00000000,50000.00000000,0.00000000\n1,0.99990000,1,49995.00272412,49995.50280022,100.00420266\n2,1.00020000,1,50002.12359962,50002.24859989,175.00735465\n3,1.00000000,1,49997.62638733,49997.75140011,300.01260797\n4,0.99980000,1,49992.12897283,49993.25420032,358.34839285\n"
+  },
+  {
+    "name": "lower-above-upper",
+    "source": "Rejected by the API contract",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "101",
+          "volume": "5"
+        }
+      ],
+      "lower": "110",
+      "upper": "90",
+      "capital": "100"
+    },
+    "error": "evm.invalid_range"
+  },
+  {
+    "name": "price-is-zero",
+    "source": "Rejected by the API contract",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "0",
+          "volume": "5"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "100"
+    },
+    "error": "evm.invalid_series"
+  },
+  {
+    "name": "one-point",
+    "source": "Rejected by the API contract",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "100"
+    },
+    "error": "evm.invalid_series"
+  },
+  {
+    "name": "price-in-scientific-notation",
+    "source": "Rejected by the API contract",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "1e3",
+          "volume": "5"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "100"
+    },
+    "error": "evm.invalid_series"
+  },
+  {
+    "name": "fee-above-100-percent",
+    "source": "Rejected by the API contract",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "101",
+          "volume": "5"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "100",
+      "fee_bps": 10001
+    },
+    "error": "invalid_input"
+  },
+  {
+    "name": "unknown-field",
+    "source": "Rejected by the API contract",
+    "input": {
+      "series": [
+        {
+          "price": "100",
+          "volume": "0"
+        },
+        {
+          "price": "101",
+          "volume": "5"
+        }
+      ],
+      "lower": "90",
+      "upper": "110",
+      "capital": "100",
+      "leverage": 2
+    },
+    "error": "invalid_input"
+  }
+]

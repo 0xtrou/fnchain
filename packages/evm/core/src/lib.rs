@@ -21,11 +21,15 @@ pub mod fee;
 pub mod hook;
 pub mod jsonabi;
 pub mod liquidation;
+pub mod logs;
+pub mod lp;
+pub mod lp_optimize;
+pub mod merkle;
 pub mod mpt;
+pub mod natspec;
 pub mod node;
 pub mod openapi;
 pub mod proof;
-pub mod natspec;
 pub mod route;
 pub mod sdk;
 pub mod sig;
@@ -77,6 +81,10 @@ pub fn engine() -> Engine {
         .api(decompile::decompile_v1())
         .api(source_verify::verify_v1())
         .api(storage_diff::diff_v1())
+        .api(merkle::distribution_v1())
+        .api(lp::backtest_v1())
+        .api(lp_optimize::optimize_v1())
+        .api(logs::export_v1())
         .build()
 }
 
@@ -87,7 +95,7 @@ mod tests {
     #[test]
     fn engine_builds_and_vectors_hold() {
         let e = super::engine();
-        assert_eq!(e.apis().count(), 23, "an API failed to register");
+        assert_eq!(e.apis().count(), 27, "an API failed to register");
         let failures = verify_vectors(&e);
         assert!(
             failures.is_empty(),

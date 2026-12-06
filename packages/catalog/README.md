@@ -57,8 +57,8 @@ Bots and agents price, size slippage and check liquidation before every order. C
 | `solana.dlmm.distribute` | `POST /v1/solana/dlmm/distribute` | Solana: DLMM bin distribution | solana | strategy + range → tokens per bin | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `solana.rent.calc` | `POST /v1/solana/rent` | Solana: rent calculation | solana | account / mint / extension config → rent-exempt SOL | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `multi.options.price` | `POST /v1/options/price` | Option pricing / IV | multi | market quotes → IV surface, Greeks | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
-| `evm.lp.optimize` | `POST /v1/evm/lp/optimize (job)` | LP range optimization | evm | price series / volatility → best range, fees, IL (Monte Carlo) | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
-| `evm.lp.backtest` | `POST /v1/evm/lp/backtest (job)` | LP backtest | evm | price series + range + fee → return, IL, time in range | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `evm.lp.optimize` | `POST /v1/evm/lp/optimize (job)` | LP range optimization | evm | price series / volatility → best range, fees, IL (Monte Carlo) | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta |
+| `evm.lp.backtest` | `POST /v1/evm/lp/backtest (job)` | LP backtest | evm | price series + range + fee → return, IL, time in range | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta |
 
 ## 3. Accounting and money operations (`acct`)
 
@@ -133,11 +133,11 @@ Run in campaigns, each job large and well paid. Token launches, list-based payou
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `solana.cnft.verify` | `POST /v1/solana/cnft/verify` | Solana: cNFT leaf hash / proof | solana | cNFT data + proof → valid | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
-| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | EVM merkle distribution | evm | CSV with millions of rows → root + proof per wallet | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
+| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | EVM merkle distribution | evm | CSV with millions of rows → root + proof per wallet | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta |
 | `solana.merkle.distributor` | `POST /v1/solana/merkle/distributor (job)` | Solana: merkle distributor | solana | CSV → root + proofs in Jito / Meteora format | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
 | `sui.walrus.encode` | `POST /v1/sui/walrus/encode (job)` | Sui: Walrus file to blob ID | sui | file → erasure coding → blob ID + encoded slivers | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
 | `multi.ipfs.car` | `POST /v1/ipfs/car (job)` | File to CID / CAR | multi | large file → CID, CAR ready to upload to IPFS | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
-| `evm.logs.export` | `POST /v1/evm/logs/export (job)` | Logs to dataset | evm | contract + event + block range → decoded Parquet / CSV | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | RPC | — | — |
+| `evm.logs.export` | `POST /v1/evm/logs/export (job)` | Logs to dataset | evm | contract + event + block range → decoded CSV / NDJSON dataset | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | RPC | — | v1 beta |
 | `solana.cnft.tree-config` | `POST /v1/solana/cnft/tree-config` | Solana: cNFT tree config | solana | NFT count → maxDepth, bufferSize, canopy + SOL cost | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `multi.por.build` | `POST /v1/por/build (job)` | Proof of reserves (merkle-sum) | multi | balance list → root + proof per user | ●○○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
 | `solana.nft.metadata` | `POST /v1/solana/nft/metadata (job)` | NFT metadata pipeline | solana | images + traits → Metaplex metadata + Arweave bundle | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |

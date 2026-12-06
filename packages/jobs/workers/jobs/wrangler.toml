@@ -1,0 +1,60 @@
+name = "snapfzz-jobs-jobs"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+# A job may compute for minutes (CLAUDE.md: 5 min CPU at most).
+[limits]
+cpu_ms = 300000
+
+[vars]
+
+# Node URLs are secrets: RPC_<NETWORK> (evm:1 -> RPC_EVM_1) for evm.logs.export. See .dev.vars.example.
+
+[[d1_databases]]
+binding = "CORE"
+database_name = "snapfzz-core"
+database_id = "00000000-0000-0000-0000-00000000c0re"
+migrations_dir = "../../migrations"
+
+# Uploads (`uploads/`) and results (`results/`), both with an R2 lifecycle rule (deploy/production.json).
+[[r2_buckets]]
+binding = "RESULTS"
+bucket_name = "snapfzz-jobs"
+
+# Standard and priority queues. Both are served by this Worker, one job per invocation.
+[[queues.producers]]
+binding = "JOBS"
+queue = "snapfzz-jobs"
+
+[[queues.producers]]
+binding = "JOBS_PRIORITY"
+queue = "snapfzz-jobs-priority"
+
+[[queues.producers]]
+binding = "EVENTS"
+queue = "snapfzz-raw-events"
+
+[[queues.consumers]]
+queue = "snapfzz-jobs"
+max_batch_size = 1
+max_batch_timeout = 1
+max_retries = 12
+max_concurrency = 4
+
+[[queues.consumers]]
+queue = "snapfzz-jobs-priority"
+max_batch_size = 1
+max_batch_timeout = 1
+max_retries = 12
+max_concurrency = 8
+
+[[services]]
+binding = "BILLING"
+service = "snapfzz-billing-billing"
+
+[observability]
+enabled = true
