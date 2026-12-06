@@ -5,6 +5,7 @@
 use serde::Deserialize;
 use snapfzz_identity_core::errors::INVALID_TOKEN;
 use snapfzz_identity_core::{key_hash, key_mode, oauth};
+use snapfzz_security_edge as security;
 use snapfzz_shared_core::event::Mode;
 use snapfzz_shared_core::{ApiError, codes};
 use snapfzz_shared_edge::{self as edge, InternalCall};
@@ -74,14 +75,14 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<Caller, ApiError> 
         .await
         .map_err(edge::internal("kv get"))?;
     if let Some(info) = cached {
-        return Ok(Caller {
-            token,
-            info: live(info, is_token)?,
-        });
+        let info = live(info, is_token)?;
+        security::refuse_account(env, &info.account_id).await?;
+        return Ok(Caller { token, info });
     }
     // Unknown credentials are all different, so a flood of random keys would
-    // reach identity every time: limit what one address can cause.
-    edge::limit_ip(env, "LOOKUP_LIMIT", req).await?;
+    // reach identity every time: the guard's key-miss limit bounds what one
+    // address can cause (ADR-033).
+    security::key_miss(req, env, security::Surface::Mcp).await?;
     let path = if is_token {
         "/internal/tokens/lookup"
     } else {
@@ -103,8 +104,7 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<Caller, ApiError> 
     }
     let info: KeyInfo =
         serde_json::from_value(reply.into_result()?).map_err(edge::internal("lookup reply"))?;
-    Ok(Caller {
-        token,
-        info: live(info, is_token)?,
-    })
+    let info = live(info, is_token)?;
+    security::refuse_account(env, &info.account_id).await?;
+    Ok(Caller { token, info })
 }

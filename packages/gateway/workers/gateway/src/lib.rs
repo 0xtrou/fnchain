@@ -11,6 +11,7 @@ use serde_json::{Value, json};
 use snapfzz_gateway_core::account::{credits_after, settle};
 use snapfzz_gateway_core::event::{Finished, Wire, channel, exchange, raw_event};
 use snapfzz_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
+use snapfzz_security_edge as security;
 use snapfzz_shared_core::event::Channel;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, VERSION, codes};
@@ -42,26 +43,19 @@ fn reply(
     Ok(res)
 }
 
-/// `/v1/feedback/*` and the team's `/v1/admin/feedback/*` (ADR-032) go to the feedback Worker as
-/// they came in (ADR-026). They have no key, no credits and no feedback URL of their own.
-async fn forward_feedback(req: Request, env: &Env, rid: &str) -> worker::Result<Response> {
-    // Any response, a 404 included, carries a feedback URL, so a submit needs no
-    // account: bound what one address can write to D1.
-    if req.method() == Method::Post
-        && let Err(e) = edge::limit_ip(env, "FEEDBACK_LIMIT", &req).await
-    {
-        let mut res = edge::error(&e, DOMAIN, rid)?;
-        add_cors(&mut res)?;
-        return Ok(res);
-    }
-    let sent = match env.service("FEEDBACK") {
+/// `/v1/feedback/*` and the team's `/v1/admin/feedback/*` (ADR-032) go to the feedback Worker,
+/// and the owner's `/v1/admin/security/*` (ADR-033) to the security Worker, as they came in
+/// (ADR-026). They have no key, no credits and no feedback URL of their own. Feedback submits
+/// need no account, so the guard's feedback burst rule bounds what one address can write.
+async fn forward(req: Request, env: &Env, rid: &str, binding: &str) -> worker::Result<Response> {
+    let sent = match env.service(binding) {
         Ok(f) => f.fetch_request(req).await.map_err(|e| e.to_string()),
         Err(e) => Err(e.to_string()),
     };
     let mut upstream = match sent {
         Ok(r) => r,
         Err(e) => {
-            let err = ApiError::upstream(format!("feedback: {e}"));
+            let err = ApiError::upstream(format!("{}: {e}", binding.to_lowercase()));
             let mut res = edge::error(&err, DOMAIN, rid)?;
             add_cors(&mut res)?;
             return Ok(res);
@@ -324,6 +318,11 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
     let started = edge::now_ms();
     // Always a fresh id: it is also the raw event's id, so it must be unique.
     let rid = edge::new_request_id();
+    // First: the edge guard (ADR-033).
+    if let Some(mut res) = security::guard(&req, &env, &ctx, security::Surface::Api).await {
+        add_cors(&mut res)?;
+        return Ok(res);
+    }
     let path = req.path();
     let method = req.method();
     match (&method, path.as_str()) {
@@ -342,8 +341,9 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
             || path.starts_with("/v1/feedback/")
             || path.starts_with("/v1/admin/feedback/") =>
         {
-            forward_feedback(req, &env, &rid).await
+            forward(req, &env, &rid, "FEEDBACK").await
         }
+        _ if path.starts_with("/v1/admin/security/") => forward(req, &env, &rid, "SECURITY").await,
         _ if path.starts_with("/v1/") => api_call(req, env, &ctx, rid, started).await,
         _ => {
             let mut res = edge::error(&ApiError::of(&codes::ROUTE_NOT_FOUND), DOMAIN, &rid)?;

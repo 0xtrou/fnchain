@@ -6,6 +6,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
 import { API_URL, MCP_URL } from "@/lib/site";
 import { ProviderLogo } from "@/components/ProviderLogo";
+import { McpfsSetup } from "@/components/McpfsSetup";
 
 export const metadata: Metadata = pageMetadata({
   title: "Connect an agent",
@@ -48,6 +49,7 @@ export default function DocsPage() {
         { id: "command", label: "Add with a command" },
         { id: "api-key", label: "Use an API key instead" },
         { id: "cli", label: "CLI" },
+        { id: "mcpfs", label: "Mount as a folder" },
         { id: "http", label: "HTTP and curl" },
       ]}
     >
@@ -98,6 +100,11 @@ export default function DocsPage() {
       <h2 id="cli" className="docs-h2">CLI</h2>
       <p className="muted">The CLI installs the MCP server into every agent it finds on your machine.</p>
       <pre className="code">npx snapfzz mcp install</pre>
+
+      <h2 id="mcpfs" className="docs-h2">
+        Mount as a folder <span className="badge info" style={{ verticalAlign: "middle", marginLeft: 6 }}>Developer preview</span>
+      </h2>
+      <McpfsSetup />
 
       <h2 id="http" className="docs-h2">HTTP and curl</h2>
       <p className="muted">

@@ -117,6 +117,14 @@ async fn route(
 
 #[event(fetch)]
 async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
+    // First: the edge guard (ADR-033). It fails open, so the status page never
+    // depends on the security Worker or the snapshot.
+    if let Some(mut res) =
+        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Status).await
+    {
+        cors(&mut res)?;
+        return Ok(res);
+    }
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let result = route(&mut req, &env, &ctx, &rid).await;

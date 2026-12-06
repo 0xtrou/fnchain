@@ -464,27 +464,6 @@ pub fn client_ip(req: &Request) -> Option<String> {
         .filter(|s| !s.is_empty() && s.len() <= 64)
 }
 
-/// Per-address limit with a Workers Rate Limiting binding (`[[ratelimits]]`).
-/// The binding counts per Cloudflare location and is approximate and permissive,
-/// so it stops floods from one address, not exact accounting. Without the
-/// binding (local dev), without an address, or when the binding errors, the
-/// call is let through: the limit is a guard, not a gate.
-pub async fn limit_ip(env: &Env, binding: &str, req: &Request) -> Result<(), ApiError> {
-    let (Some(ip), Ok(limiter)) = (client_ip(req), env.rate_limiter(binding)) else {
-        return Ok(());
-    };
-    match limiter.limit(ip).await {
-        Ok(o) if !o.success => {
-            Err(ApiError::of(&codes::RATE_LIMITED).with("retry_after_s", RETRY_AFTER_IP_S))
-        }
-        _ => Ok(()),
-    }
-}
-
-/// Seconds a client is told to wait after the per-address limit (the binding's
-/// period is 10 or 60 seconds).
-pub const RETRY_AFTER_IP_S: i64 = 10;
-
 /// Count one hit of `name` for `who` in a fixed window held in KV `KEYS`, or
 /// say how long until the window ends. A soft limit (see `ratelimit`): it
 /// stops floods, it is not exact. `Err(retry_after_s)` when over `limit`.

@@ -25,5 +25,15 @@ bucket_name = "snapfzz-raw"
 binding = "AUTH"
 service = "snapfzz-identity-auth"
 
+# The ban snapshot `security:snapshot`, read by the edge guard (ADR-033).
+[[kv_namespaces]]
+binding = "KEYS"
+id = "snapfzz-keys"
+
+# Watch events from the edge guard (ADR-033).
+[[services]]
+binding = "SECURITY"
+service = "snapfzz-security-security"
+
 [observability]
 enabled = true

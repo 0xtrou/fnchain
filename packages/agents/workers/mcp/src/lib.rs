@@ -1,6 +1,7 @@
 //! `snapfzz-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
 //!
-//! `POST /mcp` takes `initialize`, `tools/list` and `tools/call` and answers with
+//! `POST /mcp` takes the methods `snapfzz_agents_core::rpc` dispatches (tools,
+//! resources and the Skills extension, ADR-022 and ADR-034) and answers with
 //! `application/json` (no session, no server push). Unauthenticated requests get
 //! `401` with `WWW-Authenticate: Bearer resource_metadata=…` so OAuth clients
 //! start the flow (RFC 9728). The discovery tools read the generated catalog; only
@@ -76,7 +77,13 @@ struct Trace {
 }
 
 #[event(fetch)]
-async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Response> {
+async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
+    // First: the edge guard (ADR-033).
+    if let Some(res) =
+        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Mcp).await
+    {
+        return Ok(res);
+    }
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let path = req.path();

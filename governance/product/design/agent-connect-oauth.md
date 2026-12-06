@@ -61,7 +61,13 @@ Needed to work with every client above:
 
 Claude Code does not fall back to OAuth when a header is set and the server answers 401: `npx snapfzz mcp install` writes either OAuth config or a header, never both.
 
-## 6. CLI (`npx snapfzz`)
+## 6. Mount as a folder (mcpfs, ADR-034)
+- OpenAI's mcpfs mounts the server read-only on Linux. It needs an API key (`MCPFS_BEARER_TOKEN`); it has no interactive OAuth.
+- The site shows it on `/docs` ("Mount as a folder") and `/app/connections`, labelled "Developer preview", one copyable block per command (`packages/web/lib/mcpfs.ts`).
+- A mount: `tools/` (the four tools as scripts), `resources/snapfzz/{catalog,pricing,errors,api/<api-id>}`, `skills/snapfzz/SKILL.md` and `references/REFERENCE.md` (also under `resources/skill/`), and `search`.
+- Limits that shape the server: 5-second timeout per read or call, a 30-second cache, no writes. Known client issues are listed in ADR-034.
+
+## 7. CLI (`npx snapfzz`)
 - `packages/cli`, TypeScript (ADR-005), published to npm as `snapfzz`. Calls the public HTTP API only; no business logic.
 - Commands: `login` (device code flow against the same AS), `init --agent` (trial account, pending Q-10), `search`, `describe`, `call`, `keys`, `usage`, `jobs`, `plan`, `mcp install [--print]`.
 - Every command takes `--json`. Exit codes: 0 ok, 2 `invalid_input`, 3 `unauthorized`/`forbidden_*`, 4 `insufficient_credits` (prints `pay_url`), 5 `rate_limited`, 1 anything else.

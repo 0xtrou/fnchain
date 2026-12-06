@@ -89,6 +89,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
 | [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |
 | [`agents.invalid_arguments`](agents.invalid_arguments.md) | `invalid_input` | 400 | no | Tool arguments are not valid |
+| [`agents.unknown_uri`](agents.unknown_uri.md) | `not_found` | 404 | no | No resource at this URI |
+| [`agents.invalid_cursor`](agents.invalid_cursor.md) | `invalid_input` | 400 | no | Pagination cursor is not valid |
 | [`evm.invalid_hex`](evm.invalid_hex.md) | `invalid_input` | 400 | no | Input is not valid hex |
 | [`evm.invalid_address`](evm.invalid_address.md) | `invalid_input` | 400 | no | Input is not a valid EVM address |
 | [`evm.invalid_number`](evm.invalid_number.md) | `invalid_input` | 400 | no | Input is not a valid integer |
@@ -116,3 +118,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`feedback.ticket_not_found`](feedback.ticket_not_found.md) | `not_found` | 404 | no | Feedback ticket not found |
 | [`feedback.ticket_full`](feedback.ticket_full.md) | `conflict` | 409 | no | Ticket has too many messages |
 | [`feedback.admin_unauthorized`](feedback.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
+| [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |
+| [`security.too_many_requests`](security.too_many_requests.md) | `rate_limited` | 429 | yes | Too many requests from this address |
+| [`security.admin_unauthorized`](security.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`security.ban_not_found`](security.ban_not_found.md) | `not_found` | 404 | no | Ban not found |

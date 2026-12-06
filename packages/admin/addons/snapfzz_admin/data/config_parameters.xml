@@ -18,4 +18,9 @@
     <field name="key">snapfzz.feedback_api_base</field>
     <field name="value"></field>
   </record>
+  <!-- The API origin that serves /v1/admin/security/* (ADR-033). Empty: snapfzz.feedback_api_base is used. Uses snapfzz.admin_token too. -->
+  <record id="param_security_api_base" model="ir.config_parameter">
+    <field name="key">snapfzz.security_api_base</field>
+    <field name="value"></field>
+  </record>
 </odoo>

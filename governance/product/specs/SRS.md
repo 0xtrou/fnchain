@@ -247,6 +247,12 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **NFR-SEC-3** Containers run without credentials to customer data, with network egress restricted to what the job needs.
 - **NFR-SEC-4** Webhook signing secrets are per endpoint and rotatable.
 - **NFR-SEC-5** Request payloads are not logged by default; metadata only. `logs_30d` opts into payload logging for 30 days.
+- **NFR-SEC-6** Every public Worker and the web app run our own security guard before any other work ([ADR-033](../../adrs/ADR-033-own-edge-security-layer.md), DEC-052; no Cloudflare WAF). The guard:
+  - refuses banned IPs, fingerprints, accounts, emails and email domains with `security.banned` (403);
+  - answers known scanner probes with a 404 (`security.refused` when hard ban is on);
+  - limits per-address bursts on sign-in, OAuth, feedback and unknown keys with `security.too_many_requests` (429);
+  - never blocks a valid request because of an internal error: it fails open.
+- **NFR-SEC-7** Security events are stored without secrets: query values such as `code`, `state` and `token` are redacted, and so are credential headers. Events are kept 90 days. Bans, events and settings are managed from the Odoo admin, and a ban reaches every location within about two minutes.
 
 ### 4.5 Observability
 - **NFR-OBS-1** Structured logs with `request_id`, account, API id, tier, latency, status.

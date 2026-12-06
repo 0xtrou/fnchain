@@ -18,4 +18,13 @@
     <field name="interval_type">minutes</field>
     <field name="active">True</field>
   </record>
+  <record id="cron_snapfzz_security_sync" model="ir.cron">
+    <field name="name">Snapfzz: sync security bans and watch events</field>
+    <field name="model_id" ref="model_snapfzz_security_event"/>
+    <field name="state">code</field>
+    <field name="code">model._cron_sync()</field>
+    <field name="interval_number">5</field>
+    <field name="interval_type">minutes</field>
+    <field name="active">True</field>
+  </record>
 </odoo>

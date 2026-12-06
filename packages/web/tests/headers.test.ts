@@ -15,4 +15,15 @@ describe("headers on signed-in and sign-in pages", () => {
       }
     }
   });
+
+  test("every page gets the baseline, and the signed-in rules come after it so they win", async () => {
+    const rules = (await config.headers?.()) ?? [];
+    const all = rules.findIndex((r) => r.source === "/:path*");
+    expect(all).toBe(0);
+    const h = Object.fromEntries((rules[all]?.headers ?? []).map((x) => [x.key, x.value]));
+    expect(h["X-Content-Type-Options"]).toBe("nosniff");
+    expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
+    expect(h["Strict-Transport-Security"]).toContain("max-age=");
+    expect(rules.findIndex((r) => r.source === "/app")).toBeGreaterThan(all);
+  });
 });

@@ -1,5 +1,8 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { SESSION_COOKIE } from "./lib/api/session";
+import { guardRequest, type GuardDeps, type SecurityBindings } from "./lib/security/edge";
+import type { CfLike } from "./lib/security/fingerprint";
 
 // Two hosts, one app (DEC-037):
 // - SNAPFZZ_SITE_ORIGIN (https://snapfzz.com) serves the public site: landing, pricing, catalog, docs, blog;
@@ -20,7 +23,25 @@ const hostOf = (origin: string | undefined) => {
   }
 };
 
-export function middleware(req: NextRequest) {
+/** The guard's bindings on Cloudflare. In `next dev` there is no Worker context: the guard still refuses
+ *  severe signatures and has no bans (fails open). */
+function guardDeps(event: NextFetchEvent): GuardDeps {
+  const fallback: GuardDeps = { env: {}, cf: undefined, waitUntil: (p) => event.waitUntil(p) };
+  if (process.env.NODE_ENV !== "production") return fallback;
+  try {
+    const c = getCloudflareContext();
+    // CloudflareEnv has no entries for our own bindings; SecurityBindings names the three the guard reads.
+    const env = c.env as unknown as SecurityBindings;
+    return { env, cf: c.cf as CfLike | undefined, waitUntil: (p) => c.ctx.waitUntil(p) };
+  } catch {
+    return fallback;
+  }
+}
+
+export async function middleware(req: NextRequest, event: NextFetchEvent) {
+  // First: the edge guard (ADR-033).
+  const refused = await guardRequest(req, guardDeps(event));
+  if (refused) return refused;
   const path = req.nextUrl.pathname;
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const site = process.env.SNAPFZZ_SITE_ORIGIN;

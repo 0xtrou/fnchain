@@ -43,6 +43,8 @@ const MAX_LINK_REQUESTS_PER_IP_PER_HOUR: i64 = 10;
 pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     let input: LinkInput = edge::read_small_json(req).await?;
     let email = normalize_email(&input.email)?;
+    // A banned email or domain gets no link (ADR-033).
+    snapfzz_security_edge::refuse_email(env, &email).await?;
     let next = safe_next(input.next);
     if !browser_ok(&input.browser) {
         return Err(ApiError::invalid(
@@ -214,7 +216,7 @@ pub async fn verify(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     issue_session(env, &db, &account, new_account, now).await
 }
 
-/// Check the account is active, create its session row and sign the token.
+/// Check the account is active and not banned, create its session row and sign the token.
 /// Shared by every sign-in method.
 pub async fn issue_session(
     env: &Env,
@@ -229,6 +231,9 @@ pub async fn issue_session(
             "This account is suspended.",
         ));
     }
+    // Banned accounts, emails and email domains are refused by every sign-in method (ADR-033).
+    snapfzz_security_edge::refuse_account(env, &account.id).await?;
+    snapfzz_security_edge::refuse_email(env, &account.email).await?;
     let sid = ids::id("ses", &edge::random::<16>()?);
     let exp = now + SESSION_TTL_MS;
     edge::d1::run(

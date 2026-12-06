@@ -1,4 +1,5 @@
-//! Agents: the MCP server's logic (ADR-022). Pure: the Worker only does HTTP,
+//! Agents: the MCP server's logic (ADR-022), with read-only resources and one
+//! skill for mcpfs and other resource-aware clients (ADR-034). Pure: the Worker only does HTTP,
 //! authentication and the gateway call.
 //!
 //! The four tools read `packages/docs/generated/mcp.json` (compiled in), so the
@@ -6,7 +7,10 @@
 
 pub mod data;
 pub mod errors;
+pub mod pages;
+pub mod resources;
 pub mod rpc;
+pub mod skills;
 pub mod tools;
 
 pub use data::McpData;

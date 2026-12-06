@@ -87,7 +87,7 @@ fn protocol_errors_and_notifications() {
     );
     let Step::Done(Some(r)) = dispatch(
         &d,
-        &json!({ "jsonrpc": "2.0", "id": 3, "method": "resources/list" }),
+        &json!({ "jsonrpc": "2.0", "id": 3, "method": "prompts/list" }),
     ) else {
         panic!()
     };

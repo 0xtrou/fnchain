@@ -191,7 +191,13 @@ async fn log_detail(req: &Request, env: &Env, request_id: &str) -> Result<Value,
 }
 
 #[event(fetch)]
-async fn fetch(req: Request, env: Env, _ctx: Context) -> worker::Result<Response> {
+async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
+    // First: the edge guard (ADR-033).
+    if let Some(res) =
+        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Usage).await
+    {
+        return Ok(res);
+    }
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let path = req.path();
