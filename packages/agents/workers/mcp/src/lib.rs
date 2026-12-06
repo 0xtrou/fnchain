@@ -1,6 +1,7 @@
 //! `snapfzz-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
 //!
-//! `POST /mcp` takes `initialize`, `tools/list` and `tools/call` and answers with
+//! `POST /mcp` takes the methods `snapfzz_agents_core::rpc` dispatches (tools,
+//! resources and the Skills extension, ADR-022 and ADR-034) and answers with
 //! `application/json` (no session, no server push). Unauthenticated requests get
 //! `401` with `WWW-Authenticate: Bearer resource_metadata=…` so OAuth clients
 //! start the flow (RFC 9728). The discovery tools read the generated catalog; only
