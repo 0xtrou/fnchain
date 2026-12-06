@@ -125,11 +125,13 @@ class SnapfzzAccount(models.Model):
     @api.model
     def handle_event(self, event):
         """Apply one webhook event. Duplicate event ids are ignored."""
+        data = event.get("data") or {}
+        if event["type"] not in ("x402.settled", "order.paid") and "account" not in data and not data.get("account_id"):
+            raise KeyError("account")
         seen = self.env["snapfzz.event"]
         if seen.search_count([("event_id", "=", event["id"])]):
             return False
         seen.create({"event_id": event["id"], "type": event["type"], "payload": str(event)[:4000]})
-        data = event.get("data") or {}
         if event["type"] == "x402.settled":
             self.env["snapfzz.x402.settlement"].upsert_from_payload(data["settlement"])
             return True

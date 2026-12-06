@@ -42,7 +42,8 @@ class CrmLead(models.Model):
         now = fields.Datetime.now()
         for lead in self:
             since = lead.date_last_stage_update
-            lead.days_in_stage = (now - since).days if since else 0
+            # Clamped: a stage set in the same second can sit a moment after "now".
+            lead.days_in_stage = max(0, (now - since).days) if since else 0
 
     def action_snapfzz_mark_won(self):
         return self.action_set_won_rainbowman()
