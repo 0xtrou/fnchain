@@ -1,6 +1,6 @@
 # shared/render
 
-Image rendering for the visual APIs (ADR-042). No business logic.
+Image rendering for the visual APIs (ADR-043). No business logic.
 
 - `svg.rs`: an SVG writer with stable output (two decimals, escaped text, one shape per line).
 - `raster.rs`: SVG to PNG with `resvg` and four embedded Geist fonts (`fonts/`, Latin subset, OFL); `text_width` measures text with the same fonts.

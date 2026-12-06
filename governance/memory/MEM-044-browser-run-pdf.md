@@ -1,6 +1,6 @@
-# MEM-040 · Browser Run: PDF quick action, token permission and limits (not used)
+# MEM-044 · Browser Run: PDF quick action, token permission and limits (not used)
 
-- Date: 2026-12-06. Source: developers.cloudflare.com/browser-rendering (pdf-endpoint, limits), read 2026-12-06. Related: ADR-042, MEM-001. Browser Run was dropped on 2026-12-06: PDFs are built in Rust (ADR-042). Kept as a record of what it needs, in case a page ever has to be rendered by a real browser.
+- Date: 2026-12-06. Source: developers.cloudflare.com/browser-rendering (pdf-endpoint, limits), read 2026-12-06. Related: ADR-043, MEM-001. Browser Run was dropped on 2026-12-06: PDFs are built in Rust (ADR-043). Kept as a record of what it needs, in case a page ever has to be rendered by a real browser.
 - **Endpoint.** `POST https://api.cloudflare.com/client/v4/accounts/<account id>/browser-run/pdf` with `Authorization: Bearer <token>`. The older path `/browser-rendering/pdf` was also tried. Body: `html` or `url`, `pdfOptions` (`format`, `printBackground`, `preferCSSPageSize`, `margin`, `timeout`), `viewport`, `gotoOptions` (`waitUntil`, `timeout`). The response body is the PDF. Request bodies up to 50 MB.
 - **Token.** A custom API token with the `Browser Run - Edit` permission. A Worker can instead call `env.BROWSER.quickAction("pdf", {...})` with a `browser` binding and no token; workers-rs has no typed binding for it, so `snapfzz_shared_edge::browser::EdgePdf` uses the REST call.
 - **Limits.** Workers Paid: REST requests 30 per second, 200 concurrent browsers (sessions only), browser timeout 60 s. Workers Free: 1 REST request every 10 seconds, 10 browser minutes a day. Over the rate: HTTP 429 and error code 2001.

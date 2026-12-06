@@ -68,7 +68,7 @@ packages/                         one package per business domain (ADR-019): log
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
   catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
   docs/                                                  snapfzz-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-025)
-  shared/                                                core types, edge helpers, API engine (ADR-027), image rendering (ADR-042); no business logic
+  shared/                                                core types, edge helpers, API engine (ADR-027), image rendering (ADR-043); no business logic
   admin/                                                 internal ERP and CRM (Odoo addon, ADR-023)
 ```
 Records and plans go in `governance/`. Anything built, versioned or run goes in its domain package `packages/<domain>/`.

@@ -1,6 +1,6 @@
-# MEM-039 · resvg in a Worker: size, speed and determinism
+# MEM-043 · resvg in a Worker: size, speed and determinism
 
-- Date: 2026-12-06. Source: `worker-build --release` and `wrangler dev` (workerd, local) on this repo's visual APIs. Related: ADR-042, MEM-001.
+- Date: 2026-12-06. Source: `worker-build --release` and `wrangler dev` (workerd, local) on this repo's visual APIs. Related: ADR-043, MEM-001.
 - **Size.** `snapfzz-util-render` is 5.61 MB wasm after `wasm-opt` (1.92 MB gzip), of which about 1.9 MB is the PDF stack (`svg2pdf` brings a second `usvg` 0.45); `snapfzz-solana-chain` is 3.04 MB (1.11 MB gzip). Before the PDF stack `util` was 3.65 MB (1.28 MB gzip). The limit is 64 MiB uncompressed (MEM-001). Fonts are 4 TTF subsets (Basic Latin, Latin-1, Latin Extended, Vietnamese), about 140 KB in all.
 - **Startup.** First `/health` in workerd: 37 to 46 ms, under the 1 s limit.
 - **CPU per call** (workerd, one core): 1200 by 630 PNG about 260 ms, 1200 by 675 chart PNG about 115 ms, SVG 5 to 8 ms. PDF: receipt about 21 ms, one-line invoice about 12 ms, three-QR invoice about 100 ms (workerd); native about 3 to 45 ms. Native release is faster: 40 to 180 ms for 1x PNG, 320 to 510 ms for 2x. This needs Workers Paid for CPU time; the free plan allows 10 ms.

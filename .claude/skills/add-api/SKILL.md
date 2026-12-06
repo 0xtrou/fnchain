@@ -52,7 +52,7 @@ Then call it locally with `wrangler dev` and confirm `X-Credits-Used` matches th
 - No file of 1,000 lines or more, no TODO-style markers (ADR-021).
 - If you learned a library quirk or measured a cost, add a MEM note in `governance/memory/` (see `update-memory`).
 
-## 9. Image and document APIs (ADR-042)
+## 9. Image and document APIs (ADR-043)
 - Build the SVG with `snapfzz_shared_render::Svg` and finish with `image::finish`; the output type is `ImageOut` (inline PNG base64 or SVG text). Use only `+ - * /` and `sqrt` in layout.
 - Read the perk flag from `ctx.white_label` (a `handler_async` handler gets the `Ctx`); drop the Snapfzz mark when it is true.
 - Documents lay out A4 SVG pages with `packages/util/core/src/docs/layout.rs` and call `docs::pdf_file(pages, title)`; vectors pin the PDF's SHA-256 (the bytes repeat). Look at a PDF with `pdftoppm -png`.
