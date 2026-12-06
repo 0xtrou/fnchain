@@ -39,6 +39,8 @@ jobs:
         run: bun run config:check
       - name: Odoo products match the pricing config
         run: bun run --filter @snapfzz-api/admin products:check
+      - name: Odoo Worker list matches the deploy config
+        run: bun run --filter @snapfzz-api/admin workers:check
 
   web:
     runs-on: ubuntu-latest

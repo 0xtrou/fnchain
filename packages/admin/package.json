@@ -8,6 +8,8 @@
     "up": "docker compose --env-file .env up -d",
     "down": "docker compose down",
     "products:build": "bun scripts/export-products.ts",
-    "products:check": "bun scripts/export-products.ts --check"
+    "products:check": "bun scripts/export-products.ts --check",
+    "workers:build": "bun scripts/export-workers.ts",
+    "workers:check": "bun scripts/export-workers.ts --check"
   }
 }

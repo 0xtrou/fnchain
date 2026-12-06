@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_snapfzz_secret_worker_system,snapfzz.secret.worker system,model_snapfzz_secret_worker,base.group_system,1,0,0,0
+access_snapfzz_secret_binding_system,snapfzz.secret.binding system,model_snapfzz_secret_binding,base.group_system,1,0,0,0
+access_snapfzz_secret_log_system,snapfzz.secret.log system,model_snapfzz_secret_log,base.group_system,1,0,0,0
+access_snapfzz_secret_set_wizard_system,snapfzz.secret.set.wizard system,model_snapfzz_secret_set_wizard,base.group_system,1,1,1,0
