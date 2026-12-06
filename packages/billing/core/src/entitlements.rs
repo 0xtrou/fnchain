@@ -191,6 +191,8 @@ pub fn build_settings(
     let plan_id = effective_plan_id(p, sub, now);
     let plan = p.plan(plan_id).unwrap_or(&p.plans[0]);
     let benefits = active_benefits(p, plan_id, selected, trials, now);
+    let mut free_grants = live_free;
+    free_grants.extend(monthly_grants(p, &benefits, sub));
     Settings {
         plan_id: Some(sub.plan_id.clone()),
         billing: Some(sub.billing.clone()),
@@ -200,8 +202,33 @@ pub fn build_settings(
         rps: rate_with_benefits(p, plan.rate_limit_rps, &benefits),
         tiers_allowed: plan.tiers_allowed.clone(),
         benefits,
-        free_grants: live_free,
+        free_grants,
     }
+}
+
+/// One free-call grant per period for each `monthly_free_calls` benefit that is on.
+/// The ref carries the period, so the AccountDO adds each grant once, and a new
+/// period gives a new one (the old one ends with its `until`).
+pub fn monthly_grants(
+    p: &Pricing,
+    active: &[ActiveBenefit],
+    sub: &SubscriptionView,
+) -> Vec<FreeGrant> {
+    active
+        .iter()
+        .filter_map(|a| {
+            let b = p.benefit(&a.id)?;
+            match &b.effect {
+                BenefitEffect::MonthlyFreeCalls { api, calls, .. } => Some(FreeGrant {
+                    ref_: format!("monthly:{}:{}", a.id, sub.period_start),
+                    scope: format!("api:{api}"),
+                    calls: *calls,
+                    until: Some(sub.period_end),
+                }),
+                _ => None,
+            }
+        })
+        .collect()
 }
 
 fn rate_with_benefits(p: &Pricing, base: i64, active: &[ActiveBenefit]) -> i64 {
@@ -321,7 +348,7 @@ mod tests {
     #[test]
     fn benefits_above_the_plan_or_not_implemented_are_off() {
         let p = Pricing::get();
-        // merkle_monthly needs PRO and, like priority_queue, is not implemented (DEC-051).
+        // merkle_monthly and priority_queue need PRO.
         let s = build_settings(
             p,
             10,
@@ -342,7 +369,57 @@ mod tests {
             &[],
             &[],
         );
-        assert!(s.benefits.is_empty());
+        assert_eq!(s.benefits.len(), 2, "both are implemented (jobs ship)");
+    }
+
+    #[test]
+    fn monthly_free_calls_become_one_grant_per_period() {
+        let p = Pricing::get();
+        let s = build_settings(
+            p,
+            10,
+            Some(&sub("pro")),
+            &sel(&["merkle_monthly"]),
+            &[],
+            &[],
+        );
+        assert_eq!(s.free_grants.len(), 1);
+        let g = &s.free_grants[0];
+        assert_eq!(g.ref_, "monthly:merkle_monthly:0");
+        assert_eq!(g.scope, "api:evm.merkle.distribution");
+        assert_eq!((g.calls, g.until), (1, Some(1_000_000)));
+        // A new period has a new ref, so the counter is filled again.
+        let mut next = sub("pro");
+        next.period_start = 1_000_000;
+        next.period_end = 2_000_000;
+        let s2 = build_settings(
+            p,
+            1_000_010,
+            Some(&next),
+            &sel(&["merkle_monthly"]),
+            &[],
+            &[],
+        );
+        assert_eq!(s2.free_grants[0].ref_, "monthly:merkle_monthly:1000000");
+        // Not picked: no grant.
+        assert!(
+            build_settings(p, 10, Some(&sub("pro")), &[], &[], &[])
+                .free_grants
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_priority_trial_from_a_draw_switches_the_perk_on_until_it_ends() {
+        let p = Pricing::get();
+        let t = [Trial {
+            benefit: "priority_queue".into(),
+            until: 100,
+        }];
+        let on = build_settings(p, 50, Some(&sub("lite")), &[], &t, &[]);
+        assert!(on.benefits.iter().any(|b| b.id == "priority_queue"));
+        let off = build_settings(p, 100, Some(&sub("lite")), &[], &t, &[]);
+        assert!(off.benefits.is_empty());
     }
 
     #[test]

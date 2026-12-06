@@ -7,10 +7,12 @@ use crate::period::month_bounds;
 use crate::wallet::Spend;
 use crate::wallet::{Bucket, Wallet};
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::pricing::Pricing;
+use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
 
 /// A reservation not committed within this time is released by the alarm.
 pub const RESERVATION_TTL_MS: i64 = 60_000;
+/// The longest hold a caller may ask for: a job's credits wait for it this long.
+pub const MAX_HOLD_MS: i64 = 3 * 3_600_000;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Account {
@@ -34,6 +36,12 @@ pub struct ReserveRequest {
     /// The calling connection's daily limit in credits (OAuth tokens only).
     #[serde(default)]
     pub daily_limit_credits: Option<i64>,
+    /// How long to hold, in ms (a job holds until it ends). Default and floor: `RESERVATION_TTL_MS`.
+    #[serde(default)]
+    pub hold_ms: Option<i64>,
+    /// Pay in credits even when a free-call counter would cover the call.
+    #[serde(default)]
+    pub no_free: bool,
 }
 
 /// A day, for the per-connection daily limit. Days are UTC.
@@ -158,6 +166,25 @@ impl Account {
         self.free.retain(|c| c.until.is_none_or(|u| u > now));
     }
 
+    /// Whether jobs of this account run first: its plan has the priority queue (MAX), or
+    /// the `priority_queue` benefit is on (picked in a slot, or won as a trial and not yet over).
+    pub fn priority(&self, p: &Pricing, now: i64) -> bool {
+        let plan_has = self
+            .settings
+            .plan_id
+            .as_deref()
+            .and_then(|id| p.plan(id))
+            .is_some_and(|pl| pl.priority_queue);
+        plan_has
+            || self
+                .settings
+                .benefits
+                .iter()
+                .filter(|a| a.until.is_none_or(|u| u > now))
+                .filter_map(|a| p.benefit(&a.id))
+                .any(|b| matches!(b.effect, BenefitEffect::PriorityQueue))
+    }
+
     pub fn remaining(&self, now: i64) -> i64 {
         self.wallet.available(now)
     }
@@ -176,10 +203,11 @@ impl Account {
                 tier: tier.to_string(),
             });
         }
+        let no_counters: &[FreeCounter] = &[];
         let price = price_call(
             p,
             &self.settings,
-            &self.free,
+            if req.no_free { no_counters } else { &self.free },
             &req.api_id,
             tier,
             req.list_credits,
@@ -205,7 +233,11 @@ impl Account {
             credits: price.credits,
             spend,
             free_ref: price.free_ref,
-            expires_at: now + RESERVATION_TTL_MS,
+            expires_at: now
+                + req
+                    .hold_ms
+                    .unwrap_or(RESERVATION_TTL_MS)
+                    .clamp(RESERVATION_TTL_MS, MAX_HOLD_MS),
         })
     }
 
@@ -362,6 +394,8 @@ mod tests {
             key_id: "key_1".into(),
             list_credits: list,
             daily_limit_credits: None,
+            hold_ms: None,
+            no_free: false,
         }
     }
 
@@ -508,6 +542,61 @@ mod tests {
         assert_eq!((r2.credits, a.remaining(0)), (20, 80));
         a.release(&r, 0);
         assert_eq!(a.free[0].remaining, 1);
+    }
+
+    #[test]
+    fn priority_comes_from_the_max_plan_the_benefit_or_a_trial() {
+        let p = Pricing::get();
+        let now = 10;
+        let mut a = pro(p, &[]);
+        assert!(!a.priority(p, now), "PRO has no priority by itself");
+        let mut s = a.settings.clone();
+        s.benefits.push(crate::entitlements::ActiveBenefit {
+            id: "priority_queue".into(),
+            until: Some(100),
+        });
+        a.apply_settings(s, now);
+        assert!(a.priority(p, now), "a trial switches it on");
+        assert!(!a.priority(p, 100), "and off when it ends");
+        let mut max = pro(p, &[]);
+        let mut s = max.settings.clone();
+        s.plan_id = Some("max".into());
+        max.apply_settings(s, now);
+        assert!(
+            max.priority(p, now),
+            "MAX jobs go to the priority queue (FR-JOB-7)"
+        );
+    }
+
+    #[test]
+    fn a_hold_is_as_long_as_asked_within_bounds_and_no_free_pays_in_credits() {
+        let p = Pricing::get();
+        let mut a = pro(p, &[]);
+        let mut s = a.settings.clone();
+        s.free_grants.push(crate::entitlements::FreeGrant {
+            ref_: "g1".into(),
+            scope: "api:evm.merkle.distribution".into(),
+            calls: 1,
+            until: None,
+        });
+        a.apply_settings(s, 0);
+        let mut q = req("req_a", "evm.merkle.distribution", 50);
+        q.no_free = true;
+        q.hold_ms = Some(MAX_HOLD_MS * 10);
+        let r = a.reserve(p, "heavy", &q, 0).unwrap();
+        assert_eq!(
+            (r.credits, r.free_ref.is_none(), a.free[0].remaining),
+            (50, true, 1)
+        );
+        assert_eq!(r.expires_at, MAX_HOLD_MS, "capped");
+        let mut q = req("req_b", "evm.merkle.distribution", 50);
+        q.hold_ms = Some(1);
+        let r = a.reserve(p, "heavy", &q, 0).unwrap();
+        assert_eq!(
+            (r.credits, r.expires_at),
+            (0, RESERVATION_TTL_MS),
+            "a free call, and the floor"
+        );
     }
 
     #[test]
