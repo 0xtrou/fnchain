@@ -42,8 +42,14 @@ addons/snapfzz_secrets/   Worker secrets through the Cloudflare API
 cd packages/admin
 cp .env.example .env            # set both passwords
 docker compose --env-file .env up -d
+# create the one database, snapfzz, and install every addon (about a minute)
+docker compose --env-file .env run --rm -T odoo odoo -d snapfzz \
+  -i snapfzz_admin,snapfzz_theme,snapfzz_sales_ux,snapfzz_revenue,snapfzz_workflows,snapfzz_secrets \
+  --stop-after-init --no-http
 ```
-Open `http://127.0.0.1:8069` through Cloudflare Access, create the database, then install **Snapfzz Admin** from Apps. In Settings, Technical, System Parameters set:
+The database manager is off (`list_db = False`) and Odoo serves only `snapfzz`. Odoo 19 takes the master password only from its config file, so the container writes the config from `.env` at start. Change the `admin` password right after the install: it starts as `admin`.
+
+Open `http://127.0.0.1:8069` through Cloudflare Access (or an SSH tunnel until the tunnel exists). In Settings, Technical, System Parameters set:
 
 | Key | Value |
 |---|---|
