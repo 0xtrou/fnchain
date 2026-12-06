@@ -83,6 +83,27 @@ snapfzz_shared_core::errors! {
         title: "Position is not valid",
         description: "Collateral, debt or a threshold is zero or out of range, so no liquidation price exists.",
         fix: "Send non-zero collateral and debt, and a liquidation threshold between 1 and 10000 basis points.";
+    // evm pure APIs (vm, bls, route, diagram, sdk, natspec)
+    INVALID_SOURCE = "evm.invalid_source", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Solidity source could not be read",
+        description: "The source is empty, larger than 512 KiB, has braces that do not match, or holds no contract, interface or library.",
+        fix: "Send the Solidity source text of one or more files, with each contract body in braces. Imports are not followed: paste the files you want drawn or documented.";
+    INVALID_NATSPEC = "evm.invalid_natspec", InvalidInput, retryable: false, since: "0.1.0",
+        title: "NatSpec JSON is not valid",
+        description: "`userdoc` and `devdoc` must be the JSON objects solc writes: `methods`, `events`, `errors` and `stateVariables` are objects keyed by signature or name.",
+        fix: "Send the `userdoc` and `devdoc` objects from solc's output unchanged.";
+    INVALID_BLS_POINT = "evm.invalid_bls_point", InvalidInput, retryable: false, since: "0.1.0",
+        title: "BLS key or signature is not a valid point",
+        description: "A BLS12-381 public key (48 bytes) or signature (96 bytes) is not a compressed point on the curve in the prime-order subgroup, or a public key is the point at infinity.",
+        fix: "Send the compressed encoding exactly as Ethereum clients produce it: 48-byte public keys and 96-byte signatures as 0x hex, with the compression flag set.";
+    VM_LIMIT_EXCEEDED = "evm.vm_limit_exceeded", InvalidInput, retryable: false, since: "0.1.0",
+        title: "EVM call is over a limit",
+        description: "The call asks for more than one request may use: gas above 30,000,000, code above 49,152 bytes, calldata above 128 KiB, more than 64 accounts or 4,096 storage slots.",
+        fix: "Send less state: only the accounts and slots the call reads, and a lower gas limit. The `field` property names the limit.";
+    VM_INVALID_TRANSACTION = "evm.vm_invalid_transaction", InvalidInput, retryable: false, since: "0.1.0",
+        title: "EVM call cannot start",
+        description: "The EVM refused the call before running any code: the gas limit does not cover the intrinsic gas of the calldata, the caller cannot pay `value`, the nonce does not match, or the init code is too large for the hardfork.",
+        fix: "Raise `gas_limit`, give the caller (`from`) a balance in `state`, or shorten the code and calldata. The message says which rule failed.";
 }
 
 #[cfg(test)]
