@@ -1,6 +1,8 @@
-// auth login | logout | status. Sign-in is OAuth with consent on the website (ADR-036); the tokens go
+// auth login | logout | status. Sign-in is OAuth with consent on the website (ADR-036): a one-time code by
+// default (device grant, ADR-038), or a redirect to 127.0.0.1 with --loopback. The tokens go
 // to the OS credential store. `status` shows who is signed in, how, until when, and the plan.
 import type { App } from "../app";
+import { deviceSignIn } from "../auth/device";
 import { type Pkce, authorizeUrl, loopback, pasted, pkce } from "../auth/oauth";
 import { envToken, notSignedIn } from "../auth/tokens";
 import { command } from "../builder";
@@ -22,7 +24,8 @@ function storeOrFail(app: App) {
   return app.tokens;
 }
 
-async function signIn(app: App, p: Pkce, browser: boolean): Promise<string> {
+/** The redirect flow: the website sends the answer to a one-time server on 127.0.0.1. */
+async function loopbackSignIn(app: App, p: Pkce, browser: boolean): Promise<TokenReply> {
   const lb = await loopback(p.state);
   const url = authorizeUrl(app.origins, p, lb.redirectUri);
   const { c } = app;
@@ -37,23 +40,27 @@ async function signIn(app: App, p: Pkce, browser: boolean): Promise<string> {
       auth: "none",
       form: { grant_type: "authorization_code", code, redirect_uri: lb.redirectUri, client_id: CLIENT_ID, code_verifier: p.verifier },
     });
-    const tokens = tokensFrom(tok.data);
-    const store = storeOrFail(app);
-    const previous = (() => {
-      try {
-        return store.load(true);
-      } catch {
-        return null;
-      }
-    })();
-    store.save(tokens);
-    // A second login replaces the first: end the old connection so it does not linger on the website.
-    if (previous && previous.refresh !== tokens.refresh) await revoke(app, previous.refresh);
-    return tokens.access;
+    return tok.data;
   } finally {
     lb.close();
     paste.stop();
   }
+}
+
+/** Keep the new sign-in. A second login replaces the first: the old connection is ended so it does not linger on the website. */
+async function keep(app: App, reply: TokenReply): Promise<string> {
+  const tokens = tokensFrom(reply);
+  const store = storeOrFail(app);
+  const previous = (() => {
+    try {
+      return store.load(true);
+    } catch {
+      return null;
+    }
+  })();
+  store.save(tokens);
+  if (previous && previous.refresh !== tokens.refresh) await revoke(app, previous.refresh);
+  return tokens.access;
 }
 
 async function revoke(app: App, refresh: string): Promise<boolean> {
@@ -65,14 +72,17 @@ async function revoke(app: App, refresh: string): Promise<boolean> {
   }
 }
 
-export const login = command<App>("auth.login", "1.0.0")
-  .summary("Sign in through the website and keep the sign-in in your OS credential store.")
+export const login = command<App>("auth.login", "1.1.0")
+  .summary("Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store.")
   .flag("no-browser", "boolean", "Print the link instead of opening a browser.")
+  .flag("loopback", "boolean", "Sign in with a redirect to this machine instead of a code.")
   .example("snapfzz auth login")
+  .example("snapfzz auth login --no-browser")
   .writes()
   .handle(async (p, app) => {
     storeOrFail(app);
-    await signIn(app, pkce(), !p.flags["no-browser"]);
+    const browser = !p.flags["no-browser"];
+    await keep(app, p.flags.loopback ? await loopbackSignIn(app, pkce(), browser) : await deviceSignIn(app, browser));
     const me = await app.api.get<Me>("auth", "/v1/me");
     app.print({ signed_in: true, account: me.account, auth: me.auth }, () => `${app.c.ok("✓")} Signed in as ${app.c.bold(me.account.email)}.`, () => me.account.email);
   });

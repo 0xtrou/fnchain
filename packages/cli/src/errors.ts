@@ -68,9 +68,15 @@ export function exitFor(status: number, body: ApiErrorBody): ExitCode {
 
 export function fromApi(status: number, body: unknown): CliError {
   const b = (body as { error?: ApiErrorBody } | null)?.error;
+  // OAuth endpoints answer in the RFC 6749 shape, with our stable code beside it.
+  const o = body as { error?: unknown; error_description?: unknown; code?: unknown; docs?: unknown } | null;
+  const oauth: ApiErrorBody | null =
+    o && typeof o.error === "string" && typeof o.code === "string"
+      ? { code: o.code, message: typeof o.error_description === "string" ? o.error_description : o.error, docs: typeof o.docs === "string" ? o.docs : undefined }
+      : null;
   const err: ApiErrorBody =
     b && typeof b.code === "string"
       ? b
-      : { code: "upstream_unavailable", message: `The server answered ${status} without an error body.`, retryable: status >= 500 };
+      : oauth ?? { code: "upstream_unavailable", message: `The server answered ${status} without an error body.`, retryable: status >= 500 };
   return new CliError(err.message, { exit: exitFor(status, err), code: err.code, fix: err.fix, body: err, status });
 }
