@@ -162,8 +162,8 @@ pub fn badge(svg: &mut Svg, cx: f64, cy: f64, r: f64, letter: &str, color: &str)
 /// Printed on every image and document, white label included.
 pub const DISCLAIMER: &str = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
-/// The lighter note on a payment request: it is a request to pay, not a tax invoice.
-pub const PAYMENT_REQUEST_NOTICE: &str = "This is a payment request, not a tax invoice.";
+/// The lighter note on an invoice: who prepared the page, and from what.
+pub const INVOICE_NOTICE: &str = "Prepared with Snapfzz from the details provided by the issuer.";
 
 /// The disclaimer split into lines that fit `width` at `size`.
 pub fn disclaimer_lines(width: f64, size: f64) -> Vec<String> {

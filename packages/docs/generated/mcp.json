@@ -18096,7 +18096,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Lays out an A4 payment request (not a tax invoice) from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page says it is a payment request, not a tax invoice.",
+          "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Snapfzz from the details you sent.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -18170,12 +18170,12 @@
             "output": {
               "discount": "309.97",
               "file": {
-                "bytes": 52341,
+                "bytes": 52147,
                 "content_type": "application/pdf",
-                "disclaimer": "This is a payment request, not a tax invoice.",
+                "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                 "encoding": "base64",
                 "pages": 1,
-                "sha256": "b626e3f1afce3d564077747e339ce4b4ac083c8143aeb0b6211de246ba108671"
+                "sha256": "523583ac552202ba5f5c5a9b4eca8652590ca5b646b17ce1464907b2b5f771e5"
               },
               "payment_uris": [
                 {
@@ -18217,7 +18217,7 @@
                   },
                   "unit_price": {
                     "$ref": "#/$defs/Num",
-                    "description": "Price of one unit in the currency of the request, a decimal string."
+                    "description": "Price of one unit in the invoice currency, a decimal string."
                   }
                 },
                 "required": [
@@ -18340,7 +18340,7 @@
                 "type": "string"
               },
               "decimals": {
-                "description": "Decimals of every amount on the payment request, 0 to 8. Default 2.",
+                "description": "Decimals of every amount on the invoice, 0 to 8. Default 2.",
                 "format": "uint8",
                 "maximum": 255,
                 "minimum": 0,
@@ -18358,7 +18358,7 @@
                     "type": "null"
                   }
                 ],
-                "description": "Discount in the currency of the request, taken off before tax."
+                "description": "Discount in the invoice currency, taken off before tax."
               },
               "due_date": {
                 "description": "Due date, Unix milliseconds.",
@@ -18388,7 +18388,7 @@
                 ]
               },
               "number": {
-                "description": "Reference number, at most 32 characters.",
+                "description": "Invoice number, at most 32 characters.",
                 "type": "string"
               },
               "payment": {
@@ -18561,9 +18561,9 @@
           "path": "/v1/invoice/render",
           "released_at": "2026-12-06",
           "status": "stable",
-          "summary": "Payment request details to a PDF with payment links and QR codes",
+          "summary": "Invoice details to a PDF with payment links and QR codes",
           "sunset_at": null,
-          "version": "1.1.0",
+          "version": "1.0.0",
           "versions": [
             {
               "credit_tier": "document",
@@ -18642,12 +18642,12 @@
                 "output": {
                   "discount": "309.97",
                   "file": {
-                    "bytes": 52341,
+                    "bytes": 52147,
                     "content_type": "application/pdf",
-                    "disclaimer": "This is a payment request, not a tax invoice.",
+                    "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                     "encoding": "base64",
                     "pages": 1,
-                    "sha256": "b626e3f1afce3d564077747e339ce4b4ac083c8143aeb0b6211de246ba108671"
+                    "sha256": "523583ac552202ba5f5c5a9b4eca8652590ca5b646b17ce1464907b2b5f771e5"
                   },
                   "payment_uris": [
                     {
@@ -18689,7 +18689,7 @@
                       },
                       "unit_price": {
                         "$ref": "#/$defs/Num",
-                        "description": "Price of one unit in the currency of the request, a decimal string."
+                        "description": "Price of one unit in the invoice currency, a decimal string."
                       }
                     },
                     "required": [
@@ -18812,7 +18812,7 @@
                     "type": "string"
                   },
                   "decimals": {
-                    "description": "Decimals of every amount on the payment request, 0 to 8. Default 2.",
+                    "description": "Decimals of every amount on the invoice, 0 to 8. Default 2.",
                     "format": "uint8",
                     "maximum": 255,
                     "minimum": 0,
@@ -18830,7 +18830,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Discount in the currency of the request, taken off before tax."
+                    "description": "Discount in the invoice currency, taken off before tax."
                   },
                   "due_date": {
                     "description": "Due date, Unix milliseconds.",
@@ -18860,7 +18860,7 @@
                     ]
                   },
                   "number": {
-                    "description": "Reference number, at most 32 characters.",
+                    "description": "Invoice number, at most 32 characters.",
                     "type": "string"
                   },
                   "payment": {
@@ -19031,7 +19031,7 @@
               "released_at": "2026-12-06",
               "status": "stable",
               "sunset_at": null,
-              "version": "1.1.0"
+              "version": "1.0.0"
             }
           ]
         }

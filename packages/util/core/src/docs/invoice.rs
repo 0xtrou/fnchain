@@ -1,9 +1,10 @@
-//! `multi.invoice.render`: details of a payment request to a PDF with payment URIs and QR codes.
-//! The API id keeps its name; the page says "Payment request" and is not a tax invoice.
+//! `multi.invoice.render`: invoice details to a PDF with payment URIs and QR codes.
 
 use super::layout::{self, Cell, Col, Doc, INK, MUTED, MX};
 use super::pay::{PayTo, PaymentUri, uri};
-use super::{COL2, Dec, Party, PdfFile, dec, invalid, opt_text, party, pdf_file, right_edge, text};
+use super::{
+    COL2, Dec, Party, PdfFile, dec, invalid, opt_text, parties, pdf_file, right_edge, text,
+};
 use crate::num::Num;
 use crate::time;
 use schemars::JsonSchema;
@@ -20,14 +21,14 @@ pub struct Item {
     pub description: String,
     /// Quantity, a decimal string above zero.
     pub quantity: Num,
-    /// Price of one unit in the currency of the request, a decimal string.
+    /// Price of one unit in the invoice currency, a decimal string.
     pub unit_price: Num,
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InvoiceIn {
-    /// Reference number, at most 32 characters.
+    /// Invoice number, at most 32 characters.
     pub number: String,
     /// Issue date, Unix milliseconds.
     pub issue_date: i64,
@@ -37,11 +38,11 @@ pub struct InvoiceIn {
     pub buyer: Party,
     /// Currency code or asset, such as `USD` or `USDC`. At most 8 characters.
     pub currency: String,
-    /// Decimals of every amount on the payment request, 0 to 8. Default 2.
+    /// Decimals of every amount on the invoice, 0 to 8. Default 2.
     pub decimals: Option<u8>,
     /// 1 to 100 lines.
     pub items: Vec<Item>,
-    /// Discount in the currency of the request, taken off before tax.
+    /// Discount in the invoice currency, taken off before tax.
     pub discount: Option<Num>,
     /// Tax rate in percent, such as `"8.5"`.
     pub tax_percent: Option<Num>,
@@ -83,7 +84,7 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
         return Err(invalid("decimals", "decimals must be 0 to 8."));
     }
     if i.items.is_empty() || i.items.len() > 100 {
-        return Err(invalid("items", "A payment request has 1 to 100 lines."));
+        return Err(invalid("items", "An invoice has 1 to 100 lines."));
     }
     let mut rows: Vec<Vec<Cell>> = Vec::new();
     let mut subtotal = Dec::ZERO;
@@ -169,8 +170,8 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
     let notes = opt_text("notes", &i.notes, 500, 6)?;
     let brand = opt_text("brand_name", &i.brand_name, 24, 1)?;
 
-    let mut d = Doc::new(white_label, brand).with_notice(brand::PAYMENT_REQUEST_NOTICE);
-    d.title("Payment request");
+    let mut d = Doc::new(white_label, brand).with_notice(brand::INVOICE_NOTICE);
+    d.title("Invoice");
     let right = right_edge();
     d.text(right, 64.0, &number, Text::new(10.0, 500, INK).mono().end());
     d.text(
@@ -190,14 +191,11 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
 
     d.y = 128.0;
     d.label(MX, d.y, "From");
-    d.label(COL2, d.y, "Payer");
+    d.label(COL2, d.y, "Bill to");
     d.y += 12.0;
     let width = COL2 - MX - 16.0;
-    let (h1, h2) = (
-        party(&mut d, MX, width, &i.seller)?,
-        party(&mut d, COL2, width, &i.buyer)?,
-    );
-    d.y += h1.max(h2) + 26.0;
+    let used = parties(&mut d, [MX, COL2], width, [&i.seller, &i.buyer])?;
+    d.y += used + 26.0;
 
     let cols = [
         Col {
@@ -251,7 +249,7 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
     d.text(
         COL2,
         d.y + 22.0,
-        &format!("Amount due ({currency})"),
+        &format!("Total due ({currency})"),
         Text::new(11.0, 700, INK),
     );
     d.text(
@@ -357,19 +355,19 @@ async fn render(i: InvoiceIn, ctx: Ctx) -> Result<InvoiceOut, ApiError> {
     let (pages, mut out) = compose(&i, ctx.white_label)?;
     out.file = pdf_file(
         &pages,
-        &format!("Payment request {}", i.number.trim()),
-        brand::PAYMENT_REQUEST_NOTICE,
+        &format!("Invoice {}", i.number.trim()),
+        brand::INVOICE_NOTICE,
     )?;
     Ok(out)
 }
 
 pub fn render_v1() -> Api {
-    Api::builder::<InvoiceIn, InvoiceOut>("multi.invoice.render", "1.1.0")
-        .summary("Payment request details to a PDF with payment links and QR codes")
+    Api::builder::<InvoiceIn, InvoiceOut>("multi.invoice.render", "1.0.0")
+        .summary("Invoice details to a PDF with payment links and QR codes")
         .description(
-            "Lays out an A4 payment request (not a tax invoice) from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
+            "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
              Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. \
-             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page says it is a payment request, not a tax invoice.",
+             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Snapfzz from the details you sent.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

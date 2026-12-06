@@ -20,7 +20,7 @@ Auth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. On
 - [evm.liquidation.price](https://snapfzz.com/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. Versions: v1 beta; default 1.0.0.
 - [evm.lp.optimize](https://snapfzz.com/docs/apis/evm.lp.optimize/v1.md): `POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. Versions: v1 beta; default 1.0.0.
 - [evm.lp.backtest](https://snapfzz.com/docs/apis/evm.lp.backtest/v1.md): `POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. Versions: v1 beta; default 1.0.0.
-- [multi.invoice.render](https://snapfzz.com/docs/apis/multi.invoice.render/v1.md): `POST /v1/invoice/render`. Payment request details to a PDF with payment links and QR codes. Versions: v1 stable; default 1.1.0.
+- [multi.invoice.render](https://snapfzz.com/docs/apis/multi.invoice.render/v1.md): `POST /v1/invoice/render`. Invoice details to a PDF with payment links and QR codes. Versions: v1 stable; default 1.0.0.
 - [multi.statement.render](https://snapfzz.com/docs/apis/multi.statement.render/v1.md): `POST /v1/statement/render`. Assets and transactions to a monthly statement PDF. Versions: v1 stable; default 1.0.0.
 - [multi.receipt.render](https://snapfzz.com/docs/apis/multi.receipt.render/v1.md): `POST /v1/receipt/render`. Transaction data to a PDF receipt and a journal entry. Versions: v1 stable; default 1.0.0.
 - [multi.card.pnl](https://snapfzz.com/docs/apis/multi.card.pnl/v1.md): `POST /v1/render/pnl-card`. Trade data to a PnL share card. Versions: v1 stable; default 1.0.0.

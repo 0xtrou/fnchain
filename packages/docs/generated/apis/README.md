@@ -18,7 +18,7 @@
 | [`evm.liquidation.price`](evm.liquidation.price/README.md) | `POST /v1/evm/liquidation/price` | [v1](evm.liquidation.price/v1.md) beta | 1.0.0 |
 | [`evm.lp.optimize`](evm.lp.optimize/README.md) | `POST /v1/evm/lp/optimize` | [v1](evm.lp.optimize/v1.md) beta | 1.0.0 |
 | [`evm.lp.backtest`](evm.lp.backtest/README.md) | `POST /v1/evm/lp/backtest` | [v1](evm.lp.backtest/v1.md) beta | 1.0.0 |
-| [`multi.invoice.render`](multi.invoice.render/README.md) | `POST /v1/invoice/render` | [v1](multi.invoice.render/v1.md) stable | 1.1.0 |
+| [`multi.invoice.render`](multi.invoice.render/README.md) | `POST /v1/invoice/render` | [v1](multi.invoice.render/v1.md) stable | 1.0.0 |
 | [`multi.statement.render`](multi.statement.render/README.md) | `POST /v1/statement/render` | [v1](multi.statement.render/v1.md) stable | 1.0.0 |
 | [`multi.receipt.render`](multi.receipt.render/README.md) | `POST /v1/receipt/render` | [v1](multi.receipt.render/v1.md) stable | 1.0.0 |
 | [`multi.card.pnl`](multi.card.pnl/README.md) | `POST /v1/render/pnl-card` | [v1](multi.card.pnl/v1.md) stable | 1.0.0 |

@@ -46,7 +46,7 @@
 15. **API engine** ([ADR-027](governance/adrs/ADR-027-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `snapfzz_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `snapfzz-docs` reads the engines. No hand-written dispatch.
 16. **Versions** ([ADR-025](governance/adrs/ADR-025-api-versions-as-products.md)): each major is a product with its own catalog `versions` entry (tier, dates). At most three live majors. Minor and patch stay backward compatible; `docs:check` enforces it against `packages/docs/versions.lock.json`.
 17. **Feedback URLs** ([ADR-026](governance/adrs/ADR-026-one-time-feedback-urls.md)): the gateway adds a one-time `X-Feedback-Url` to every response. Never put it in an API's output schema.
-18. **Use notice** ([ADR-043](governance/adrs/ADR-043-visual-and-document-apis.md)): every image and document an API generates prints and returns the analytics, research and educational use notice, white label included (a payment request carries a shorter line saying it is not a tax invoice). They are never presented as legal records.
+18. **Use notice** ([ADR-043](governance/adrs/ADR-043-visual-and-document-apis.md)): every image and document an API generates prints and returns the analytics, research and educational use notice, white label included (an invoice carries a shorter line saying it was prepared with Snapfzz). They are never presented as legal records.
 
 ## 4. Layout
 ```
