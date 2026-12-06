@@ -14,3 +14,5 @@ serde_json.workspace = true
 schemars.workspace = true
 thiserror.workspace = true
 futures.workspace = true
+sha2.workspace = true
+hex.workspace = true

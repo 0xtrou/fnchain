@@ -16,7 +16,7 @@ function rustNetworks(): string[] {
 describe("EVM networks on the site", () => {
   test("match packages/shared/core/src/networks.rs exactly", () => {
     const site = evmNetworks.map((n) => `evm:${n.id}`).sort();
-    expect(site).toEqual(rustNetworks().sort());
+    expect(site).toEqual(rustNetworks().filter((n) => n.startsWith("evm:")).sort());
   });
   test("have unique ids and names", () => {
     expect(new Set(evmNetworks.map((n) => n.id)).size).toBe(evmNetworks.length);

@@ -39,6 +39,14 @@ binding = "CHAIN_EVM"
 service = "snapfzz-evm-chain"
 
 [[services]]
+binding = "CHAIN_SOLANA"
+service = "snapfzz-solana-chain"
+
+[[services]]
+binding = "UTIL"
+service = "snapfzz-util-render"
+
+[[services]]
 binding = "SECURITY"
 service = "snapfzz-security-security"
 

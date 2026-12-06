@@ -120,6 +120,7 @@ impl BenefitEffect {
                 | BenefitEffect::CreditsMultiplier { .. }
                 | BenefitEffect::RateMultiplier { .. }
                 | BenefitEffect::Rollover { .. }
+                | BenefitEffect::WhiteLabel
         )
     }
 }

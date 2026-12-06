@@ -281,7 +281,7 @@ impl AccountDO {
         let id = snapfzz_billing_core::account::reservation_id(&input.request_id);
         if let Some(r) = self.reservation(&id)? {
             return Ok(
-                json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now) }),
+                json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now), "white_label": a.settings.white_label(p, now) }),
             );
         }
         if let Err(retry) = self.bucket.borrow_mut().take(a.settings.rps, now) {
@@ -311,7 +311,7 @@ impl AccountDO {
                 self.save(&a)?;
                 self.wake_by(r.expires_at).await?;
                 Ok(
-                    json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now) }),
+                    json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now), "white_label": a.settings.white_label(p, now) }),
                 )
             }
             Err(ReserveError::ForbiddenTier { tier }) => Err(ApiError::new(

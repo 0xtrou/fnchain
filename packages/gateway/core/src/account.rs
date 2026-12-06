@@ -29,6 +29,9 @@ pub struct ReserveReply {
     pub credits: i64,
     /// Balance after holding `credits`.
     pub remaining: i64,
+    /// The account has an active `white_label` benefit (no Snapfzz branding on images).
+    #[serde(default)]
+    pub white_label: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -101,6 +104,7 @@ mod tests {
             reservation_id: "r".into(),
             credits: 5,
             remaining: 95,
+            white_label: false,
         };
         assert_eq!(credits_after(&r, Settle::Commit), (5, 95));
         assert_eq!(credits_after(&r, Settle::Release), (0, 100));

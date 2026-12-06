@@ -51,6 +51,15 @@ pub struct Settings {
 }
 
 impl Settings {
+    /// Whether a live benefit removes Snapfzz branding from rendered images.
+    pub fn white_label(&self, p: &Pricing, now: i64) -> bool {
+        self.benefits
+            .iter()
+            .filter(|a| benefit_live(a, now))
+            .filter_map(|a| p.benefit(&a.id))
+            .any(|b| b.effect == BenefitEffect::WhiteLabel)
+    }
+
     /// Settings of an account with no plan: the LITE tiers and rate.
     pub fn free(p: &Pricing) -> Settings {
         let lite = &p.plans[0];
@@ -343,6 +352,56 @@ mod tests {
             &[],
         );
         assert!(s.benefits.is_empty());
+    }
+
+    #[test]
+    fn white_label_is_a_pro_benefit_that_marks_the_account() {
+        let p = Pricing::get();
+        let pro = build_settings(
+            p,
+            10,
+            Some(&sub("pro")),
+            &sel(&["white_label_cards"]),
+            &[],
+            &[],
+        );
+        assert!(pro.white_label(p, 10));
+        let lite = build_settings(
+            p,
+            10,
+            Some(&sub("lite")),
+            &sel(&["white_label_cards"]),
+            &[],
+            &[],
+        );
+        assert!(!lite.white_label(p, 10));
+        assert!(!settings_with(&["wallet_x2"]).white_label(p, 10));
+    }
+
+    #[test]
+    fn a_pnl_trial_makes_the_visual_apis_free_until_it_ends() {
+        let p = Pricing::get();
+        let t = [Trial {
+            benefit: "pnl_unlimited".into(),
+            until: 100,
+        }];
+        let s = build_settings(p, 50, Some(&sub("lite")), &[], &t, &[]);
+        for api in ["multi.card.pnl", "multi.chart.render"] {
+            assert_eq!(
+                price_call(p, &s, &[], api, "light", 5, 50).credits,
+                0,
+                "{api}"
+            );
+            assert_eq!(
+                price_call(p, &s, &[], api, "light", 5, 100).credits,
+                5,
+                "{api}"
+            );
+        }
+        assert_eq!(
+            price_call(p, &s, &[], "multi.flow.render", "light", 5, 50).credits,
+            5
+        );
     }
 
     #[test]

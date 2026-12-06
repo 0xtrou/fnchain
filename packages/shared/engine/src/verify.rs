@@ -2,8 +2,9 @@
 //! vector is run against the handler. Each domain core calls `verify_vectors`
 //! from one test, so a new API is covered without writing a new test.
 
-use crate::{Ctx, Engine, Recorded};
+use crate::{Ctx, Engine, FakePdf, Recorded};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::rc::Rc;
 
 /// One vector that did not hold.
@@ -20,8 +21,35 @@ impl std::fmt::Display for VectorFailure {
     }
 }
 
+/// A vector may keep a large string out of its file: `output_digest` maps a JSON
+/// pointer (`/data`) to the SHA-256 of the string the API returns there. Those
+/// strings are checked by digest and removed from the output before it is
+/// compared with `output`. Returns the reason when a digest does not match.
+fn strip_digests(want: &Value, have: &mut Value) -> Result<(), String> {
+    let Some(Value::Object(map)) = want.get("output_digest") else {
+        return Ok(());
+    };
+    for (ptr, digest) in map {
+        let got = have
+            .pointer(ptr)
+            .and_then(Value::as_str)
+            .map(|s| hex::encode(Sha256::digest(s.as_bytes())))
+            .ok_or_else(|| format!("no string at {ptr}"))?;
+        if Some(got.as_str()) != digest.as_str() {
+            return Err(format!("{ptr}: sha256 is {got}, vector has {digest}"));
+        }
+        if let Some((parent, key)) = ptr.rsplit_once('/')
+            && let Some(Value::Object(o)) = have.pointer_mut(parent)
+        {
+            o.remove(key);
+        }
+    }
+    Ok(())
+}
+
 /// Run every vector of every API. A vector holds `output` (exact JSON) or
-/// `error` (the expected code), and optionally `rpc` (recorded node answers).
+/// `error` (the expected code), and optionally `rpc` (recorded node answers)
+/// `output_digest` (see [`strip_digests`]) and `ctx` (`{ "white_label": true }`).
 pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
     let mut out = Vec::new();
     for api in engine.apis() {
@@ -50,9 +78,21 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)));
+            let white_label = v
+                .pointer("/ctx/white_label")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
+                .with_pdf(Rc::new(FakePdf))
+                .with_white_label(white_label);
             let input = v.get("input").cloned().unwrap_or(Value::Null);
-            let got = futures::executor::block_on(api.call(input, ctx));
+            let mut got = futures::executor::block_on(api.call(input, ctx));
+            if let Ok(have) = got.as_mut()
+                && let Err(reason) = strip_digests(&v, have)
+            {
+                out.push(fail(reason));
+                continue;
+            }
             match (v.get("output"), v.get("error").and_then(Value::as_str), got) {
                 (Some(want), _, Ok(have)) if *want == have => {}
                 (Some(want), _, Ok(have)) => out.push(fail(format!(
