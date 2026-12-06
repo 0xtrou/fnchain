@@ -817,6 +817,30 @@
       "type": "invalid_input"
     },
     {
+      "code": "agents.unknown_uri",
+      "description": "`resources/read` or `skills/get` named a URI this server does not serve. Comes back as a JSON-RPC error with this object in `data.error`.",
+      "docs": "https://snapfzz.com/docs/errors/agents.unknown_uri",
+      "fix": "Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`.",
+      "owner": "agents",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "No resource at this URI",
+      "type": "not_found"
+    },
+    {
+      "code": "agents.invalid_cursor",
+      "description": "The `cursor` of a list request is not one this server returned. Comes back as a JSON-RPC error with this object in `data.error`.",
+      "docs": "https://snapfzz.com/docs/errors/agents.invalid_cursor",
+      "fix": "Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to start again.",
+      "owner": "agents",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Pagination cursor is not valid",
+      "type": "invalid_input"
+    },
+    {
       "code": "evm.invalid_hex",
       "description": "A field that must be 0x-prefixed hex has other characters, an odd number of digits or the wrong length.",
       "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",

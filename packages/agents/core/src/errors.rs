@@ -18,4 +18,12 @@ snapfzz_shared_core::errors! {
         title: "Tool arguments are not valid",
         description: "A tool argument is missing or has the wrong type. The `field` property names it.",
         fix: "Send the arguments listed in the tool's input schema. Failed calls cost no credits.";
+    UNKNOWN_URI = "agents.unknown_uri", NotFound, retryable: false, since: "0.1.0",
+        title: "No resource at this URI",
+        description: "`resources/read` or `skills/get` named a URI this server does not serve. Comes back as a JSON-RPC error with this object in `data.error`.",
+        fix: "Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`.";
+    INVALID_CURSOR = "agents.invalid_cursor", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Pagination cursor is not valid",
+        description: "The `cursor` of a list request is not one this server returned. Comes back as a JSON-RPC error with this object in `data.error`.",
+        fix: "Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to start again.";
 }
