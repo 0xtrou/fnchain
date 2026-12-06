@@ -1,0 +1,9 @@
+.git
+.claude
+.deploy
+target
+**/node_modules
+**/.next
+**/.wrangler
+**/.dev.vars
+packages/*/workers/*/build

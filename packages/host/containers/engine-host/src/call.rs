@@ -1,0 +1,104 @@
+//! `POST /internal/call`: the contract of a Worker's `/internal/call` (ADR-027), answered natively.
+//!
+//! The gateway (through a chain Worker) sends the signed JSON input with `X-Snapfzz-Api-Id` and
+//! `X-Snapfzz-Api-Version`; the answer is the output with `X-Api-Version: <id>@<semver>`, or an
+//! error in the FR-GW-5 shape with the status of its code.
+
+use crate::native::{HostTools, NativeRpc, now_ms};
+use crate::{Config, Reply, Request};
+use serde_json::{Value, json};
+use snapfzz_shared_core::catalog::parse_major;
+use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_engine::Ctx;
+use std::rc::Rc;
+
+pub const API_ID: &str = "X-Snapfzz-Api-Id";
+pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
+
+/// The platform headers every JSON answer carries.
+pub fn json_headers(request_id: &str) -> Vec<(String, String)> {
+    vec![
+        ("content-type".into(), "application/json".into()),
+        ("X-Request-Id".into(), request_id.into()),
+        (
+            "X-Snapfzz-Version".into(),
+            snapfzz_shared_core::VERSION.into(),
+        ),
+        ("Cache-Control".into(), "no-store".into()),
+    ]
+}
+
+/// An error answer in the FR-GW-5 shape, with `Retry-After` when the error asks for it.
+pub fn error_reply(err: &ApiError, request_id: &str) -> Reply {
+    if err.hides_detail() {
+        crate::log(
+            "error_detail",
+            json!({ "code": err.code(), "message": err.message, "request_id": request_id }),
+        );
+    }
+    let mut headers = json_headers(request_id);
+    if let Some(s) = err.extra.get("retry_after_s").and_then(Value::as_i64) {
+        headers.push(("Retry-After".into(), s.to_string()));
+    }
+    Reply::json(err.status(), headers, &err.to_json(Some(request_id)))
+}
+
+/// The context a handler runs with on the host: the node resolver and the toolchain.
+pub fn ctx(cfg: &Config, request_id: &str) -> Ctx {
+    Ctx::new(request_id, Rc::new(NativeRpc)).with_tools(Rc::new(HostTools {
+        origin: cfg.toolchain_origin.clone(),
+        secret: cfg.secret.clone(),
+    }))
+}
+
+/// Check the signature, find the API, run it.
+pub fn handle(cfg: &Config, req: &Request, request_id: &str) -> Reply {
+    let started = now_ms();
+    let api_id = req.header(API_ID);
+    let result = run(cfg, req, request_id);
+    let (status, code) = match &result {
+        Ok((status, _, _)) => (*status, None),
+        Err(e) => (e.status(), Some(e.code())),
+    };
+    crate::log(
+        "call",
+        json!({ "api": api_id, "status": status, "code": code, "request_id": request_id, "latency_ms": now_ms() - started }),
+    );
+    match result {
+        Ok((status, tag, out)) => {
+            let mut headers = json_headers(request_id);
+            headers.push(("X-Api-Version".into(), tag));
+            Reply::json(status, headers, &out)
+        }
+        Err(e) => error_reply(&e, request_id),
+    }
+}
+
+fn run(cfg: &Config, req: &Request, request_id: &str) -> Result<(u16, String, Value), ApiError> {
+    if !req.signed(&cfg.secret, &req.body) {
+        return Err(ApiError::of(&codes::INTERNAL_ONLY));
+    }
+    let input: Value = serde_json::from_slice(&req.body)?;
+    let id = req
+        .header(API_ID)
+        .ok_or_else(|| ApiError::of(&codes::API_NOT_AVAILABLE))?;
+    let major = req
+        .header(API_MAJOR)
+        .as_deref()
+        .and_then(parse_major)
+        .ok_or_else(|| ApiError::of(&codes::INVALID_VERSION))?;
+    let engines = crate::engines();
+    let engine = engines
+        .iter()
+        .find(|e| e.get(&id, major).is_some())
+        .or_else(|| {
+            engines
+                .iter()
+                .find(|e| e.apis().any(|a| a.tag().starts_with(&format!("{id}@"))))
+        })
+        .or_else(|| engines.first())
+        .ok_or_else(|| ApiError::of(&codes::API_NOT_AVAILABLE))?;
+    let ctx = ctx(cfg, request_id);
+    let (out, api) = futures::executor::block_on(engine.dispatch(&id, major, input, ctx))?;
+    Ok((200, api.tag(), out))
+}

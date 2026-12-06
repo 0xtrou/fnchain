@@ -16,11 +16,13 @@
 mod api;
 mod ctx;
 mod job;
+mod timing;
 mod verify;
 
 pub use api::{Api, ApiBuilder};
 pub use ctx::{Ctx, NoRpc, NoTools, Recorded, RecordedTools, Rpc, Tools};
 pub use job::{Chunks, JobIo, JobPlan, MemFile, MemIo, Output};
+pub use timing::{Timing, time_vectors};
 pub use verify::{VectorFailure, verify_vectors};
 
 use serde_json::Value;

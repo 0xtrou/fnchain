@@ -2,7 +2,7 @@
 //! vector is run against the handler. Each domain core calls `verify_vectors`
 //! from one test, so a new API is covered without writing a new test.
 
-use crate::{Ctx, Engine, MemIo, Recorded, RecordedTools};
+use crate::{Api, Ctx, Engine, MemIo, Recorded, RecordedTools};
 use serde_json::Value;
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -46,25 +46,7 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
                 vector: name.clone(),
                 reason,
             };
-            let rpc = v
-                .get("rpc")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let tools = v
-                .get("tools")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
-                .with_tools(Rc::new(RecordedTools(tools)));
-            let input = v.get("input").cloned().unwrap_or(Value::Null);
-            let io = job_io(&v);
-            let got = if api.is_job() {
-                futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())))
-            } else {
-                futures::executor::block_on(api.call(input, ctx))
-            };
+            let (got, io) = run_vector(api, &v);
             if api.is_job()
                 && got.is_ok()
                 && let Some(why) = dataset_differs(&v, &io)
@@ -91,6 +73,30 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
         }
     }
     out
+}
+
+/// Run one golden vector against an API, with its recorded node and tool answers and its
+/// in-memory uploads. Shared by [`verify_vectors`] and the timing run.
+pub(crate) fn run_vector(
+    api: &Api,
+    v: &Value,
+) -> (Result<Value, snapfzz_shared_core::ApiError>, MemIo) {
+    let list = |k: &str| {
+        v.get(k)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let ctx = Ctx::new("req_vector", Rc::new(Recorded(list("rpc"))))
+        .with_tools(Rc::new(RecordedTools(list("tools"))));
+    let input = v.get("input").cloned().unwrap_or(Value::Null);
+    let io = job_io(v);
+    let got = if api.is_job() {
+        futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())))
+    } else {
+        futures::executor::block_on(api.call(input, ctx))
+    };
+    (got, io)
 }
 
 /// The in-memory I/O of a job vector: `uploads` (`{id: text}`) served in

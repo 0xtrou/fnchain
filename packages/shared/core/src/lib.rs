@@ -4,6 +4,7 @@
 
 pub mod catalog;
 pub mod credits;
+pub mod enginewire;
 pub mod error;
 pub mod event;
 pub mod exchange;

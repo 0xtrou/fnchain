@@ -3602,6 +3602,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "snapfzz-engine-host"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "serde",
+ "serde_json",
+ "snapfzz-evm-core",
+ "snapfzz-jobs-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "snapfzz-shared-engine",
+ "tiny_http",
+ "ureq",
+]
+
+[[package]]
 name = "snapfzz-evm-chain"
 version = "0.1.0"
 dependencies = [
