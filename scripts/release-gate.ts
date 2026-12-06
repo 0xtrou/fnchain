@@ -8,6 +8,7 @@ type Step = { name: string; cmd: string[]; when?: () => boolean };
 
 const hasRust = (): boolean => existsSync('Cargo.toml');
 const hasWeb = (): boolean => existsSync('packages/web/package.json');
+const hasCli = (): boolean => existsSync('packages/cli/package.json');
 // The commits being merged: from main to the incoming head (MERGE_HEAD), or to HEAD.
 const range = (): string[] => {
   const head = spawnSync('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { encoding: 'utf8' }).stdout.trim();
@@ -29,6 +30,10 @@ const steps: Step[] = [
   { name: 'generated docs match the code', cmd: ['bun', 'run', 'docs:check'], when: hasRust },
   { name: 'web typecheck', cmd: ['bun', 'run', '--filter', '@snapfzz-api/web', 'typecheck'], when: hasWeb },
   { name: 'web tests', cmd: ['bun', 'run', '--filter', '@snapfzz-api/web', 'test'], when: hasWeb },
+  { name: 'cli typecheck', cmd: ['bun', 'run', '--filter', '@snapfzz/cli', 'typecheck'], when: hasCli },
+  { name: 'cli tests', cmd: ['bun', 'run', '--filter', '@snapfzz/cli', 'test'], when: hasCli },
+  { name: 'cli commands versioned (commands.lock.json)', cmd: ['bun', 'packages/cli/scripts/lock.ts', '--check'], when: hasCli },
+  { name: 'cli commits scoped cli', cmd: ['bun', 'packages/cli/scripts/scope.ts', 'HEAD', range()[3]!], when: hasCli },
 ];
 
 let failed = 0;
