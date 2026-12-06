@@ -1375,10 +1375,7 @@
       "volume": 2,
       "compute": 3,
       "runtime": "queue-r2",
-      "dependencies": [
-        "RPC",
-        "PRC"
-      ],
+      "dependencies": [],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
@@ -1407,10 +1404,7 @@
       "volume": 2,
       "compute": 2,
       "runtime": "worker",
-      "dependencies": [
-        "RPC",
-        "PRC"
-      ],
+      "dependencies": [],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
@@ -1518,8 +1512,7 @@
       "compute": 2,
       "runtime": "worker",
       "dependencies": [
-        "RPC",
-        "ST"
+        "RPC"
       ],
       "llm": "none",
       "hard_to_copy": null,
@@ -1549,9 +1542,7 @@
       "volume": 2,
       "compute": 2,
       "runtime": "worker",
-      "dependencies": [
-        "RPC"
-      ],
+      "dependencies": [],
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "light",

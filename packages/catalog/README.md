@@ -67,10 +67,10 @@ Businesses, funds and taxpayers. Paid yearly, little price shopping, hard to lea
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `multi.invoice.render` | `POST /v1/invoice/render` | Invoice to PDF + payment link | multi | invoice details → PDF + link + multi-chain QR | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | — | — | v1 stable on vps |
-| `multi.receipt.render` | `POST /v1/receipt/render` | Tx to PDF receipt | multi | hash + data → receipt, journal entry | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | RPC, PRC | — | v1 stable on vps |
+| `multi.receipt.render` | `POST /v1/receipt/render` | Tx to PDF receipt | multi | hash + data → receipt, journal entry | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | — | — | v1 stable on vps |
 | `multi.ledger.import` | `POST /v1/ledger/import (job)` | Exchange CSV to ledger | multi | exports from Binance, OKX, wallets… → one unified ledger | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC, PRC | ✅ Dozens of exchange formats that keep changing; needs an LLM to match, historical prices and RPC | — |
 | `multi.ledger.reconcile` | `POST /v1/ledger/reconcile (job)` | Reconciliation | multi | on-chain txs + internal books → matched, mismatched, missing | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC | — | — |
-| `multi.statement.render` | `POST /v1/statement/render (job)` | Portfolio statement PDF | multi | assets + transactions → monthly statement | ●●○○○ | 🔶 0.1–5 s | 0.02 | queue-r2 | RPC, PRC | — | v1 stable on vps |
+| `multi.statement.render` | `POST /v1/statement/render (job)` | Portfolio statement PDF | multi | assets + transactions → monthly statement | ●●○○○ | 🔶 0.1–5 s | 0.02 | queue-r2 | — | — | v1 stable on vps |
 | `multi.tokenomics.schedule` | `POST /v1/tokenomics/schedule` | Tokenomics to unlock schedule | multi | vesting table → circulating supply timeline + chart + CSV | ●○○○○ | ⚡ <5 ms | 0.001 | worker | LLM | — | — |
 | `multi.tax.report` | `POST /v1/tax/report (job)` | Ledger to tax report | multi | ledger + country + FIFO/HIFO → tax report | ●○○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, PRC | ✅ Each country's tax rules, historical prices and transaction classification | — |
 
@@ -102,9 +102,9 @@ Exchanges, Telegram bots and wallet apps use these to bring in new users. Tied d
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `multi.card.pnl` | `POST /v1/render/pnl-card` | PnL card | multi | trade data + template → PNG to share | ●●●●● | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 | `multi.chart.render` | `POST /v1/render/chart` | OHLCV to chart image | multi | candles + indicators → PNG / SVG | ●●●●○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
-| `solana.card.launch` | `POST /v1/render/launch-card` | Token launch card | solana | new token details → share image for Telegram bots | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | RPC, ST | — | v1 stable on vps |
+| `solana.card.launch` | `POST /v1/render/launch-card` | Token launch card | solana | new token details → share image for Telegram bots | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | v1 stable on vps |
 | `multi.nft.preview` | `POST /v1/nft/preview (job)` | NFT media to preview | multi | SVG, video, GLB → WebP, animated image, sanitized SVG | ●●●○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
-| `multi.flow.render` | `POST /v1/render/flow` | Trace to money flow diagram | multi | transfer list → SVG / PNG money-flow diagram | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | v1 stable on vps |
+| `multi.flow.render` | `POST /v1/render/flow` | Trace to money flow diagram | multi | transfer list → SVG / PNG money-flow diagram | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 | `evm.contract.diagram` | `POST /v1/evm/contract/diagram` | Contract to diagram | evm | Solidity source or ABI → Mermaid class diagram and call graph | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 
 ## 6. Reading data (`read`)
