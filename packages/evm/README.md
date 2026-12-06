@@ -49,6 +49,7 @@ SNAPFZZ_RECORD_VECTORS=1 cargo test -p snapfzz-evm-core --test onchain -- --noca
 ```
 
 Without `anvil` and `forge` (or `SNAPFZZ_FOUNDRY_BIN` pointing at their directory) the test prints `SKIPPED` and passes. The golden vectors keep the recorded node answers, so `cargo test` and the release gate run offline.
+
 ## Containers on the VPS
 
 `evm.source.compile` and `evm.source.verify` need real compilers, which do not fit in a Worker. They run in `containers/toolchain/` (a Rust server plus pinned solc and Vyper builds, each checked against a SHA-256 when the image is built) on the founder's VPS with Docker, not on Cloudflare Containers (those need the Workers Paid plan). The `snapfzz-evm-chain` Worker calls the container over HTTPS and signs every request with the internal HMAC (`X-Snapfzz-Internal`, secret `INTERNAL_SECRET`). The container refuses unsigned or stale calls with 401; only `GET /health` is open and it says nothing but `ok`.
@@ -66,6 +67,26 @@ Deploy (on the VPS, from a checkout of the repository):
    Point the DNS record of `containers.snapfzz.com` at the VPS.
 4. Worker: the var `EVM_CONTAINERS_ORIGIN` (`https://containers.snapfzz.com`, set in `deploy/production.json`) and the existing secret `INTERNAL_SECRET` on `snapfzz-evm-chain`. `RPC_<NETWORK>` secrets are needed by `evm.source.verify` when it fetches code by address.
 
-`evm.bytecode.decompile` and `evm.storage.diff` are pure and run inside the Worker.
+`evm.bytecode.decompile` is pure and runs inside the Worker.
+
+### Engine host (heavy APIs and jobs)
+
+While the account is on the Workers Free plan (about 10 ms of CPU per invocation), six APIs and the four jobs run on the VPS in the engine host (`packages/host/containers/engine-host`, ADR-045, DEC-068; measured in MEM-046): `evm.vm.execute`, `evm.bls.aggregate`, `evm.contract.diagram`, `evm.natspec.docs`, `evm.storage.diff`, `evm.uniswap-v4.hook-salt`, `evm.lp.optimize`, `evm.lp.backtest`, `evm.merkle.distribution`, `evm.logs.export`. The catalog marks them `"host": "vps"`. The `snapfzz-evm-chain` Worker forwards a call, and `snapfzz-jobs-jobs` the compute step of a job, to `ENGINE_HOST_ORIGIN`, signed with `INTERNAL_SECRET`; if the host does not answer the call fails with `upstream_unavailable` (retryable, no credits used).
+
+It is the `engine-host` service in the same compose file, so one `docker compose` deploys both containers:
+
+1. Build and start: `docker compose -f packages/evm/containers/docker-compose.yml --env-file <file> up -d --build engine-host` (the env file has `INTERNAL_SECRET`, as for the toolchain). The service binds to `127.0.0.1:8082` only.
+2. Optional node secrets (`RPC_EVM_1`, ...) go in `packages/evm/containers/engine-host.env` (root-only, `KEY=value` lines). Without one the public directory serves that network (ADR-042).
+3. Caddy: in the existing `containers.snapfzz.com` site block add, before the `reverse_proxy 127.0.0.1:8081` line:
+   ```
+   handle_path /engine/* {
+       reverse_proxy 127.0.0.1:8082 {
+           flush_interval -1
+       }
+   }
+   ```
+   `handle_path` strips `/engine`, so the host sees the path the Worker signed. `flush_interval -1` sends the job stream as it is produced. No DNS change.
+4. Workers: the var `ENGINE_HOST_ORIGIN` (`https://containers.snapfzz.com/engine`) on `snapfzz-evm-chain` and `snapfzz-jobs-jobs`, set in `deploy/production.json`. Leave it unset and the Workers run everything themselves.
+5. Check: `curl -s https://containers.snapfzz.com/engine/health` answers `{"ok":true,"domain":"host",...}`; a signed `POST /engine/internal/call` for `evm.vm.execute` answers 200.
 
 Tests that use the container code: `cargo test -p snapfzz-evm-core` runs the golden vectors offline. The anvil tests (`packages/evm/core/tests/onchain_toolchain.rs`, run with `--test onchain_toolchain`) need `anvil` and the pinned compilers (`cargo run -p snapfzz-evm-toolchain -- install <dir>`, `COMPILERS_DIR=<dir>`); they print `SKIPPED` when a tool is missing. `SNAPFZZ_RECORD_VECTORS=1` re-records the vectors.

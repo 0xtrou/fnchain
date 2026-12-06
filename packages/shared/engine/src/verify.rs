@@ -2,7 +2,7 @@
 //! vector is run against the handler. Each domain core calls `verify_vectors`
 //! from one test, so a new API is covered without writing a new test.
 
-use crate::{Ctx, Engine, MemIo, Recorded, RecordedTools};
+use crate::{Api, Ctx, Engine, MemIo, Recorded, RecordedTools};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -26,7 +26,10 @@ impl std::fmt::Display for VectorFailure {
 /// pointer (`/data`) to the SHA-256 of the string the API returns there. Those
 /// strings are checked by digest and removed from the output before it is
 /// compared with `output`. Returns the reason when a digest does not match.
-fn strip_digests(want: &Value, have: &mut Value) -> Result<(), String> {
+/// Check the `output_digest` entries of a vector (SHA-256 of image or file
+/// fields) against `have` and replace those fields with their digest, so the
+/// rest of the output can be compared as JSON.
+pub fn strip_digests(want: &Value, have: &mut Value) -> Result<(), String> {
     let Some(Value::Object(map)) = want.get("output_digest") else {
         return Ok(());
     };
@@ -74,30 +77,7 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
                 vector: name.clone(),
                 reason,
             };
-            let rpc = v
-                .get("rpc")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let tools = v
-                .get("tools")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            let white_label = v
-                .pointer("/ctx/white_label")
-                .and_then(Value::as_bool)
-                .unwrap_or(false);
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
-                .with_tools(Rc::new(RecordedTools(tools)))
-                .with_white_label(white_label);
-            let input = v.get("input").cloned().unwrap_or(Value::Null);
-            let io = job_io(&v);
-            let mut got = if api.is_job() {
-                futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())))
-            } else {
-                futures::executor::block_on(api.call(input, ctx))
-            };
+            let (mut got, io) = run_vector(api, &v);
             if let Ok(have) = got.as_mut()
                 && let Err(reason) = strip_digests(&v, have)
             {
@@ -130,6 +110,35 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
         }
     }
     out
+}
+
+/// Run one golden vector against an API, with its recorded node and tool answers and its
+/// in-memory uploads. Shared by [`verify_vectors`] and the timing run.
+pub(crate) fn run_vector(
+    api: &Api,
+    v: &Value,
+) -> (Result<Value, snapfzz_shared_core::ApiError>, MemIo) {
+    let list = |k: &str| {
+        v.get(k)
+            .and_then(Value::as_array)
+            .cloned()
+            .unwrap_or_default()
+    };
+    let white_label = v
+        .pointer("/ctx/white_label")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let ctx = Ctx::new("req_vector", Rc::new(Recorded(list("rpc"))))
+        .with_tools(Rc::new(RecordedTools(list("tools"))))
+        .with_white_label(white_label);
+    let input = v.get("input").cloned().unwrap_or(Value::Null);
+    let io = job_io(v);
+    let got = if api.is_job() {
+        futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())))
+    } else {
+        futures::executor::block_on(api.call(input, ctx))
+    };
+    (got, io)
 }
 
 /// The in-memory I/O of a job vector: `uploads` (`{id: text}`) served in

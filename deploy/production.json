@@ -73,7 +73,8 @@
       "domains": [],
       "vars": {
         "ENVIRONMENT": "production",
-        "EVM_CONTAINERS_ORIGIN": "https://containers.snapfzz.com"
+        "EVM_CONTAINERS_ORIGIN": "https://containers.snapfzz.com",
+        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
       },
       "secrets": [
         "INTERNAL_SECRET"
@@ -116,7 +117,8 @@
       "dir": "packages/util/workers/render",
       "domains": [],
       "vars": {
-        "ENVIRONMENT": "production"
+        "ENVIRONMENT": "production",
+        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
       },
       "secrets": [
         "INTERNAL_SECRET"
@@ -127,7 +129,8 @@
       "dir": "packages/solana/workers/chain",
       "domains": [],
       "vars": {
-        "ENVIRONMENT": "production"
+        "ENVIRONMENT": "production",
+        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
       },
       "secrets": [
         "INTERNAL_SECRET"
@@ -220,7 +223,8 @@
       "dir": "packages/jobs/workers/jobs",
       "domains": [],
       "vars": {
-        "ENVIRONMENT": "production"
+        "ENVIRONMENT": "production",
+        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
       },
       "secrets": [
         "INTERNAL_SECRET"
