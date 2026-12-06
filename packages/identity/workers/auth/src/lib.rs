@@ -69,6 +69,8 @@ pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, Api
             "This account is suspended.",
         ));
     }
+    // A ban also ends sessions that were open before it (ADR-033).
+    snapfzz_security_edge::refuse_account(env, &a.id).await?;
     Ok(a)
 }
 

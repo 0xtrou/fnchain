@@ -126,6 +126,9 @@ async fn session_account_id(req: &Request, env: &Env) -> Result<String, ApiError
         },
     )
     .await?;
+    if let Some(e) = snapfzz_security_core::errors::forwarded(&reply.body) {
+        return Err(e);
+    }
     let body = reply.into_result()?;
     body.pointer("/account/id")
         .and_then(Value::as_str)

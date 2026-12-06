@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 snapfzz-shared-core.workspace = true
+snapfzz-security-core.workspace = true
 snapfzz-shared-edge.workspace = true
 snapfzz-feedback-core.workspace = true
 worker.workspace = true
