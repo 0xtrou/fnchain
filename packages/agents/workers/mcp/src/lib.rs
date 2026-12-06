@@ -76,7 +76,13 @@ struct Trace {
 }
 
 #[event(fetch)]
-async fn fetch(mut req: Request, env: Env, _ctx: Context) -> worker::Result<Response> {
+async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
+    // First: the edge guard (ADR-033).
+    if let Some(res) =
+        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Mcp).await
+    {
+        return Ok(res);
+    }
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let path = req.path();
