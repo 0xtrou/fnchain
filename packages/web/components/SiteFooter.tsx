@@ -30,6 +30,7 @@ export function SiteFooter() {
             <b>Company</b>
             <Link href="/blog">Blog</Link>
             <Link href="/status">Status</Link>
+            <a href="https://x.com/_solo_engineer" target="_blank" rel="noopener noreferrer">X (@_solo_engineer)</a>
             <Link href="/signin" prefetch={false}>Sign in</Link>
           </div>
           <div className="fcol">

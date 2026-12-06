@@ -51,6 +51,6 @@ export function pageMetadata(m: PageMeta): Metadata {
         ? { publishedTime: m.publishedTime, modifiedTime: m.modifiedTime ?? m.publishedTime, section: m.section, tags: m.tags, authors: [SITE_NAME] }
         : {}),
     },
-    twitter: { card: "summary_large_image", title: fullTitle, description: m.description },
+    twitter: { card: "summary_large_image", site: "@_solo_engineer", title: fullTitle, description: m.description },
   };
 }
