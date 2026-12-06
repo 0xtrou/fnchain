@@ -190,12 +190,29 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
     }
 
     d.y = 128.0;
-    d.label(MX, d.y, "From");
-    d.label(COL2, d.y, "Bill to");
-    d.y += 12.0;
-    let width = COL2 - MX - 16.0;
-    let used = parties(&mut d, [MX, COL2], width, [&i.seller, &i.buyer])?;
-    d.y += used + 26.0;
+    // Two equal cells across the whole row, the same height, each with its label inside.
+    let top = d.y;
+    let cell_w = COL2 - MX - 16.0;
+    d.y = top + 30.0;
+    let used = parties(
+        &mut d,
+        [MX + 14.0, COL2 + 14.0],
+        cell_w - 28.0,
+        [&i.seller, &i.buyer],
+    )?;
+    let card_h = 30.0 + used + 14.0;
+    for (x, label) in [(MX, "From"), (COL2, "Bill to")] {
+        d.svg().rect(
+            x,
+            top,
+            cell_w,
+            card_h,
+            8.0,
+            Paint::stroke(layout::LINE, 0.75),
+        );
+        d.label(x + 14.0, top + 20.0, label);
+    }
+    d.y = top + card_h + 26.0;
 
     let cols = [
         Col {
@@ -269,7 +286,7 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
         } else {
             uris.len().min(3)
         };
-        let gap = 12.0;
+        let gap = 16.0;
         let cw = (right - MX - gap * (per_row as f64 - 1.0)) / per_row as f64;
         let qr = (cw - 24.0).min(124.0);
         for row in uris.chunks(per_row) {

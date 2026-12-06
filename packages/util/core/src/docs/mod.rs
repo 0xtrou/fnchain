@@ -179,7 +179,7 @@ pub fn parties(d: &mut Doc, x: [f64; 2], width: f64, who: [&Party; 2]) -> Result
         d.text(
             x[k],
             top + 12.0,
-            &who[k].name.trim().to_string(),
+            who[k].name.trim(),
             Text::new(11.5, 600, INK),
         );
         for (i, l) in addr[k].iter().enumerate() {
@@ -211,7 +211,7 @@ pub fn parties(d: &mut Doc, x: [f64; 2], width: f64, who: [&Party; 2]) -> Result
 }
 
 /// Left edge of the second column on a page.
-pub const COL2: f64 = 290.0;
+pub const COL2: f64 = 305.5;
 
 pub fn right_edge() -> f64 {
     layout::W - MX
