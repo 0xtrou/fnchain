@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { type Lock, type Surface, bump, forZero, needed, next, packageNeed, problems } from "../src/lock";
 import { render } from "../scripts/docs";
 import { current, released } from "../scripts/lock";
-import { entry, levelOf, parseLog } from "../scripts/release";
 import { check } from "../scripts/scope";
 
 const base: Surface = {
@@ -53,29 +52,12 @@ describe("command surface rules", () => {
   });
 });
 
-describe("release notes from conventional commits", () => {
-  const log = ["aaaaaaa1\nfeat(cli): logs tail\n\n\x1e", "bbbbbbb2\nfix(cli): quote names\n\n\x1e", "ccccccc3\nfeat(web): other\n\n\x1e", "ddddddd4\nrefactor(cli)!: drop --foo\n\n\x1e", "eeeeeee5\nfeat(cli): x\n\nBREAKING CHANGE: y\x1e"].join("");
-  test("only cli commits count, with breaking marks", () => {
-    const c = parseLog(log);
-    expect(c.map((x) => [x.type, x.breaking])).toEqual([["feat", false], ["fix", false], ["refactor", true], ["feat", true]]);
-    expect(levelOf(c)).toBe("major");
-    expect(levelOf(c.slice(0, 2))).toBe("minor");
-    expect(levelOf(c.slice(1, 2))).toBe("patch");
-  });
-  test("changelog entry groups commits", () => {
-    const text = entry("0.2.0", "2026-12-06", parseLog(log), ["logs.tail added"]);
-    expect(text).toContain("## 0.2.0 (2026-12-06)");
-    expect(text).toContain("### Breaking changes");
-    expect(text).toContain("- logs tail (aaaaaaa)");
-    expect(text).toContain("### Command changes");
-  });
-});
-
 describe("commit scope guard", () => {
   test("cli changes need the cli scope and their own commit", () => {
     expect(check([{ hash: "a", header: "feat(cli): x", files: ["packages/cli/src/a.ts", "bun.lock"] }])).toEqual([]);
     expect(check([{ hash: "b", header: "feat(web): x", files: ["packages/cli/src/a.ts"] }])[0]).toContain("not scoped cli");
     expect(check([{ hash: "c", header: "feat(cli): x", files: ["packages/cli/a.ts", "packages/web/b.ts"] }])[0]).toContain("mixes");
     expect(check([{ hash: "d", header: "feat(web): x", files: ["packages/web/b.ts"] }])).toEqual([]);
+    expect(check([{ hash: "e", header: "chore(release): 0.2.0", files: ["packages/cli/package.json", "Cargo.toml"] }])).toEqual([]);
   });
 });

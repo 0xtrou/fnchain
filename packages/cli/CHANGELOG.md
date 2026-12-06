@@ -1,6 +1,6 @@
 # Changelog
 
-Written by `scripts/release.ts` from the conventional commits scoped `cli` (ADR-037).
+The CLI ships with the app under one version (ADR-039). Releases from 0.1.0 on are in the [app changelog](https://github.com/Snapfzz/snapfzz-api-platform/blob/main/CHANGELOG.md).
 
 ## 0.1.0 (2026-12-06)
 

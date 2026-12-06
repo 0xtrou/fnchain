@@ -124,6 +124,8 @@ bun run docs:check      # fail if generated docs differ from the code
 bun run lines:check     # no file of 1,000 lines or more
 bun run comments:check  # no unfinished-code markers
 bun run gate            # the full release gate, as run on merge into main
+bun run version:check   # one version across the app (ADR-039)
+bun run release         # plan the next app version; --apply tags v<version>, --publish ships the CLI
 ```
 Once code exists (keep these names):
 ```bash

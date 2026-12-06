@@ -33,4 +33,4 @@ bun packages/cli/scripts/lock.ts --check    # changed commands bumped their vers
 bun run docs:build                          # regenerates docs/reference.md too
 ```
 
-Every command is built with `command(id, "MAJOR.MINOR.PATCH")` in `src/commands/` and registered in `src/registry.ts`. Commits that touch this package are scoped `cli` and touch nothing else. The version and changelog come from those commits (`scripts/release.ts`).
+Every command is built with `command(id, "MAJOR.MINOR.PATCH")` in `src/commands/` and registered in `src/registry.ts`. Commits that touch this package are scoped `cli` and touch nothing else. The CLI ships with the whole app under one version: the root `scripts/release.ts` writes it, tags `v<version>` and publishes the CLI (ADR-039).

@@ -35,7 +35,7 @@ function nav(): Group[] {
         { href: "/docs/mcp", label: "MCP" },
         { href: "/docs/http", label: "HTTP" },
         { href: "/docs/mcpfs", label: "mcpfs", badge: "Preview" },
-        { href: "/docs/cli", label: "CLI", badge: "Soon" },
+        { href: "/docs/cli", label: "CLI" },
       ],
     },
     { group: "API reference", items: [{ href: "/docs/api", label: "All APIs" }, ...apiChains()] },
