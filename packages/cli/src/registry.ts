@@ -9,11 +9,14 @@ import { completionCommand } from "./commands/completion";
 import discover from "./commands/discover";
 import keys from "./commands/keys";
 import mcp from "./commands/mcp";
+import salt from "./commands/salt";
 import usage from "./commands/usage";
+import vanity from "./commands/vanity";
+import zk from "./commands/zk";
 
 export function registry(): Registry<App> {
   const reg = new Registry<App>();
-  const all = [...auth, ...discover, ...keys, ...mcp, ...usage, ...billing, ...account] as Command<App>[];
+  const all = [...auth, ...discover, ...keys, ...mcp, ...usage, ...billing, ...account, ...salt, ...vanity, ...zk] as Command<App>[];
   reg.add(...all);
   reg.add(completionCommand(() => reg.commands));
   return reg;

@@ -38,8 +38,7 @@
         "light",
         "document",
         "heavy",
-        "container",
-        "gpu"
+        "container"
       ],
       "priority_queue": false,
       "sla": 99.9,
@@ -59,8 +58,7 @@
         "light",
         "document",
         "heavy",
-        "container",
-        "gpu"
+        "container"
       ],
       "priority_queue": true,
       "sla": 99.95
@@ -73,6 +71,14 @@
     "step_credits": 100,
     "suggested_credits": 5000,
     "usd_cents_per_thousand_credits": 1200
+  },
+  "logs": {
+    "$comment": "How long every account's requests are kept, in the Logs page index (D1) and in R2 under the account's folder (DEC-066). The benefit `logs_export` (effect logs_export) lets the account download the whole year as NDJSON. The same number is the lifecycle rule in deploy/production.json (r2_expire_prefix); usage CALL_RETENTION_MS is 365 days too.",
+    "retention_days": 365
+  },
+  "x402": {
+    "$comment": "x402 pay-per-call for agents (ADR-008): a call costs its plan credit price times this multiplier, unless the account has the benefit x402_no_markup (effect x402_plan_price), which charges the plan price.",
+    "markup_multiplier": 10
   },
   "test_mode": {
     "$comment": "Test keys (snapfzz_test_) call the same APIs against a separate balance that is refilled every month. No billing.",

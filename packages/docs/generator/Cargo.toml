@@ -21,6 +21,7 @@ snapfzz-evm-core.workspace = true
 snapfzz-util-core.workspace = true
 snapfzz-solana-core.workspace = true
 snapfzz-feedback-core.workspace = true
+snapfzz-jobs-core.workspace = true
 snapfzz-security-core.workspace = true
 snapfzz-shared-engine.workspace = true
 serde_json.workspace = true

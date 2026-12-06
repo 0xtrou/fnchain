@@ -1,0 +1,581 @@
+{
+  "$comment": "Free, keyless, non-archival public RPC endpoints, found by scripts/rpc-probe.ts (DEC-064); `supports` is measured by scripts/rpc-provider-test.ts (bun run rpc:test). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order, filtered by capability (packages/shared/edge/src/rpc.rs).",
+  "checked_at": "2026-12-06T14:41:17.339Z",
+  "supports_checked_at": "2026-12-06T15:13:07.650Z",
+  "networks": {
+    "1": {
+      "network": "evm:1",
+      "name": "Ethereum",
+      "endpoints": [
+        {
+          "url": "https://mainnet.gateway.tenderly.co",
+          "latency_ms": 126,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://rpc.flashbots.net",
+          "latency_ms": 128,
+          "supports": {"read": true, "call": false, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://rpc.flashbots.net/fast",
+          "latency_ms": 147,
+          "supports": {"read": true, "call": false, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://ethereum-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 155,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://eth.backrun.io",
+          "latency_ms": 203,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://rpc.mevblocker.io/fullprivacy",
+          "latency_ms": 217,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": true, "logsRange": 10, "batch": true}
+        },
+        {
+          "url": "https://rpc.mevblocker.io/noreverts",
+          "latency_ms": 220,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": true, "logsRange": 10, "batch": true}
+        },
+        {
+          "url": "https://rpc.mevblocker.io",
+          "latency_ms": 1306,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": true, "logsRange": 10, "batch": true}
+        },
+        {
+          "url": "https://ethereum-rpc.publicnode.com",
+          "latency_ms": 129,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/eth",
+          "latency_ms": 329,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://ethereum-mainnet.rpc.thyme.sh/public",
+          "latency_ms": 286,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://1rpc.io/eth",
+          "latency_ms": 3224,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        }
+      ]
+    },
+    "10": {
+      "network": "evm:10",
+      "name": "OP Mainnet",
+      "endpoints": [
+        {
+          "url": "https://optimism-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 201,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://optimism.drpc.org",
+          "latency_ms": 245,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/optimism",
+          "latency_ms": 495,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://optimism-rpc.publicnode.com",
+          "latency_ms": 133,
+          "supports": {"read": true, "call": true, "fees": true, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://optimism.gateway.tenderly.co",
+          "latency_ms": 153,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://mainnet.optimism.io",
+          "latency_ms": 251,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 10, "batch": true}
+        }
+      ]
+    },
+    "56": {
+      "network": "evm:56",
+      "name": "BNB Smart Chain",
+      "endpoints": [
+        {
+          "url": "https://bsc-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 157,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://bsc-rpc.publicnode.com",
+          "latency_ms": 131,
+          "supports": {"read": true, "call": true, "fees": true, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/bsc",
+          "latency_ms": 247,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed.bnbchain.org",
+          "latency_ms": 89,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed4.ninicoin.io",
+          "latency_ms": 111,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed4.bnbchain.org",
+          "latency_ms": 114,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://api.blockvectra.com/v1/bsc_mainnet/public",
+          "latency_ms": 130,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed1.defibit.io",
+          "latency_ms": 131,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed1.ninicoin.io",
+          "latency_ms": 139,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed2.ninicoin.io",
+          "latency_ms": 141,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed2.bnbchain.org",
+          "latency_ms": 146,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed3.ninicoin.io",
+          "latency_ms": 149,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed2.defibit.io",
+          "latency_ms": 157,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed3.defibit.io",
+          "latency_ms": 162,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed3.bnbchain.org",
+          "latency_ms": 174,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed1.bnbchain.org",
+          "latency_ms": 184,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc.backrun.io",
+          "latency_ms": 184,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://bsc-dataseed4.defibit.io",
+          "latency_ms": 249,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        }
+      ]
+    },
+    "100": {
+      "network": "evm:100",
+      "name": "Gnosis",
+      "endpoints": [
+        {
+          "url": "https://rpc.gnosis.gateway.fm",
+          "latency_ms": 215,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://gnosis.drpc.org",
+          "latency_ms": 166,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://gnosis-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 174,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://gnosis-rpc.publicnode.com",
+          "latency_ms": 166,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://gnosis.oat.farm",
+          "latency_ms": 274,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        },
+        {
+          "url": "https://rpc.gnosischain.com",
+          "latency_ms": 369,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 1000, "batch": true}
+        }
+      ]
+    },
+    "137": {
+      "network": "evm:137",
+      "name": "Polygon",
+      "endpoints": [
+        {
+          "url": "https://rpc-mainnet.matic.quiknode.pro",
+          "latency_ms": 287,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": true, "bundler": false, "logsRange": 10000, "batch": true}
+        },
+        {
+          "url": "https://polygon.gateway.tenderly.co",
+          "latency_ms": 103,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://polygon.drpc.org",
+          "latency_ms": 148,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://polygon-bor-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 222,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://polygon-bor-rpc.publicnode.com",
+          "latency_ms": 127,
+          "supports": {"read": true, "call": true, "fees": true, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://polygon-mainnet.rpc.thyme.sh/public",
+          "latency_ms": 383,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/polygon",
+          "latency_ms": 640,
+          "supports": {"read": true, "call": true, "fees": false, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://1rpc.io/matic",
+          "latency_ms": 2642,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        }
+      ]
+    },
+    "324": {
+      "network": "evm:324",
+      "name": "zkSync Era",
+      "endpoints": [
+        {
+          "url": "https://mainnet.era.zksync.io",
+          "latency_ms": 102,
+          "supports": {"read": true, "call": false, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": true, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://zksync.drpc.org",
+          "latency_ms": 147,
+          "supports": {"read": true, "call": false, "fees": false, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://1rpc.io/zksync2-era",
+          "latency_ms": 4730,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        }
+      ]
+    },
+    "8453": {
+      "network": "evm:8453",
+      "name": "Base",
+      "endpoints": [
+        {
+          "url": "https://base-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 191,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://base.daybreak-rpc.network",
+          "latency_ms": 257,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://rpc.baseazul.dev",
+          "latency_ms": 139,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 10, "batch": true}
+        },
+        {
+          "url": "https://base-rpc.publicnode.com",
+          "latency_ms": 138,
+          "supports": {"read": true, "call": true, "fees": true, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://base.gateway.tenderly.co",
+          "latency_ms": 109,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://1rpc.io/base",
+          "latency_ms": 4370,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        },
+        {
+          "url": "https://mainnet.base.org",
+          "latency_ms": 137,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/base",
+          "latency_ms": 429,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        }
+      ]
+    },
+    "42161": {
+      "network": "evm:42161",
+      "name": "Arbitrum One",
+      "endpoints": [
+        {
+          "url": "https://xrpc.cl/arbitrum",
+          "latency_ms": 236,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 5000, "batch": true}
+        },
+        {
+          "url": "https://arb1.arbitrum.io/rpc",
+          "latency_ms": 169,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://arbitrum-one-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 179,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://arbitrum.drpc.org",
+          "latency_ms": 142,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://arbitrum-one-rpc.publicnode.com",
+          "latency_ms": 121,
+          "supports": {"read": true, "call": true, "fees": true, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://api.blockvectra.com/v1/arb_mainnet/public",
+          "latency_ms": 130,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        }
+      ]
+    },
+    "43114": {
+      "network": "evm:43114",
+      "name": "Avalanche C-Chain",
+      "endpoints": [
+        {
+          "url": "https://avalanche-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 261,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://avalanche.drpc.org",
+          "latency_ms": 139,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/avalanche",
+          "latency_ms": 240,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://avalanche-c-chain-rpc.publicnode.com",
+          "latency_ms": 131,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://1rpc.io/avax/c",
+          "latency_ms": 2886,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        },
+        {
+          "url": "https://api.avax.network/ext/bc/C/rpc",
+          "latency_ms": 96,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://api.blockvectra.com/v1/avax_mainnet/public",
+          "latency_ms": 127,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        }
+      ]
+    },
+    "59144": {
+      "network": "evm:59144",
+      "name": "Linea",
+      "endpoints": [
+        {
+          "url": "https://rpc.linea.build",
+          "latency_ms": 150,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": true, "logsRange": 5000, "batch": true}
+        },
+        {
+          "url": "https://linea.drpc.org",
+          "latency_ms": 197,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": true, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://1rpc.io/linea",
+          "latency_ms": 331,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        },
+        {
+          "url": "https://linea-rpc.publicnode.com",
+          "latency_ms": 118,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://api.blockvectra.com/v1/linea_mainnet/public",
+          "latency_ms": 141,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        }
+      ]
+    },
+    "81457": {
+      "network": "evm:81457",
+      "name": "Blast",
+      "endpoints": []
+    },
+    "84532": {
+      "network": "evm:84532",
+      "name": "Base Sepolia",
+      "endpoints": [
+        {
+          "url": "https://base-sepolia-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 184,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://sepolia.base.org",
+          "latency_ms": 130,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://base-sepolia-rpc.publicnode.com",
+          "latency_ms": 137,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://base-sepolia.drpc.org",
+          "latency_ms": 159,
+          "supports": {"read": false, "call": false, "fees": false, "tx": false, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": false}
+        }
+      ]
+    },
+    "421614": {
+      "network": "evm:421614",
+      "name": "Arbitrum Sepolia",
+      "endpoints": [
+        {
+          "url": "https://sepolia-rollup.arbitrum.io/rpc",
+          "latency_ms": 157,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 5000, "batch": true}
+        },
+        {
+          "url": "https://arbitrum-sepolia-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 188,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://arbitrum-sepolia.drpc.org",
+          "latency_ms": 120,
+          "supports": {"read": true, "call": true, "fees": true, "tx": false, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://arbitrum-sepolia-rpc.publicnode.com",
+          "latency_ms": 154,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        }
+      ]
+    },
+    "534352": {
+      "network": "evm:534352",
+      "name": "Scroll",
+      "endpoints": [
+        {
+          "url": "https://rpc.scroll.io",
+          "latency_ms": 194,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 10000, "batch": true}
+        },
+        {
+          "url": "https://scroll.drpc.org",
+          "latency_ms": 165,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://scroll-rpc.publicnode.com",
+          "latency_ms": 123,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        }
+      ]
+    },
+    "11155111": {
+      "network": "evm:11155111",
+      "name": "Ethereum Sepolia",
+      "endpoints": [
+        {
+          "url": "https://sepolia.gateway.tenderly.co",
+          "latency_ms": 140,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://ethereum-sepolia-rpc.blockreq.com/v1/rpc/public",
+          "latency_ms": 208,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        },
+        {
+          "url": "https://rpc.sepolia.ethpandaops.io",
+          "latency_ms": 335,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": true, "bundler": false, "logsRange": 1000, "batch": true}
+        },
+        {
+          "url": "https://ethereum-sepolia-rpc.publicnode.com",
+          "latency_ms": 146,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://xrpc.cl/sepolia",
+          "latency_ms": 221,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": true, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://api.blockvectra.com/v1/eth_sepolia/public",
+          "latency_ms": 147,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": false, "trace": false, "debug": false, "bundler": false, "logsRange": 0, "batch": true}
+        },
+        {
+          "url": "https://ethereum-sepolia.rpc.thyme.sh/public",
+          "latency_ms": 307,
+          "supports": {"read": true, "call": true, "fees": true, "tx": true, "getProof": true, "trace": false, "debug": false, "bundler": false, "logsRange": 100, "batch": true}
+        }
+      ]
+    }
+  }
+}

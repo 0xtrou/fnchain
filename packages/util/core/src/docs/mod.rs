@@ -51,10 +51,15 @@ pub struct PdfFile {
     pub data: String,
 }
 
+/// The PDF bytes of finished pages.
+pub fn pdf_bytes(pages: &[String], title: &str) -> Result<Vec<u8>, ApiError> {
+    snapfzz_shared_render::pdf::from_svgs(pages, title)
+        .map_err(|e| ApiError::new(&RENDER_FAILED, e.to_string()))
+}
+
 /// Turn finished pages into the PDF the API returns.
 pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
-    let pdf = snapfzz_shared_render::pdf::from_svgs(pages, title)
-        .map_err(|e| ApiError::new(&RENDER_FAILED, e.to_string()))?;
+    let pdf = pdf_bytes(pages, title)?;
     Ok(PdfFile {
         content_type: "application/pdf".into(),
         encoding: "base64".into(),

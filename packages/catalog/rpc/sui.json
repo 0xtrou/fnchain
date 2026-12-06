@@ -1,0 +1,37 @@
+{
+  "$comment": "Free, keyless, non-archival public RPC endpoints, found by scripts/rpc-probe.ts (DEC-064); `supports` is measured by scripts/rpc-provider-test.ts (bun run rpc:test). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order, filtered by capability (packages/shared/edge/src/rpc.rs).",
+  "checked_at": "2026-12-06T14:41:17.339Z",
+  "supports_checked_at": "2026-12-06T15:04:24.408Z",
+  "networks": [
+    {
+      "network": "sui:mainnet",
+      "name": "Sui (GraphQL)",
+      "kind": "sui-graphql",
+      "endpoints": [
+        {
+          "url": "https://graphql.mainnet.sui.io/graphql",
+          "latency_ms": 375,
+          "methods": [
+            "graphql: chainIdentifier, checkpoint"
+          ],
+          "supports": {"read": true, "fees": true}
+        }
+      ]
+    },
+    {
+      "network": "sui:testnet",
+      "name": "Sui Testnet (GraphQL)",
+      "kind": "sui-graphql",
+      "endpoints": [
+        {
+          "url": "https://graphql.testnet.sui.io/graphql",
+          "latency_ms": 566,
+          "methods": [
+            "graphql: chainIdentifier, checkpoint"
+          ],
+          "supports": {"read": true, "fees": true}
+        }
+      ]
+    }
+  ]
+}

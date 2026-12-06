@@ -354,7 +354,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.tx.batch",
@@ -408,8 +418,8 @@
       "name": "L2 fee estimate",
       "name_vi": "Ước tính phí L2",
       "chain": "evm",
-      "io": "calldata → L1 data fee on Arbitrum, OP, Base + compressed size",
-      "io_vi": "calldata → phí data L1 trên Arbitrum, OP, Base + bản nén",
+      "io": "calldata → L1 data fee + L2 execution fee on Arbitrum, OP, Base, Scroll",
+      "io_vi": "calldata → phí data L1 + phí thực thi L2 trên Arbitrum, OP, Base, Scroll",
       "group": "tx",
       "volume": 3,
       "compute": 1,
@@ -420,7 +430,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.pay.link",
@@ -915,13 +935,23 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.proof.verify",
       "endpoint": "POST /v1/evm/proof/verify",
-      "name": "Verify a proof (MPT, storage, ZK)",
-      "name_vi": "Verify proof (MPT, storage, ZK)",
+      "name": "Verify a proof (account, storage, trie)",
+      "name_vi": "Verify proof (account, storage, trie)",
       "chain": "evm",
       "io": "proof → valid or not",
       "io_vi": "proof → hợp lệ hay không",
@@ -935,11 +965,21 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.zk.prove",
-      "endpoint": "POST /v1/zk/prove (job)",
+      "endpoint": "POST /v1/zk/prove",
       "name": "ZK proving",
       "name_vi": "ZK proving",
       "chain": "multi",
@@ -948,14 +988,18 @@
       "group": "auth",
       "volume": 2,
       "compute": 5,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "Needs a GPU fleet; each proof system (Circom, Noir, SP1) has its own toolchain",
-      "credit_tier": "gpu",
-      "credits_per_call": null
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz zk prove",
+        "input": "circuit (Circom, Noir or SP1) and input, with your own toolchain installed",
+        "output": "proof",
+        "example": "snapfzz zk prove --system noir --circuit ./circuit --input input.json"
+      }
     },
     {
       "id": "evm.amm.quote",
@@ -1001,7 +1045,17 @@
       "llm": "none",
       "hard_to_copy": "Optimization across many pool types; a small mistake costs the customer money",
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.amm.quote",
@@ -1137,7 +1191,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.lp.backtest",
@@ -1155,7 +1219,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.options.price",
@@ -1296,7 +1370,7 @@
       "group": "acct",
       "volume": 2,
       "compute": 3,
-      "runtime": "worker",
+      "runtime": "queue-r2",
       "dependencies": [
         "RPC",
         "PRC"
@@ -1304,7 +1378,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
-      "credits_per_call": "0.02"
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.receipt.render",
@@ -1480,8 +1564,8 @@
       "name": "Contract to diagram",
       "name_vi": "Contract → sơ đồ",
       "chain": "evm",
-      "io": "source → SVG of inheritance, call graph, storage",
-      "io_vi": "source → SVG kế thừa, call graph, storage",
+      "io": "Solidity source or ABI → Mermaid class diagram and call graph",
+      "io_vi": "Solidity source hoặc ABI → sơ đồ Mermaid (lớp, call graph)",
       "group": "viz",
       "volume": 1,
       "compute": 2,
@@ -1490,7 +1574,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.nft.preview",
@@ -1529,7 +1623,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.merkle.distributor",
@@ -1690,8 +1794,8 @@
       "name": "Logs to dataset",
       "name_vi": "Logs → dataset",
       "chain": "evm",
-      "io": "contract + event + block range → decoded Parquet / CSV",
-      "io_vi": "contract + event + khoảng block → Parquet / CSV đã decode",
+      "io": "contract + event + block range → decoded CSV / NDJSON dataset",
+      "io_vi": "contract + event + khoảng block → dataset CSV / NDJSON đã decode",
       "group": "dist",
       "volume": 2,
       "compute": 3,
@@ -1702,7 +1806,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.abi.sdk",
@@ -1710,8 +1824,8 @@
       "name": "ABI to SDK",
       "name_vi": "ABI → SDK",
       "chain": "evm",
-      "io": "ABI → typed TypeScript, Python, Go, Rust client",
-      "io_vi": "ABI → client TypeScript, Python, Go, Rust có type",
+      "io": "ABI → typed TypeScript client (viem)",
+      "io_vi": "ABI → client TypeScript có type (viem)",
       "group": "dev",
       "volume": 2,
       "compute": 2,
@@ -1720,7 +1834,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.abi.openapi",
@@ -1740,7 +1864,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.natspec.docs",
@@ -1758,11 +1892,21 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
-      "id": "evm.compile",
-      "endpoint": "POST /v1/evm/compile (job)",
+      "id": "evm.source.compile",
+      "endpoint": "POST /v1/evm/source/compile (job)",
       "name": "Compile Solidity / Vyper",
       "name_vi": "Compile Solidity / Vyper",
       "chain": "evm",
@@ -1777,28 +1921,46 @@
       ],
       "llm": "none",
       "hard_to_copy": null,
-      "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credit_tier": "document",
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
-      "id": "evm.decompile",
-      "endpoint": "POST /v1/evm/decompile (job)",
+      "id": "evm.bytecode.decompile",
+      "endpoint": "POST /v1/evm/bytecode/decompile (job)",
       "name": "Decompile bytecode",
       "name_vi": "Decompile bytecode",
       "chain": "evm",
-      "io": "bytecode → Solidity pseudocode + inferred ABI",
+      "io": "bytecode → function outline, storage slots and events",
       "io_vi": "bytecode → giả mã Solidity + ABI suy ra",
       "group": "dev",
       "volume": 2,
       "compute": 3,
-      "runtime": "container",
-      "dependencies": [
-        "CT"
-      ],
+      "runtime": "worker",
+      "dependencies": [],
       "llm": "optional",
       "hard_to_copy": null,
-      "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credit_tier": "document",
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.source.verify",
@@ -1818,8 +1980,18 @@
       ],
       "llm": "none",
       "hard_to_copy": "Every solc version and compiler setting, plus RPC",
-      "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credit_tier": "document",
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.storage.diff",
@@ -1827,19 +1999,27 @@
       "name": "Compare storage layouts",
       "name_vi": "So sánh storage layout",
       "chain": "evm",
-      "io": "old + new implementation → slot collisions",
+      "io": "old + new storage layout → slot collisions",
       "io_vi": "implementation cũ + mới → xung đột slot",
       "group": "dev",
       "volume": 1,
       "compute": 2,
-      "runtime": "container",
-      "dependencies": [
-        "CT"
-      ],
+      "runtime": "worker",
+      "dependencies": [],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.storage.slot",
@@ -1992,8 +2172,8 @@
       "name": "EVM as a function",
       "name_vi": "EVM như một hàm",
       "chain": "evm",
-      "io": "bytecode + calldata + state → result, trace, gas (revm WASM)",
-      "io_vi": "bytecode + calldata + state → kết quả, trace, gas (revm WASM)",
+      "io": "bytecode + calldata + state → output, gas, logs, state changes (revm)",
+      "io_vi": "bytecode + calldata + state → output, gas, log, thay đổi state (revm)",
       "group": "sim",
       "volume": 3,
       "compute": 2,
@@ -2002,7 +2182,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.vm.execute",
@@ -2046,7 +2236,7 @@
     },
     {
       "id": "multi.vanity.address",
-      "endpoint": "POST /v1/vanity/address (job, quoted)",
+      "endpoint": "POST /v1/vanity/address",
       "name": "Vanity address (split-key)",
       "name_vi": "Vanity address (split-key)",
       "chain": "multi",
@@ -2055,18 +2245,22 @@
       "group": "vanity",
       "volume": 2,
       "compute": 5,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "Tuned GPU kernels set the cost; needs a rented GPU fleet",
-      "credit_tier": "gpu",
-      "credits_per_call": null
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz vanity",
+        "input": "pattern and your public key",
+        "output": "a partial key that you combine with your private key on your own machine; the key never leaves it",
+        "example": "snapfzz vanity --chain evm --prefix 0xdead"
+      }
     },
     {
       "id": "evm.create2.salt",
-      "endpoint": "POST /v1/evm/create2/salt (job, quoted)",
+      "endpoint": "POST /v1/evm/create2/salt",
       "name": "CREATE2 salt (leading zeros, vanity)",
       "name_vi": "CREATE2 salt (nhiều số 0, đẹp)",
       "chain": "evm",
@@ -2075,18 +2269,22 @@
       "group": "vanity",
       "volume": 1,
       "compute": 5,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "Tuned GPU kernels and a GPU fleet; competes on hash speed",
-      "credit_tier": "gpu",
-      "credits_per_call": null
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz salt create2",
+        "input": "deployer address, initcode hash, pattern (leading zero bytes or hex prefix)",
+        "output": "salt (bytes32) and the CREATE2 address it gives",
+        "example": "snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4"
+      }
     },
     {
       "id": "evm.create3.salt",
-      "endpoint": "POST /v1/evm/create3/salt (job, quoted)",
+      "endpoint": "POST /v1/evm/create3/salt",
       "name": "CREATE3, same address on every chain",
       "name_vi": "CREATE3 cùng địa chỉ mọi chain",
       "chain": "evm",
@@ -2095,14 +2293,18 @@
       "group": "vanity",
       "volume": 1,
       "compute": 4,
-      "runtime": "external-gpu",
-      "dependencies": [
-        "GPU"
-      ],
+      "runtime": "local",
+      "dependencies": [],
       "llm": "none",
-      "hard_to_copy": "GPU kernels and address checks across many chains",
-      "credit_tier": "container",
-      "credits_per_call": "0.5"
+      "hard_to_copy": null,
+      "credit_tier": "local",
+      "credits_per_call": null,
+      "local": {
+        "command": "snapfzz salt create3",
+        "input": "deployer address and pattern (leading zero bytes or hex prefix)",
+        "output": "salt (bytes32) and the CREATE3 address it gives, the same on every EVM chain",
+        "example": "snapfzz salt create3 --deployer 0x… --zeros 4"
+      }
     },
     {
       "id": "evm.uniswap-v4.hook-salt",

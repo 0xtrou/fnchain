@@ -51,6 +51,10 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`approvals list`](#snapfzz-approvals-list) | Approval requests and what happened to them. |
 | [`approvals wait`](#snapfzz-approvals-wait) | Wait until a request is approved or denied. Exit 0 when approved. |
 | [`approvals cancel`](#snapfzz-approvals-cancel) | Cancel a request so it can no longer be used. |
+| [`salt create2`](#snapfzz-salt-create2) | Find a CREATE2 salt that gives a contract address with leading zeros or a pattern. Runs on this machine, free. |
+| [`salt create3`](#snapfzz-salt-create3) | Find a CREATE3 salt: the same vanity address on every chain, whatever the contract's code. Runs on this machine, free. |
+| [`vanity`](#snapfzz-vanity) | Find a vanity contract address (CREATE2 or CREATE3 salt). Runs on this machine, free; no private key is involved. |
+| [`zk prove`](#snapfzz-zk-prove) | Make a ZK proof on this machine, free. The local prover is not released yet. |
 | [`completion`](#snapfzz-completion) | Print a shell completion script. |
 
 ## Flags for every command
@@ -758,6 +762,110 @@ snapfzz approvals cancel <id>
 | `<id>` | Approval id. |
 
 <sub>approvals.cancel · 1.0.0</sub>
+
+## salt
+
+### `snapfzz salt create2`
+
+Find a CREATE2 salt that gives a contract address with leading zeros or a pattern. Runs on this machine, free.
+
+```
+snapfzz salt create2 --deployer <value> [flags]
+```
+
+| Flag | |
+|---|---|
+| `--deployer <value>` | The address that calls CREATE2 (the factory). Required. |
+| `--init-code-hash <value>` | keccak256 of the contract's init code (32 bytes of hex). |
+| `--init-code <value>` | The init code as hex; hashed here, so use it instead of --init-code-hash. |
+| `--prefix <value>` | Hex the address starts with, like dead or 0000. |
+| `--suffix <value>` | Hex the address ends with. |
+| `--leading-zero-bytes <n>` | The address starts with this many zero bytes (each one is 256 times more work). |
+| `--salt-prefix <value>` | Up to 24 bytes of hex the salt starts with. Fixes the search, so the same flags give the same result with --threads 1. Random when omitted. |
+| `--threads <n>` | Worker threads. Default: one per CPU core. |
+| `--max-attempts <n>` | Give up after this many attempts, in total. |
+| `--timeout <n>` | Give up after this many seconds. |
+
+```bash
+snapfzz salt create2 --deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C --init-code-hash 0x… --leading-zero-bytes 3
+snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --prefix dead --json
+```
+
+<sub>salt.create2 · 1.0.0</sub>
+
+### `snapfzz salt create3`
+
+Find a CREATE3 salt: the same vanity address on every chain, whatever the contract's code. Runs on this machine, free.
+
+```
+snapfzz salt create3 --deployer <value> [flags]
+```
+
+| Flag | |
+|---|---|
+| `--deployer <value>` | The address of the CREATE3 factory (the same on every chain). Required. |
+| `--prefix <value>` | Hex the address starts with, like dead or 0000. |
+| `--suffix <value>` | Hex the address ends with. |
+| `--leading-zero-bytes <n>` | The address starts with this many zero bytes (each one is 256 times more work). |
+| `--salt-prefix <value>` | Up to 24 bytes of hex the salt starts with. Fixes the search, so the same flags give the same result with --threads 1. Random when omitted. |
+| `--threads <n>` | Worker threads. Default: one per CPU core. |
+| `--max-attempts <n>` | Give up after this many attempts, in total. |
+| `--timeout <n>` | Give up after this many seconds. |
+
+```bash
+snapfzz salt create3 --deployer 0x… --prefix 000000
+```
+
+<sub>salt.create3 · 1.0.0</sub>
+
+## vanity
+
+### `snapfzz vanity`
+
+Find a vanity contract address (CREATE2 or CREATE3 salt). Runs on this machine, free; no private key is involved.
+
+```
+snapfzz vanity --deployer <value> [flags]
+```
+
+| Flag | |
+|---|---|
+| `--pattern <value>` | PREFIX, ...SUFFIX or PREFIX...SUFFIX in hex, like dead...beef. |
+| `--method <value>` | Deployment method. One of `create2`, `create3`. Default `create3`. |
+| `--deployer <value>` | The factory address that deploys the contract. Required. |
+| `--init-code-hash <value>` | create2 only: keccak256 of the init code (32 bytes of hex). |
+| `--init-code <value>` | create2 only: the init code as hex, hashed here. |
+| `--prefix <value>` | Hex the address starts with, like dead or 0000. |
+| `--suffix <value>` | Hex the address ends with. |
+| `--leading-zero-bytes <n>` | The address starts with this many zero bytes (each one is 256 times more work). |
+| `--salt-prefix <value>` | Up to 24 bytes of hex the salt starts with. Fixes the search, so the same flags give the same result with --threads 1. Random when omitted. |
+| `--threads <n>` | Worker threads. Default: one per CPU core. |
+| `--max-attempts <n>` | Give up after this many attempts, in total. |
+| `--timeout <n>` | Give up after this many seconds. |
+
+```bash
+snapfzz vanity --deployer 0x… --pattern c0ffee
+snapfzz vanity --method create2 --deployer 0x… --init-code-hash 0x… --pattern 0000...ff --threads 4 --timeout 600
+```
+
+<sub>vanity · 1.0.0</sub>
+
+## zk
+
+### `snapfzz zk prove`
+
+Make a ZK proof on this machine, free. The local prover is not released yet.
+
+```
+snapfzz zk prove [flags]
+```
+
+| Flag | |
+|---|---|
+| `--circuit <value>` | Path to the circuit (Circom, Noir or SP1 project). |
+| `--input <value>` | Path to the input file. |
+
+<sub>zk.prove · 1.0.0</sub>
 
 ## completion
 

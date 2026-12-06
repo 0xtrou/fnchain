@@ -20,7 +20,8 @@ All commercial numbers live in `packages/pricing/` ([ADR-004](../../../governanc
 - A top-up step must cost a whole number of cents (`step_credits × usd_cents_per_thousand_credits` divisible by 1,000); `config:check` enforces it.
 - Exactly three plans. Adding a fourth needs a new ADR approved by the owner.
 - Gacha weights must sum to 100; every rarity needs at least one reward.
-- Reward `effect.type` must be one the server implements: `credits_pct`, `credits_flat`, `benefit_trial`, `benefit_slot`, `free_calls`, `free_jobs`, `discount_next_invoice`, `bundle`, `plan_upgrade`. A new type needs server code + tests first.
+- Reward `effect.type` must be one the server implements: `credits_pct` (also the "+N% credits this month" rewards), `credits_flat`, `benefit_trial`, `benefit_slot`, `free_calls`, `free_jobs`, `discount_next_invoice`, `bundle`, `plan_upgrade`. A new type needs server code + tests first.
+- Benefit effect `monthly_credits_bonus { percent }` adds that percent to every monthly credit grant (`billing/core/src/period.rs`, `credits_bonus_percent`); effects add up.
 - Rolls happen on the server with a CSPRNG; the UI only displays results and odds from the same config.
 - Do not add rules, disclaimers or legal panels to the gacha UI unless the owner asks ([owner preferences](../../../governance/context.md)).
 

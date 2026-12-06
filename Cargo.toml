@@ -4,6 +4,7 @@ members = [
   "packages/shared/*",
   "packages/*/core",
   "packages/*/workers/*",
+  "packages/*/containers/*",
   "packages/docs/generator",
   "packages/security/edge",
 
@@ -40,6 +41,7 @@ snapfzz-usage-core = { path = "packages/usage/core" }
 snapfzz-agents-core = { path = "packages/agents/core" }
 snapfzz-gateway-core = { path = "packages/gateway/core" }
 snapfzz-feedback-core = { path = "packages/feedback/core" }
+snapfzz-jobs-core = { path = "packages/jobs/core" }
 snapfzz-evm-core = { path = "packages/evm/core" }
 snapfzz-status-core = { path = "packages/status/core" }
 snapfzz-security-core = { path = "packages/security/core" }
@@ -50,6 +52,7 @@ alloy-dyn-abi = { version = "1.7", default-features = false, features = ["std", 
 alloy-json-abi = { version = "1.7", default-features = false, features = ["std", "serde_json"] }
 alloy-sol-types = { version = "1.7", default-features = false, features = ["std"] }
 alloy-consensus = { version = "2.7", default-features = false, features = ["std", "k256"] }
+alloy-trie = { version = "0.9", default-features = false, features = ["std"] }
 alloy-eips = { version = "2.7", default-features = false, features = ["std"] }
 serde_path_to_error = "0.1"
 getrandom-02 = { package = "getrandom", version = "0.2", features = ["custom"] }

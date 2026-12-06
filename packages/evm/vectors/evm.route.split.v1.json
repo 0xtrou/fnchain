@@ -1,0 +1,616 @@
+[
+  {
+    "input": {
+      "amount_in": "100000",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000000",
+          "reserve_out": "1000000"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000000",
+          "reserve_out": "1000000"
+        }
+      ]
+    },
+    "name": "two-identical-pools",
+    "output": {
+      "amount_in": "100000",
+      "amount_out": "94965",
+      "best_single_out": "90661",
+      "best_single_pool": 0,
+      "gain": "4304",
+      "splits": [
+        {
+          "amount_in": "49610",
+          "amount_out": "47130",
+          "fee_amount": "148",
+          "pool": 0,
+          "share_bps": "4961"
+        },
+        {
+          "amount_in": "50390",
+          "amount_out": "47835",
+          "fee_amount": "151",
+          "pool": 1,
+          "share_bps": "5039"
+        }
+      ],
+      "summary": "Sell 100000 over 2 pools to receive 94965; 4304 more than the best single pool."
+    },
+    "source": "Exhaustive search in Python over all integer splits of two pools with Uniswap v2 getAmountOut rounding."
+  },
+  {
+    "input": {
+      "amount_in": "200000",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000000",
+          "reserve_out": "2000000"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "500000",
+          "reserve_out": "1100000"
+        }
+      ]
+    },
+    "name": "unequal-depth-two-pools",
+    "output": {
+      "amount_in": "200000",
+      "amount_out": "365141",
+      "best_single_out": "332499",
+      "best_single_pool": 0,
+      "gain": "32642",
+      "splits": [
+        {
+          "amount_in": "114844",
+          "amount_out": "205472",
+          "fee_amount": "344",
+          "pool": 0,
+          "share_bps": "5742"
+        },
+        {
+          "amount_in": "85156",
+          "amount_out": "159669",
+          "fee_amount": "255",
+          "pool": 1,
+          "share_bps": "4257"
+        }
+      ],
+      "summary": "Sell 200000 over 2 pools to receive 365141; 32642 more than the best single pool."
+    },
+    "source": "Exhaustive search in Python over all integer splits."
+  },
+  {
+    "input": {
+      "amount_in": "50000",
+      "pools": [
+        {
+          "fee_bps": 5,
+          "id": "stable",
+          "reserve_in": "300000",
+          "reserve_out": "300000"
+        },
+        {
+          "fee_bps": 30,
+          "id": "volatile",
+          "reserve_in": "300000",
+          "reserve_out": "300000"
+        }
+      ]
+    },
+    "name": "cheap-fee-pool-takes-more",
+    "output": {
+      "amount_in": "50000",
+      "amount_out": "46079",
+      "best_single_out": "42838",
+      "best_single_pool": 0,
+      "gain": "3241",
+      "splits": [
+        {
+          "amount_in": "25000",
+          "amount_out": "23066",
+          "fee_amount": "12",
+          "id": "stable",
+          "pool": 0,
+          "share_bps": "5000"
+        },
+        {
+          "amount_in": "25000",
+          "amount_out": "23013",
+          "fee_amount": "75",
+          "id": "volatile",
+          "pool": 1,
+          "share_bps": "5000"
+        }
+      ],
+      "summary": "Sell 50000 over 2 pools to receive 46079; 3241 more than the best single pool."
+    },
+    "source": "Exhaustive search in Python over all integer splits."
+  },
+  {
+    "input": {
+      "amount_in": "3",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000",
+          "reserve_out": "2000"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000",
+          "reserve_out": "1900"
+        }
+      ]
+    },
+    "name": "tiny-trade-stays-in-one-pool",
+    "output": {
+      "amount_in": "3",
+      "amount_out": "5",
+      "best_single_out": "5",
+      "best_single_pool": 0,
+      "gain": "0",
+      "splits": [
+        {
+          "amount_in": "3",
+          "amount_out": "5",
+          "fee_amount": "0",
+          "pool": 0,
+          "share_bps": "10000"
+        }
+      ],
+      "summary": "Sell 3 over 1 pool to receive 5; 0 more than the best single pool."
+    },
+    "source": "Exhaustive search in Python over all integer splits."
+  },
+  {
+    "input": {
+      "amount_in": "1000",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000000000",
+          "reserve_out": "1000000000"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000",
+          "reserve_out": "1000"
+        }
+      ]
+    },
+    "name": "deep-pool-dominates",
+    "output": {
+      "amount_in": "1000",
+      "amount_out": "996",
+      "best_single_out": "996",
+      "best_single_pool": 0,
+      "gain": "0",
+      "splits": [
+        {
+          "amount_in": "1000",
+          "amount_out": "996",
+          "fee_amount": "3",
+          "pool": 0,
+          "share_bps": "10000"
+        }
+      ],
+      "summary": "Sell 1000 over 1 pool to receive 996; 0 more than the best single pool."
+    },
+    "source": "Exhaustive search in Python over all integer splits."
+  },
+  {
+    "input": {
+      "amount_in": "400000",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "id": "a",
+          "reserve_in": "1000000",
+          "reserve_out": "1500000"
+        },
+        {
+          "fee_bps": 5,
+          "id": "b",
+          "reserve_in": "2000000",
+          "reserve_out": "2900000"
+        },
+        {
+          "fee_bps": 100,
+          "id": "c",
+          "reserve_in": "600000",
+          "reserve_out": "910000"
+        }
+      ]
+    },
+    "name": "three-pools",
+    "output": {
+      "amount_in": "400000",
+      "amount_out": "529987",
+      "best_single_out": "483131",
+      "best_single_pool": 1,
+      "gain": "46856",
+      "splits": [
+        {
+          "amount_in": "121093",
+          "amount_out": "161586",
+          "fee_amount": "363",
+          "id": "a",
+          "pool": 0,
+          "share_bps": "3027"
+        },
+        {
+          "amount_in": "204688",
+          "amount_out": "269120",
+          "fee_amount": "102",
+          "id": "b",
+          "pool": 1,
+          "share_bps": "5117"
+        },
+        {
+          "amount_in": "74219",
+          "amount_out": "99281",
+          "fee_amount": "742",
+          "id": "c",
+          "pool": 2,
+          "share_bps": "1855"
+        }
+      ],
+      "summary": "Sell 400000 over 3 pools to receive 529987; 46856 more than the best single pool."
+    },
+    "source": "Three pools; an independent Python check finds that no pairwise move of 1 to amount/10 units raises the total, and the total is not below the best single pool."
+  },
+  {
+    "input": {
+      "amount_in": "250000000000000000000",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "1500000000000000000000",
+          "reserve_out": "3000000000000000000000000"
+        },
+        {
+          "fee_bps": 5,
+          "reserve_in": "900000000000000000000",
+          "reserve_out": "1790000000000000000000000"
+        }
+      ]
+    },
+    "name": "eighteen-decimal-amounts",
+    "output": {
+      "amount_in": "250000000000000000000",
+      "amount_out": "451044325680822047068152",
+      "best_single_out": "427468915249392596827211",
+      "best_single_pool": 0,
+      "gain": "23575410431429450240941",
+      "splits": [
+        {
+          "amount_in": "157350038754884735680",
+          "amount_out": "284048656052554829733372",
+          "fee_amount": "472050116264654207",
+          "pool": 0,
+          "share_bps": "6294"
+        },
+        {
+          "amount_in": "92649961245115264320",
+          "amount_out": "166995669628267217334780",
+          "fee_amount": "46324980622557632",
+          "pool": 1,
+          "share_bps": "3705"
+        }
+      ],
+      "summary": "Sell 250000000000000000000 over 2 pools to receive 451044325680822047068152; 23575410431429450240941 more than the best single pool."
+    },
+    "source": "Large amounts; an independent Python check finds that no pairwise move of 1 to amount/10 units raises the total."
+  },
+  {
+    "input": {
+      "amount_in": "0x186a0",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "1000000",
+          "reserve_out": "1000000"
+        }
+      ]
+    },
+    "name": "hex-amount",
+    "output": {
+      "amount_in": "100000",
+      "amount_out": "90661",
+      "best_single_out": "90661",
+      "best_single_pool": 0,
+      "gain": "0",
+      "splits": [
+        {
+          "amount_in": "100000",
+          "amount_out": "90661",
+          "fee_amount": "300",
+          "pool": 0,
+          "share_bps": "10000"
+        }
+      ],
+      "summary": "Sell 100000 over 1 pool to receive 90661; 0 more than the best single pool."
+    },
+    "source": "One pool: the whole amount goes to it; output is the Uniswap v2 getAmountOut of 100000 into 1000000/1000000 at 30 bps, checked in Python."
+  },
+  {
+    "error": "invalid_input",
+    "input": {
+      "amount_in": "1",
+      "pools": []
+    },
+    "name": "no-pools",
+    "source": "Input check."
+  },
+  {
+    "error": "invalid_input",
+    "input": {
+      "amount_in": "1",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        },
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        }
+      ]
+    },
+    "name": "too-many-pools",
+    "source": "Input limit: 32 pools."
+  },
+  {
+    "error": "invalid_input",
+    "input": {
+      "amount_in": "0",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        }
+      ]
+    },
+    "name": "zero-amount",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_number",
+    "input": {
+      "amount_in": "1.5",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        }
+      ]
+    },
+    "name": "amount-not-a-number",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_pool_state",
+    "input": {
+      "amount_in": "1",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "0",
+          "reserve_out": "10"
+        }
+      ]
+    },
+    "name": "empty-reserve",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_pool_state",
+    "input": {
+      "amount_in": "1",
+      "pools": [
+        {
+          "fee_bps": 10000,
+          "reserve_in": "10",
+          "reserve_out": "10"
+        }
+      ]
+    },
+    "name": "fee-at-100-percent",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.math_overflow",
+    "input": {
+      "amount_in": "5",
+      "pools": [
+        {
+          "fee_bps": 30,
+          "reserve_in": "57896044618658097711785492504343953926634992332820282019728792003956564819968",
+          "reserve_out": "57896044618658097711785492504343953926634992332820282019728792003956564819968"
+        }
+      ]
+    },
+    "name": "reserves-overflow-256-bits",
+    "source": "2^255 * 10000 does not fit in 256 bits, as in the router."
+  },
+  {
+    "error": "invalid_input",
+    "input": {
+      "amount_in": "1",
+      "pools": [
+        {
+          "reserve_in": "1",
+          "reserve_out": "1",
+          "x": 1
+        }
+      ]
+    },
+    "name": "unknown-pool-field",
+    "source": "Input check."
+  }
+]

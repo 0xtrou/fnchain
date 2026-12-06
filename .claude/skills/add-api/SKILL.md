@@ -32,9 +32,15 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 - Add the catalog `versions` entry for the major (`status`, `credit_tier`, `released_at`) — see `catalog-update`.
 - A breaking change is a new major: a second builder with `"2.0.0"`, a new catalog version, the old one kept until sunset (ADR-025). A compatible change bumps the minor (schema changed) or patch (same schemas).
 
+## 5b. Job APIs (`runtime: queue-r2`, `(job)` endpoint)
+- Build with `.job(validate, run)` instead of `.handler(..)`. `validate(&In) -> Result<JobPlan, ApiError>` is cheap and does no I/O: it checks shape and size limits (`units` = rows or blocks, `uploads` = ids it will read) and runs at submit time. `run(In, Ctx, Rc<dyn JobIo>)` reads uploads in chunks (`io.open_upload`), writes the one result file (`io.create_output`, then `finish(rows)`), reports progress, and returns a small summary.
+- Never hold a whole upload or result in memory (128 MB): stream it. Money stays integers as strings.
+- Vectors may carry `uploads` (`{id: text}`, served in 7-byte chunks unless `chunk` is set) and a `dataset` the result file must equal. Record node answers as `rpc`.
+- Nothing else to write: the jobs Worker queues, runs and bills it (`packages/jobs`, internal-contracts §8.1). A new domain with job APIs adds its `engine()` to `engines()` in `packages/jobs/workers/jobs/src/lib.rs`.
+
 ## 6. Metering and limits
 - Credits come from the API's `credit_tier` via `packages/pricing/credit-tiers.json`. Do not hard-code numbers.
-- Check plan access: LITE cannot call `heavy`, `container`, `gpu` (`forbidden_tier`).
+- Check plan access: LITE cannot call `heavy`, `container` (`forbidden_tier`).
 - Apply benefit effects if relevant (e.g. `pnl_unlimited`, `wallet_x2`), from `packages/pricing/benefits.json`.
 
 ## 7. Verify

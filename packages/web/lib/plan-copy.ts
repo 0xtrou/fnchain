@@ -27,7 +27,7 @@ export function decodeCalls(plan: PlanConfig): string {
 
 export function apisLine(plan: PlanConfig): string {
   if (!plan.tiers_allowed.includes("heavy")) return "Instant, light and document APIs";
-  return plan.priority_queue ? "All APIs, priority job queue" : "All APIs, including jobs and GPU";
+  return plan.priority_queue ? "All APIs, priority job queue" : "All APIs, including jobs";
 }
 
 export function slaLine(plan: PlanConfig): string | null {

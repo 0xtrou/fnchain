@@ -10,7 +10,12 @@
   },
   "r2_expire_prefix": {
     "snapfzz-raw": {
-      "raw/": 400
+      "raw/": 400,
+      "acc_": 365
+    },
+    "snapfzz-jobs": {
+      "results/": 7,
+      "uploads/": 1
     }
   },
   "workers": [
@@ -67,10 +72,43 @@
       "dir": "packages/evm/workers/chain",
       "domains": [],
       "vars": {
-        "ENVIRONMENT": "production"
+        "ENVIRONMENT": "production",
+        "EVM_CONTAINERS_ORIGIN": "https://containers.snapfzz.com"
       },
       "secrets": [
         "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_10",
+        "RPC_EVM_56",
+        "RPC_EVM_100",
+        "RPC_EVM_137",
+        "RPC_EVM_324",
+        "RPC_EVM_8453",
+        "RPC_EVM_42161",
+        "RPC_EVM_43114",
+        "RPC_EVM_59144",
+        "RPC_EVM_81457",
+        "RPC_EVM_84532",
+        "RPC_EVM_421614",
+        "RPC_EVM_534352",
+        "RPC_EVM_11155111",
+        "BUNDLER_EVM_1",
+        "BUNDLER_EVM_10",
+        "BUNDLER_EVM_56",
+        "BUNDLER_EVM_100",
+        "BUNDLER_EVM_137",
+        "BUNDLER_EVM_324",
+        "BUNDLER_EVM_8453",
+        "BUNDLER_EVM_42161",
+        "BUNDLER_EVM_43114",
+        "BUNDLER_EVM_59144",
+        "BUNDLER_EVM_81457",
+        "BUNDLER_EVM_84532",
+        "BUNDLER_EVM_421614",
+        "BUNDLER_EVM_534352",
+        "BUNDLER_EVM_11155111"
       ]
     },
     {
@@ -92,8 +130,7 @@
         "ENVIRONMENT": "production"
       },
       "secrets": [
-        "INTERNAL_SECRET",
-        "RPC_SOLANA_MAINNET"
+        "INTERNAL_SECRET"
       ]
     },
     {
@@ -177,6 +214,22 @@
       "from_env": {
         "POLAR_ACCESS_TOKEN": "SNAPFZZ_POLAR_API_KEY"
       }
+    },
+    {
+      "name": "snapfzz-jobs-jobs",
+      "dir": "packages/jobs/workers/jobs",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_8453",
+        "RPC_EVM_42161"
+      ]
     },
     {
       "name": "snapfzz-gateway-gateway",

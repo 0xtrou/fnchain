@@ -127,6 +127,24 @@ mod tests {
     }
 
     #[test]
+    fn plus_25_percent_reward_gives_a_quarter_of_the_plan_until_period_end() {
+        let p = Pricing::get();
+        let r = p.reward("credits_bonus_25_month").unwrap();
+        assert_eq!(p.rarity_rank(&r.rarity), p.rarity_rank("epic"));
+        for (plan, mc) in [("lite", 750_000), ("pro", 5_000_000), ("max", 25_000_000)] {
+            assert_eq!(
+                awards(p, &r.effect, &ctx(plan)),
+                vec![Award::Credits {
+                    amount: mc,
+                    expires_at: Some(5_000)
+                }],
+                "{plan}"
+            );
+        }
+        assert!(p.reward("vanity_medium").is_none() && p.benefit("vanity_easy").is_none());
+    }
+
+    #[test]
     fn credits_are_a_share_of_the_plan() {
         // Awards are millicredits: 15% of PRO's 20,000 credits is 3,000 credits.
         let p = Pricing::get();

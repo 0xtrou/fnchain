@@ -6,7 +6,10 @@ use crate::account::{self, Reserved};
 use crate::keys;
 use futures::future::{Either, select};
 use serde_json::{Map, Value};
-use snapfzz_gateway_core::{CallPlan, KeyInfo, ReserveReply, ReserveRequest, meta, plan};
+use snapfzz_gateway_core::{
+    CallPlan, JOB_HOLD_MS, KeyInfo, ReserveReply, ReserveRequest, meta, plan,
+};
+use snapfzz_jobs_core::model::Submit;
 use snapfzz_shared_core::catalog::Catalog;
 use snapfzz_shared_core::error::RemoteError;
 use snapfzz_shared_core::pricing::Pricing;
@@ -34,6 +37,9 @@ pub struct Trace {
     /// The request body as it came in, for the audit record (ADR-031). Empty
     /// when the request failed before its body was read.
     pub request_body: Vec<u8>,
+    /// A job was accepted (`202`): its credits stay held and the jobs Worker settles
+    /// them and sends the raw event when the job ends (ADR-007).
+    pub deferred: bool,
 }
 
 /// A failed request: status and a FR-GW-5 body, from us or passed through.
@@ -122,6 +128,7 @@ pub fn well_formed(status: u16, body: &Value) -> Option<Value> {
 }
 
 pub struct Success {
+    pub status: u16,
     pub body: Value,
     /// `id@semver` from the domain Worker.
     pub api_version: Option<String>,
@@ -129,6 +136,10 @@ pub struct Success {
 
 fn header(req: &Request, name: &str) -> Option<String> {
     req.headers().get(name).ok().flatten()
+}
+
+fn header_of(headers: &worker::Headers, name: &str) -> Option<String> {
+    headers.get(name).ok().flatten()
 }
 
 /// The JSON input: the body for POST, the query string for GET. The body is
@@ -177,7 +188,12 @@ async fn forward(
         InternalCall {
             binding: &plan.binding,
             method: Method::Post,
-            path: "/internal/call".into(),
+            path: if plan.queued {
+                "/internal/jobs/submit"
+            } else {
+                "/internal/call"
+            }
+            .into(),
             body: Some(input),
             headers,
         },
@@ -232,19 +248,18 @@ pub async fn run(
     }
     let body = input(req, env, matched.api.method(), t).await?;
 
-    let held = account::reserve(
-        env,
-        &who,
-        &ReserveRequest {
-            request_id: rid.to_string(),
-            api_id: plan.api.id.clone(),
-            api_version: plan.version.major,
-            key_id: who.key_id.clone(),
-            list_credits: plan.list_credits,
-            daily_limit_credits: who.daily_limit_credits,
-        },
-    )
-    .await?;
+    let reserve = ReserveRequest {
+        request_id: rid.to_string(),
+        api_id: plan.api.id.clone(),
+        api_version: plan.version.major,
+        key_id: who.key_id.clone(),
+        list_credits: plan.list_credits,
+        daily_limit_credits: who.daily_limit_credits,
+        // A job holds its credits until it ends.
+        hold_ms: plan.queued.then_some(JOB_HOLD_MS),
+        no_free: false,
+    };
+    let held = account::reserve(env, &who, &reserve).await?;
     let white_label = match held {
         Reserved::Held(r) => {
             let on = r.white_label;
@@ -257,6 +272,33 @@ pub async fn run(
         }
     };
 
+    let body = match (&t.reservation, plan.queued) {
+        (Some(reservation), true) => {
+            let channel = snapfzz_gateway_core::event::channel(
+                header(req, "X-Snapfzz-Channel").as_deref(),
+                t.internal_signed,
+            );
+            let submit = Submit {
+                account_id: who.account_id.clone(),
+                mode: who.mode.as_str().to_string(),
+                key_id: who.key_id.clone(),
+                request_id: rid.to_string(),
+                started_ms: edge::now_ms(),
+                api_id: plan.api.id.clone(),
+                api_version: plan.version.major,
+                tier: plan.tier.to_string(),
+                list_credits: plan.list_credits,
+                channel: channel.as_str().to_string(),
+                colo: req.cf().map(|c| c.colo()).unwrap_or_default(),
+                idempotency_key: header(req, "Idempotency-Key"),
+                reserve,
+                reservation: reservation.clone(),
+                input: body,
+            };
+            serde_json::to_value(&submit).map_err(|e| ApiError::internal(e.to_string()))?
+        }
+        _ => body,
+    };
     let reply = match forward(env, &plan, rid, body, white_label).await {
         Ok(r) => r,
         Err(e) => return Err(e.into()),
@@ -264,7 +306,18 @@ pub async fn run(
     t.upstream_status = Some(reply.status);
     if reply.ok() {
         let api_version = reply.headers.get("X-Api-Version").ok().flatten();
+        if plan.queued && reply.status == 202 {
+            t.deferred = true;
+            // The jobs Worker says what the job holds, which differs from the first
+            // reservation when a free call did not cover it.
+            let held_mc = header_of(&reply.headers, "X-Snapfzz-Credits-Mc")
+                .and_then(|v| v.parse::<i64>().ok());
+            if let (Some(mc), Some(r)) = (held_mc, t.reservation.as_mut()) {
+                r.credits = mc;
+            }
+        }
         Ok(Success {
+            status: reply.status,
             body: reply.body,
             api_version,
         })

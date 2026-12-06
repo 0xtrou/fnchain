@@ -39,6 +39,10 @@ binding = "CHAIN_EVM"
 service = "snapfzz-evm-chain"
 
 [[services]]
+binding = "JOBS"
+service = "snapfzz-jobs-jobs"
+
+[[services]]
 binding = "CHAIN_SOLANA"
 service = "snapfzz-solana-chain"
 

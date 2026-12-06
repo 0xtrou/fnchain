@@ -17,6 +17,7 @@ pub fn error_registries() -> Vec<(&'static str, &'static [&'static ErrorDef])> {
         ("util", snapfzz_util_core::errors::ALL),
         ("solana", snapfzz_solana_core::errors::ALL),
         ("feedback", snapfzz_feedback_core::errors::ALL),
+        ("jobs", snapfzz_jobs_core::errors::ALL),
         ("security", snapfzz_security_core::errors::ALL),
     ]
 }

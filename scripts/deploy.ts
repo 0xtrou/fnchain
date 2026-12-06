@@ -2,7 +2,7 @@
  * Production deploy (DEC-034). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
- *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, r2_expire_prefix; DEC-040, DEC-046)
+ *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, r2_expire_prefix; DEC-040, DEC-066)
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
  *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every Worker that uses it
  *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
@@ -43,7 +43,7 @@ interface Cfg {
   d1: Record<string, string>;
   kv: Record<string, string>;
   r2_expire_days?: Record<string, number>;
-  /** Expiry for one prefix of a bucket (DEC-046: raw events expire, audit objects are kept). */
+  /** Expiry for one prefix of a bucket: raw event batches `raw/` (DEC-040) and the per-account log objects `acc_` (every account id starts with it, DEC-066). */
   r2_expire_prefix?: Record<string, Record<string, number>>;
   workers: WorkerCfg[];
   /** `secrets`: platform secrets the web app needs (SECURITY_INGEST_SECRET for the edge guard, ADR-033). */

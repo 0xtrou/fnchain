@@ -4,7 +4,7 @@ import { PageHeadSkeleton, SkeletonRoot } from "@/components/Skeleton";
 export default function LogsLoading() {
   return (
     <SkeletonRoot>
-      <PageHeadSkeleton title="Logs" sub="Every request with its request and response. Kept 30 days. Appears about a minute after the call." />
+      <PageHeadSkeleton title="Logs" sub="Every request with its request and response. Kept 365 days. Appears about a minute after the call." />
       <section className="lg-card" aria-label="Requests">
         <LogsToolbarSkeleton />
         <div className="lg-wrap">

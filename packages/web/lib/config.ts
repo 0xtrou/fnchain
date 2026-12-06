@@ -42,6 +42,8 @@ export type TierConfig = {
   /** Credits per call as a credit string ("0.005"); null when quoted. */
   credits: string | null;
   quoted?: boolean;
+  /** Free local tool tier (CLI): no credits. */
+  free?: boolean;
   runtime: string;
 };
 
@@ -55,7 +57,10 @@ export type BenefitConfig = {
 };
 
 /** Benefit effect types the server implements. Others are shown as "Coming soon" and cannot be picked. */
-export const PICKABLE_EFFECTS = ["free_apis", "credits_multiplier", "rate_multiplier", "rollover", "white_label"];
+export const PICKABLE_EFFECTS = [
+  "free_apis", "credits_multiplier", "rate_multiplier", "rollover", "priority_queue",
+  "monthly_free_calls", "logs_export", "x402_plan_price", "sla", "service", "monthly_credits_bonus", "white_label",
+];
 export const isPickable = (b: BenefitConfig) => PICKABLE_EFFECTS.includes(b.effect.type);
 
 export type RarityConfig = { id: string; name: string; weight: number; color: string };
@@ -72,6 +77,8 @@ export type ApiEntry = {
   credit_tier: string;
   /** Credits per call as a credit string ("0.001"); null when quoted. */
   credits_per_call: string | null;
+  /** Set for tools that run in the CLI, free (DEC-062). */
+  local?: { command: string; input: string; output: string; example: string };
 };
 
 export type ApiGroup = { id: string; name: string; summary: string; why: string };

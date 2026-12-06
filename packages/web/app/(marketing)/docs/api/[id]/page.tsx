@@ -31,10 +31,10 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   return pageMetadata({
     title: api?.id ?? "API",
     description: api
-      ? `${api.id}: ${live ? "live" : "planned"} ${chainName(api.chain)} API. Route ${api.endpoint}, ${tierName(api.credit_tier)} tier.`.slice(0, 155)
+      ? `${api.id}: ${api.local ? "free CLI tool" : live ? "live" : "planned"} ${chainName(api.chain)} ${api.local ? "tool" : "API"}. Route ${api.endpoint}, ${tierName(api.credit_tier)} tier.`.slice(0, 155)
       : "Snapfzz API reference.",
     path: `/docs/api/${id}`,
-    noindex: !api || !live,
+    noindex: !api || (!live && !api.local),
   });
 }
 
@@ -62,7 +62,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
         <Link href={`/docs/api/${api.chain}`} className="faint" style={{ fontSize: 13 }}>‹ {api.chain === "multi" ? "Multi-chain" : chainName(api.chain)} APIs</Link>
         <h1 className="docs-h1 mono" style={{ fontSize: 28, wordBreak: "break-all" }}>
           {api.id}{" "}
-          <span className={`badge${spec ? " ok" : ""}`} style={{ verticalAlign: "middle", fontSize: 13, fontFamily: "var(--font-sans)" }}>{spec ? "Live" : "Planned"}</span>
+          <span className={`badge${spec || api.local ? " ok" : ""}`} style={{ verticalAlign: "middle", fontSize: 13, fontFamily: "var(--font-sans)" }}>{api.local ? "CLI" : spec ? "Live" : "Planned"}</span>
         </h1>
         <p className="lead" style={{ fontSize: 17 }}>{api.name}</p>
         <p className="muted mono" style={{ fontSize: 13 }}>{api.io}</p>
@@ -74,10 +74,23 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
         <div><dt>Tier</dt><dd>{tierName(api.credit_tier)}</dd></div>
         <div>
           <dt>Credits per call</dt>
-          <dd>{credits === null ? "Quoted per job" : `${credits} (${usdForMc(toMc(credits), creditReferenceUsdCents)})`}</dd>
+          <dd>{api.local ? "Free, runs in the CLI" : credits === null ? "Quoted per job" : `${credits} (${usdForMc(toMc(credits), creditReferenceUsdCents)})`}</dd>
         </div>
       </dl>
-      {spec ? (
+      {api.local ? (
+        <>
+          <h2 className="docs-h2">Run it in the CLI</h2>
+          <p className="muted">This tool runs on your machine. It is free, needs no API key and sends nothing to Snapfzz.</p>
+          <dl className="spec spec-row">
+            <div><dt>Input</dt><dd>{api.local.input}</dd></div>
+            <div><dt>Output</dt><dd>{api.local.output}</dd></div>
+          </dl>
+          <div className="code-wrap">
+            <pre className="code">{api.local.example}</pre>
+            <CopyButton text={api.local.example} className="btn sm code-copy" />
+          </div>
+        </>
+      ) : spec ? (
         <>
           <p className="muted">
             Send a test request with your <Link href="/app/keys" style={{ textDecoration: "underline" }}>API key</Link>. Successful requests use credits.

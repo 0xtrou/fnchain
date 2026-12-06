@@ -10,7 +10,7 @@
 use base64::Engine as _;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_engine::{Ctx, Recorded};
+use snapfzz_shared_engine::{Ctx, MemIo, Recorded};
 use std::{fs, path::Path, rc::Rc};
 
 fn main() {
@@ -46,8 +46,20 @@ fn main() {
             let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc))).with_white_label(white);
             let input = v["input"].clone();
             let started = std::time::Instant::now();
-            let (mut out, _) = futures::executor::block_on(engine.dispatch(id, 1, input, ctx))
-                .unwrap_or_else(|e| panic!("{id} / {}: {}", v["name"], e.message));
+            let job = engine.apis().find(|a| a.id == id).filter(|a| a.is_job());
+            let io = MemIo::new();
+            let (mut out, _) = match job {
+                Some(api) => (
+                    futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())))
+                        .unwrap_or_else(|e| panic!("{id} / {}: {}", v["name"], e.message)),
+                    (),
+                ),
+                None => {
+                    let (o, _) = futures::executor::block_on(engine.dispatch(id, 1, input, ctx))
+                        .unwrap_or_else(|e| panic!("{id} / {}: {}", v["name"], e.message));
+                    (o, ())
+                }
+            };
             println!(
                 "  {:<36} {:>7.1} ms  {:>8} bytes  {}x{} {}",
                 v["name"].as_str().unwrap_or(""),
@@ -83,6 +95,21 @@ fn main() {
                     bytes,
                 )
                 .unwrap();
+            }
+            if let Some(file) = io.file() {
+                let obj = v.as_object_mut().unwrap();
+                obj.insert(
+                    "dataset_sha256".into(),
+                    json!(hex::encode(Sha256::digest(&file.bytes))),
+                );
+                if let Some(dir) = &preview {
+                    fs::create_dir_all(dir).unwrap();
+                    fs::write(
+                        format!("{dir}/{id}-{}.{}", obj["name"].as_str().unwrap(), file.ext),
+                        &file.bytes,
+                    )
+                    .unwrap();
+                }
             }
             let obj = v.as_object_mut().unwrap();
             obj.remove("output_digest");

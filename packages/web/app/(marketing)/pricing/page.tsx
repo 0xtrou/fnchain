@@ -110,7 +110,7 @@ export default async function PricingPage() {
               <tr className="grp"><th scope="colgroup">APIs and tools</th><td /><td className="p" /><td /></tr>
               <Row label="Instant, light and document APIs" cells={plans.map((p) => <Yes key={p.id} />)} />
               <Row
-                label="Heavy, container and GPU jobs"
+                label="Heavy and container APIs"
                 cells={plans.map((p) =>
                   p.tiers_allowed.includes("heavy") ? (
                     <span key={p.id}><Yes />{p.priority_queue && <span className="muted" style={{ marginLeft: 6 }}>Priority queue</span>}</span>
@@ -119,6 +119,7 @@ export default async function PricingPage() {
                   ),
                 )}
               />
+              <Row label="Free CLI tools (salts, vanity address, ZK proving)" cells={plans.map((p) => <Yes key={p.id} />)} />
               <Row label="MCP server" cells={plans.map((p) => <Yes key={p.id} />)} />
               <Row label="Agent spend limits and payment links" cells={plans.map((p) => <Yes key={p.id} />)} />
               <tr className="grp"><th scope="colgroup">Perks and draws</th><td /><td className="p" /><td /></tr>

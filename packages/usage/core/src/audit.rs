@@ -17,38 +17,40 @@ pub fn valid_request_id(id: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// The account's folder in R2: the account id as a slug (lowercase ASCII letters,
-/// digits and single dashes), so every account has one readable, URL-safe prefix.
-/// Generated ids (`acc_` and a random string) map one to one.
-pub fn account_slug(account_id: &str) -> String {
-    let mut out = String::with_capacity(account_id.len());
-    for c in account_id.chars() {
-        if c.is_ascii_alphanumeric() {
-            out.push(c.to_ascii_lowercase());
-        } else if !out.is_empty() && !out.ends_with('-') {
-            out.push('-');
-        }
-    }
-    let slug = out.trim_end_matches('-');
-    if slug.is_empty() {
-        "unknown".to_string()
-    } else {
-        slug.to_string()
-    }
+/// An account id is ours (`acc_` and base62 letters and digits). R2 keys are
+/// case sensitive, so the id is used as it is, but anything else is refused
+/// before it becomes a key prefix: a `/` or `.` could reach another account's folder.
+pub fn valid_account_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 80
+        && id
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
 }
 
-/// `audit/{account slug}/{yyyy}/{mm}/{dd}/{request_id}.json`, by the request's
-/// start time. The same event always gives the same key, so a redelivery
-/// overwrites the object. Account ids come from the session, never the client.
-pub fn key(account_id: &str, ts_ms: i64, request_id: &str) -> String {
+/// The account's folder in R2, with the trailing slash: `{account_id}/`.
+/// `acc_1/` never matches the objects of `acc_10`. `None` for an id that is
+/// not safe as a prefix.
+pub fn account_prefix(account_id: &str) -> Option<String> {
+    valid_account_id(account_id).then(|| format!("{account_id}/"))
+}
+
+/// `{account_id}/{yyyy}/{mm}/{dd}/{request_id}.json`, by the request's start
+/// time (DEC-066). Keys sort by day inside the account's folder. The same event
+/// always gives the same key, so a redelivery overwrites the object. Account
+/// ids come from the session, never the client.
+pub fn key(account_id: &str, ts_ms: i64, request_id: &str) -> Option<String> {
+    let prefix = account_prefix(account_id)?;
+    if !valid_request_id(request_id) {
+        return None;
+    }
     let d = time::rfc3339(ts_ms);
-    format!(
-        "audit/{}/{}/{}/{}/{request_id}.json",
-        account_slug(account_id),
+    Some(format!(
+        "{prefix}{}/{}/{}/{request_id}.json",
         &d[0..4],
         &d[5..7],
         &d[8..10]
-    )
+    ))
 }
 
 /// The object for an event, or `None` for events without an exchange.
@@ -124,17 +126,26 @@ mod tests {
     #[test]
     fn key_has_account_day_and_request() {
         assert_eq!(
-            key("acc_1", 1_800_000_000_000, "req_abc"),
-            "audit/acc-1/2027/01/15/req_abc.json"
+            key("acc_9fK2xQ", 1_800_000_000_000, "req_abc").as_deref(),
+            Some("acc_9fK2xQ/2027/01/15/req_abc.json")
         );
     }
 
     #[test]
-    fn account_slug_is_lowercase_and_url_safe() {
-        assert_eq!(account_slug("acc_9fK2xQ"), "acc-9fk2xq");
-        assert_eq!(account_slug("__Acc..1__"), "acc-1");
-        assert_eq!(account_slug("../x"), "x");
-        assert_eq!(account_slug("___"), "unknown");
+    fn keys_refuse_ids_that_could_leave_the_folder() {
+        for bad in ["", "../x", "acc/1", "acc_1/", "acc.1", "a b"] {
+            assert_eq!(key(bad, 0, "req_abc"), None, "{bad}");
+            assert_eq!(account_prefix(bad), None, "{bad}");
+        }
+        assert_eq!(key("acc_1", 0, "../req"), None);
+    }
+
+    #[test]
+    fn prefix_ends_with_a_slash_so_ids_do_not_overlap() {
+        let a = account_prefix("acc_1").unwrap_or_default();
+        let b = key("acc_10", 0, "req_x").unwrap_or_default();
+        assert_eq!(a, "acc_1/");
+        assert!(!b.starts_with(&a));
     }
 
     #[test]

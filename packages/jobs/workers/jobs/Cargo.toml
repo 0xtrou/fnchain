@@ -1,0 +1,26 @@
+[package]
+name = "snapfzz-jobs-jobs"
+description = "Worker snapfzz-jobs-jobs: submit, queue consumer, status and results of queued APIs (queue-r2)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-shared-engine.workspace = true
+snapfzz-jobs-core.workspace = true
+snapfzz-gateway-core.workspace = true
+snapfzz-evm-core.workspace = true
+snapfzz-util-core.workspace = true
+worker.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true
+sha2.workspace = true
+hex.workspace = true

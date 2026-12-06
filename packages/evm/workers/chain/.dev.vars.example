@@ -1,7 +1,32 @@
 # Copy to .dev.vars (gitignored), or let `bun run dev:stack` generate it.
 INTERNAL_SECRET=dev-internal-secret-change-me
-# Node URLs for APIs that read chain state (evm.sig.verify with EIP-1271).
-# RPC_EVM_1=https://ethereum-rpc.publicnode.com
+
+# Node URLs: any standard JSON-RPC endpoint (DEC-004 has not chosen a provider).
+# One secret per network, RPC_<NETWORK> (evm:1 -> RPC_EVM_1). Used by evm.sig.verify (EIP-1271),
+# evm.fee.l2, evm.proof.verify (state root of a block), evm.abi.openapi (check_contract)
+# and evm.aa.userop (fill nonce and fees). Set only the networks you serve.
+# RPC_EVM_1=          Ethereum
+# RPC_EVM_10=         Optimism
+# RPC_EVM_56=         BNB Smart Chain
+# RPC_EVM_100=        Gnosis
+# RPC_EVM_137=        Polygon
+# RPC_EVM_324=        zkSync Era
+# RPC_EVM_8453=       Base
+# RPC_EVM_42161=      Arbitrum One
+# RPC_EVM_43114=      Avalanche C-Chain
+# RPC_EVM_59144=      Linea
+# RPC_EVM_81457=      Blast
+# RPC_EVM_534352=     Scroll
+# RPC_EVM_11155111=   Sepolia
+# RPC_EVM_84532=      Base Sepolia
+# RPC_EVM_421614=     Arbitrum Sepolia
+
+# ERC-4337 bundler URLs, BUNDLER_<NETWORK> (evm:8453 -> BUNDLER_EVM_8453), used only by
+# evm.aa.userop with fill: ["gas"]. Same network list as above. Any bundler that speaks
+# eth_estimateUserOperationGas works.
+# BUNDLER_EVM_1=
+# BUNDLER_EVM_8453=
+
 # Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
 ENVIRONMENT=dev
 DEV_MODE=1

@@ -15,6 +15,7 @@ const entries: Record<string, string> = {
   builder: "src/builder.ts",
   approvals: "src/approvals.ts",
   tui: "src/tui/index.ts",
+  "miner-worker": "src/miner/worker.ts",
 };
 
 for (const [name, entry] of Object.entries(entries)) {

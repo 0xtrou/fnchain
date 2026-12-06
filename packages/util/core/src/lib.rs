@@ -20,6 +20,15 @@ pub fn engine() -> Engine {
         .api(flow::render_v1())
         .api(docs::invoice::render_v1())
         .api(docs::receipt::render_v1())
+        .api(docs::statement::render_v1())
+        .build()
+}
+
+/// The job APIs of this domain, for the jobs Worker: the same APIs as `engine()`, without the
+/// synchronous image and PDF handlers, so that Worker does not carry the PNG renderer.
+pub fn jobs_engine() -> Engine {
+    Engine::builder("util")
+        .api(docs::statement::render_v1())
         .build()
 }
 

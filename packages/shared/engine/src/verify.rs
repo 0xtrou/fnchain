@@ -2,9 +2,10 @@
 //! vector is run against the handler. Each domain core calls `verify_vectors`
 //! from one test, so a new API is covered without writing a new test.
 
-use crate::{Ctx, Engine, Recorded};
+use crate::{Ctx, Engine, MemIo, Recorded, RecordedTools};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
+use std::collections::BTreeMap;
 use std::rc::Rc;
 
 /// One vector that did not hold.
@@ -78,18 +79,36 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
+            let tools = v
+                .get("tools")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
             let white_label = v
                 .pointer("/ctx/white_label")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc))).with_white_label(white_label);
+            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
+                .with_tools(Rc::new(RecordedTools(tools)))
+                .with_white_label(white_label);
             let input = v.get("input").cloned().unwrap_or(Value::Null);
-            let mut got = futures::executor::block_on(api.call(input, ctx));
+            let io = job_io(&v);
+            let mut got = if api.is_job() {
+                futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())))
+            } else {
+                futures::executor::block_on(api.call(input, ctx))
+            };
             if let Ok(have) = got.as_mut()
                 && let Err(reason) = strip_digests(&v, have)
             {
                 out.push(fail(reason));
                 continue;
+            }
+            if api.is_job()
+                && got.is_ok()
+                && let Some(why) = dataset_differs(&v, &io)
+            {
+                out.push(fail(why));
             }
             match (v.get("output"), v.get("error").and_then(Value::as_str), got) {
                 (Some(want), _, Ok(have)) if *want == have => {}
@@ -111,4 +130,58 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
         }
     }
     out
+}
+
+/// The in-memory I/O of a job vector: `uploads` (`{id: text}`) served in
+/// `chunk`-byte pieces (default 7, so records straddle chunks).
+fn job_io(v: &Value) -> MemIo {
+    let uploads: BTreeMap<String, Vec<u8>> = v
+        .get("uploads")
+        .and_then(Value::as_object)
+        .map(|m| {
+            m.iter()
+                .filter_map(|(k, t)| t.as_str().map(|t| (k.clone(), t.as_bytes().to_vec())))
+                .collect()
+        })
+        .unwrap_or_default();
+    let chunk = v.get("chunk").and_then(Value::as_u64).unwrap_or(7) as usize;
+    MemIo::with_uploads(uploads, chunk)
+}
+
+/// A job vector with `output` also pins the result file as `dataset`: an array
+/// of JSON lines (NDJSON) or the exact text (CSV), or by `dataset_sha256`, the
+/// SHA-256 of its bytes, for a binary file such as a PDF.
+fn dataset_differs(v: &Value, io: &MemIo) -> Option<String> {
+    v.get("output")?;
+    let Some(file) = io.file() else {
+        return Some("job wrote no result file".into());
+    };
+    let text = String::from_utf8_lossy(&file.bytes).to_string();
+    if let Some(hash) = v.get("dataset_sha256").and_then(Value::as_str) {
+        let have = hex::encode(Sha256::digest(&file.bytes));
+        return (have != hash).then(|| format!("result file sha256 is {have}, vector has {hash}"));
+    }
+    let Some(want) = v.get("dataset") else {
+        return Some("job vector has no `dataset`".into());
+    };
+    match want {
+        Value::String(t) if *t == text => None,
+        Value::String(t) => Some(format!(
+            "dataset text differs\n  want {t:?}\n  have {text:?}"
+        )),
+        Value::Array(lines) => {
+            let have: Vec<Value> = text
+                .lines()
+                .map(|l| serde_json::from_str(l).unwrap_or(Value::String(l.into())))
+                .collect();
+            (have != *lines).then(|| {
+                format!(
+                    "dataset differs\n  want {}\n  have {}",
+                    Value::Array(lines.clone()),
+                    Value::Array(have)
+                )
+            })
+        }
+        _ => Some("`dataset` must be a string or an array".into()),
+    }
 }

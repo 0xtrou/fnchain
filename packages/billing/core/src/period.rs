@@ -58,6 +58,21 @@ pub fn rollover_months(p: &Pricing, active_benefits: &[String]) -> i64 {
         .unwrap_or(0)
 }
 
+/// Extra percent of the plan's monthly credits the picked benefits give; the
+/// effects add up. Only benefits the plan may use count.
+pub fn credits_bonus_percent(p: &Pricing, plan_id: &str, active_benefits: &[String]) -> i64 {
+    let rank = p.plan_rank(plan_id);
+    active_benefits
+        .iter()
+        .filter_map(|id| p.benefit(id))
+        .filter(|b| rank.is_some() && rank >= p.plan_rank(&b.min_plan))
+        .filter_map(|b| match b.effect {
+            BenefitEffect::MonthlyCreditsBonus { percent } => Some(percent),
+            _ => None,
+        })
+        .sum()
+}
+
 /// Compute a renewal. `old_period_end` is the end of the period being closed;
 /// `active_benefits` are the benefits on at the moment of renewal.
 pub fn renewal(
@@ -88,7 +103,8 @@ pub fn renewal(
     Some(Renewal {
         period_start: start,
         period_end: add_months(start, 1),
-        credits: plan.credits_month.mc(),
+        credits: plan.credits_month.mc()
+            + plan.credits_month.mc() * credits_bonus_percent(p, plan_id, active_benefits) / 100,
         carry_until: carry,
         pulls: perk.pulls,
         slots: perk.slots,
@@ -139,6 +155,37 @@ mod tests {
             (6, 4),
             "yearly plans get +1 slot and 2x draws every month"
         );
+    }
+
+    #[test]
+    fn credits_bonus_adds_five_percent_to_every_grant() {
+        let p = Pricing::get();
+        let now = t("2027-01-05T00:00:00Z");
+        let on = ["credits_bonus_5".to_string()];
+        for (plan, base) in [
+            ("lite", 3_000_000),
+            ("pro", 20_000_000),
+            ("max", 100_000_000),
+        ] {
+            let off = renewal(p, plan, Billing::Month, Cause::Renew, now, None, &[]).unwrap();
+            let with = renewal(p, plan, Billing::Month, Cause::Renew, now, None, &on).unwrap();
+            assert_eq!(off.credits, base);
+            assert_eq!(with.credits, base + base / 20, "{plan}");
+            let y = renewal(
+                p,
+                plan,
+                Billing::Year,
+                Cause::YearlyMonth,
+                now,
+                Some(now),
+                &on,
+            )
+            .unwrap();
+            assert_eq!(y.credits, with.credits, "yearly months get the bonus too");
+        }
+        assert_eq!(credits_bonus_percent(p, "lite", &on), 5);
+        assert_eq!(credits_bonus_percent(p, "lite", &["rollover_3m".into()]), 0);
+        assert_eq!(credits_bonus_percent(p, "nope", &on), 0);
     }
 
     #[test]

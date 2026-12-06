@@ -1,15 +1,18 @@
-//! `multi.statement.render`, composition only: assets and transactions to monthly statement pages.
-//! The catalog lists this API as a job (`POST /v1/statement/render (job)`), so it is not in the engine
-//! until the jobs domain can run it; the pages below are what that job turns into a PDF.
+//! `multi.statement.render`: assets and transactions to a monthly statement PDF. A job
+//! (`POST /v1/statement/render (job)`): up to 500 entries make several pages, so the call answers 202
+//! and the PDF is the result file. It reads no chain and no prices; the caller sends both.
 
 use super::layout::{self, Cell, Col, Doc, INK, MX};
-use super::{COL2, Dec, Party, dec, invalid, party, right_edge, text};
+use super::{COL2, Dec, Party, dec, invalid, party, pdf_bytes, right_edge, text};
 use crate::num::Num;
 use crate::time;
 use schemars::JsonSchema;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use snapfzz_shared_core::ApiError;
+use snapfzz_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use snapfzz_shared_render::svg::Text;
+use std::rc::Rc;
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -182,6 +185,71 @@ pub fn compose(i: &StatementIn, white_label: bool) -> Result<(Vec<String>, Dec),
         layout::table(&mut d, &cols, entries);
     }
     Ok((d.finish(), total))
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
+pub struct StatementOut {
+    /// Closing value of all holdings, in the statement currency.
+    pub closing_value: String,
+    pub currency: String,
+    /// Number of A4 pages.
+    pub pages: u32,
+    /// Size of the result file in bytes.
+    pub bytes: u32,
+    /// SHA-256 of the PDF, hex. The same input gives the same bytes.
+    pub sha256: String,
+    /// The result file is a PDF.
+    pub result_format: String,
+    pub summary: String,
+}
+
+fn validate(i: &StatementIn) -> Result<JobPlan, ApiError> {
+    compose(i, false)?;
+    Ok(JobPlan {
+        units: (i.holdings.len() + i.entries.len()) as i64,
+        uploads: Vec::new(),
+    })
+}
+
+async fn run(i: StatementIn, ctx: Ctx, io: Rc<dyn JobIo>) -> Result<StatementOut, ApiError> {
+    let (pages, total) = compose(&i, ctx.white_label)?;
+    io.progress(40).await;
+    let pdf = pdf_bytes(&pages, &format!("Statement {}", i.period.trim()))?;
+    let mut out = io.create_output("application/pdf", "pdf").await?;
+    out.write(&pdf).await?;
+    out.finish(pages.len() as u64).await?;
+    let closing_value = total.text();
+    Ok(StatementOut {
+        summary: format!(
+            "Statement for {}: closing value {} {}, {} pages.",
+            i.period.trim(),
+            total.grouped(),
+            i.currency.trim(),
+            pages.len()
+        ),
+        closing_value,
+        currency: i.currency.trim().to_string(),
+        pages: pages.len() as u32,
+        bytes: pdf.len() as u32,
+        sha256: hex::encode(Sha256::digest(&pdf)),
+        result_format: "pdf".into(),
+    })
+}
+
+pub fn render_v1() -> Api {
+    Api::builder::<StatementIn, StatementOut>("multi.statement.render", "1.0.0")
+        .summary("Assets and transactions to a monthly statement PDF")
+        .description(
+            "Lays out an A4 statement: account holder, closing value, holdings and up to 500 activity lines over as many pages as needed, with the header repeated on each page. \
+             You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes.",
+        )
+        .errors(&[
+            &crate::errors::INVALID_DOCUMENT,
+            &crate::errors::INVALID_DECIMAL,
+            &crate::errors::RENDER_FAILED,
+        ])
+        .vectors(include_str!("../../../vectors/multi.statement.render.v1.json"))
+        .job(validate, run)
 }
 
 #[cfg(test)]

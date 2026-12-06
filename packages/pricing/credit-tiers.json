@@ -43,13 +43,13 @@
       "label_vi": "Container"
     },
     {
-      "id": "gpu",
-      "label": "GPU",
+      "id": "local",
+      "label": "Local (CLI)",
       "credits": null,
-      "quoted": true,
+      "free": true,
       "cpu_ms_budget": null,
-      "runtime": "external-gpu",
-      "label_vi": "GPU"
+      "runtime": "local",
+      "label_vi": "Local (CLI)"
     }
   ],
   "billing_rules": {

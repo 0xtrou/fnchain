@@ -1,4 +1,493 @@
 {
+  "evm.aa.userop@1": {
+    "input": {
+      "$defs": {
+        "UserOpFields": {
+          "additionalProperties": false,
+          "description": "The UserOperation fields. v0.6 uses `init_code` and `paymaster_and_data`; v0.7 uses `factory`, `factory_data` and the `paymaster_*` fields.",
+          "properties": {
+            "call_data": {
+              "description": "What the account runs, 0x hex. `0x` is allowed.",
+              "type": "string"
+            },
+            "call_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "factory": {
+              "description": "v0.7: the account factory.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "factory_data": {
+              "description": "v0.7: the factory call data, 0x hex.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "init_code": {
+              "description": "v0.6: factory address and its call data, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_fee_per_gas": {
+              "description": "Wei per gas.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "max_priority_fee_per_gas": {
+              "description": "Wei per gas.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "description": "Full nonce (key and sequence), decimal or 0x hex. Or leave it out and put `nonce` in `fill`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster": {
+              "description": "v0.7: the paymaster.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_and_data": {
+              "description": "v0.6: paymaster address followed by its data, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_data": {
+              "description": "v0.7: data for the paymaster, 0x hex. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_post_op_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "paymaster_verification_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pre_verification_gas": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sender": {
+              "description": "The smart account, 20 bytes.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "The signature, if you already have one. It is not part of the hash. Default `0x`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "verification_gas_limit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "sender",
+            "call_data"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "chain_id": {
+          "description": "The chain id, when the chain is not in the network list. Must agree with `network` when both are sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "entry_point": {
+          "description": "The EntryPoint address. Default: the canonical one for `version`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fill": {
+          "default": [],
+          "description": "What to read from the chain: `nonce` (EntryPoint `getNonce`), `fees` (node gas price and tip) and `gas` (the bundler's `eth_estimateUserOperationGas`). Only fields you left out are filled.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "network": {
+          "description": "The network, for example `evm:8453`. Gives the chain id, and is needed for `fill`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nonce_key": {
+          "description": "The 192-bit nonce key used when `nonce` is filled. Default 0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "user_op": {
+          "$ref": "#/$defs/UserOpFields"
+        },
+        "version": {
+          "description": "EntryPoint version: `0.6` or `0.7`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "user_op"
+      ],
+      "title": "UserOpInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "chain_id": {
+          "type": "string"
+        },
+        "entry_point": {
+          "type": "string"
+        },
+        "filled": {
+          "description": "Fields that were read from the chain.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "packed_user_op": {
+          "description": "The operation as the EntryPoint packs it. v0.7: `accountGasLimits`, `gasFees` and `paymasterAndData` are packed. v0.6: the same as `user_op`."
+        },
+        "summary": {
+          "type": "string"
+        },
+        "user_op": {
+          "description": "The unsigned UserOperation in the bundler JSON format (camelCase, hex quantities), ready for `eth_sendUserOperation` once signed."
+        },
+        "user_op_hash": {
+          "description": "What the owner signs: keccak256(abi.encode(keccak256(pack(userOp)), entryPoint, chainId)), 32 bytes hex.",
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "entry_point",
+        "chain_id",
+        "user_op",
+        "packed_user_op",
+        "user_op_hash",
+        "filled",
+        "summary"
+      ],
+      "title": "UserOpOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.abi.openapi@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "The contract ABI: a JSON array of fragments, or an artifact object with an `abi` array."
+        },
+        "address": {
+          "description": "The contract's address. Added to the document so a client knows what the endpoints call.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "check_contract": {
+          "default": false,
+          "description": "Ask the node whether `address` holds code (`eth_getCode`). Needs `network` and `address`.",
+          "type": "boolean"
+        },
+        "network": {
+          "description": "The network the contract lives on, for example `evm:1`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "server_url": {
+          "description": "Base URL of the server that will serve these endpoints. Added as `servers` when set.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "description": "Document title. Defaults to a name made from the address, or \"Contract API\".",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "description": "Version of the generated API document. Default `1.0.0`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "abi"
+      ],
+      "title": "OpenApiInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "ContractCheck": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "code_bytes": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "is_contract": {
+              "description": "Whether the address holds code.",
+              "type": "boolean"
+            },
+            "network": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "network",
+            "address",
+            "is_contract",
+            "code_bytes"
+          ],
+          "type": "object"
+        },
+        "Endpoint": {
+          "properties": {
+            "kind": {
+              "description": "`read` for view and pure functions, `write` for functions that change state.",
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "operation_id": {
+              "type": "string"
+            },
+            "path": {
+              "type": "string"
+            },
+            "payable": {
+              "type": "boolean"
+            },
+            "selector": {
+              "description": "4-byte selector, 0x hex.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "Canonical signature, for example `transfer(address,uint256)`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "method",
+            "path",
+            "operation_id",
+            "kind",
+            "signature",
+            "selector",
+            "payable"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "contract": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ContractCheck"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "type": "array"
+        },
+        "event_count": {
+          "description": "Number of events described under `x-events`.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "openapi": {
+          "description": "The OpenAPI 3.1 document."
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "openapi",
+        "endpoints",
+        "event_count",
+        "summary"
+      ],
+      "title": "OpenApiOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.abi.sdk@1": {
+    "input": {
+      "$defs": {
+        "Language": {
+          "oneOf": [
+            {
+              "const": "typescript",
+              "description": "A single `.ts` file for viem 2.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "The contract ABI: a JSON array of fragments, an artifact object with an `abi` array, or either as a JSON string."
+        },
+        "language": {
+          "$ref": "#/$defs/Language",
+          "default": "typescript",
+          "description": "Output language. Only `typescript` today."
+        },
+        "name": {
+          "default": null,
+          "description": "Contract name for the generated identifiers: letters, digits and underscores, up to 64. Default `Contract`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "abi"
+      ],
+      "title": "SdkInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Language": {
+          "oneOf": [
+            {
+              "const": "typescript",
+              "description": "A single `.ts` file for viem 2.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "code": {
+          "description": "The generated source.",
+          "type": "string"
+        },
+        "errors": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "events": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "file_name": {
+          "description": "Suggested file name, for example `Erc20.ts`.",
+          "type": "string"
+        },
+        "functions": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "file_name",
+        "code",
+        "functions",
+        "events",
+        "errors",
+        "summary"
+      ],
+      "title": "SdkOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.amm.quote@1": {
     "input": {
       "$defs": {
@@ -99,6 +588,333 @@
       "type": "object"
     },
     "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.bls.aggregate@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "dst": {
+          "description": "Domain separation tag, up to 255 characters. Default is Ethereum's `BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "One message every signer signed (0x hex, up to 64 KiB): FastAggregateVerify. Needs `public_keys`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "messages": {
+          "description": "One message per public key, in order: AggregateVerify. Needs `public_keys` of the same length.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "public_keys": {
+          "description": "Public keys of the signers: 48-byte compressed G1 points as 0x hex. With `public_keys` and a message the aggregate is verified.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "signatures": {
+          "description": "Signatures to add up: 96-byte compressed G2 points as 0x hex. 1 to 512.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "signatures"
+      ],
+      "title": "AggregateInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "aggregate_public_key": {
+          "description": "Sum of the public keys, 48 bytes of 0x hex. Only when `public_keys` was sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aggregate_signature": {
+          "description": "Sum of the signatures, 96 bytes of 0x hex.",
+          "type": "string"
+        },
+        "scheme": {
+          "description": "`fast_aggregate_verify` (one message) or `aggregate_verify` (one message per key). Only when verified.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signature_count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "valid": {
+          "description": "Whether the aggregate signature is valid for the keys and message(s). Only when a message was sent.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "aggregate_signature",
+        "signature_count",
+        "summary"
+      ],
+      "title": "AggregateOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.bytecode.decompile@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "default": null,
+          "description": "Optional JSON ABI (array, fragment or compiler artifact) used to name selectors, events and parameters."
+        },
+        "bytecode": {
+          "description": "Runtime bytecode as 0x hex, for example the result of eth_getCode.",
+          "type": "string"
+        },
+        "signatures": {
+          "default": [],
+          "description": "Optional function signatures such as `transfer(address,uint256)`, used to name selectors.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "bytecode"
+      ],
+      "title": "DecompileInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "EventInfo": {
+          "properties": {
+            "emitted_by": {
+              "description": "Selectors of the functions that can emit it.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "signature": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "topic0": {
+              "description": "Topic 0, 0x hex.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "topic0",
+            "emitted_by"
+          ],
+          "type": "object"
+        },
+        "Features": {
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "create2": {
+              "type": "boolean"
+            },
+            "delegatecall": {
+              "type": "boolean"
+            },
+            "proxy_slots": {
+              "description": "Storage slots of known proxy standards that the code contains: `eip1967.implementation`, `eip1967.admin`, `eip1967.beacon`, `eip1822.proxiable`.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "selfdestruct": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "delegatecall",
+            "selfdestruct",
+            "create",
+            "create2",
+            "proxy_slots"
+          ],
+          "type": "object"
+        },
+        "FunctionInfo": {
+          "properties": {
+            "dynamic_storage_access": {
+              "description": "Some storage access uses a slot computed at run time (a mapping or dynamic array).",
+              "type": "boolean"
+            },
+            "emits": {
+              "description": "Topic 0 of every event the function can emit.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "entry": {
+              "description": "Byte offset of the function's first instruction.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name_source": {
+              "description": "`abi`, `signatures`, `standard` or `none`.",
+              "type": "string"
+            },
+            "operations": {
+              "description": "External operations reachable: `call`, `staticcall`, `delegatecall`, `callcode`, `create`, `create2`, `selfdestruct`.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "reads": {
+              "description": "Constant storage slots read, as 0x hex.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "selector": {
+              "description": "4-byte selector, 0x hex.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "Signature when a name was found, for example `transfer(address,uint256)`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state_mutability": {
+              "description": "`view` (no state change reachable), `nonpayable` or `payable`. A guess from the code paths.",
+              "type": "string"
+            },
+            "truncated": {
+              "description": "The walk hit its step limit, so the lists may be incomplete.",
+              "type": "boolean"
+            },
+            "writes": {
+              "description": "Constant storage slots written, as 0x hex.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "selector",
+            "name_source",
+            "entry",
+            "state_mutability",
+            "reads",
+            "writes",
+            "dynamic_storage_access",
+            "emits",
+            "operations",
+            "truncated"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "code_size": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/EventInfo"
+          },
+          "type": "array"
+        },
+        "features": {
+          "$ref": "#/$defs/Features"
+        },
+        "functions": {
+          "items": {
+            "$ref": "#/$defs/FunctionInfo"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "description": "Decoded CBOR metadata trailer (compiler version, metadata hash), when present.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "pseudo_source": {
+          "description": "Pseudo-Solidity outline. Not compilable.",
+          "type": "string"
+        },
+        "storage_slots": {
+          "description": "Union of constant storage slots over all functions.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code_size",
+        "functions",
+        "events",
+        "features",
+        "storage_slots",
+        "pseudo_source",
+        "summary"
+      ],
+      "title": "DecompileOutput",
+      "type": "object"
+    },
+    "status": "stable",
     "version": "1.0.0"
   },
   "evm.calldata.encode@1": {
@@ -234,6 +1050,274 @@
     "status": "stable",
     "version": "1.0.0"
   },
+  "evm.contract.diagram@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "JSON ABI: an array of fragments, an artifact object with an `abi` array, or either as a JSON string. Send this or `source`."
+        },
+        "members": {
+          "default": true,
+          "description": "Show functions, events, errors and state variables. Default true. False draws only the classes and their inheritance.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Class name for an ABI. Default `Contract`. Ignored for source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Solidity source text, up to 512 KiB. Send this or `abi`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "DiagramInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "ContractInfo": {
+          "properties": {
+            "bases": {
+              "description": "Direct base contracts and interfaces, as written.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "errors": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "events": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "functions": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "is_abstract": {
+              "type": "boolean"
+            },
+            "kind": {
+              "description": "`contract`, `interface` or `library`.",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "variables": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "is_abstract",
+            "bases",
+            "functions",
+            "events",
+            "errors",
+            "variables"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "call_graph": {
+          "description": "Mermaid `flowchart` of calls between functions of the same contract family. Only for source, and only when a function calls another.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_diagram": {
+          "description": "Mermaid `classDiagram` text.",
+          "type": "string"
+        },
+        "contracts": {
+          "items": {
+            "$ref": "#/$defs/ContractInfo"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_diagram",
+        "contracts",
+        "summary"
+      ],
+      "title": "DiagramOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.fee.l2@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "description": "The transaction's calldata, 0x hex. Empty (`0x`) for a plain transfer.",
+          "type": "string"
+        },
+        "from": {
+          "description": "Sender, used only to estimate execution gas.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_limit": {
+          "description": "Execution gas you already know. Without it, and with `to`, the node estimates it. On Arbitrum this is the L2 execution gas, without the L1 component.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "description": "A rollup: `evm:10` (Optimism), `evm:8453` (Base), `evm:81457` (Blast), `evm:534352` (Scroll), `evm:42161` (Arbitrum One) or the testnets `evm:84532` and `evm:421614`.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Where the transaction goes. Without it the transaction is a deployment and `gas_limit` is needed for the execution fee.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unsigned_tx": {
+          "description": "OP stack and Scroll price the whole unsigned, RLP-serialized transaction. Send it here for an exact L1 fee; without it `data` is priced alone, which is lower.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Value in wei, used only to estimate execution gas.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "network",
+        "data"
+      ],
+      "title": "FeeInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "data_bytes": {
+          "description": "Size of `data` in bytes.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "includes_execution": {
+          "description": "Whether `total_fee_wei` includes the execution fee.",
+          "type": "boolean"
+        },
+        "l1_calldata_gas": {
+          "description": "L1 calldata gas of `data` at 4 per zero byte and 16 per non-zero byte (EIP-2028), before any compression.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "l1_data_fee_wei": {
+          "description": "Cost of posting the data to L1, in wei.",
+          "type": "string"
+        },
+        "l1_gas_units": {
+          "description": "Arbitrum only: the L1 component in L2 gas units (it is already compressed by the chain).",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "l2_execution_fee_wei": {
+          "description": "`l2_gas_limit` times `l2_gas_price_wei`. Absent when the gas was not known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "l2_gas_limit": {
+          "description": "Execution gas, given or estimated. Absent when it was not known.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "l2_gas_price_wei": {
+          "description": "L2 gas price in wei (`eth_gasPrice`).",
+          "type": "string"
+        },
+        "network": {
+          "type": "string"
+        },
+        "nonzero_bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stack": {
+          "description": "`op_stack`, `scroll` or `arbitrum`.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "total_fee_wei": {
+          "description": "L1 data fee plus execution fee. Only the L1 data fee when execution gas was not known.",
+          "type": "string"
+        },
+        "zero_bytes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "network",
+        "stack",
+        "l1_data_fee_wei",
+        "l2_gas_price_wei",
+        "total_fee_wei",
+        "includes_execution",
+        "data_bytes",
+        "zero_bytes",
+        "nonzero_bytes",
+        "l1_calldata_gas",
+        "summary"
+      ],
+      "title": "FeeOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.liquidation.price@1": {
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -316,6 +1400,1201 @@
       "type": "object"
     },
     "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.logs.export@1": {
+    "input": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "csv",
+            "ndjson"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "description": "One to 20 contract addresses that emit the event.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chunk_blocks": {
+          "default": null,
+          "description": "Blocks asked from the node per request, 1 to 100,000. Default 2,000. It is reduced automatically when the node refuses a chunk.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "event": {
+          "description": "The event with parameter names and `indexed` marks, for example `Transfer(address indexed from, address indexed to, uint256 value)`. Anonymous events are not supported.",
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Format"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`csv` (default) or `ndjson`."
+        },
+        "from_block": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "network": {
+          "description": "Network: `evm:<chain id>`, for example `evm:1`. The node comes from the platform's configuration.",
+          "type": "string"
+        },
+        "to_block": {
+          "default": null,
+          "description": "Last block, included. Default: the latest block.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "network",
+        "addresses",
+        "event",
+        "from_block"
+      ],
+      "title": "ExportInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "columns": {
+          "description": "Columns of the dataset, in order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "event_signature": {
+          "description": "The event as the node sees it, without names: `Transfer(address,address,uint256)`.",
+          "type": "string"
+        },
+        "from_block": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "logs": {
+          "description": "Number of logs in the dataset.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "network": {
+          "type": "string"
+        },
+        "requests": {
+          "description": "Node requests made.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "to_block": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "topic0": {
+          "description": "topic0 of the event.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "network",
+        "event_signature",
+        "topic0",
+        "from_block",
+        "to_block",
+        "logs",
+        "requests",
+        "columns",
+        "result_format",
+        "summary"
+      ],
+      "title": "ExportOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.lp.backtest@1": {
+    "input": {
+      "$defs": {
+        "Point": {
+          "additionalProperties": false,
+          "properties": {
+            "price": {
+              "description": "Closing price of token0 in token1 (decimal string). The first point is the entry price.",
+              "type": "string"
+            },
+            "volume": {
+              "description": "Volume traded in the period, in token1 (decimal string). Ignored on the first point.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "price",
+            "volume"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "capital": {
+          "description": "Value put into the position at the first price, in token1.",
+          "type": "string"
+        },
+        "fee_bps": {
+          "default": null,
+          "description": "Pool fee in basis points of the volume. Default 30 (0.3%).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lower": {
+          "description": "Lower end of the range, in the price unit of the series.",
+          "type": "string"
+        },
+        "pool_depth": {
+          "default": null,
+          "description": "Value of the other liquidity in the pool, in token1, treated as full range. Default 0: no one else provides liquidity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "series": {
+          "description": "Oldest first, 2 to 100,000 points.",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "type": "array"
+        },
+        "upper": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "series",
+        "lower",
+        "upper",
+        "capital"
+      ],
+      "title": "BacktestInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "capital": {
+          "type": "string"
+        },
+        "fees_earned": {
+          "description": "Fees earned over the series, in token1.",
+          "type": "string"
+        },
+        "final_token0": {
+          "type": "string"
+        },
+        "final_token1": {
+          "type": "string"
+        },
+        "final_value": {
+          "description": "Value of the position at the last price, fees not included.",
+          "type": "string"
+        },
+        "hold_value": {
+          "description": "Value at the last price of the tokens first deposited, held outside the pool.",
+          "type": "string"
+        },
+        "impermanent_loss": {
+          "description": "`final_value - hold_value`: the loss against holding (negative or zero).",
+          "type": "string"
+        },
+        "impermanent_loss_ratio": {
+          "description": "`final_value / hold_value - 1`.",
+          "type": "string"
+        },
+        "net_pnl": {
+          "description": "`final_value + fees_earned - capital`.",
+          "type": "string"
+        },
+        "net_pnl_ratio": {
+          "type": "string"
+        },
+        "net_vs_hold": {
+          "description": "`final_value + fees_earned - hold_value`: what providing liquidity added over holding.",
+          "type": "string"
+        },
+        "periods": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "periods_in_range": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "description": "Result file: CSV, one line per period.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "time_in_range": {
+          "description": "Share of periods spent in range, 0 to 1.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "periods",
+        "periods_in_range",
+        "time_in_range",
+        "capital",
+        "fees_earned",
+        "final_value",
+        "hold_value",
+        "impermanent_loss",
+        "impermanent_loss_ratio",
+        "net_pnl",
+        "net_pnl_ratio",
+        "net_vs_hold",
+        "final_token0",
+        "final_token1",
+        "result_format",
+        "summary"
+      ],
+      "title": "BacktestOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.lp.optimize@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "capital": {
+          "description": "Value to put into the position, in token1.",
+          "type": "string"
+        },
+        "fee_bps": {
+          "default": null,
+          "description": "Pool fee in basis points of the volume. Default 30.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "half_widths_bps": {
+          "default": null,
+          "description": "Candidate half-widths in basis points of the entry price (a range is entry * (1 -/+ width)), each from 1 to 9,999. Default: 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "paths": {
+          "default": null,
+          "description": "Simulated paths, 1 to 10,000. Default 500.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "periods": {
+          "description": "Number of periods the position is held, 1 to 10,000.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pool_depth": {
+          "default": null,
+          "description": "Value of the other liquidity in the pool, in token1, taken as full range. Default 0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prices": {
+          "default": null,
+          "description": "Price history, oldest first, 3 to 100,000 points: the volatility is the sample standard deviation of its period returns.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "seed": {
+          "default": null,
+          "description": "Seed of the random draws. Default 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_price": {
+          "default": null,
+          "description": "Price to enter at (token0 in token1). Default: the last point of `prices`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volatility": {
+          "default": null,
+          "description": "Standard deviation of the return of one period, such as \"0.02\". Send this or `prices`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume_per_period": {
+          "description": "Expected volume per period, in token1.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "periods",
+        "volume_per_period",
+        "capital"
+      ],
+      "title": "OptimizeInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Candidate": {
+          "properties": {
+            "expected_fees": {
+              "description": "Mean fees over the paths, in token1.",
+              "type": "string"
+            },
+            "expected_il": {
+              "description": "Mean of `final value - hold value`, in token1 (negative or zero).",
+              "type": "string"
+            },
+            "expected_net": {
+              "description": "`expected_fees + expected_il`.",
+              "type": "string"
+            },
+            "half_width_bps": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "lower": {
+              "type": "string"
+            },
+            "p5_net": {
+              "description": "5th percentile of the net result over the paths.",
+              "type": "string"
+            },
+            "time_in_range": {
+              "type": "string"
+            },
+            "upper": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "half_width_bps",
+            "lower",
+            "upper",
+            "expected_fees",
+            "expected_il",
+            "expected_net",
+            "p5_net",
+            "time_in_range"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "best": {
+          "$ref": "#/$defs/Candidate",
+          "description": "The candidate with the highest expected net result."
+        },
+        "candidates": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "paths": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "periods": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "description": "Result file: CSV, one line per candidate range.",
+          "type": "string"
+        },
+        "start_price": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "volatility": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "best",
+        "volatility",
+        "start_price",
+        "paths",
+        "periods",
+        "candidates",
+        "result_format",
+        "summary"
+      ],
+      "title": "OptimizeOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.merkle.distribution@1": {
+    "input": {
+      "$defs": {
+        "Row": {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "description": "Recipient, 0x-prefixed 20-byte address.",
+              "type": "string"
+            },
+            "amount": {
+              "description": "Amount in the token's smallest unit, as a decimal string.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "amount"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "description": "The recipients, for small lists (the request body is limited to 1 MB). Send this or `upload_id`.",
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "upload_id": {
+          "description": "An upload made with `POST /v1/uploads`: a CSV with one `address,amount` per line and an optional header line. Up to 500,000 rows.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "MerkleInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "leaf_count": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "leaf_encoding": {
+          "description": "How a leaf is built from a row.",
+          "type": "string"
+        },
+        "result_format": {
+          "description": "Result file: NDJSON, one line per row `{index, address, amount, leaf, proof}`, in input order.",
+          "type": "string"
+        },
+        "root": {
+          "description": "The Merkle root to put in the distributor contract.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "total_amount": {
+          "description": "Sum of all amounts, in the smallest unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "leaf_count",
+        "total_amount",
+        "leaf_encoding",
+        "result_format",
+        "summary"
+      ],
+      "title": "MerkleOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.natspec.docs@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "devdoc": {
+          "description": "The `devdoc` object of solc's output."
+        },
+        "name": {
+          "description": "Contract name for the page title when sending `userdoc` or `devdoc`. Default `Contract`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Solidity source text, up to 512 KiB. Send this, or `userdoc` and `devdoc`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "userdoc": {
+          "description": "The `userdoc` object of solc's output."
+        }
+      },
+      "title": "NatspecInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "DocContract": {
+          "properties": {
+            "errors": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "events": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "functions": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "functions",
+            "events",
+            "errors"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "contracts": {
+          "items": {
+            "$ref": "#/$defs/DocContract"
+          },
+          "type": "array"
+        },
+        "markdown": {
+          "description": "One Markdown page: a section per contract.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "undocumented": {
+          "description": "Public or external functions with no NatSpec text, as `Contract.name`. Only for source.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "markdown",
+        "contracts",
+        "undocumented",
+        "summary"
+      ],
+      "title": "NatspecOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.proof.verify@1": {
+    "input": {
+      "$defs": {
+        "ExpectedAccount": {
+          "additionalProperties": false,
+          "description": "The account fields you expect the proof to show. Every field is optional.",
+          "properties": {
+            "balance": {
+              "description": "Wei.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "code_hash": {
+              "description": "Keccak-256 of the account's code, 32 bytes hex.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "storage_hash": {
+              "description": "Root of the account's storage trie, 32 bytes hex.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "StorageProof": {
+          "additionalProperties": false,
+          "description": "One entry of `storageProof` in an `eth_getProof` answer.",
+          "properties": {
+            "key": {
+              "description": "The storage slot: hex or decimal, as eth_getProof returns it.",
+              "type": "string"
+            },
+            "proof": {
+              "description": "Trie nodes from the storage root down, 0x hex each.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "value": {
+              "description": "The value you expect in the slot (hex or decimal). Without it the proof only has to be valid, and the value it shows is reported.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "key",
+            "proof"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "account": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ExpectedAccount"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "`account`: the account fields you expect."
+        },
+        "account_proof": {
+          "default": [],
+          "description": "`account`: `accountProof` from eth_getProof.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "address": {
+          "description": "`account`: the address the proof is for.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "block": {
+          "description": "`account` without `root`: a block number (decimal or 0x hex) or `latest`, `safe`, `finalized`. The root is only as trustworthy as the node.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expect_absent": {
+          "default": false,
+          "description": "`trie`: expect the key to be provably absent.",
+          "type": "boolean"
+        },
+        "hash_key": {
+          "default": false,
+          "description": "`trie`: hash the key with keccak-256 before the lookup, as the state and storage tries do.",
+          "type": "boolean"
+        },
+        "key": {
+          "description": "`trie`: the key, 0x hex.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "network": {
+          "description": "`account` without `root`: the network whose node tells the state root, for example `evm:1`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proof": {
+          "default": [],
+          "description": "`trie`: the proof nodes, 0x hex each.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "proof_type": {
+          "description": "`account` (an account proof, plus optional storage proofs against its storage root), `storage` (storage proofs against `root`) or `trie` (one key of any trie). Anything else, such as `zk`, is refused.",
+          "type": "string"
+        },
+        "root": {
+          "description": "The trie root, 32 bytes hex: the state root for `account`, the storage root for `storage`, the trie's root for `trie`. For `account` it may be left out when `network` and `block` are sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "storage_proofs": {
+          "default": [],
+          "description": "`account` and `storage`: `storageProof` from eth_getProof.",
+          "items": {
+            "$ref": "#/$defs/StorageProof"
+          },
+          "type": "array"
+        },
+        "value": {
+          "description": "`trie`: the value you expect at the key, 0x hex (as stored in the leaf).",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "proof_type"
+      ],
+      "title": "ProofInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "AccountResult": {
+          "properties": {
+            "balance": {
+              "type": "string"
+            },
+            "code_hash": {
+              "type": "string"
+            },
+            "exists": {
+              "description": "False when the proof shows the account is not in the state trie. It then reads as an empty account.",
+              "type": "boolean"
+            },
+            "nonce": {
+              "type": "string"
+            },
+            "storage_hash": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "exists",
+            "nonce",
+            "balance",
+            "storage_hash",
+            "code_hash"
+          ],
+          "type": "object"
+        },
+        "StorageResult": {
+          "properties": {
+            "exists": {
+              "description": "False when the slot is provably empty.",
+              "type": "boolean"
+            },
+            "key": {
+              "type": "string"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "valid": {
+              "description": "The proof holds and matches the expected value, if one was sent.",
+              "type": "boolean"
+            },
+            "value": {
+              "description": "The value the proof shows, 32 bytes hex. Zero when the slot is empty.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "value",
+            "exists",
+            "valid"
+          ],
+          "type": "object"
+        },
+        "TrieResult": {
+          "properties": {
+            "found": {
+              "description": "Whether the key holds a value.",
+              "type": "boolean"
+            },
+            "value": {
+              "description": "The leaf value, 0x hex, when found.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "found"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "account": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AccountResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "block_number": {
+          "description": "The block number the node reported, when the root came from a node.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "proof_type": {
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why `valid` is false, when it is.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "root": {
+          "description": "The root the proofs were checked against.",
+          "type": "string"
+        },
+        "root_source": {
+          "description": "`input`, or `node` when it was read as the state root of `block`.",
+          "type": "string"
+        },
+        "storage": {
+          "items": {
+            "$ref": "#/$defs/StorageResult"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "supported_proof_types": {
+          "description": "The proof types this API verifies. Zero-knowledge proofs are not among them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "trie": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TrieResult"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "valid": {
+          "description": "Every check passed: the proofs hold against the root and match what you expected.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "proof_type",
+        "valid",
+        "root",
+        "root_source",
+        "supported_proof_types",
+        "summary"
+      ],
+      "title": "ProofOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.route.split@1": {
+    "input": {
+      "$defs": {
+        "Model": {
+          "oneOf": [
+            {
+              "const": "constant_product",
+              "description": "x * y = k with a proportional fee on the input (Uniswap v2, Sushiswap and forks).",
+              "type": "string"
+            }
+          ]
+        },
+        "PoolInput": {
+          "additionalProperties": false,
+          "properties": {
+            "fee_bps": {
+              "description": "Pool fee in basis points of the input. Default 30 (0.3%).",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "id": {
+              "description": "Your label for the pool, returned with its share. Optional.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Model"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pool model. Default `constant_product` (Uniswap v2 style)."
+            },
+            "reserve_in": {
+              "description": "Reserve of the token you pay with, in its smallest unit.",
+              "type": "string"
+            },
+            "reserve_out": {
+              "description": "Reserve of the token you receive, in its smallest unit.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reserve_in",
+            "reserve_out"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "amount_in": {
+          "description": "Exact amount to sell, in the smallest unit of the input token.",
+          "type": "string"
+        },
+        "pools": {
+          "description": "Between 1 and 32 pools for the same token pair and direction.",
+          "items": {
+            "$ref": "#/$defs/PoolInput"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "amount_in",
+        "pools"
+      ],
+      "title": "SplitInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Allocation": {
+          "properties": {
+            "amount_in": {
+              "type": "string"
+            },
+            "amount_out": {
+              "type": "string"
+            },
+            "fee_amount": {
+              "description": "Part of `amount_in` kept as fee, rounded down.",
+              "type": "string"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pool": {
+              "description": "Position of the pool in the request.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "share_bps": {
+              "description": "Share of the total input, in basis points, rounded down.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pool",
+            "amount_in",
+            "amount_out",
+            "fee_amount",
+            "share_bps"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "amount_in": {
+          "type": "string"
+        },
+        "amount_out": {
+          "description": "Total output of the split.",
+          "type": "string"
+        },
+        "best_single_out": {
+          "description": "Output of that pool alone.",
+          "type": "string"
+        },
+        "best_single_pool": {
+          "description": "Position of the best single pool for the whole amount.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gain": {
+          "description": "`amount_out` minus `best_single_out`. Never negative.",
+          "type": "string"
+        },
+        "splits": {
+          "description": "Pools that receive part of the trade, in request order.",
+          "items": {
+            "$ref": "#/$defs/Allocation"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount_in",
+        "amount_out",
+        "splits",
+        "best_single_pool",
+        "best_single_out",
+        "gain",
+        "summary"
+      ],
+      "title": "SplitOutput",
+      "type": "object"
+    },
+    "status": "stable",
     "version": "1.0.0"
   },
   "evm.sig.verify@1": {
@@ -429,6 +2708,878 @@
         "summary"
       ],
       "title": "VerifyOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.source.compile@1": {
+    "input": {
+      "$defs": {
+        "Language": {
+          "enum": [
+            "solidity",
+            "vyper"
+          ],
+          "type": "string"
+        },
+        "Optimizer": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "description": "Turn the Solidity optimizer on.",
+              "type": "boolean"
+            },
+            "runs": {
+              "default": null,
+              "description": "Optimizer runs. Default 200.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Settings": {
+          "additionalProperties": false,
+          "properties": {
+            "evm_version": {
+              "default": null,
+              "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "libraries": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "default": {},
+              "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+              "type": "object"
+            },
+            "metadata_hash": {
+              "default": null,
+              "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimize": {
+              "default": null,
+              "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimizer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Optimizer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Solidity optimizer. Default: off."
+            },
+            "remappings": {
+              "default": [],
+              "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "via_ir": {
+              "default": null,
+              "description": "Compile through the Yul IR pipeline (Solidity).",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "A request to compile: shared by `evm.source.compile` and `evm.source.verify`.",
+      "properties": {
+        "compiler_version": {
+          "description": "Exact compiler version, for example `0.8.28`. The versions in the image are listed in the error `evm.unsupported_compiler`.",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language",
+          "default": "solidity"
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings",
+          "default": {
+            "evm_version": null,
+            "libraries": {},
+            "metadata_hash": null,
+            "optimize": null,
+            "optimizer": null,
+            "remappings": [],
+            "via_ir": null
+          }
+        },
+        "sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "File path to file content. Imports must resolve inside this map.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "compiler_version",
+        "sources"
+      ],
+      "title": "Job",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Compiled": {
+          "description": "One compiled contract.",
+          "properties": {
+            "abi": true,
+            "bytecode": {
+              "description": "Creation bytecode, 0x hex. Library placeholders are zero bytes unless `settings.libraries` linked them.",
+              "type": "string"
+            },
+            "deployed_bytecode": {
+              "description": "Runtime bytecode, 0x hex: what the chain stores.",
+              "type": "string"
+            },
+            "immutable_references": {
+              "additionalProperties": {
+                "items": {
+                  "$ref": "#/$defs/Range"
+                },
+                "type": "array"
+              },
+              "description": "Immutable variable id to the places in the runtime bytecode that hold it.",
+              "type": "object"
+            },
+            "link_references": {
+              "additionalProperties": {
+                "items": {
+                  "$ref": "#/$defs/Range"
+                },
+                "type": "array"
+              },
+              "description": "Library `path:Name` to the places in the runtime bytecode that hold its address.",
+              "type": "object"
+            },
+            "metadata": {
+              "additionalProperties": true,
+              "description": "The CBOR metadata trailer of the runtime bytecode, decoded; absent if there is none.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "method_identifiers": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Function signature to selector, for example `transfer(address,uint256)` to `a9059cbb`.",
+              "type": "object"
+            },
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "description": "Source file the contract is declared in.",
+              "type": "string"
+            },
+            "storage_layout": {
+              "description": "solc `storageLayout`; absent for Vyper."
+            }
+          },
+          "required": [
+            "source",
+            "name",
+            "abi",
+            "bytecode",
+            "deployed_bytecode",
+            "method_identifiers",
+            "immutable_references",
+            "link_references"
+          ],
+          "type": "object"
+        },
+        "CompilerInfo": {
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "long_version": {
+              "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "language",
+            "version",
+            "long_version"
+          ],
+          "type": "object"
+        },
+        "Diagnostic": {
+          "properties": {
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "location": {
+              "description": "`file:start-end` in bytes, when the compiler gave a location.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "severity": {
+              "description": "`warning` or `info`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "severity",
+            "message"
+          ],
+          "type": "object"
+        },
+        "Range": {
+          "description": "A byte range inside bytecode.",
+          "properties": {
+            "length": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "length"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "compiler": {
+          "$ref": "#/$defs/CompilerInfo"
+        },
+        "contracts": {
+          "description": "Every contract with bytecode, sorted by source file and name. Interfaces and abstract contracts are left out.",
+          "items": {
+            "$ref": "#/$defs/Compiled"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "warnings": {
+          "description": "Compiler warnings. Errors fail the call instead.",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "compiler",
+        "contracts",
+        "warnings",
+        "summary"
+      ],
+      "title": "CompileOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.source.verify@1": {
+    "input": {
+      "$defs": {
+        "Language": {
+          "enum": [
+            "solidity",
+            "vyper"
+          ],
+          "type": "string"
+        },
+        "Optimizer": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "description": "Turn the Solidity optimizer on.",
+              "type": "boolean"
+            },
+            "runs": {
+              "default": null,
+              "description": "Optimizer runs. Default 200.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Settings": {
+          "additionalProperties": false,
+          "properties": {
+            "evm_version": {
+              "default": null,
+              "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "libraries": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "default": {},
+              "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+              "type": "object"
+            },
+            "metadata_hash": {
+              "default": null,
+              "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimize": {
+              "default": null,
+              "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimizer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Optimizer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Solidity optimizer. Default: off."
+            },
+            "remappings": {
+              "default": [],
+              "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "via_ir": {
+              "default": null,
+              "description": "Compile through the Yul IR pipeline (Solidity).",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": null,
+          "description": "Deployed contract. The runtime code is read with eth_getCode.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytecode": {
+          "default": null,
+          "description": "Runtime bytecode to compare with, as 0x hex. Use instead of `network` and `address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compiler_version": {
+          "description": "Exact compiler version, for example `0.8.28`.",
+          "type": "string"
+        },
+        "contract": {
+          "description": "Contract to verify: `Name`, or `path/File.sol:Name` if two files declare the same name.",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language",
+          "default": "solidity"
+        },
+        "network": {
+          "default": null,
+          "description": "Network of the deployed contract, for example `evm:1`. Needed with `address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings",
+          "default": {
+            "evm_version": null,
+            "libraries": {},
+            "metadata_hash": null,
+            "optimize": null,
+            "optimizer": null,
+            "remappings": [],
+            "via_ir": null
+          },
+          "description": "The settings the contract was compiled with: optimizer, EVM version, metadata hash and so on."
+        },
+        "sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "File path to file content, exactly as compiled.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "compiler_version",
+        "sources",
+        "contract"
+      ],
+      "title": "VerifyInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "CompilerInfo": {
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "long_version": {
+              "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "language",
+            "version",
+            "long_version"
+          ],
+          "type": "object"
+        },
+        "ContractRef": {
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "address": {
+          "description": "Checksummed address, when one was sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compiled_metadata": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "compiled_size": {
+          "description": "Size of the compiled runtime code in bytes.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "compiler": {
+          "$ref": "#/$defs/CompilerInfo"
+        },
+        "contract": {
+          "$ref": "#/$defs/ContractRef"
+        },
+        "first_difference": {
+          "description": "Offset of the first differing byte when `match_type` is `none`.",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "immutables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Immutable variable id to the value found in the deployed code.",
+          "type": "object"
+        },
+        "libraries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Library `path:Name` to the address found in the deployed code.",
+          "type": "object"
+        },
+        "match_type": {
+          "description": "`exact`, `metadata_differs` or `none`.",
+          "type": "string"
+        },
+        "network": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "onchain_code_hash": {
+          "description": "keccak256 of the code that was compared with.",
+          "type": "string"
+        },
+        "onchain_metadata": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "onchain_size": {
+          "description": "Size of the code that was compared with, in bytes.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "verified": {
+          "description": "True for `exact` and `metadata_differs`.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "match_type",
+        "contract",
+        "compiler",
+        "compiled_size",
+        "onchain_size",
+        "onchain_code_hash",
+        "immutables",
+        "libraries",
+        "summary"
+      ],
+      "title": "VerifyOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.storage.diff@1": {
+    "input": {
+      "$defs": {
+        "Layout": {
+          "description": "solc's `storageLayout` output for one contract.",
+          "properties": {
+            "storage": {
+              "items": {
+                "$ref": "#/$defs/Variable"
+              },
+              "type": "array"
+            },
+            "types": {
+              "additionalProperties": {
+                "$ref": "#/$defs/TypeInfo"
+              },
+              "default": {},
+              "type": "object"
+            }
+          },
+          "required": [
+            "storage"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "description": "A number that solc writes as a string or as a JSON integer."
+        },
+        "TypeInfo": {
+          "properties": {
+            "base": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "encoding": {
+              "type": "string"
+            },
+            "key": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "label": {
+              "type": "string"
+            },
+            "members": {
+              "default": null,
+              "items": {
+                "$ref": "#/$defs/Variable"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "numberOfBytes": {
+              "$ref": "#/$defs/Num"
+            },
+            "value": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "encoding",
+            "label",
+            "numberOfBytes"
+          ],
+          "type": "object"
+        },
+        "Variable": {
+          "description": "One variable of a layout (or one member of a struct).",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "offset": {
+              "$ref": "#/$defs/Num",
+              "description": "Byte offset inside the slot."
+            },
+            "slot": {
+              "$ref": "#/$defs/Num"
+            },
+            "type": {
+              "description": "Key into `types`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "offset",
+            "slot",
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "new": {
+          "$ref": "#/$defs/Layout",
+          "description": "Layout of the implementation you want to upgrade to."
+        },
+        "old": {
+          "$ref": "#/$defs/Layout",
+          "description": "Layout of the implementation that is live."
+        }
+      },
+      "required": [
+        "old",
+        "new"
+      ],
+      "title": "DiffInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "kind": {
+              "description": "`moved`, `type_changed`, `deleted`, `collision`, `renamed`, `struct_extended`, `gap_reuse` or `appended`.",
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "new": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Place"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "old": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Place"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "severity": {
+              "description": "`error`, `warning` or `info`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "severity",
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        "Place": {
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "offset": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "slot": {
+              "description": "Slot as a decimal string.",
+              "type": "string"
+            },
+            "type": {
+              "description": "Readable type, for example `mapping(address => uint256)`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "slot",
+            "offset",
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "compatible": {
+          "description": "True if no finding is an error: existing state keeps its meaning.",
+          "type": "boolean"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "new_variables": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "old_variables": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compatible",
+        "findings",
+        "old_variables",
+        "new_variables",
+        "summary"
+      ],
+      "title": "DiffOutput",
       "type": "object"
     },
     "status": "stable",
@@ -1165,6 +4316,391 @@
         "summary"
       ],
       "title": "SaltOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.vm.execute@1": {
+    "input": {
+      "$defs": {
+        "AccountInput": {
+          "additionalProperties": false,
+          "properties": {
+            "balance": {
+              "description": "Balance in wei. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "code": {
+              "description": "Runtime code as 0x hex. Default none.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "description": "Nonce. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "storage": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Storage: slot to value, each an integer string or 0x hex.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "BlockInput": {
+          "additionalProperties": false,
+          "properties": {
+            "basefee": {
+              "description": "Base fee in wei. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "chain_id": {
+              "description": "Chain id. Default 1.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coinbase": {
+              "description": "Block beneficiary address. Default the zero address.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gas_limit": {
+              "description": "Block gas limit. Default 30000000.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "number": {
+              "description": "Block number. Default 20000000.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prevrandao": {
+              "description": "PREVRANDAO as 32 bytes of 0x hex. Default zero.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timestamp": {
+              "description": "Block timestamp in seconds. Default 1700000000.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Hardfork": {
+          "enum": [
+            "london",
+            "paris",
+            "shanghai",
+            "cancun",
+            "prague",
+            "osaka"
+          ],
+          "type": "string"
+        },
+        "Mode": {
+          "oneOf": [
+            {
+              "const": "call",
+              "description": "Call the contract at `to`. Its code is `code`, or the code of `to` in `state`.",
+              "type": "string"
+            },
+            {
+              "const": "create",
+              "description": "Deploy: run `code` as init code, with `calldata` appended as constructor arguments.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "block": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BlockInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Block environment."
+        },
+        "calldata": {
+          "description": "Calldata as 0x hex, up to 128 KiB. Default empty. In `create` mode it is appended to `code`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "description": "Bytecode as 0x hex, up to 49,152 bytes. In `call` mode it is installed at `to`, replacing any code `state` has there. In `create` mode it is the init code.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "description": "Caller. Default `0x0000000000000000000000000000000000001000`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_limit": {
+          "description": "Gas limit, at most 30,000,000. Default 30,000,000.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hardfork": {
+          "$ref": "#/$defs/Hardfork",
+          "default": "prague",
+          "description": "Rules to run under. Default `prague`."
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode",
+          "default": "call",
+          "description": "`call` (default) or `create`."
+        },
+        "state": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AccountInput"
+          },
+          "description": "Starting state: address to account. Up to 64 accounts and 4,096 storage slots. Anything not listed is empty.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "to": {
+          "description": "Callee in `call` mode. Default `0x0000000000000000000000000000000000002000`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Wei sent with the call. The caller needs the balance. Default 0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "VmInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "AccountChange": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "balance_after": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "balance_before": {
+              "description": "Balance in wei before and after, when it changed.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "code_after": {
+              "description": "Runtime code after the call, when it changed (a deployment).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "created": {
+              "description": "True when the account was created by this call.",
+              "type": "boolean"
+            },
+            "nonce_after": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce_before": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selfdestructed": {
+              "description": "True when the account was destroyed by SELFDESTRUCT in the same transaction that created it.",
+              "type": "boolean"
+            },
+            "storage": {
+              "description": "Storage slots whose value changed, in slot order.",
+              "items": {
+                "$ref": "#/$defs/SlotChange"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "address",
+            "created",
+            "selfdestructed",
+            "storage"
+          ],
+          "type": "object"
+        },
+        "LogOutput": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "data": {
+              "type": "string"
+            },
+            "topics": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "address",
+            "topics",
+            "data"
+          ],
+          "type": "object"
+        },
+        "SlotChange": {
+          "properties": {
+            "after": {
+              "description": "Value after the call, 32 bytes of 0x hex.",
+              "type": "string"
+            },
+            "before": {
+              "description": "Value before the call, 32 bytes of 0x hex.",
+              "type": "string"
+            },
+            "slot": {
+              "description": "Slot, 32 bytes of 0x hex.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "slot",
+            "before",
+            "after"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "created_address": {
+          "description": "Address of the new contract in `create` mode.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_refunded": {
+          "description": "Refund applied to `gas_used`.",
+          "type": "string"
+        },
+        "gas_used": {
+          "description": "Gas used by the transaction, intrinsic gas included, after refunds.",
+          "type": "string"
+        },
+        "halt_reason": {
+          "description": "Why execution halted, for example `OutOfGas`, `InvalidFEOpcode` or `StackUnderflow`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logs": {
+          "description": "Logs emitted, in order. Empty after a revert or halt.",
+          "items": {
+            "$ref": "#/$defs/LogOutput"
+          },
+          "type": "array"
+        },
+        "output": {
+          "description": "Return data, or revert data, as 0x hex. In `create` mode on success it is the deployed runtime code.",
+          "type": "string"
+        },
+        "revert_reason": {
+          "description": "Decoded `Error(string)` or `Panic(uint256)` message of a revert. Custom errors are left in `output`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state_changes": {
+          "description": "Accounts that changed, sorted by address. Empty after a revert or halt, apart from the caller's gas and nonce.",
+          "items": {
+            "$ref": "#/$defs/AccountChange"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`success`, `revert` or `halt`.",
+          "type": "string"
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "success",
+        "output",
+        "gas_used",
+        "gas_refunded",
+        "logs",
+        "state_changes",
+        "summary"
+      ],
+      "title": "VmOutput",
       "type": "object"
     },
     "status": "stable",
@@ -2674,6 +6210,208 @@
         "journal"
       ],
       "title": "ReceiptOut",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "multi.statement.render@1": {
+    "input": {
+      "$defs": {
+        "Entry": {
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "kind": {
+              "description": "`Received`, `Sent`, `Swap` and so on, at most 24 characters.",
+              "type": "string"
+            },
+            "quantity": {
+              "$ref": "#/$defs/Num",
+              "description": "Signed quantity: negative when the asset left."
+            },
+            "time": {
+              "description": "Time, Unix milliseconds.",
+              "format": "int64",
+              "type": "integer"
+            },
+            "value": {
+              "$ref": "#/$defs/Num",
+              "description": "Value in the statement currency at the time, signed like the quantity."
+            }
+          },
+          "required": [
+            "time",
+            "kind",
+            "asset",
+            "quantity",
+            "value"
+          ],
+          "type": "object"
+        },
+        "Holding": {
+          "additionalProperties": false,
+          "properties": {
+            "asset": {
+              "type": "string"
+            },
+            "price": {
+              "$ref": "#/$defs/Num",
+              "description": "Price of one unit in the statement currency at the end of the period."
+            },
+            "quantity": {
+              "$ref": "#/$defs/Num",
+              "description": "Quantity at the end of the period, a decimal string."
+            }
+          },
+          "required": [
+            "asset",
+            "quantity",
+            "price"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "int64",
+              "type": "integer"
+            },
+            {
+              "format": "double",
+              "type": "number"
+            }
+          ],
+          "description": "A decimal string such as `\"142.30\"`, or a JSON number."
+        },
+        "Party": {
+          "additionalProperties": false,
+          "description": "A person or company on a document.",
+          "properties": {
+            "address": {
+              "description": "Up to 3 lines separated by `\\n`, at most 200 characters in all.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "description": "At most 80 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "description": "At most 80 characters.",
+              "type": "string"
+            },
+            "tax_id": {
+              "description": "Tax or company id, at most 40 characters.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "brand_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "currency": {
+          "description": "Currency code of every value, at most 8 characters.",
+          "type": "string"
+        },
+        "entries": {
+          "items": {
+            "$ref": "#/$defs/Entry"
+          },
+          "type": "array"
+        },
+        "holdings": {
+          "items": {
+            "$ref": "#/$defs/Holding"
+          },
+          "type": "array"
+        },
+        "owner": {
+          "$ref": "#/$defs/Party"
+        },
+        "period": {
+          "description": "Period, such as `November 2026`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "period",
+        "owner",
+        "currency",
+        "holdings",
+        "entries"
+      ],
+      "title": "StatementIn",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "bytes": {
+          "description": "Size of the result file in bytes.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "closing_value": {
+          "description": "Closing value of all holdings, in the statement currency.",
+          "type": "string"
+        },
+        "currency": {
+          "type": "string"
+        },
+        "pages": {
+          "description": "Number of A4 pages.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "description": "The result file is a PDF.",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the PDF, hex. The same input gives the same bytes.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "closing_value",
+        "currency",
+        "pages",
+        "bytes",
+        "sha256",
+        "result_format",
+        "summary"
+      ],
+      "title": "StatementOut",
       "type": "object"
     },
     "status": "stable",
