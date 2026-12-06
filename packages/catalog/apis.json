@@ -354,7 +354,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.tx.batch",
@@ -408,8 +418,8 @@
       "name": "L2 fee estimate",
       "name_vi": "Ước tính phí L2",
       "chain": "evm",
-      "io": "calldata → L1 data fee on Arbitrum, OP, Base + compressed size",
-      "io_vi": "calldata → phí data L1 trên Arbitrum, OP, Base + bản nén",
+      "io": "calldata → L1 data fee + L2 execution fee on Arbitrum, OP, Base, Scroll",
+      "io_vi": "calldata → phí data L1 + phí thực thi L2 trên Arbitrum, OP, Base, Scroll",
       "group": "tx",
       "volume": 3,
       "compute": 1,
@@ -420,7 +430,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.pay.link",
@@ -920,8 +940,8 @@
     {
       "id": "evm.proof.verify",
       "endpoint": "POST /v1/evm/proof/verify",
-      "name": "Verify a proof (MPT, storage, ZK)",
-      "name_vi": "Verify proof (MPT, storage, ZK)",
+      "name": "Verify a proof (account, storage, trie)",
+      "name_vi": "Verify proof (account, storage, trie)",
       "chain": "evm",
       "io": "proof → valid or not",
       "io_vi": "proof → hợp lệ hay không",
@@ -935,7 +955,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.zk.prove",
@@ -1684,7 +1714,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.natspec.docs",

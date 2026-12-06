@@ -26,14 +26,14 @@ Money arrives right the first time. Wallets, payment apps and paying agents need
 | `solana.fee.priority` | `POST /v1/solana/fee/priority` | Solana: priority fee suggestion | solana | recent fee samples + urgency → fee by percentile | ●●●●● | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `ton.fee.estimate` | `POST /v1/ton/fee/estimate` | TON: fee and attached TON | ton | operation type + payload → amount, minimum forward_ton_amount | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
 | `ton.message.build` | `POST /v1/ton/message/build` | TON: intent to message | ton | v4/v5 wallet intent → BOC + TON Connect / ton:// link | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
-| `evm.aa.userop` | `POST /v1/evm/aa/userop` | ERC-4337: pack a UserOperation | evm | intent + account → packed userOp, hash, gas | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC, BND | — | — |
+| `evm.aa.userop` | `POST /v1/evm/aa/userop` | ERC-4337: pack a UserOperation | evm | intent + account → packed userOp, hash, gas | ●●●●○ | ⚡ <5 ms | 0.001 | worker | RPC, BND | — | v1 stable |
 | `solana.tx.optimize` | `POST /v1/solana/tx/optimize` | Solana: optimized v0 tx | solana | instructions → tx with ALTs, CU, priority fee, split if over 1232 bytes | ●●●●○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
 | `solana.jito.bundle` | `POST /v1/solana/jito/bundle` | Solana: build a Jito bundle | solana | tx list + tip → correctly formatted bundle | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `solana.pay.link` | `POST /v1/solana/pay/link` | Solana Pay / Blinks | solana | payment request, action spec → URL, QR, actions.json | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `sui.ptb.build` | `POST /v1/sui/ptb/build` | Sui: intent to PTB | sui | transfer, swap, mint → PTB + BCS ready to sign | ●●●○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
 | `sui.coin.plan` | `POST /v1/sui/coin/plan` | Sui: coin merge and split plan | sui | coin objects + amount to pay → merge/split with the least gas | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `evm.tx.batch` | `POST /v1/evm/tx/batch` | Multicall / Safe batch / multisend | evm | call list → combined calldata | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
-| `evm.fee.l2` | `POST /v1/evm/fee/l2` | L2 fee estimate | evm | calldata → L1 data fee on Arbitrum, OP, Base + compressed size | ●●●○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `evm.fee.l2` | `POST /v1/evm/fee/l2` | L2 fee estimate | evm | calldata → L1 data fee + L2 execution fee on Arbitrum, OP, Base, Scroll | ●●●○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | v1 stable |
 | `multi.pay.link` | `POST /v1/pay/link` | Payment link / QR, any chain | multi | amount, token, chain → EIP-681, BIP-21, Solana Pay, ton:// + QR | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `solana.alt.select` | `POST /v1/solana/alt/select` | Solana: pick ALTs | solana | instructions + existing ALTs → smallest ALT set, bytes saved | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
 | `ton.payout.batch` | `POST /v1/ton/payout/batch` | TON: batch payouts | ton | recipient list → highload v3 batch message + total fee | ●●●○○ | 🔸 5–100 ms | 0.005 | queue-r2 | RPC | — | — |
@@ -87,7 +87,7 @@ Every sign-in or verification is a call. The front door of every app.
 | `sui.zklogin.address` | `POST /v1/sui/zklogin/address` | Sui: zkLogin address | sui | JWT (iss, sub, aud) + salt → Sui address | ●●●○○ | ⚡ <5 ms | 0.001 | worker | JWKS | — | — |
 | `sui.zklogin.prove` | `POST /v1/sui/zklogin/prove (job)` | Sui: zkLogin prover | sui | JWT + ephemeral key + salt → ZK proof | ●●●○○ | 🔥 container | 0.5 | container | CT, JWKS | ✅ The Groth16 prover is heavy on RAM and CPU; Google and Apple rotate their JWKS keys constantly | — |
 | `multi.vrf` | `POST /v1/vrf/prove, /verify` | Verifiable random numbers (VRF) | multi | seed → random number + proof | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
-| `evm.proof.verify` | `POST /v1/evm/proof/verify` | Verify a proof (MPT, storage, ZK) | evm | proof → valid or not | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
+| `evm.proof.verify` | `POST /v1/evm/proof/verify` | Verify a proof (account, storage, trie) | evm | proof → valid or not | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | v1 stable |
 | `multi.zk.prove` | `POST /v1/zk/prove (job)` | ZK proving | multi | circuit (Circom, Noir, SP1) + input → proof | ●●○○○ | 💎 GPU | quoted | external-gpu | GPU | ✅ Needs a GPU fleet; each proof system (Circom, Noir, SP1) has its own toolchain | — |
 | `bitcoin.sig.verify` | `POST /v1/bitcoin/sig/verify` | BTC: verify BIP-322 | bitcoin | message + signature → address, valid | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `sui.multisig.address` | `POST /v1/sui/multisig/address` | Sui: multisig address | sui | public keys + weights + threshold → address | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
@@ -149,7 +149,7 @@ Saves hours of hand-written code. Sold as monthly plans to dev teams.
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.abi.openapi` | `POST /v1/evm/abi/openapi` | ABI to OpenAPI / REST | evm | ABI + address → OpenAPI spec + REST endpoints | ●●○○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | — |
+| `evm.abi.openapi` | `POST /v1/evm/abi/openapi` | ABI to OpenAPI / REST | evm | ABI + address → OpenAPI spec + REST endpoints | ●●○○○ | ⚡ <5 ms | 0.001 | worker | RPC | — | v1 stable |
 | `evm.storage.slot` | `POST /v1/evm/storage/slot` | Compute a storage slot | evm | variable + mapping key → slot | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
 | `evm.abi.sdk` | `POST /v1/evm/abi/sdk` | ABI to SDK | evm | ABI → typed TypeScript, Python, Go, Rust client | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
 | `solana.idl.sdk` | `POST /v1/solana/idl/sdk` | Solana: IDL to SDK | solana | legacy Anchor IDL ↔ new ↔ Codama → TS / Rust / Python SDK | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
