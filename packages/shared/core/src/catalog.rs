@@ -59,6 +59,14 @@ pub enum VersionStatus {
     Sunset,
 }
 
+/// Where the compute of an API version runs when it is not the Worker (ADR-045).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Host {
+    /// The engine host on the founder's VPS: the Worker forwards the call, signed.
+    Vps,
+}
+
 /// One major version of an API: its own price tier and support dates.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ApiVersion {
@@ -69,6 +77,10 @@ pub struct ApiVersion {
     pub released_at: String,
     pub deprecated_at: Option<String>,
     pub sunset_at: Option<String>,
+    /// Set when this version is too heavy for a Worker on the Free plan (about 10 ms of CPU) and
+    /// runs on the engine host instead (MEM-046, ADR-045). The catalog is the only place it is set.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub host: Option<Host>,
 }
 
 impl ApiVersion {
@@ -269,6 +281,15 @@ impl Catalog {
         CAT.get_or_init(|| Catalog::parse(APIS_JSON).unwrap_or_else(|e| panic!("apis.json: {e}")))
     }
 
+    /// Where `id` at `major` runs besides the Worker, if anywhere else.
+    pub fn host_of(&self, id: &str, major: u32) -> Option<Host> {
+        self.api(id)?
+            .versions
+            .iter()
+            .find(|v| v.major == major)?
+            .host
+    }
+
     pub fn api(&self, id: &str) -> Option<&ApiEntry> {
         self.apis.iter().find(|a| a.id == id)
     }
@@ -355,6 +376,7 @@ mod tests {
             released_at: "2026-01-01".into(),
             deprecated_at: None,
             sunset_at: sunset.map(str::to_string),
+            host: None,
         }
     }
 
@@ -402,5 +424,30 @@ mod tests {
         let salt = c.api("evm.create2.salt").unwrap();
         assert!(salt.is_local() && !salt.is_job() && !salt.is_quoted());
         assert_eq!(salt.local.as_ref().unwrap().command, "snapfzz salt create2");
+    }
+
+    #[test]
+    fn the_host_of_a_version_comes_from_the_catalog() {
+        let c = Catalog::get();
+        assert_eq!(c.host_of("evm.vm.execute", 1), Some(Host::Vps));
+        assert_eq!(c.host_of("evm.merkle.distribution", 1), Some(Host::Vps));
+        assert_eq!(c.host_of("evm.tx.decode", 1), None);
+        assert_eq!(c.host_of("evm.vm.execute", 9), None, "no such major");
+        assert_eq!(c.host_of("nope.nope.nope", 1), None);
+        let v: ApiVersion = serde_json::from_str(
+            r#"{"major":1,"status":"stable","credit_tier":"instant","released_at":"2026-01-01","deprecated_at":null,"sunset_at":null,"host":"vps"}"#,
+        )
+        .unwrap();
+        assert_eq!(v.host, Some(Host::Vps));
+        assert!(serde_json::from_str::<ApiVersion>(&r#"{"major":1,"status":"stable","credit_tier":"instant","released_at":"2026-01-01","deprecated_at":null,"sunset_at":null,"host":"mars"}"#).is_err());
+        let plain = serde_json::to_string(&v_without_host()).unwrap();
+        assert!(
+            !plain.contains("host"),
+            "an absent host is not written: {plain}"
+        );
+    }
+
+    fn v_without_host() -> ApiVersion {
+        v(1, VersionStatus::Stable, None)
     }
 }

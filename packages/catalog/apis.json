@@ -943,7 +943,8 @@
           "credit_tier": "light",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1199,7 +1200,8 @@
           "credit_tier": "heavy",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1227,7 +1229,8 @@
           "credit_tier": "heavy",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1516,7 +1519,8 @@
           "credit_tier": "light",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1565,7 +1569,8 @@
           "credit_tier": "heavy",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1748,7 +1753,8 @@
           "credit_tier": "heavy",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1834,7 +1840,8 @@
           "credit_tier": "instant",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -1951,7 +1958,8 @@
           "credit_tier": "light",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -2124,7 +2132,8 @@
           "credit_tier": "light",
           "released_at": "2026-12-06",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     },
@@ -2264,7 +2273,8 @@
           "credit_tier": "light",
           "released_at": "2026-12-05",
           "deprecated_at": null,
-          "sunset_at": null
+          "sunset_at": null,
+          "host": "vps"
         }
       ]
     }

@@ -57,8 +57,8 @@ Bots and agents price, size slippage and check liquidation before every order. C
 | `solana.dlmm.distribute` | `POST /v1/solana/dlmm/distribute` | Solana: DLMM bin distribution | solana | strategy + range → tokens per bin | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `solana.rent.calc` | `POST /v1/solana/rent` | Solana: rent calculation | solana | account / mint / extension config → rent-exempt SOL | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `multi.options.price` | `POST /v1/options/price` | Option pricing / IV | multi | market quotes → IV surface, Greeks | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
-| `evm.lp.optimize` | `POST /v1/evm/lp/optimize (job)` | LP range optimization | evm | price series / volatility → best range, fees, IL (Monte Carlo) | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta |
-| `evm.lp.backtest` | `POST /v1/evm/lp/backtest (job)` | LP backtest | evm | price series + range + fee → return, IL, time in range | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta |
+| `evm.lp.optimize` | `POST /v1/evm/lp/optimize (job)` | LP range optimization | evm | price series / volatility → best range, fees, IL (Monte Carlo) | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta on vps |
+| `evm.lp.backtest` | `POST /v1/evm/lp/backtest (job)` | LP backtest | evm | price series + range + fee → return, IL, time in range | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta on vps |
 
 ## 3. Accounting and money operations (`acct`)
 
@@ -92,7 +92,7 @@ Every sign-in or verification is a call. The front door of every app.
 | `bitcoin.sig.verify` | `POST /v1/bitcoin/sig/verify` | BTC: verify BIP-322 | bitcoin | message + signature → address, valid | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `sui.multisig.address` | `POST /v1/sui/multisig/address` | Sui: multisig address | sui | public keys + weights + threshold → address | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `multi.timelock.encrypt` | `POST /v1/timelock/encrypt, /decrypt` | Timelock encryption | multi | message + time → ciphertext that opens only after then (drand) | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | DR | — | — |
-| `evm.bls.aggregate` | `POST /v1/evm/bls/aggregate` | Aggregate BLS signatures | evm | signature list → aggregate signature + verify | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
+| `evm.bls.aggregate` | `POST /v1/evm/bls/aggregate` | Aggregate BLS signatures | evm | signature list → aggregate signature + verify | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 
 ## 5. Images and sharing (`viz`)
 
@@ -105,7 +105,7 @@ Exchanges, Telegram bots and wallet apps use these to bring in new users. Tied d
 | `solana.card.launch` | `POST /v1/render/launch-card` | Token launch card | solana | new token details → share image for Telegram bots | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | RPC, ST | — | — |
 | `multi.nft.preview` | `POST /v1/nft/preview (job)` | NFT media to preview | multi | SVG, video, GLB → WebP, animated image, sanitized SVG | ●●●○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
 | `multi.flow.render` | `POST /v1/render/flow` | Trace to money flow diagram | multi | transfer list → SVG sankey / flow | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | RPC | — | — |
-| `evm.contract.diagram` | `POST /v1/evm/contract/diagram` | Contract to diagram | evm | Solidity source or ABI → Mermaid class diagram and call graph | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
+| `evm.contract.diagram` | `POST /v1/evm/contract/diagram` | Contract to diagram | evm | Solidity source or ABI → Mermaid class diagram and call graph | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 
 ## 6. Reading data (`read`)
 
@@ -133,11 +133,11 @@ Run in campaigns, each job large and well paid. Token launches, list-based payou
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | `solana.cnft.verify` | `POST /v1/solana/cnft/verify` | Solana: cNFT leaf hash / proof | solana | cNFT data + proof → valid | ●●●○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
-| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | EVM merkle distribution | evm | CSV with millions of rows → root + proof per wallet | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta |
+| `evm.merkle.distribution` | `POST /v1/evm/merkle/distribution (job)` | EVM merkle distribution | evm | CSV with millions of rows → root + proof per wallet | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | v1 beta on vps |
 | `solana.merkle.distributor` | `POST /v1/solana/merkle/distributor (job)` | Solana: merkle distributor | solana | CSV → root + proofs in Jito / Meteora format | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
 | `sui.walrus.encode` | `POST /v1/sui/walrus/encode (job)` | Sui: Walrus file to blob ID | sui | file → erasure coding → blob ID + encoded slivers | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
 | `multi.ipfs.car` | `POST /v1/ipfs/car (job)` | File to CID / CAR | multi | large file → CID, CAR ready to upload to IPFS | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
-| `evm.logs.export` | `POST /v1/evm/logs/export (job)` | Logs to dataset | evm | contract + event + block range → decoded CSV / NDJSON dataset | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | RPC | — | v1 beta |
+| `evm.logs.export` | `POST /v1/evm/logs/export (job)` | Logs to dataset | evm | contract + event + block range → decoded CSV / NDJSON dataset | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | RPC | — | v1 beta on vps |
 | `solana.cnft.tree-config` | `POST /v1/solana/cnft/tree-config` | Solana: cNFT tree config | solana | NFT count → maxDepth, bufferSize, canopy + SOL cost | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `multi.por.build` | `POST /v1/por/build (job)` | Proof of reserves (merkle-sum) | multi | balance list → root + proof per user | ●○○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | — | — | — |
 | `solana.nft.metadata` | `POST /v1/solana/nft/metadata (job)` | NFT metadata pipeline | solana | images + traits → Metaplex metadata + Arweave bundle | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT, ST | — | — |
@@ -156,9 +156,9 @@ Saves hours of hand-written code. Sold as monthly plans to dev teams.
 | `evm.source.compile` | `POST /v1/evm/source/compile (job)` | Compile Solidity / Vyper | evm | source + version → bytecode, ABI, storage layout | ●●○○○ | 🔶 0.1–5 s | 0.02 | container | CT | — | v1 stable |
 | `evm.bytecode.decompile` | `POST /v1/evm/bytecode/decompile (job)` | Decompile bytecode | evm | bytecode → function outline, storage slots and events | ●●○○○ | 🔶 0.1–5 s | 0.02 | worker | — | — | v1 stable |
 | `evm.source.verify` | `POST /v1/evm/source/verify (job)` | Verify source against bytecode | evm | source + address → match or not | ●●○○○ | 🔶 0.1–5 s | 0.02 | container | CT, RPC | ✅ Every solc version and compiler setting, plus RPC | v1 stable |
-| `evm.natspec.docs` | `POST /v1/evm/natspec/docs` | NatSpec to docs | evm | NatSpec → docs pages | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
+| `evm.natspec.docs` | `POST /v1/evm/natspec/docs` | NatSpec to docs | evm | NatSpec → docs pages | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable on vps |
 | `solana.idl.diff` | `POST /v1/solana/idl/diff` | Solana: compare IDLs on upgrade | solana | old + new IDL → changes that break account layout | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
-| `evm.storage.diff` | `POST /v1/evm/storage/diff (job)` | Compare storage layouts | evm | old + new storage layout → slot collisions | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
+| `evm.storage.diff` | `POST /v1/evm/storage/diff (job)` | Compare storage layouts | evm | old + new storage layout → slot collisions | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 | `ton.compile` | `POST /v1/ton/compile (job)` | TON: compile Tolk / FunC / Tact | ton | source → BOC + TypeScript wrapper | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
 | `sui.move.compile` | `POST /v1/sui/move/compile (job)` | Sui: compile Move + upgrade check | sui | package → bytecode, upgrade policy compatibility | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
 | `solana.program.build` | `POST /v1/solana/program/build (job)` | Solana: build an Anchor program | solana | source → .so + IDL | ●○○○○ | 🔥 container | 0.5 | container | CT | — | — |
@@ -170,7 +170,7 @@ Branding, gas savings, the same address on every chain. Few calls, but each job 
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.uniswap-v4.hook-salt` | `POST /v1/evm/uniswap-v4/hook-salt` | Uniswap v4 hook address | evm | permission flags → salt (flags only: cheap; with leading zeros: needs GPU) | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
+| `evm.uniswap-v4.hook-salt` | `POST /v1/evm/uniswap-v4/hook-salt` | Uniswap v4 hook address | evm | permission flags → salt (flags only: cheap; with leading zeros: needs GPU) | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 | `multi.vanity.address` | `POST /v1/vanity/address` | Vanity address (split-key) | multi | pattern + customer's public key → partial key the customer combines themselves | ●●○○○ | 💎 GPU | free (CLI) | local | — | — | — |
 | `evm.create3.salt` | `POST /v1/evm/create3/salt` | CREATE3, same address on every chain | evm | deployer + pattern → salt for a vanity address on every chain | ●○○○○ | 🔥 container | free (CLI) | local | — | — | — |
 | `evm.create2.salt` | `POST /v1/evm/create2/salt` | CREATE2 salt (leading zeros, vanity) | evm | deployer + initcode hash + pattern → salt | ●○○○○ | 💎 GPU | free (CLI) | local | — | — | — |
@@ -181,7 +181,7 @@ Run a chain VM as a function, no node needed. The base for advanced tools.
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `evm.vm.execute` | `POST /v1/evm/vm/execute` | EVM as a function | evm | bytecode + calldata + state → output, gas, logs, state changes (revm) | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
+| `evm.vm.execute` | `POST /v1/evm/vm/execute` | EVM as a function | evm | bytecode + calldata + state → output, gas, logs, state changes (revm) | ●●●○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable on vps |
 | `ton.vm.execute` | `POST /v1/ton/vm/execute` | TVM as a function | ton | code + data + get-method → result, gas (official emulator, container) | ●●○○○ | 🔸 5–100 ms | 0.005 | container | CT | — | — |
 | `solana.vm.execute` | `POST /v1/solana/vm/execute (job)` | SVM as a function | solana | accounts + .so + tx → result, logs, CU (LiteSVM) | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
 
