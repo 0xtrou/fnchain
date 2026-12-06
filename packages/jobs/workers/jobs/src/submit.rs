@@ -43,12 +43,12 @@ pub async fn handle(req: &mut Request, env: &Env, rid: &str) -> Result<Response,
     // Cheap checks first: nothing is written for an input that cannot run.
     let plan = api.job_validate(&s.input)?;
     let now = edge::now_ms();
+    // The size of a job that reads uploads is the rows counted when they came in.
+    let mut units = plan.units;
     for u in &plan.uploads {
-        if store::upload(&db, u, &s.account_id, &s.mode, now)
-            .await?
-            .is_none()
-        {
-            return Err(ApiError::of(&errors::UPLOAD_NOT_FOUND).with_field("upload_id"));
+        match store::upload(&db, u, &s.account_id, &s.mode, now).await? {
+            Some((_, rows)) => units += rows,
+            None => return Err(ApiError::of(&errors::UPLOAD_NOT_FOUND).with_field("upload_id")),
         }
     }
 
@@ -75,7 +75,7 @@ pub async fn handle(req: &mut Request, env: &Env, rid: &str) -> Result<Response,
 
     // A monthly free call covers a job up to its row limit; a bigger one pays in credits.
     let mut reservation: ReserveReply = s.reservation.clone();
-    if flow::needs_paid_rerun(Pricing::get(), reservation.free_ref.as_deref(), plan.units) {
+    if flow::needs_paid_rerun(Pricing::get(), reservation.free_ref.as_deref(), units) {
         let held = &s.reservation.reservation_id;
         billing::release_held(env, &s.account_id, &s.mode, held, &s.request_id).await;
         let body = billing::reserve_paid(env, &s.reserve, &s.account_id, &s.mode).await?;
@@ -94,7 +94,7 @@ pub async fn handle(req: &mut Request, env: &Env, rid: &str) -> Result<Response,
             api_id: &s.api_id,
             api_version: i64::from(s.api_version),
             priority: reservation.priority,
-            units: plan.units,
+            units,
             input_json: &input_json,
             input_hash: &hash,
             request_id: &s.request_id,
@@ -146,7 +146,7 @@ pub async fn handle(req: &mut Request, env: &Env, rid: &str) -> Result<Response,
     edge::log(
         DOMAIN,
         "submitted",
-        json!({ "job_id": id, "api": s.api_id, "units": plan.units, "priority": reservation.priority,
+        json!({ "job_id": id, "api": s.api_id, "units": units, "priority": reservation.priority,
             "credits_mc": reservation.credits, "request_id": s.request_id, "account_id": s.account_id }),
     );
     answer(

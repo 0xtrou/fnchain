@@ -53,6 +53,8 @@ CREATE TABLE IF NOT EXISTS upload (
   mode TEXT NOT NULL,
   r2_key TEXT NOT NULL,
   bytes INTEGER NOT NULL,
+  -- Lines of the file that are records (a header line is not counted): the size of a job that reads it.
+  rows INTEGER NOT NULL DEFAULT 0,
   created_at INTEGER NOT NULL,
   expires_at INTEGER NOT NULL
 );

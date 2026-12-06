@@ -282,18 +282,19 @@ pub async fn insert_upload(
     account: &str,
     mode: &str,
     key: &str,
-    bytes: i64,
+    size: (i64, i64),
     now: i64,
 ) -> Result<(), ApiError> {
     d1::run(
         db,
-        "INSERT INTO upload (id, account_id, mode, r2_key, bytes, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+        "INSERT INTO upload (id, account_id, mode, r2_key, bytes, rows, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         &[
             id.into(),
             account.into(),
             mode.into(),
             key.into(),
-            bytes.into(),
+            size.0.into(),
+            size.1.into(),
             now.into(),
             (now + snapfzz_jobs_core::flow::UPLOAD_TTL_MS).into(),
         ],
@@ -315,22 +316,23 @@ pub async fn upload(
     account: &str,
     mode: &str,
     now: i64,
-) -> Result<Option<String>, ApiError> {
+) -> Result<Option<(String, i64)>, ApiError> {
     #[derive(Deserialize)]
     struct U {
         r2_key: String,
+        rows: i64,
         account_id: String,
         mode: String,
         expires_at: i64,
     }
     let u = d1::first::<U>(
         db,
-        "SELECT r2_key, account_id, mode, expires_at FROM upload WHERE id = ?1",
+        "SELECT r2_key, rows, account_id, mode, expires_at FROM upload WHERE id = ?1",
         &[id.into()],
     )
     .await?;
     Ok(
         u.filter(|u| u.account_id == account && u.mode == mode && u.expires_at > now)
-            .map(|u| u.r2_key),
+            .map(|u| (u.r2_key, u.rows)),
     )
 }

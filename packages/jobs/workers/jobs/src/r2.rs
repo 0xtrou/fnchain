@@ -160,7 +160,7 @@ impl JobIo for R2Io {
                 )
                 .with_field("upload_id")
             };
-            let r2_key = store::upload(&db, &id, &account, &mode, edge::now_ms())
+            let (r2_key, _) = store::upload(&db, &id, &account, &mode, edge::now_ms())
                 .await?
                 .ok_or_else(missing)?;
             let obj = bucket
@@ -205,13 +205,49 @@ impl JobIo for R2Io {
     }
 }
 
-/// Stream an uploaded body into R2 as a multipart object. Returns the size.
+/// Records in an upload, counted as it streams by: its lines, without a header line
+/// (a first line that does not start with `0x`) and without blank ones.
+#[derive(Default)]
+struct LineCount {
+    lines: i64,
+    started: bool,
+    header: bool,
+    in_line: bool,
+}
+
+impl LineCount {
+    fn feed(&mut self, chunk: &[u8]) {
+        for &b in chunk {
+            if !self.started {
+                self.started = true;
+                self.header = b != b'0';
+            }
+            match b {
+                b'\n' => {
+                    if self.in_line {
+                        self.lines += 1;
+                    }
+                    self.in_line = false;
+                }
+                b'\r' | b' ' => {}
+                _ => self.in_line = true,
+            }
+        }
+    }
+    fn rows(&self) -> i64 {
+        (self.lines + i64::from(self.in_line) - i64::from(self.header)).max(0)
+    }
+}
+
+/// Stream an uploaded body into R2 as a multipart object. Returns its size in
+/// bytes and its number of records.
 pub async fn store_stream(
     bucket: &Bucket,
     key: &str,
     mut stream: worker::ByteStream,
     max: u64,
-) -> Result<u64, ApiError> {
+) -> Result<(u64, i64), ApiError> {
+    let mut count = LineCount::default();
     let sink = Rc::new(RefCell::new(None));
     let mut out = R2Output {
         bucket: bucket.clone(),
@@ -232,9 +268,51 @@ pub async fn store_stream(
             }
             return Err(ApiError::of(&snapfzz_jobs_core::errors::UPLOAD_TOO_LARGE));
         }
+        count.feed(&chunk);
         out.write_all(&chunk).await?;
     }
     let total = out.total;
     out.close(0).await?;
-    Ok(total)
+    Ok((total, count.rows()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::LineCount;
+
+    fn rows(parts: &[&str]) -> i64 {
+        let mut c = LineCount::default();
+        for p in parts {
+            c.feed(p.as_bytes());
+        }
+        c.rows()
+    }
+
+    #[test]
+    fn records_are_counted_without_the_header_across_chunks() {
+        assert_eq!(
+            rows(&["address,amount
+0xa,1
+0xb,2
+"]),
+            2
+        );
+        assert_eq!(
+            rows(&["0xa,1
+0xb,2"]),
+            2,
+            "no final newline"
+        );
+        assert_eq!(
+            rows(&[
+                "0x", "a,1
+", "
+0xb", ",2
+"
+            ]),
+            2,
+            "chunks, CRLF, blank lines"
+        );
+        assert_eq!(rows(&[""]), 0);
+    }
 }

@@ -180,7 +180,7 @@ async fn upload(req: &mut Request, env: &Env) -> Result<Response, ApiError> {
         .bucket("RESULTS")
         .map_err(edge::internal("r2 binding RESULTS"))?;
     let stream = req.stream().map_err(edge::internal("request body"))?;
-    let size = r2::store_stream(&bucket, &key, stream, flow::MAX_UPLOAD_BYTES).await?;
+    let (size, rows) = r2::store_stream(&bucket, &key, stream, flow::MAX_UPLOAD_BYTES).await?;
     if size != declared {
         let _ = bucket.delete(key).await;
         return Err(ApiError::new(
@@ -196,7 +196,7 @@ async fn upload(req: &mut Request, env: &Env) -> Result<Response, ApiError> {
         &account,
         &mode,
         &key,
-        size as i64,
+        (size as i64, rows),
         now,
     )
     .await?;
@@ -205,7 +205,8 @@ async fn upload(req: &mut Request, env: &Env) -> Result<Response, ApiError> {
         "uploaded",
         json!({ "upload_id": id, "bytes": size, "account_id": account }),
     );
-    let body = json!({ "upload_id": id, "bytes": size, "expires_at": rfc3339(expires) });
+    let body =
+        json!({ "upload_id": id, "bytes": size, "rows": rows, "expires_at": rfc3339(expires) });
     edge::json(201, &body, "").map_err(edge::internal("response"))
 }
 
