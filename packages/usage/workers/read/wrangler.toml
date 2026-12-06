@@ -20,7 +20,7 @@ migrations_dir = "../../migrations"
 binding = "RAW"
 bucket_name = "snapfzz-raw"
 
-# Sessions are checked by the auth Worker (POST /internal/sessions/verify).
+# Sessions and CLI tokens are checked by the auth Worker (POST /internal/principal).
 [[services]]
 binding = "AUTH"
 service = "snapfzz-identity-auth"

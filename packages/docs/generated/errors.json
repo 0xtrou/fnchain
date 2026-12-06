@@ -517,6 +517,78 @@
       "type": "not_found"
     },
     {
+      "code": "identity.approval_required",
+      "description": "This change came from the Snapfzz CLI and needs your approval on the website first. The CLI files the request and waits for you.",
+      "docs": "https://snapfzz.com/docs/errors/identity.approval_required",
+      "fix": "Run the command again and approve the request on the page it opens, or approve it under Approvals in the console.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Approval required",
+      "type": "forbidden"
+    },
+    {
+      "code": "identity.approval_invalid",
+      "description": "The approval is not approved yet, was denied, expired, was already used, or was for a different change.",
+      "docs": "https://snapfzz.com/docs/errors/identity.approval_invalid",
+      "fix": "File a new request for exactly this change and approve it.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Approval cannot be used",
+      "type": "forbidden"
+    },
+    {
+      "code": "identity.approval_not_found",
+      "description": "The approval request does not exist on this account.",
+      "docs": "https://snapfzz.com/docs/errors/identity.approval_not_found",
+      "fix": "List your approval requests and use one of those ids.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "No such approval request",
+      "type": "not_found"
+    },
+    {
+      "code": "identity.approval_not_pending",
+      "description": "The request was already approved, denied, used, cancelled, or it expired.",
+      "docs": "https://snapfzz.com/docs/errors/identity.approval_not_pending",
+      "fix": "File a new request if you still want the change.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 409,
+      "title": "Approval request is already settled",
+      "type": "conflict"
+    },
+    {
+      "code": "identity.too_many_approvals",
+      "description": "An account can have at most 20 pending approval requests.",
+      "docs": "https://snapfzz.com/docs/errors/identity.too_many_approvals",
+      "fix": "Approve, deny or cancel the pending requests, or wait 10 minutes for them to expire.",
+      "owner": "identity",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Too many pending approval requests",
+      "type": "rate_limited"
+    },
+    {
+      "code": "identity.session_required",
+      "description": "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",
+      "docs": "https://snapfzz.com/docs/errors/identity.session_required",
+      "fix": "Open the console in your browser and do it there.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Sign in on the website for this",
+      "type": "forbidden"
+    },
+    {
       "code": "billing.unknown_plan",
       "description": "The plan id is not one of lite, pro or max.",
       "docs": "https://snapfzz.com/docs/errors/billing.unknown_plan",

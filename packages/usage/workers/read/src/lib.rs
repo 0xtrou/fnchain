@@ -1,5 +1,5 @@
 //! `snapfzz-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
-//! The session is resolved by the auth Worker (`POST /internal/sessions/verify`);
+//! The session or CLI token is resolved by the auth Worker (`POST /internal/principal`);
 //! the account id always comes from that answer, never from the request.
 
 use serde_json::{Value, json};
@@ -10,7 +10,8 @@ use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "usage";
 
-/// The signed-in account id, through the auth Worker.
+/// The signed-in account id, through the auth Worker. Reads, so a CLI
+/// `console` token is accepted as well as a website session (ADR-036).
 async fn account_id(req: &Request, env: &Env) -> Result<String, ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     let reply = edge::call(
@@ -18,7 +19,7 @@ async fn account_id(req: &Request, env: &Env) -> Result<String, ApiError> {
         InternalCall {
             binding: "AUTH",
             method: Method::Post,
-            path: "/internal/sessions/verify".into(),
+            path: "/internal/principal".into(),
             body: None,
             headers: vec![("Authorization", format!("Bearer {token}"))],
         },

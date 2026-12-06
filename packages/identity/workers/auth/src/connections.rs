@@ -1,11 +1,13 @@
 //! Connected apps (agent grants): list, set the daily limit, disconnect
 //! (console-api.md §3.1), and the internal read billing uses for the limit.
 
+use crate::db;
 use crate::oauth::check_limit;
+use crate::principal::{authorize_change, principal};
 use crate::token::{cache_revoked, recache_grant};
-use crate::{db, session_account};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::approvals::change;
 use snapfzz_identity_core::oauth as o;
 use snapfzz_shared_core::{ApiError, codes, time};
 use snapfzz_shared_edge as edge;
@@ -75,7 +77,7 @@ async fn own(env: &Env, account_id: &str, id: &str) -> Result<GrantRow, ApiError
 }
 
 pub async fn list(req: &Request, env: &Env) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = principal(req, env).await?.account;
     let rows: Vec<GrantRow> = edge::d1::all(
         &db(env)?,
         &format!("SELECT {COLS} FROM agent_grant WHERE account_id = ?1 ORDER BY created_at DESC"),
@@ -98,9 +100,13 @@ struct Patch {
 }
 
 pub async fn update(req: &mut Request, env: &Env, id: &str) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
     let input: Patch = edge::read_small_json(req).await?;
     let limit = check_limit(input.daily_limit_usd_cents)?;
+    let ch = change(
+        "connections.update",
+        &json!({ "id": id, "daily_limit_usd_cents": limit }),
+    )?;
+    let a = authorize_change(req, env, &ch).await?;
     let mut g = own(env, &a.id, id).await?;
     if g.revoked_at.is_some() {
         return Err(ApiError::new(
@@ -156,7 +162,12 @@ pub async fn revoke_family(env: &Env, grant_id: &str, account_id: &str) -> Resul
 
 /// Disconnect: the grant and all its tokens stop working at once.
 pub async fn disconnect(req: &Request, env: &Env, id: &str) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = authorize_change(
+        req,
+        env,
+        &change("connections.revoke", &json!({ "id": id }))?,
+    )
+    .await?;
     let mut g = own(env, &a.id, id).await?;
     if g.revoked_at.is_none() {
         g.revoked_at = Some(revoke_family(env, id, &g.account_id).await?);

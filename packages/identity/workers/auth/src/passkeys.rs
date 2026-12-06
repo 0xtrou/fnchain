@@ -2,9 +2,11 @@
 //! listing and removing passkeys for a signed-in account. The checks live in
 //! `snapfzz_identity_core::passkey`; this file stores challenges and credentials.
 
+use crate::principal::{authorize_change, principal};
 use crate::{AccountRow, db, session_account, signin};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use snapfzz_identity_core::approvals::change;
 use snapfzz_identity_core::errors::{
     MAX_PASSKEYS, PASSKEY_ALREADY_REGISTERED, PASSKEY_INVALID, PASSKEY_NOT_FOUND,
     PASSKEY_REGISTRATION_INVALID, TOO_MANY_PASSKEYS,
@@ -414,7 +416,7 @@ struct ListRow {
 }
 
 pub async fn list(req: &Request, env: &Env) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = principal(req, env).await?.account;
     let rows: Vec<ListRow> = edge::d1::all(
         &db(env)?,
         "SELECT id, name, created_at, last_used_at FROM passkey WHERE account_id = ?1 ORDER BY created_at DESC",
@@ -429,7 +431,7 @@ pub async fn list(req: &Request, env: &Env) -> Result<Value, ApiError> {
 }
 
 pub async fn delete(req: &Request, env: &Env, id: &str) -> Result<Value, ApiError> {
-    let a = session_account(req, env).await?;
+    let a = authorize_change(req, env, &change("passkeys.delete", &json!({ "id": id }))?).await?;
     let n = edge::d1::run(
         &db(env)?,
         "DELETE FROM passkey WHERE id = ?1 AND account_id = ?2",

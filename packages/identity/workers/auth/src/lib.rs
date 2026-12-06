@@ -1,12 +1,14 @@
 //! `snapfzz-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
 //! plus internal endpoints for the gateway and billing.
 
+mod approvals;
 mod cleanup;
 mod connections;
 mod email;
 mod keys;
 mod oauth;
 mod passkeys;
+mod principal;
 mod signin;
 mod social;
 mod token;
@@ -45,6 +47,11 @@ pub fn db(env: &Env) -> Result<worker::D1Database, ApiError> {
 /// signing out takes effect at once.
 pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
+    if token.starts_with(principal::ACCESS_PREFIX) {
+        return Err(ApiError::of(
+            &snapfzz_identity_core::errors::SESSION_REQUIRED,
+        ));
+    }
     let secret = edge::secret(env, "SESSION_SECRET")?;
     let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
@@ -180,8 +187,29 @@ async fn route(
         (Method::Post, ["v1", "passkeys"]) => out(201, passkeys::register(req, env).await?),
         (Method::Delete, ["v1", "passkeys", id]) => out(200, passkeys::delete(req, env, id).await?),
         (Method::Get, ["v1", "me"]) => {
-            let a = session_account(req, env).await?;
-            out(200, serde_json::json!({ "account": a.to_json() }))
+            let p = principal::principal(req, env).await?;
+            out(
+                200,
+                serde_json::json!({ "account": p.account.to_json(), "auth": p.auth_json() }),
+            )
+        }
+        (Method::Get, ["v1", "approvals"]) => out(200, approvals::list(req, env).await?),
+        (Method::Post, ["v1", "approvals"]) => out(201, approvals::create(req, env).await?),
+        (Method::Get, ["v1", "approvals", id]) => out(200, approvals::get(req, env, id).await?),
+        (Method::Post, ["v1", "approvals", id, "approve"]) => {
+            out(200, approvals::decide(req, env, id, true).await?)
+        }
+        (Method::Post, ["v1", "approvals", id, "deny"]) => {
+            out(200, approvals::decide(req, env, id, false).await?)
+        }
+        (Method::Delete, ["v1", "approvals", id]) => {
+            out(200, approvals::cancel(req, env, id).await?)
+        }
+        (Method::Post, ["internal", "approvals", "consume"]) => {
+            out(200, approvals::consume_internal(req, env).await?)
+        }
+        (Method::Post, ["internal", "principal"]) => {
+            out(200, approvals::principal_internal(req, env).await?)
         }
         (Method::Get, ["v1", "keys"]) => out(200, keys::list(req, env).await?),
         (Method::Post, ["v1", "keys"]) => out(201, keys::create(req, env).await?),

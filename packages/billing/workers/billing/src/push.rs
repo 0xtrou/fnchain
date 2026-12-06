@@ -123,20 +123,31 @@ pub async fn push_settings(env: &Env, account: &str) -> ApiResult<()> {
     Ok(())
 }
 
-/// The signed-in account of a dashboard request, through identity.
+/// The signed-in account of a dashboard or CLI request, through identity.
 pub struct Who {
     pub id: String,
     pub email: String,
+    /// The CLI connection, when the request came from the Snapfzz CLI (ADR-036).
+    pub cli_grant: Option<String>,
 }
 
 #[derive(Deserialize)]
 struct AccountBody {
     account: AccountJson,
+    #[serde(default)]
+    auth: AuthJson,
 }
 #[derive(Deserialize)]
 struct AccountJson {
     id: String,
     email: String,
+}
+#[derive(Deserialize, Default)]
+struct AuthJson {
+    #[serde(default)]
+    via: String,
+    #[serde(default)]
+    connection_id: Option<String>,
 }
 
 pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
@@ -146,7 +157,7 @@ pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
         InternalCall {
             binding: "AUTH",
             method: Method::Post,
-            path: "/internal/sessions/verify".into(),
+            path: "/internal/principal".into(),
             body: None,
             headers: vec![("Authorization", format!("Bearer {token}"))],
         },
@@ -155,10 +166,78 @@ pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
     let v = reply.into_result()?;
     let b: AccountBody =
         serde_json::from_value(v).map_err(|_| ApiError::of(&codes::INVALID_SESSION))?;
+    let cli_grant = if b.auth.via == "cli" {
+        Some(
+            b.auth
+                .connection_id
+                .ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?,
+        )
+    } else {
+        None
+    };
     Ok(Who {
         id: b.account.id,
         email: b.account.email,
+        cli_grant,
     })
+}
+
+/// A plan change, top-up or cancel from the CLI needs an approval the person
+/// gave on the website for exactly this change; identity checks and uses it.
+pub async fn approved(
+    req: &Request,
+    env: &Env,
+    who: &Who,
+    action: &str,
+    payload: Value,
+) -> ApiResult<()> {
+    let Some(grant) = &who.cli_grant else {
+        return Ok(());
+    };
+    let approval_id = req
+        .headers()
+        .get("Snapfzz-Approval")
+        .ok()
+        .flatten()
+        .unwrap_or_default();
+    let reply = edge::call(
+        env,
+        InternalCall {
+            binding: "AUTH",
+            method: Method::Post,
+            path: "/internal/approvals/consume".into(),
+            body: Some(serde_json::json!({
+                "account_id": who.id, "grant_id": grant, "approval_id": approval_id.trim(),
+                "action": action, "payload": payload,
+            })),
+            headers: vec![],
+        },
+    )
+    .await?;
+    if reply.ok() {
+        return Ok(());
+    }
+    // Identity's approval codes are not in the platform registry; keep them as sent.
+    let code = reply
+        .body
+        .pointer("/error/code")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let message = reply
+        .body
+        .pointer("/error/message")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    match snapfzz_identity_core::errors::ALL
+        .iter()
+        .find(|d| d.code == code)
+    {
+        Some(def) => Err(ApiError::new(def, message.to_string())),
+        None => Err(reply
+            .into_result()
+            .err()
+            .unwrap_or_else(|| ApiError::of(&codes::INTERNAL))),
+    }
 }
 
 /// Identity's record of an account (`GET /internal/accounts/{id}`).
