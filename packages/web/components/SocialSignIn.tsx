@@ -34,7 +34,7 @@ export function SocialSignIn({ links, next }: { links: SocialLink[]; next: strin
   }
 
   return (
-    <div className="stack" style={{ gap: 10 }}>
+    <div className="auth-body" style={{ gap: 10 }}>
       <div className="auth-row" role="group" aria-label="Sign in with">
         {links.map((l) => (
           <a key={l.id} href={l.href} className="auth-btn" aria-label={`Continue with ${l.label}`} title={l.label}>
@@ -46,7 +46,7 @@ export function SocialSignIn({ links, next }: { links: SocialLink[]; next: strin
         </button>
       </div>
       {error && (
-        <span className="err" role="alert" style={{ textAlign: "center" }}>
+        <span className="auth-err center" role="alert">
           {error}
         </span>
       )}

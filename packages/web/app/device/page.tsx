@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { DeviceForm } from "@/components/DeviceForm";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuthHead, AuthIcon, AuthPage, SignedInAs } from "@/components/AuthCard";
 import { withSession } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import type { DeviceInfo } from "@/lib/api/types";
@@ -14,11 +12,15 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 function CodeForm({ value, problem }: { value: string; problem: string | null }) {
   return (
-    <form action="/device" method="get" className="stack" style={{ gap: 12 }}>
-      <label className="label" htmlFor="code">Code from your terminal</label>
-      <input id="code" name="code" className="input mono" defaultValue={value} placeholder="XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} required style={{ fontSize: 22, letterSpacing: 4, textAlign: "center" }} />
-      {problem && <p className="form-error" role="alert">{problem}</p>}
-      <button type="submit" className="btn dark">Continue</button>
+    <form action="/device" method="get" className="auth-body">
+      <div className="auth-field">
+        <label htmlFor="code" className="sr">Code from your terminal</label>
+        <input id="code" name="code" className="input auth-code-input" defaultValue={value} placeholder="XXXX-XXXX" autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={12} required aria-invalid={problem ? true : undefined} aria-describedby={problem ? "code-err" : undefined} />
+        {problem && <p id="code-err" className="auth-err" role="alert">{problem}</p>}
+      </div>
+      <div className="auth-actions">
+        <button type="submit" className="btn dark">Continue</button>
+      </div>
     </form>
   );
 }
@@ -43,28 +45,16 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
   }
 
   return (
-    <div className="center-page">
-      <div className="center-top">
-        <Logo />
-        <ThemeToggle />
-      </div>
-      <div className="card center-card wide">
-        <div className="stack" style={{ gap: 6, textAlign: "center" }}>
-          <h1 style={{ fontSize: 22, lineHeight: "30px", fontWeight: 600 }}>{info ? `Allow ${info.client_name} to use your Snapfzz account?` : "Sign in the Snapfzz CLI"}</h1>
-          <p className="muted" style={{ fontSize: 14 }}>
-            Signed in as <b style={{ fontWeight: 500, color: "var(--ink)" }}>{email}</b>.{" "}
-            <Link href={`/signin?next=${encodeURIComponent(back)}`} style={{ textDecoration: "underline" }}>Not you?</Link>
-          </p>
-        </div>
-        {info ? (
-          <>
-            <p className="mono" aria-label="Code" style={{ fontSize: 28, letterSpacing: 6, textAlign: "center", margin: "8px 0" }}>{info.user_code}</p>
-            <DeviceForm code={info.user_code} clientName={info.client_name} scopes={info.scopes} />
-          </>
-        ) : (
+    <AuthPage>
+      {info ? (
+        <DeviceForm code={info.user_code} clientName={info.client_name} scopes={info.scopes} />
+      ) : (
+        <>
+          <AuthHead icon={<AuthIcon name="terminal" />} title="Sign in to the Snapfzz CLI" sub="Enter the code shown in your terminal." />
           <CodeForm value={code} problem={problem} />
-        )}
-      </div>
-    </div>
+        </>
+      )}
+      <SignedInAs email={email} back={back} />
+    </AuthPage>
   );
 }
