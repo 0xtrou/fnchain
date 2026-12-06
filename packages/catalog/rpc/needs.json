@@ -32,7 +32,7 @@
     "evm.proof.verify": { "evm": ["eth_getBlockByNumber"] },
     "evm.abi.openapi": { "evm": ["eth_getCode"] },
     "evm.source.verify": { "evm": ["eth_getCode"] },
-    "evm.logs.export": { "evm": ["eth_getLogs>=100", "eth_getBlockByNumber"] },
+    "evm.logs.export": { "evm": ["eth_getLogs>=100", "eth_getBlockByNumber", "eth_blockNumber"] },
     "multi.ledger.import": {
       "evm": ["eth_getTransactionReceipt"],
       "solana": ["getTransaction"],
