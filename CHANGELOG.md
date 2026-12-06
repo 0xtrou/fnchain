@@ -2,6 +2,23 @@
 
 One version for the whole Snapfzz app: the Workers, the web app, the console addons and `@snapfzz/cli` (DEC-057, ADR-039). Written by `scripts/release.ts` from the conventional commits since the last `v*` tag.
 
+## 0.1.2 (2026-12-06)
+
+### Features
+
+- **cli**: jobs list, show --wait, result and cancel for queued APIs (f2c77f0)
+
+### Fixes
+
+- **repo**: the release writes the generated docs at the new version (d046b1b)
+
+### CLI command changes
+
+- jobs.cancel added
+- jobs.list added
+- jobs.result added
+- jobs.show added
+
 ## 0.1.1 (2026-12-06)
 
 ### Features

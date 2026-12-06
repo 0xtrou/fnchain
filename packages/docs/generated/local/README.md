@@ -1,6 +1,6 @@
 # Local tools
 
-<!-- Generated from code by snapfzz-docs 0.1.1 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.2 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 These tools run in the Snapfzz CLI on your own machine. They are free: no credits, no API key, nothing is sent to Snapfzz. They are not served over HTTP; a call to their route returns [`local_tool`](../errors/local_tool.md).
 

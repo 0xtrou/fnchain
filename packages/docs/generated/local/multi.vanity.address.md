@@ -1,6 +1,6 @@
 # `multi.vanity.address`
 
-<!-- Generated from code by snapfzz-docs 0.1.1 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.2 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Vanity address (split-key). Runs in the CLI, free.
 

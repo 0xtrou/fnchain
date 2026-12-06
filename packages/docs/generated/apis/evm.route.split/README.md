@@ -1,6 +1,6 @@
 # `evm.route.split`
 
-<!-- Generated from code by snapfzz-docs 0.1.1 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.2 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Split an order across constant-product pools.
 

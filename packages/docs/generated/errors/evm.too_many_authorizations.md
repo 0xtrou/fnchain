@@ -1,6 +1,6 @@
 # `evm.too_many_authorizations`
 
-<!-- Generated from code by snapfzz-docs 0.1.1 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.2 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Transaction has too many EIP-7702 authorizations.**
 
