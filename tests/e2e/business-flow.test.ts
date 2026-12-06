@@ -160,9 +160,12 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
 
   step('every golden vector without node calls gives the same answer over HTTP', ['evm'], async () => {
     const dir = join(ROOT, 'packages/evm/vectors');
+    // Queued APIs (runtime queue-r2) run in the jobs Worker, not in a synchronous call.
+    const queued = new Set<string>(JSON.parse(readFileSync(join(ROOT, 'packages/catalog/apis.json'), 'utf8')).apis.filter((a: any) => a.runtime === 'queue-r2').map((a: any) => a.id));
     let checked = 0;
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
       const id = f.replace(/\.v1\.json$/, '');
+      if (queued.has(id)) continue;
       for (const v of JSON.parse(readFileSync(join(dir, f), 'utf8'))) {
         if (v.rpc) continue;
         const r = await internal(id, '1', v.input);
