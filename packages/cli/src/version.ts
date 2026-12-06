@@ -1,2 +1,2 @@
-// The package version. scripts/release.ts writes it together with package.json.
+// Kept in step with package.json by scripts/release.ts.
 export const VERSION = "0.1.0";
