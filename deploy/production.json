@@ -71,6 +71,38 @@
       },
       "secrets": [
         "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_10",
+        "RPC_EVM_56",
+        "RPC_EVM_100",
+        "RPC_EVM_137",
+        "RPC_EVM_324",
+        "RPC_EVM_8453",
+        "RPC_EVM_42161",
+        "RPC_EVM_43114",
+        "RPC_EVM_59144",
+        "RPC_EVM_81457",
+        "RPC_EVM_84532",
+        "RPC_EVM_421614",
+        "RPC_EVM_534352",
+        "RPC_EVM_11155111",
+        "BUNDLER_EVM_1",
+        "BUNDLER_EVM_10",
+        "BUNDLER_EVM_56",
+        "BUNDLER_EVM_100",
+        "BUNDLER_EVM_137",
+        "BUNDLER_EVM_324",
+        "BUNDLER_EVM_8453",
+        "BUNDLER_EVM_42161",
+        "BUNDLER_EVM_43114",
+        "BUNDLER_EVM_59144",
+        "BUNDLER_EVM_81457",
+        "BUNDLER_EVM_84532",
+        "BUNDLER_EVM_421614",
+        "BUNDLER_EVM_534352",
+        "BUNDLER_EVM_11155111"
       ]
     },
     {
