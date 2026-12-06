@@ -121,7 +121,12 @@ async fn cli_token(env: &Env, token: &str) -> Result<Principal, ApiError> {
 /// The account behind a website session or a CLI `console` token.
 pub async fn principal(req: &Request, env: &Env) -> Result<Principal, ApiError> {
     match edge::bearer(req) {
-        Some(t) if t.starts_with(ACCESS_PREFIX) => cli_token(env, &t).await,
+        Some(t) if t.starts_with(ACCESS_PREFIX) => {
+            let p = cli_token(env, &t).await?;
+            // A ban also stops CLI tokens issued before it (ADR-033).
+            snapfzz_security_edge::refuse_account(env, &p.account.id).await?;
+            Ok(p)
+        }
         _ => Ok(Principal {
             account: session_account(req, env).await?,
             via: Via::Session,

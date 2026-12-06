@@ -87,10 +87,12 @@ type Account = { email: string; session: string; testKey: string; liveKey: strin
 /** Sign in with a fresh email (dev returns the link) and create a test key and a live key. */
 async function newAccount(): Promise<Account> {
   const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
-  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app' } });
+  // DEC-049: the link only works in the browser that asked for it.
+  const browser = randomBytes(32).toString('hex');
+  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser } });
   expect(link.status).toBe(200);
   const token = new URL(link.json.dev_link).searchParams.get('token');
-  const verify = await http(url('identity'), '/v1/auth/verify', { body: { token } });
+  const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
   expect(verify.status).toBe(200);
   const session = verify.json.session_token as string;
   const key = async (mode: 'test' | 'live') => {
@@ -203,12 +205,13 @@ describe('business flow', () => {
   // 1 ------------------------------------------------------------------------------------------
   step('1. magic link, verify, session', ['identity'], async () => {
     const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
-    const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app' } });
+    const browser = randomBytes(32).toString('hex');
+    const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser } });
     expect(link.status).toBe(200);
     expect(link.json.sent).toBe(true);
     expect(link.json.dev_link).toContain('/auth/callback?token=');
     const token = new URL(link.json.dev_link).searchParams.get('token');
-    const verify = await http(url('identity'), '/v1/auth/verify', { body: { token } });
+    const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
     expect(verify.status).toBe(200);
     expect(verify.json.new_account).toBe(true);
     expect(verify.json.account.email).toBe(email);
@@ -216,7 +219,7 @@ describe('business flow', () => {
     expect(me.status).toBe(200);
     expect(me.json.account.email).toBe(email);
     // a link works once
-    const again = await http(url('identity'), '/v1/auth/verify', { body: { token } });
+    const again = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
     expect(again.status).toBeGreaterThanOrEqual(400);
     expect(errorOf(again).code).toBe('identity.magic_link_invalid');
     // no session, no account

@@ -23,7 +23,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 |---|---|---|---|---|
 | [`invalid_json`](invalid_json.md) | `invalid_input` | 400 | no | Request body is not valid JSON |
 | [`invalid_input`](invalid_input.md) | `invalid_input` | 400 | no | Input is not valid |
-| [`body_too_large`](body_too_large.md) | `invalid_input` | 400 | no | Request body is larger than 1 MB |
+| [`body_too_large`](body_too_large.md) | `invalid_input` | 413 | no | Request body is larger than 1 MB |
 | [`missing_key`](missing_key.md) | `unauthorized` | 401 | no | No API key was sent |
 | [`invalid_key`](invalid_key.md) | `unauthorized` | 401 | no | API key is not valid |
 | [`invalid_session`](invalid_session.md) | `unauthorized` | 401 | no | Session is not valid |
@@ -69,6 +69,11 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.approval_not_found`](identity.approval_not_found.md) | `not_found` | 404 | no | No such approval request |
 | [`identity.approval_not_pending`](identity.approval_not_pending.md) | `conflict` | 409 | no | Approval request is already settled |
 | [`identity.too_many_approvals`](identity.too_many_approvals.md) | `rate_limited` | 429 | yes | Too many pending approval requests |
+| [`identity.oauth_authorization_pending`](identity.oauth_authorization_pending.md) | `invalid_input` | 400 | yes | Waiting for the person to enter the code |
+| [`identity.oauth_slow_down`](identity.oauth_slow_down.md) | `invalid_input` | 400 | yes | Polling too fast |
+| [`identity.oauth_access_denied`](identity.oauth_access_denied.md) | `invalid_input` | 400 | no | Sign-in was declined |
+| [`identity.oauth_expired_token`](identity.oauth_expired_token.md) | `invalid_input` | 400 | no | Device code expired |
+| [`identity.device_code_invalid`](identity.device_code_invalid.md) | `invalid_input` | 400 | no | That code is not valid |
 | [`identity.session_required`](identity.session_required.md) | `forbidden` | 403 | no | Sign in on the website for this |
 | [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |

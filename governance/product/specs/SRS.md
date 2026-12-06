@@ -118,7 +118,7 @@ flowchart LR
 - **FR-GW-6** Every endpoint validates input against its JSON Schema (generated from the Rust types, see FR-DOC-1) and rejects with `invalid_input` before any work.
 - **FR-GW-7** Rate limits per plan (`rate_limit_rps` in `plans.json`), enforced per account, returning `429` with `Retry-After`.
 - **FR-GW-8** Requests are routed to per-chain Workers through service bindings, so no single Worker exceeds the size and startup limits.
-- **FR-GW-9** Request body limit 1 MB for sync APIs. Larger inputs go through upload (FR-JOB-2).
+- **FR-GW-9** Request body limit 1 MB for sync APIs, answered with `413 body_too_large` (type `invalid_input`). Larger inputs go through upload (FR-JOB-2).
 - **FR-GW-10** Input fields that are URLs MUST pass an SSRF guard (public hosts only, no private IP ranges, size and time limits).
 
 ### 3.2 Catalog APIs

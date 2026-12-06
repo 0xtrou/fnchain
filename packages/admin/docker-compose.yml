@@ -20,8 +20,19 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: ${ODOO_DB_PASSWORD:?set ODOO_DB_PASSWORD in .env}
+      ODOO_MASTER_PASSWORD: ${ODOO_MASTER_PASSWORD:?set ODOO_MASTER_PASSWORD in .env}
+    # Odoo 19 reads the master password only from its config file, so the config is written at start.
+    # list_db = False hides the database manager; the one database, snapfzz, is created from the command line.
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        printf '[options]\naddons_path = /mnt/extra-addons\ndata_dir = /var/lib/odoo\nlist_db = False\nadmin_passwd = %s\n' "$$ODOO_MASTER_PASSWORD" > /tmp/odoo.conf
+        export ODOO_RC=/tmp/odoo.conf
+        exec /entrypoint.sh "$$@"
+      - entrypoint
     # proxy-mode: Odoo sits behind the Cloudflare Tunnel and must trust the forwarded host and scheme.
-    command: ["odoo", "--admin-passwd=${ODOO_MASTER_PASSWORD:?set ODOO_MASTER_PASSWORD in .env}", "--without-demo=all", "--proxy-mode"]
+    command: ["odoo", "--proxy-mode", "--db-filter=^snapfzz$$"]
     volumes:
       - odoo-data:/var/lib/odoo
       - ./addons:/mnt/extra-addons:ro
@@ -35,7 +46,8 @@ services:
       - odoo
     command: ["tunnel", "--no-autoupdate", "run"]
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+      # Not marked required: a required variable here would stop `up` even without the tunnel profile.
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
 volumes:
   db-data:
   odoo-data:

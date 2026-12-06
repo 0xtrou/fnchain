@@ -163,6 +163,9 @@ pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
         },
     )
     .await?;
+    if let Some(e) = snapfzz_security_core::errors::forwarded(&reply.body) {
+        return Err(e);
+    }
     let v = reply.into_result()?;
     let b: AccountBody =
         serde_json::from_value(v).map_err(|_| ApiError::of(&codes::INVALID_SESSION))?;

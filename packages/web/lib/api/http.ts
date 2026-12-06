@@ -83,6 +83,8 @@ export function createHttpBackend(o: Origins): Backend {
 
     oauthInfo: (token, p) => auth(`/v1/oauth/authorize-info?${new URLSearchParams(Object.entries(p).filter(([, v]) => v) as [string, string][])}`, { token }),
     oauthDecide: (token, body) => auth("/v1/oauth/authorize", { method: "POST", token, body }),
+    deviceInfo: (token, code) => auth(`/v1/oauth/device?code=${enc(code)}`, { token }),
+    deviceDecide: (token, body) => auth("/v1/oauth/device", { method: "POST", token, body }),
     listConnections: (token) => auth("/v1/connections", { token }),
     updateConnection: (token, id, body) => auth(`/v1/connections/${enc(id)}`, { method: "PATCH", token, body }),
     revokeConnection: (token, id) => auth(`/v1/connections/${enc(id)}`, { method: "DELETE", token }),

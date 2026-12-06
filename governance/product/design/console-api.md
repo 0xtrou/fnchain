@@ -224,11 +224,11 @@ Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining` (cred
 
 Used only by `packages/admin`. Not called by the web app.
 
-**Admin API** (identity and billing Workers). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `SNAPFZZ_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
+**Admin API** (the billing Worker, `snapfzz-billing-billing`, which reads accounts from the shared D1). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `SNAPFZZ_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
 
 | Method and path | Response |
 |---|---|
-| `GET /v1/admin/accounts?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "accounts": [AdminAccount], "next_cursor": "…" \| null }` |
+| `GET /v1/admin/accounts?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "accounts": [AdminAccount], "next_cursor": "…" \| null }`. An account is listed when it was created, or its plan changed, after the position; oldest first. At most 200 a page. |
 | `GET /v1/admin/orders?updated_since=<rfc3339>&cursor=&limit=200` | `200 { "orders": [AdminOrder], "next_cursor": "…" \| null }` |
 
 | `POST /v1/admin/payment-links` | `200 { "pay_url": "…", "expires_at": "…" }`. Body `{ "account_id": "acc_…", "plan_id": "pro", "billing": "year" }` for a plan, or `{ "account_id": "acc_…", "credits": 5000 }` (whole credits) for a top-up. The Worker creates the Polar checkout. Used by Odoo's "Create payment link" button. |

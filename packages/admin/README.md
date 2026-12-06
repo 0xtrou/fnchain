@@ -42,8 +42,14 @@ addons/snapfzz_secrets/   Worker secrets through the Cloudflare API
 cd packages/admin
 cp .env.example .env            # set both passwords
 docker compose --env-file .env up -d
+# create the one database, snapfzz, and install every addon (about a minute)
+docker compose --env-file .env run --rm -T odoo odoo -d snapfzz \
+  -i snapfzz_admin,snapfzz_theme,snapfzz_sales_ux,snapfzz_revenue,snapfzz_workflows,snapfzz_secrets \
+  --stop-after-init --no-http
 ```
-Open `http://127.0.0.1:8069` through Cloudflare Access, create the database, then install **Snapfzz Admin** from Apps. In Settings, Technical, System Parameters set:
+The database manager is off (`list_db = False`) and Odoo serves only `snapfzz`. Odoo 19 takes the master password only from its config file, so the container writes the config from `.env` at start. Change the `admin` password right after the install: it starts as `admin`.
+
+Open `http://127.0.0.1:8069` through Cloudflare Access (or an SSH tunnel until the tunnel exists). In Settings, Technical, System Parameters set:
 
 | Key | Value |
 |---|---|
@@ -63,13 +69,15 @@ To add edge security to a running Odoo:
 
 The cron `Snapfzz: sync security bans and watch events` syncs bans, then new events. The Security models have not been run on a real Odoo, and their Odoo tests have not been written yet.
 
-## Put it behind Cloudflare ([DEC-031](../../governance/decisions/DEC-031-odoo-stays-on-the-vps.md))
-Odoo stays on the VPS. Cloudflare sits in front so no inbound port is open.
-1. In Cloudflare Zero Trust, create a Tunnel and add a public hostname (for example `admin.<domain>`) that points to `http://odoo:8069`. Put the tunnel token in `.env` as `CLOUDFLARE_TUNNEL_TOKEN`.
-2. Start it: `docker compose --env-file .env --profile tunnel up -d`. Odoo itself stays bound to `127.0.0.1:8069`.
-3. Create a Cloudflare Access application for the hostname. Allow the team by email. Add a second policy, **Service Auth**, for a service token.
-4. The platform and the agents are not people, so they use the service token: the webhook sender and the Admin API client send `CF-Access-Client-Id` and `CF-Access-Client-Secret` with every request to `/snapfzz/webhook` and `/jsonrpc`. The webhook is still checked by its HMAC signature in Odoo.
-This setup is written from the Cloudflare docs and has not been tried on a real tunnel.
+## Put it behind Cloudflare ([DEC-053](../../governance/decisions/DEC-053-odoo-at-console-behind-caddy-and-access.md))
+Odoo stays on the VPS ([DEC-031](../../governance/decisions/DEC-031-odoo-stays-on-the-vps.md)) and is served at `console.snapfzz.com` by the VPS's Caddy:
+1. Proxied DNS record `console` → the VPS address.
+2. A zone Transform Rule (request header) for `http.host eq "console.snapfzz.com"` that sets `X-Snapfzz-Origin` to a random value.
+3. `caddy/console.snapfzz.com.caddy` in `/etc/caddy/sites-enabled/` with `ORIGIN_SECRET` replaced by that value (root:caddy, 640), then `caddy validate` and `systemctl reload caddy`.
+4. A Cloudflare Access application for the hostname with the one-time PIN login and one Allow policy: `hello@snapfzz.com`.
+5. For the platform webhook and the agents, add a **Service Auth** policy with a service token; they send `CF-Access-Client-Id` and `CF-Access-Client-Secret` to `/snapfzz/webhook` and `/jsonrpc`. The webhook is still checked by its HMAC signature in Odoo.
+
+Caddy answers 403 to any request without the header, without the Access JWT, or from outside Cloudflare. The `tunnel` profile in `docker-compose.yml` is the alternative if inbound ports ever close.
 
 ## Check
 ```bash

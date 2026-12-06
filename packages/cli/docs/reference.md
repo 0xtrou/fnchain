@@ -8,7 +8,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 
 | Command | What it does |
 |---|---|
-| [`auth login`](#snapfzz-auth-login) | Sign in through the website and keep the sign-in in your OS credential store. |
+| [`auth login`](#snapfzz-auth-login) | Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store. |
 | [`auth logout`](#snapfzz-auth-logout) | Sign out: revoke the CLI's tokens and remove them from this machine. |
 | [`auth status`](#snapfzz-auth-status) | Show who is signed in, how, until when, and the plan. |
 | [`search`](#snapfzz-search) | Find APIs by what they do. |
@@ -90,7 +90,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 
 ### `snapfzz auth login`
 
-Sign in through the website and keep the sign-in in your OS credential store.
+Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store.
 
 ```
 snapfzz auth login [flags]
@@ -99,12 +99,14 @@ snapfzz auth login [flags]
 | Flag | |
 |---|---|
 | `--no-browser` | Print the link instead of opening a browser. |
+| `--loopback` | Sign in with a redirect to this machine instead of a code. |
 
 ```bash
 snapfzz auth login
+snapfzz auth login --no-browser
 ```
 
-<sub>auth.login · 1.0.0</sub>
+<sub>auth.login · 1.1.0</sub>
 
 ### `snapfzz auth logout`
 

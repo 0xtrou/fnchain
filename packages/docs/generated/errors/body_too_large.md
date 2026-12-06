@@ -15,7 +15,7 @@ Send a smaller input, or use an upload for large inputs.
 | | |
 |---|---|
 | Type | `invalid_input` |
-| HTTP status | 400 |
+| HTTP status | 413 |
 | Retry unchanged | no |
 | Credits used | none |
 | Raised by | platform |

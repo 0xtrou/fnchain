@@ -33,7 +33,7 @@ export default function CliPage() {
       <SetupFacts
         items={[
           ["Package", "@snapfzz/cli, Node 20.3 or later"],
-          ["Sign-in", "In the browser, kept in your system's credential store"],
+          ["Sign-in", "A one-time code you enter on the website, kept in your system's credential store"],
           ["Output", "Text, or JSON with --json"],
           ["Status", "Not published yet"],
         ]}
@@ -42,8 +42,9 @@ export default function CliPage() {
       <Step n={1} id="install" title="Install and sign in" purpose="Sign in once per machine. You approve the CLI on the website, like any connected app.">
         <CodeBlock code={"npm install -g @snapfzz/cli\nsnapfzz auth login"} />
         <p className="muted">
-          The sign-in is stored in macOS Keychain, Windows Credential Manager or the Secret Service on Linux (GNOME Keyring, KWallet), never in a file. On a server
-          without a browser, open the link on another device and paste the address it ends on. In CI, set <code>SNAPFZZ_TOKEN</code> instead.
+          <code>snapfzz auth login</code> shows a one-time code. Enter it at <code>snapfzz.com/device</code> on any device where you are signed in, check that it
+          matches, and allow it. Nothing listens on your machine, so it works over SSH and in containers. The sign-in is stored in macOS Keychain, Windows
+          Credential Manager or the Secret Service on Linux (GNOME Keyring, KWallet), never in a file. In CI, set <code>SNAPFZZ_TOKEN</code> instead.
         </p>
       </Step>
 

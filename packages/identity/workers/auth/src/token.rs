@@ -19,12 +19,12 @@ use snapfzz_shared_edge as edge;
 use std::collections::HashMap;
 use worker::{Env, Request};
 
-fn grant_err(m: &str) -> ApiError {
+pub(crate) fn grant_err(m: &str) -> ApiError {
     ApiError::new(&OAUTH_INVALID_GRANT, m.to_string())
 }
 
 /// Parse a form body. A repeated parameter is `invalid_request` (RFC 6749 §3.2).
-async fn form(req: &mut Request) -> Result<HashMap<String, String>, ApiError> {
+pub(crate) async fn form(req: &mut Request) -> Result<HashMap<String, String>, ApiError> {
     let bad = |m: &str| ApiError::new(&OAUTH_INVALID_REQUEST, m.to_string());
     let bytes = edge::read_body(req, 16 * 1024)
         .await
@@ -43,7 +43,7 @@ async fn form(req: &mut Request) -> Result<HashMap<String, String>, ApiError> {
     Ok(m)
 }
 
-fn need<'a>(f: &'a HashMap<String, String>, k: &str) -> Result<&'a str, ApiError> {
+pub(crate) fn need<'a>(f: &'a HashMap<String, String>, k: &str) -> Result<&'a str, ApiError> {
     f.get(k)
         .map(String::as_str)
         .filter(|v| !v.is_empty())
@@ -55,7 +55,7 @@ fn pepper(env: &Env) -> Result<String, ApiError> {
 }
 
 /// Issue an access and refresh pair for a grant.
-async fn issue(env: &Env, grant_id: &str, scopes: &str) -> Result<Value, ApiError> {
+pub(crate) async fn issue(env: &Env, grant_id: &str, scopes: &str) -> Result<Value, ApiError> {
     let access = o::new_access_token(&edge::random::<32>()?);
     let refresh = o::new_refresh_token(&edge::random::<32>()?);
     let now = edge::now_ms();
@@ -82,14 +82,14 @@ async fn issue(env: &Env, grant_id: &str, scopes: &str) -> Result<Value, ApiErro
 }
 
 #[derive(Deserialize)]
-struct GrantState {
+pub(crate) struct GrantState {
     client_id: String,
-    scopes: String,
+    pub(crate) scopes: String,
     revoked_at: Option<i64>,
     status: String,
 }
 
-async fn grant_state(env: &Env, grant_id: &str) -> Result<GrantState, ApiError> {
+pub(crate) async fn grant_state(env: &Env, grant_id: &str) -> Result<GrantState, ApiError> {
     let g: Option<GrantState> = edge::d1::first(
         &db(env)?,
         "SELECT g.client_id, g.scopes, g.revoked_at, a.status FROM agent_grant g JOIN account a ON a.id = g.account_id WHERE g.id = ?1",
@@ -121,6 +121,7 @@ pub async fn token(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     match need(&f, "grant_type")? {
         "authorization_code" => exchange_code(env, &f).await,
         "refresh_token" => refresh(env, &f).await,
+        snapfzz_identity_core::device::GRANT_TYPE => crate::device::exchange(env, &f).await,
         _ => Err(ApiError::of(&OAUTH_UNSUPPORTED_GRANT_TYPE)),
     }
 }

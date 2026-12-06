@@ -22,10 +22,13 @@ async fn submit(req: &mut Request, env: &Env, token: &str) -> Result<Value, ApiE
     let body: Submission = edge::read_small_json(req).await?;
     let r: NewReport = snapfzz_feedback_core::prepare(&secret, token, &body, edge::now_ms())?;
     let id = ids::id("fbk", &edge::random::<16>()?);
+    // A new report is a ticket with one message: its list columns start from that message.
+    let preview = snapfzz_feedback_core::tickets::preview(&r.message);
     let changed = edge::d1::run(
         &db(env)?,
         &format!(
-            "INSERT INTO feedback ({COLS}) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11) \
+            "INSERT INTO feedback ({COLS}, last_message_at, updated_at, last_preview) \
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?11, ?11, ?12) \
              ON CONFLICT(request_id) DO NOTHING"
         ),
         &[
@@ -42,6 +45,7 @@ async fn submit(req: &mut Request, env: &Env, token: &str) -> Result<Value, ApiE
             r.expected.as_deref().into(),
             r.agent.as_deref().into(),
             r.created_at.into(),
+            (&preview).into(),
         ],
     )
     .await?;
@@ -122,6 +126,9 @@ async fn session_account_id(req: &Request, env: &Env) -> Result<String, ApiError
         },
     )
     .await?;
+    if let Some(e) = snapfzz_security_core::errors::forwarded(&reply.body) {
+        return Err(e);
+    }
     let body = reply.into_result()?;
     body.pointer("/account/id")
         .and_then(Value::as_str)

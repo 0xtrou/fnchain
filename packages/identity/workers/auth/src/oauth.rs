@@ -49,9 +49,10 @@ pub fn metadata(env: &Env) -> Value {
         "authorization_endpoint": format!("{}/oauth/authorize", web_origin(env)),
         "token_endpoint": format!("{iss}/oauth/token"),
         "registration_endpoint": format!("{iss}/oauth/register"),
+        "device_authorization_endpoint": format!("{iss}/oauth/device_authorization"),
         "revocation_endpoint": format!("{iss}/oauth/revoke"),
         "response_types_supported": ["code"],
-        "grant_types_supported": ["authorization_code", "refresh_token"],
+        "grant_types_supported": ["authorization_code", "refresh_token", snapfzz_identity_core::device::GRANT_TYPE],
         "code_challenge_methods_supported": ["S256"],
         "token_endpoint_auth_methods_supported": ["none"],
         "revocation_endpoint_auth_methods_supported": ["none"],
@@ -260,7 +261,7 @@ pub struct AuthParams {
 }
 
 /// The built-in first-party CLI client (ADR-036).
-fn cli_client() -> Client {
+pub(crate) fn cli_client() -> Client {
     Client {
         id: o::CLI_CLIENT_ID.into(),
         name: o::CLI_CLIENT_NAME.into(),
@@ -271,9 +272,9 @@ fn cli_client() -> Client {
 }
 
 /// Everything checked about an authorization request.
-struct Checked {
-    client: Client,
-    scopes: Vec<&'static str>,
+pub(crate) struct Checked {
+    pub(crate) client: Client,
+    pub(crate) scopes: Vec<&'static str>,
 }
 
 async fn check(env: &Env, p: &AuthParams) -> Result<Checked, ApiError> {
@@ -426,7 +427,7 @@ pub async fn authorize(req: &mut Request, env: &Env) -> Result<Value, ApiError> 
 }
 
 /// One active grant per account and client: connecting again updates it.
-async fn upsert_grant(
+pub(crate) async fn upsert_grant(
     env: &Env,
     account_id: &str,
     c: &Checked,

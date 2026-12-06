@@ -93,6 +93,26 @@ snapfzz_shared_core::errors! {
         title: "Too many pending approval requests",
         description: "An account can have at most 20 pending approval requests.",
         fix: "Approve, deny or cancel the pending requests, or wait 10 minutes for them to expire.";
+    OAUTH_AUTHORIZATION_PENDING = "identity.oauth_authorization_pending", InvalidInput, retryable: true, since: "0.1.0",
+        title: "Waiting for the person to enter the code",
+        description: "Device sign-in (RFC 8628): the code has not been allowed or denied on the website yet.",
+        fix: "Poll the token endpoint again after `interval` seconds.";
+    OAUTH_SLOW_DOWN = "identity.oauth_slow_down", InvalidInput, retryable: true, since: "0.1.0",
+        title: "Polling too fast",
+        description: "Device sign-in: the token endpoint was polled before `interval` seconds passed.",
+        fix: "Add 5 seconds to the interval and poll again.";
+    OAUTH_ACCESS_DENIED = "identity.oauth_access_denied", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Sign-in was declined",
+        description: "Device sign-in: the person denied the request on the website.",
+        fix: "Start the sign-in again if this was a mistake.";
+    OAUTH_EXPIRED_TOKEN = "identity.oauth_expired_token", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Device code expired",
+        description: "Device sign-in: the code was not used within 15 minutes, or it was already exchanged.",
+        fix: "Start the sign-in again to get a new code.";
+    DEVICE_CODE_INVALID = "identity.device_code_invalid", InvalidInput, retryable: false, since: "0.1.0",
+        title: "That code is not valid",
+        description: "The code is mistyped, expired (codes last 15 minutes), or was already answered.",
+        fix: "Check the code in your terminal, or run `snapfzz auth login` again for a new one.";
     SESSION_REQUIRED = "identity.session_required", Forbidden, retryable: false, since: "0.1.0",
         title: "Sign in on the website for this",
         description: "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",

@@ -200,6 +200,17 @@ export type OAuthClientInfo = {
   scopes: { id: string; label: string; description: string }[];
 };
 
+/** A device sign-in waiting for the person (RFC 8628, ADR-038): the CLI shows the same code. */
+export type DeviceInfo = {
+  user_code: string;
+  client_id: string;
+  client_name: string;
+  verified: boolean;
+  scopes: { id: string; label: string; description: string }[];
+  /** Milliseconds since the epoch. */
+  requested_at: number;
+};
+
 export type KeyMode = "live" | "test";
 
 // Audit log (ADR-031): the account's requests with their request and response.
@@ -293,6 +304,8 @@ export interface Backend {
   // auth Worker: OAuth for MCP apps and connected apps
   oauthInfo(token: string, params: OAuthParams): Promise<OAuthClientInfo>;
   oauthDecide(token: string, input: OAuthParams & { decision: "allow" | "deny"; daily_limit_usd_cents: number | null }): Promise<{ redirect_url: string }>;
+  deviceInfo(token: string, code: string): Promise<DeviceInfo>;
+  deviceDecide(token: string, input: { code: string; decision: "allow" | "deny"; daily_limit_usd_cents: number | null }): Promise<{ user_code: string; status: "allowed" | "denied" }>;
   listConnections(token: string): Promise<{ connections: Connection[] }>;
   updateConnection(token: string, id: string, input: { daily_limit_usd_cents: number | null }): Promise<{ connection: Connection }>;
   revokeConnection(token: string, id: string): Promise<{ connection: Connection }>;

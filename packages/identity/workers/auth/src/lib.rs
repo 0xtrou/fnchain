@@ -4,6 +4,7 @@
 mod approvals;
 mod cleanup;
 mod connections;
+mod device;
 mod email;
 mod keys;
 mod oauth;
@@ -69,6 +70,8 @@ pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, Api
             "This account is suspended.",
         ));
     }
+    // A ban also ends sessions that were open before it (ADR-033).
+    snapfzz_security_edge::refuse_account(env, &a.id).await?;
     Ok(a)
 }
 
@@ -250,7 +253,12 @@ async fn route(
         (Method::Post, ["oauth", "register"]) => {
             oauth_reply(oauth::register(req, env).await, 201, rid)
         }
+        (Method::Post, ["oauth", "device_authorization"]) => {
+            oauth_reply(device::start(req, env).await, 200, rid)
+        }
         (Method::Post, ["oauth", "token"]) => oauth_reply(token::token(req, env).await, 200, rid),
+        (Method::Get, ["v1", "oauth", "device"]) => out(200, device::info(req, env).await?),
+        (Method::Post, ["v1", "oauth", "device"]) => out(200, device::decide(req, env).await?),
         (Method::Post, ["oauth", "revoke"]) => oauth_reply(token::revoke(req, env).await, 200, rid),
         (Method::Get, ["v1", "oauth", "authorize-info"]) => {
             out(200, oauth::authorize_info(req, env).await?)

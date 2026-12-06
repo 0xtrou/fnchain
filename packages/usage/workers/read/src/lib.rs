@@ -24,8 +24,11 @@ async fn account_id(req: &Request, env: &Env) -> Result<String, ApiError> {
             headers: vec![("Authorization", format!("Bearer {token}"))],
         },
     )
-    .await?
-    .into_result()?;
+    .await?;
+    if let Some(e) = snapfzz_security_core::errors::forwarded(&reply.body) {
+        return Err(e);
+    }
+    let reply = reply.into_result()?;
     reply
         .pointer("/account/id")
         .and_then(Value::as_str)

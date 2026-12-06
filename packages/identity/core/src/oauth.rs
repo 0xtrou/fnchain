@@ -339,6 +339,10 @@ pub fn rfc_error(def: &ErrorDef) -> &'static str {
         "identity.oauth_invalid_scope" => "invalid_scope",
         "identity.oauth_invalid_redirect_uri" => "invalid_redirect_uri",
         "identity.oauth_invalid_client_metadata" => "invalid_client_metadata",
+        "identity.oauth_authorization_pending" => "authorization_pending",
+        "identity.oauth_slow_down" => "slow_down",
+        "identity.oauth_access_denied" => "access_denied",
+        "identity.oauth_expired_token" => "expired_token",
         _ => "invalid_request",
     }
 }

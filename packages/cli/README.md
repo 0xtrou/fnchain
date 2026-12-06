@@ -13,7 +13,7 @@ Every command, flag and exit code: [docs/reference.md](docs/reference.md) (gener
 
 ## How it works
 
-- **Sign-in.** OAuth with PKCE as the built-in client `snapfzz-cli`, approved on the website like any connected app. The tokens go to the system's credential store: macOS Keychain (`security`), Windows Credential Manager (advapi32 through PowerShell), Secret Service on Linux (`secret-tool`). The secret never appears on a command line. `SNAPFZZ_TOKEN` replaces the store in CI.
+- **Sign-in.** A one-time code, as `gh auth login` does it (OAuth device grant, RFC 8628, [ADR-038](../../governance/adrs/ADR-038-cli-device-sign-in.md)): the CLI shows `XXXX-XXXX`, you enter it at `snapfzz.com/device` signed in, and the CLI picks up the answer. Nothing listens on your machine, so it works over SSH. `--loopback` uses the redirect to `127.0.0.1` (OAuth with PKCE) instead. The tokens go to the system's credential store: macOS Keychain (`security`), Windows Credential Manager (advapi32 through PowerShell), Secret Service on Linux (`secret-tool`). The secret never appears on a command line. `SNAPFZZ_TOKEN` replaces the store in CI.
 - **Changes need approval.** Creating, rolling or revoking keys, changing or removing connected apps, removing passkeys and payments file a request that the person approves on the website. The change then goes through once, exactly as asked. `--no-wait` and `--approval <id>` split this for scripts.
 - **Streaming.** `logs list --all`, `logs tail` and `call --batch` print results as they arrive (NDJSON with `--json`). `call --raw` streams the response body.
 - **Safe output.** Text from the server is stripped of terminal control characters before it is printed. Redirects are never followed, so a token only goes to the origin it is for.

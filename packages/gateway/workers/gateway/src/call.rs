@@ -99,7 +99,12 @@ pub fn well_formed(status: u16, body: &Value) -> Option<Value> {
         .get("message")
         .and_then(Value::as_str)
         .is_some_and(|m| m.len() <= 1_000);
-    if !code_ok || !message_ok || remote.kind.status() != status {
+    // A platform code may carry its own status (`body_too_large` is 413).
+    let expected = codes::ALL
+        .iter()
+        .find(|d| d.code == remote.code)
+        .map_or(remote.kind.status(), |d| d.status());
+    if !code_ok || !message_ok || expected != status {
         return None;
     }
     let mut out = body.clone();
