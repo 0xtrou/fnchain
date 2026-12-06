@@ -116,3 +116,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`feedback.ticket_not_found`](feedback.ticket_not_found.md) | `not_found` | 404 | no | Feedback ticket not found |
 | [`feedback.ticket_full`](feedback.ticket_full.md) | `conflict` | 409 | no | Ticket has too many messages |
 | [`feedback.admin_unauthorized`](feedback.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
+| [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |
+| [`security.too_many_requests`](security.too_many_requests.md) | `rate_limited` | 429 | yes | Too many requests from this address |
+| [`security.admin_unauthorized`](security.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`security.ban_not_found`](security.ban_not_found.md) | `not_found` | 404 | no | Ban not found |

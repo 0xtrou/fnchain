@@ -1139,6 +1139,66 @@
       "status": 401,
       "title": "Admin token is not valid",
       "type": "unauthorized"
+    },
+    {
+      "code": "security.banned",
+      "description": "The address, client, email or account is blocked by the Snapfzz team. Requests are refused until the block is lifted.",
+      "docs": "https://snapfzz.com/docs/errors/security.banned",
+      "fix": "If you think this is a mistake, write to the Snapfzz team from another channel and include the request id.",
+      "owner": "security",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Access blocked",
+      "type": "forbidden"
+    },
+    {
+      "code": "security.refused",
+      "description": "The path asks for something no Snapfzz service serves, such as a configuration file or another server's admin page.",
+      "docs": "https://snapfzz.com/docs/errors/security.refused",
+      "fix": "Call a documented endpoint. See the API reference.",
+      "owner": "security",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 403,
+      "title": "Request refused",
+      "type": "forbidden"
+    },
+    {
+      "code": "security.too_many_requests",
+      "description": "This address sent too many requests to a sensitive endpoint (sign-in, app registration, feedback, unknown keys) in a short time.",
+      "docs": "https://snapfzz.com/docs/errors/security.too_many_requests",
+      "fix": "Wait for `retry_after_s` seconds, then try again. Send a valid key: valid keys are never counted.",
+      "owner": "security",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Too many requests from this address",
+      "type": "rate_limited"
+    },
+    {
+      "code": "security.admin_unauthorized",
+      "description": "The security admin endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
+      "docs": "https://snapfzz.com/docs/errors/security.admin_unauthorized",
+      "fix": "Use the service token configured for the admin app.",
+      "owner": "security",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 401,
+      "title": "Admin token is not valid",
+      "type": "unauthorized"
+    },
+    {
+      "code": "security.ban_not_found",
+      "description": "No ban with this id exists. It may have been removed already.",
+      "docs": "https://snapfzz.com/docs/errors/security.ban_not_found",
+      "fix": "List the bans and pick an id from the list.",
+      "owner": "security",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 404,
+      "title": "Ban not found",
+      "type": "not_found"
     }
   ],
   "shape": "FR-GW-5",
