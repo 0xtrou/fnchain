@@ -11,6 +11,10 @@
   "r2_expire_prefix": {
     "snapfzz-raw": {
       "raw/": 400
+    },
+    "snapfzz-jobs": {
+      "results/": 7,
+      "uploads/": 1
     }
   },
   "workers": [
@@ -154,6 +158,22 @@
       "from_env": {
         "POLAR_ACCESS_TOKEN": "SNAPFZZ_POLAR_API_KEY"
       }
+    },
+    {
+      "name": "snapfzz-jobs-jobs",
+      "dir": "packages/jobs/workers/jobs",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_8453",
+        "RPC_EVM_42161"
+      ]
     },
     {
       "name": "snapfzz-gateway-gateway",
