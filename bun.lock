@@ -22,6 +22,16 @@
       "name": "@snapfzz-api/catalog",
       "version": "0.1.0",
     },
+    "packages/cli": {
+      "name": "@snapfzz/cli",
+      "version": "0.1.0",
+      "bin": {
+        "snapfzz": "./dist/bin.js",
+      },
+      "devDependencies": {
+        "@types/node": "22.19.0",
+      },
+    },
     "packages/design-system": {
       "name": "@snapfzz-api/design-system",
       "version": "0.1.0",
@@ -720,6 +730,8 @@
     "@snapfzz-api/pricing": ["@snapfzz-api/pricing@workspace:packages/pricing"],
 
     "@snapfzz-api/web": ["@snapfzz-api/web@workspace:packages/web"],
+
+    "@snapfzz/cli": ["@snapfzz/cli@workspace:packages/cli"],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 

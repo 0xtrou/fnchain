@@ -1,0 +1,139 @@
+// auth login | logout | status. Sign-in is OAuth with consent on the website (ADR-036); the tokens go
+// to the OS credential store. `status` shows who is signed in, how, until when, and the plan.
+import type { App } from "../app";
+import { type Pkce, authorizeUrl, loopback, pasted, pkce } from "../auth/oauth";
+import { envToken, notSignedIn } from "../auth/tokens";
+import { command } from "../builder";
+import { CLIENT_ID } from "../config";
+import { CliError, EXIT } from "../errors";
+import { tokensFrom, type TokenReply } from "../http";
+import { ago, until } from "../output";
+import { badge, panel } from "../tui/panel";
+import { VERSION } from "../version";
+
+type Me = { account: { id: string; email: string; name: string | null; created_at: string }; auth: { via: string; connection_id?: string; scopes?: string[]; expires_at?: string } };
+type Billing = { subscription: { plan_id: string; billing: string; status: string; period_end: string; cancel_at_period_end: boolean } | null; balance: { total: string } };
+
+function storeOrFail(app: App) {
+  if (app.store instanceof Error) {
+    throw new CliError(app.store.message, { exit: EXIT.other, code: "cli.no_credential_store", fix: "Install a credential store, or set SNAPFZZ_TOKEN for this shell." });
+  }
+  if (!app.tokens) throw notSignedIn();
+  return app.tokens;
+}
+
+async function signIn(app: App, p: Pkce, browser: boolean): Promise<string> {
+  const lb = await loopback(p.state);
+  const url = authorizeUrl(app.origins, p, lb.redirectUri);
+  const { c } = app;
+  const opened = browser && app.open(url);
+  app.err(opened ? `Opening your browser to sign in…` : `Open this link in a browser to sign in:`);
+  app.err(`  ${c.link(url, url)}`);
+  app.err(c.muted(`  Approve "Snapfzz CLI" on the website. If the browser is on another machine, paste the address it ends on here.`));
+  const paste = pasted(p.state);
+  try {
+    const code = await Promise.race([lb.code, paste.code]);
+    const tok = await app.api.call<TokenReply>("auth", "/oauth/token", {
+      auth: "none",
+      form: { grant_type: "authorization_code", code, redirect_uri: lb.redirectUri, client_id: CLIENT_ID, code_verifier: p.verifier },
+    });
+    const tokens = tokensFrom(tok.data);
+    storeOrFail(app).save(tokens);
+    return tokens.access;
+  } finally {
+    lb.close();
+    paste.stop();
+  }
+}
+
+export const login = command<App>("auth.login", "1.0.0")
+  .summary("Sign in through the website and keep the sign-in in your OS credential store.")
+  .flag("no-browser", "boolean", "Print the link instead of opening a browser.")
+  .example("snapfzz auth login")
+  .writes()
+  .handle(async (p, app) => {
+    storeOrFail(app);
+    await signIn(app, pkce(), !p.flags["no-browser"]);
+    const me = await app.api.get<Me>("auth", "/v1/me");
+    app.print({ signed_in: true, account: me.account, auth: me.auth }, () => `${app.c.ok("✓")} Signed in as ${app.c.bold(me.account.email)}.`, () => me.account.email);
+  });
+
+export const logout = command<App>("auth.logout", "1.0.0")
+  .summary("Sign out: revoke the CLI's tokens and remove them from this machine.")
+  .writes()
+  .handle(async (_p, app) => {
+    const tokens = storeOrFail(app);
+    const t = tokens.load();
+    if (t) {
+      // Revoking the refresh token ends the whole CLI connection on the server.
+      await app.api.call("auth", "/oauth/revoke", { auth: "none", form: { token: t.refresh, client_id: CLIENT_ID } }).catch(() => undefined);
+    }
+    const removed = tokens.clear();
+    app.print({ signed_out: true, removed }, () => (t ? `${app.c.ok("✓")} Signed out.` : "You were not signed in."));
+  });
+
+export const status = command<App>("auth.status", "1.0.0")
+  .summary("Show who is signed in, how, until when, and the plan.")
+  .handle(async (_p, app) => {
+    const { c } = app;
+    let storeName = app.store instanceof Error ? null : app.store.name;
+    const fromEnv = envToken();
+    let saved: ReturnType<NonNullable<App["tokens"]>["load"]> = null;
+    try {
+      saved = app.tokens?.load() ?? null;
+    } catch {
+      // The store could not be read (no keyring running): report it in the panel instead of failing.
+      storeName = null;
+    }
+    if (!fromEnv && !saved) {
+      app.print(
+        { signed_in: false, credential_store: storeName },
+        () => panel({ title: "CLI", subtitle: `${VERSION}`, facts: [{ label: "Signed in", value: badge(c, "muted", "no") }, { label: "Credential store", value: storeName ?? c.warn("not available") }], footer: [`Sign in with ${c.bold("snapfzz auth login")}.`, ...(storeName ? [] : [c.muted("No keyring is running here: start one (GNOME Keyring, KWallet) or set SNAPFZZ_TOKEN.")])] }, c.depth),
+      );
+      throw new CliError("You are not signed in.", { exit: EXIT.unauthorized, code: "cli.not_signed_in", fix: "Run snapfzz auth login.", shown: !app.json });
+    }
+    const [me, billing] = await Promise.all([app.api.get<Me>("auth", "/v1/me"), app.api.get<Billing>("billing", "/v1/billing").catch(() => null)]);
+    const sub = billing?.subscription ?? null;
+    const scopes = me.auth.scopes ?? saved?.scopes ?? [];
+    const data = {
+      signed_in: true,
+      account: me.account,
+      auth: { ...me.auth, source: fromEnv ? "SNAPFZZ_TOKEN" : "credential_store", credential_store: fromEnv ? null : storeName, signed_in_at: saved ? new Date(saved.signed_in_at).toISOString() : null },
+      plan: sub ? { id: sub.plan_id, billing: sub.billing, status: sub.status, renews: !sub.cancel_at_period_end, period_end: sub.period_end } : null,
+      credits: billing?.balance.total ?? null,
+      origins: app.origins,
+    };
+    const expires = me.auth.expires_at ? Date.parse(me.auth.expires_at) : saved?.expires_at;
+    const plan = sub ? `${sub.plan_id.toUpperCase()} · ${sub.billing === "year" ? "yearly" : "monthly"}${sub.cancel_at_period_end ? c.warn(" · ends ") + sub.period_end.slice(0, 10) : ""}` : c.muted("no plan");
+    app.print(
+      data,
+      () =>
+        panel(
+          {
+            title: "CLI",
+            subtitle: `${VERSION} · ${new URL(app.origins.auth).host}`,
+            facts: [
+              { label: "Signed in", value: badge(c, "ok", c.bold(me.account.email)) },
+              ...(me.account.name ? [{ label: "Name", value: me.account.name }] : []),
+              { label: "Account", value: c.muted(me.account.id) },
+              { gap: true },
+              { section: "Session" },
+              { label: "Via", value: fromEnv ? "SNAPFZZ_TOKEN" : `${storeName}` },
+              { label: "Connection", value: me.auth.connection_id ? c.muted(me.auth.connection_id) : c.muted("none") },
+              { label: "Scopes", value: scopes.join(" ") || c.muted("none") },
+              { label: "Token", value: expires ? `refreshes ${until(expires)}` : c.muted("unknown") },
+              ...(saved ? [{ label: "Since", value: ago(new Date(saved.signed_in_at).toISOString()) }] : []),
+              { gap: true },
+              { section: "Billing" },
+              { label: "Plan", value: plan },
+              { label: "Credits", value: billing ? c.bold(billing.balance.total) : c.muted("unavailable") },
+            ],
+            footer: [c.muted(`Sensitive changes ask for your approval on ${new URL(app.origins.web).host}.`)],
+          },
+          c.depth,
+        ),
+      () => me.account.email,
+    );
+  });
+
+export default [login, logout, status];
