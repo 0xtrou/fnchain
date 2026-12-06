@@ -28,7 +28,7 @@ use worker::{
 /// The engines that have job APIs. A domain Worker serves its engine for synchronous calls;
 /// the jobs Worker runs the job APIs of every domain.
 pub(crate) fn engines() -> Vec<Engine> {
-    vec![snapfzz_evm_core::engine(), snapfzz_util_core::jobs_engine()]
+    vec![snapfzz_evm_core::engine()]
 }
 
 #[derive(Serialize, Deserialize)]

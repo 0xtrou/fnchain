@@ -330,12 +330,12 @@ pub fn draw(c: &Card) -> (String, String) {
     }
 
     // Footer.
-    svg.line(24.0, 544.0, w - 24.0, 544.0, LINE, 1.0);
+    svg.line(24.0, 536.0, w - 24.0, 536.0, LINE, 1.0);
     brand::footer(
         &mut svg,
         64.0,
         1136.0,
-        585.0,
+        566.0,
         true,
         c.white_label,
         c.brand.as_deref(),
@@ -343,12 +343,14 @@ pub fn draw(c: &Card) -> (String, String) {
     if let Some(t) = c.launched_at {
         let s = time::date_time_utc(t);
         if c.white_label {
-            svg.text(1136.0, 584.0, &s, Text::new(14.0, 400, FAINT).mono().end());
+            svg.text(1136.0, 565.0, &s, Text::new(14.0, 400, FAINT).mono().end());
         } else {
-            svg.line(188.0, 568.0, 188.0, 586.0, LINE, 1.0);
-            svg.text(204.0, 584.0, &s, Text::new(14.0, 400, FAINT).mono());
+            svg.line(188.0, 549.0, 188.0, 567.0, LINE, 1.0);
+            svg.text(204.0, 565.0, &s, Text::new(14.0, 400, FAINT).mono());
         }
     }
+
+    brand::disclaimer(&mut svg, w / 2.0, 594.0, 1072.0, 11.0, MUTED);
 
     let alt = format!(
         "Launch card for {} (${}) on Solana: supply {}, mint authority {}, freeze authority {}, mint {}.",

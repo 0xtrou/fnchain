@@ -17,7 +17,6 @@ snapfzz-shared-engine.workspace = true
 snapfzz-jobs-core.workspace = true
 snapfzz-gateway-core.workspace = true
 snapfzz-evm-core.workspace = true
-snapfzz-util-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

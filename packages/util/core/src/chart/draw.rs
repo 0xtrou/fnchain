@@ -139,7 +139,8 @@ pub fn draw(cs: &[C], cfg: &Cfg) -> (String, String) {
     let (x0, x1) = (16.0, w - 76.0);
     let head = 78.0;
     let strip = !cfg.white_label || cfg.brand.is_some();
-    let foot = if strip { 40.0 } else { 8.0 };
+    let disc_h = brand::disclaimer_height(w - 32.0, 11.0);
+    let foot = (if strip { 40.0 } else { 8.0 }) + disc_h + 6.0;
     let bottom = h - foot - 26.0;
     let has_vol = cfg.volume && cs.iter().any(|c| c.v.is_some());
     let vol_h = if has_vol { (bottom - head) * 0.2 } else { 0.0 };
@@ -458,12 +459,14 @@ pub fn draw(cs: &[C], cfg: &Cfg) -> (String, String) {
             &mut svg,
             x0 + 2.0,
             w - 18.0,
-            h - 14.0,
+            h - 14.0 - disc_h - 6.0,
             cfg.dark,
             cfg.white_label,
             cfg.brand.as_deref(),
         );
     }
+
+    brand::disclaimer(&mut svg, w / 2.0, h - 10.0, w - 32.0, 11.0, p.axis);
 
     let alt = format!(
         "{} {} candlestick chart: {} candles from {} to {}, last close {}.",

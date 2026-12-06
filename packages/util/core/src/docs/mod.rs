@@ -47,6 +47,8 @@ pub struct PdfFile {
     pub pages: u32,
     /// SHA-256 of the PDF bytes, hex. The same input always gives the same value.
     pub sha256: String,
+    /// The use this document is for. The same text is printed on every page.
+    pub disclaimer: String,
     /// The PDF, base64.
     pub data: String,
 }
@@ -66,6 +68,7 @@ pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
         bytes: pdf.len() as u32,
         pages: pages.len() as u32,
         sha256: hex::encode(Sha256::digest(&pdf)),
+        disclaimer: snapfzz_shared_render::brand::DISCLAIMER.to_string(),
         data: base64::engine::general_purpose::STANDARD.encode(&pdf),
     })
 }

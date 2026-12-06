@@ -16,5 +16,8 @@ The document APIs (invoice, receipt, statement) were catalogued as `browser-run`
 ## Consequences
 - A PDF takes 10 to 100 ms; the three-QR invoice is the slowest.
 - Fonts cover Basic Latin, Latin-1, Latin Extended and Vietnamese; the dong sign and other scripts are not in the subset.
-- `multi.statement.render` is a job in the catalog. Its pages are laid out and tested (500 entries make 8 or more pages); it runs on the jobs Worker (`util::jobs_engine()`), catalog runtime `queue-r2`, and its result file is the PDF; a job vector pins the file by `dataset_sha256`.
+- `multi.statement.render` is a job in the catalog. Its pages are laid out and tested (500 entries make 8 or more pages); it is a job (`Api::builder().job(validate, run)`, catalog runtime `queue-r2`), its result file is the PDF, and a job vector pins the file by `dataset_sha256`.
 - The vendored crate must be kept: if it is replaced by upstream, PDF bytes stop repeating between runs and the vectors fail.
+
+## Where it runs (open)
+The jobs Worker must stay under the Workers Free limit of 3 MB gzip, and the util engine adds 1.2 MB gzip to it (MEM-043), so it does not carry the util engine. The orchestrator moves heavy work to the VPS engine host (ADR-045, `claude/vps-engine-host`). Until that host is in main, `multi.statement.render` has a catalog version and golden vectors but no executor: the jobs Worker does not know the API. Proposal: the VPS engine host lists `snapfzz_util_core::engine()` (statement included), and the jobs Worker forwards statement jobs to it with the signed internal contract.

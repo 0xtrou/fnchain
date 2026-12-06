@@ -317,6 +317,7 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
             bytes: 0,
             pages: 0,
             sha256: String::new(),
+            disclaimer: String::new(),
             data: String::new(),
         },
         subtotal: subtotal.round(dp).map(Dec::text).unwrap_or_default(),
@@ -341,7 +342,7 @@ pub fn render_v1() -> Api {
         .description(
             "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
              Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. \
-             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes.",
+             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

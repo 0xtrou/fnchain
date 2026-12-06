@@ -24,14 +24,6 @@ pub fn engine() -> Engine {
         .build()
 }
 
-/// The job APIs of this domain, for the jobs Worker: the same APIs as `engine()`, without the
-/// synchronous image and PDF handlers, so that Worker does not carry the PNG renderer.
-pub fn jobs_engine() -> Engine {
-    Engine::builder("util")
-        .api(docs::statement::render_v1())
-        .build()
-}
-
 #[cfg(test)]
 mod tests {
     use snapfzz_shared_engine::verify_vectors;

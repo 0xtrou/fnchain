@@ -332,13 +332,13 @@ pub fn draw(card: &Card) -> (String, String) {
     }
 
     // Footer.
-    svg.line(24.0, 544.0, w - 24.0, 544.0, p.line, 1.0);
+    svg.line(24.0, 536.0, w - 24.0, 536.0, p.line, 1.0);
     let when = c.closed_at.map(time::date_time_utc);
     brand::footer(
         &mut svg,
         64.0,
         1136.0,
-        585.0,
+        566.0,
         c.dark,
         c.white_label,
         c.brand.as_deref(),
@@ -347,15 +347,17 @@ pub fn draw(card: &Card) -> (String, String) {
         if c.white_label {
             svg.text(
                 1136.0,
-                584.0,
+                565.0,
                 &t,
                 Text::new(14.0, 400, p.faint).mono().end(),
             );
         } else {
-            svg.line(188.0, 568.0, 188.0, 586.0, p.line, 1.0);
-            svg.text(204.0, 584.0, &t, Text::new(14.0, 400, p.faint).mono());
+            svg.line(188.0, 549.0, 188.0, 567.0, p.line, 1.0);
+            svg.text(204.0, 565.0, &t, Text::new(14.0, 400, p.faint).mono());
         }
     }
+
+    brand::disclaimer(&mut svg, w / 2.0, 594.0, 1072.0, 11.0, p.muted);
 
     let lev = c.leverage.map_or(String::new(), |l| format!(" {l}x"));
     let alt = format!(

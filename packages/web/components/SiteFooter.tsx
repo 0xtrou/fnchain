@@ -37,6 +37,7 @@ export function SiteFooter() {
             <b>Legal</b>
             <Link href="/legal/terms">Terms of service</Link>
             <Link href="/legal/privacy">Privacy policy</Link>
+            <Link href="/legal/disclaimer">Disclaimer and permitted use</Link>
           </div>
         </div>
         <div className="footer-base">

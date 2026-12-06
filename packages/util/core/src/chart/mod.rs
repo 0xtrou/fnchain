@@ -224,7 +224,7 @@ pub fn render_v1() -> Api {
         .summary("OHLCV candles to a candlestick chart image")
         .description(
             "Draws candles, volume and optional moving averages or Bollinger bands in the Binance look, dark or light, as PNG or SVG. \
-             Send Binance kline rows, CoinGecko OHLC rows or objects; the API reads no market data itself.",
+             Send Binance kline rows, CoinGecko OHLC rows or objects; the API reads no market data itself. The image carries a notice: for analytics, research and educational use only; not for legal, tax or accounting use.",
         )
         .errors(&[
             &crate::errors::INVALID_CANDLES,

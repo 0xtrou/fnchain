@@ -158,3 +158,61 @@ pub fn badge(svg: &mut Svg, cx: f64, cy: f64, r: f64, letter: &str, color: &str)
         Text::new(r * 1.05, 700, WHITE).middle(),
     );
 }
+
+/// Printed on every image and document, white label included.
+pub const DISCLAIMER: &str = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
+
+/// The disclaimer split into lines that fit `width` at `size`.
+pub fn disclaimer_lines(width: f64, size: f64) -> Vec<String> {
+    let mut lines: Vec<String> = Vec::new();
+    let mut line = String::new();
+    for word in DISCLAIMER.split(' ') {
+        let candidate = if line.is_empty() {
+            word.to_string()
+        } else {
+            format!("{line} {word}")
+        };
+        if line.is_empty() || crate::raster::text_width(&candidate, size, 400, false) <= width {
+            line = candidate;
+        } else {
+            lines.push(std::mem::take(&mut line));
+            line = word.to_string();
+        }
+    }
+    lines.push(line);
+    lines
+}
+
+/// Height the disclaimer takes at `size`: one line, or two on a narrow image.
+pub fn disclaimer_height(width: f64, size: f64) -> f64 {
+    disclaimer_lines(width, size).len() as f64 * (size + 3.0)
+}
+
+/// The disclaimer centered at `cx`, its last line on baseline `y`.
+pub fn disclaimer(svg: &mut Svg, cx: f64, y: f64, width: f64, size: f64, color: &str) {
+    let lines = disclaimer_lines(width, size);
+    let top = y - (lines.len() as f64 - 1.0) * (size + 3.0);
+    for (i, l) in lines.iter().enumerate() {
+        svg.text(
+            cx,
+            top + i as f64 * (size + 3.0),
+            l,
+            Text::new(size, 400, color).middle(),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_disclaimer_wraps_on_a_narrow_image_and_keeps_every_word() {
+        let wide = disclaimer_lines(1000.0, 10.0);
+        let narrow = disclaimer_lines(300.0, 10.0);
+        assert_eq!(wide.len(), 1);
+        assert!(narrow.len() >= 2);
+        assert_eq!(narrow.join(" "), DISCLAIMER);
+        assert!(disclaimer_height(300.0, 10.0) > disclaimer_height(1000.0, 10.0));
+    }
+}

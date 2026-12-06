@@ -324,6 +324,7 @@ pub fn compose(i: &ReceiptIn, white_label: bool) -> Result<(Vec<String>, Receipt
             bytes: 0,
             pages: 0,
             sha256: String::new(),
+            disclaimer: String::new(),
             data: String::new(),
         },
         currency,
@@ -343,7 +344,7 @@ pub fn render_v1() -> Api {
         .summary("Transaction data to a PDF receipt and a journal entry")
         .description(
             "Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. \
-             You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes.",
+             You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

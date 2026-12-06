@@ -247,7 +247,7 @@ pub fn render_v1() -> Api {
         .summary("Transfer list to a money-flow diagram")
         .description(
             "Draws address cards in one column per hop with bands whose width follows the USD value (or the amount, for one asset). \
-             Bridges between chains are marked, cycles are cut, and names on the cards are the ones you send. Returns SVG by default, PNG on request.",
+             Bridges between chains are marked, cycles are cut, and names on the cards are the ones you send. Returns SVG by default, PNG on request. The image carries a notice: for analytics, research and educational use only; the diagram is not evidence and not for legal use.",
         )
         .errors(&[
             &crate::errors::INVALID_TRANSFERS,

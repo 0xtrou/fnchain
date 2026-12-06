@@ -200,6 +200,8 @@ pub struct StatementOut {
     pub sha256: String,
     /// The result file is a PDF.
     pub result_format: String,
+    /// The use this document is for. The same text is printed on every page.
+    pub disclaimer: String,
     pub summary: String,
 }
 
@@ -233,6 +235,7 @@ async fn run(i: StatementIn, ctx: Ctx, io: Rc<dyn JobIo>) -> Result<StatementOut
         bytes: pdf.len() as u32,
         sha256: hex::encode(Sha256::digest(&pdf)),
         result_format: "pdf".into(),
+        disclaimer: snapfzz_shared_render::brand::DISCLAIMER.to_string(),
     })
 }
 
@@ -241,7 +244,7 @@ pub fn render_v1() -> Api {
         .summary("Assets and transactions to a monthly statement PDF")
         .description(
             "Lays out an A4 statement: account holder, closing value, holdings and up to 500 activity lines over as many pages as needed, with the header repeated on each page. \
-             You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes.",
+             You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,
