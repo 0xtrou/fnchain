@@ -25,7 +25,6 @@ export default function ErrorsIndex() {
           Every error has a <span className="mono">type</span> for handling and a <span className="mono">code</span> for the exact reason. Each links to what to do next. Failed calls use no credits.
         </p>
       </div>
-      <pre className="code">{`{\n  "error": {\n    "type": "invalid_input",\n    "code": "invalid_json",\n    "message": "…",\n    "fix": "…",\n    "docs": "https://snapfzz.com/docs/errors/invalid_json",\n    "retryable": false,\n    "request_id": "req_…"\n  }\n}`}</pre>
       <div className="card" style={{ overflow: "hidden" }}>
         <div className="tbl-head">
           <div>

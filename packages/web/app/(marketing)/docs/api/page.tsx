@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CHAIN_ORDER, catalogStats } from "@/lib/catalog-stats";
+import { catalogStats } from "@/lib/catalog-stats";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { DocsShell } from "@/components/DocsShell";
-import { catalog } from "@/lib/config";
-import { chainName, groupName } from "@/lib/labels";
+import { catalogGroups } from "@/lib/config";
+import { chainName } from "@/lib/labels";
+import { DocsHead } from "@/components/docs/Setup";
+import { REFERENCE_CHAINS, chainCounts } from "@/components/docs/ChainReference";
 
 const stats = catalogStats();
-const live = new Set(stats.liveIds);
-const CHAINS = [...CHAIN_ORDER, "multi"];
 
 export const metadata: Metadata = pageMetadata({
   title: "API reference",
@@ -19,34 +19,23 @@ export const metadata: Metadata = pageMetadata({
 export default function ApiIndex() {
   return (
     <DocsShell active="/docs/api">
-      <div className="stack" style={{ gap: 10 }}>
-        <span className="faint" style={{ fontSize: 13 }}>API reference</span>
-        <h1 className="docs-h1">All APIs</h1>
-        <p className="lead" style={{ fontSize: 17 }}>{stats.live} live and {stats.planned} planned APIs, by chain.</p>
+      <DocsHead eyebrow="API reference" title="All APIs">
+        {stats.live} live and {stats.planned} planned APIs. Choose a chain to see its APIs by what they are used for. Live APIs have a schema and a test request.
+      </DocsHead>
+      <div className="chain-grid">
+        {REFERENCE_CHAINS.map((c) => {
+          const { list, liveCount, planned } = chainCounts(c);
+          if (!list.length) return null;
+          const groups = catalogGroups.filter((g) => list.some((a) => a.group === g.id)).map((g) => g.name);
+          return (
+            <Link key={c} href={`/docs/api/${c}`} className="way">
+              <span className="way-title">{c === "multi" ? "Multi-chain" : chainName(c)}</span>
+              <span style={{ fontSize: 13 }}>{liveCount} live · {planned} planned</span>
+              <span className="muted" style={{ fontSize: 13 }}>{groups.slice(0, 4).join(", ")}{groups.length > 4 ? ` and ${groups.length - 4} more` : ""}</span>
+            </Link>
+          );
+        })}
       </div>
-      {CHAINS.map((c) => {
-        const list = catalog.filter((a) => a.chain === c).sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)) || a.id.localeCompare(b.id));
-        if (!list.length) return null;
-        const liveCount = list.filter((a) => live.has(a.id)).length;
-        return (
-          <section key={c} className="stack" style={{ gap: 8 }}>
-            <h2 className="docs-h2" id={c}>
-              {chainName(c)} <span className="faint" style={{ fontSize: 14, fontWeight: 400 }}>{liveCount} live · {list.length - liveCount} planned</span>
-            </h2>
-            <ul className="api-list">
-              {list.map((a) => (
-                <li key={a.id}>
-                  <Link href={`/docs/api/${a.id}`} className="mono">{a.id}</Link>
-                  <span className="api-list-meta">
-                    <span className="faint">{groupName(a.group)}</span>
-                    {live.has(a.id) ? <span className="badge ok">Live</span> : <span className="badge">Planned</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </DocsShell>
   );
 }

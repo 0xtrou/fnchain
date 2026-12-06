@@ -74,7 +74,7 @@ export type ApiEntry = {
   credits_per_call: string | null;
 };
 
-export type ApiGroup = { id: string; name: string; why: string };
+export type ApiGroup = { id: string; name: string; summary: string; why: string };
 
 export const plans = plansJson.plans as PlanConfig[];
 export const annual = plansJson.annual as AnnualConfig;

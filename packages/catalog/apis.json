@@ -4,6 +4,7 @@
     {
       "id": "tx",
       "name": "Transactions that work",
+      "summary": "Build, batch and check transactions before you send them.",
       "why": "Money arrives right the first time. Wallets, payment apps and paying agents need it, because every failed tx costs a customer.",
       "name_vi": "Giao dịch chạy được, không lỗi",
       "why_vi": "Tiền đi đúng ngay lần đầu. Ví, app thanh toán, agent trả tiền vì mỗi tx lỗi là mất khách."
@@ -11,6 +12,7 @@
     {
       "id": "math",
       "name": "Trading math",
+      "summary": "Price swaps, estimate slippage and compute liquidation levels.",
       "why": "Bots and agents price, size slippage and check liquidation before every order. Called constantly, paid per call.",
       "name_vi": "Toán giao dịch",
       "why_vi": "Bot và agent cần tính giá, slippage, thanh lý trước mỗi lệnh. Gọi liên tục, trả theo lượt."
@@ -18,6 +20,7 @@
     {
       "id": "acct",
       "name": "Accounting and money operations",
+      "summary": "Turn exchange and on-chain records into ledgers, tax reports, statements and receipts.",
       "why": "Businesses, funds and taxpayers. Paid yearly, little price shopping, hard to leave.",
       "name_vi": "Kế toán và vận hành tiền",
       "why_vi": "Doanh nghiệp, quỹ, người nộp thuế. Trả theo năm, ít so giá, rời đi khó."
@@ -25,6 +28,7 @@
     {
       "id": "auth",
       "name": "Sign-in and cryptography",
+      "summary": "Verify signatures, proofs and sign-in messages.",
       "why": "Every sign-in or verification is a call. The front door of every app.",
       "name_vi": "Đăng nhập và mật mã",
       "why_vi": "Mỗi lần đăng nhập hay xác thực là một lượt gọi. Là cửa vào của mọi app."
@@ -32,6 +36,7 @@
     {
       "id": "viz",
       "name": "Images and sharing",
+      "summary": "Turn trades, charts, contracts and money flows into images to share.",
       "why": "Exchanges, Telegram bots and wallet apps use these to bring in new users. Tied directly to growth.",
       "name_vi": "Hình ảnh và lan truyền",
       "why_vi": "Sàn, bot Telegram, app ví dùng để kéo người dùng mới. Gắn trực tiếp với tăng trưởng."
@@ -39,6 +44,7 @@
     {
       "id": "read",
       "name": "Reading data",
+      "summary": "Decode and encode calldata, transactions and binary formats.",
       "why": "Turn bytes into readable JSON. Low price per call but huge volume, and the way in for agents.",
       "name_vi": "Đọc hiểu dữ liệu",
       "why_vi": "Biến bytes thành JSON đọc được. Giá mỗi lượt thấp nhưng volume khổng lồ, là cửa vào cho agent."
@@ -46,6 +52,7 @@
     {
       "id": "dist",
       "name": "Batch distribution",
+      "summary": "Prepare airdrops, NFT collections, storage uploads and data exports.",
       "why": "Run in campaigns, each job large and well paid. Token launches, list-based payouts, NFTs.",
       "name_vi": "Phân phối theo lô",
       "why_vi": "Theo đợt, mỗi job lớn và trả tiền cao. Dự án phát hành, phân phối theo danh sách, NFT."
@@ -53,6 +60,7 @@
     {
       "id": "dev",
       "name": "Developer time savers",
+      "summary": "Generate code, docs and layouts from ABIs, source and bytecode.",
       "why": "Saves hours of hand-written code. Sold as monthly plans to dev teams.",
       "name_vi": "Tiết kiệm thời gian dev",
       "why_vi": "Bớt hàng giờ code tay. Bán gói tháng cho team dev."
@@ -60,6 +68,7 @@
     {
       "id": "vanity",
       "name": "Vanity addresses and identity",
+      "summary": "Find salts for vanity and same-on-every-chain addresses.",
       "why": "Branding, gas savings, the same address on every chain. Few calls, but each job is worth a lot.",
       "name_vi": "Địa chỉ đẹp và định danh",
       "why_vi": "Thương hiệu, tiết kiệm gas, cùng địa chỉ trên mọi chain. Ít lượt nhưng mỗi job giá cao."
@@ -67,6 +76,7 @@
     {
       "id": "sim",
       "name": "Simulation and execution",
+      "summary": "Run a chain VM as a function to test calls without a node.",
       "why": "Run a chain VM as a function, no node needed. The base for advanced tools.",
       "name_vi": "Mô phỏng và thực thi",
       "why_vi": "Chạy máy ảo chain như một hàm, không cần node. Nền cho tool nâng cao."

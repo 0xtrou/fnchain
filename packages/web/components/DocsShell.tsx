@@ -13,7 +13,7 @@ const CHAINS = [...CHAIN_ORDER, "multi"];
 function apiChains(): Item[] {
   const live = new Set(catalogStats().liveIds);
   return CHAINS.filter((c) => catalog.some((a) => a.chain === c)).map((c) => ({
-    href: `/docs/api#${c}`,
+    href: `/docs/api/${c}`,
     label: chainName(c),
     count: catalog.filter((a) => a.chain === c && live.has(a.id)).length,
   }));
@@ -23,7 +23,7 @@ function apiChains(): Item[] {
 function activeHref(active: string): string {
   const id = active.startsWith("/docs/api/") ? active.slice("/docs/api/".length) : null;
   const chain = id ? apiById(id)?.chain : undefined;
-  return chain ? `/docs/api#${chain}` : active;
+  return chain ? `/docs/api/${chain}` : active;
 }
 
 function nav(): Group[] {

@@ -11,15 +11,21 @@ import { chainName, groupName, tierName } from "@/lib/labels";
 import { API_URL } from "@/lib/site";
 import { ApiPlayground } from "@/components/ApiPlayground";
 import { specFor } from "@/lib/openapi";
+import { ChainReference, REFERENCE_CHAINS, chainCounts, isReferenceChain } from "@/components/docs/ChainReference";
 
 type Params = { id: string };
 
 export function generateStaticParams(): Params[] {
-  return catalog.map((a) => ({ id: a.id }));
+  return [...REFERENCE_CHAINS.filter((c) => chainCounts(c).list.length).map((id) => ({ id })), ...catalog.map((a) => ({ id: a.id }))];
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { id } = await params;
+  if (isReferenceChain(id)) {
+    const c = chainCounts(id);
+    const name = id === "multi" ? "Multi-chain" : chainName(id);
+    return pageMetadata({ title: `${name} APIs`, description: `${c.liveCount} live and ${c.planned} planned ${name} APIs, by what they are used for.`, path: `/docs/api/${id}` });
+  }
   const api = apiById(id);
   const live = isLiveId(id);
   return pageMetadata({
@@ -34,6 +40,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 
 export default async function ApiPage({ params }: { params: Promise<Params> }) {
   const { id } = await params;
+  if (isReferenceChain(id)) {
+    if (!chainCounts(id).list.length) notFound();
+    return (
+      <DocsShell active={`/docs/api/${id}`}>
+        <ChainReference chain={id} />
+      </DocsShell>
+    );
+  }
   const api = apiById(id);
   if (!api) notFound();
   const [method = "POST", rawPath = ""] = api.endpoint.split(" ");
@@ -45,7 +59,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
   return (
     <DocsShell active={`/docs/api/${api.id}`} wide={spec !== null}>
       <div className="stack" style={{ gap: 10 }}>
-        <Link href="/docs/api" className="faint" style={{ fontSize: 13 }}>‹ API reference</Link>
+        <Link href={`/docs/api/${api.chain}`} className="faint" style={{ fontSize: 13 }}>‹ {api.chain === "multi" ? "Multi-chain" : chainName(api.chain)} APIs</Link>
         <h1 className="docs-h1 mono" style={{ fontSize: 28, wordBreak: "break-all" }}>
           {api.id}{" "}
           <span className={`badge${spec ? " ok" : ""}`} style={{ verticalAlign: "middle", fontSize: 13, fontFamily: "var(--font-sans)" }}>{spec ? "Live" : "Planned"}</span>

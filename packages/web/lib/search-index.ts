@@ -11,10 +11,14 @@ export type SearchDoc = { id: string; section: string; title: string; href: stri
 const pages: Omit<SearchDoc, "id">[] = [
   { section: "Get started", title: "Connect an agent", href: "/docs", summary: "Choose MCP, HTTP, mcpfs or the CLI.", text: "overview install prompt agent connect server url" },
   { section: "Connect", title: "MCP", href: "/docs/mcp", summary: "Add the MCP server to Claude, Codex, ChatGPT, VS Code and other agents.", text: "mcp server url oauth sign in claude code codex gemini cursor grok vs code goose cline amp opencode droid tools list_resources list_resource_actions get_resource_action_schema invoke_resource_action api key header" },
-  { section: "Connect", title: "HTTP and curl", href: "/docs/http", summary: "Call any API as a JSON endpoint with an API key.", text: "http curl bearer authorization api key X-Request-Id X-Credits-Used X-Credits-Remaining json endpoint" },
+  { section: "Connect", title: "HTTP and curl", href: "/docs/http", summary: "Call any API as a JSON endpoint with an API key.", text: "http curl bearer authorization api key X-Request-Id X-Credits-Used X-Credits-Remaining X-Api-Version X-Feedback-Url Snapfzz-Version version json endpoint" },
   { section: "Connect", title: "mcpfs", href: "/docs/mcpfs", summary: "Mount the MCP server as a read-only folder on Linux.", text: "mcpfs fuse mount folder linux openai MCPFS_BEARER_TOKEN skill resources" },
   { section: "Connect", title: "CLI", href: "/docs/cli", summary: "Command-line tool. Coming soon.", text: "cli command line terminal login search describe call usage mcp install json" },
   { section: "API reference", title: "All APIs", href: "/docs/api", summary: "Every API by chain.", text: "api reference list chains evm solana ton sui bitcoin multi-chain" },
+  ...(["evm", "solana", "ton", "sui", "bitcoin", "multi"] as const).map((c) => {
+    const name = c === "multi" ? "Multi-chain" : chainName(c);
+    return { section: "API reference", title: `${name} APIs`, href: `/docs/api/${c}`, summary: `${name} APIs by what they are used for.`, text: `${c} ${name} chain apis` };
+  }),
   { section: "Resources", title: "Error codes", href: "/docs/errors", summary: "Every error code, its HTTP status and what to do.", text: "errors codes status retry type" },
 ];
 

@@ -15,7 +15,7 @@ description: Add, change or remove an API in packages/catalog/apis.json and rege
 | `name`, `io` | English display name and "input → output" line, shown on the site and in docs (ADR-013) |
 | `name_vi`, `io_vi` | Vietnamese copy of the same, kept like `*_vi` in `packages/pricing` |
 | `chain` | `evm`, `solana`, `ton`, `sui`, `bitcoin`, `multi` |
-| `group` | one of the ids in `groups` |
+| `group` | one of the ids in `groups`; a group has `name` and `summary` (English, shown in the docs: what its APIs do), and `why` (internal rationale, never shown) |
 | `volume` | 1–5 estimated market call volume (judgment) |
 | `compute` | 1–5 (1 <5 ms, 2 5–100 ms, 3 0.1–5 s, 4 container, 5 GPU) |
 | `credit_tier` | `instant`, `light`, `document`, `heavy`, `container`, `gpu` — must exist in `packages/pricing/credit-tiers.json` |
