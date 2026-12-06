@@ -17428,14 +17428,14 @@
             },
             "output": {
               "alt": "Fund flow: 7 transfers between 8 addresses over 3 hops, $5.20M in total.",
-              "bytes": 106639,
+              "bytes": 59896,
               "content_type": "image/png",
               "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
               "encoding": "base64",
               "format": "png",
-              "height": 640,
-              "sha256": "2229ed8ef7a3cda54e7cc84ba9c07024909e2badb1e37cb8db83756d1b843ca5",
-              "width": 1702
+              "height": 628,
+              "sha256": "6fdc00572119839006e948e699b76ee5c204c4bc418a9cc7a689a1bbbc6efebb",
+              "width": 1238
             }
           },
           "input_schema": {
@@ -17807,14 +17807,14 @@
                 },
                 "output": {
                   "alt": "Fund flow: 7 transfers between 8 addresses over 3 hops, $5.20M in total.",
-                  "bytes": 106639,
+                  "bytes": 59896,
                   "content_type": "image/png",
                   "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                   "encoding": "base64",
                   "format": "png",
-                  "height": 640,
-                  "sha256": "2229ed8ef7a3cda54e7cc84ba9c07024909e2badb1e37cb8db83756d1b843ca5",
-                  "width": 1702
+                  "height": 628,
+                  "sha256": "6fdc00572119839006e948e699b76ee5c204c4bc418a9cc7a689a1bbbc6efebb",
+                  "width": 1238
                 }
               },
               "input_schema": {
@@ -18096,7 +18096,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
+          "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Snapfzz from the details you sent.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -18170,12 +18170,12 @@
             "output": {
               "discount": "309.97",
               "file": {
-                "bytes": 68358,
+                "bytes": 59439,
                 "content_type": "application/pdf",
-                "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
+                "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                 "encoding": "base64",
                 "pages": 2,
-                "sha256": "beb9d77a6c008dc47dd633e9b0a6e994cc652e5eea8610bb098f4b93b7d4aafc"
+                "sha256": "eb1529c17cda24860ae3f9ca8d2aef00da0f9967e5f4e323d517bda99eedbbf3"
               },
               "payment_uris": [
                 {
@@ -18642,12 +18642,12 @@
                 "output": {
                   "discount": "309.97",
                   "file": {
-                    "bytes": 68358,
+                    "bytes": 59439,
                     "content_type": "application/pdf",
-                    "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
+                    "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                     "encoding": "base64",
                     "pages": 2,
-                    "sha256": "beb9d77a6c008dc47dd633e9b0a6e994cc652e5eea8610bb098f4b93b7d4aafc"
+                    "sha256": "eb1529c17cda24860ae3f9ca8d2aef00da0f9967e5f4e323d517bda99eedbbf3"
                   },
                   "payment_uris": [
                     {

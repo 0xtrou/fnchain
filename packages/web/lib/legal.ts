@@ -2,6 +2,7 @@
 // and document the visual APIs make; tests/disclaimer.test.ts keeps it equal to packages/shared/render/src/brand.rs.
 // Items that depend on the legal entity, a number or a jurisdiction are placeholders for counsel.
 
+export const INVOICE_NOTICE = "Prepared with Snapfzz from the details provided by the issuer.";
 export const DISCLAIMER = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
 export type Block = string | { list: string[] };
@@ -58,7 +59,7 @@ const terms: LegalDoc = {
         {
           list: [
             "they are not legal records and not evidence. Do not use them as a legal, tax, accounting, regulatory, audit or compliance document, as proof of payment, ownership, balance, identity or income, or in a court, a dispute, a filing, a loan or an insurance claim;",
-            "an invoice, receipt or statement made with the service is a layout of the numbers you sent. We do not check them against any chain, bank or ledger, and they are not issued by us or by any other party named on them;",
+            "an invoice, receipt or statement made with the service is a layout of the numbers you sent. We do not check them against any chain, bank or ledger, and they are not issued by us. The issuer named on an invoice is you: you are responsible for its content and for any tax or legal rules that apply to it. An invoice carries a short line saying it was prepared with Snapfzz instead of the longer notice;",
             "you will not remove, hide, crop or change the notice. Accounts with the white-label benefit may remove the Snapfzz mark and add their own footer text; the notice stays;",
             "you remain responsible for any use of what you generate, for its accuracy and for telling the people who see it what it is;",
             "charts, diagrams and cards use our own design. They are not affiliated with, endorsed by or produced by any exchange, data provider, analytics company or blockchain, and their names and marks belong to their owners.",
@@ -176,7 +177,7 @@ const disclaimer: LegalDoc = {
     {
       title: "Permitted use",
       body: [
-        "PnL cards, charts, money-flow diagrams, token launch cards, invoices, receipts, statements and the PDFs, PNGs and SVGs of the visual APIs are for analytics, research and education. This notice is printed on every one of them:",
+        "PnL cards, charts, money-flow diagrams, token launch cards, invoices, receipts, statements and the PDFs, PNGs and SVGs of the visual APIs are for analytics, research and education. This notice is printed on every one of them, except that an invoice carries the shorter line \"Prepared with Snapfzz from the details provided by the issuer.\":",
         DISCLAIMER,
       ],
     },
@@ -184,7 +185,7 @@ const disclaimer: LegalDoc = {
       title: "Not for legal use",
       body: [
         "They are not legal records and not evidence. Do not use them as a legal, tax, accounting, regulatory, audit or compliance document, as proof of payment, ownership, balance, identity or income, or in a court, a dispute, a filing, a loan or an insurance claim.",
-        "They show the numbers you sent, laid out. We do not check them against a chain, a bank or a ledger. An invoice, receipt or statement made with Snapfzz is not issued by Snapfzz or by anyone named on it.",
+        "They show the numbers you sent, laid out. We do not check them against a chain, a bank or a ledger. A receipt or statement made with Snapfzz is not issued by Snapfzz or by anyone named on it. An invoice is issued by the issuer you name on it, not by Snapfzz, and you are responsible for it.",
       ],
     },
     {

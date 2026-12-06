@@ -162,11 +162,19 @@ pub fn badge(svg: &mut Svg, cx: f64, cy: f64, r: f64, letter: &str, color: &str)
 /// Printed on every image and document, white label included.
 pub const DISCLAIMER: &str = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
+/// The lighter note on an invoice: who prepared the page, and from what.
+pub const INVOICE_NOTICE: &str = "Prepared with Snapfzz from the details provided by the issuer.";
+
 /// The disclaimer split into lines that fit `width` at `size`.
 pub fn disclaimer_lines(width: f64, size: f64) -> Vec<String> {
+    notice_lines(DISCLAIMER, width, size)
+}
+
+/// `text` split into lines that fit `width` at `size`.
+pub fn notice_lines(text: &str, width: f64, size: f64) -> Vec<String> {
     let mut lines: Vec<String> = Vec::new();
     let mut line = String::new();
-    for word in DISCLAIMER.split(' ') {
+    for word in text.split(' ') {
         let candidate = if line.is_empty() {
             word.to_string()
         } else {
@@ -190,7 +198,12 @@ pub fn disclaimer_height(width: f64, size: f64) -> f64 {
 
 /// The disclaimer centered at `cx`, its last line on baseline `y`.
 pub fn disclaimer(svg: &mut Svg, cx: f64, y: f64, width: f64, size: f64, color: &str) {
-    let lines = disclaimer_lines(width, size);
+    notice(svg, DISCLAIMER, cx, y, width, size, color);
+}
+
+/// Any notice centered at `cx`, its last line on baseline `y`.
+pub fn notice(svg: &mut Svg, text: &str, cx: f64, y: f64, width: f64, size: f64, color: &str) {
+    let lines = notice_lines(text, width, size);
     let top = y - (lines.len() as f64 - 1.0) * (size + 3.0);
     for (i, l) in lines.iter().enumerate() {
         svg.text(

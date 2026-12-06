@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { DISCLAIMER, legalDocs, legalNav } from "../lib/legal";
+import { DISCLAIMER, INVOICE_NOTICE, legalDocs, legalNav } from "../lib/legal";
 
 const rs = readFileSync(path.join(import.meta.dir, "../../shared/render/src/brand.rs"), "utf8");
 
@@ -9,6 +9,11 @@ describe("the use notice on generated images and documents", () => {
   test("is the same text on the legal pages and in the renderer", () => {
     const m = /pub const DISCLAIMER: &str = "([^"]+)";/.exec(rs);
     expect(m?.[1]).toBe(DISCLAIMER);
+  });
+  test("the invoice line is the same on the web and in the renderer", () => {
+    const m = /pub const INVOICE_NOTICE: &str = "([^"]+)";/.exec(rs);
+    expect(m?.[1]).toBe(INVOICE_NOTICE);
+    expect(JSON.stringify(legalDocs.disclaimer)).toContain(INVOICE_NOTICE);
   });
   test("appears in the terms and the disclaimer page", () => {
     for (const slug of ["terms", "disclaimer"]) {

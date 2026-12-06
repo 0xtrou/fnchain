@@ -60,7 +60,7 @@ pub fn pdf_bytes(pages: &[String], title: &str) -> Result<Vec<u8>, ApiError> {
 }
 
 /// Turn finished pages into the PDF the API returns.
-pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
+pub fn pdf_file(pages: &[String], title: &str, notice: &str) -> Result<PdfFile, ApiError> {
     let pdf = pdf_bytes(pages, title)?;
     Ok(PdfFile {
         content_type: "application/pdf".into(),
@@ -68,7 +68,7 @@ pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
         bytes: pdf.len() as u32,
         pages: pages.len() as u32,
         sha256: hex::encode(Sha256::digest(&pdf)),
-        disclaimer: snapfzz_shared_render::brand::DISCLAIMER.to_string(),
+        disclaimer: notice.to_string(),
         data: base64::engine::general_purpose::STANDARD.encode(&pdf),
     })
 }
@@ -148,8 +148,70 @@ pub fn party(d: &mut Doc, x: f64, width: f64, p: &Party) -> Result<f64, ApiError
     Ok(used)
 }
 
+/// Two parties side by side on shared rows: the names on one line, then the address lines, then the
+/// email, then the tax id, so a line in one column is level with the same line in the other.
+/// Returns the height used.
+pub fn parties(d: &mut Doc, x: [f64; 2], width: f64, who: [&Party; 2]) -> Result<f64, ApiError> {
+    const LEADING: f64 = 13.0;
+    let top = d.y;
+    let mut addr: Vec<Vec<String>> = Vec::new();
+    for p in who {
+        text("name", &p.name, 80, 1)?;
+        let lines = match opt_text("address", &p.address, 200, 3)? {
+            Some(a) => d.wrap(&a, width, 9.5, 400, false),
+            None => Vec::new(),
+        };
+        addr.push(lines);
+    }
+    let rows = addr.iter().map(Vec::len).max().unwrap_or(0);
+    let emails = [
+        opt_text("email", &who[0].email, 80, 1)?,
+        opt_text("email", &who[1].email, 80, 1)?,
+    ];
+    let taxes = [
+        opt_text("tax_id", &who[0].tax_id, 40, 1)?,
+        opt_text("tax_id", &who[1].tax_id, 40, 1)?,
+    ];
+    let email_row = emails.iter().any(Option::is_some);
+    let tax_row = taxes.iter().any(Option::is_some);
+    let first = top + 16.0 + 9.5;
+    for k in 0..2 {
+        d.text(
+            x[k],
+            top + 12.0,
+            who[k].name.trim(),
+            Text::new(11.5, 600, INK),
+        );
+        for (i, l) in addr[k].iter().enumerate() {
+            d.text(
+                x[k],
+                first + i as f64 * LEADING,
+                l,
+                Text::new(9.5, 400, MUTED),
+            );
+        }
+        let mut row = rows as f64;
+        if let Some(e) = &emails[k] {
+            d.text(x[k], first + row * LEADING, e, Text::new(9.5, 400, MUTED));
+        }
+        if email_row {
+            row += 1.0;
+        }
+        if let Some(t) = &taxes[k] {
+            d.text(
+                x[k],
+                first + row * LEADING,
+                t,
+                Text::new(9.5, 400, layout::FAINT),
+            );
+        }
+    }
+    let used = 16.0 + (rows + usize::from(email_row) + usize::from(tax_row)) as f64 * LEADING;
+    Ok(used)
+}
+
 /// Left edge of the second column on a page.
-pub const COL2: f64 = layout::W / 2.0 + 8.0;
+pub const COL2: f64 = 305.5;
 
 pub fn right_edge() -> f64 {
     layout::W - MX
@@ -170,8 +232,8 @@ mod tests {
     #[test]
     fn pdf_file_is_stable() {
         let page = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"595\" height=\"842\"><rect width=\"10\" height=\"10\"/></svg>".to_string();
-        let a = pdf_file(std::slice::from_ref(&page), "T").unwrap();
-        assert_eq!(a.sha256, pdf_file(&[page], "T").unwrap().sha256);
+        let a = pdf_file(std::slice::from_ref(&page), "T", "n").unwrap();
+        assert_eq!(a.sha256, pdf_file(&[page], "T", "n").unwrap().sha256);
         assert_eq!(a.pages, 1);
     }
 }
