@@ -1,6 +1,6 @@
 {
     "name": "Snapfzz Admin",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Sales/CRM",
     "summary": "Platform accounts, orders and the signup funnel as a CRM pipeline",
     "description": "Mirrors Snapfzz platform accounts and orders, and moves each signup through a lead pipeline: New signup, Key created, First API call, Paid, Cancelled.",

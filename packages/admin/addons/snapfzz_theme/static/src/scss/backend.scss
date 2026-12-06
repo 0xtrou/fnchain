@@ -35,9 +35,11 @@ code, pre, kbd, samp, .font-monospace {
         content: "";
         flex: none;
         order: -1;
-        width: 28px;
-        height: 28px;
-        margin: 0 4px 0 12px;
+        align-self: center;
+        width: 26px;
+        height: 26px;
+        margin: 0 6px 0 14px;
+        border-radius: 7px;
         background: url("/snapfzz_theme/static/src/img/snapfzz-api.svg?v=2") center / 100% no-repeat;
     }
 
