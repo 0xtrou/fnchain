@@ -79,7 +79,7 @@
   "info": {
     "description": "Generated from code by snapfzz-docs. Do not edit.",
     "title": "Snapfzz",
-    "version": "0.1.0"
+    "version": "0.1.1"
   },
   "openapi": "3.1.0",
   "paths": {

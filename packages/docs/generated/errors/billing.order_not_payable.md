@@ -1,6 +1,6 @@
 # `billing.order_not_payable`
 
-<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.1 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Order cannot be paid.**
 
