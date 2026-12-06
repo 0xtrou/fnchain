@@ -16,6 +16,10 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`call`](#snapfzz-call) | Call an API with JSON input and print its output. |
 | [`pricing`](#snapfzz-pricing) | Show plans, prices and top-up rates. |
 | [`status`](#snapfzz-status) | Show whether Snapfzz services are up. |
+| [`jobs list`](#snapfzz-jobs-list) | List your recent jobs (queued APIs). |
+| [`jobs show`](#snapfzz-jobs-show) | Show a job: status, summary and result file. |
+| [`jobs result`](#snapfzz-jobs-result) | Download the result file of a finished job. |
+| [`jobs cancel`](#snapfzz-jobs-cancel) | Cancel a queued or running job. A cancelled job costs nothing. |
 | [`keys list`](#snapfzz-keys-list) | List API keys. |
 | [`keys create`](#snapfzz-keys-create) | Create an API key. Needs your approval on the website. |
 | [`keys roll`](#snapfzz-keys-roll) | Replace a key's secret. The old secret stops working at once. Needs approval. |
@@ -230,6 +234,81 @@ snapfzz status
 ```
 
 <sub>status · 1.0.0</sub>
+
+## jobs
+
+### `snapfzz jobs list`
+
+List your recent jobs (queued APIs).
+
+```
+snapfzz jobs list [flags]
+```
+
+| Flag | |
+|---|---|
+| `--limit <n>` | Most jobs to show. Default `20`. |
+
+<sub>jobs.list · 1.0.0</sub>
+
+### `snapfzz jobs show`
+
+Show a job: status, summary and result file.
+
+```
+snapfzz jobs show <id> [flags]
+```
+
+| Argument | |
+|---|---|
+| `<id>` | The job id, like job_6g2R3Lcc9s3zhxIE5nk7vk. |
+
+| Flag | |
+|---|---|
+| `--wait` | Wait until the job has finished. |
+| `--timeout <n>` | Seconds to wait at most with --wait. Default `600`. |
+
+```bash
+snapfzz jobs show job_6g2R3Lcc9s3zhxIE5nk7vk --wait
+```
+
+<sub>jobs.show · 1.0.0</sub>
+
+### `snapfzz jobs result`
+
+Download the result file of a finished job.
+
+```
+snapfzz jobs result <id> [flags]
+```
+
+| Argument | |
+|---|---|
+| `<id>` | The job id. |
+
+| Flag | |
+|---|---|
+| `--out <value>` | Write the file here instead of to standard output. |
+
+```bash
+snapfzz jobs result job_6g2R3Lcc9s3zhxIE5nk7vk --out claims.ndjson
+```
+
+<sub>jobs.result · 1.0.0</sub>
+
+### `snapfzz jobs cancel`
+
+Cancel a queued or running job. A cancelled job costs nothing.
+
+```
+snapfzz jobs cancel <id>
+```
+
+| Argument | |
+|---|---|
+| `<id>` | The job id. |
+
+<sub>jobs.cancel · 1.0.0</sub>
 
 ## keys
 
