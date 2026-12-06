@@ -6,9 +6,9 @@ workers_dev = false
 [build]
 command = "worker-build --release"
 
-# A job may compute for minutes (CLAUDE.md: 5 min CPU at most).
-[limits]
-cpu_ms = 300000
+# No [limits] block: the Cloudflare account is on the Workers Free plan, which
+# refuses a CPU limit setting. On a paid plan, add `[limits] cpu_ms = 300000`
+# so a job may compute for minutes (CLAUDE.md: 5 min CPU at most).
 
 [vars]
 
