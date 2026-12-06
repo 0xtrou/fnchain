@@ -28,7 +28,7 @@
 /* Home */
 .hero { padding-top: 88px; padding-bottom: 72px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 24px; }
 .hero .h1 { max-width: 760px; } .hero .lead { max-width: 640px; }
-.dot-ok { width: 6px; height: 6px; border-radius: 9px; background: var(--ok); }
+.dot-ok { width: 6px; height: 6px; border-radius: 9px; background: var(--ok-fill); }
 .cta-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .demo { overflow: hidden; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); background: var(--bg2); }
 .demo > div { padding: 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }

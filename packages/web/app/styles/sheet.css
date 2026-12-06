@@ -80,7 +80,7 @@ dialog.sheet.pay .sheet-head::after {
   mask-image: linear-gradient(180deg, #000, transparent 90%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 90%);
 }
 dialog.sheet.pay .sheet-head h2 { font-size: 24px; line-height: 30px; letter-spacing: -0.025em; }
-dialog.sheet.pay .sheet-eyebrow { color: var(--ok); }
+dialog.sheet.pay .sheet-eyebrow { color: var(--brand); }
 .sheet-badge {
   position: relative; width: 48px; height: 48px; flex: none; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center;
   background: url("/brand/snapfzz-api.svg") center/114.3% no-repeat; /* the tile fills 448 of the 512 viewBox */
