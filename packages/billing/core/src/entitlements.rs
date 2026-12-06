@@ -191,6 +191,8 @@ pub fn build_settings(
     let plan_id = effective_plan_id(p, sub, now);
     let plan = p.plan(plan_id).unwrap_or(&p.plans[0]);
     let benefits = active_benefits(p, plan_id, selected, trials, now);
+    let mut free_grants = live_free;
+    free_grants.extend(monthly_grants(p, &benefits, sub));
     Settings {
         plan_id: Some(sub.plan_id.clone()),
         billing: Some(sub.billing.clone()),
@@ -200,8 +202,33 @@ pub fn build_settings(
         rps: rate_with_benefits(p, plan.rate_limit_rps, &benefits),
         tiers_allowed: plan.tiers_allowed.clone(),
         benefits,
-        free_grants: live_free,
+        free_grants,
     }
+}
+
+/// One free-call grant per period for each `monthly_free_calls` benefit that is on.
+/// The ref carries the period, so the AccountDO adds each grant once, and a new
+/// period gives a new one (the old one ends with its `until`).
+pub fn monthly_grants(
+    p: &Pricing,
+    active: &[ActiveBenefit],
+    sub: &SubscriptionView,
+) -> Vec<FreeGrant> {
+    active
+        .iter()
+        .filter_map(|a| {
+            let b = p.benefit(&a.id)?;
+            match &b.effect {
+                BenefitEffect::MonthlyFreeCalls { api, calls, .. } => Some(FreeGrant {
+                    ref_: format!("monthly:{}:{}", a.id, sub.period_start),
+                    scope: format!("api:{api}"),
+                    calls: *calls,
+                    until: Some(sub.period_end),
+                }),
+                _ => None,
+            }
+        })
+        .collect()
 }
 
 fn rate_with_benefits(p: &Pricing, base: i64, active: &[ActiveBenefit]) -> i64 {
@@ -288,6 +315,63 @@ pub fn price_call(
     }
 }
 
+// perks that read the account's benefits at use time: logs export, x402 price, SLA, engineer
+/// What an account's live benefits and plan give beyond credits and rate.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Perks {
+    /// Days every account's logs are kept (DEC-066).
+    pub log_retention_days: i64,
+    /// The account can download its logs as NDJSON (benefit `logs_export`).
+    pub logs_export: bool,
+    /// x402 calls cost the plan price, not the agent price.
+    pub x402_plan_price: bool,
+    /// Uptime commitment in percent: the better of the plan's and a benefit's.
+    pub sla_percent: Option<f64>,
+    /// Benefits that are a service from the team (`dedicated_engineer`), by id.
+    pub services: Vec<String>,
+}
+
+/// The perks of an account at `now`. Settings keep only the benefit ids, so a
+/// trial that ends stops giving its perk without a new push.
+pub fn perks(p: &Pricing, settings: &Settings, now: i64) -> Perks {
+    let mut out = Perks {
+        log_retention_days: p.logs.retention_days,
+        logs_export: false,
+        x402_plan_price: false,
+        sla_percent: settings
+            .plan_id
+            .as_deref()
+            .and_then(|id| p.plan(id))
+            .and_then(|pl| pl.sla),
+        services: Vec::new(),
+    };
+    for a in settings.benefits.iter().filter(|a| benefit_live(a, now)) {
+        let Some(b) = p.benefit(&a.id).filter(|b| b.effect.implemented()) else {
+            continue;
+        };
+        match &b.effect {
+            BenefitEffect::LogsExport => out.logs_export = true,
+            BenefitEffect::X402PlanPrice => out.x402_plan_price = true,
+            BenefitEffect::Sla { percent } => {
+                out.sla_percent = Some(out.sla_percent.map_or(*percent, |s| s.max(*percent)));
+            }
+            BenefitEffect::Service => out.services.push(b.id.clone()),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Credits (millicredits) one call costs over x402: the plan price times the
+/// agent multiplier from `plans.json`, or the plan price with `x402_no_markup`.
+pub fn x402_price(p: &Pricing, perks: &Perks, list: i64) -> i64 {
+    if perks.x402_plan_price {
+        list
+    } else {
+        list.saturating_mul(p.x402.markup_multiplier.max(1))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -312,7 +396,7 @@ mod tests {
         let s = build_settings(p, 10, Some(&sub("pro")), &sel(&["rate_x2"]), &[], &[]);
         assert_eq!(s.plan_id.as_deref(), Some("pro"));
         assert_eq!(s.rps, 500, "rate_x2 doubles PRO's 250");
-        assert!(s.tiers_allowed.contains(&"gpu".to_string()));
+        assert!(s.tiers_allowed.contains(&"container".to_string()));
         let none = build_settings(p, 10, None, &[], &[], &[]);
         assert_eq!(none.plan_id, None);
         assert_eq!(none.tiers_allowed, vec!["instant", "light", "document"]);
@@ -321,7 +405,7 @@ mod tests {
     #[test]
     fn benefits_above_the_plan_or_not_implemented_are_off() {
         let p = Pricing::get();
-        // merkle_monthly needs PRO and, like priority_queue, is not implemented (DEC-051).
+        // merkle_monthly and priority_queue need PRO.
         let s = build_settings(
             p,
             10,
@@ -342,7 +426,57 @@ mod tests {
             &[],
             &[],
         );
-        assert!(s.benefits.is_empty());
+        assert_eq!(s.benefits.len(), 2, "both are implemented (jobs ship)");
+    }
+
+    #[test]
+    fn monthly_free_calls_become_one_grant_per_period() {
+        let p = Pricing::get();
+        let s = build_settings(
+            p,
+            10,
+            Some(&sub("pro")),
+            &sel(&["merkle_monthly"]),
+            &[],
+            &[],
+        );
+        assert_eq!(s.free_grants.len(), 1);
+        let g = &s.free_grants[0];
+        assert_eq!(g.ref_, "monthly:merkle_monthly:0");
+        assert_eq!(g.scope, "api:evm.merkle.distribution");
+        assert_eq!((g.calls, g.until), (1, Some(1_000_000)));
+        // A new period has a new ref, so the counter is filled again.
+        let mut next = sub("pro");
+        next.period_start = 1_000_000;
+        next.period_end = 2_000_000;
+        let s2 = build_settings(
+            p,
+            1_000_010,
+            Some(&next),
+            &sel(&["merkle_monthly"]),
+            &[],
+            &[],
+        );
+        assert_eq!(s2.free_grants[0].ref_, "monthly:merkle_monthly:1000000");
+        // Not picked: no grant.
+        assert!(
+            build_settings(p, 10, Some(&sub("pro")), &[], &[], &[])
+                .free_grants
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn a_priority_trial_from_a_draw_switches_the_perk_on_until_it_ends() {
+        let p = Pricing::get();
+        let t = [Trial {
+            benefit: "priority_queue".into(),
+            until: 100,
+        }];
+        let on = build_settings(p, 50, Some(&sub("lite")), &[], &t, &[]);
+        assert!(on.benefits.iter().any(|b| b.id == "priority_queue"));
+        let off = build_settings(p, 100, Some(&sub("lite")), &[], &t, &[]);
+        assert!(off.benefits.is_empty());
     }
 
     #[test]
@@ -495,5 +629,57 @@ mod tests {
         assert_eq!((c.credits, c.free_ref), (50, None));
         let c = price_call(p, &s, &counters, "multi.doc.pdf", "document", 20, 10);
         assert_eq!((c.credits, c.free_ref.as_deref()), (0, Some("t")));
+    }
+
+    #[test]
+    fn perks_follow_the_live_benefits() {
+        let p = Pricing::get();
+        let base = build_settings(p, 10, Some(&sub("max")), &[], &[], &[]);
+        let none = perks(p, &base, 10);
+        assert_eq!(none.log_retention_days, 365);
+        assert!(!none.logs_export && !none.x402_plan_price && none.services.is_empty());
+        let picked = build_settings(
+            p,
+            10,
+            Some(&sub("max")),
+            &sel(&[
+                "logs_export",
+                "x402_no_markup",
+                "sla_9999",
+                "dedicated_engineer",
+            ]),
+            &[],
+            &[],
+        );
+        let got = perks(p, &picked, 10);
+        assert_eq!(got.log_retention_days, 365, "a year for everyone");
+        assert!(got.logs_export);
+        assert!(got.x402_plan_price);
+        assert_eq!(got.sla_percent, Some(99.99));
+        assert_eq!(got.services, vec!["dedicated_engineer".to_string()]);
+        assert_eq!(x402_price(p, &none, 5), 5 * p.x402.markup_multiplier);
+        assert_eq!(x402_price(p, &got, 5), 5);
+    }
+
+    #[test]
+    fn a_plan_below_the_benefit_gets_no_perk_and_a_trial_ends() {
+        let p = Pricing::get();
+        let lite = build_settings(
+            p,
+            10,
+            Some(&sub("lite")),
+            &sel(&["sla_9999", "dedicated_engineer"]),
+            &[],
+            &[],
+        );
+        let got = perks(p, &lite, 10);
+        assert_eq!((got.sla_percent, got.services.len()), (None, 0), "MAX only");
+        let trial = Trial {
+            benefit: "logs_export".into(),
+            until: 100,
+        };
+        let s = build_settings(p, 10, Some(&sub("lite")), &[], &[trial], &[]);
+        assert!(perks(p, &s, 50).logs_export);
+        assert!(!perks(p, &s, 100).logs_export, "the trial ended");
     }
 }

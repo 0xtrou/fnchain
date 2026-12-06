@@ -25,9 +25,11 @@ pub async fn admin_account(env: &Env, account_id: &str) -> ApiResult<Value> {
     let a = info.get("account").cloned().unwrap_or(Value::Null);
     let sub = store::subscription(&db, account_id).await?;
     // Odoo keeps whole credits (integer fields): millicredits rounded down.
-    let credits = push::live_state(env, account_id)
-        .await
+    let state = push::live_state(env, account_id).await.ok();
+    let credits = state
+        .as_ref()
         .map_or(0, |s| s.total.div_euclid(MC_PER_CREDIT));
+    let perks = state.as_ref().map_or(Value::Null, |s| s.perks_json());
     let (keys, last) = store::key_stats(&db, account_id).await;
     Ok(json!({
         "id": a.get("id"), "email": a.get("email"), "name": a.get("name"), "created_at": a.get("created_at"),
@@ -35,6 +37,8 @@ pub async fn admin_account(env: &Env, account_id: &str) -> ApiResult<Value> {
         "billing": sub.as_ref().map(|s| s.billing.clone()),
         "status": sub.as_ref().map_or("canceled", |s| s.status.as_str()),
         "credits_left": credits, "keys_active": keys, "last_call_at": last.map(rfc3339),
+        // sla_percent and services say who gets the SLA and the dedicated engineer
+        "perks": perks,
     }))
 }
 

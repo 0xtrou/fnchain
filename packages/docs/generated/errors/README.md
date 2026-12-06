@@ -35,6 +35,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`internal_only`](internal_only.md) | `forbidden` | 403 | no | Internal endpoint |
 | [`route_not_found`](route_not_found.md) | `not_found` | 404 | no | No API at this path |
 | [`api_not_available`](api_not_available.md) | `not_found` | 404 | no | API is listed but not live yet |
+| [`local_tool`](local_tool.md) | `not_found` | 404 | no | This tool runs in the CLI |
 | [`api_version_not_found`](api_version_not_found.md) | `not_found` | 404 | no | No such version of this API |
 | [`api_version_sunset`](api_version_sunset.md) | `gone` | 410 | no | This version of the API has been retired |
 | [`invalid_version`](invalid_version.md) | `invalid_input` | 400 | no | Version header is not valid |
@@ -96,6 +97,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |
 | [`usage.log_not_found`](usage.log_not_found.md) | `not_found` | 404 | no | Request not found in the log |
 | [`usage.log_expired`](usage.log_expired.md) | `gone` | 410 | no | Stored request and response are gone |
+| [`usage.logs_export_not_included`](usage.logs_export_not_included.md) | `forbidden` | 403 | no | Logs export is not on the account |
 | [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
 | [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |
@@ -122,6 +124,34 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
 | [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`evm.unsupported_network`](evm.unsupported_network.md) | `invalid_input` | 400 | no | Network is not supported by this API |
+| [`evm.unsupported_proof_type`](evm.unsupported_proof_type.md) | `invalid_input` | 400 | no | Proof type is not supported |
+| [`evm.bad_node_response`](evm.bad_node_response.md) | `upstream_unavailable` | 503 | yes | The node answered with something unexpected |
+| [`evm.invalid_user_op`](evm.invalid_user_op.md) | `invalid_input` | 400 | no | UserOperation is not valid |
+| [`evm.invalid_source`](evm.invalid_source.md) | `invalid_input` | 400 | no | Solidity source could not be read |
+| [`evm.invalid_natspec`](evm.invalid_natspec.md) | `invalid_input` | 400 | no | NatSpec JSON is not valid |
+| [`evm.invalid_bls_point`](evm.invalid_bls_point.md) | `invalid_input` | 400 | no | BLS key or signature is not a valid point |
+| [`evm.vm_limit_exceeded`](evm.vm_limit_exceeded.md) | `invalid_input` | 400 | no | EVM call is over a limit |
+| [`evm.vm_invalid_transaction`](evm.vm_invalid_transaction.md) | `invalid_input` | 400 | no | EVM call cannot start |
+| [`evm.unsupported_compiler`](evm.unsupported_compiler.md) | `invalid_input` | 400 | no | Compiler version is not available |
+| [`evm.compilation_failed`](evm.compilation_failed.md) | `invalid_input` | 400 | no | The compiler reported errors in the sources |
+| [`evm.source.compile_timeout`](evm.source.compile_timeout.md) | `job_failed` | 500 | no | Compilation took too long |
+| [`evm.source.compile_output_too_large`](evm.source.compile_output_too_large.md) | `job_failed` | 500 | no | Compiler output is too large |
+| [`evm.contract_not_found`](evm.contract_not_found.md) | `invalid_input` | 400 | no | Contract is not in the compiler output |
+| [`evm.no_code_at_address`](evm.no_code_at_address.md) | `invalid_input` | 400 | no | No contract code at this address |
+| [`evm.bytecode_too_large`](evm.bytecode_too_large.md) | `invalid_input` | 400 | no | Bytecode is too large |
+| [`evm.invalid_storage_layout`](evm.invalid_storage_layout.md) | `invalid_input` | 400 | no | Storage layout is not valid |
+| [`evm.duplicate_recipient`](evm.duplicate_recipient.md) | `invalid_input` | 400 | no | A recipient appears more than once |
+| [`evm.empty_input`](evm.empty_input.md) | `invalid_input` | 400 | no | The input has no rows |
+| [`evm.too_many_rows`](evm.too_many_rows.md) | `invalid_input` | 400 | no | The input has more rows than one job accepts |
+| [`evm.invalid_csv`](evm.invalid_csv.md) | `invalid_input` | 400 | no | The uploaded CSV is not valid |
+| [`evm.invalid_series`](evm.invalid_series.md) | `invalid_input` | 400 | no | The price series is not valid |
+| [`evm.invalid_range`](evm.invalid_range.md) | `invalid_input` | 400 | no | The price range is not valid |
+| [`evm.invalid_event`](evm.invalid_event.md) | `invalid_input` | 400 | no | The event definition is not valid |
+| [`evm.range_too_large`](evm.range_too_large.md) | `invalid_input` | 400 | no | The block range is too large for one job |
+| [`evm.range_too_dense`](evm.range_too_dense.md) | `upstream_unavailable` | 503 | no | The node refuses even a one-block range |
+| [`evm.work_too_large`](evm.work_too_large.md) | `invalid_input` | 400 | no | The job would simulate too much |
+| [`evm.export_too_large`](evm.export_too_large.md) | `invalid_input` | 400 | no | The export has too many logs |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
@@ -129,6 +159,18 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`feedback.ticket_not_found`](feedback.ticket_not_found.md) | `not_found` | 404 | no | Feedback ticket not found |
 | [`feedback.ticket_full`](feedback.ticket_full.md) | `conflict` | 409 | no | Ticket has too many messages |
 | [`feedback.admin_unauthorized`](feedback.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`jobs.not_found`](jobs.not_found.md) | `not_found` | 404 | no | Job not found |
+| [`jobs.result_not_ready`](jobs.result_not_ready.md) | `conflict` | 409 | yes | The job has no result yet |
+| [`jobs.result_expired`](jobs.result_expired.md) | `gone` | 410 | no | The result was deleted |
+| [`jobs.not_cancellable`](jobs.not_cancellable.md) | `conflict` | 409 | no | The job can no longer be cancelled |
+| [`jobs.upload_not_found`](jobs.upload_not_found.md) | `not_found` | 404 | no | Upload not found |
+| [`jobs.upload_too_large`](jobs.upload_too_large.md) | `invalid_input` | 413 | no | The upload is larger than 64 MB |
+| [`jobs.upload_length_required`](jobs.upload_length_required.md) | `invalid_input` | 400 | no | The upload has no Content-Length |
+| [`jobs.invalid_idempotency_key`](jobs.invalid_idempotency_key.md) | `invalid_input` | 400 | no | The Idempotency-Key is not valid |
+| [`jobs.idempotency_conflict`](jobs.idempotency_conflict.md) | `conflict` | 409 | no | The Idempotency-Key was used for a different job |
+| [`jobs.too_many_active`](jobs.too_many_active.md) | `rate_limited` | 429 | yes | Too many jobs are waiting or running |
+| [`jobs.attempts_exhausted`](jobs.attempts_exhausted.md) | `job_failed` | 500 | yes | The job did not finish after 3 attempts |
+| [`jobs.queue_unavailable`](jobs.queue_unavailable.md) | `upstream_unavailable` | 503 | yes | The job could not be queued |
 | [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
 | [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |
 | [`security.too_many_requests`](security.too_many_requests.md) | `rate_limited` | 429 | yes | Too many requests from this address |

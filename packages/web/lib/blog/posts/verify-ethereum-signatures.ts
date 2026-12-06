@@ -3,7 +3,7 @@ import type { Post } from "../types";
 import { vec } from "../vectors";
 
 const mail = vec("evm.sig.verify", "eip712-mail-example");
-const wallet = vec("evm.sig.verify", "contract-wallet-eip1271-accepts");
+const wallet = vec("evm.sig.verify", "chain-1271-wallet-accepts-its-owner");
 const other = vec("evm.sig.verify", "personal-message-other-address");
 const td = mail.input.typed_data as { primaryType: string; domain: Record<string, unknown>; message: Record<string, unknown> };
 

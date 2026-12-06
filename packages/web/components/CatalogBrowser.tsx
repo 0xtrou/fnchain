@@ -11,9 +11,11 @@ export type CatalogRow = {
   chainLabel: string;
   groupLabel: string;
   tierLabel: string;
-  status: "Live" | "Planned";
-  /** Credits per call as a credit string ("0.001"); null when quoted. */
+  status: "Live" | "Planned" | "CLI";
+  /** Credits per call as a credit string ("0.001"); null when quoted or free. */
   credits: string | null;
+  /** Runs in the CLI on the customer's machine, free. */
+  free: boolean;
 };
 
 const columns: ColumnDef<CatalogRow, unknown>[] = [
@@ -37,15 +39,15 @@ const columns: ColumnDef<CatalogRow, unknown>[] = [
     accessorKey: "status",
     header: "Status",
     meta: { filter: { label: "Status", all: "All statuses" } },
-    cell: (c) => <span className={c.row.original.status === "Live" ? "badge ok" : "badge"}>{c.row.original.status}</span>,
+    cell: (c) => <span className={c.row.original.status === "Planned" ? "badge" : "badge ok"}>{c.row.original.status}</span>,
   },
   {
     id: "credits",
-    // Quoted (GPU) jobs sort after every fixed price.
-    accessorFn: (r) => (r.credits === null ? Number.POSITIVE_INFINITY : Number(r.credits)),
+    // Free CLI tools sort first, quoted jobs after every fixed price.
+    accessorFn: (r) => (r.free ? -1 : r.credits === null ? Number.POSITIVE_INFINITY : Number(r.credits)),
     header: "Credits per call",
     meta: { align: "right" },
-    cell: (c) => (c.row.original.credits === null ? "Quoted" : c.row.original.credits),
+    cell: (c) => (c.row.original.free ? "Free (CLI)" : c.row.original.credits === null ? "Quoted" : c.row.original.credits),
   },
 ];
 

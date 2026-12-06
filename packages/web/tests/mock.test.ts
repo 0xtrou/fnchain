@@ -134,7 +134,7 @@ describe("billing", () => {
   });
   test("benefits: too many and gated picks are rejected", async () => {
     const { backend } = make();
-    const tooMany = await backend.setBenefits(T, { selected: ["wallet_x2", "rate_x2", "rollover_3m", "logs_30d"] }).catch((e) => e);
+    const tooMany = await backend.setBenefits(T, { selected: ["wallet_x2", "rate_x2", "rollover_3m", "logs_export"] }).catch((e) => e);
     expect(tooMany.status).toBe(400);
     const gated = await backend.setBenefits(T, { selected: ["dedicated_engineer"] }).catch((e) => e);
     expect(gated.status).toBe(403);

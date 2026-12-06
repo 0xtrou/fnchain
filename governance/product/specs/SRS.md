@@ -98,7 +98,7 @@ flowchart LR
 ### 2.5 Assumptions and dependencies
 - Paid RPC providers exist for each chain (at least two per chain for failover).
 - Card payments go through a merchant of record, Polar first ([ADR-011](../../adrs/ADR-011-payments-polar-and-stablecoins.md)); stablecoin payments (USDT/USDC) are supported from day one.
-- A GPU provider with an API (RunPod, Vast.ai, Modal or similar) is chosen for GPU jobs (Q-3).
+- The salt and vanity tools run locally in the CLI and are free, so no GPU provider is integrated for them ([ADR-040](../../adrs/ADR-040-salt-and-vanity-tools-run-locally.md), DEC-059). ZK proving also runs locally and free ([ADR-041](../../adrs/ADR-041-every-gpu-tool-in-the-cli-listed-as-free.md), DEC-062).
 
 ---
 
@@ -160,8 +160,8 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 - **FR-JOB-2** Large inputs use `POST /v1/uploads` → presigned R2 URL; the job references the upload id.
 - **FR-JOB-3** `GET /v1/jobs/{id}` returns `queued | running | succeeded | failed | cancelled`, progress if known, and on success a time-limited signed result URL.
 - **FR-JOB-4** Jobs run on Queues + Workflows (chunked work), Containers, Browser Run or the external GPU pool, per the API's `runtime`.
-- **FR-JOB-5** Webhooks: customers register URLs; events `job.succeeded`, `job.failed`, `credits.threshold`. Payloads are signed with HMAC-SHA256 (`X-Snapfzz-Signature`, timestamp included), retried with exponential backoff for 24 h (30 days with `logs_30d`).
-- **FR-JOB-6** GPU APIs require a quote: `POST /v1/quotes` with the job input → price in credits and ETA; `POST /v1/quotes/{id}/accept` starts the job. Quotes expire after 15 minutes.
+- **FR-JOB-5** Webhooks: customers register URLs; events `job.succeeded`, `job.failed`, `credits.threshold`. Payloads are signed with HMAC-SHA256 (`X-Snapfzz-Signature`, timestamp included), retried with exponential backoff for 24 h.
+- **FR-JOB-6** Hosted GPU APIs require a quote (none today: the salt and vanity tools are local, ADR-040): `POST /v1/quotes` with the job input → price in credits and ETA; `POST /v1/quotes/{id}/accept` starts the job. Quotes expire after 15 minutes.
 - **FR-JOB-7** PRO and MAX can run `heavy`, `container` and `gpu` tiers; LITE gets `forbidden_tier`. MAX jobs go to a priority queue.
 - **FR-JOB-8** Results are kept in R2 for 7 days, then deleted.
 
@@ -246,7 +246,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **NFR-SEC-2** API keys hashed (SHA-256 with pepper); dashboard sessions use secure, HTTP-only cookies.
 - **NFR-SEC-3** Containers run without credentials to customer data, with network egress restricted to what the job needs.
 - **NFR-SEC-4** Webhook signing secrets are per endpoint and rotatable.
-- **NFR-SEC-5** Request payloads are not logged by default; metadata only. `logs_30d` opts into payload logging for 30 days.
+- **NFR-SEC-5** Request payloads are not logged by default; metadata only. Redacted request and response bodies of every call are kept for 1 year (DEC-066, ADR-031); `logs_export` lets the account download them as NDJSON.
 - **NFR-SEC-6** Every public Worker and the web app run our own security guard before any other work ([ADR-033](../../adrs/ADR-033-own-edge-security-layer.md), DEC-052; no Cloudflare WAF). The guard:
   - refuses banned IPs, fingerprints, accounts, emails and email domains with `security.banned` (403);
   - answers known scanner probes with a 404 (`security.refused` when hard ban is on);
@@ -331,7 +331,7 @@ Header `X-Snapfzz-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 | 1. MVP APIs + agent path | Section 3.3 set, plans + billing, benefits, gacha, TS SDK, docs; MCP server, LLM search, CLI, `llms.txt` ([ADR-012](../../adrs/ADR-012-agent-first-mcp-and-llm-search.md)) | 16 APIs live with golden vectors; first paying customers |
 | 2. Jobs | Queues/Workflows, uploads, webhooks, Browser Run (PDF), Containers; ledger/tax, Merkle, compile, NFT preview | Job APIs with refund on failure, webhook retries |
 | 3. Agents | x402 pay per call, MCP OAuth polish | An agent without an account can pay per call |
-| 4. GPU and ZK | Quotes, external GPU pool, vanity/CREATE2/CREATE3, zkLogin prover, ZK proving | Quoted jobs end to end |
+| 4. GPU and ZK | Local runners in the CLI for the salt, vanity and ZK proving tools, free and listed as free (ADR-040, ADR-041), zkLogin prover | The GPU tools run from the CLI; docs and marketing list them as free |
 | 5. Breadth | Remaining catalog APIs by volume rank | Catalog coverage ≥ 80% |
 
 ---

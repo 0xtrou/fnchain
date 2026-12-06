@@ -18,11 +18,18 @@ pub trait Rpc {
     ) -> LocalBoxFuture<'static, Result<Value, ApiError>>;
 }
 
+/// A tool that runs outside the Worker, for example a compiler in a container.
+/// `tool` is `<name>.<operation>` (`toolchain.compile`); input and output are JSON.
+pub trait Tools {
+    fn call(&self, tool: String, input: Value) -> LocalBoxFuture<'static, Result<Value, ApiError>>;
+}
+
 /// The context passed to every handler call. Cheap to clone.
 #[derive(Clone)]
 pub struct Ctx {
     pub request_id: String,
     rpc: Rc<dyn Rpc>,
+    tools: Rc<dyn Tools>,
 }
 
 impl Ctx {
@@ -30,7 +37,17 @@ impl Ctx {
         Ctx {
             request_id: request_id.into(),
             rpc,
+            tools: Rc::new(NoTools),
         }
+    }
+    /// The same context with a tool runner.
+    pub fn with_tools(mut self, tools: Rc<dyn Tools>) -> Self {
+        self.tools = tools;
+        self
+    }
+    /// Run a tool outside the Worker (`toolchain.compile`).
+    pub async fn tool(&self, tool: &str, input: Value) -> Result<Value, ApiError> {
+        self.tools.call(tool.into(), input).await
     }
     /// A context with no node access, for pure APIs and tests.
     pub fn pure() -> Self {
@@ -84,6 +101,39 @@ impl Rpc for Recorded {
             },
             None => Err(ApiError::internal(format!(
                 "unrecorded RPC call {network} {method} {params}"
+            ))),
+        };
+        Box::pin(async move { out })
+    }
+}
+
+/// Refuses every tool call.
+pub struct NoTools;
+
+impl Tools for NoTools {
+    fn call(&self, tool: String, _: Value) -> LocalBoxFuture<'static, Result<Value, ApiError>> {
+        Box::pin(async move { Err(ApiError::internal(format!("no tool runner for {tool}"))) })
+    }
+}
+
+/// Answers from a golden vector's `tools` list: `[{ tool, input?, output | error }]`.
+/// A record with `input` answers only that exact input, so a vector pins the
+/// request an API sends to its tool.
+pub struct RecordedTools(pub Vec<Value>);
+
+impl Tools for RecordedTools {
+    fn call(&self, tool: String, input: Value) -> LocalBoxFuture<'static, Result<Value, ApiError>> {
+        let hit = self.0.iter().find(|r| {
+            r.get("tool").and_then(Value::as_str) == Some(tool.as_str())
+                && r.get("input").is_none_or(|i| *i == input)
+        });
+        let out = match hit {
+            Some(r) => match r.get("error") {
+                Some(e) => Err(ApiError::new(&codes::UPSTREAM_UNAVAILABLE, e.to_string())),
+                None => Ok(r.get("output").cloned().unwrap_or(Value::Null)),
+            },
+            None => Err(ApiError::internal(format!(
+                "unrecorded tool call {tool} {input}"
             ))),
         };
         Box::pin(async move { out })

@@ -13,6 +13,7 @@
 mod apis;
 mod compat;
 mod live;
+mod local;
 mod registry;
 mod render;
 mod versions;

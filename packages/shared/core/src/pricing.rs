@@ -20,6 +20,9 @@ pub struct Tier {
     pub credits: Option<Credits>,
     #[serde(default)]
     pub quoted: bool,
+    /// Free local tools (CLI): no credits at all.
+    #[serde(default)]
+    pub free: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -72,6 +75,19 @@ pub struct Topup {
     pub usd_cents_per_thousand_credits: i64,
 }
 
+/// How long every account's logs are kept (`plans.json` `logs`, DEC-066).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Logs {
+    pub retention_days: i64,
+}
+
+/// x402 pay-per-call pricing (`plans.json` `x402`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct X402 {
+    /// Price of a call over x402 as a multiple of the plan credit price.
+    pub markup_multiplier: i64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum BenefitEffect {
@@ -88,6 +104,9 @@ pub enum BenefitEffect {
     MonthlyFreeCalls {
         api: String,
         calls: i64,
+        /// A free call is only used for a job up to this many rows (Merkle distribution).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        max_rows: Option<i64>,
     },
     MonthlyQuota {
         api: String,
@@ -97,10 +116,12 @@ pub enum BenefitEffect {
     Rollover {
         months: i64,
     },
-    X402PlanPrice,
-    RetentionDays {
-        days: i64,
+    /// Each monthly grant has `percent` more credits.
+    MonthlyCreditsBonus {
+        percent: i64,
     },
+    X402PlanPrice,
+    LogsExport,
     PriorityQueue,
     WhiteLabel,
     Service,
@@ -111,16 +132,27 @@ pub enum BenefitEffect {
 
 impl BenefitEffect {
     /// Whether the server applies this effect today. Benefits whose effect is
-    /// not implemented are shown but cannot be picked. Monthly free calls stay off
-    /// until the APIs they name ship and a per-period grant exists (DEC-051).
+    /// not implemented are shown but cannot be picked. Monthly free calls are on
+    /// once the API they name ships (it has a released version in the catalog):
+    /// billing grants one free-call counter per period (DEC-051).
     pub fn implemented(&self) -> bool {
-        matches!(
-            self,
+        match self {
             BenefitEffect::FreeApis { .. }
-                | BenefitEffect::CreditsMultiplier { .. }
-                | BenefitEffect::RateMultiplier { .. }
-                | BenefitEffect::Rollover { .. }
-        )
+            | BenefitEffect::CreditsMultiplier { .. }
+            | BenefitEffect::RateMultiplier { .. }
+            | BenefitEffect::Rollover { .. }
+            | BenefitEffect::PriorityQueue
+            | BenefitEffect::MonthlyCreditsBonus { .. }
+            // logs export, x402 price, SLA and the engineer: read from the account settings
+            | BenefitEffect::LogsExport
+            | BenefitEffect::X402PlanPrice
+            | BenefitEffect::Sla { .. }
+            | BenefitEffect::Service => true,
+            BenefitEffect::MonthlyFreeCalls { api, .. } => crate::catalog::Catalog::get()
+                .api(api)
+                .is_some_and(|a| !a.versions.is_empty()),
+            _ => false,
+        }
     }
 }
 
@@ -245,6 +277,8 @@ struct PlansFile {
     plans: Vec<Plan>,
     topup: Topup,
     test_mode: TestMode,
+    logs: Logs,
+    x402: X402,
 }
 #[derive(Debug, Deserialize)]
 struct BenefitsFile {
@@ -262,6 +296,8 @@ pub struct Pricing {
     pub plans: Vec<Plan>,
     pub topup: Topup,
     pub test_mode: TestMode,
+    pub logs: Logs,
+    pub x402: X402,
     pub benefits: Vec<Benefit>,
     pub gacha: Gacha,
     pub promotions: Vec<Promotion>,
@@ -294,6 +330,8 @@ impl Pricing {
             plans: p.plans,
             topup: p.topup,
             test_mode: p.test_mode,
+            logs: p.logs,
+            x402: p.x402,
             benefits: b.benefits,
             gacha: g,
             promotions: pr.promotions,
@@ -352,7 +390,8 @@ mod tests {
         assert_eq!(p.plans.len(), 3);
         assert_eq!(p.tier_mc("instant"), Some(1));
         assert_eq!(p.tier_mc("container"), Some(500));
-        assert_eq!(p.tier_mc("gpu"), None);
+        assert_eq!(p.tier_mc("local"), None);
+        assert!(p.tier("local").unwrap().free);
         assert_eq!(p.plan("lite").unwrap().credits_month.mc(), 3_000_000);
         assert_eq!(p.test_mode.credits_month.mc(), 100_000);
         assert_eq!(p.gacha.rarities.iter().map(|r| r.weight).sum::<i64>(), 100);

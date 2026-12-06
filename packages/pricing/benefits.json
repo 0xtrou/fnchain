@@ -82,18 +82,16 @@
       }
     },
     {
-      "id": "vanity_easy",
-      "name": "Vanity address",
-      "description": "One easy vanity address a month",
-      "name_vi": "Địa chỉ đẹp",
-      "description_vi": "1 địa chỉ mức dễ mỗi tháng",
-      "list_value_usd_month": 19,
+      "id": "credits_bonus_5",
+      "name": "+5% credits",
+      "description": "Each monthly grant has 5% more credits",
+      "name_vi": "+5% credit",
+      "description_vi": "Mỗi tháng nhận thêm 5% credit",
+      "list_value_usd_month": 10,
       "min_plan": "lite",
       "effect": {
-        "type": "monthly_free_calls",
-        "api": "multi.vanity.address",
-        "calls": 1,
-        "max_difficulty": "easy"
+        "type": "monthly_credits_bonus",
+        "percent": 5
       }
     },
     {
@@ -135,16 +133,15 @@
       }
     },
     {
-      "id": "logs_30d",
-      "name": "30-day logs and retries",
-      "description": "Logs kept and webhooks retried for 30 days",
-      "name_vi": "Log và retry 30 ngày",
-      "description_vi": "Lưu log, webhook tự thử lại",
+      "id": "logs_export",
+      "name": "Logs export",
+      "description": "Download your whole year of request logs as NDJSON, one request per line",
+      "name_vi": "Xuất log",
+      "description_vi": "Tải log cả năm dạng NDJSON",
       "list_value_usd_month": 10,
       "min_plan": "lite",
       "effect": {
-        "type": "retention_days",
-        "days": 30
+        "type": "logs_export"
       }
     },
     {

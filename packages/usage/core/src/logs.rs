@@ -878,7 +878,7 @@ mod tests {
             json!({ "value": "2xx", "count": 9 })
         );
         assert_eq!(body["total"], 10);
-        assert_eq!(body["retention_days"], 30);
+        assert_eq!(body["retention_days"], 365);
         let d = detail_json(
             &r,
             Some(

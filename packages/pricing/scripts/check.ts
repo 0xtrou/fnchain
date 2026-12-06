@@ -8,7 +8,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = <T>(p: string): T => JSON.parse(readFileSync(join(root, p), 'utf8')) as T;
 
 /** Credits per call as a decimal string with at most three decimals (ADR-029). */
-interface Tier { id: string; credits: string | null; quoted?: boolean }
+interface Tier { id: string; credits: string | null; quoted?: boolean; free?: boolean }
 interface Plan { id: string; credits_month: number; benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null; tiers_allowed: string[] }
 interface Benefit { id: string; min_plan: string; name: string; effect?: { type: string; api?: string; apis?: string[] } }
 interface Rarity { id: string; weight: number }
@@ -48,7 +48,7 @@ unique('rewards', gacha.rewards.map((r) => r.id));
 if (plans.length !== 3) errors.push(`plans: expected exactly 3 plans (ADR-004), found ${plans.length}`);
 const CREDITS = /^(0|[1-9][0-9]*)(\.[0-9]{1,3})?$/;
 for (const t of tiers) {
-  if (t.credits === null && !t.quoted) errors.push(`tier ${t.id}: credits is null but not quoted`);
+  if (t.credits === null && !t.quoted && !t.free) errors.push(`tier ${t.id}: credits is null but neither quoted nor free`);
   if (t.credits !== null && (typeof t.credits !== 'string' || !CREDITS.test(t.credits) || Number(t.credits) <= 0)) {
     errors.push(`tier ${t.id}: credits must be a positive decimal string with at most three decimals, like "0.005"`);
   }
@@ -61,7 +61,7 @@ for (const p of plans) {
   if (Object.keys(p).some((k) => k.startsWith('overage'))) errors.push(`plan ${p.id}: plans have no overage price (DEC-050)`);
   if (p.gacha_monthly_guarantee && !rarityIds.includes(p.gacha_monthly_guarantee)) errors.push(`plan ${p.id}: unknown rarity ${p.gacha_monthly_guarantee}`);
 }
-const benefitEffects = new Set(['free_apis', 'credits_multiplier', 'rate_multiplier', 'monthly_free_calls', 'monthly_quota', 'rollover', 'x402_plan_price', 'retention_days', 'priority_queue', 'white_label', 'service', 'sla']);
+const benefitEffects = new Set(['free_apis', 'credits_multiplier', 'rate_multiplier', 'monthly_free_calls', 'monthly_quota', 'monthly_credits_bonus', 'rollover', 'x402_plan_price', 'logs_export', 'priority_queue', 'white_label', 'service', 'sla']);
 for (const b of benefits) {
   if (!planIds.includes(b.min_plan)) errors.push(`benefit ${b.id}: unknown min_plan ${b.min_plan}`);
   if (!b.name) errors.push(`benefit ${b.id}: missing English name`);

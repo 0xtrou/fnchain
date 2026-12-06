@@ -118,15 +118,20 @@ mod tests {
                 .code(),
             "billing.too_many_benefits"
         );
-        // Listed but not implemented (monthly free calls, DEC-051; priority queue), and unknown ids, cannot be picked.
+        // The job perks are implemented now, so they can be picked on their plan.
         assert_eq!(
-            validate(p, "pro", 3, &sel(&["merkle_monthly"]))
-                .unwrap_err()
-                .code(),
-            "billing.benefit_unavailable"
+            validate(p, "pro", 3, &sel(&["merkle_monthly", "priority_queue"])).unwrap(),
+            sel(&["merkle_monthly", "priority_queue"])
         );
         assert_eq!(
-            validate(p, "max", 5, &sel(&["priority_queue"]))
+            validate(p, "lite", 3, &sel(&["priority_queue"]))
+                .unwrap_err()
+                .code(),
+            "forbidden_benefit"
+        );
+        // Listed but not implemented, and unknown ids, cannot be picked.
+        assert_eq!(
+            validate(p, "max", 5, &sel(&["white_label_cards"]))
                 .unwrap_err()
                 .code(),
             "billing.benefit_unavailable"

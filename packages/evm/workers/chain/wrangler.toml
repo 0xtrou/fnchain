@@ -7,8 +7,11 @@ workers_dev = false
 command = "worker-build --release"
 
 [vars]
+# Origin of the VPS containers (compile, verify). Local: a tunnel or the compose port behind https.
+EVM_CONTAINERS_ORIGIN = "https://containers.snapfzz.com"
 
-# Node URLs are secrets: RPC_<NETWORK> (evm:1 -> RPC_EVM_1). See .dev.vars.example.
+# Node URLs are secrets: RPC_<NETWORK> (evm:1 -> RPC_EVM_1); ERC-4337 bundler URLs are
+# BUNDLER_<NETWORK>. Every name is listed in deploy/production.json and .dev.vars.example.
 
 [observability]
 enabled = true

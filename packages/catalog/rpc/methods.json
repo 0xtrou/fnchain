@@ -1,0 +1,210 @@
+{
+  "$comment": "What each kind of public endpoint is tested for (scripts/rpc-provider-test.ts) and which capability each RPC method belongs to. The Worker resolver (packages/shared/edge/src/rpc.rs) embeds the `methods` maps to pick endpoints by capability. `probes` are only read by the test. A capability is true when every probe of it passes. Kinds: evm, solana, ton, sui-graphql, bitcoin-rpc, esplora.",
+  "main": {
+    "evm": "evm:1",
+    "solana": "solana:mainnet",
+    "ton": "ton:mainnet",
+    "sui-graphql": "sui:mainnet",
+    "bitcoin-rpc": "bitcoin:mainnet",
+    "esplora": "bitcoin:mainnet"
+  },
+  "samples": {
+    "bitcoin:mainnet": "bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4",
+    "bitcoin:testnet4": "mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn"
+  },
+  "kinds": {
+    "evm": {
+      "methods": {
+        "eth_chainId": "read",
+        "eth_blockNumber": "read",
+        "eth_getBlockByNumber": "read",
+        "eth_getBalance": "read",
+        "eth_getCode": "read",
+        "eth_getStorageAt": "read",
+        "eth_getTransactionCount": "read",
+        "eth_gasPrice": "read",
+        "eth_call": "call",
+        "eth_estimateGas": "call",
+        "eth_maxPriorityFeePerGas": "fees",
+        "eth_feeHistory": "fees",
+        "eth_getTransactionByHash": "tx",
+        "eth_getTransactionReceipt": "tx",
+        "eth_getLogs": "logsRange",
+        "eth_getProof": "getProof",
+        "trace_call": "trace",
+        "trace_block": "trace",
+        "debug_traceCall": "debug",
+        "debug_traceTransaction": "debug",
+        "eth_supportedEntryPoints": "bundler",
+        "eth_estimateUserOperationGas": "bundler",
+        "eth_sendUserOperation": "bundler"
+      },
+      "probes": {
+        "read": [
+          { "method": "eth_chainId", "params": [], "expect": "hex" },
+          { "method": "eth_blockNumber", "params": [], "expect": "hex" },
+          { "method": "eth_getBlockByNumber", "params": ["latest", false], "expect": "object" },
+          { "method": "eth_getBalance", "params": ["0x0000000000000000000000000000000000000000", "latest"], "expect": "hex" },
+          { "method": "eth_getCode", "params": ["0x0000000000000000000000000000000000000000", "latest"], "expect": "hex" },
+          { "method": "eth_getStorageAt", "params": ["0x0000000000000000000000000000000000000000", "0x0", "latest"], "expect": "hex" },
+          { "method": "eth_getTransactionCount", "params": ["0x0000000000000000000000000000000000000000", "latest"], "expect": "hex" },
+          { "method": "eth_gasPrice", "params": [], "expect": "hex" }
+        ],
+        "call": [
+          { "method": "eth_call", "params": [{ "to": "0x0000000000000000000000000000000000000000", "data": "0x" }, "latest"], "expect": "hex" },
+          { "method": "eth_estimateGas", "params": [{ "to": "0x0000000000000000000000000000000000000000" }], "expect": "hex" }
+        ],
+        "fees": [
+          { "method": "eth_maxPriorityFeePerGas", "params": [], "expect": "hex" },
+          { "method": "eth_feeHistory", "params": ["0x1", "latest", [50]], "expect": "object" }
+        ],
+        "tx": [
+          { "method": "eth_getTransactionByHash", "params": ["0x0000000000000000000000000000000000000000000000000000000000000001"], "expect": "nullable" },
+          { "method": "eth_getTransactionReceipt", "params": ["0x0000000000000000000000000000000000000000000000000000000000000001"], "expect": "nullable" }
+        ],
+        "getProof": [
+          { "method": "eth_getProof", "params": ["0x0000000000000000000000000000000000000000", [], "latest"], "expect": "object", "path": "accountProof" }
+        ],
+        "trace": [
+          { "method": "trace_call", "params": [{ "to": "0x0000000000000000000000000000000000000000" }, ["trace"], "latest"], "expect": "object" }
+        ],
+        "debug": [
+          { "method": "debug_traceCall", "params": [{ "to": "0x0000000000000000000000000000000000000000" }, "latest", { "tracer": "callTracer" }], "expect": "object" }
+        ],
+        "bundler": [
+          { "method": "eth_supportedEntryPoints", "params": [], "expect": "nonempty" }
+        ]
+      },
+      "ranges": {
+        "logsRange": { "method": "eth_getLogs", "ladder": [10, 100, 1000, 5000, 10000] }
+      },
+      "batch": true
+    },
+    "solana": {
+      "methods": {
+        "getVersion": "read",
+        "getSlot": "read",
+        "getLatestBlockhash": "read",
+        "getAccountInfo": "read",
+        "getMultipleAccounts": "read",
+        "getBalance": "read",
+        "getRecentPrioritizationFees": "fees",
+        "getSignaturesForAddress": "history",
+        "getTransaction": "history"
+      },
+      "probes": {
+        "read": [
+          { "method": "getVersion", "params": [], "expect": "object" },
+          { "method": "getSlot", "params": [], "expect": "number" },
+          { "method": "getLatestBlockhash", "params": [], "expect": "object", "path": "value.blockhash" },
+          { "method": "getAccountInfo", "params": ["11111111111111111111111111111111", { "encoding": "base64" }], "expect": "object", "path": "value" },
+          { "method": "getMultipleAccounts", "params": [["11111111111111111111111111111111"], { "encoding": "base64" }], "expect": "object", "path": "value" },
+          { "method": "getBalance", "params": ["11111111111111111111111111111111"], "expect": "object", "path": "value" }
+        ],
+        "fees": [
+          { "method": "getRecentPrioritizationFees", "params": [], "expect": "array" }
+        ],
+        "history": [
+          { "method": "getSignaturesForAddress", "params": ["Vote111111111111111111111111111111111111111", { "limit": 1 }], "expect": "array" }
+        ]
+      }
+    },
+    "ton": {
+      "methods": {
+        "getMasterchainInfo": "read",
+        "getAddressInformation": "read",
+        "getAddressBalance": "read",
+        "getExtendedAddressInformation": "read",
+        "getWalletInformation": "read",
+        "runGetMethod": "runGetMethod",
+        "getConfigParam": "fees",
+        "estimateFee": "fees",
+        "getTransactions": "history"
+      },
+      "probes": {
+        "read": [
+          { "method": "getMasterchainInfo", "params": {}, "expect": "object", "path": "last.seqno" },
+          { "method": "getAddressInformation", "params": { "address": "-1:3333333333333333333333333333333333333333333333333333333333333333" }, "expect": "object", "path": "state" },
+          { "method": "getAddressBalance", "params": { "address": "-1:3333333333333333333333333333333333333333333333333333333333333333" }, "expect": "any" }
+        ],
+        "runGetMethod": [
+          { "method": "runGetMethod", "params": { "address": "-1:3333333333333333333333333333333333333333333333333333333333333333", "method": "active_election_id", "stack": [] }, "expect": "object", "path": "exit_code" }
+        ],
+        "fees": [
+          { "method": "getConfigParam", "params": { "config_id": 21 }, "expect": "object" }
+        ],
+        "history": [
+          { "method": "getTransactions", "params": { "address": "-1:3333333333333333333333333333333333333333333333333333333333333333", "limit": 1 }, "expect": "array" }
+        ]
+      }
+    },
+    "sui-graphql": {
+      "methods": {
+        "graphql:chainIdentifier": "read",
+        "graphql:checkpoint": "read",
+        "graphql:object": "read",
+        "graphql:referenceGasPrice": "fees"
+      },
+      "probes": {
+        "read": [
+          { "graphql": "{ chainIdentifier checkpoint { sequenceNumber } }", "expect": "object", "path": "checkpoint.sequenceNumber" },
+          { "graphql": "{ object(address: \"0x6\") { version } }", "expect": "object", "path": "object.version" }
+        ],
+        "fees": [
+          { "graphql": "{ epoch { referenceGasPrice } }", "expect": "object", "path": "epoch.referenceGasPrice" }
+        ]
+      }
+    },
+    "bitcoin-rpc": {
+      "methods": {
+        "getblockchaininfo": "read",
+        "getblockcount": "read",
+        "getblockhash": "read",
+        "getmempoolinfo": "read",
+        "estimatesmartfee": "fees",
+        "getrawtransaction": "tx"
+      },
+      "probes": {
+        "read": [
+          { "method": "getblockchaininfo", "params": [], "expect": "object", "path": "blocks" },
+          { "method": "getblockcount", "params": [], "expect": "number" },
+          { "method": "getblockhash", "params": [0], "expect": "string" },
+          { "method": "getmempoolinfo", "params": [], "expect": "object" }
+        ],
+        "fees": [
+          { "method": "estimatesmartfee", "params": [6], "expect": "object" }
+        ],
+        "tx": [
+          { "method": "getrawtransaction", "params": ["a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d", true], "expect": "object", "path": "txid" }
+        ]
+      }
+    },
+    "esplora": {
+      "methods": {
+        "GET /blocks/tip/height": "read",
+        "GET /blocks/tip/hash": "read",
+        "GET /fee-estimates": "fees",
+        "GET /address/{address}": "read",
+        "GET /address/{address}/utxo": "utxo",
+        "GET /address/{address}/txs": "history",
+        "GET /tx/{txid}": "history"
+      },
+      "probes": {
+        "read": [
+          { "get": "/blocks/tip/height", "expect": "number" },
+          { "get": "/blocks/tip/hash", "expect": "string" },
+          { "get": "/address/{address}", "expect": "object", "path": "chain_stats" }
+        ],
+        "fees": [
+          { "get": "/fee-estimates", "expect": "object" }
+        ],
+        "utxo": [
+          { "get": "/address/{address}/utxo", "expect": "array" }
+        ],
+        "history": [
+          { "get": "/address/{address}/txs", "expect": "array" }
+        ]
+      }
+    }
+  }
+}

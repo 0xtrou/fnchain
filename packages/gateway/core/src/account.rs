@@ -20,6 +20,17 @@ pub struct ReserveRequest {
     /// AccountDO refuses a call that would take today's spend past it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub daily_limit_credits: Option<i64>,
+    /// How long the hold lasts, in ms. A job holds its credits until it ends;
+    /// a synchronous call keeps the AccountDO's default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub hold_ms: Option<i64>,
+    /// Do not use a free-call counter: pay in credits (a job too big for its monthly free call).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub no_free: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -29,6 +40,12 @@ pub struct ReserveReply {
     pub credits: i64,
     /// Balance after holding `credits`.
     pub remaining: i64,
+    /// The free counter that pays for this call (`monthly:<benefit>:<period>`, a draw's grant, ...).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub free_ref: Option<String>,
+    /// The account has the priority queue perk (picked, or won as a trial) now.
+    #[serde(default)]
+    pub priority: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -101,6 +118,8 @@ mod tests {
             reservation_id: "r".into(),
             credits: 5,
             remaining: 95,
+            free_ref: None,
+            priority: false,
         };
         assert_eq!(credits_after(&r, Settle::Commit), (5, 95));
         assert_eq!(credits_after(&r, Settle::Release), (0, 100));

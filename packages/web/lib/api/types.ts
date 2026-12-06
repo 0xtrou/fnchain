@@ -69,6 +69,17 @@ export type BillingState = {
   benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
   draws: DrawState;
   free_calls: { scope: string; remaining: number; until: string | null }[];
+  /** What the live benefits give beyond credits; null while the account service is updating. */
+  perks: Perks | null;
+};
+
+export type Perks = {
+  log_retention_days: number;
+  logs_export: boolean;
+  x402_plan_price: boolean;
+  sla_percent: number | null;
+  /** Benefit ids that are a service from the team, such as `dedicated_engineer`. */
+  services: string[];
 };
 
 export type Pull = {
@@ -331,6 +342,8 @@ export interface Backend {
   usageCalls(token: string, input: { limit: number; mode: KeyMode }): Promise<{ calls: UsageCall[] }>;
   logs(token: string, query: LogQuery): Promise<LogList>;
   logDetail(token: string, id: string): Promise<LogDetail>;
+  /** The whole year of logs as NDJSON (perk `logs_export`); the body streams, so it is passed on as it is. */
+  logsExport(token: string): Promise<Response>;
   // gateway (feedback Worker behind it), signed in
   feedbackTickets(token: string, query: TicketQuery): Promise<TicketList>;
   feedbackTicket(token: string, id: string): Promise<TicketThread>;

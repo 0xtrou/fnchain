@@ -17,6 +17,7 @@ Every command, flag and exit code: [docs/reference.md](docs/reference.md) (gener
 - **Changes need approval.** Creating, rolling or revoking keys, changing or removing connected apps, removing passkeys and payments file a request that the person approves on the website. The change then goes through once, exactly as asked. `--no-wait` and `--approval <id>` split this for scripts.
 - **Streaming.** `logs list --all`, `logs tail` and `call --batch` print results as they arrive (NDJSON with `--json`). `call --raw` streams the response body.
 - **Safe output.** Text from the server is stripped of terminal control characters before it is printed. Redirects are never followed, so a token only goes to the origin it is for.
+- **Local tools.** `salt create2`, `salt create3` and `vanity` mine contract-address salts on your machine, on every CPU core, free and with no sign-in ([ADR-040](../../governance/adrs/ADR-040-salt-and-vanity-tools-run-locally.md), [ADR-041](../../governance/adrs/ADR-041-every-gpu-tool-in-the-cli-listed-as-free.md)). They take a deployer address and an init code hash, never a key; every salt is re-checked before it is printed. `--json` prints the result, `--max-attempts` and `--timeout` bound the search. `zk prove` says the local prover is not released yet.
 - **Fast.** One bundled file with no runtime dependencies, about 80 KB, starting in about 50 ms under Node. One credential-store read per command. The public API list is cached on disk with ETag revalidation.
 
 ## Library

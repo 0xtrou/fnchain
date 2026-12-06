@@ -2,7 +2,7 @@
 
 <!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
-From `packages/pricing/*.json` (version `a3c2157c401b`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
+From `packages/pricing/*.json` (version `abb046789d32`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
 
 ## Plans
 
@@ -14,7 +14,7 @@ From `packages/pricing/*.json` (version `a3c2157c401b`). One credit is USD 0.01 
 | Draws / month | 1 | 3 | 10 |
 | Monthly guarantee | none | rare | epic |
 | Rate limit | 50 rps | 250 rps | 1000 rps |
-| Tiers | instant, light, document | instant, light, document, heavy, container, gpu | instant, light, document, heavy, container, gpu |
+| Tiers | instant, light, document | instant, light, document, heavy, container | instant, light, document, heavy, container |
 
 Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100 credits a month, 10 rps, tiers instant, light, document.
 
@@ -27,7 +27,7 @@ Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100 credits a month, 10 
 | Document | 0.02 |
 | Heavy | 0.05 |
 | Container | 0.5 |
-| GPU | quoted |
+| Local (CLI) | free (CLI) |
 
 ## Benefits
 
@@ -38,16 +38,16 @@ Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100 credits a month, 10 
 | TON payouts 10k | lite | not yet |
 | 2,000 zkLogin proofs | lite | not yet |
 | Tax report | lite | not yet |
-| Vanity address | lite | not yet |
+| +5% credits | lite | yes |
 | Rate limit ×2 | lite | yes |
 | Keep unused credits 3 months | lite | yes |
-| No agent markup | lite | not yet |
-| 30-day logs and retries | lite | not yet |
-| Merkle distribution | pro | not yet |
-| Priority queue | pro | not yet |
+| No agent markup | lite | yes |
+| Logs export | lite | yes |
+| Merkle distribution | pro | yes |
+| Priority queue | pro | yes |
 | White-label cards | pro | not yet |
-| Dedicated engineer | max | not yet |
-| 99.99% SLA | max | not yet |
+| Dedicated engineer | max | yes |
+| 99.99% SLA | max | yes |
 
 ## Draw odds
 

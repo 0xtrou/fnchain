@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 type Chain = 'evm' | 'solana' | 'ton' | 'sui' | 'bitcoin' | 'multi';
-type Runtime = 'worker' | 'browser-run' | 'queue-r2' | 'container' | 'external-gpu';
+type Runtime = 'worker' | 'browser-run' | 'queue-r2' | 'container' | 'local';
 
 interface Group {
   id: string;
@@ -35,6 +35,8 @@ interface Api {
   /** Credits per call as a decimal string ("0.001"), from the tier (ADR-029). `null` when quoted. */
   credits_per_call: string | null;
   versions?: Version[];
+  /** Tools that run in the CLI, free and not hosted (DEC-062, ADR-041). */
+  local?: { command: string; input: string; output: string; example: string };
 }
 
 // ADR-025: each major version is a product with its own tier and dates.
@@ -58,7 +60,7 @@ const src = join(root, 'apis.json');
 const out = join(root, 'README.md');
 const { groups, apis } = JSON.parse(readFileSync(src, 'utf8')) as Catalog;
 
-const RUNTIMES: ReadonlySet<string> = new Set(['worker', 'browser-run', 'queue-r2', 'container', 'external-gpu']);
+const RUNTIMES: ReadonlySet<string> = new Set(['worker', 'browser-run', 'queue-r2', 'container', 'local']);
 const CHAINS: ReadonlySet<string> = new Set(['evm', 'solana', 'ton', 'sui', 'bitcoin', 'multi']);
 
 const errors: string[] = [];
@@ -68,6 +70,13 @@ for (const a of apis) {
   ids.add(a.id);
   if (!groups.some((g) => g.id === a.group)) errors.push(`${a.id}: unknown group ${a.group}`);
   if (!RUNTIMES.has(a.runtime)) errors.push(`${a.id}: unknown runtime ${a.runtime}`);
+  if ((a.runtime === 'local') !== (a.local !== undefined)) errors.push(`${a.id}: runtime local and the local block go together`);
+  if (a.runtime === 'local' && (a.credit_tier !== 'local' || a.credits_per_call !== null || (a.versions ?? []).length > 0)) {
+    errors.push(`${a.id}: a local tool uses the local tier, has no credits and no hosted versions`);
+  }
+  if (a.runtime === 'local' && (!a.local?.command.startsWith('snapfzz ') || !a.local.input || !a.local.output || !a.local.example)) {
+    errors.push(`${a.id}: local needs command (snapfzz …), input, output and example`);
+  }
   if (!CHAINS.has(a.chain)) errors.push(`${a.id}: unknown chain ${a.chain}`);
   if (!a.endpoint.startsWith('POST /v1/')) errors.push(`${a.id}: endpoint must start with "POST /v1/"`);
   for (const k of ['volume', 'compute'] as const) {
@@ -129,8 +138,8 @@ Every planned functional API (input → output). [\`apis.json\`](./apis.json) is
 |---|---|
 | Volume | Estimated relative market call volume. 5 = billions of calls/month industry-wide, 1 = niche. A judgment, not a measurement. |
 | Compute | 1 <5 ms CPU · 2 5–100 ms · 3 0.1–5 s or large files · 4 seconds–minutes in a container · 5 needs GPU |
-| Credits | Credits per call from the tier table in [ADR-029](../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md); one credit is USD 0.01. GPU jobs are quoted per job. |
-| Runtime | \`worker\`, \`browser-run\`, \`queue-r2\`, \`container\`, \`external-gpu\` |
+| Credits | Credits per call from the tier table in [ADR-029](../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md); one credit is USD 0.01. Local tools run in the CLI and are free. |
+| Runtime | \`worker\`, \`browser-run\`, \`queue-r2\`, \`container\`, \`local\` (runs in the CLI, free) |
 | Deps | External services besides the Worker. \`LLM\` = at least 2 LLM providers. |
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
 | Versions | Live major versions and their status ([ADR-025](../../governance/adrs/ADR-025-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
@@ -150,7 +159,7 @@ groups.forEach((g, i) => {
     const deps = a.dependencies.join(', ') || '—';
     const hard = a.hard_to_copy ? `✅ ${cell(a.hard_to_copy)}` : '—';
     const vers = (a.versions ?? []).filter((v) => v.status !== 'sunset').map((v) => `v${v.major} ${v.status}`).join(', ') || '—';
-    md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name)} | ${a.chain} | ${cell(a.io)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? 'quoted'} | ${a.runtime} | ${deps} | ${hard} | ${vers} |\n`;
+    md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name)} | ${a.chain} | ${cell(a.io)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? (a.runtime === 'local' ? 'free (CLI)' : 'quoted')} | ${a.runtime} | ${deps} | ${hard} | ${vers} |\n`;
   }
   md += '\n';
 });

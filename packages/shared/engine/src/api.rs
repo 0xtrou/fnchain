@@ -10,6 +10,7 @@
 //! ```
 
 use crate::ctx::Ctx;
+use crate::job::{JobHooks, JobIo, JobPlan, MemIo};
 use futures::future::LocalBoxFuture;
 use schemars::JsonSchema;
 use serde::Serialize;
@@ -19,6 +20,7 @@ use snapfzz_shared_core::spec::{ApiSpec, Example, parse_semver, schema_of};
 use snapfzz_shared_core::{ApiError, ErrorDef, codes};
 use std::future::Future;
 use std::marker::PhantomData;
+use std::rc::Rc;
 
 pub(crate) type Erased =
     Box<dyn Fn(Value, Ctx) -> LocalBoxFuture<'static, Result<Value, ApiError>>>;
@@ -35,6 +37,7 @@ pub struct Api {
     pub(crate) vectors: &'static str,
     pub(crate) schemas: fn() -> (Value, Value),
     pub(crate) handler: Erased,
+    pub(crate) job: Option<JobHooks>,
 }
 
 impl std::fmt::Debug for Api {
@@ -96,6 +99,35 @@ impl Api {
             output_schema,
             examples,
             errors: self.errors.clone(),
+        }
+    }
+
+    /// A job API runs in the queue consumer (`runtime: queue-r2`).
+    pub fn is_job(&self) -> bool {
+        self.job.is_some()
+    }
+
+    /// Check a job's input without running it: its shape and size limits.
+    pub fn job_validate(&self, input: &Value) -> Result<JobPlan, ApiError> {
+        match &self.job {
+            Some(j) => (j.validate)(input),
+            None => Err(ApiError::of(&codes::API_NOT_AVAILABLE)),
+        }
+    }
+
+    /// Run a job with the given I/O: validate, then run. The answer is the summary.
+    pub async fn job_run(
+        &self,
+        input: Value,
+        ctx: Ctx,
+        io: Rc<dyn JobIo>,
+    ) -> Result<Value, ApiError> {
+        match &self.job {
+            Some(j) => {
+                (j.validate)(&input)?;
+                (j.run)(input, ctx, io).await
+            }
+            None => Err(ApiError::of(&codes::API_NOT_AVAILABLE)),
         }
     }
 
@@ -172,6 +204,39 @@ where
         }))
     }
 
+    /// A job API: `validate` runs at submit time, `run` in the queue consumer.
+    /// The synchronous handler (golden vectors, docs examples) runs the same
+    /// code against in-memory I/O and answers with the summary.
+    pub fn job<F, Fut>(self, validate: fn(&I) -> Result<JobPlan, ApiError>, run: F) -> Api
+    where
+        F: Fn(I, Ctx, Rc<dyn JobIo>) -> Fut + 'static,
+        Fut: Future<Output = Result<O, ApiError>> + 'static,
+    {
+        let run = Rc::new(run);
+        let for_handler = run.clone();
+        let mut api = self.finish(Box::new(move |input, ctx| match decode::<I>(input) {
+            Ok(i) => match validate(&i) {
+                Ok(_) => {
+                    let fut = for_handler(i, ctx, Rc::new(MemIo::new()));
+                    Box::pin(async move { fut.await.and_then(encode) })
+                }
+                Err(e) => Box::pin(async move { Err(e) }),
+            },
+            Err(e) => Box::pin(async move { Err(e) }),
+        }));
+        api.job = Some(JobHooks {
+            validate: Box::new(move |v| validate(&decode::<I>(v.clone())?)),
+            run: Box::new(move |input, ctx, io| match decode::<I>(input) {
+                Ok(i) => {
+                    let fut = run(i, ctx, io);
+                    Box::pin(async move { fut.await.and_then(encode) })
+                }
+                Err(e) => Box::pin(async move { Err(e) }),
+            }),
+        });
+        api
+    }
+
     fn finish(self, handler: Erased) -> Api {
         Api {
             id: self.id,
@@ -183,6 +248,7 @@ where
             vectors: self.vectors,
             schemas: || (schema_of::<I>(), schema_of::<O>()),
             handler,
+            job: None,
         }
     }
 }

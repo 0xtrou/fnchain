@@ -16,7 +16,7 @@ const iconFor: Record<string, string> = {
   rate_x2_14d: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
   tax_report_1: "M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5",
   credits_pct_50: "M6 4h12l3 5-9 11L3 9l3-5ZM3 9h18M12 20 9 9l3-5 3 5-3 11",
-  vanity_medium: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0",
+  credits_bonus_25_month: "M6 4h12l3 5-9 11L3 9l3-5ZM3 9h18M12 20 9 9l3-5 3 5-3 11",
   merkle_1: "M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0",
   priority_30d: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z",
   half_next_month: "M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8Z",

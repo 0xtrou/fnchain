@@ -38,7 +38,15 @@ pub struct CallPlan<'a> {
     /// Price of the tier before benefits, in millicredits.
     pub list_credits: i64,
     pub binding: String,
+    /// A job API (`queue-r2`): the call is submitted to the jobs Worker, which answers `202`.
+    pub queued: bool,
 }
+
+/// How long the credits of a job stay held (the AccountDO alarm frees them after that).
+pub const JOB_HOLD_MS: i64 = 2 * 3_600_000;
+
+/// Binding of the jobs Worker, which serves every API with runtime `queue-r2`.
+pub const JOBS_BINDING: &str = "JOBS";
 
 /// Steps 3 and 4: resolve the version (`Snapfzz-Version`, today's date from the
 /// clock) and price it from the version's credit tier.
@@ -49,7 +57,15 @@ pub fn plan<'a>(
     today: &str,
 ) -> Result<CallPlan<'a>, ApiError> {
     let api = matched.api;
-    if api.is_job() {
+    if api.is_local() {
+        let command = api.local.as_ref().map_or("the CLI", |l| l.command.as_str());
+        return Err(ApiError::new(
+            &codes::LOCAL_TOOL,
+            format!("{} runs in the CLI, free: `{command}`.", api.id),
+        ));
+    }
+    let queued = api.is_job() && api.runtime == "queue-r2";
+    if api.is_job() && !queued {
         return Err(ApiError::new(
             &codes::API_NOT_AVAILABLE,
             format!(
@@ -65,14 +81,18 @@ pub fn plan<'a>(
             format!("{}@{} has no fixed price.", api.id, version.major),
         )
     })?;
-    let binding =
-        binding_for(matched.domain()).ok_or_else(|| ApiError::of(&codes::ROUTE_NOT_FOUND))?;
+    let binding = if queued {
+        JOBS_BINDING.to_string()
+    } else {
+        binding_for(matched.domain()).ok_or_else(|| ApiError::of(&codes::ROUTE_NOT_FOUND))?
+    };
     Ok(CallPlan {
         api,
         version,
         tier: &version.credit_tier,
         list_credits,
         binding,
+        queued,
     })
 }
 
@@ -97,9 +117,15 @@ mod tests {
         {"id": "multi.format", "endpoint": "POST /v1/util/format", "chain": "multi", "group": "tx",
          "runtime": "worker", "credit_tier": "instant",
          "versions": [{"major": 1, "status": "stable", "credit_tier": "instant", "released_at": "2026-06-01"}]},
-        {"id": "evm.deploy.verify", "endpoint": "POST /v1/evm/deploy/verify (job)", "chain": "evm", "group": "tx",
+        {"id": "evm.create2.salt", "endpoint": "POST /v1/evm/create2/salt", "chain": "evm", "group": "tx",
+         "runtime": "local", "credit_tier": "local", "credits_per_call": null,
+         "local": {"command": "snapfzz salt create2", "input": "i", "output": "o", "example": "e"}},
+                {"id": "evm.deploy.verify", "endpoint": "POST /v1/evm/deploy/verify (job)", "chain": "evm", "group": "tx",
          "runtime": "container", "credit_tier": "heavy",
-         "versions": [{"major": 1, "status": "stable", "credit_tier": "heavy", "released_at": "2026-06-01"}]}
+         "versions": [{"major": 1, "status": "stable", "credit_tier": "heavy", "released_at": "2026-06-01"}]},
+        {"id": "evm.merkle.distribution", "endpoint": "POST /v1/evm/merkle/distribution (job)", "chain": "evm", "group": "tx",
+         "runtime": "queue-r2", "credit_tier": "heavy",
+         "versions": [{"major": 1, "status": "beta", "credit_tier": "heavy", "released_at": "2026-06-01"}]}
       ]}"#;
 
     fn run(
@@ -112,6 +138,16 @@ mod tests {
         let m = route(&cat, method, path)?;
         let p = plan(m, Pricing::get(), header, today)?;
         Ok((p.api.id.clone(), p.version.major, p.list_credits, p.binding))
+    }
+
+    #[test]
+    fn local_tools_are_never_priced_or_routed() {
+        let err = run("POST", "/v1/evm/create2/salt", None, "2026-12-05").unwrap_err();
+        assert_eq!(err.code(), "local_tool");
+        assert!(
+            format!("{err:?}").contains("snapfzz salt create2"),
+            "{err:?}"
+        );
     }
 
     #[test]
@@ -173,6 +209,18 @@ mod tests {
                 .code(),
             "api_not_available"
         );
+    }
+
+    #[test]
+    fn a_queue_r2_api_is_submitted_to_the_jobs_worker() {
+        let cat = Catalog::parse(CATALOG).unwrap();
+        let m = route(&cat, "POST", "/v1/evm/merkle/distribution").unwrap();
+        let p = plan(m, Pricing::get(), None, "2026-12-05").unwrap();
+        assert_eq!((p.binding.as_str(), p.queued), ("JOBS", true));
+        assert_eq!(p.list_credits, Pricing::get().tier_mc("heavy").unwrap());
+        // A container job is still not served.
+        let m = route(&cat, "POST", "/v1/evm/deploy/verify").unwrap();
+        assert!(!plan(m, Pricing::get(), None, "2026-12-05").is_ok());
     }
 
     #[test]
