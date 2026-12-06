@@ -109,6 +109,11 @@ function rustFiles(dir: string, acc: string[] = []): string[] {
 
 /** The AccountDO's own SQLite (one per account) is not D1: its tables come from do_account.rs. */
 const DO_FILE = 'packages/billing/workers/account/src/do_account.rs';
+/** The AccountDO's other files (`do_account/*.rs`) share its SQLite. */
+const DO_DIR = 'packages/billing/workers/account/src/do_account/';
+/** D1 tables the AccountDO also writes; statements naming them run on D1. */
+const DO_D1_TABLES = /\b(credit_ledger|jackpot_pot|jackpot_spin)\b/;
+const inDo = (file: string) => file === DO_FILE || file.startsWith(DO_DIR);
 
 /**
  * Statements built from parts at run time, so they have no single text to explain. Each is covered by
@@ -237,7 +242,7 @@ function main(): void {
   const rows: Row[] = [];
   for (const stmt of stmts) {
     if (/^CREATE\b/.test(stmt.sql)) continue;
-    const scope = stmt.file === DO_FILE && !/credit_ledger/.test(stmt.sql) ? 'do' : 'd1';
+    const scope = inDo(stmt.file) && !DO_D1_TABLES.test(stmt.sql) ? 'do' : 'd1';
     if (/\{\w+\}/.test(stmt.sql)) {
       if (DYNAMIC.some((d) => stmt.sql.includes(d.match))) continue;
       rows.push({ stmt, plan: [], problems: [`unresolved placeholder in ${stmt.sql.slice(0, 80)}`], scope });

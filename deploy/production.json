@@ -209,7 +209,8 @@
       },
       "secrets": [
         "INTERNAL_SECRET",
-        "SNAPFZZ_ADMIN_TOKEN"
+        "SNAPFZZ_ADMIN_TOKEN",
+        "CLIENT_IP_SECRET"
       ],
       "provided": [
         "ODOO_WEBHOOK_SECRET"
@@ -309,7 +310,8 @@
       "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com"
     },
     "secrets": [
-      "SECURITY_INGEST_SECRET"
+      "SECURITY_INGEST_SECRET",
+      "CLIENT_IP_SECRET"
     ]
   }
 }

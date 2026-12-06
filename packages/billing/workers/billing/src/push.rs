@@ -55,7 +55,31 @@ pub async fn do_call(
     if (200..300).contains(&status) {
         Ok(v)
     } else {
-        Err(edge::remote_error(status, &v))
+        Err(do_error(status, &v))
+    }
+}
+
+/// An AccountDO error: billing's own codes (such as `jackpot.cooldown`) are kept
+/// with their details (MEM-034); platform codes go through the shared registry.
+fn do_error(status: u16, v: &Value) -> ApiError {
+    let code = v
+        .pointer("/error/code")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let base = edge::remote_error(status, v);
+    match snapfzz_billing_core::errors::ALL
+        .iter()
+        .find(|d| d.code == code)
+    {
+        Some(def) => {
+            let mut e = ApiError::new(def, base.message.clone());
+            e.extra = base.extra;
+            if let Some(f) = v.pointer("/error/field").and_then(Value::as_str) {
+                e = e.with_field(f);
+            }
+            e
+        }
+        None => base,
     }
 }
 
@@ -129,6 +153,8 @@ pub struct Who {
     pub email: String,
     /// The CLI connection, when the request came from the Snapfzz CLI (ADR-036).
     pub cli_grant: Option<String>,
+    /// Identity says the email address was verified (the free jackpot needs it).
+    pub email_verified: bool,
 }
 
 #[derive(Deserialize)]
@@ -141,6 +167,8 @@ struct AccountBody {
 struct AccountJson {
     id: String,
     email: String,
+    #[serde(default)]
+    email_verified: bool,
 }
 #[derive(Deserialize, Default)]
 struct AuthJson {
@@ -182,6 +210,7 @@ pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
         id: b.account.id,
         email: b.account.email,
         cli_grant,
+        email_verified: b.account.email_verified,
     })
 }
 

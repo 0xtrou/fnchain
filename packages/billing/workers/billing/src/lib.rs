@@ -1,6 +1,7 @@
-//! `snapfzz-billing-billing`: plans, checkout, payment webhooks, draws, benefits,
-//! pay links and the admin API for Odoo. `AccountDO` runs in its own Worker,
-//! `snapfzz-billing-account` (ADR-028); this Worker binds it by `script_name`.
+//! `snapfzz-billing-billing`: plans, checkout, payment webhooks, draws, the free
+//! jackpot, benefits, pay links and the admin API for Odoo. `AccountDO` runs in
+//! its own Worker, `snapfzz-billing-account` (ADR-028); this Worker binds it by
+//! `script_name`.
 //!
 //! One Worker serves the dashboard endpoints (`console-api.md` §4), the admin
 //! API and webhooks (§7), and the internal passthrough to `AccountDO`
@@ -11,6 +12,7 @@ mod checkout;
 mod dev;
 mod draws;
 mod fulfil;
+mod jackpot;
 mod odoo;
 mod pay;
 mod provider;
@@ -97,6 +99,10 @@ async fn route(
             200,
             &pricing_view(snapfzz_shared_core::pricing::Pricing::get(), edge::now_ms()),
         ),
+        // The free jackpot (DEC-070): public status, and spins from a website
+        // session or the Snapfzz CLI.
+        (Method::Get, ["v1", "jackpot"]) => ok(rid, 200, &jackpot::status(req, env).await?),
+        (Method::Post, ["v1", "jackpot", "spin"]) => ok(rid, 200, &jackpot::spin(req, env).await?),
         (Method::Get, ["v1", "pay", token]) => ok(rid, 200, &pay::info(env, token).await?),
         (Method::Post, ["v1", "pay", token, "checkout"]) => {
             ok(rid, 200, &pay::checkout(env, token).await?)

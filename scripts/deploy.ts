@@ -173,7 +173,7 @@ function existingSecrets(name: string): Set<string> {
   }
 }
 
-const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER', 'SECURITY_INGEST_SECRET'];
+const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER', 'SECURITY_INGEST_SECRET', 'CLIENT_IP_SECRET'];
 const gen = () => randomBytes(32).toString('base64url');
 
 /** Platform secrets that at least one deployed Worker already has. */

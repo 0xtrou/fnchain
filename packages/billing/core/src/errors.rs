@@ -66,4 +66,32 @@ snapfzz_shared_core::errors! {
         title: "Order cannot be paid",
         description: "The order is already paid, failed or expired.",
         fix: "Start a new checkout.";
+    JACKPOT_COOLDOWN = "jackpot.cooldown", RateLimited, retryable: true, since: "0.1.4",
+        title: "Too soon for another spin",
+        description: "An account spins the free jackpot at most once every two hours (`cooldown_minutes` in `packages/pricing/jackpot.json`). The limit is shared by the website and the CLI. `next_spin_at` and `retry_after_s` say when the next spin is allowed.",
+        fix: "Spin again at `next_spin_at`. `GET /v1/jackpot` shows it too.";
+    JACKPOT_DAILY_LIMIT = "jackpot.daily_limit", RateLimited, retryable: true, since: "0.1.4",
+        title: "No spins left today",
+        description: "An account has two free jackpot spins per UTC day (`daily_spins`), shared by the website and the CLI.",
+        fix: "Spin again at `next_spin_at` (after 00:00 UTC and the two-hour wait).";
+    JACKPOT_POT_EMPTY = "jackpot.pot_empty", Gone, retryable: false, since: "0.1.4",
+        title: "This jackpot pot is empty",
+        description: "Every credit in this pot has been won. People spin from the human pot on the website; agents spin from the agent pot with the Snapfzz CLI. The pots do not refill. The failed spin costs nothing and does not use a spin.",
+        fix: "Check `GET /v1/jackpot` for the other pot or a new jackpot.";
+    JACKPOT_CLOSED = "jackpot.closed", Gone, retryable: false, since: "0.1.4",
+        title: "The jackpot is not running",
+        description: "Spins are taken between `starts_at` and `ends_at` of the jackpot config. Outside that window no spin is taken and none is used.",
+        fix: "Check `GET /v1/jackpot` for when it runs.";
+    JACKPOT_EMAIL_NOT_VERIFIED = "jackpot.email_not_verified", Forbidden, retryable: false, since: "0.1.4",
+        title: "Verify your email to spin",
+        description: "Only accounts with a verified email address can spin the free jackpot.",
+        fix: "Sign in with an email link, or with Google, Apple or X using a verified email.";
+    JACKPOT_IP_LIMIT = "jackpot.ip_limit", RateLimited, retryable: true, since: "0.1.4",
+        title: "Too many spins from this network today",
+        description: "The free jackpot takes a few spins per IP address per UTC day across all accounts (`ip_daily_spins`). The failed spin costs nothing and does not use a spin.",
+        fix: "Spin again after 00:00 UTC (see `retry_after_s`), or from your own network.";
+    JACKPOT_WRONG_CHANNEL = "jackpot.wrong_channel", Forbidden, retryable: false, since: "0.1.4",
+        title: "Spin from the website or the Snapfzz CLI",
+        description: "People spin the human pot from a signed-in website session; agents spin the agent pot from the Snapfzz CLI signed in with `snapfzz auth login`. API keys, test keys and other connected apps cannot spin, and a `pot` in the body must match the channel.",
+        fix: "Use the website, or run `snapfzz jackpot spin` after `snapfzz auth login`.";
 }

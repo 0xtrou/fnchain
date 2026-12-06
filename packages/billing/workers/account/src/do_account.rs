@@ -7,7 +7,8 @@
 //! - `account`: the balance, settings and free counters as one JSON row;
 //! - `reservation`: one row per open reservation (the spend, to put it back);
 //! - `grant_ref`: refs of grants already applied (idempotency);
-//! - `usage_hour`: credits and calls per hour, flushed to the D1 ledger by the alarm.
+//! - `usage_hour`: credits and calls per hour, flushed to the D1 ledger by the alarm;
+//! - `jackpot_log`: this account's free jackpot spins (`do_account/jackpot.rs`, DEC-070).
 
 use crate::DOMAIN;
 use serde::Deserialize;
@@ -33,6 +34,8 @@ use worker::{
     DurableObject, Env, Method, Request, Response, SqlStorage, SqlStorageValue, State,
     durable_object,
 };
+
+mod jackpot;
 
 /// Usage rows are written to D1 this long after the last call.
 const FLUSH_DELAY_MS: i64 = 10_000;
@@ -103,6 +106,11 @@ impl AccountDO {
             // parsing every open reservation on every call.
             "CREATE TABLE IF NOT EXISTS reservation_hold (id TEXT PRIMARY KEY, key_id TEXT NOT NULL, credits INTEGER NOT NULL)",
             "CREATE INDEX IF NOT EXISTS reservation_hold_key ON reservation_hold(key_id, credits)",
+            // Free jackpot spins of this account (DEC-070): `status` is pending or won.
+            "CREATE TABLE IF NOT EXISTS jackpot_log (id TEXT PRIMARY KEY, key TEXT NOT NULL UNIQUE, at INTEGER NOT NULL, \
+             status TEXT NOT NULL, json TEXT NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS jackpot_log_at ON jackpot_log(at)",
+            "CREATE INDEX IF NOT EXISTS jackpot_log_status ON jackpot_log(status)",
         ] {
             self.exec(q, vec![])?;
         }
@@ -400,6 +408,12 @@ impl AccountDO {
     async fn grant(&self, req: &mut Request, now: i64) -> ApiResult<Value> {
         let g: Grant = edge::read_json(req).await?;
         let (_, test) = self.identity(Some(req));
+        self.apply_grant(g, test, now)
+    }
+
+    /// Apply a grant once per `ref`. No await between the ref check and the
+    /// save, so two calls with the same ref cannot both apply it.
+    fn apply_grant(&self, g: Grant, test: bool, now: i64) -> ApiResult<Value> {
         let bucket = Bucket::parse(&g.bucket)
             .ok_or_else(|| ApiError::of(&INVALID_GRANT).with_field("bucket"))?;
         if g.ref_.is_empty() || (g.delta == 0 && g.renew.is_none()) {
@@ -456,6 +470,8 @@ impl AccountDO {
             (Method::Post, "grant") => self.grant(req, now).await,
             (Method::Post, "settings") => self.settings(req, now).await,
             (Method::Get, "state") => self.state(req, now).await,
+            (Method::Post, "jackpot-spin") => self.jackpot_spin(req, now).await,
+            (Method::Get, "jackpot-state") => self.jackpot_state(req, now).await,
             _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
         }
     }
