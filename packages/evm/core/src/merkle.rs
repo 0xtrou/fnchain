@@ -157,8 +157,17 @@ fn validate(i: &MerkleInput) -> ApiResult<JobPlan> {
                 )
                 .with_field("rows"));
             }
+            // Inline rows are checked whole at submit, so a mistake costs nothing and waits for nothing.
+            let mut seen = std::collections::BTreeSet::new();
             for (n, r) in rows.iter().enumerate() {
-                parse_row(&format!("rows[{n}]"), &r.address, &r.amount)?;
+                let (a, _) = parse_row(&format!("rows[{n}]"), &r.address, &r.amount)?;
+                if !seen.insert(a) {
+                    return Err(ApiError::new(
+                        &errors::DUPLICATE_RECIPIENT,
+                        format!("{} appears more than once.", a.to_checksum(None)),
+                    )
+                    .with_field(format!("rows[{n}]")));
+                }
             }
             Ok(JobPlan {
                 units: rows.len() as i64,
