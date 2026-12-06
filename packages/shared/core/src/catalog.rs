@@ -439,7 +439,7 @@ mod tests {
         )
         .unwrap();
         assert_eq!(v.host, Some(Host::Vps));
-        assert!(serde_json::from_str::<ApiVersion>(&r#"{"major":1,"status":"stable","credit_tier":"instant","released_at":"2026-01-01","deprecated_at":null,"sunset_at":null,"host":"mars"}"#).is_err());
+        assert!(serde_json::from_str::<ApiVersion>(r#"{"major":1,"status":"stable","credit_tier":"instant","released_at":"2026-01-01","deprecated_at":null,"sunset_at":null,"host":"mars"}"#).is_err());
         let plain = serde_json::to_string(&v_without_host()).unwrap();
         assert!(
             !plain.contains("host"),
