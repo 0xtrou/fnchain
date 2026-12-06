@@ -84,6 +84,25 @@ export default async function HomePage() {
           </Link>
         </div>
         <InstallPrompt />
+        <div className="hero-demo">
+          <AgentDemo
+            prompt="What does this USDC transaction do? 0x02f8b0…"
+            server="snapfzz"
+            toolCalls={[
+              { name: "list_resources", args: 'query: "decode a transaction"', result: "evm.tx (top match)" },
+              { name: "invoke_resource_action", args: 'resource: "evm.tx", action: "decode", payload: {…}', result: `200 · ${decodeCredits} credits` },
+            ]}
+            api="evm.tx.decode"
+            credits={decodeCredits}
+            summary={demoSummary}
+            note="Decoded without an ABI. ERC-20 calls are recognized. Nothing is signed or sent."
+            headers={headers}
+            reply={demoReply}
+          />
+          <p className="muted hero-demo-note">
+            Works with Claude, Claude Code, ChatGPT, Codex, Grok Build, VS Code, Gemini CLI, Goose and other MCP clients.
+          </p>
+        </div>
       </section>
 
       <section className="wrap" style={{ paddingBottom: 96, display: "flex", flexDirection: "column", gap: 20 }}>
@@ -165,26 +184,6 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-      </section>
-
-      <section className="wrap" style={{ paddingBottom: 96 }}>
-        <AgentDemo
-          prompt="What does this USDC transaction do? 0x02f8b0…"
-          server="snapfzz"
-          toolCalls={[
-            { name: "list_resources", args: 'query: "decode a transaction"', result: "evm.tx (top match)" },
-            { name: "invoke_resource_action", args: 'resource: "evm.tx", action: "decode", payload: {…}', result: `200 · ${decodeCredits} credits` },
-          ]}
-          api="evm.tx.decode"
-          credits={decodeCredits}
-          summary={demoSummary}
-          note="Decoded without an ABI. ERC-20 calls are recognized. Nothing is signed or sent."
-          headers={headers}
-          reply={demoReply}
-        />
-        <p className="muted" style={{ margin: "20px 0 0", textAlign: "center", fontSize: 14 }}>
-          Works with Claude, Claude Code, ChatGPT, Codex, Grok Build, VS Code, Gemini CLI, Goose and other MCP clients.
-        </p>
       </section>
 
       <ChainsSection />

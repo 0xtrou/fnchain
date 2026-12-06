@@ -255,3 +255,5 @@ body:has(.docs-wrap) .site-nav .wrap { max-width: 1400px; }
 .tbl-wrap .tbl tr:last-child td { border-bottom: 0; }
 .sub-h { font-size: 14px; font-weight: 600; margin-top: 4px; }
 @media (max-width: 760px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.hero-demo { width: 100%; margin-top: 32px; text-align: left; }
+.hero-demo-note { margin: 20px 0 0; text-align: center; font-size: 14px; }
