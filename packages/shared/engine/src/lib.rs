@@ -18,7 +18,7 @@ mod ctx;
 mod verify;
 
 pub use api::{Api, ApiBuilder};
-pub use ctx::{Ctx, NoRpc, Recorded, Rpc};
+pub use ctx::{Ctx, NoRpc, NoTools, Recorded, RecordedTools, Rpc, Tools};
 pub use verify::{VectorFailure, verify_vectors};
 
 use serde_json::Value;

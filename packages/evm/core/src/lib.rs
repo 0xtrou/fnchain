@@ -22,6 +22,14 @@ pub mod storage;
 pub mod tx;
 pub mod units;
 pub mod util;
+// evm container APIs (compile, decompile, source.verify, storage.diff)
+pub mod bytecode;
+pub mod compile;
+pub mod decompile;
+pub mod flow;
+pub mod source_verify;
+pub mod storage_diff;
+pub mod toolchain;
 
 use snapfzz_shared_engine::Engine;
 
@@ -37,6 +45,11 @@ pub fn engine() -> Engine {
         .api(amm::quote_v1())
         .api(liquidation::price_v1())
         .api(hook::salt_v1())
+        // evm container APIs (compile, decompile, source.verify, storage.diff)
+        .api(compile::compile_v1())
+        .api(decompile::decompile_v1())
+        .api(source_verify::verify_v1())
+        .api(storage_diff::diff_v1())
         .build()
 }
 
@@ -47,7 +60,7 @@ mod tests {
     #[test]
     fn engine_builds_and_vectors_hold() {
         let e = super::engine();
-        assert_eq!(e.apis().count(), 9, "an API failed to register");
+        assert_eq!(e.apis().count(), 13, "an API failed to register");
         let failures = verify_vectors(&e);
         assert!(
             failures.is_empty(),

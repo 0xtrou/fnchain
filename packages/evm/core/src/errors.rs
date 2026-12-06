@@ -83,6 +83,39 @@ snapfzz_shared_core::errors! {
         title: "Position is not valid",
         description: "Collateral, debt or a threshold is zero or out of range, so no liquidation price exists.",
         fix: "Send non-zero collateral and debt, and a liquidation threshold between 1 and 10000 basis points.";
+    // evm container APIs (compile, decompile, source.verify, storage.diff)
+    UNSUPPORTED_COMPILER = "evm.unsupported_compiler", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Compiler version is not available",
+        description: "Compilers are fixed when the toolchain image is built; a version that is not in the image cannot be used. The error lists the versions that are.",
+        fix: "Send `compiler_version` as one of the versions in the `supported` property, for example \"0.8.28\".";
+    COMPILATION_FAILED = "evm.compilation_failed", InvalidInput, retryable: false, since: "0.1.0",
+        title: "The compiler reported errors in the sources",
+        description: "The sources do not compile with the chosen compiler version and settings: a syntax or type error, a missing import, or a feature the version does not have. The `errors` property holds the compiler's messages with their locations.",
+        fix: "Fix the errors listed in `errors`, include every imported file in `sources`, and pick the compiler version the sources were written for.";
+    COMPILE_TIMEOUT = "evm.source.compile_timeout", JobFailed, retryable: false, since: "0.1.0",
+        title: "Compilation took too long",
+        description: "The compiler did not finish within 20 seconds, so it was stopped. Very large projects and the Yul IR pipeline (`via_ir`) can exceed this.",
+        fix: "Send fewer or smaller files, turn `via_ir` off, or compile with the optimizer off.";
+    COMPILE_OUTPUT_TOO_LARGE = "evm.source.compile_output_too_large", JobFailed, retryable: false, since: "0.1.0",
+        title: "Compiler output is too large",
+        description: "The compiler produced more than 16 MiB of output, which is more than one response can carry.",
+        fix: "Compile fewer contracts in one request.";
+    CONTRACT_NOT_FOUND = "evm.contract_not_found", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Contract is not in the compiler output",
+        description: "No deployable contract has this name in the compiled sources. Interfaces and abstract contracts have no bytecode. A name that exists in several files is ambiguous.",
+        fix: "Send the contract name as `Name`, or as `path/File.sol:Name` when two files declare the same name.";
+    NO_CODE_AT_ADDRESS = "evm.no_code_at_address", InvalidInput, retryable: false, since: "0.1.0",
+        title: "No contract code at this address",
+        description: "The node returned empty code for the address: it is an account without code, a contract that was destroyed, or the wrong network.",
+        fix: "Check the address and the `network`. Send `bytecode` instead if you have the runtime code.";
+    BYTECODE_TOO_LARGE = "evm.bytecode_too_large", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Bytecode is too large",
+        description: "Runtime bytecode is at most 49,152 bytes (twice the EIP-170 limit of 24,576, for init code and future limits). The input is empty or larger.",
+        fix: "Send the runtime bytecode of one contract, as returned by eth_getCode.";
+    INVALID_STORAGE_LAYOUT = "evm.invalid_storage_layout", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Storage layout is not valid",
+        description: "The value is not a solc `storageLayout` object: it needs `storage` (a list of variables with `label`, `slot`, `offset` and `type`) and `types`. Slots and offsets are decimal strings or numbers, and every variable's type must be in `types`.",
+        fix: "Send the `storageLayout` from the solc output for each version, or the `storage_layout` field of an `evm.source.compile` result.";
 }
 
 #[cfg(test)]

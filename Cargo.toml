@@ -4,6 +4,7 @@ members = [
   "packages/shared/*",
   "packages/*/core",
   "packages/*/workers/*",
+  "packages/*/containers/*",
   "packages/docs/generator",
   "packages/security/edge",
 

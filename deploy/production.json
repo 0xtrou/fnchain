@@ -67,7 +67,8 @@
       "dir": "packages/evm/workers/chain",
       "domains": [],
       "vars": {
-        "ENVIRONMENT": "production"
+        "ENVIRONMENT": "production",
+        "EVM_CONTAINERS_ORIGIN": "https://containers.snapfzz.com"
       },
       "secrets": [
         "INTERNAL_SECRET"
