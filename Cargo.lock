@@ -4215,7 +4215,6 @@ dependencies = [
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
  "snapfzz-shared-engine",
- "snapfzz-util-core",
  "worker",
 ]
 

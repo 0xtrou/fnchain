@@ -19,3 +19,9 @@ The `viz` group (PnL card, chart, money-flow diagram, launch card) and three doc
 ## Consequences
 - Worker size (MEM-043): about 5.6 MB wasm (1.9 MB gzip) for `util` and 3.0 MB (1.1 MB gzip) for `solana`, far under the 64 MiB limit; first request about 40 ms. A 1x PNG takes about 110 to 270 ms of CPU, 2x about twice that; SVG takes under 10 ms.
 - Changing a layout changes the digests; that is a deliberate vector refresh, and each refresh is reviewed as images.
+
+## Where PNG and PDF run (proposal, with ADR-045)
+Measured CPU per call (MEM-043): SVG 5 to 10 ms, PDF 12 to 100 ms, PNG 110 to 270 ms. Production is on the Workers Free plan (10 ms CPU), and the founder keeps it, so the heavy formats go to the VPS engine host (ADR-045). The same engine code runs there natively and gives the same bytes.
+- `multi.flow.render` (default `svg`) and the SVG output of chart, PnL card and launch card are cheap and stay in the Worker.
+- PNG, the three PDFs and the statement job are heavy. The catalog `host` flag is per version, not per input, so it cannot split one API by `format`. Proposal: the domain Worker serves `format: svg` itself; for `format: png` it forwards the same signed call to the engine host and returns its answer, so the Worker needs no rasterizer and shrinks by about 1.3 MB gzip. The three PDF APIs and the statement job are marked `host: vps` as a whole.
+- The renderer stays in the util and solana engines; no separate container is written.
