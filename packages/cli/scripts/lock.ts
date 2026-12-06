@@ -14,7 +14,14 @@ const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { ve
 
 export const current = (): Lock => lockOf(registry().commands, pkg.version);
 export const released = (): Lock | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Lock) : null);
-export const write = (l: Lock) => writeFileSync(file, `${JSON.stringify(l, null, 2)}\n`);
+// One command per line keeps the file short (the repo allows no file of 1,000 lines or more)
+// and each command's change on one diff line.
+export const format = (l: Lock): string => {
+  const names = Object.keys(l.commands).sort();
+  const rows = names.map((n, i) => `    ${JSON.stringify(n)}: ${JSON.stringify(l.commands[n])}${i < names.length - 1 ? "," : ""}`);
+  return `{\n  "package": ${JSON.stringify(l.package)},\n  "commands": {\n${rows.join("\n")}\n  }\n}\n`;
+};
+export const write = (l: Lock) => writeFileSync(file, format(l));
 
 if (import.meta.main) {
   const mode = process.argv[2];
