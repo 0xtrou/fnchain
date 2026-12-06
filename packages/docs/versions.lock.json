@@ -318,6 +318,603 @@
     "status": "beta",
     "version": "1.0.0"
   },
+  "evm.logs.export@1": {
+    "input": {
+      "$defs": {
+        "Format": {
+          "enum": [
+            "csv",
+            "ndjson"
+          ],
+          "type": "string"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "addresses": {
+          "description": "One to 20 contract addresses that emit the event.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "chunk_blocks": {
+          "default": null,
+          "description": "Blocks asked from the node per request, 1 to 100,000. Default 2,000. It is reduced automatically when the node refuses a chunk.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "event": {
+          "description": "The event with parameter names and `indexed` marks, for example `Transfer(address indexed from, address indexed to, uint256 value)`. Anonymous events are not supported.",
+          "type": "string"
+        },
+        "format": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Format"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`csv` (default) or `ndjson`."
+        },
+        "from_block": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "network": {
+          "description": "Network: `evm:<chain id>`, for example `evm:1`. The node comes from the platform's configuration.",
+          "type": "string"
+        },
+        "to_block": {
+          "default": null,
+          "description": "Last block, included. Default: the latest block.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "network",
+        "addresses",
+        "event",
+        "from_block"
+      ],
+      "title": "ExportInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "columns": {
+          "description": "Columns of the dataset, in order.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "event_signature": {
+          "description": "The event as the node sees it, without names: `Transfer(address,address,uint256)`.",
+          "type": "string"
+        },
+        "from_block": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "logs": {
+          "description": "Number of logs in the dataset.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "network": {
+          "type": "string"
+        },
+        "requests": {
+          "description": "Node requests made.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "to_block": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "topic0": {
+          "description": "topic0 of the event.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "network",
+        "event_signature",
+        "topic0",
+        "from_block",
+        "to_block",
+        "logs",
+        "requests",
+        "columns",
+        "result_format",
+        "summary"
+      ],
+      "title": "ExportOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.lp.backtest@1": {
+    "input": {
+      "$defs": {
+        "Point": {
+          "additionalProperties": false,
+          "properties": {
+            "price": {
+              "description": "Closing price of token0 in token1 (decimal string). The first point is the entry price.",
+              "type": "string"
+            },
+            "volume": {
+              "description": "Volume traded in the period, in token1 (decimal string). Ignored on the first point.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "price",
+            "volume"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "capital": {
+          "description": "Value put into the position at the first price, in token1.",
+          "type": "string"
+        },
+        "fee_bps": {
+          "default": null,
+          "description": "Pool fee in basis points of the volume. Default 30 (0.3%).",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "lower": {
+          "description": "Lower end of the range, in the price unit of the series.",
+          "type": "string"
+        },
+        "pool_depth": {
+          "default": null,
+          "description": "Value of the other liquidity in the pool, in token1, treated as full range. Default 0: no one else provides liquidity.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "series": {
+          "description": "Oldest first, 2 to 100,000 points.",
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "type": "array"
+        },
+        "upper": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "series",
+        "lower",
+        "upper",
+        "capital"
+      ],
+      "title": "BacktestInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "capital": {
+          "type": "string"
+        },
+        "fees_earned": {
+          "description": "Fees earned over the series, in token1.",
+          "type": "string"
+        },
+        "final_token0": {
+          "type": "string"
+        },
+        "final_token1": {
+          "type": "string"
+        },
+        "final_value": {
+          "description": "Value of the position at the last price, fees not included.",
+          "type": "string"
+        },
+        "hold_value": {
+          "description": "Value at the last price of the tokens first deposited, held outside the pool.",
+          "type": "string"
+        },
+        "impermanent_loss": {
+          "description": "`final_value - hold_value`: the loss against holding (negative or zero).",
+          "type": "string"
+        },
+        "impermanent_loss_ratio": {
+          "description": "`final_value / hold_value - 1`.",
+          "type": "string"
+        },
+        "net_pnl": {
+          "description": "`final_value + fees_earned - capital`.",
+          "type": "string"
+        },
+        "net_pnl_ratio": {
+          "type": "string"
+        },
+        "net_vs_hold": {
+          "description": "`final_value + fees_earned - hold_value`: what providing liquidity added over holding.",
+          "type": "string"
+        },
+        "periods": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "periods_in_range": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "description": "Result file: CSV, one line per period.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "time_in_range": {
+          "description": "Share of periods spent in range, 0 to 1.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "periods",
+        "periods_in_range",
+        "time_in_range",
+        "capital",
+        "fees_earned",
+        "final_value",
+        "hold_value",
+        "impermanent_loss",
+        "impermanent_loss_ratio",
+        "net_pnl",
+        "net_pnl_ratio",
+        "net_vs_hold",
+        "final_token0",
+        "final_token1",
+        "result_format",
+        "summary"
+      ],
+      "title": "BacktestOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.lp.optimize@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "capital": {
+          "description": "Value to put into the position, in token1.",
+          "type": "string"
+        },
+        "fee_bps": {
+          "default": null,
+          "description": "Pool fee in basis points of the volume. Default 30.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "half_widths_bps": {
+          "default": null,
+          "description": "Candidate half-widths in basis points of the entry price (a range is entry * (1 -/+ width)), each from 1 to 9,999. Default: 100, 200, 300, 500, 750, 1000, 1500, 2000, 3000, 5000.",
+          "items": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "paths": {
+          "default": null,
+          "description": "Simulated paths, 1 to 10,000. Default 500.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "periods": {
+          "description": "Number of periods the position is held, 1 to 10,000.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "pool_depth": {
+          "default": null,
+          "description": "Value of the other liquidity in the pool, in token1, taken as full range. Default 0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "prices": {
+          "default": null,
+          "description": "Price history, oldest first, 3 to 100,000 points: the volatility is the sample standard deviation of its period returns.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "seed": {
+          "default": null,
+          "description": "Seed of the random draws. Default 1.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "start_price": {
+          "default": null,
+          "description": "Price to enter at (token0 in token1). Default: the last point of `prices`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volatility": {
+          "default": null,
+          "description": "Standard deviation of the return of one period, such as \"0.02\". Send this or `prices`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "volume_per_period": {
+          "description": "Expected volume per period, in token1.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "periods",
+        "volume_per_period",
+        "capital"
+      ],
+      "title": "OptimizeInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Candidate": {
+          "properties": {
+            "expected_fees": {
+              "description": "Mean fees over the paths, in token1.",
+              "type": "string"
+            },
+            "expected_il": {
+              "description": "Mean of `final value - hold value`, in token1 (negative or zero).",
+              "type": "string"
+            },
+            "expected_net": {
+              "description": "`expected_fees + expected_il`.",
+              "type": "string"
+            },
+            "half_width_bps": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "lower": {
+              "type": "string"
+            },
+            "p5_net": {
+              "description": "5th percentile of the net result over the paths.",
+              "type": "string"
+            },
+            "time_in_range": {
+              "type": "string"
+            },
+            "upper": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "half_width_bps",
+            "lower",
+            "upper",
+            "expected_fees",
+            "expected_il",
+            "expected_net",
+            "p5_net",
+            "time_in_range"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "best": {
+          "$ref": "#/$defs/Candidate",
+          "description": "The candidate with the highest expected net result."
+        },
+        "candidates": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "paths": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "periods": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "result_format": {
+          "description": "Result file: CSV, one line per candidate range.",
+          "type": "string"
+        },
+        "start_price": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "volatility": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "best",
+        "volatility",
+        "start_price",
+        "paths",
+        "periods",
+        "candidates",
+        "result_format",
+        "summary"
+      ],
+      "title": "OptimizeOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.merkle.distribution@1": {
+    "input": {
+      "$defs": {
+        "Row": {
+          "additionalProperties": false,
+          "properties": {
+            "address": {
+              "description": "Recipient, 0x-prefixed 20-byte address.",
+              "type": "string"
+            },
+            "amount": {
+              "description": "Amount in the token's smallest unit, as a decimal string.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "address",
+            "amount"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "rows": {
+          "description": "The recipients, for small lists (the request body is limited to 1 MB). Send this or `upload_id`.",
+          "items": {
+            "$ref": "#/$defs/Row"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "upload_id": {
+          "description": "An upload made with `POST /v1/uploads`: a CSV with one `address,amount` per line and an optional header line. Up to 500,000 rows.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "MerkleInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "leaf_count": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "leaf_encoding": {
+          "description": "How a leaf is built from a row.",
+          "type": "string"
+        },
+        "result_format": {
+          "description": "Result file: NDJSON, one line per row `{index, address, amount, leaf, proof}`, in input order.",
+          "type": "string"
+        },
+        "root": {
+          "description": "The Merkle root to put in the distributor contract.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "total_amount": {
+          "description": "Sum of all amounts, in the smallest unit.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "root",
+        "leaf_count",
+        "total_amount",
+        "leaf_encoding",
+        "result_format",
+        "summary"
+      ],
+      "title": "MerkleOutput",
+      "type": "object"
+    },
+    "status": "beta",
+    "version": "1.0.0"
+  },
   "evm.sig.verify@1": {
     "input": {
       "$defs": {

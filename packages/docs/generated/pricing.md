@@ -43,8 +43,8 @@ Yearly: 20% off, +1 benefit slot, ×2 draws. Test keys: 100 credits a month, 10 
 | Keep unused credits 3 months | lite | yes |
 | No agent markup | lite | not yet |
 | 30-day logs and retries | lite | not yet |
-| Merkle distribution | pro | not yet |
-| Priority queue | pro | not yet |
+| Merkle distribution | pro | yes |
+| Priority queue | pro | yes |
 | White-label cards | pro | not yet |
 | Dedicated engineer | max | not yet |
 | 99.99% SLA | max | not yet |

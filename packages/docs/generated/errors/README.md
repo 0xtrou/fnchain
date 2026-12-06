@@ -122,6 +122,17 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
 | [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`evm.duplicate_recipient`](evm.duplicate_recipient.md) | `invalid_input` | 400 | no | A recipient appears more than once |
+| [`evm.empty_input`](evm.empty_input.md) | `invalid_input` | 400 | no | The input has no rows |
+| [`evm.too_many_rows`](evm.too_many_rows.md) | `invalid_input` | 400 | no | The input has more rows than one job accepts |
+| [`evm.invalid_csv`](evm.invalid_csv.md) | `invalid_input` | 400 | no | The uploaded CSV is not valid |
+| [`evm.invalid_series`](evm.invalid_series.md) | `invalid_input` | 400 | no | The price series is not valid |
+| [`evm.invalid_range`](evm.invalid_range.md) | `invalid_input` | 400 | no | The price range is not valid |
+| [`evm.invalid_event`](evm.invalid_event.md) | `invalid_input` | 400 | no | The event definition is not valid |
+| [`evm.range_too_large`](evm.range_too_large.md) | `invalid_input` | 400 | no | The block range is too large for one job |
+| [`evm.range_too_dense`](evm.range_too_dense.md) | `upstream_unavailable` | 503 | no | The node refuses even a one-block range |
+| [`evm.work_too_large`](evm.work_too_large.md) | `invalid_input` | 400 | no | The job would simulate too much |
+| [`evm.export_too_large`](evm.export_too_large.md) | `invalid_input` | 400 | no | The export has too many logs |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
@@ -129,6 +140,18 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`feedback.ticket_not_found`](feedback.ticket_not_found.md) | `not_found` | 404 | no | Feedback ticket not found |
 | [`feedback.ticket_full`](feedback.ticket_full.md) | `conflict` | 409 | no | Ticket has too many messages |
 | [`feedback.admin_unauthorized`](feedback.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`jobs.not_found`](jobs.not_found.md) | `not_found` | 404 | no | Job not found |
+| [`jobs.result_not_ready`](jobs.result_not_ready.md) | `conflict` | 409 | yes | The job has no result yet |
+| [`jobs.result_expired`](jobs.result_expired.md) | `gone` | 410 | no | The result was deleted |
+| [`jobs.not_cancellable`](jobs.not_cancellable.md) | `conflict` | 409 | no | The job can no longer be cancelled |
+| [`jobs.upload_not_found`](jobs.upload_not_found.md) | `not_found` | 404 | no | Upload not found |
+| [`jobs.upload_too_large`](jobs.upload_too_large.md) | `invalid_input` | 413 | no | The upload is larger than 64 MB |
+| [`jobs.upload_length_required`](jobs.upload_length_required.md) | `invalid_input` | 400 | no | The upload has no Content-Length |
+| [`jobs.invalid_idempotency_key`](jobs.invalid_idempotency_key.md) | `invalid_input` | 400 | no | The Idempotency-Key is not valid |
+| [`jobs.idempotency_conflict`](jobs.idempotency_conflict.md) | `conflict` | 409 | no | The Idempotency-Key was used for a different job |
+| [`jobs.too_many_active`](jobs.too_many_active.md) | `rate_limited` | 429 | yes | Too many jobs are waiting or running |
+| [`jobs.attempts_exhausted`](jobs.attempts_exhausted.md) | `job_failed` | 500 | yes | The job did not finish after 3 attempts |
+| [`jobs.queue_unavailable`](jobs.queue_unavailable.md) | `upstream_unavailable` | 503 | yes | The job could not be queued |
 | [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
 | [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |
 | [`security.too_many_requests`](security.too_many_requests.md) | `rate_limited` | 429 | yes | Too many requests from this address |
