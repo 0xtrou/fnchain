@@ -42,7 +42,7 @@
 11. **Errors have codes** ([ADR-020](governance/adrs/ADR-020-error-codes-and-docs-from-code.md)): declare every error a client can see with `errors!` in the crate that raises it. Build `ApiError` only from a registered code. Never rename or reuse a code.
 12. **Docs come from code** (ADR-020): reference docs live in `packages/docs/generated/` and are written only by `bun run docs:build`. Never hand-edit generated files.
 13. **Short files, no unfinished code** ([ADR-021](governance/adrs/ADR-021-local-release-gate.md)): no file of 1,000 lines or more (lock files such as `*.lock`, `*.lock.json`, generated docs and `apis.json` are exempt, see `scripts/check-lines.ts`), and no TODO/FIXME/XXX/HACK/TBD, "implement later", "fix later", "for now", `todo!()` or `unimplemented!()`. Finish the code or don't write it. The `pre-commit` hook enforces both.
-14. **Release gate** (ADR-021): a merge into main runs `scripts/release-gate.ts` from the husky `pre-merge-commit` hook. It does not depend on CI. Agents merge into main only when the founder asks, and only through this gate (`git merge --no-ff`). When the founder says "deploy", that is the ask: merge into main through the gate, push main, then deploy ([DEC-056](governance/decisions/DEC-056-deploy-means-merge-main-then-deploy.md)).
+14. **Release gate and pull requests** (ADR-021, [DEC-069](governance/decisions/DEC-069-merge-by-pr-and-commit-as-the-founder.md)): run `bun run gate` on your branch, then open a pull request. Agents never merge into or push to `main`; the founder approves and merges every PR. "Deploy" means deploy what is on `main`. Commits use the founder's identity from the repository git config and keep the agent's `Co-Authored-By:` trailer.
 15. **API engine** ([ADR-027](governance/adrs/ADR-027-api-engine-factory-builder.md)): every API version is built with `Api::builder::<In, Out>(id, "MAJOR.MINOR.PATCH")` and registered in its domain's `engine()`. Workers serve the engine with `snapfzz_shared_edge::serve::serve`; tests run `verify_vectors(&engine())`; `snapfzz-docs` reads the engines. No hand-written dispatch.
 16. **Versions** ([ADR-025](governance/adrs/ADR-025-api-versions-as-products.md)): each major is a product with its own catalog `versions` entry (tier, dates). At most three live majors. Minor and patch stay backward compatible; `docs:check` enforces it against `packages/docs/versions.lock.json`.
 17. **Feedback URLs** ([ADR-026](governance/adrs/ADR-026-one-time-feedback-urls.md)): the gateway adds a one-time `X-Feedback-Url` to every response. Never put it in an API's output schema.
@@ -150,7 +150,7 @@ Requires bun 1.4.4 and Rust stable with the `wasm32-unknown-unknown` target.
   - Reference requirement IDs when relevant (`FR-CR-3`).
   - Every commit ends with the agent's `Co-Authored-By:` trailer.
 - **Branches:**
-  - Never push to `main`. Work on a branch and open a PR. The founder reviews and merges.
+  - Never push to or merge into `main`. Work on a branch, run the gate, open a PR. The founder approves and merges (DEC-069).
   - Small PRs: one API or one platform feature each.
 - **Docs:**
   - The repo is in English.
