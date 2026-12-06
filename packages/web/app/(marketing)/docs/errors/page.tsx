@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { DocsShell } from "@/components/DocsShell";
+import { Suspense } from "react";
+import { ErrorsTable } from "@/components/ErrorsTable";
 import { errorDocs } from "@/lib/errors-docs";
 
-const byStatus = [...errorDocs].sort((a, b) => a.status - b.status);
+const rows = [...errorDocs]
+  .sort((a, b) => a.status - b.status)
+  .map((e) => ({ code: e.code, title: e.title, type: e.type, status: e.status, retry: e.retryable ? ("Yes" as const) : ("No" as const) }));
 
 export const metadata: Metadata = pageMetadata({
   title: "Error codes",
@@ -27,33 +31,12 @@ export default function ErrorsIndex() {
         <div className="tbl-head">
           <div>
             <h2>Error codes</h2>
-            <p>{errorDocs.length} codes, by HTTP status</p>
+            <p>{errorDocs.length} codes</p>
           </div>
         </div>
-        <div className="tbl-scroll">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th>Code</th>
-                <th>Meaning</th>
-                <th>Type</th>
-                <th className="r">Status</th>
-                <th title="Whether sending the same request again can succeed">Retry</th>
-              </tr>
-            </thead>
-            <tbody>
-              {byStatus.map((e) => (
-                <tr key={e.code} className="row-link">
-                  <td><Link href={`/docs/errors/${e.code}`} className="mono row-target" style={{ fontWeight: 500 }}>{e.code}</Link></td>
-                  <td className="wrap-cell muted">{e.title}</td>
-                  <td><span className="mono faint">{e.type}</span></td>
-                  <td className="r">{e.status}</td>
-                  <td>{e.retryable ? <span className="badge ok">Yes</span> : <span className="faint">No</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Suspense fallback={null}>
+          <ErrorsTable rows={rows} />
+        </Suspense>
       </div>
     </DocsShell>
   );

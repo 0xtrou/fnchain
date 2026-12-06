@@ -203,7 +203,7 @@ a.cta { color: #0a0a0a; }
 .spec.spec-row { grid-template-columns: 2fr 1fr 1fr 1fr 1.4fr; }
 .docs-side { position: sticky; top: 16px; align-self: flex-start; max-height: calc(100vh - 32px); overflow-y: auto; padding-bottom: 24px; }
 .docs-side a { display: flex; align-items: center; gap: 8px; }
-.docs-grp { color: var(--faint); text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; padding: 18px 10px 6px; }
+.docs-grp { color: var(--faint); font-size: 12px; padding: 18px 10px 6px; }
 .docs-nav-group:first-child .docs-grp { padding-top: 0; }
 .docs-nav-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .docs-nav-count { margin-left: auto; flex: none; font-size: 12px; color: var(--faint); font-variant-numeric: tabular-nums; }
@@ -235,3 +235,6 @@ a.cta { color: #0a0a0a; }
 .docs-search-empty { padding: 10px; font-size: 13px; color: var(--muted); }
 .docs-search-m { display: none; }
 @media (max-width: 760px) { .docs-search-m { display: block; width: 100%; } .docs-search-m .docs-search { margin: 0; } }
+/* On docs pages the header spans the docs layout, so the logo lines up with the docs menu. */
+body:has(.docs-wrap) .site-nav .wrap { max-width: 1400px; }
+.nav-links { margin-left: 12px; }
