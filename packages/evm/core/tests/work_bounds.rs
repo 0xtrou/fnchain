@@ -153,3 +153,47 @@ fn typed_data_type_graphs_are_bounded() {
         "evm.type_too_complex"
     );
 }
+
+#[test]
+fn openapi_refuses_deep_types_and_huge_abis() {
+    for depth in [40, 100_000] {
+        let ty = format!("uint8{}", "[]".repeat(depth));
+        let abi = json!([{ "type": "function", "name": "g", "stateMutability": "view",
+            "inputs": [{ "name": "a", "type": ty }], "outputs": [] }]);
+        assert_eq!(
+            call("evm.abi.openapi", json!({ "abi": abi })).unwrap_err(),
+            "evm.type_too_complex",
+            "depth {depth}"
+        );
+    }
+    let many: Vec<Value> = (0..501)
+        .map(|i| json!({ "type": "function", "name": format!("f{i}"), "stateMutability": "view", "inputs": [], "outputs": [] }))
+        .collect();
+    assert_eq!(
+        call("evm.abi.openapi", json!({ "abi": many })).unwrap_err(),
+        "evm.type_too_complex"
+    );
+}
+
+#[test]
+fn proofs_are_capped() {
+    let node = format!("0x{}", "00".repeat(64));
+    let nodes = vec![node; 65];
+    assert_eq!(
+        call("evm.proof.verify", json!({
+            "proof_type": "trie", "root": format!("0x{}", "11".repeat(32)), "key": "0x01", "proof": nodes
+        }))
+        .unwrap_err(),
+        "invalid_input"
+    );
+    let many: Vec<Value> = (0..129)
+        .map(|_| json!({ "key": "0x0", "proof": [] }))
+        .collect();
+    assert_eq!(
+        call("evm.proof.verify", json!({
+            "proof_type": "storage", "root": format!("0x{}", "11".repeat(32)), "storage_proofs": many
+        }))
+        .unwrap_err(),
+        "invalid_input"
+    );
+}

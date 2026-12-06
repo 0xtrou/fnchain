@@ -37,6 +37,23 @@ pub fn rpc_var(network: &str) -> Option<String> {
     is_allowed(network).then(|| format!("RPC_{}", network.to_ascii_uppercase().replace(':', "_")))
 }
 
+/// Prefix of a bundler endpoint on the RPC port: `bundler:evm:1` reaches the
+/// ERC-4337 bundler of `evm:1`, not its node.
+pub const BUNDLER_PREFIX: &str = "bundler:";
+
+/// The secret that holds the bundler URL: `bundler:evm:1` is `BUNDLER_EVM_1`.
+/// `None` unless the rest is a listed network.
+pub fn bundler_var(port_network: &str) -> Option<String> {
+    let network = port_network.strip_prefix(BUNDLER_PREFIX)?;
+    is_allowed(network)
+        .then(|| format!("BUNDLER_{}", network.to_ascii_uppercase().replace(':', "_")))
+}
+
+/// The secret behind a name on the RPC port: a node (`RPC_*`) or a bundler (`BUNDLER_*`).
+pub fn port_var(port_network: &str) -> Option<String> {
+    rpc_var(port_network).or_else(|| bundler_var(port_network))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,6 +79,24 @@ mod tests {
             "evm:1/../../x",
         ] {
             assert_eq!(rpc_var(bad), None, "{bad:?}");
+        }
+    }
+
+    #[test]
+    fn bundler_secrets_follow_the_same_list() {
+        assert_eq!(
+            bundler_var("bundler:evm:8453").as_deref(),
+            Some("BUNDLER_EVM_8453")
+        );
+        assert_eq!(port_var("evm:1").as_deref(), Some("RPC_EVM_1"));
+        for bad in [
+            "evm:1",
+            "bundler:",
+            "bundler:evm:999999",
+            "BUNDLER:evm:1",
+            "bundler:bundler:evm:1",
+        ] {
+            assert_eq!(bundler_var(bad), None, "{bad:?}");
         }
     }
 

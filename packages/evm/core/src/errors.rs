@@ -83,6 +83,23 @@ snapfzz_shared_core::errors! {
         title: "Position is not valid",
         description: "Collateral, debt or a threshold is zero or out of range, so no liquidation price exists.",
         fix: "Send non-zero collateral and debt, and a liquidation threshold between 1 and 10000 basis points.";
+    // evm RPC APIs (fee.l2, proof.verify, abi.openapi, aa.userop)
+    UNSUPPORTED_NETWORK = "evm.unsupported_network", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Network is not supported by this API",
+        description: "The network is a supported EVM network, but this API has no way to read what it needs there: `evm.fee.l2` needs a network with a known L1 data fee oracle (OP stack, Scroll or Arbitrum).",
+        fix: "Send a network the API lists in its description, for example `evm:10`, `evm:8453` or `evm:42161`.";
+    UNSUPPORTED_PROOF_TYPE = "evm.unsupported_proof_type", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Proof type is not supported",
+        description: "`evm.proof.verify` checks Merkle-Patricia proofs: `account` and `storage` proofs from eth_getProof, and a generic `trie` proof. Zero-knowledge proofs are not verified.",
+        fix: "Set `proof_type` to `account`, `storage` or `trie`.";
+    BAD_NODE_RESPONSE = "evm.bad_node_response", UpstreamUnavailable, retryable: true, since: "0.1.0",
+        title: "The node answered with something unexpected",
+        description: "The node returned a result that does not have the shape the JSON-RPC method promises, for example a call result that is not hex or a block without a state root. This usually means the URL points at a node on another network or at a non-standard endpoint.",
+        fix: "Retry. If it keeps failing, the node configured for this network is not a standard EVM JSON-RPC endpoint.";
+    INVALID_USER_OP = "evm.invalid_user_op", InvalidInput, retryable: false, since: "0.1.0",
+        title: "UserOperation is not valid",
+        description: "The UserOperation mixes fields of two EntryPoint versions, has a paymaster field without its parts, has a field of the wrong size, or lacks a value that was not filled in.",
+        fix: "Send the fields of one version: v0.6 uses `init_code` and `paymaster_and_data`; v0.7 uses `factory`, `factory_data` and the `paymaster_*` fields. Send every gas and fee value, or list it in `fill`.";
 }
 
 #[cfg(test)]

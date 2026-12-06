@@ -1213,6 +1213,54 @@
       "type": "invalid_input"
     },
     {
+      "code": "evm.unsupported_network",
+      "description": "The network is a supported EVM network, but this API has no way to read what it needs there: `evm.fee.l2` needs a network with a known L1 data fee oracle (OP stack, Scroll or Arbitrum).",
+      "docs": "https://snapfzz.com/docs/errors/evm.unsupported_network",
+      "fix": "Send a network the API lists in its description, for example `evm:10`, `evm:8453` or `evm:42161`.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Network is not supported by this API",
+      "type": "invalid_input"
+    },
+    {
+      "code": "evm.unsupported_proof_type",
+      "description": "`evm.proof.verify` checks Merkle-Patricia proofs: `account` and `storage` proofs from eth_getProof, and a generic `trie` proof. Zero-knowledge proofs are not verified.",
+      "docs": "https://snapfzz.com/docs/errors/evm.unsupported_proof_type",
+      "fix": "Set `proof_type` to `account`, `storage` or `trie`.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Proof type is not supported",
+      "type": "invalid_input"
+    },
+    {
+      "code": "evm.bad_node_response",
+      "description": "The node returned a result that does not have the shape the JSON-RPC method promises, for example a call result that is not hex or a block without a state root. This usually means the URL points at a node on another network or at a non-standard endpoint.",
+      "docs": "https://snapfzz.com/docs/errors/evm.bad_node_response",
+      "fix": "Retry. If it keeps failing, the node configured for this network is not a standard EVM JSON-RPC endpoint.",
+      "owner": "evm",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 503,
+      "title": "The node answered with something unexpected",
+      "type": "upstream_unavailable"
+    },
+    {
+      "code": "evm.invalid_user_op",
+      "description": "The UserOperation mixes fields of two EntryPoint versions, has a paymaster field without its parts, has a field of the wrong size, or lacks a value that was not filled in.",
+      "docs": "https://snapfzz.com/docs/errors/evm.invalid_user_op",
+      "fix": "Send the fields of one version: v0.6 uses `init_code` and `paymaster_and_data`; v0.7 uses `factory`, `factory_data` and the `paymaster_*` fields. Send every gas and fee value, or list it in `fill`.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "UserOperation is not valid",
+      "type": "invalid_input"
+    },
+    {
       "code": "feedback.invalid_token",
       "description": "The token in the feedback URL is malformed, was not issued by us, or was altered.",
       "docs": "https://snapfzz.com/docs/errors/feedback.invalid_token",

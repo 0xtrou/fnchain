@@ -23,6 +23,9 @@ alloy-sol-types.workspace = true
 alloy-consensus.workspace = true
 alloy-eips.workspace = true
 
+[dev-dependencies]
+alloy-trie.workspace = true
+
 # k256 links rand_core, which needs a getrandom backend on wasm32. The core is
 # pure and never draws randomness, so the backend always returns an error.
 [target.'cfg(target_arch = "wasm32")'.dependencies]

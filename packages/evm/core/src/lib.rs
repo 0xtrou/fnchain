@@ -15,12 +15,18 @@ pub mod batch;
 pub mod calldata;
 pub mod codec;
 pub mod errors;
+pub mod fee;
 pub mod hook;
 pub mod liquidation;
+pub mod mpt;
+pub mod node;
+pub mod openapi;
+pub mod proof;
 pub mod sig;
 pub mod storage;
 pub mod tx;
 pub mod units;
+pub mod userop;
 pub mod util;
 
 use snapfzz_shared_engine::Engine;
@@ -37,6 +43,11 @@ pub fn engine() -> Engine {
         .api(amm::quote_v1())
         .api(liquidation::price_v1())
         .api(hook::salt_v1())
+        // evm RPC APIs (fee.l2, proof.verify, abi.openapi, aa.userop)
+        .api(fee::l2_v1())
+        .api(proof::verify_v1())
+        .api(openapi::openapi_v1())
+        .api(userop::userop_v1())
         .build()
 }
 
@@ -47,7 +58,7 @@ mod tests {
     #[test]
     fn engine_builds_and_vectors_hold() {
         let e = super::engine();
-        assert_eq!(e.apis().count(), 9, "an API failed to register");
+        assert_eq!(e.apis().count(), 13, "an API failed to register");
         let failures = verify_vectors(&e);
         assert!(
             failures.is_empty(),
