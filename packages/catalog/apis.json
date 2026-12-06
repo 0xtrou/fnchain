@@ -1137,7 +1137,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.lp.backtest",
@@ -1155,7 +1165,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.options.price",
@@ -1473,7 +1493,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.merkle.distributor",
@@ -1634,8 +1664,8 @@
       "name": "Logs to dataset",
       "name_vi": "Logs → dataset",
       "chain": "evm",
-      "io": "contract + event + block range → decoded Parquet / CSV",
-      "io_vi": "contract + event + khoảng block → Parquet / CSV đã decode",
+      "io": "contract + event + block range → decoded CSV / NDJSON dataset",
+      "io_vi": "contract + event + khoảng block → dataset CSV / NDJSON đã decode",
       "group": "dist",
       "volume": 2,
       "compute": 3,
@@ -1646,7 +1676,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credits_per_call": "0.05",
+      "versions": [
+        {
+          "major": 1,
+          "status": "beta",
+          "credit_tier": "heavy",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.abi.sdk",
