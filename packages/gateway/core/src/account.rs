@@ -40,10 +40,6 @@ pub struct ReserveReply {
     pub credits: i64,
     /// Balance after holding `credits`.
     pub remaining: i64,
-    /// Days of logs the account has (benefit `logs_30d`); absent from an
-    /// AccountDO deployed before it was sent.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub retention_days: Option<i64>,
     /// The free counter that pays for this call (`monthly:<benefit>:<period>`, a draw's grant, ...).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub free_ref: Option<String>,
@@ -119,7 +115,6 @@ mod tests {
     #[test]
     fn credits_shown_to_client() {
         let r = ReserveReply {
-            retention_days: None,
             reservation_id: "r".into(),
             credits: 5,
             remaining: 95,

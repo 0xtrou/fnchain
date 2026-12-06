@@ -93,7 +93,6 @@ mod tests {
 
     fn event() -> RawEvent {
         RawEvent {
-            retention_days: 30,
             event_id: "req_abc".into(),
             ts: 1_800_000_000_000,
             account_id: "acc_1".into(),

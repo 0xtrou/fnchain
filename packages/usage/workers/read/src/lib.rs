@@ -129,7 +129,7 @@ fn params(req: &Request) -> Vec<(String, String)> {
 }
 
 /// `GET /v1/logs` (ADR-031): one page of the account's calls, the total and
-/// the facet counts, all under the same filters. Eight reads sent together.
+/// the facet counts, all under the same filters. Seven reads sent together.
 async fn logs(req: &Request, env: &Env) -> Result<Value, ApiError> {
     use usage::logs::{self, Facet, FacetRow, LogRow};
     let query = logs::LogQuery::parse(&params(req))?;
@@ -143,26 +143,14 @@ async fn logs(req: &Request, env: &Env) -> Result<Value, ApiError> {
     };
     let rows_sql = query.rows_sql(&account, now);
     let count_sql = query.count_sql(&account, now);
-    let retention_sql = logs::retention_sql(&account, now);
-    let (rows, total, facets, window) = futures::try_join!(
+    let (rows, total, facets) = futures::try_join!(
         run::<LogRow>(&db, &rows_sql),
         run::<TotalRow>(&db, &count_sql),
         futures::future::try_join_all(Facet::ALL.map(facet)),
-        run::<WindowRow>(&db, &retention_sql),
     )?;
     let (rows, next) = logs::page(rows, &query);
     let total = total.first().map_or(0, |t| t.count);
-    let days = window.first().and_then(|w| w.days).unwrap_or(
-        snapfzz_shared_core::pricing::Pricing::get()
-            .logs
-            .base_retention_days,
-    );
-    Ok(logs::list_json(&rows, next, total, &facets, days))
-}
-
-#[derive(serde::Deserialize)]
-struct WindowRow {
-    days: Option<i64>,
+    Ok(logs::list_json(&rows, next, total, &facets))
 }
 
 #[derive(serde::Deserialize)]
@@ -179,8 +167,7 @@ async fn log_detail(req: &Request, env: &Env, request_id: &str) -> Result<Value,
     }
     let account = account_id(req, env).await?;
     let db = env.d1("CORE").map_err(edge::internal("d1 binding CORE"))?;
-    let rows: Vec<LogRow> =
-        run(&db, &logs::detail_sql(&account, request_id, edge::now_ms())).await?;
+    let rows: Vec<LogRow> = run(&db, &logs::detail_sql(&account, request_id)).await?;
     let row = rows
         .into_iter()
         .next()

@@ -31,14 +31,10 @@ const RECOMPUTE: &str = "INSERT INTO usage_minute (account_id, mode, api_id, api
 
 const INSERT_CALL: &str = "INSERT OR IGNORE INTO usage_call \
     (event_id, account_id, mode, ts, minute, api_id, api_version, key_id, status, ok, credits, latency_ms, \
-     method, path, error_code, channel, has_exchange, keep_days) \
-    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)";
+     method, path, error_code, channel, has_exchange) \
+    VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)";
 
-/// A row goes when its own `keep_days` is over. `?1` is the oldest a row may
-/// still be kept (`usage::CALL_RETENTION_MS`), `?2` is the base window of
-/// `plans.json`, so the `ts` index narrows the scan to rows past the base.
-const PRUNE: &str = "DELETE FROM usage_call WHERE event_id IN (SELECT event_id FROM usage_call \
-    WHERE ts < ?2 AND (ts < ?1 OR ts + keep_days * 86400000 < ?3) LIMIT 500)";
+const PRUNE: &str = "DELETE FROM usage_call WHERE event_id IN (SELECT event_id FROM usage_call WHERE ts < ?1 LIMIT 500)";
 
 /// Minutes past `usage::MINUTE_RETENTION_MS` of an account that has just been
 /// indexed: bounded, through `usage_minute_window`. An account with no new
@@ -136,7 +132,6 @@ async fn index(
                 c.error_code.as_deref().into(),
                 P::S(c.channel.as_str()),
                 P::I(i64::from(c.has_exchange)),
-                P::I(c.keep_days),
             ],
         )?);
     }
@@ -167,16 +162,7 @@ async fn index(
     stmts.push(edge::d1::stmt(
         &db,
         PRUNE,
-        &[
-            P::I(now - usage::CALL_RETENTION_MS),
-            P::I(
-                now - snapfzz_shared_core::pricing::Pricing::get()
-                    .logs
-                    .base_retention_days
-                    * usage::DAY_MS,
-            ),
-            P::I(now),
-        ],
+        &[P::I(now - usage::CALL_RETENTION_MS)],
     )?);
     edge::d1::batch(&db, stmts).await?;
     Ok(cells.len())

@@ -77,8 +77,6 @@ pub struct CallRow {
     pub channel: Channel,
     /// An audit object exists in R2 for this call.
     pub has_exchange: bool,
-    /// Days the account may look back at this call.
-    pub keep_days: i64,
 }
 
 impl From<&RawEvent> for CallRow {
@@ -107,7 +105,6 @@ impl From<&RawEvent> for CallRow {
             error_code: e.error_code.clone(),
             channel: e.channel,
             has_exchange: e.exchange.is_some(),
-            keep_days: e.retention_days.max(1),
         }
     }
 }
@@ -362,7 +359,6 @@ mod tests {
 
     fn ev(id: &str, acc: &str, ts: i64, status: u16, credits: i64) -> RawEvent {
         RawEvent {
-            retention_days: 30,
             event_id: id.into(),
             ts,
             account_id: acc.into(),

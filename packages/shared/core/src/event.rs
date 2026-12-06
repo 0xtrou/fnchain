@@ -79,14 +79,6 @@ pub struct RawEvent {
     /// events from before the audit log.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub exchange: Option<Exchange>,
-    /// Days the account may look back at this request in its logs, from its
-    /// settings at request time. Events from before it was sent keep 30.
-    #[serde(default = "default_retention_days")]
-    pub retention_days: i64,
-}
-
-fn default_retention_days() -> i64 {
-    30
 }
 
 /// Most bytes of an event the gateway puts on the queue. A message is at most
