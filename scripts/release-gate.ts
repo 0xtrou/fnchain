@@ -20,6 +20,7 @@ const steps: Step[] = [
   { name: 'no unfinished-code markers', cmd: ['bun', 'scripts/check-comments.ts'] },
   { name: 'commit messages', cmd: ['bunx', 'commitlint', ...range()] },
   { name: 'script tests (deploy guard)', cmd: ['bun', 'test', 'scripts'] },
+  { name: 'one version across the app', cmd: ['bun', 'scripts/version.ts', '--check'] },
   { name: 'catalog README matches apis.json', cmd: ['bun', 'run', 'catalog:check'] },
   { name: 'pricing config is valid', cmd: ['bun', 'run', 'config:check'] },
   { name: 'SQL statements use indexes', cmd: ['bun', 'scripts/check-sql-plans.ts'] },

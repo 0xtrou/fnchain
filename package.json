@@ -1,5 +1,6 @@
 {
   "name": "snapfzz-api-platform",
+  "version": "0.1.0",
   "private": true,
   "description": "Snapfzz: governance records and the packages the platform is built from (bun workspace, ADR-018).",
   "workspaces": [
@@ -15,6 +16,8 @@
     "docs:check": "cargo run -q -p snapfzz-docs -- check && bun packages/cli/scripts/docs.ts --check",
     "lines:check": "bun scripts/check-lines.ts",
     "gate": "bun scripts/release-gate.ts",
+    "release": "bun scripts/release.ts",
+    "version:check": "bun scripts/version.ts --check",
     "commitlint": "commitlint --from origin/main --verbose",
     "comments:check": "bun scripts/check-comments.ts",
     "sql:check": "bun scripts/check-sql-plans.ts",
