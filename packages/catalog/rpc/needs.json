@@ -42,17 +42,6 @@
       "evm": ["eth_getTransactionReceipt"],
       "solana": ["getTransaction"],
       "esplora": ["GET /tx/{txid}"]
-    },
-    "multi.statement.render": {
-      "evm": ["eth_getBalance", "eth_call"],
-      "solana": ["getBalance"],
-      "esplora": ["GET /address/{address}"]
-    },
-    "multi.receipt.render": {
-      "evm": ["eth_getTransactionByHash", "eth_getTransactionReceipt", "eth_getBlockByNumber"],
-      "solana": ["getTransaction"],
-      "esplora": ["GET /tx/{txid}"]
-    },
-    "multi.flow.render": { "evm": ["eth_getTransactionReceipt"] }
+    }
   }
 }
