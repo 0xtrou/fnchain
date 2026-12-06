@@ -31,6 +31,16 @@ pub const DOMAIN: &str = "billing";
 
 #[event(fetch)]
 async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
+    // First: the edge guard (ADR-033). Polar's webhook is exempt: its sender is
+    // authenticated by signature and must never be banned or counted by address.
+    let polar_webhook = req.method() == Method::Post && req.path() == "/v1/webhooks/polar";
+    if !polar_webhook
+        && let Some(res) =
+            snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Billing)
+                .await
+    {
+        return Ok(res);
+    }
     let rid = edge::request_id(&req);
     let started = edge::now_ms();
     let path = req.path();
