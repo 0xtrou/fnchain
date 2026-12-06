@@ -8,7 +8,6 @@ export const metadata: Metadata = pageMetadata({
   title: "CLI",
   description: "The Snapfzz command-line tool: find and call APIs, and manage keys, connected apps, usage, logs and billing from the terminal.",
   path: "/docs/cli",
-  noindex: true,
 });
 
 const link = { textDecoration: "underline" } as const;
@@ -26,7 +25,7 @@ export default function CliPage() {
         { id: "exit-codes", label: "Exit codes" },
       ]}
     >
-      <DocsHead eyebrow="Connect" title="CLI" badge={{ label: "Coming soon" }}>
+      <DocsHead eyebrow="Connect" title="CLI">
         One command-line tool for the whole console: find and call APIs, and manage keys, connected apps, usage, logs and billing.
       </DocsHead>
 
@@ -35,7 +34,7 @@ export default function CliPage() {
           ["Package", "@snapfzz/cli, Node 20.3 or later"],
           ["Sign-in", "A one-time code you enter on the website, kept in your system's credential store"],
           ["Output", "Text, or JSON with --json"],
-          ["Status", "Not published yet"],
+          ["Status", "On npm: @snapfzz/cli 0.1.0"],
         ]}
       />
 

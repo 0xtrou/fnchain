@@ -14,7 +14,7 @@ const ways = [
   { href: "/docs/mcp", title: "MCP", badge: null, best: "AI agents and chat apps", text: "Claude, Codex, ChatGPT, VS Code and other agents. Sign in once in the browser." },
   { href: "/docs/http", title: "HTTP", badge: null, best: "Backends, scripts and bots", text: "Call any API as a JSON endpoint with an API key, from any language." },
   { href: "/docs/mcpfs", title: "mcpfs", badge: "Developer preview", best: "Shell-based agents on Linux", text: "Mount Snapfzz as a read-only folder. API pages are files, tools are commands." },
-  { href: "/docs/cli", title: "CLI", badge: "Coming soon", best: "Terminals and shell scripts", text: "Sign in, find and call APIs, and set up MCP in every agent at once." },
+  { href: "/docs/cli", title: "CLI", best: "Terminals and shell scripts", text: "Sign in, find and call APIs, and set up MCP in every agent at once." },
 ];
 
 export default function DocsPage() {
