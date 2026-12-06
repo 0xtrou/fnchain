@@ -1,0 +1,34 @@
+{
+  "$comment": "Free, keyless, non-archival public RPC endpoints, checked by scripts/rpc-probe.ts (DEC-059). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order.",
+  "checked_at": "2026-12-06T14:41:17.339Z",
+  "networks": [
+    {
+      "network": "ton:mainnet",
+      "name": "TON",
+      "kind": "ton",
+      "endpoints": [
+        {
+          "url": "https://toncenter.com/api/v2/jsonRPC",
+          "latency_ms": 479,
+          "methods": [
+            "getMasterchainInfo"
+          ]
+        }
+      ]
+    },
+    {
+      "network": "ton:testnet",
+      "name": "TON Testnet",
+      "kind": "ton",
+      "endpoints": [
+        {
+          "url": "https://testnet.toncenter.com/api/v2/jsonRPC",
+          "latency_ms": 285,
+          "methods": [
+            "getMasterchainInfo"
+          ]
+        }
+      ]
+    }
+  ]
+}

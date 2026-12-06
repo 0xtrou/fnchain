@@ -1,0 +1,55 @@
+{
+  "$comment": "Free, keyless, non-archival public RPC endpoints, checked by scripts/rpc-probe.ts (DEC-059). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order.",
+  "checked_at": "2026-12-06T14:41:17.339Z",
+  "networks": [
+    {
+      "network": "bitcoin:mainnet",
+      "name": "Bitcoin (JSON-RPC)",
+      "kind": "bitcoin-rpc",
+      "endpoints": [
+        {
+          "url": "https://bitcoin-rpc.publicnode.com",
+          "latency_ms": 275,
+          "methods": [
+            "getblockchaininfo"
+          ]
+        }
+      ]
+    },
+    {
+      "network": "bitcoin:mainnet",
+      "name": "Bitcoin (Esplora REST)",
+      "kind": "esplora",
+      "endpoints": [
+        {
+          "url": "https://mempool.space/api",
+          "latency_ms": 1116,
+          "methods": [
+            "GET /blocks/tip/height"
+          ]
+        },
+        {
+          "url": "https://blockstream.info/api",
+          "latency_ms": 1699,
+          "methods": [
+            "GET /blocks/tip/height"
+          ]
+        }
+      ]
+    },
+    {
+      "network": "bitcoin:testnet4",
+      "name": "Bitcoin testnet4 (Esplora REST)",
+      "kind": "esplora",
+      "endpoints": [
+        {
+          "url": "https://mempool.space/testnet4/api",
+          "latency_ms": 333,
+          "methods": [
+            "GET /blocks/tip/height"
+          ]
+        }
+      ]
+    }
+  ]
+}

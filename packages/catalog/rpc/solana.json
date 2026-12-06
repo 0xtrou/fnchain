@@ -1,0 +1,47 @@
+{
+  "$comment": "Free, keyless, non-archival public RPC endpoints, checked by scripts/rpc-probe.ts (DEC-059). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order.",
+  "checked_at": "2026-12-06T14:41:17.339Z",
+  "networks": [
+    {
+      "network": "solana:mainnet",
+      "name": "Solana",
+      "kind": "solana",
+      "endpoints": [
+        {
+          "url": "https://api.mainnet-beta.solana.com",
+          "latency_ms": 19,
+          "methods": [
+            "getVersion",
+            "getSlot",
+            "getGenesisHash"
+          ]
+        },
+        {
+          "url": "https://solana-rpc.publicnode.com",
+          "latency_ms": 28,
+          "methods": [
+            "getVersion",
+            "getSlot",
+            "getGenesisHash"
+          ]
+        }
+      ]
+    },
+    {
+      "network": "solana:devnet",
+      "name": "Solana Devnet",
+      "kind": "solana",
+      "endpoints": [
+        {
+          "url": "https://api.devnet.solana.com",
+          "latency_ms": 23,
+          "methods": [
+            "getVersion",
+            "getSlot",
+            "getGenesisHash"
+          ]
+        }
+      ]
+    }
+  ]
+}
