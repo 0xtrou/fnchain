@@ -1,4 +1,4 @@
-# MEM-047 · Calls from the web app's server do not carry the visitor's IP
+# MEM-049 · Calls from the web app's server do not carry the visitor's IP
 
 - Date: 2026-12-06. Source: Cloudflare docs, "Cloudflare HTTP headers" (`CF-Connecting-IP`): in cross-zone subrequests from a Worker, `CF-Connecting-IP` is set to the Worker client address `2a06:98c0:3600::103`. Related: ADR-046, DEC-070, ADR-033, MEM-028.
 - **Fact.** The web app (OpenNext on a Worker) calls the billing, identity and usage Workers from its server with `fetch`. Those Workers never see the visitor's address in `CF-Connecting-IP`: they see the web app's Worker address, the same for every visitor.
