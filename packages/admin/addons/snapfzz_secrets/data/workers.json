@@ -26,6 +26,7 @@
         "EMAIL_API_KEY",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
+        "TURNSTILE_SECRET_KEY",
         "X_CLIENT_ID",
         "X_CLIENT_SECRET"
       ]
@@ -69,6 +70,20 @@
       ]
     },
     {
+      "name": "snapfzz-util-render",
+      "platform": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": []
+    },
+    {
+      "name": "snapfzz-solana-chain",
+      "platform": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": []
+    },
+    {
       "name": "snapfzz-feedback-feedback",
       "platform": [
         "FEEDBACK_SECRET",
@@ -106,6 +121,17 @@
       "provided": [
         "ODOO_WEBHOOK_SECRET",
         "POLAR_ACCESS_TOKEN"
+      ]
+    },
+    {
+      "name": "snapfzz-jobs-jobs",
+      "platform": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_42161",
+        "RPC_EVM_8453"
       ]
     },
     {

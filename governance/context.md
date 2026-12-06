@@ -26,7 +26,7 @@ Last updated: 2026-12-06. Workflow (DEC-069): agents open a pull request for eve
 - Building the MVP (DEC-020): EVM first, full business flow. Branch `claude/gifted-goldberg-4y7db7`.
   - Done: the whole Phase 0 business flow, EVM first, in one PR ([#2](https://github.com/Gumpbox/gumpbox-api-platform/pull/2)):
     - shared core, edge helpers and the API engine (ADR-027);
-    - identity (magic link, sessions, keys, OAuth for MCP apps);
+    - identity (magic link, sessions, keys, OAuth for MCP apps); starting a sign-in (email link or social) needs a Cloudflare Turnstile token, checked in the auth Worker ([MEM-047](memory/MEM-047-turnstile-managed-on-signin.md));
     - billing (AccountDO, plans, top-ups, dev and Polar checkout, webhooks, draws, benefits, pay links, ledger, Odoo admin API);
     - gateway (keys, versions, reserve/commit/release, feedback URLs, raw events);
     - feedback, usage (indexer and read), MCP (four tools);

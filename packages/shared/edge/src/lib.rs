@@ -401,6 +401,25 @@ pub async fn https(
     Ok((res.status_code(), text))
 }
 
+/// Like [`https`], with a time limit: a host that does not answer in `timeout_ms` is an
+/// `upstream_unavailable` error.
+pub async fn https_timeout(
+    method: Method,
+    url: &str,
+    headers: &[(&str, String)],
+    body: Option<String>,
+    timeout_ms: u64,
+) -> Result<(u16, String), ApiError> {
+    use futures::future::{Either, select};
+    let call = https(method, url, headers, body);
+    let timeout = worker::Delay::from(std::time::Duration::from_millis(timeout_ms));
+    futures::pin_mut!(call, timeout);
+    match select(call, timeout).await {
+        Either::Left((r, _)) => r,
+        Either::Right(_) => Err(ApiError::upstream("the remote host did not answer in time")),
+    }
+}
+
 /// A GET to a third party we do not trust, such as a client metadata document
 /// that a stranger named: no redirects, a time limit and a size limit. Returns
 /// the status and at most `max_bytes` of body; a longer body is an error.

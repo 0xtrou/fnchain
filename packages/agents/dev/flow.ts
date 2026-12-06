@@ -43,7 +43,7 @@ const tool = async (credential: string, name: string, args: unknown) => (await r
 // Sign in and make a key.
 const email = `mcp-${randomBytes(4).toString("hex")}@example.com`;
 const browser = randomBytes(32).toString("hex");
-const link = await api("POST", "/auth/v1/auth/magic-link", { body: { email, browser } });
+const link = await api("POST", "/auth/v1/auth/magic-link", { body: { email, browser, turnstile: "dev" } });
 const session = (await api("POST", "/auth/v1/auth/verify", { body: { token: new URL(link.body.dev_link).searchParams.get("token")!, browser } })).body;
 const key = (await api("POST", "/auth/v1/keys", { token: session.session_token, body: { name: "mcp", mode: "live" } })).body.secret as string;
 const accountId = session.account.id as string;

@@ -89,7 +89,7 @@ async function newAccount(): Promise<Account> {
   const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   // DEC-049: the link only works in the browser that asked for it.
   const browser = randomBytes(32).toString('hex');
-  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser } });
+  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
   expect(link.status).toBe(200);
   const token = new URL(link.json.dev_link).searchParams.get('token');
   const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
@@ -209,7 +209,7 @@ describe('business flow', () => {
   step('1. magic link, verify, session', ['identity'], async () => {
     const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
     const browser = randomBytes(32).toString('hex');
-    const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser } });
+    const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
     expect(link.status).toBe(200);
     expect(link.json.sent).toBe(true);
     expect(link.json.dev_link).toContain('/auth/callback?token=');

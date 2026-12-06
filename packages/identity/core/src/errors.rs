@@ -117,6 +117,14 @@ snapfzz_shared_core::errors! {
         title: "Sign in on the website for this",
         description: "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",
         fix: "Open the console in your browser and do it there.";
+    TURNSTILE_FAILED = "identity.turnstile_failed", InvalidInput, retryable: false, since: "0.1.0",
+        title: "Security check failed",
+        description: "Starting a sign-in needs a Cloudflare Turnstile check. The token was missing, expired (tokens last 5 minutes), already used, issued for another site or action, or rejected by Cloudflare. A token works once.",
+        fix: "Reload the page, complete the security check and send the form again.";
+    TURNSTILE_UNAVAILABLE = "identity.turnstile_unavailable", UpstreamUnavailable, retryable: true, since: "0.1.0",
+        title: "Security check could not be verified",
+        description: "Cloudflare did not answer the check in time or answered with an error. The request is refused, never let through.",
+        fix: "Try again in a moment with a fresh check.";
 }
 
 /// Most active keys per account.

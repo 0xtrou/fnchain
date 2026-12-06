@@ -95,6 +95,11 @@ fn error_key(message: &str) -> &'static str {
     }
 }
 
+/// Redirect to the sign-in page with one of its fixed error keys.
+fn redirect_error(env: &Env, key: &str) -> Result<Response, ApiError> {
+    redirect(&format!("{}/signin?error={key}", web_origin(env)))
+}
+
 fn to_signin_error(env: &Env, message: &str) -> Result<Response, ApiError> {
     redirect(&format!(
         "{}/signin?error={}",
@@ -152,9 +157,18 @@ pub async fn start(req: &Request, env: &Env, name: &str) -> Result<Response, Api
     {
         return to_signin_error(env, "Too many sign-in attempts. Try again later.");
     }
+    let q = query(req);
+    // The web app passes the form's Turnstile token on (one use). Nothing is stored before it
+    // checks out.
+    if let Err(e) = crate::turnstile::check(req, env, get(&q, "turnstile")).await {
+        return match e.code() {
+            "identity.turnstile_failed" => redirect_error(env, "turnstile"),
+            "identity.turnstile_unavailable" => redirect_error(env, "turnstile_retry"),
+            _ => Err(e),
+        };
+    }
     let client_id = secret(env, &format!("{}_CLIENT_ID", p.as_str().to_uppercase()))
         .ok_or_else(|| ApiError::internal("client id"))?;
-    let q = query(req);
     let next = safe_next(get(&q, "next").map(str::to_string));
     // The web app's hash of its sign-in binding (DEC-049); the issued link carries it.
     let Some(browser_hash) = get(&q, "browser")

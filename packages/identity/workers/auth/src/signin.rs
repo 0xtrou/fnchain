@@ -23,6 +23,10 @@ struct LinkInput {
     /// A random value the web app keeps in an HttpOnly cookie of the browser that asks for
     /// the link (DEC-049). Only its hash is stored; the link works only where it is presented.
     browser: String,
+    /// The Turnstile token of the sign-in form (`cf-turnstile-response`). Checked with
+    /// Cloudflare before anything is stored or sent.
+    #[serde(default)]
+    turnstile: Option<String>,
 }
 
 /// A browser binding must be a long random value, not something a person could guess.
@@ -68,6 +72,8 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
     {
         return Err(ApiError::of(&EMAIL_RATE_LIMITED).with("retry_after_s", retry));
     }
+    // After the cheap checks and the per-address limit, before anything is stored or mailed.
+    crate::turnstile::check(req, env, input.turnstile.as_deref()).await?;
     let db = db(env)?;
     let now = edge::now_ms();
 

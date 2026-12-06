@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { signinCsp } from "./lib/turnstile";
 
 const root = path.join(import.meta.dirname, "../..");
 
@@ -28,11 +29,13 @@ const config: NextConfig = {
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       { key: "Strict-Transport-Security", value: "max-age=31536000" },
     ];
+    // The sign-in page also runs Cloudflare Turnstile: its script and iframe, and nothing else foreign.
+    const signin = [{ key: "Content-Security-Policy", value: signinCsp(process.env.NODE_ENV !== "production") }];
     const paths = ["/app", "/account", "/signin", "/auth", "/oauth", "/pay", "/mock"].flatMap((p) => [
       { source: p, headers: noindex },
       { source: `${p}/:path*`, headers: noindex },
     ]);
-    return [{ source: "/:path*", headers: everywhere }, ...paths];
+    return [{ source: "/:path*", headers: everywhere }, ...paths, { source: "/signin", headers: signin }];
   },
 };
 
