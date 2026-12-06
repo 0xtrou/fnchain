@@ -1,0 +1,58 @@
+{
+  "$comment": "The RPC methods every catalog API needs (every API in apis.json with the RPC dependency has one entry). Methods are grouped by endpoint kind (see methods.json); a leading ? marks a method that is nice to have and never fails the check; `method>=N` asks for a numeric capability of at least N (eth_getLogs>=100 is a 100-block range; no public Ethereum endpoint serves more, so the export API pages through it). `networks` limits an API to some networks (default: every network of the kind) and `main` names the network the --check gate uses when it is not the kind's main. scripts/rpc-provider-test.ts also checks that every method the Rust code calls through `.rpc(` appears here.",
+  "apis": {
+    "multi.tx.build": {
+      "evm": ["eth_getTransactionCount", "eth_gasPrice", "eth_estimateGas", "eth_maxPriorityFeePerGas", "eth_getBalance"],
+      "solana": ["getLatestBlockhash", "getBalance", "getRecentPrioritizationFees"],
+      "ton": ["getAddressInformation", "getWalletInformation"],
+      "sui-graphql": ["graphql:object", "graphql:referenceGasPrice"],
+      "esplora": ["GET /address/{address}/utxo", "GET /fee-estimates"]
+    },
+    "solana.tx.optimize": { "solana": ["getLatestBlockhash", "getAccountInfo", "getMultipleAccounts", "getRecentPrioritizationFees"] },
+    "solana.alt.select": { "solana": ["getAccountInfo", "getMultipleAccounts"] },
+    "solana.squads.proposal": { "solana": ["getAccountInfo", "getLatestBlockhash"] },
+    "solana.tx.decode": { "solana": ["getAccountInfo", "getMultipleAccounts"] },
+    "solana.card.launch": { "solana": ["getAccountInfo"] },
+    "solana.program.verify": { "solana": ["getAccountInfo"] },
+    "ton.payout.batch": { "ton": ["getAddressInformation", "runGetMethod", "getConfigParam"] },
+    "ton.fee.estimate": { "ton": ["getConfigParam", "getAddressInformation"] },
+    "ton.message.build": { "ton": ["getAddressInformation", "runGetMethod"] },
+    "ton.boc.decode": { "ton": ["getTransactions"] },
+    "ton.proof.verify": { "ton": ["getAddressInformation", "runGetMethod"] },
+    "sui.ptb.build": { "sui-graphql": ["graphql:object", "graphql:referenceGasPrice"] },
+    "sui.kiosk.purchase": { "sui-graphql": ["graphql:object"] },
+    "sui.sig.verify": { "sui-graphql": ["graphql:object"] },
+    "evm.aa.userop": { "evm": ["eth_call", "eth_gasPrice", "eth_maxPriorityFeePerGas", "?eth_estimateUserOperationGas"] },
+    "evm.fee.l2": {
+      "evm": ["eth_call", "eth_gasPrice", "eth_estimateGas"],
+      "networks": ["evm:10", "evm:8453", "evm:42161", "evm:534352", "evm:81457", "evm:84532", "evm:421614"],
+      "main": "evm:8453"
+    },
+    "evm.sig.verify": { "evm": ["eth_call"] },
+    "evm.proof.verify": { "evm": ["eth_getBlockByNumber"] },
+    "evm.abi.openapi": { "evm": ["eth_getCode"] },
+    "evm.source.verify": { "evm": ["eth_getCode"] },
+    "evm.logs.export": { "evm": ["eth_getLogs>=100", "eth_getBlockByNumber"] },
+    "multi.ledger.import": {
+      "evm": ["eth_getTransactionReceipt"],
+      "solana": ["getTransaction"],
+      "esplora": ["GET /tx/{txid}"]
+    },
+    "multi.ledger.reconcile": {
+      "evm": ["eth_getTransactionReceipt"],
+      "solana": ["getTransaction"],
+      "esplora": ["GET /tx/{txid}"]
+    },
+    "multi.statement.render": {
+      "evm": ["eth_getBalance", "eth_call"],
+      "solana": ["getBalance"],
+      "esplora": ["GET /address/{address}"]
+    },
+    "multi.receipt.render": {
+      "evm": ["eth_getTransactionByHash", "eth_getTransactionReceipt", "eth_getBlockByNumber"],
+      "solana": ["getTransaction"],
+      "esplora": ["GET /tx/{txid}"]
+    },
+    "multi.flow.render": { "evm": ["eth_getTransactionReceipt"] }
+  }
+}

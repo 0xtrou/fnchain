@@ -4,7 +4,7 @@
 //   bun scripts/rpc-probe.ts --dry      probe and print, write nothing
 // Candidates come from chainlist (https://chainid.network/chains.json) plus the well-known public hosts
 // below. An endpoint is kept only when it answers with the right chain and stays near the chain head.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dir, '..');
@@ -189,6 +189,20 @@ async function main() {
   }
   if (DRY) return;
   mkdirSync(OUT, { recursive: true });
+  // `supports` flags come from scripts/rpc-provider-test.ts; keep the ones already measured for an endpoint
+  // that is still listed. A new endpoint has none until that test runs.
+  const keepSupports = (file: string, nets: { endpoints: unknown[] }[]) => {
+    const path = join(OUT, file);
+    if (!existsSync(path)) return;
+    const old = JSON.parse(readFileSync(path, 'utf8')) as { networks: unknown };
+    const known = new Map<string, unknown>();
+    const oldNets = Array.isArray(old.networks) ? old.networks : Object.values(old.networks as object);
+    for (const n of oldNets as { endpoints: { url: string; supports?: unknown }[] }[])
+      for (const e of n.endpoints) if (e.supports) known.set(e.url, e.supports);
+    for (const n of nets) for (const e of n.endpoints as { url: string; supports?: unknown }[]) if (known.has(e.url)) e.supports = known.get(e.url);
+  };
+  keepSupports('evm.json', Object.values(evm) as { endpoints: unknown[] }[]);
+  for (const [chain, nets] of Object.entries(others)) keepSupports(`${chain}.json`, nets);
   const header = { $comment: 'Free, keyless, non-archival public RPC endpoints, checked by scripts/rpc-probe.ts (DEC-064). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order.', checked_at };
   writeFileSync(join(OUT, 'evm.json'), `${JSON.stringify({ ...header, networks: evm }, null, 2)}\n`);
   for (const [chain, nets] of Object.entries(others)) writeFileSync(join(OUT, `${chain}.json`), `${JSON.stringify({ ...header, networks: nets }, null, 2)}\n`);
