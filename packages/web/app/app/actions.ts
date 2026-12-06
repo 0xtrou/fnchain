@@ -98,12 +98,6 @@ export async function startTopup(credits: number): Promise<Result<never>> {
   redirect(r.data.checkout_url);
 }
 
-/** Set the overage cap in whole credits, or null for no cap. */
-export async function saveCap(cap_credits: number | null): Promise<Result<BillingState>> {
-  const r = await run((api, t) => api.setCap(t, { cap_credits: cap_credits === null ? null : toMc(cap_credits) }));
-  if (r.ok) refresh();
-  return r;
-}
 export async function cancelSubscription(): Promise<Result<BillingState>> {
   const r = await run((api, t) => api.cancel(t));
   if (r.ok) refresh();

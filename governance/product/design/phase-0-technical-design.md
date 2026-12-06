@@ -90,8 +90,7 @@ One SQLite-backed DO per account (`idFromName(account_id)`). It is the only writ
 CREATE TABLE balance (id INTEGER PRIMARY KEY CHECK (id = 1),
   period_start TEXT NOT NULL, monthly INTEGER NOT NULL,  -- plan credits left this period
   bonus INTEGER NOT NULL,                                -- gacha + rollover, used after monthly
-  prepaid INTEGER NOT NULL,                              -- top-ups, never expire, used last
-  overage_used INTEGER NOT NULL, cap_credits INTEGER);   -- NULL = no hard cap
+  prepaid INTEGER NOT NULL);                             -- top-ups, never expire, used last; no overage (DEC-050)
 CREATE TABLE reservation (id TEXT PRIMARY KEY, credits INTEGER NOT NULL,
   api_id TEXT NOT NULL, key_id TEXT NOT NULL, expires_at INTEGER NOT NULL);
 CREATE TABLE ledger_outbox (seq INTEGER PRIMARY KEY AUTOINCREMENT, entry TEXT NOT NULL); -- JSON rows to flush to D1
@@ -102,7 +101,7 @@ All money-like values are `INTEGER` credits (rule 6).
 ### 4.2 Protocol (internal HTTP on the DO stub)
 | Call | Effect |
 |---|---|
-| `POST /reserve {api_id, key_id, credits}` | Rate check (token bucket, `rps` from settings, burst = 2 × rps, in memory). Spend order monthly → bonus → prepaid → overage (if plan allows and below cap). Writes a `reservation` row. Returns `{reservation_id, remaining}` or an error code. |
+| `POST /reserve {api_id, key_id, credits}` | Rate check (token bucket, `rps` from settings, burst = 2 × rps, in memory). Spend order monthly → bonus → prepaid; if they do not cover the call it fails with `insufficient_credits` (no overage, DEC-050). Writes a `reservation` row. Returns `{reservation_id, remaining}` or an error code. |
 | `POST /commit {reservation_id, latency_ms, status}` | Deletes the reservation, appends a `usage` ledger row to `ledger_outbox`. |
 | `POST /release {reservation_id}` | Returns the credits, deletes the reservation. |
 | `POST /grant {delta, reason, ref}` | Plan renewal, gacha, top-up, refund, admin grant. Idempotent on `ref`. |
@@ -130,7 +129,7 @@ CREATE TABLE subscription (account_id TEXT PRIMARY KEY REFERENCES account(id), p
   billing TEXT NOT NULL CHECK (billing IN ('month','year')), period_start TEXT NOT NULL, period_end TEXT NOT NULL,
   status TEXT NOT NULL, cap_usd_cents INTEGER, provider TEXT, provider_ref TEXT);
 CREATE TABLE credit_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, account_id TEXT NOT NULL,
-  delta INTEGER NOT NULL, reason TEXT NOT NULL CHECK (reason IN ('grant','usage','gacha','refund','topup','overage','admin')),
+  delta INTEGER NOT NULL, reason TEXT NOT NULL CHECK (reason IN ('grant','usage','gacha','refund','topup','overage','admin'))  -- 'overage' is no longer written (DEC-050),
   api_id TEXT, key_id TEXT, calls INTEGER NOT NULL DEFAULT 1, ref TEXT, created_at TEXT NOT NULL);
 CREATE UNIQUE INDEX credit_ledger_ref ON credit_ledger(account_id, ref) WHERE ref IS NOT NULL;
 CREATE INDEX credit_ledger_account_time ON credit_ledger(account_id, created_at);

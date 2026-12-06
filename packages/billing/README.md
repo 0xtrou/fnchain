@@ -3,13 +3,13 @@
 Plans, credits and payments. Owns the `AccountDO` balance, the subscription, order, ledger, invoice, draw and benefit tables (`migrations/0100_billing.sql`, D1 `CORE`), and the Odoo outbox. No other domain writes these stores.
 
 ## Layout
-- `core/` (`snapfzz-billing-core`): pure Rust, no I/O. Quotes (plans, annual discount, promotions, top-ups), wallet buckets and spend order (monthly, bonus, prepaid, overage within the cap), reservations, benefit effects, gacha (CSPRNG input passed in, pity, monthly guarantee), reward awards, period renewal and rollover, pay links, Polar signature check, the `billing.*` error registry.
+- `core/` (`snapfzz-billing-core`): pure Rust, no I/O. Quotes (plans, annual discount, promotions, top-ups), wallet buckets and spend order (monthly, bonus, prepaid; no overage, DEC-050), reservations, benefit effects, gacha (CSPRNG input passed in, pity, monthly guarantee), reward awards, period renewal and rollover, pay links, Polar signature check, the `billing.*` error registry.
 - `workers/account/` (`snapfzz-billing-account`, no public route): holds only the `AccountDO` Durable Object (ADR-028). It changes only when the ledger logic changes, so billing deploys never restart it.
 - `workers/billing/` (`snapfzz-billing-billing`, port 8789): the billing Worker. It binds `AccountDO` by `script_name`, as the gateway does.
 
 ## Worker routes
 Public: `GET /v1/pricing`, `GET /v1/pay/{token}`, `POST /v1/pay/{token}/checkout`, `POST /v1/webhooks/polar`.
-Signed in (dashboard bearer token, checked through identity): `GET /v1/billing`, `POST /v1/billing/quote|checkout|topup|cancel`, `PUT /v1/billing/cap`, `GET /v1/billing/orders|ledger|invoices`, `PUT /v1/benefits`, `POST /v1/draws/pull`, `GET /v1/draws/history`.
+Signed in (dashboard bearer token, checked through identity): `GET /v1/billing`, `POST /v1/billing/quote|checkout|topup|cancel`, `GET /v1/billing/orders|ledger|invoices`, `PUT /v1/benefits`, `POST /v1/draws/pull`, `GET /v1/draws/history`.
 Admin (`SNAPFZZ_ADMIN_TOKEN`): `GET /v1/admin/orders`, `POST /v1/admin/payment-links`.
 Internal (signed): `POST /internal/do/{account}/{live|test}/{call}` forwards to `AccountDO`; `GET /internal/tasks` and `POST /internal/tasks/{task_id}` list and run the periodic tasks.
 

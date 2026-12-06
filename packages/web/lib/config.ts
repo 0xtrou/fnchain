@@ -15,8 +15,6 @@ export type PlanConfig = {
   price_usd_month: number;
   /** Whole credits a month (one credit is USD 0.01, ADR-029). */
   credits_month: number;
-  /** Whole USD per 1,000 credits. */
-  overage_usd_per_thousand_credits: number;
   benefit_slots: number;
   gacha_pulls_month: number;
   gacha_monthly_guarantee: string | null;

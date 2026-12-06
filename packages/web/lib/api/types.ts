@@ -31,7 +31,6 @@ export type Plan = {
   tiers_allowed: string[];
   priority_queue: boolean;
   sla: number | null;
-  overage_usd_cents_per_thousand_credits: number;
   price: { month_usd_cents: number; year_usd_cents: number; year_per_month_usd_cents: number };
 };
 
@@ -51,8 +50,6 @@ export type Balance = {
   bonus: Mc;
   prepaid: Mc;
   total: Mc;
-  overage_used: Mc;
-  cap_credits: Mc | null;
   period_end: string | null;
 };
 
@@ -291,7 +288,6 @@ export interface Backend {
   quote(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<Quote>;
   checkout(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<{ checkout_url: string; order_id: string; quote: Quote }>;
   topup(token: string, input: { credits: Mc }): Promise<{ checkout_url: string; order_id: string; amount_usd_cents: number }>;
-  setCap(token: string, input: { cap_credits: Mc | null }): Promise<BillingState>;
   cancel(token: string): Promise<BillingState>;
   orders(token: string): Promise<{ orders: Order[] }>;
   setBenefits(token: string, input: { selected: string[] }): Promise<BillingState>;

@@ -9,7 +9,7 @@ const load = <T>(p: string): T => JSON.parse(readFileSync(join(root, p), 'utf8')
 
 /** Credits per call as a decimal string with at most three decimals (ADR-029). */
 interface Tier { id: string; credits: string | null; quoted?: boolean }
-interface Plan { id: string; credits_month: number; overage_usd_per_thousand_credits: number; benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null; tiers_allowed: string[] }
+interface Plan { id: string; credits_month: number; benefit_slots: number; gacha_pulls_month: number; gacha_monthly_guarantee: string | null; tiers_allowed: string[] }
 interface Benefit { id: string; min_plan: string; name: string; effect?: { type: string; api?: string; apis?: string[] } }
 interface Rarity { id: string; weight: number }
 interface Offer { billing: string; percent_off: number; duration_months: number }
@@ -58,7 +58,7 @@ if (tiersFile.credit_reference_usd_cents !== 1) errors.push('credit-tiers: credi
 for (const p of plans) {
   for (const t of p.tiers_allowed) if (!tierIds.has(t)) errors.push(`plan ${p.id}: unknown tier ${t}`);
   if (!Number.isInteger(p.credits_month) || p.credits_month <= 0) errors.push(`plan ${p.id}: credits_month must be a positive whole number of credits`);
-  if (!Number.isInteger(p.overage_usd_per_thousand_credits) || p.overage_usd_per_thousand_credits <= 0) errors.push(`plan ${p.id}: overage_usd_per_thousand_credits must be a positive whole number`);
+  if (Object.keys(p).some((k) => k.startsWith('overage'))) errors.push(`plan ${p.id}: plans have no overage price (DEC-050)`);
   if (p.gacha_monthly_guarantee && !rarityIds.includes(p.gacha_monthly_guarantee)) errors.push(`plan ${p.id}: unknown rarity ${p.gacha_monthly_guarantee}`);
 }
 const benefitEffects = new Set(['free_apis', 'credits_multiplier', 'rate_multiplier', 'monthly_free_calls', 'monthly_quota', 'rollover', 'x402_plan_price', 'retention_days', 'priority_queue', 'white_label', 'service', 'sla']);

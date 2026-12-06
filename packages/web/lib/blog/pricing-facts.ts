@@ -11,8 +11,6 @@ type Plan = {
   name: string;
   price_usd_month: number;
   credits_month: number;
-  overage_usd_per_thousand_credits?: number;
-  overage_usd_per_million_credits?: number;
   tiers_allowed: string[];
 };
 type Api = { id: string; versions?: { credit_tier: string; status: string; released_at: string; sunset_at: string | null }[] };
@@ -47,21 +45,17 @@ export function tierFacts(): TierFact[] {
   });
 }
 
-export type PlanFact = { name: string; price: string; credits: string; instantCalls: string; overage: string; tiers: string };
+export type PlanFact = { name: string; price: string; credits: string; instantCalls: string; tiers: string };
 
 export function planFacts(): PlanFact[] {
   const instant = toMc(tiers.find((t) => t.id === "instant")?.credits ?? null) ?? 1;
-  return plans.map((p) => {
-    const perThousand = p.overage_usd_per_thousand_credits ?? (p.overage_usd_per_million_credits ?? 0) / 1000;
-    return {
-      name: p.name,
-      price: `$${p.price_usd_month} a month`,
-      credits: grouped(p.credits_month),
-      instantCalls: grouped(Math.floor((p.credits_month * 1000) / instant)),
-      overage: `$${perThousand} per 1,000 credits`,
-      tiers: p.tiers_allowed.join(", "),
-    };
-  });
+  return plans.map((p) => ({
+    name: p.name,
+    price: `$${p.price_usd_month} a month`,
+    credits: grouped(p.credits_month),
+    instantCalls: grouped(Math.floor((p.credits_month * 1000) / instant)),
+    tiers: p.tiers_allowed.join(", "),
+  }));
 }
 
 export const creditUsd = () => usdText(cents / 100);

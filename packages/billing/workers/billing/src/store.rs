@@ -21,7 +21,6 @@ pub struct SubRow {
     pub period_end: i64,
     pub paid_until: i64,
     pub cancel_at_period_end: i64,
-    pub cap_credits: Option<i64>,
     pub provider: Option<String>,
     pub provider_ref: Option<String>,
     pub promotion_id: Option<String>,
@@ -41,7 +40,6 @@ impl SubRow {
             status: self.status.clone(),
             period_start: self.period_start,
             period_end: self.period_end,
-            cap_credits: self.cap_credits,
             upgrade: self.upgrade_plan_id.clone().zip(self.upgrade_until),
         }
     }
@@ -56,8 +54,10 @@ impl SubRow {
     }
 }
 
+/// `subscription.cap_credits` (from 0100) is no longer read or written: there is
+/// no overage and no spending cap (DEC-050).
 const SUB_COLUMNS: &str = "account_id, plan_id, billing, status, period_start, period_end, paid_until, cancel_at_period_end, \
-    cap_credits, provider, provider_ref, promotion_id, promotion_months_left, next_invoice_discount_bps, \
+    provider, provider_ref, promotion_id, promotion_months_left, next_invoice_discount_bps, \
     upgrade_plan_id, upgrade_until, created_at, updated_at";
 
 pub async fn subscription(db: &D1Database, account: &str) -> ApiResult<Option<SubRow>> {
@@ -86,7 +86,7 @@ pub async fn save_subscription(db: &D1Database, s: &SubRow) -> ApiResult<()> {
         db,
         &format!(
             "INSERT OR REPLACE INTO subscription ({SUB_COLUMNS}) VALUES \
-             (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)"
+             (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)"
         ),
         &[
             (&s.account_id).into(),
@@ -97,7 +97,6 @@ pub async fn save_subscription(db: &D1Database, s: &SubRow) -> ApiResult<()> {
             s.period_end.into(),
             s.paid_until.into(),
             s.cancel_at_period_end.into(),
-            s.cap_credits.into(),
             s.provider.as_deref().into(),
             s.provider_ref.as_deref().into(),
             s.promotion_id.as_deref().into(),
@@ -113,27 +112,11 @@ pub async fn save_subscription(db: &D1Database, s: &SubRow) -> ApiResult<()> {
     Ok(())
 }
 
-/// The writes below change one thing each. A customer's own request (a cap, a
+/// The writes below change one thing each. A customer's own request (a
 /// cancel, a draw reward) must never save a whole row read earlier: a webhook
 /// (revoked, past due) may have changed `status` or `period_end` since, and the
 /// stale row would put them back.
 ///
-/// The spending cap, `None` for no cap.
-pub async fn set_cap(
-    db: &D1Database,
-    account: &str,
-    cap_credits: Option<i64>,
-    now: i64,
-) -> ApiResult<()> {
-    d1::run(
-        db,
-        "UPDATE subscription SET cap_credits = ?2, updated_at = ?3 WHERE account_id = ?1",
-        &[account.into(), cap_credits.into(), now.into()],
-    )
-    .await?;
-    Ok(())
-}
-
 /// Stop renewing at the end of the period (`1`) or keep renewing (`0`).
 pub async fn set_cancel_at_period_end(
     db: &D1Database,
@@ -506,7 +489,6 @@ pub async fn insert_invoice(
     amount: i64,
     discount: i64,
     refund_due: i64,
-    overage_credits: i64,
     status: &str,
     period: Option<(i64, i64)>,
     now: i64,
@@ -514,8 +496,8 @@ pub async fn insert_invoice(
     d1::run(
         db,
         "INSERT OR IGNORE INTO invoice (id, account_id, order_id, kind, amount_usd_cents, discount_usd_cents, \
-         refund_due_usd_cents, overage_credits, status, period_start, period_end, created_at) \
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+         refund_due_usd_cents, status, period_start, period_end, created_at) \
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         &[
             id.into(),
             account.into(),
@@ -524,7 +506,6 @@ pub async fn insert_invoice(
             amount.into(),
             discount.into(),
             refund_due.into(),
-            overage_credits.into(),
             status.into(),
             period.map(|p| p.0).into(),
             period.map(|p| p.1).into(),
@@ -543,7 +524,6 @@ pub async fn invoices_for(db: &D1Database, account: &str) -> ApiResult<Vec<Value
         amount_usd_cents: i64,
         discount_usd_cents: i64,
         refund_due_usd_cents: i64,
-        overage_credits: i64,
         status: String,
         period_start: Option<i64>,
         period_end: Option<i64>,
@@ -551,7 +531,7 @@ pub async fn invoices_for(db: &D1Database, account: &str) -> ApiResult<Vec<Value
     }
     let rows: Vec<Row> = d1::all(
         db,
-        "SELECT id, kind, amount_usd_cents, discount_usd_cents, refund_due_usd_cents, overage_credits, status, \
+        "SELECT id, kind, amount_usd_cents, discount_usd_cents, refund_due_usd_cents, status, \
          period_start, period_end, created_at FROM invoice WHERE account_id = ?1 ORDER BY created_at DESC, id DESC LIMIT 100",
         &[account.into()],
     )
@@ -561,7 +541,7 @@ pub async fn invoices_for(db: &D1Database, account: &str) -> ApiResult<Vec<Value
         .map(|r| {
             json!({ "id": r.id, "kind": r.kind, "amount_usd_cents": r.amount_usd_cents,
                 "discount_usd_cents": r.discount_usd_cents, "refund_due_usd_cents": r.refund_due_usd_cents,
-                "overage_credits": r.overage_credits, "status": r.status,
+                "status": r.status,
                 "period_start": r.period_start.map(rfc3339), "period_end": r.period_end.map(rfc3339),
                 "created_at": rfc3339(r.created_at) })
         })

@@ -340,20 +340,6 @@ impl AccountDO {
                 }
                 Err(e)
             }
-            Err(ReserveError::CapReached {
-                required,
-                remaining,
-                cap,
-            }) => Err(ApiError::new(
-                &codes::SPENDING_CAP_REACHED,
-                format!(
-                    "The spending cap of {} overage credits is reached.",
-                    credits_str(cap)
-                ),
-            )
-            .with("credits_required", credits_str(required))
-            .with("credits_remaining", credits_str(remaining))
-            .with("cap_credits", credits_str(cap))),
         }
     }
 
@@ -424,7 +410,7 @@ impl AccountDO {
         )?;
         if seen.first().is_some_and(|c| c.n > 0) {
             return Ok(
-                json!({ "duplicate": true, "applied": 0, "remaining": a.remaining(now), "overage_used": 0, "rolled_over": 0 }),
+                json!({ "duplicate": true, "applied": 0, "remaining": a.remaining(now), "rolled_over": 0 }),
             );
         }
         let out = a.grant(&g, bucket, now);
@@ -435,7 +421,7 @@ impl AccountDO {
         self.save(&a)?;
         Ok(
             json!({ "duplicate": false, "applied": out.applied, "remaining": out.remaining,
-            "overage_used": out.overage_used, "rolled_over": out.rolled_over }),
+            "rolled_over": out.rolled_over }),
         )
     }
 
