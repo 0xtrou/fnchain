@@ -16,5 +16,5 @@ The document APIs (invoice, receipt, statement) were catalogued as `browser-run`
 ## Consequences
 - A PDF takes 10 to 100 ms; the three-QR invoice is the slowest.
 - Fonts cover Basic Latin, Latin-1, Latin Extended and Vietnamese; the dong sign and other scripts are not in the subset.
-- `multi.statement.render` is a job in the catalog. Its pages are laid out and tested (500 entries make 8 or more pages); it runs on the jobs Worker.
+- `multi.statement.render` is a job in the catalog. Its pages are laid out and tested (500 entries make 8 or more pages); it runs on the jobs Worker (`util::jobs_engine()`), catalog runtime `queue-r2`, and its result file is the PDF; a job vector pins the file by `dataset_sha256`.
 - The vendored crate must be kept: if it is replaced by upstream, PDF bytes stop repeating between runs and the vectors fail.
