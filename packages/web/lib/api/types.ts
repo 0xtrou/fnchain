@@ -161,6 +161,22 @@ export type Connection = {
   revoked_at: string | null;
 };
 
+/** A sensitive change the Snapfzz CLI asked for; the person approves it here (ADR-036). */
+export type ApprovalStatus = "pending" | "approved" | "denied" | "used" | "cancelled" | "expired";
+export type Approval = {
+  id: string;
+  action: string;
+  summary: string;
+  payload: Record<string, unknown>;
+  status: ApprovalStatus;
+  connection: { id: string; name: string | null };
+  created_at: string;
+  expires_at: string;
+  decided_at: string | null;
+  used_at: string | null;
+  url: string;
+};
+
 export type OAuthParams = {
   client_id: string;
   redirect_uri: string;
@@ -280,6 +296,10 @@ export interface Backend {
   listConnections(token: string): Promise<{ connections: Connection[] }>;
   updateConnection(token: string, id: string, input: { daily_limit_usd_cents: number | null }): Promise<{ connection: Connection }>;
   revokeConnection(token: string, id: string): Promise<{ connection: Connection }>;
+  // auth Worker: approvals for the Snapfzz CLI
+  listApprovals(token: string): Promise<{ approvals: Approval[] }>;
+  getApproval(token: string, id: string): Promise<{ approval: Approval }>;
+  decideApproval(token: string, id: string, decision: "approve" | "deny"): Promise<{ approval: Approval }>;
   // billing Worker, public
   payLink(pathToken: string): Promise<PayLink>;
   payCheckout(pathToken: string): Promise<{ checkout_url: string }>;

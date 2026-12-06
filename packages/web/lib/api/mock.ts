@@ -6,6 +6,7 @@ import { OAUTH_SCOPES } from "../oauth";
 import { now as envNow } from "../env";
 import { activePromotion, planPerks, planPrice } from "../pricing";
 import { ApiError } from "./errors";
+import { createApprovalsMock } from "./mock-approvals";
 import { createFeedbackMock } from "./mock-feedback";
 import { createLogsMock } from "./mock-logs";
 import type {
@@ -626,6 +627,7 @@ export function createMock(opts: MockOptions = {}) {
       return { days: series, by_api, by_key, totals };
     },
     ...createFeedbackMock(clock, authed),
+    ...createApprovalsMock(clock, authed),
     ...createLogsMock(clock, authed, () => state.keys),
     async usageCalls(token, { limit, mode }): Promise<{ calls: UsageCall[] }> {
       authed(token);

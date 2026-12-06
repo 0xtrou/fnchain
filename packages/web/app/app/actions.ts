@@ -143,3 +143,10 @@ export async function markTicketRead(id: string) {
   if (r.ok) revalidatePath("/app/feedback");
   return r;
 }
+
+/** Approve or deny a change the Snapfzz CLI asked for (ADR-036). */
+export async function decideApproval(id: string, decision: "approve" | "deny") {
+  const r = await run((api, t) => api.decideApproval(t, id, decision));
+  if (r.ok) refresh();
+  return r;
+}
