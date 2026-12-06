@@ -4,7 +4,8 @@ import { DayBars } from "@/components/DayBars";
 import { withSession } from "@/lib/api";
 import { apiById } from "@/lib/config";
 import { formatCredits } from "@/lib/credits";
-import { formatDay, formatNumber, formatTimeUtc } from "@/lib/pricing";
+import { formatNumber } from "@/lib/pricing";
+import { ByApiTable, ByDayTable, ByKeyTable, CallsTable, type CallRow, type DayRow, type SpendRow } from "@/components/tables/UsageTables";
 import { failRate } from "@/lib/usage";
 
 export const metadata: Metadata = { title: "Usage" };
@@ -25,7 +26,13 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
   const byKey = [...usage.by_key].sort((a, b) => b.credits - a.credits);
   const maxApi = Math.max(1, ...byApi.map((a) => a.credits));
   const maxKey = Math.max(1, ...byKey.map((a) => a.credits));
-  const recentDays = [...usage.days].reverse().slice(0, 14);
+  const apiRows: SpendRow[] = byApi.map((a) => ({ id: a.api_id, label: a.api_id, calls: a.calls, credits: a.credits, share: a.credits / maxApi, docs: apiById(a.api_id) !== undefined }));
+  const keyRows: SpendRow[] = byKey.map((k) => ({ id: k.key_id, label: keyName(k.key_id), calls: k.calls, credits: k.credits, share: k.credits / maxKey, docs: false }));
+  const dayRows: DayRow[] = [...usage.days].reverse().map((d) => ({ date: d.date, calls: d.calls, failed: d.failed, credits: d.credits }));
+  const callRows: CallRow[] = calls.calls.map((c) => ({
+    request_id: c.request_id, ts: c.ts, api_id: c.api_id, key: keyName(c.key_id), status: c.status,
+    result: c.status < 400 ? "OK" : "Error", credits: c.credits, latency_ms: c.latency_ms,
+  }));
 
   return (
     <>
@@ -60,76 +67,22 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
       <div className="two-col">
         <section className="card" style={{ minWidth: 0 }}>
           <div className="tbl-head"><div><h2>By API</h2><p>Where the credits went</p></div></div>
-          <div className="tbl-scroll">
-            <table className="tbl">
-              <thead><tr><th>API</th><th className="r">Calls</th><th>Credits</th></tr></thead>
-              <tbody>
-                {byApi.map((a) => (
-                  <tr key={a.api_id}>
-                    <td>{apiById(a.api_id) ? <Link href={`/docs/api/${a.api_id}`} className="mono">{a.api_id}</Link> : <span className="mono">{a.api_id}</span>}</td>
-                    <td className="r">{formatNumber(a.calls)}</td>
-                    <td><div className="row" style={{ gap: 10 }}><span className="meter"><span style={{ width: `${(a.credits / maxApi) * 100}%` }} /></span><span className="num">{formatCredits(a.credits)}</span></div></td>
-                  </tr>
-                ))}
-                {byApi.length === 0 && <tr><td colSpan={3} className="muted">No calls in this range.</td></tr>}
-              </tbody>
-            </table>
-          </div>
+          <ByApiTable rows={apiRows} />
         </section>
         <section className="card" style={{ minWidth: 0 }}>
           <div className="tbl-head"><div><h2>By key</h2><p>Credits used by each key</p></div></div>
-          <div className="tbl-scroll">
-            <table className="tbl">
-              <thead><tr><th>Key</th><th className="r">Calls</th><th>Credits</th></tr></thead>
-              <tbody>
-                {byKey.map((k) => (
-                  <tr key={k.key_id}>
-                    <td><b style={{ fontWeight: 500 }}>{keyName(k.key_id)}</b></td>
-                    <td className="r">{formatNumber(k.calls)}</td>
-                    <td><div className="row" style={{ gap: 10 }}><span className="meter"><span style={{ width: `${(k.credits / maxKey) * 100}%` }} /></span><span className="num">{formatCredits(k.credits)}</span></div></td>
-                  </tr>
-                ))}
-                {byKey.length === 0 && <tr><td colSpan={3} className="muted">No calls in this range.</td></tr>}
-              </tbody>
-            </table>
-          </div>
+          <ByKeyTable rows={keyRows} />
         </section>
       </div>
 
       <section className="card">
-        <div className="tbl-head"><div><h2>By day</h2><p>Last 14 days</p></div></div>
-        <div className="tbl-scroll">
-          <table className="tbl">
-            <thead><tr><th>Date</th><th className="r">Calls</th><th className="r">Failed</th><th className="r">Credits</th></tr></thead>
-            <tbody>
-              {recentDays.map((d) => (
-                <tr key={d.date}><td>{formatDay(new Date(d.date), true)}</td><td className="r">{formatNumber(d.calls)}</td><td className="r">{formatNumber(d.failed)}</td><td className="r">{formatCredits(d.credits)}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <div className="tbl-head"><div><h2>By day</h2><p>Last {days} days</p></div></div>
+        <ByDayTable rows={dayRows} />
       </section>
 
       <section className="card" id="calls">
         <div className="tbl-head"><div><h2>Recent calls</h2><p>Last {calls.calls.length} calls</p></div></div>
-        <div className="tbl-scroll">
-          <table className="tbl">
-            <thead><tr><th>Time</th><th>API</th><th>Key</th><th>Status</th><th className="r">Credits</th><th className="r">Latency</th></tr></thead>
-            <tbody>
-              {calls.calls.map((c) => (
-                <tr key={c.request_id}>
-                  <td>{formatDay(new Date(c.ts))}, {formatTimeUtc(c.ts)}<div className="sub mono">{c.request_id}</div></td>
-                  <td><span className="mono">{c.api_id}</span></td>
-                  <td>{keyName(c.key_id)}</td>
-                  <td>{c.status < 400 ? <span className="badge ok">{c.status}</span> : <span className="badge bad">{c.status}</span>}</td>
-                  <td className="r">{formatCredits(c.credits)}</td>
-                  <td className="r">{c.latency_ms} ms</td>
-                </tr>
-              ))}
-              {calls.calls.length === 0 && <tr><td colSpan={6} className="muted">No calls yet.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <CallsTable rows={callRows} />
       </section>
     </>
   );

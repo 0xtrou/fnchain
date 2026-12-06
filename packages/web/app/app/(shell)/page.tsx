@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DayBars } from "@/components/DayBars";
+import { TopKeysTable, type SpendRow } from "@/components/tables/UsageTables";
 import { withSession } from "@/lib/api";
 import { planById } from "@/lib/config";
 import { creditsLabel, formatCredits } from "@/lib/credits";
@@ -44,6 +45,10 @@ export default async function Overview() {
   const first = current[0];
   const topKeys = [...usage.by_key].sort((a, b) => b.credits - a.credits).slice(0, 5);
   const keyTotal = Math.max(1, ...topKeys.map((k) => k.credits));
+  const topKeyRows: SpendRow[] = topKeys.map((k) => ({
+    id: k.key_id, label: keyName(k.key_id), sub: keyPrefix(k.key_id) ? `${keyPrefix(k.key_id)}…` : undefined,
+    calls: k.calls, credits: k.credits, share: k.credits / keyTotal, docs: false,
+  }));
 
   return (
     <>
@@ -98,26 +103,7 @@ export default async function Overview() {
             <div><h2>API keys</h2><p>Credits used by each key</p></div>
             <Link href="/app/keys" className="btn sm">Manage keys</Link>
           </div>
-          <div className="tbl-scroll">
-            <table className="tbl">
-              <thead><tr><th>Key</th><th className="r">Calls</th><th>Share of credits</th></tr></thead>
-              <tbody>
-                {topKeys.map((k) => (
-                  <tr key={k.key_id}>
-                    <td><b style={{ fontWeight: 500 }}>{keyName(k.key_id)}</b><div className="sub">{keyPrefix(k.key_id)}…</div></td>
-                    <td className="r">{formatNumber(k.calls)}</td>
-                    <td>
-                      <div className="row" style={{ gap: 10 }}>
-                        <span className="meter" role="img" aria-label={`${Math.round((k.credits / keyTotal) * 100)}% of the top key`}><span style={{ width: `${(k.credits / keyTotal) * 100}%` }} /></span>
-                        <span className="num">{formatCredits(k.credits)}</span>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-                {topKeys.length === 0 && <tr><td colSpan={3} className="muted">No calls yet.</td></tr>}
-              </tbody>
-            </table>
-          </div>
+          <TopKeysTable rows={topKeyRows} />
         </section>
         <section className="card" style={{ minWidth: 0 }}>
           <div className="tbl-head">
@@ -132,7 +118,7 @@ export default async function Overview() {
                   <span className="faint" style={{ fontSize: 12 }}>{formatTimeUtc(c.ts)} · {keyName(c.key_id)}</span>
                 </div>
                 {c.status >= 400 ? (
-                  <div style={{ fontSize: 14, color: "var(--warn)" }}>Failed with {c.status}. Not charged.</div>
+                  <div style={{ fontSize: 14, color: "var(--warn)" }}>Failed with {c.status}. No credits used.</div>
                 ) : (
                   <div className="muted" style={{ fontSize: 14 }}>{creditsLabel(c.credits)} · {c.latency_ms} ms</div>
                 )}

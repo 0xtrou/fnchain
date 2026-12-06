@@ -201,3 +201,5 @@ th[aria-sort="ascending"] .dt-arrow, th[aria-sort="descending"] .dt-arrow { opac
 .dt-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 24px; border-top: 1px solid var(--line); font-size: 13px; }
 .dt-pages { display: flex; align-items: center; gap: 8px; }
 .dt-pages button:disabled { opacity: 0.4; cursor: default; }
+.dt-table .dt-frozen-r { position: sticky; right: 0; z-index: 1; background: var(--card); }
+.dt-table tbody tr:hover td.dt-frozen-r { background: var(--bg2); }

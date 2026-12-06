@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BillingPanels } from "./panels";
+import { OrdersTable } from "@/components/tables/OrdersTable";
 import { withSession } from "@/lib/api";
 import { annual, plans, planById, topup } from "@/lib/config";
 import { formatCredits, toMc } from "@/lib/credits";
@@ -117,25 +118,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
 
       <section className="card">
         <div className="tbl-head"><div><h2>Orders</h2><p>Billed by our merchant of record</p></div></div>
-        <div className="tbl-scroll">
-          <table className="tbl">
-            <thead><tr><th>Date</th><th>Description</th><th className="r">Amount</th><th>Status</th></tr></thead>
-            <tbody>
-              {orders.orders.map((o) => (
-                <tr key={o.id}>
-                  <td>{formatDay(new Date(o.created_at), true)}</td>
-                  <td>
-                    {o.kind === "topup" ? `Top-up · ${formatCredits(o.credits ?? 0)} credits` : `${(o.plan_id ?? "").toUpperCase()} · ${o.billing === "year" ? "yearly" : "monthly"}`}
-                    <div className="sub mono">{o.id}</div>
-                  </td>
-                  <td className="r">{formatUsd(o.total_usd_cents)}</td>
-                  <td><span className={o.status === "paid" ? "badge ok" : o.status === "failed" ? "badge bad" : "badge warn"}>{o.status === "paid" ? "Paid" : o.status === "failed" ? "Failed" : "Pending"}</span></td>
-                </tr>
-              ))}
-              {orders.orders.length === 0 && <tr><td colSpan={4} className="muted">No orders yet.</td></tr>}
-            </tbody>
-          </table>
-        </div>
+        <OrdersTable orders={orders.orders} />
       </section>
     </>
   );
