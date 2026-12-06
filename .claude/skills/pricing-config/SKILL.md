@@ -14,6 +14,7 @@ All commercial numbers live in `packages/pricing/` ([ADR-004](../../../governanc
 | `benefits.json` | pickable benefits, list value, `min_plan` |
 | `gacha.json` | rarities and weights (sum 100), rewards with typed effects, pity |
 | `promotions.json` | dated sales: plans, offers per billing period, percent, duration |
+| `jackpot.json` | the free public jackpot (DEC-070): `id`, start and end, two pots (`web` human, `cli` agent) in whole credits, prizes with weights (sum 100) and a gacha rarity, `daily_spins`, `cooldown_minutes`, `credit_expiry_hours`, `ip_daily_spins`, `recent_wins` |
 
 ## Rules
 - **Units ([ADR-029](../../../governance/adrs/ADR-029-credit-redenominated-to-one-cent.md)).** One credit is USD 0.01. Config is written in credits: whole amounts (`credits_month`, top-up `min/max/step/suggested_credits`, `credits_flat`) are JSON integers; per-call prices are strings with at most three decimals (`"0.001"`). Never a JSON float for credits. Prices per credits are `…_per_thousand_credits`. The code converts to integer millicredits (1 credit = 1000 mc) with `snapfzz_shared_core::credits::Credits` (Rust) or `packages/web/lib/credits.ts`; never multiply or divide by 1000 by hand elsewhere, and never format a millicredit count for a customer without converting it.
@@ -23,6 +24,7 @@ All commercial numbers live in `packages/pricing/` ([ADR-004](../../../governanc
 - Reward `effect.type` must be one the server implements: `credits_pct` (also the "+N% credits this month" rewards), `credits_flat`, `benefit_trial`, `benefit_slot`, `free_calls`, `free_jobs`, `discount_next_invoice`, `bundle`, `plan_upgrade`. A new type needs server code + tests first.
 - Benefit effect `monthly_credits_bonus { percent }` adds that percent to every monthly credit grant (`billing/core/src/period.rs`, `credits_bonus_percent`); effects add up.
 - Rolls happen on the server with a CSPRNG; the UI only displays results and odds from the same config.
+- Free jackpot ([ADR-046](../../../governance/adrs/ADR-046-free-jackpot-in-billing.md)): pot sizes, prizes and limits come only from `jackpot.json` (Rust `snapfzz_billing_core::jackpot`, web `lib/config.ts`). It is not in the pricing hash. Refilling or resizing a running jackpot means a new `id` (new pots); changing pot credits under the same `id` does not change pots already created in D1. Run `bun test scripts/jackpot-sql.test.ts` and `cargo test -p snapfzz-billing-core jackpot` after a change.
 - Do not add rules, disclaimers or legal panels to the gacha UI unless the owner asks ([owner preferences](../../../governance/context.md)).
 
 ## Steps

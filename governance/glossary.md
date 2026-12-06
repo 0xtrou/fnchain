@@ -10,6 +10,7 @@
 | Hard to copy | Khó copy | Someone coding with AI on a single provider can't rebuild it in a weekend. |
 | Benefit | Benefit / quà chọn | Monthly perk picked by a subscriber. |
 | Gacha pull | Lượt quay | Random bonus reward included with a plan. |
+| Free jackpot | Jackpot miễn phí | Free public spins for free credits, one pot for people (website) and one for agents (CLI) (DEC-070). Not part of a plan. |
 | Rarity | Độ hiếm | Common (Thường), Rare (Hiếm), Epic (Sử thi), Legendary (Huyền thoại). |
 | Pity | Bảo hiểm | Forced legendary after 50 pulls without one. |
 | Job | Job | Async execution with id, status and R2 result. |
