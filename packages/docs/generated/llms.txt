@@ -13,9 +13,15 @@ Auth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. On
 - [evm.calldata.encode](https://snapfzz.com/docs/apis/evm.calldata.encode/v1.md): `POST /v1/evm/calldata/encode`. Encode a function call from JSON. Versions: v1 stable; default 1.0.0.
 - [evm.codec.rlp-ssz](https://snapfzz.com/docs/apis/evm.codec.rlp-ssz/v1.md): `POST /v1/evm/codec/rlp, /v1/evm/codec/ssz`. RLP encode and decode. Versions: v1 stable; default 1.0.0.
 - [evm.sig.verify](https://snapfzz.com/docs/apis/evm.sig.verify/v1.md): `POST /v1/evm/sig/verify`. Verify an EVM signature. Versions: v1 stable; default 1.0.0.
+- [evm.bls.aggregate](https://snapfzz.com/docs/apis/evm.bls.aggregate/v1.md): `POST /v1/evm/bls/aggregate`. Aggregate BLS12-381 signatures and verify them. Versions: v1 stable; default 1.0.0.
 - [evm.proof.verify](https://snapfzz.com/docs/apis/evm.proof.verify/v1.md): `POST /v1/evm/proof/verify`. Verify a Merkle-Patricia proof. Versions: v1 stable; default 1.0.0.
 - [evm.amm.quote](https://snapfzz.com/docs/apis/evm.amm.quote/v1.md): `POST /v1/evm/amm/quote`. Quote a constant-product swap. Versions: v1 beta; default 1.0.0.
+- [evm.route.split](https://snapfzz.com/docs/apis/evm.route.split/v1.md): `POST /v1/evm/route/split`. Split an order across constant-product pools. Versions: v1 stable; default 1.0.0.
 - [evm.liquidation.price](https://snapfzz.com/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. Versions: v1 beta; default 1.0.0.
+- [evm.contract.diagram](https://snapfzz.com/docs/apis/evm.contract.diagram/v1.md): `POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. Versions: v1 stable; default 1.0.0.
+- [evm.abi.sdk](https://snapfzz.com/docs/apis/evm.abi.sdk/v1.md): `POST /v1/evm/abi/sdk`. Turn an ABI into a typed TypeScript client. Versions: v1 stable; default 1.0.0.
 - [evm.abi.openapi](https://snapfzz.com/docs/apis/evm.abi.openapi/v1.md): `POST /v1/evm/abi/openapi`. Turn a contract ABI into an OpenAPI document. Versions: v1 stable; default 1.0.0.
+- [evm.natspec.docs](https://snapfzz.com/docs/apis/evm.natspec.docs/v1.md): `POST /v1/evm/natspec/docs`. Turn NatSpec into Markdown docs. Versions: v1 stable; default 1.0.0.
 - [evm.storage.slot](https://snapfzz.com/docs/apis/evm.storage.slot/v1.md): `POST /v1/evm/storage/slot`. Compute a Solidity storage slot. Versions: v1 stable; default 1.0.0.
+- [evm.vm.execute](https://snapfzz.com/docs/apis/evm.vm.execute/v1.md): `POST /v1/evm/vm/execute`. Run EVM bytecode against a state you supply. Versions: v1 stable; default 1.0.0.
 - [evm.uniswap-v4.hook-salt](https://snapfzz.com/docs/apis/evm.uniswap-v4.hook-salt/v1.md): `POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. Versions: v1 stable; default 1.0.0.
