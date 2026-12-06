@@ -47,6 +47,8 @@ interface Version {
   released_at: string;
   deprecated_at: string | null;
   sunset_at: string | null;
+  /** Runs on the engine host on the VPS instead of the Worker (ADR-045). */
+  host?: 'vps';
 }
 
 interface Catalog {
@@ -104,6 +106,10 @@ for (const a of apis) {
   if (live.length > MAX_LIVE) errors.push(`${a.id}: ${live.length} live versions; at most ${MAX_LIVE} (ADR-025)`);
   for (const v of vs) {
     const tag = `${a.id}@${v.major}`;
+    if (v.host !== undefined && v.host !== 'vps') errors.push(`${tag}: host must be "vps" or absent`);
+    if (v.host === 'vps' && a.runtime !== 'worker' && a.runtime !== 'queue-r2') {
+      errors.push(`${tag}: host vps is for runtime worker or queue-r2; a container already runs on the VPS`);
+    }
     if (!Number.isInteger(v.major) || v.major < 1) errors.push(`${tag}: major must be a positive whole number`);
     if (!['beta', 'stable', 'deprecated', 'sunset'].includes(v.status)) errors.push(`${tag}: unknown status ${v.status}`);
     if (!tiers.has(v.credit_tier)) errors.push(`${tag}: unknown credit_tier ${v.credit_tier}`);
@@ -158,7 +164,7 @@ groups.forEach((g, i) => {
   for (const a of list) {
     const deps = a.dependencies.join(', ') || '—';
     const hard = a.hard_to_copy ? `✅ ${cell(a.hard_to_copy)}` : '—';
-    const vers = (a.versions ?? []).filter((v) => v.status !== 'sunset').map((v) => `v${v.major} ${v.status}`).join(', ') || '—';
+    const vers = (a.versions ?? []).filter((v) => v.status !== 'sunset').map((v) => `v${v.major} ${v.status}${v.host ? ` on ${v.host}` : ''}`).join(', ') || '—';
     md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name)} | ${a.chain} | ${cell(a.io)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? (a.runtime === 'local' ? 'free (CLI)' : 'quoted')} | ${a.runtime} | ${deps} | ${hard} | ${vers} |\n`;
   }
   md += '\n';

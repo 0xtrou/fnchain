@@ -137,6 +137,7 @@ mod tests {
             released_at: "2026-01-01".into(),
             deprecated_at: dep.map(Into::into),
             sunset_at: sunset.map(Into::into),
+            host: None,
         }
     }
 

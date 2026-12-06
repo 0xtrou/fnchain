@@ -1,4 +1,4 @@
-# EVM containers on the VPS. Caddy fronts them; nothing here is public.
+# EVM containers and the engine host on the VPS. Caddy fronts them; nothing here is public.
 # From the repository root:
 #   docker compose -f packages/evm/containers/docker-compose.yml build
 #   INTERNAL_SECRET=... docker compose -f packages/evm/containers/docker-compose.yml up -d
@@ -28,6 +28,41 @@ services:
     pids_limit: 256
     healthcheck:
       test: ["CMD", "/usr/local/bin/snapfzz-evm-toolchain", "health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # Engine host (ADR-045): the heavy APIs and jobs of every domain, run natively. A Worker forwards
+  # the call over HTTPS (Caddy: /engine/* on containers.snapfzz.com), signed with INTERNAL_SECRET.
+  # Optional node secrets (RPC_EVM_1, ...) go in engine-host.env next to this file, root-only.
+  # It lives in this file so it reaches the toolchain by name on the same Docker network.
+  engine-host:
+    image: snapfzz-engine-host:latest
+    build:
+      context: ../../..
+      dockerfile: packages/host/containers/engine-host/Dockerfile
+      platforms: [linux/amd64]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    env_file:
+      - path: ./engine-host.env
+        required: false
+    environment:
+      INTERNAL_SECRET: ${INTERNAL_SECRET:?set INTERNAL_SECRET}
+      TOOLCHAIN_ORIGIN: http://toolchain:8080
+      HOST_THREADS: "4"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 2g
+    cpus: 2.0
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/snapfzz-engine-host", "health"]
       interval: 30s
       timeout: 5s
       retries: 3

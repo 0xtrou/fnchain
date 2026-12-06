@@ -34,14 +34,31 @@ pub async fn handle(req: &mut Request, env: &Env, rid: &str) -> Result<Response,
     let s: Submit = edge::read_internal_json(req, env, 2 * edge::MAX_BODY).await?;
     let db = store::db(env)?;
     let engines = engines();
-    let api = engines
+    let local = engines
         .iter()
         .find_map(|e| e.get(&s.api_id, s.api_version))
-        .filter(|a| a.is_job())
-        .ok_or_else(|| ApiError::of(&codes::API_NOT_AVAILABLE))?;
+        .filter(|a| a.is_job());
 
-    // Cheap checks first: nothing is written for an input that cannot run.
-    let plan = api.job_validate(&s.input)?;
+    // Cheap checks first: nothing is written for an input that cannot run. A job API whose
+    // engine lives only on the engine host (ADR-045) is checked there.
+    let plan = match (
+        local,
+        crate::host::origin_for(env, &s.api_id, s.api_version),
+    ) {
+        (Some(api), _) => api.job_validate(&s.input)?,
+        (None, Some(origin)) => {
+            crate::host::validate(
+                env,
+                &origin,
+                &s.request_id,
+                &s.api_id,
+                s.api_version,
+                &s.input,
+            )
+            .await?
+        }
+        (None, None) => return Err(ApiError::of(&codes::API_NOT_AVAILABLE)),
+    };
     let now = edge::now_ms();
     // The size of a job that reads uploads is the rows counted when they came in.
     let mut units = plan.units;

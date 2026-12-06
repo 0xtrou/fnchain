@@ -85,10 +85,11 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or(Value::Null);
     let engines = engines();
-    let Some(api) = engines
+    let local = engines
         .iter()
-        .find_map(|e| e.get(&row.api_id, row.api_version as u32))
-    else {
+        .find_map(|e| e.get(&row.api_id, row.api_version as u32));
+    let origin = crate::host::origin_for(env, &row.api_id, row.api_version as u32);
+    if local.is_none() && origin.is_none() {
         finish_err(
             env,
             &db,
@@ -97,7 +98,7 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
         )
         .await?;
         return Ok(Next::Ack);
-    };
+    }
     let stored: Rc<RefCell<Option<Stored>>> = Rc::default();
     let io = R2Io {
         bucket: env
@@ -115,7 +116,24 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
         "run",
         serde_json::json!({ "job_id": row.id, "api": row.api_id, "attempt": row.attempts, "request_id": row.request_id }),
     );
-    match api.job_run(input, ctx, Rc::new(io)).await {
+    // A job the catalog marks `"host": "vps"` computes on the engine host (ADR-045); this Worker
+    // still writes the result, the job's state, the credits and the raw event.
+    let io = Rc::new(io);
+    let outcome = match (origin, local) {
+        (Some(origin), local) => {
+            let job = crate::host::HostJob {
+                origin: &origin,
+                request_id: &row.request_id,
+                api_id: &row.api_id,
+                major: row.api_version as u32,
+                local,
+            };
+            crate::host::run(env, &job, input, &io).await
+        }
+        (None, Some(api)) => api.job_run(input, ctx, io).await,
+        (None, None) => Err(ApiError::of(&snapfzz_shared_core::codes::API_NOT_AVAILABLE)),
+    };
+    match outcome {
         Ok(summary) => {
             let file = stored.borrow().clone();
             match file {

@@ -7,6 +7,7 @@
 //! - the queue consumers of `snapfzz-jobs` and `snapfzz-jobs-priority` run the job (`run.rs`).
 
 mod billing;
+mod host;
 mod r2;
 mod run;
 mod store;

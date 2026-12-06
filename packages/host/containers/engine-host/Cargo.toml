@@ -1,0 +1,34 @@
+[package]
+name = "snapfzz-engine-host"
+description = "Engine host container for the VPS: serves the domain engines natively at POST /internal/call and runs heavy jobs at POST /internal/jobs/run, for Workers on the Free plan (ADR-045)."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "snapfzz_engine_host"
+path = "src/lib.rs"
+
+[[bin]]
+name = "snapfzz-engine-host"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true
+snapfzz-shared-core.workspace = true
+snapfzz-shared-engine.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-jobs-core.workspace = true
+snapfzz-evm-core.workspace = true
+snapfzz-util-core.workspace = true
+snapfzz-solana-core.workspace = true
+tiny_http = "0.12"
+ureq = { version = "2", features = ["json"] }
+
+[dev-dependencies]
+sha2.workspace = true
+hex.workspace = true
