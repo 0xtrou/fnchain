@@ -14,7 +14,7 @@ Every planned functional API (input → output). [`apis.json`](./apis.json) is t
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
 | Versions | Live major versions and their status ([ADR-025](../../governance/adrs/ADR-025-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
 
-**99 APIs** · 65 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
+**99 APIs** · 67 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
 
 ## 1. Transactions that work (`tx`)
 
@@ -153,12 +153,12 @@ Saves hours of hand-written code. Sold as monthly plans to dev teams.
 | `evm.storage.slot` | `POST /v1/evm/storage/slot` | Compute a storage slot | evm | variable + mapping key → slot | ●●○○○ | ⚡ <5 ms | 0.001 | worker | — | — | v1 stable |
 | `evm.abi.sdk` | `POST /v1/evm/abi/sdk` | ABI to SDK | evm | ABI → typed TypeScript, Python, Go, Rust client | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
 | `solana.idl.sdk` | `POST /v1/solana/idl/sdk` | Solana: IDL to SDK | solana | legacy Anchor IDL ↔ new ↔ Codama → TS / Rust / Python SDK | ●●○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | — |
-| `evm.compile` | `POST /v1/evm/compile (job)` | Compile Solidity / Vyper | evm | source + version → bytecode, ABI, storage layout | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
-| `evm.decompile` | `POST /v1/evm/decompile (job)` | Decompile bytecode | evm | bytecode → Solidity pseudocode + inferred ABI | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
-| `evm.source.verify` | `POST /v1/evm/source/verify (job)` | Verify source against bytecode | evm | source + address → match or not | ●●○○○ | 🔶 0.1–5 s | 0.05 | container | CT, RPC | ✅ Every solc version and compiler setting, plus RPC | — |
+| `evm.source.compile` | `POST /v1/evm/source/compile (job)` | Compile Solidity / Vyper | evm | source + version → bytecode, ABI, storage layout | ●●○○○ | 🔶 0.1–5 s | 0.02 | container | CT | — | v1 stable |
+| `evm.bytecode.decompile` | `POST /v1/evm/bytecode/decompile (job)` | Decompile bytecode | evm | bytecode → function outline, storage slots and events | ●●○○○ | 🔶 0.1–5 s | 0.02 | worker | — | — | v1 stable |
+| `evm.source.verify` | `POST /v1/evm/source/verify (job)` | Verify source against bytecode | evm | source + address → match or not | ●●○○○ | 🔶 0.1–5 s | 0.02 | container | CT, RPC | ✅ Every solc version and compiler setting, plus RPC | v1 stable |
 | `evm.natspec.docs` | `POST /v1/evm/natspec/docs` | NatSpec to docs | evm | NatSpec → docs pages | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
 | `solana.idl.diff` | `POST /v1/solana/idl/diff` | Solana: compare IDLs on upgrade | solana | old + new IDL → changes that break account layout | ●○○○○ | ⚡ <5 ms | 0.001 | worker | — | — | — |
-| `evm.storage.diff` | `POST /v1/evm/storage/diff (job)` | Compare storage layouts | evm | old + new implementation → slot collisions | ●○○○○ | 🔸 5–100 ms | 0.005 | container | CT | — | — |
+| `evm.storage.diff` | `POST /v1/evm/storage/diff (job)` | Compare storage layouts | evm | old + new storage layout → slot collisions | ●○○○○ | 🔸 5–100 ms | 0.005 | worker | — | — | v1 stable |
 | `ton.compile` | `POST /v1/ton/compile (job)` | TON: compile Tolk / FunC / Tact | ton | source → BOC + TypeScript wrapper | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
 | `sui.move.compile` | `POST /v1/sui/move/compile (job)` | Sui: compile Move + upgrade check | sui | package → bytecode, upgrade policy compatibility | ●○○○○ | 🔶 0.1–5 s | 0.05 | container | CT | — | — |
 | `solana.program.build` | `POST /v1/solana/program/build (job)` | Solana: build an Anchor program | solana | source → .so + IDL | ●○○○○ | 🔥 container | 0.5 | container | CT | — | — |

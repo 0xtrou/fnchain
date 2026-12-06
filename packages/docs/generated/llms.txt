@@ -13,5 +13,9 @@ Auth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. On
 - [evm.sig.verify](https://snapfzz.com/docs/apis/evm.sig.verify/v1.md): `POST /v1/evm/sig/verify`. Verify an EVM signature. Versions: v1 stable; default 1.0.0.
 - [evm.amm.quote](https://snapfzz.com/docs/apis/evm.amm.quote/v1.md): `POST /v1/evm/amm/quote`. Quote a constant-product swap. Versions: v1 beta; default 1.0.0.
 - [evm.liquidation.price](https://snapfzz.com/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. Versions: v1 beta; default 1.0.0.
+- [evm.source.compile](https://snapfzz.com/docs/apis/evm.source.compile/v1.md): `POST /v1/evm/source/compile`. Compile Solidity or Vyper. Versions: v1 stable; default 1.0.0.
+- [evm.bytecode.decompile](https://snapfzz.com/docs/apis/evm.bytecode.decompile/v1.md): `POST /v1/evm/bytecode/decompile`. Decompile runtime bytecode to a function outline. Versions: v1 stable; default 1.0.0.
+- [evm.source.verify](https://snapfzz.com/docs/apis/evm.source.verify/v1.md): `POST /v1/evm/source/verify`. Verify source code against deployed bytecode. Versions: v1 stable; default 1.0.0.
+- [evm.storage.diff](https://snapfzz.com/docs/apis/evm.storage.diff/v1.md): `POST /v1/evm/storage/diff`. Compare two storage layouts. Versions: v1 stable; default 1.0.0.
 - [evm.storage.slot](https://snapfzz.com/docs/apis/evm.storage.slot/v1.md): `POST /v1/evm/storage/slot`. Compute a Solidity storage slot. Versions: v1 stable; default 1.0.0.
 - [evm.uniswap-v4.hook-salt](https://snapfzz.com/docs/apis/evm.uniswap-v4.hook-salt/v1.md): `POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. Versions: v1 stable; default 1.0.0.

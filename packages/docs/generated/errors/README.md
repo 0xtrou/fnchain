@@ -122,6 +122,14 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
 | [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`evm.unsupported_compiler`](evm.unsupported_compiler.md) | `invalid_input` | 400 | no | Compiler version is not available |
+| [`evm.compilation_failed`](evm.compilation_failed.md) | `invalid_input` | 400 | no | The compiler reported errors in the sources |
+| [`evm.source.compile_timeout`](evm.source.compile_timeout.md) | `job_failed` | 500 | no | Compilation took too long |
+| [`evm.source.compile_output_too_large`](evm.source.compile_output_too_large.md) | `job_failed` | 500 | no | Compiler output is too large |
+| [`evm.contract_not_found`](evm.contract_not_found.md) | `invalid_input` | 400 | no | Contract is not in the compiler output |
+| [`evm.no_code_at_address`](evm.no_code_at_address.md) | `invalid_input` | 400 | no | No contract code at this address |
+| [`evm.bytecode_too_large`](evm.bytecode_too_large.md) | `invalid_input` | 400 | no | Bytecode is too large |
+| [`evm.invalid_storage_layout`](evm.invalid_storage_layout.md) | `invalid_input` | 400 | no | Storage layout is not valid |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
