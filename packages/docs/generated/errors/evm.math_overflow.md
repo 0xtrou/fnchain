@@ -17,7 +17,7 @@ Check the units of the inputs: amounts are integers in the smallest unit.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

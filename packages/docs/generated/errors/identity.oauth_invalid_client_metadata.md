@@ -17,7 +17,7 @@ Send `redirect_uris` and `token_endpoint_auth_method: none`.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

@@ -17,7 +17,7 @@ Disconnect the app and connect it again, approving the scope.
 | Type | `forbidden` |
 | HTTP status | 403 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

@@ -17,7 +17,7 @@ Retry the job. If it keeps failing, contact support with the request id.
 | Type | `job_failed` |
 | HTTP status | 500 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

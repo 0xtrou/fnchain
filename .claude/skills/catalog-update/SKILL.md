@@ -12,7 +12,8 @@ description: Add, change or remove an API in packages/catalog/apis.json and rege
 |---|---|
 | `id` | `<chain>.<area>.<action>`, lowercase, stable forever once shipped |
 | `endpoint` | `POST /v1/...`; append ` (job)` for async, ` (job, quoted)` for GPU |
-| `name_vi`, `io_vi` | Vietnamese display name and "input → output" line |
+| `name`, `io` | English display name and "input → output" line, shown on the site and in docs (ADR-013) |
+| `name_vi`, `io_vi` | Vietnamese copy of the same, kept like `*_vi` in `packages/pricing` |
 | `chain` | `evm`, `solana`, `ton`, `sui`, `bitcoin`, `multi` |
 | `group` | one of the ids in `groups` |
 | `volume` | 1–5 estimated market call volume (judgment) |

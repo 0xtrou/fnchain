@@ -17,7 +17,7 @@ Open the link in the browser where you asked for it, or ask for a new link in th
 | Type | `unauthorized` |
 | HTTP status | 401 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

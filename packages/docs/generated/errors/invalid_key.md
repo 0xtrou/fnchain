@@ -17,7 +17,7 @@ Check the key, or create a new one in the dashboard.
 | Type | `unauthorized` |
 | HTTP status | 401 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

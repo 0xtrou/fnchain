@@ -68,7 +68,7 @@ fn errors(files: &mut Files, regs: &[(&'static str, &'static [&'static ErrorDef]
     );
 
     let mut idx = format!(
-        "# Error codes\n\n{}\nEvery error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls never cost credits (FR-CR-2).\n\n",
+        "# Error codes\n\n{}\nEvery error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls use no credits (FR-CR-2).\n\n",
         banner_md()
     );
     idx.push_str("```json\n");
@@ -95,7 +95,7 @@ fn errors(files: &mut Files, regs: &[(&'static str, &'static [&'static ErrorDef]
 fn error_page(owner: &str, d: &'static ErrorDef) -> String {
     let example = ApiError::of(d).to_json(Some("req_0190…"));
     format!(
-        "# `{code}`\n\n{banner}\n**{title}.**\n\n{desc}\n\n## What to do\n\n{fix}\n\n## Details\n\n| | |\n|---|---|\n| Type | `{ty}` |\n| HTTP status | {status} |\n| Retry unchanged | {retry} |\n| Credits charged | none |\n| Raised by | {owner} |\n| Since | {since} |\n\n## Example\n\n```json\n{ex}```\n",
+        "# `{code}`\n\n{banner}\n**{title}.**\n\n{desc}\n\n## What to do\n\n{fix}\n\n## Details\n\n| | |\n|---|---|\n| Type | `{ty}` |\n| HTTP status | {status} |\n| Retry unchanged | {retry} |\n| Credits used | none |\n| Raised by | {owner} |\n| Since | {since} |\n\n## Example\n\n```json\n{ex}```\n",
         code = d.code,
         banner = banner_md(),
         title = d.title,

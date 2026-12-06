@@ -17,7 +17,7 @@ Read the pool state again (reserves, or slot0 and liquidity) and send it unchang
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

@@ -17,7 +17,7 @@ Check the webhook secret on the provider and on the Worker.
 | Type | `unauthorized` |
 | HTTP status | 401 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

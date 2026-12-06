@@ -17,7 +17,7 @@ If you think this is a mistake, write to the Snapfzz team from another channel a
 | Type | `forbidden` |
 | HTTP status | 403 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | security |
 | Since | 0.1.0 |
 

@@ -17,7 +17,7 @@ Use a different authenticator, or remove the old passkey first.
 | Type | `conflict` |
 | HTTP status | 409 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

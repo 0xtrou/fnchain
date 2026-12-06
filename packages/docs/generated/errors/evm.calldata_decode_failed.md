@@ -17,7 +17,7 @@ Check that the ABI belongs to the contract that received the call, and that the 
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

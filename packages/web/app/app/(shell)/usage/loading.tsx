@@ -12,7 +12,7 @@ export default function UsageLoading() {
       </div>
       <FigsSkeleton
         label="Totals"
-        figs={[{ label: "Credits used" }, { label: "Calls" }, { label: "Failed calls", note: "0.5% · not charged" }, { label: "Average per day", note: "credits" }]}
+        figs={[{ label: "Credits used" }, { label: "Calls" }, { label: "Failed calls", note: "0.5% · no credits used" }, { label: "Average per day", note: "credits" }]}
       />
       <PanelSkeleton title={<>Credits used <span className="muted" style={{ fontWeight: 400 }}>· per day, last 30 days</span></>}>
         <BarsSkeleton />

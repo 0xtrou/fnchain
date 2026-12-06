@@ -17,7 +17,7 @@ Use the latest link in your inbox, or wait and try again.
 | Type | `rate_limited` |
 | HTTP status | 429 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

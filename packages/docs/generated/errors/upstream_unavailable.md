@@ -17,7 +17,7 @@ Retry with backoff. Failed calls cost no credits.
 | Type | `upstream_unavailable` |
 | HTTP status | 503 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

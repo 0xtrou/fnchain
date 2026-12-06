@@ -17,7 +17,7 @@ Remove the secret from the request and move the funds if the key was exposed. Se
 | Type | `forbidden` |
 | HTTP status | 403 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

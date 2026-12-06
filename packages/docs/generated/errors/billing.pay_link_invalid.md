@@ -17,7 +17,7 @@ Ask the agent or the sender for a new payment link.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

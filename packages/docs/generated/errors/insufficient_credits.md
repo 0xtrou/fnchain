@@ -17,7 +17,7 @@ Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next 
 | Type | `insufficient_credits` |
 | HTTP status | 402 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

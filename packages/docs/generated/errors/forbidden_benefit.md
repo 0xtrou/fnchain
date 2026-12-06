@@ -17,7 +17,7 @@ Pick another benefit, or upgrade.
 | Type | `forbidden_tier` |
 | HTTP status | 403 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

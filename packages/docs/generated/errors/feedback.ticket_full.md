@@ -17,7 +17,7 @@ Send a new report through the feedback URL of a later response.
 | Type | `conflict` |
 | HTTP status | 409 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | feedback |
 | Since | 0.1.0 |
 

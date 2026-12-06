@@ -17,7 +17,7 @@ Use the `X-Feedback-Url` header (or `error.feedback_url`) of the response you wa
 | Type | `unauthorized` |
 | HTTP status | 401 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | feedback |
 | Since | 0.1.0 |
 

@@ -17,7 +17,7 @@ Send every parameter the OAuth 2.1 flow requires, form-urlencoded, once.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

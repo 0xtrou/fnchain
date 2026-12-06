@@ -17,7 +17,7 @@ Use the values the field allows: `status` as 2xx, 4xx, 5xx or a code from 100 to
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | usage |
 | Since | 0.1.0 |
 

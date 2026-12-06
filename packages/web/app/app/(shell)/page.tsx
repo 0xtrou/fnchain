@@ -80,7 +80,7 @@ export default async function Overview() {
         <div className="fig">
           <span className="fl">Failed calls</span>
           <span className="fv">{failRate(now)}</span>
-          <span className="fc">{formatNumber(now.failed)} calls · not charged</span>
+          <span className="fc">{formatNumber(now.failed)} calls · no credits used</span>
         </div>
       </section>
 

@@ -17,7 +17,7 @@ Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the accou
 | Type | `rate_limited` |
 | HTTP status | 429 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

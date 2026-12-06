@@ -17,7 +17,7 @@ Send a value inside the range.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | usage |
 | Since | 0.1.0 |
 

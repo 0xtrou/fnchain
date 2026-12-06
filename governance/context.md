@@ -69,9 +69,10 @@ Last updated: 2026-12-06. Our own edge security layer in `packages/security` rep
 - Full write-up: [`product/design/architecture.md`](product/design/architecture.md).
 
 ## Founder preferences
+- [Founder] **Site language:** every word on the site and in the catalog is English; `*_vi` fields are kept but never shown (2026-12-06).
 - [Founder] **Language:** writes in Vietnamese, addressed as "anh"; the agent is "em".
 - [Founder] **Answers:** short and concrete, with one recommendation, not a survey of options. Ask only when blocked.
-- [Founder] **Wording:** follow the `gumpbox-wording` skill in gumpbox-hq (DEC-037 there). The founder calls hype and filler "slop": no taglines, no marketing adjectives, short sentence-case labels.
+- [Founder] **Wording:** follow the `gumpbox-wording` skill in gumpbox-hq (DEC-037 there). The founder calls hype and filler "slop": no taglines, no marketing adjectives, short sentence-case labels. Only the landing pages (home, pricing, blog) and customer emails may use a marketing tone; docs, the app, API schemas and error text use plain SaaS words (2026-12-06, e.g. "Error. No credits used.", not "Never charged.").
 - [Founder] **Visual taste:**
   - Rejected the Snapfzz console design system (yellow, Binance-style) as "xấu, taste khác", and a dark terminal-style site as "kỳ cục".
   - Wants a normal SaaS site, with both light and dark mode.

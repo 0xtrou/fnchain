@@ -26,7 +26,7 @@ export default function BillingLoading() {
         <div className="credit-figs">
           <div><span className="fl">Monthly</span><span className="cv num"><SkText w={110} /></span></div>
           <div><span className="fl">Bonus</span><span className="cv num"><SkText w={80} /></span></div>
-          <div><span className="fl">Prepaid</span><span className="cv num"><SkText w={80} /></span><span className="fc">never expire</span></div>
+          <div><span className="fl">Prepaid</span><span className="cv num"><SkText w={80} /></span><span className="fc">no expiry</span></div>
           <div><span className="fl">Total</span><span className="cv num"><SkText w={110} /></span></div>
         </div>
       </PanelSkeleton>
@@ -42,7 +42,7 @@ export default function BillingLoading() {
         <section className="card panel" style={{ padding: 20 }}>
           <div>
             <h2>Add credits</h2>
-            <p className="muted" style={{ fontSize: 13 }}><SkInk>Prepaid credits never expire. You see the price at checkout.</SkInk></p>
+            <p className="muted" style={{ fontSize: 13 }}><SkInk>Prepaid credits have no expiry. The price shows at checkout.</SkInk></p>
           </div>
           <div className="form-actions"><Skeleton w={109} h={40} r={8} /></div>
         </section>

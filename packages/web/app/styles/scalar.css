@@ -1,0 +1,64 @@
+/* Scalar playground (components/ApiPlayground.tsx) drawn with the site's design tokens.
+   Scalar sets its variables on .light-mode / .dark-mode; these selectors win inside the wrapper,
+   and the site tokens already switch with :root[data-theme]. */
+.snapfzz-scalar,
+.snapfzz-scalar .light-mode,
+.snapfzz-scalar .dark-mode,
+.snapfzz-scalar .scalar-app,
+.light-mode .snapfzz-scalar .scalar-app,
+.dark-mode .snapfzz-scalar .scalar-app {
+  --scalar-font: var(--font-sans);
+  --scalar-font-code: var(--font-mono);
+  --scalar-background-1: var(--bg);
+  --scalar-background-2: var(--bg2);
+  --scalar-background-3: var(--bg3);
+  --scalar-background-4: var(--line);
+  --scalar-background-accent: color-mix(in srgb, var(--brand) 12%, var(--bg));
+  --scalar-card-surface: var(--card);
+  --scalar-color-1: var(--ink);
+  --scalar-color-2: var(--muted);
+  --scalar-color-3: var(--faint);
+  --scalar-color-accent: var(--ink);
+  --scalar-link-color: var(--ink);
+  --scalar-focus-color: var(--brand);
+  --scalar-border-color: var(--line);
+  --scalar-border-width: 1px;
+  --scalar-radius: 8px;
+  --scalar-radius-lg: 10px;
+  --scalar-radius-xl: 12px;
+  --scalar-button-1: var(--ink);
+  --scalar-button-1-color: var(--on-ink);
+  --scalar-button-1-hover: color-mix(in srgb, var(--ink) 85%, var(--bg));
+  --scalar-color-green: var(--ok);
+  --scalar-color-red: var(--bad);
+  --scalar-color-danger: var(--bad);
+  --scalar-color-yellow: var(--warn);
+  --scalar-color-alert: var(--warn);
+  --scalar-color-orange: var(--brand);
+  --scalar-color-blue: var(--info);
+  --scalar-color-purple: var(--info);
+  --scalar-background-danger: color-mix(in srgb, var(--bad) 12%, var(--bg));
+  --scalar-background-alert: color-mix(in srgb, var(--warn) 12%, var(--bg));
+  --scalar-tooltip-background: var(--ink);
+  --scalar-tooltip-color: var(--on-ink);
+  --scalar-scrollbar-color: var(--line2);
+  --scalar-shadow-1: 0 1px 2px rgb(0 0 0 / 6%);
+  --scalar-shadow-2: 0 4px 16px rgb(0 0 0 / 10%);
+}
+.snapfzz-scalar { margin: 0; }
+.snapfzz-scalar .section { padding-left: 0; padding-right: 0; border-top: 0; }
+.snapfzz-scalar .references-container > div, .snapfzz-scalar .section-container { border: 0; padding-left: 0; padding-right: 0; }
+.snapfzz-scalar .scalar-app { background: transparent; }
+.playground-loading { padding: 32px 24px; font-size: 14px; }
+@media (max-width: 760px) { .snapfzz-scalar { margin: 8px 0 0; } }
+/* Our page header already names the API: drop Scalar's title block, tag block and client picker. */
+.snapfzz-scalar .introduction-section > .section-content > .flex:first-child,
+.snapfzz-scalar .introduction-section .section-header-wrapper,
+.snapfzz-scalar .introduction-section .section-columns > .section-column:first-child,
+.snapfzz-scalar .scalar-reference-intro-clients,
+.snapfzz-scalar .tag-section-container > section.section,
+.snapfzz-scalar .section-flare,
+.snapfzz-scalar .t-doc__header { display: none; }
+.snapfzz-scalar .introduction-section { padding-top: 24px; padding-bottom: 0; }
+.snapfzz-scalar .introduction-section .section-columns { display: block; }
+.snapfzz-scalar .introduction-card { max-width: none; }

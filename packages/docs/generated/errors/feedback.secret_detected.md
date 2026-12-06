@@ -17,7 +17,7 @@ Remove the secret from `message`, `expected` or `body`, then send it again. Desc
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | feedback |
 | Since | 0.1.0 |
 

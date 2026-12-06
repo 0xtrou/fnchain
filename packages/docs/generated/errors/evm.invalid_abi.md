@@ -17,7 +17,7 @@ Send a JSON ABI array or one function fragment, or a signature such as "transfer
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

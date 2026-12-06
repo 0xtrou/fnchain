@@ -17,7 +17,7 @@ Call resources/list (or skills/list) and use one of the listed URIs, such as `sn
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | agents |
 | Since | 0.1.0 |
 

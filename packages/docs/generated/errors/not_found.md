@@ -17,7 +17,7 @@ Check the id.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

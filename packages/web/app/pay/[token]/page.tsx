@@ -53,7 +53,7 @@ function PayDetails({ link, token }: { link: PayLink; token: string }) {
   const upgrade = link.kind === "upgrade";
   const plan = upgrade && link.plan_id ? planById(link.plan_id) : null;
   const title = upgrade ? `Upgrade to ${plan ? plan.name[0] + plan.name.slice(1).toLowerCase() : "a new plan"}` : "Add credits";
-  const what = upgrade && plan ? `${formatNumber(plan.credits_month)} credits a month` : `${formatCredits(link.credits ?? 0)} credits, never expire`;
+  const what = upgrade && plan ? `${formatNumber(plan.credits_month)} credits a month` : `${formatCredits(link.credits ?? 0)} credits, no expiry`;
   const amount = formatUsd(link.amount_usd_cents);
   const expires = new Date(link.expires_at);
   return (

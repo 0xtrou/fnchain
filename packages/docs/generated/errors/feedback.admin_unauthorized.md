@@ -17,7 +17,7 @@ Use the service token configured for the admin app.
 | Type | `unauthorized` |
 | HTTP status | 401 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | feedback |
 | Since | 0.1.0 |
 

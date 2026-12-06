@@ -17,7 +17,7 @@ List your passkeys and use one of those ids.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

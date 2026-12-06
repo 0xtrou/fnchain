@@ -17,7 +17,7 @@ Host the metadata document on a public https URL and try again.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

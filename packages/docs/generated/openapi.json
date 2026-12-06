@@ -293,7 +293,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -309,7 +309,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -337,7 +337,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Quote a constant-product swap",
@@ -627,7 +627,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -643,7 +643,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -671,7 +671,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Encode a function call from JSON",
@@ -942,7 +942,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -958,7 +958,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -986,7 +986,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "RLP encode and decode",
@@ -1264,7 +1264,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -1280,7 +1280,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -1308,7 +1308,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "RLP encode and decode",
@@ -1564,7 +1564,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -1580,7 +1580,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -1608,7 +1608,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Liquidation price of a lending position",
@@ -2074,7 +2074,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -2090,7 +2090,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -2118,7 +2118,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Verify an EVM signature",
@@ -2591,7 +2591,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -2607,7 +2607,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -2635,7 +2635,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Compute a Solidity storage slot",
@@ -3043,7 +3043,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -3059,7 +3059,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -3087,7 +3087,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Batch calls into one transaction",
@@ -3767,7 +3767,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -3783,7 +3783,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -3811,7 +3811,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Decode a raw transaction or calldata",
@@ -4379,7 +4379,7 @@
                 }
               }
             },
-            "description": "Success. Charged at the version's tier price.",
+            "description": "Success. Uses the credits of the version's tier.",
             "headers": {
               "X-Api-Version": {
                 "description": "The API and full version that answered: id@MAJOR.MINOR.PATCH.",
@@ -4395,7 +4395,7 @@
                 }
               },
               "X-Credits-Used": {
-                "description": "Credits charged, up to three decimals (0.001).",
+                "description": "Credits used, up to three decimals (0.001).",
                 "schema": {
                   "pattern": "^[0-9]+(\\.[0-9]{1,3})?$",
                   "type": "string"
@@ -4423,7 +4423,7 @@
                 }
               }
             },
-            "description": "Error. Never charged."
+            "description": "Error. No credits used."
           }
         },
         "summary": "Find a CREATE2 salt for a Uniswap v4 hook",

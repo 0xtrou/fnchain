@@ -17,7 +17,7 @@ Wait for `retry_after_s` seconds, then try again. Send a valid key: valid keys a
 | Type | `rate_limited` |
 | HTTP status | 429 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | security |
 | Since | 0.1.0 |
 

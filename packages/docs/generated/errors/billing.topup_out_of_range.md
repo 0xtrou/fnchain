@@ -17,7 +17,7 @@ Send a credits amount inside the limits, in multiples of the step.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

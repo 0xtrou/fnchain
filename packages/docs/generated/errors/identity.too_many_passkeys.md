@@ -17,7 +17,7 @@ Remove passkeys you no longer use, then add a new one.
 | Type | `conflict` |
 | HTTP status | 409 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | identity |
 | Since | 0.1.0 |
 

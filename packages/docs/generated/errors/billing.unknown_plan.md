@@ -17,7 +17,7 @@ Use a plan id from GET /v1/pricing.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

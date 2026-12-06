@@ -17,7 +17,7 @@ Flatten the type, or send the part of the ABI or typed data that the call needs.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

@@ -48,7 +48,7 @@ export default async function UsagePage({ searchParams }: { searchParams: Promis
       <section className="card figs m-2col" aria-label="Totals">
         <div className="fig"><span className="fl">Credits used</span><span className="fv">{formatCredits(usage.totals.credits)}</span></div>
         <div className="fig"><span className="fl">Calls</span><span className="fv">{formatNumber(usage.totals.calls)}</span></div>
-        <div className="fig"><span className="fl">Failed calls</span><span className="fv">{formatNumber(usage.totals.failed)}</span><span className="fc">{failRate(usage.totals)} · not charged</span></div>
+        <div className="fig"><span className="fl">Failed calls</span><span className="fv">{formatNumber(usage.totals.failed)}</span><span className="fc">{failRate(usage.totals)} · no credits used</span></div>
         <div className="fig"><span className="fl">Average per day</span><span className="fv">{formatCredits(Math.round(usage.totals.credits / Math.max(1, usage.days.length)))}</span><span className="fc">credits</span></div>
       </section>
 

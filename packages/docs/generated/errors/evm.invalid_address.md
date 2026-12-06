@@ -17,7 +17,7 @@ Send a 0x-prefixed 40-digit address. Use all lowercase if you do not have the ch
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

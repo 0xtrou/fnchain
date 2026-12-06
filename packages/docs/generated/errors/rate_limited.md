@@ -17,7 +17,7 @@ Wait for `Retry-After` seconds, then retry. The rate_x2 benefit doubles the limi
 | Type | `rate_limited` |
 | HTTP status | 429 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

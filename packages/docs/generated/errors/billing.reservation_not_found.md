@@ -17,7 +17,7 @@ Nothing to do: an expired reservation costs no credits.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

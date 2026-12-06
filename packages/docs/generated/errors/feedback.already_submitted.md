@@ -17,7 +17,7 @@ Make the call again to get a new feedback URL if you have another report.
 | Type | `conflict` |
 | HTTP status | 409 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | feedback |
 | Since | 0.1.0 |
 

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallPrompt } from "@/components/InstallPrompt";
 import { ChainsSection } from "@/components/ChainsSection";
 import { JsonLd } from "@/components/JsonLd";
 import { PlanCards } from "@/components/PlanCards";
@@ -82,6 +83,7 @@ export default async function HomePage() {
             Connect an agent
           </Link>
         </div>
+        <InstallPrompt />
       </section>
 
       <section className="wrap" style={{ paddingBottom: 96, display: "flex", flexDirection: "column", gap: 20 }}>

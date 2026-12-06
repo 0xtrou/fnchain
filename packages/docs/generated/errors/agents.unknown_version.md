@@ -17,7 +17,7 @@ Leave `version` out for the default, or use one of the majors listed by list_res
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | agents |
 | Since | 0.1.0 |
 

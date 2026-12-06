@@ -79,7 +79,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         <div className="credit-figs">
           <div><span className="fl">Monthly</span><span className="cv num">{formatCredits(bd.monthly)}</span></div>
           <div><span className="fl">Bonus</span><span className="cv num">{formatCredits(bd.bonus)}</span></div>
-          <div><span className="fl">Prepaid</span><span className="cv num">{formatCredits(bd.prepaid)}</span><span className="fc">never expire</span></div>
+          <div><span className="fl">Prepaid</span><span className="cv num">{formatCredits(bd.prepaid)}</span><span className="fc">no expiry</span></div>
           <div><span className="fl">Total</span><span className="cv num">{formatCredits(bd.total)}</span></div>
         </div>
         {billing.free_calls.length > 0 && (

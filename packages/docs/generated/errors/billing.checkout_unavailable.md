@@ -17,7 +17,7 @@ Retry in a moment. If it keeps failing, contact support with the request id.
 | Type | `upstream_unavailable` |
 | HTTP status | 503 |
 | Retry unchanged | yes, with backoff |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | billing |
 | Since | 0.1.0 |
 

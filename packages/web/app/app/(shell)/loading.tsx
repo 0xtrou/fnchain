@@ -9,7 +9,7 @@ export default function OverviewLoading() {
           { label: "Credits used", note: "▲ 29% from 621,259 before" },
           { label: "Credits left", note: "of 20,000 a month · renews 1 Jan 2027" },
           { label: "Calls", note: "▲ 33% from 111,623 before" },
-          { label: "Failed calls", note: "715 calls · not charged" },
+          { label: "Failed calls", note: "715 calls · no credits used" },
         ]}
       />
       <PanelSkeleton

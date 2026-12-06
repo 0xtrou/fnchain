@@ -17,7 +17,7 @@ Wait a few seconds if the call is new. Otherwise the record is not available.
 | Type | `gone` |
 | HTTP status | 410 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | usage |
 | Since | 0.1.0 |
 

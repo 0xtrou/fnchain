@@ -10,6 +10,8 @@ type Runtime = 'worker' | 'browser-run' | 'queue-r2' | 'container' | 'external-g
 
 interface Group {
   id: string;
+  name: string;
+  why: string;
   name_vi: string;
   why_vi: string;
 }
@@ -17,8 +19,10 @@ interface Group {
 interface Api {
   id: string;
   endpoint: string;
+  name: string;
   name_vi: string;
   chain: Chain;
+  io: string;
   io_vi: string;
   group: string;
   volume: number;
@@ -139,14 +143,14 @@ groups.forEach((g, i) => {
   const list = apis
     .filter((a) => a.group === g.id)
     .sort((a, b) => b.volume - a.volume || a.compute - b.compute);
-  md += `## ${i + 1}. ${g.name_vi} (\`${g.id}\`)\n\n${g.why_vi}\n\n`;
+  md += `## ${i + 1}. ${g.name} (\`${g.id}\`)\n\n${g.why}\n\n`;
   md += '| ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |\n';
   md += '|---|---|---|---|---|---|---|---|---|---|---|---|\n';
   for (const a of list) {
     const deps = a.dependencies.join(', ') || '—';
     const hard = a.hard_to_copy ? `✅ ${cell(a.hard_to_copy)}` : '—';
     const vers = (a.versions ?? []).filter((v) => v.status !== 'sunset').map((v) => `v${v.major} ${v.status}`).join(', ') || '—';
-    md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name_vi)} | ${a.chain} | ${cell(a.io_vi)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? 'quoted'} | ${a.runtime} | ${deps} | ${hard} | ${vers} |\n`;
+    md += `| \`${a.id}\` | \`${cell(a.endpoint)}\` | ${cell(a.name)} | ${a.chain} | ${cell(a.io)} | ${dots(a.volume)} | ${COMPUTE[a.compute]} | ${a.credits_per_call ?? 'quoted'} | ${a.runtime} | ${deps} | ${hard} | ${vers} |\n`;
   }
   md += '\n';
 });

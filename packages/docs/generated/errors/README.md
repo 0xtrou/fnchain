@@ -2,7 +2,7 @@
 
 <!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
-Every error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls never cost credits (FR-CR-2).
+Every error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls use no credits (FR-CR-2).
 
 ```json
 {

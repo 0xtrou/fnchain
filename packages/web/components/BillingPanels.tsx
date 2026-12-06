@@ -125,7 +125,7 @@ export function TopUp({ options }: { options: number[] }) {
     <section className="card panel" style={{ padding: 20 }} aria-labelledby="topup">
       <div>
         <h2 id="topup">Add credits</h2>
-        <p className="muted" style={{ fontSize: 13 }}>Prepaid credits never expire. You see the price at checkout.</p>
+        <p className="muted" style={{ fontSize: 13 }}>Prepaid credits have no expiry. The price shows at checkout.</p>
       </div>
       <div className="form-actions"><button type="button" className="btn dark" onClick={() => { setError(null); setOpen(true); }}>Add credits</button></div>
       <Sheet
@@ -134,7 +134,7 @@ export function TopUp({ options }: { options: number[] }) {
         title="Add credits"
         variant="pay"
         eyebrow="Top-up"
-        description="Prepaid credits never expire. You see the price at checkout."
+        description="Prepaid credits have no expiry. The price shows at checkout."
         note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>Secure checkout. Billed by our merchant of record.</>}
         footer={
           <>

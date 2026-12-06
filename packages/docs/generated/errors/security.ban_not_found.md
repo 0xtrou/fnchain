@@ -17,7 +17,7 @@ List the bans and pick an id from the list.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | security |
 | Since | 0.1.0 |
 

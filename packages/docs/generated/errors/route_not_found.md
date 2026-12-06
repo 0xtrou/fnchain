@@ -17,7 +17,7 @@ Search the catalog (GET /v1/search) or check the path in the API reference.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

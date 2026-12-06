@@ -64,9 +64,9 @@ export type RewardConfig = { id: string; rarity: string; name: string; effect: R
 export type ApiEntry = {
   id: string;
   endpoint: string;
-  name_vi: string;
+  name: string;
   chain: string;
-  io_vi: string;
+  io: string;
   group: string;
   runtime: string;
   credit_tier: string;
@@ -74,7 +74,7 @@ export type ApiEntry = {
   credits_per_call: string | null;
 };
 
-export type ApiGroup = { id: string; name_vi: string; why_vi: string };
+export type ApiGroup = { id: string; name: string; why: string };
 
 export const plans = plansJson.plans as PlanConfig[];
 export const annual = plansJson.annual as AnnualConfig;

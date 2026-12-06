@@ -42,7 +42,7 @@ export function tierName(id: string): string {
   return tiers.find((t) => t.id === id)?.label ?? id;
 }
 export function groupName(id: string): string {
-  return groupLabels[id] ?? catalogGroups.find((g) => g.id === id)?.name_vi ?? id;
+  return groupLabels[id] ?? catalogGroups.find((g) => g.id === id)?.name ?? id;
 }
 export function chainName(id: string): string {
   return chainLabels[id] ?? id;

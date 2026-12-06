@@ -17,7 +17,7 @@ Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live
 | Type | `unauthorized` |
 | HTTP status | 401 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

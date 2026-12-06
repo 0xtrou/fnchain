@@ -16,8 +16,7 @@ export default function CatalogPage() {
   const rows: CatalogRow[] = catalog.map((a) => ({
     id: a.id,
     endpoint: a.endpoint,
-    // apis.json has only Vietnamese names (name_vi).
-    summary: a.name_vi,
+    summary: a.name,
     chain: a.chain,
     chainLabel: chainName(a.chain),
     group: a.group,

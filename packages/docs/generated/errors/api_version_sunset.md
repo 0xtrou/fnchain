@@ -17,7 +17,7 @@ Move to a live major version. The API reference lists each version's changes.
 | Type | `gone` |
 | HTTP status | 410 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | platform |
 | Since | 0.1.0 |
 

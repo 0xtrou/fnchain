@@ -17,7 +17,7 @@ Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to s
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | agents |
 | Since | 0.1.0 |
 

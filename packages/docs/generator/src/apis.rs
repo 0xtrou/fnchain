@@ -176,17 +176,17 @@ pub fn openapi(apis: &[Live]) -> Value {
             "requestBody": { "required": true, "content": { "application/json": {
                 "schema": d.spec.input_schema, "examples": examples(d, true) } } },
             "responses": {
-                "200": { "description": "Success. Charged at the version's tier price.",
+                "200": { "description": "Success. Uses the credits of the version's tier.",
                     "headers": {
                         "X-Request-Id": header("Request id, also in every log line."),
                         "X-Api-Version": header("The API and full version that answered: id@MAJOR.MINOR.PATCH."),
                         "X-Feedback-Url": header("One-time URL to report a problem with this response (ADR-026)."),
-                        "X-Credits-Used": { "description": "Credits charged, up to three decimals (0.001).",
+                        "X-Credits-Used": { "description": "Credits used, up to three decimals (0.001).",
                             "schema": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]{1,3})?$" } },
                         "X-Credits-Remaining": { "description": "Credits left, up to three decimals.",
                             "schema": { "type": "string", "pattern": "^-?[0-9]+(\\.[0-9]{1,3})?$" } } },
                     "content": { "application/json": { "schema": d.spec.output_schema, "examples": examples(d, false) } } },
-                "default": { "description": "Error. Never charged.",
+                "default": { "description": "Error. No credits used.",
                     "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
             }
         });

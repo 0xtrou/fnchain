@@ -17,7 +17,7 @@ Make the call again and use the new response's feedback URL, or report through t
 | Type | `gone` |
 | HTTP status | 410 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | feedback |
 | Since | 0.1.0 |
 

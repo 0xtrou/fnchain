@@ -17,7 +17,7 @@ Send the integer in the smallest unit (wei) as a decimal string, for example "10
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

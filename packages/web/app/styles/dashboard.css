@@ -149,3 +149,22 @@
   .perk-pips { flex: 0 0 auto; }
   .perk-hud > :last-child { flex: 1 1 100%; }
 }
+/* Account bar: click opens /account, hover or keyboard focus shows the account menu above it. */
+.acct-menu { position: relative; flex: 1; min-width: 0; display: flex; }
+.acct-menu .acct-chip { padding: 6px; margin: -6px 0; border-radius: 8px; color: inherit; }
+.acct-menu:hover .acct-chip, .acct-menu:focus-within .acct-chip { background: var(--bg3); }
+.acct-pop {
+  position: absolute; left: 0; right: -44px; bottom: calc(100% + 6px); z-index: 30;
+  display: flex; flex-direction: column; padding: 6px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+}
+.acct-menu::after { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 8px; }
+.acct-menu:hover .acct-pop, .acct-menu:focus-within .acct-pop { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.acct-pop-head { display: flex; flex-direction: column; padding: 6px 8px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); line-height: 18px; min-width: 0; }
+.acct-pop-head b { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-pop-head span { font-size: 12px; color: var(--faint); }
+.acct-pop a, .acct-pop button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.acct-pop a:hover, .acct-pop button:hover { background: var(--bg3); }
+.acct-pop-sep { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+@media (prefers-reduced-motion: reduce) { .acct-pop { transition: none; } }

@@ -17,7 +17,7 @@ Call list_resource_actions for the resource and use one of its action names.
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | agents |
 | Since | 0.1.0 |
 

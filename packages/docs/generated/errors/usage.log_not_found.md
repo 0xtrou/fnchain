@@ -17,7 +17,7 @@ Check the request id (`X-Request-Id` of the response) and open it within 30 days
 | Type | `not_found` |
 | HTTP status | 404 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | usage |
 | Since | 0.1.0 |
 

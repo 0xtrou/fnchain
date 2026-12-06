@@ -17,7 +17,7 @@ Send the `next_cursor` of the previous page with the same `sort` and `dir`, or s
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | usage |
 | Since | 0.1.0 |
 

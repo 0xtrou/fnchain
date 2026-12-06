@@ -24,7 +24,7 @@ export function SiteFooter() {
             <b>Developers</b>
             <Link href="/docs">Docs</Link>
             <Link href="/docs/api">API reference</Link>
-            <Link href="/docs#http">HTTP</Link>
+            <Link href="/docs/http">HTTP</Link>
           </div>
           <div className="fcol">
             <b>Company</b>

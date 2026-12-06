@@ -17,7 +17,7 @@ Use JSON arrays for lists and 0x hex or decimal strings for leaves.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 

@@ -13,9 +13,15 @@ pub const CHAINS: [&str; 5] = ["evm", "solana", "ton", "sui", "bitcoin"];
 pub struct ApiEntry {
     pub id: String,
     pub endpoint: String,
+    /// English display name (ADR-013).
+    #[serde(default)]
+    pub name: String,
     #[serde(default)]
     pub name_vi: String,
     pub chain: String,
+    /// English "input → output" line.
+    #[serde(default)]
+    pub io: String,
     #[serde(default)]
     pub io_vi: String,
     pub group: String,
@@ -65,6 +71,8 @@ pub const MAX_LIVE_VERSIONS: usize = 3;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Group {
     pub id: String,
+    #[serde(default)]
+    pub name: String,
     #[serde(default)]
     pub name_vi: String,
 }

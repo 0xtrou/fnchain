@@ -17,7 +17,7 @@ Send the same JSON object you passed to eth_signTypedData_v4.
 | Type | `invalid_input` |
 | HTTP status | 400 |
 | Retry unchanged | no |
-| Credits charged | none |
+| Credits used | none |
 | Raised by | evm |
 | Since | 0.1.0 |
 
