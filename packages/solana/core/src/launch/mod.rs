@@ -308,7 +308,7 @@ pub fn card_v1() -> Api {
         .summary("New token details to a launch card image")
         .description(
             "Draws a 1200 by 630 launch card: name, ticker, mint address, a security checklist (mint and freeze authority, burned liquidity, top holders) and stats. \
-             Send supply and both authority flags to keep the call pure; leave any out and the mint is read from mainnet once. The names and numbers on the card are the ones you send.",
+             Send supply and both authority flags to keep the call pure; leave any out and the mint is read from mainnet once. The names and numbers on the card are the ones you send. The card is for analytics, research and educational use only; it is not a legal record or investment advice.",
         )
         .errors(&[
             &crate::errors::INVALID_MINT,

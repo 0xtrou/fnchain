@@ -11,7 +11,7 @@ pub const W: f64 = 595.0;
 pub const H: f64 = 842.0;
 pub const MX: f64 = 48.0;
 pub const TOP: f64 = 56.0;
-pub const BOTTOM: f64 = H - 70.0;
+pub const BOTTOM: f64 = H - 74.0;
 
 pub const INK: &str = "#0A0A0A";
 pub const MUTED: &str = "#5C5C5C";
@@ -169,21 +169,22 @@ impl Doc {
             .into_iter()
             .enumerate()
             .map(|(i, mut p)| {
-                p.line(MX, H - 52.0, W - MX, H - 52.0, LINE, 0.75);
+                p.line(MX, H - 60.0, W - MX, H - 60.0, LINE, 0.75);
                 let left = if wl {
                     brand_text.clone().unwrap_or_default()
                 } else {
                     "Made with Snapfzz".to_string()
                 };
                 if !left.is_empty() {
-                    p.text(MX, H - 36.0, &left, Text::new(8.0, 400, FAINT));
+                    p.text(MX, H - 44.0, &left, Text::new(8.0, 400, FAINT));
                 }
                 let right = if wl {
                     format!("Page {} of {total}", i + 1)
                 } else {
                     format!("snapfzz.com  \u{b7}  Page {} of {total}", i + 1)
                 };
-                p.text(W - MX, H - 36.0, &right, Text::new(8.0, 400, FAINT).end());
+                p.text(W - MX, H - 44.0, &right, Text::new(8.0, 400, FAINT).end());
+                brand::disclaimer(&mut p, W / 2.0, H - 27.0, W - 2.0 * MX, 7.8, MUTED);
                 p.finish()
             })
             .collect()

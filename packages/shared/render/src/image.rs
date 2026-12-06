@@ -54,6 +54,8 @@ pub struct ImageOut {
     pub sha256: String,
     /// What the image shows, in one sentence, for agents and screen readers.
     pub alt: String,
+    /// The use this image is for. The same text is printed on the image.
+    pub disclaimer: String,
     /// The image: base64 of the PNG, or the SVG text.
     pub data: String,
 }
@@ -76,6 +78,7 @@ pub fn finish(
             bytes: svg.len() as u32,
             sha256: hex::encode(Sha256::digest(svg.as_bytes())),
             alt,
+            disclaimer: crate::brand::DISCLAIMER.to_string(),
             data: svg,
         }),
         Format::Png => {
@@ -89,6 +92,7 @@ pub fn finish(
                 bytes: png.len() as u32,
                 sha256: hex::encode(Sha256::digest(&png)),
                 alt,
+                disclaimer: crate::brand::DISCLAIMER.to_string(),
                 data: base64::engine::general_purpose::STANDARD.encode(&png),
             })
         }

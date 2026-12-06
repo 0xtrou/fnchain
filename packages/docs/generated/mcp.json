@@ -13991,7 +13991,7 @@
           "credits": "0.005",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Snapfzz branding.",
+          "description": "Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Snapfzz branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use.",
           "errors": [
             "util.invalid_decimal",
             "util.invalid_option",
@@ -14064,12 +14064,13 @@
             },
             "output": {
               "alt": "Long ETH/USDT 5x: +13.13% return, +262.44 USDT realized PnL, entry 1665.50, exit 1709.24.",
-              "bytes": 86077,
+              "bytes": 91141,
               "content_type": "image/png",
+              "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
               "encoding": "base64",
               "format": "png",
               "height": 630,
-              "sha256": "c7967146826028ca8f13289f79bd957285afa1f8f95b526608cf3b90dfbac7c5",
+              "sha256": "d12d331cb8c58d946e2d8868f4965e79a3d2158e85b14390c2678725bb13d297",
               "width": 1200
             }
           },
@@ -14303,6 +14304,10 @@
                 "description": "The image: base64 of the PNG, or the SVG text.",
                 "type": "string"
               },
+              "disclaimer": {
+                "description": "The use this image is for. The same text is printed on the image.",
+                "type": "string"
+              },
               "encoding": {
                 "description": "`base64` for PNG, `utf8` for SVG.",
                 "type": "string"
@@ -14337,6 +14342,7 @@
               "bytes",
               "sha256",
               "alt",
+              "disclaimer",
               "data"
             ],
             "title": "ImageOut",
@@ -14425,12 +14431,13 @@
                 },
                 "output": {
                   "alt": "Long ETH/USDT 5x: +13.13% return, +262.44 USDT realized PnL, entry 1665.50, exit 1709.24.",
-                  "bytes": 86077,
+                  "bytes": 91141,
                   "content_type": "image/png",
+                  "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                   "encoding": "base64",
                   "format": "png",
                   "height": 630,
-                  "sha256": "c7967146826028ca8f13289f79bd957285afa1f8f95b526608cf3b90dfbac7c5",
+                  "sha256": "d12d331cb8c58d946e2d8868f4965e79a3d2158e85b14390c2678725bb13d297",
                   "width": 1200
                 }
               },
@@ -14662,6 +14669,10 @@
                     "description": "The image: base64 of the PNG, or the SVG text.",
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this image is for. The same text is printed on the image.",
+                    "type": "string"
+                  },
                   "encoding": {
                     "description": "`base64` for PNG, `utf8` for SVG.",
                     "type": "string"
@@ -14696,6 +14707,7 @@
                   "bytes",
                   "sha256",
                   "alt",
+                  "disclaimer",
                   "data"
                 ],
                 "title": "ImageOut",
@@ -14720,7 +14732,7 @@
           "credits": "0.005",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Draws candles, volume and optional moving averages or Bollinger bands in the Binance look, dark or light, as PNG or SVG. Send Binance kline rows, CoinGecko OHLC rows or objects; the API reads no market data itself.",
+          "description": "Draws candles, volume and optional moving averages or Bollinger bands in the Binance look, dark or light, as PNG or SVG. Send Binance kline rows, CoinGecko OHLC rows or objects; the API reads no market data itself. The image carries a notice: for analytics, research and educational use only; not for legal, tax or accounting use.",
           "errors": [
             "util.invalid_candles",
             "util.invalid_decimal",
@@ -15696,12 +15708,13 @@
             },
             "output": {
               "alt": "BTC/USDT 1h candlestick chart: 120 candles from Dec 1, 2026 to Dec 5, 2026, last close 43,078.71.",
-              "bytes": 64522,
+              "bytes": 68552,
               "content_type": "image/png",
+              "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
               "encoding": "base64",
               "format": "png",
               "height": 675,
-              "sha256": "b6b6e6f0ff76d77ead291f3ad88830bebb0d68ae951312aa68586a5e2ad5ff58",
+              "sha256": "63d5fc7c41fc37a15e05187411369651f2916c00b35b8feb0e723b3f04284a8a",
               "width": 1200
             }
           },
@@ -15961,6 +15974,10 @@
                 "description": "The image: base64 of the PNG, or the SVG text.",
                 "type": "string"
               },
+              "disclaimer": {
+                "description": "The use this image is for. The same text is printed on the image.",
+                "type": "string"
+              },
               "encoding": {
                 "description": "`base64` for PNG, `utf8` for SVG.",
                 "type": "string"
@@ -15995,6 +16012,7 @@
               "bytes",
               "sha256",
               "alt",
+              "disclaimer",
               "data"
             ],
             "title": "ImageOut",
@@ -16986,12 +17004,13 @@
                 },
                 "output": {
                   "alt": "BTC/USDT 1h candlestick chart: 120 candles from Dec 1, 2026 to Dec 5, 2026, last close 43,078.71.",
-                  "bytes": 64522,
+                  "bytes": 68552,
                   "content_type": "image/png",
+                  "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                   "encoding": "base64",
                   "format": "png",
                   "height": 675,
-                  "sha256": "b6b6e6f0ff76d77ead291f3ad88830bebb0d68ae951312aa68586a5e2ad5ff58",
+                  "sha256": "63d5fc7c41fc37a15e05187411369651f2916c00b35b8feb0e723b3f04284a8a",
                   "width": 1200
                 }
               },
@@ -17249,6 +17268,10 @@
                     "description": "The image: base64 of the PNG, or the SVG text.",
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this image is for. The same text is printed on the image.",
+                    "type": "string"
+                  },
                   "encoding": {
                     "description": "`base64` for PNG, `utf8` for SVG.",
                     "type": "string"
@@ -17283,6 +17306,7 @@
                   "bytes",
                   "sha256",
                   "alt",
+                  "disclaimer",
                   "data"
                 ],
                 "title": "ImageOut",
@@ -17307,7 +17331,7 @@
           "credits": "0.005",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Draws address cards in one column per hop with bands whose width follows the USD value (or the amount, for one asset). Bridges between chains are marked, cycles are cut, and names on the cards are the ones you send. Returns SVG by default, PNG on request.",
+          "description": "Draws address cards in one column per hop with bands whose width follows the USD value (or the amount, for one asset). Bridges between chains are marked, cycles are cut, and names on the cards are the ones you send. Returns SVG by default, PNG on request. The image carries a notice: for analytics, research and educational use only; the diagram is not evidence and not for legal use.",
           "errors": [
             "util.invalid_transfers",
             "util.invalid_decimal",
@@ -17404,12 +17428,13 @@
             },
             "output": {
               "alt": "Fund flow: 7 transfers between 8 addresses over 3 hops, $5.20M in total.",
-              "bytes": 101513,
+              "bytes": 106639,
               "content_type": "image/png",
+              "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
               "encoding": "base64",
               "format": "png",
-              "height": 626,
-              "sha256": "3e7f64807725f47d6437de2d028ba96d8e8d4f768857a9a82ebb27dd07aabf5b",
+              "height": 640,
+              "sha256": "2229ed8ef7a3cda54e7cc84ba9c07024909e2badb1e37cb8db83756d1b843ca5",
               "width": 1702
             }
           },
@@ -17631,6 +17656,10 @@
                 "description": "The image: base64 of the PNG, or the SVG text.",
                 "type": "string"
               },
+              "disclaimer": {
+                "description": "The use this image is for. The same text is printed on the image.",
+                "type": "string"
+              },
               "encoding": {
                 "description": "`base64` for PNG, `utf8` for SVG.",
                 "type": "string"
@@ -17665,6 +17694,7 @@
               "bytes",
               "sha256",
               "alt",
+              "disclaimer",
               "data"
             ],
             "title": "ImageOut",
@@ -17777,12 +17807,13 @@
                 },
                 "output": {
                   "alt": "Fund flow: 7 transfers between 8 addresses over 3 hops, $5.20M in total.",
-                  "bytes": 101513,
+                  "bytes": 106639,
                   "content_type": "image/png",
+                  "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                   "encoding": "base64",
                   "format": "png",
-                  "height": 626,
-                  "sha256": "3e7f64807725f47d6437de2d028ba96d8e8d4f768857a9a82ebb27dd07aabf5b",
+                  "height": 640,
+                  "sha256": "2229ed8ef7a3cda54e7cc84ba9c07024909e2badb1e37cb8db83756d1b843ca5",
                   "width": 1702
                 }
               },
@@ -18002,6 +18033,10 @@
                     "description": "The image: base64 of the PNG, or the SVG text.",
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this image is for. The same text is printed on the image.",
+                    "type": "string"
+                  },
                   "encoding": {
                     "description": "`base64` for PNG, `utf8` for SVG.",
                     "type": "string"
@@ -18036,6 +18071,7 @@
                   "bytes",
                   "sha256",
                   "alt",
+                  "disclaimer",
                   "data"
                 ],
                 "title": "ImageOut",
@@ -18060,7 +18096,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes.",
+          "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -18134,11 +18170,12 @@
             "output": {
               "discount": "309.97",
               "file": {
-                "bytes": 65275,
+                "bytes": 68358,
                 "content_type": "application/pdf",
+                "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                 "encoding": "base64",
                 "pages": 2,
-                "sha256": "b6f4b1f95b83884e792aa70ccbc3afbab09b1a2d2d034fa0b68d5c6909dbfac6"
+                "sha256": "beb9d77a6c008dc47dd633e9b0a6e994cc652e5eea8610bb098f4b93b7d4aafc"
               },
               "payment_uris": [
                 {
@@ -18455,6 +18492,10 @@
                     "description": "The PDF, base64.",
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this document is for. The same text is printed on every page.",
+                    "type": "string"
+                  },
                   "encoding": {
                     "description": "Always `base64`.",
                     "type": "string"
@@ -18476,6 +18517,7 @@
                   "bytes",
                   "pages",
                   "sha256",
+                  "disclaimer",
                   "data"
                 ],
                 "type": "object"
@@ -18600,11 +18642,12 @@
                 "output": {
                   "discount": "309.97",
                   "file": {
-                    "bytes": 65275,
+                    "bytes": 68358,
                     "content_type": "application/pdf",
+                    "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                     "encoding": "base64",
                     "pages": 2,
-                    "sha256": "b6f4b1f95b83884e792aa70ccbc3afbab09b1a2d2d034fa0b68d5c6909dbfac6"
+                    "sha256": "beb9d77a6c008dc47dd633e9b0a6e994cc652e5eea8610bb098f4b93b7d4aafc"
                   },
                   "payment_uris": [
                     {
@@ -18919,6 +18962,10 @@
                         "description": "The PDF, base64.",
                         "type": "string"
                       },
+                      "disclaimer": {
+                        "description": "The use this document is for. The same text is printed on every page.",
+                        "type": "string"
+                      },
                       "encoding": {
                         "description": "Always `base64`.",
                         "type": "string"
@@ -18940,6 +18987,7 @@
                       "bytes",
                       "pages",
                       "sha256",
+                      "disclaimer",
                       "data"
                     ],
                     "type": "object"
@@ -18999,7 +19047,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes.",
+          "description": "Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -19031,11 +19079,12 @@
             "output": {
               "currency": "USD",
               "file": {
-                "bytes": 22150,
+                "bytes": 23393,
                 "content_type": "application/pdf",
+                "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                 "encoding": "base64",
                 "pages": 1,
-                "sha256": "781db34e3d05ab7b3d3086c0083ce2679d3f6e4421ea1248f549e3e70e761051"
+                "sha256": "a02053e367c78f82b01025ad0ad050cb234c4fa5f91a586f7e49fc9bb4d95859"
               },
               "journal": [
                 {
@@ -19337,6 +19386,10 @@
                     "description": "The PDF, base64.",
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this document is for. The same text is printed on every page.",
+                    "type": "string"
+                  },
                   "encoding": {
                     "description": "Always `base64`.",
                     "type": "string"
@@ -19358,6 +19411,7 @@
                   "bytes",
                   "pages",
                   "sha256",
+                  "disclaimer",
                   "data"
                 ],
                 "type": "object"
@@ -19430,11 +19484,12 @@
                 "output": {
                   "currency": "USD",
                   "file": {
-                    "bytes": 22150,
+                    "bytes": 23393,
                     "content_type": "application/pdf",
+                    "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                     "encoding": "base64",
                     "pages": 1,
-                    "sha256": "781db34e3d05ab7b3d3086c0083ce2679d3f6e4421ea1248f549e3e70e761051"
+                    "sha256": "a02053e367c78f82b01025ad0ad050cb234c4fa5f91a586f7e49fc9bb4d95859"
                   },
                   "journal": [
                     {
@@ -19734,6 +19789,10 @@
                         "description": "The PDF, base64.",
                         "type": "string"
                       },
+                      "disclaimer": {
+                        "description": "The use this document is for. The same text is printed on every page.",
+                        "type": "string"
+                      },
                       "encoding": {
                         "description": "Always `base64`.",
                         "type": "string"
@@ -19755,6 +19814,7 @@
                       "bytes",
                       "pages",
                       "sha256",
+                      "disclaimer",
                       "data"
                     ],
                     "type": "object"
@@ -19804,7 +19864,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Lays out an A4 statement: account holder, closing value, holdings and up to 500 activity lines over as many pages as needed, with the header repeated on each page. You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes.",
+          "description": "Lays out an A4 statement: account holder, closing value, holdings and up to 500 activity lines over as many pages as needed, with the header repeated on each page. You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -19868,12 +19928,13 @@
               "period": "November 2026"
             },
             "output": {
-              "bytes": 22357,
+              "bytes": 23663,
               "closing_value": "59933.50",
               "currency": "USD",
+              "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
               "pages": 1,
               "result_format": "pdf",
-              "sha256": "ec0cda838f2e08b45d01c35972f52a1110b8424726bd8d6e079ce31461e4822c",
+              "sha256": "ee0a6aa3b053652123540e448562e01438455758c37e5716068fc4ec1f4a4be5",
               "summary": "Statement for November 2026: closing value 59,933.50 USD, 1 pages."
             }
           },
@@ -20048,6 +20109,10 @@
               "currency": {
                 "type": "string"
               },
+              "disclaimer": {
+                "description": "The use this document is for. The same text is printed on every page.",
+                "type": "string"
+              },
               "pages": {
                 "description": "Number of A4 pages.",
                 "format": "uint32",
@@ -20073,6 +20138,7 @@
               "bytes",
               "sha256",
               "result_format",
+              "disclaimer",
               "summary"
             ],
             "title": "StatementOut",
@@ -20152,12 +20218,13 @@
                   "period": "November 2026"
                 },
                 "output": {
-                  "bytes": 22357,
+                  "bytes": 23663,
                   "closing_value": "59933.50",
                   "currency": "USD",
+                  "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                   "pages": 1,
                   "result_format": "pdf",
-                  "sha256": "ec0cda838f2e08b45d01c35972f52a1110b8424726bd8d6e079ce31461e4822c",
+                  "sha256": "ee0a6aa3b053652123540e448562e01438455758c37e5716068fc4ec1f4a4be5",
                   "summary": "Statement for November 2026: closing value 59,933.50 USD, 1 pages."
                 }
               },
@@ -20330,6 +20397,10 @@
                   "currency": {
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this document is for. The same text is printed on every page.",
+                    "type": "string"
+                  },
                   "pages": {
                     "description": "Number of A4 pages.",
                     "format": "uint32",
@@ -20355,6 +20426,7 @@
                   "bytes",
                   "sha256",
                   "result_format",
+                  "disclaimer",
                   "summary"
                 ],
                 "title": "StatementOut",
@@ -20379,7 +20451,7 @@
           "credits": "0.005",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Draws a 1200 by 630 launch card: name, ticker, mint address, a security checklist (mint and freeze authority, burned liquidity, top holders) and stats. Send supply and both authority flags to keep the call pure; leave any out and the mint is read from mainnet once. The names and numbers on the card are the ones you send.",
+          "description": "Draws a 1200 by 630 launch card: name, ticker, mint address, a security checklist (mint and freeze authority, burned liquidity, top holders) and stats. Send supply and both authority flags to keep the call pure; leave any out and the mint is read from mainnet once. The names and numbers on the card are the ones you send. The card is for analytics, research and educational use only; it is not a legal record or investment advice.",
           "errors": [
             "solana.invalid_mint",
             "solana.invalid_number",
@@ -20399,12 +20471,13 @@
             },
             "output": {
               "alt": "Launch card for Bonk ($BONK) on Solana: supply 87.99T, mint authority revoked, freeze authority revoked, mint DezX…B263.",
-              "bytes": 68106,
+              "bytes": 72976,
               "content_type": "image/png",
+              "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
               "encoding": "base64",
               "format": "png",
               "height": 630,
-              "sha256": "42c5fcfda03df08635a535d585ec7d9034cb289db55d11df70c4ff0f7cbe639d",
+              "sha256": "2bc6764d3bb79d02bfdc611d789aa20155dc8b8165432ca74de67efafffc96c3",
               "width": 1200
             }
           },
@@ -20617,6 +20690,10 @@
                 "description": "The image: base64 of the PNG, or the SVG text.",
                 "type": "string"
               },
+              "disclaimer": {
+                "description": "The use this image is for. The same text is printed on the image.",
+                "type": "string"
+              },
               "encoding": {
                 "description": "`base64` for PNG, `utf8` for SVG.",
                 "type": "string"
@@ -20651,6 +20728,7 @@
               "bytes",
               "sha256",
               "alt",
+              "disclaimer",
               "data"
             ],
             "title": "ImageOut",
@@ -20686,12 +20764,13 @@
                 },
                 "output": {
                   "alt": "Launch card for Bonk ($BONK) on Solana: supply 87.99T, mint authority revoked, freeze authority revoked, mint DezX…B263.",
-                  "bytes": 68106,
+                  "bytes": 72976,
                   "content_type": "image/png",
+                  "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                   "encoding": "base64",
                   "format": "png",
                   "height": 630,
-                  "sha256": "42c5fcfda03df08635a535d585ec7d9034cb289db55d11df70c4ff0f7cbe639d",
+                  "sha256": "2bc6764d3bb79d02bfdc611d789aa20155dc8b8165432ca74de67efafffc96c3",
                   "width": 1200
                 }
               },
@@ -20902,6 +20981,10 @@
                     "description": "The image: base64 of the PNG, or the SVG text.",
                     "type": "string"
                   },
+                  "disclaimer": {
+                    "description": "The use this image is for. The same text is printed on the image.",
+                    "type": "string"
+                  },
                   "encoding": {
                     "description": "`base64` for PNG, `utf8` for SVG.",
                     "type": "string"
@@ -20936,6 +21019,7 @@
                   "bytes",
                   "sha256",
                   "alt",
+                  "disclaimer",
                   "data"
                 ],
                 "title": "ImageOut",

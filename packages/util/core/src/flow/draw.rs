@@ -102,7 +102,8 @@ pub fn draw(g: &Graph, cfg: &Cfg) -> (String, u32, u32, String) {
         0.0
     };
     let max_col = g.columns.iter().map(Vec::len).max().unwrap_or(1) as f64;
-    let foot = 96.0;
+    let disc_h = brand::disclaimer_height(w - 2.0 * m, 11.0);
+    let foot = 96.0 + disc_h;
     let h = (head + max_col * card_h + (max_col - 1.0) * vgap + foot + 36.0).max(620.0);
     let (wi, hi) = (w as u32, h as u32);
     let mut svg = Svg::new(wi, hi);
@@ -438,11 +439,13 @@ pub fn draw(g: &Graph, cfg: &Cfg) -> (String, u32, u32, String) {
         &mut svg,
         m,
         w - m,
-        h - 24.0,
+        h - 24.0 - disc_h,
         cfg.dark,
         cfg.white_label,
         cfg.brand.as_deref(),
     );
+
+    brand::disclaimer(&mut svg, w / 2.0, h - 12.0, w - 2.0 * m, 11.0, p.muted);
 
     let alt = format!(
         "{}: {transfers} transfers between {} addresses over {} hop{}{}.",

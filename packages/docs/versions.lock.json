@@ -4934,6 +4934,10 @@
           "description": "The image: base64 of the PNG, or the SVG text.",
           "type": "string"
         },
+        "disclaimer": {
+          "description": "The use this image is for. The same text is printed on the image.",
+          "type": "string"
+        },
         "encoding": {
           "description": "`base64` for PNG, `utf8` for SVG.",
           "type": "string"
@@ -4968,6 +4972,7 @@
         "bytes",
         "sha256",
         "alt",
+        "disclaimer",
         "data"
       ],
       "title": "ImageOut",
@@ -5230,6 +5235,10 @@
           "description": "The image: base64 of the PNG, or the SVG text.",
           "type": "string"
         },
+        "disclaimer": {
+          "description": "The use this image is for. The same text is printed on the image.",
+          "type": "string"
+        },
         "encoding": {
           "description": "`base64` for PNG, `utf8` for SVG.",
           "type": "string"
@@ -5264,6 +5273,7 @@
         "bytes",
         "sha256",
         "alt",
+        "disclaimer",
         "data"
       ],
       "title": "ImageOut",
@@ -5488,6 +5498,10 @@
           "description": "The image: base64 of the PNG, or the SVG text.",
           "type": "string"
         },
+        "disclaimer": {
+          "description": "The use this image is for. The same text is printed on the image.",
+          "type": "string"
+        },
         "encoding": {
           "description": "`base64` for PNG, `utf8` for SVG.",
           "type": "string"
@@ -5522,6 +5536,7 @@
         "bytes",
         "sha256",
         "alt",
+        "disclaimer",
         "data"
       ],
       "title": "ImageOut",
@@ -5818,6 +5833,10 @@
               "description": "The PDF, base64.",
               "type": "string"
             },
+            "disclaimer": {
+              "description": "The use this document is for. The same text is printed on every page.",
+              "type": "string"
+            },
             "encoding": {
               "description": "Always `base64`.",
               "type": "string"
@@ -5839,6 +5858,7 @@
             "bytes",
             "pages",
             "sha256",
+            "disclaimer",
             "data"
           ],
           "type": "object"
@@ -6161,6 +6181,10 @@
               "description": "The PDF, base64.",
               "type": "string"
             },
+            "disclaimer": {
+              "description": "The use this document is for. The same text is printed on every page.",
+              "type": "string"
+            },
             "encoding": {
               "description": "Always `base64`.",
               "type": "string"
@@ -6182,6 +6206,7 @@
             "bytes",
             "pages",
             "sha256",
+            "disclaimer",
             "data"
           ],
           "type": "object"
@@ -6384,6 +6409,10 @@
         "currency": {
           "type": "string"
         },
+        "disclaimer": {
+          "description": "The use this document is for. The same text is printed on every page.",
+          "type": "string"
+        },
         "pages": {
           "description": "Number of A4 pages.",
           "format": "uint32",
@@ -6409,6 +6438,7 @@
         "bytes",
         "sha256",
         "result_format",
+        "disclaimer",
         "summary"
       ],
       "title": "StatementOut",
@@ -6624,6 +6654,10 @@
           "description": "The image: base64 of the PNG, or the SVG text.",
           "type": "string"
         },
+        "disclaimer": {
+          "description": "The use this image is for. The same text is printed on the image.",
+          "type": "string"
+        },
         "encoding": {
           "description": "`base64` for PNG, `utf8` for SVG.",
           "type": "string"
@@ -6658,6 +6692,7 @@
         "bytes",
         "sha256",
         "alt",
+        "disclaimer",
         "data"
       ],
       "title": "ImageOut",
