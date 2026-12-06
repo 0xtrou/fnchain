@@ -52,7 +52,11 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
             "Sign in from the Snapfzz website.",
         ));
     }
-    if let Some(ip) = edge::client_ip(req)
+    // Local runs share one address, so the per-address limit is off in dev mode.
+    // The per-email limit below still applies.
+    let dev = edge::dev_mode(env)?;
+    if !dev
+        && let Some(ip) = edge::client_ip(req)
         && let Err(retry) = edge::rate_limit(
             env,
             "magic-ip",
@@ -103,7 +107,7 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
     );
     // The link is returned in the response only in dev mode (`ENVIRONMENT=dev`
     // and `DEV_MODE=1`). Anything else, including an unknown environment, mails it.
-    if edge::dev_mode(env)? {
+    if dev {
         return Ok(json!({ "sent": true, "dev_link": link }));
     }
     email::send_sign_in(env, &email, &link).await?;
