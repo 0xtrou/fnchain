@@ -50,7 +50,6 @@
     "docs": "bun scripts/docs.ts",
     "docs:check": "bun scripts/docs.ts --check",
     "scope:check": "bun scripts/scope.ts",
-    "release": "bun scripts/release.ts",
     "test:e2e": "bun test e2e"
   },
   "devDependencies": {

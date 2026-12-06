@@ -1,6 +1,7 @@
-// Conventional guard for the CLI release cycle (ADR-037): a commit that changes packages/cli/ must be
-// scoped `cli` (feat(cli): …), and touch nothing outside the package, so the release script sees every
-// change and each changelog line belongs to the CLI. Run by the release gate over the merged commits.
+// Conventional guard for the CLI (ADR-037, ADR-039): a commit that changes packages/cli/ must be scoped
+// `cli` (feat(cli): …) and touch nothing outside the package, so each changelog line names the CLI. The
+// app release commit (chore(release): x.y.z) writes the one version everywhere and is the only exception.
+// Run by the release gate over the merged commits.
 //   bun scripts/scope.ts <from> <to>
 import { spawnSync } from "node:child_process";
 
@@ -10,7 +11,7 @@ export function check(commits: { hash: string; header: string; files: string[] }
   const out: string[] = [];
   for (const c of commits) {
     const cli = c.files.filter((f) => f.startsWith("packages/cli/"));
-    if (!cli.length || c.header.startsWith("Merge ")) continue;
+    if (!cli.length || c.header.startsWith("Merge ") || /^chore\(release\): /.test(c.header)) continue;
     if (!/^\w+\(cli\)!?: /.test(c.header)) out.push(`${c.hash} changes packages/cli but is not scoped cli: "${c.header}"`);
     const outside = c.files.filter((f) => !f.startsWith("packages/cli/") && f !== "bun.lock");
     if (outside.length) out.push(`${c.hash} mixes packages/cli with other files (${outside.slice(0, 3).join(", ")}${outside.length > 3 ? ", …" : ""}); split it.`);

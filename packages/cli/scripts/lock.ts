@@ -1,7 +1,7 @@
 // commands.lock.json: the command surface as last released (ADR-037).
 //   bun scripts/lock.ts --check   fail when a changed command keeps its version, or versions disagree
 //   bun scripts/lock.ts --init    write the lock from the code (first release only)
-// The release script rewrites the lock; nothing else does.
+// The app release script (scripts/release.ts, ADR-039) rewrites the lock; nothing else does.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Lock, lockOf, problems } from "../src/lock";
