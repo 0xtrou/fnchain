@@ -118,17 +118,13 @@ mod tests {
                 .code(),
             "billing.too_many_benefits"
         );
+        // Listed but not implemented (monthly free calls, DEC-051; priority queue), and unknown ids, cannot be picked.
         assert_eq!(
-            validate(p, "lite", 3, &sel(&["merkle_monthly"]))
+            validate(p, "pro", 3, &sel(&["merkle_monthly"]))
                 .unwrap_err()
                 .code(),
-            "forbidden_benefit"
+            "billing.benefit_unavailable"
         );
-        assert_eq!(
-            validate(p, "pro", 3, &sel(&["merkle_monthly"])).unwrap(),
-            sel(&["merkle_monthly"])
-        );
-        // Listed but not implemented, and unknown ids, cannot be picked.
         assert_eq!(
             validate(p, "max", 5, &sel(&["priority_queue"]))
                 .unwrap_err()

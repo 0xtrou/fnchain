@@ -321,7 +321,7 @@ mod tests {
     #[test]
     fn benefits_above_the_plan_or_not_implemented_are_off() {
         let p = Pricing::get();
-        // merkle_monthly needs PRO; priority_queue is not implemented.
+        // merkle_monthly needs PRO and, like priority_queue, is not implemented (DEC-051).
         let s = build_settings(
             p,
             10,
@@ -342,8 +342,7 @@ mod tests {
             &[],
             &[],
         );
-        assert_eq!(s.benefits.len(), 1);
-        assert_eq!(s.benefits[0].id, "merkle_monthly");
+        assert!(s.benefits.is_empty());
     }
 
     #[test]
