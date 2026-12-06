@@ -60,7 +60,7 @@ pub fn pdf_bytes(pages: &[String], title: &str) -> Result<Vec<u8>, ApiError> {
 }
 
 /// Turn finished pages into the PDF the API returns.
-pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
+pub fn pdf_file(pages: &[String], title: &str, notice: &str) -> Result<PdfFile, ApiError> {
     let pdf = pdf_bytes(pages, title)?;
     Ok(PdfFile {
         content_type: "application/pdf".into(),
@@ -68,7 +68,7 @@ pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
         bytes: pdf.len() as u32,
         pages: pages.len() as u32,
         sha256: hex::encode(Sha256::digest(&pdf)),
-        disclaimer: snapfzz_shared_render::brand::DISCLAIMER.to_string(),
+        disclaimer: notice.to_string(),
         data: base64::engine::general_purpose::STANDARD.encode(&pdf),
     })
 }
@@ -149,7 +149,7 @@ pub fn party(d: &mut Doc, x: f64, width: f64, p: &Party) -> Result<f64, ApiError
 }
 
 /// Left edge of the second column on a page.
-pub const COL2: f64 = layout::W / 2.0 + 8.0;
+pub const COL2: f64 = 290.0;
 
 pub fn right_edge() -> f64 {
     layout::W - MX
@@ -170,8 +170,8 @@ mod tests {
     #[test]
     fn pdf_file_is_stable() {
         let page = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"595\" height=\"842\"><rect width=\"10\" height=\"10\"/></svg>".to_string();
-        let a = pdf_file(std::slice::from_ref(&page), "T").unwrap();
-        assert_eq!(a.sha256, pdf_file(&[page], "T").unwrap().sha256);
+        let a = pdf_file(std::slice::from_ref(&page), "T", "n").unwrap();
+        assert_eq!(a.sha256, pdf_file(&[page], "T", "n").unwrap().sha256);
         assert_eq!(a.pages, 1);
     }
 }

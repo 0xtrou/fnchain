@@ -2,6 +2,7 @@
 // and document the visual APIs make; tests/disclaimer.test.ts keeps it equal to packages/shared/render/src/brand.rs.
 // Items that depend on the legal entity, a number or a jurisdiction are placeholders for counsel.
 
+export const PAYMENT_REQUEST_NOTICE = "This is a payment request, not a tax invoice.";
 export const DISCLAIMER = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
 export type Block = string | { list: string[] };
@@ -52,13 +53,13 @@ const terms: LegalDoc = {
     {
       title: "7. Images and documents the APIs generate",
       body: [
-        "Some APIs draw images or build documents: PnL cards, charts, money-flow diagrams, token launch cards, invoices, receipts and statements, as PNG, SVG or PDF. They are made only for analytics, research and education, and each carries this notice:",
+        "Some APIs draw images or build documents: PnL cards, charts, money-flow diagrams, token launch cards, payment requests, receipts and statements, as PNG, SVG or PDF. They are made only for analytics, research and education, and each carries this notice:",
         DISCLAIMER,
         "You agree that:",
         {
           list: [
             "they are not legal records and not evidence. Do not use them as a legal, tax, accounting, regulatory, audit or compliance document, as proof of payment, ownership, balance, identity or income, or in a court, a dispute, a filing, a loan or an insurance claim;",
-            "an invoice, receipt or statement made with the service is a layout of the numbers you sent. We do not check them against any chain, bank or ledger, and they are not issued by us or by any other party named on them;",
+            "a payment request, receipt or statement made with the service is a layout of the numbers you sent. We do not check them against any chain, bank or ledger, and they are not issued by us or by any other party named on them. A payment request is not a tax invoice, and it says so in a short line instead of the longer notice;",
             "you will not remove, hide, crop or change the notice. Accounts with the white-label benefit may remove the Snapfzz mark and add their own footer text; the notice stays;",
             "you remain responsible for any use of what you generate, for its accuracy and for telling the people who see it what it is;",
             "charts, diagrams and cards use our own design. They are not affiliated with, endorsed by or produced by any exchange, data provider, analytics company or blockchain, and their names and marks belong to their owners.",
@@ -79,7 +80,7 @@ const terms: LegalDoc = {
         "Use the service lawfully and in good faith. You may not:",
         {
           list: [
-            "make or present a generated image or document as a real record, receipt, invoice, statement or trade result of someone else, or to deceive a person, a company, a regulator or a counterparty;",
+            "make or present a generated image or document as a real record, receipt, tax invoice, statement or trade result of someone else, or to deceive a person, a company, a regulator or a counterparty;",
             "invent or alter trades, profits, balances or token details to promote a token, a scheme or a service, or to take part in market manipulation, fraud, money laundering or the evasion of sanctions;",
             "use the service to attack or probe a system, to bypass rate limits, credits or plan limits, or to resell the APIs as your own service without a written agreement;",
             "send content that is illegal, that infringes someone's rights, or that contains malware;",
@@ -176,7 +177,7 @@ const disclaimer: LegalDoc = {
     {
       title: "Permitted use",
       body: [
-        "PnL cards, charts, money-flow diagrams, token launch cards, invoices, receipts, statements and the PDFs, PNGs and SVGs of the visual APIs are for analytics, research and education. This notice is printed on every one of them:",
+        "PnL cards, charts, money-flow diagrams, token launch cards, payment requests, receipts, statements and the PDFs, PNGs and SVGs of the visual APIs are for analytics, research and education. This notice is printed on every one of them, except that a payment request carries the shorter line \"This is a payment request, not a tax invoice.\":",
         DISCLAIMER,
       ],
     },
@@ -184,7 +185,7 @@ const disclaimer: LegalDoc = {
       title: "Not for legal use",
       body: [
         "They are not legal records and not evidence. Do not use them as a legal, tax, accounting, regulatory, audit or compliance document, as proof of payment, ownership, balance, identity or income, or in a court, a dispute, a filing, a loan or an insurance claim.",
-        "They show the numbers you sent, laid out. We do not check them against a chain, a bank or a ledger. An invoice, receipt or statement made with Snapfzz is not issued by Snapfzz or by anyone named on it.",
+        "They show the numbers you sent, laid out. We do not check them against a chain, a bank or a ledger. A payment request, receipt or statement made with Snapfzz is not issued by Snapfzz or by anyone named on it, and a payment request is not a tax invoice.",
       ],
     },
     {

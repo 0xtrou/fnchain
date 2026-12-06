@@ -107,7 +107,7 @@ pub fn compose(i: &StatementIn, white_label: bool) -> Result<(Vec<String>, Dec),
     d.label(MX, d.y, "Account holder");
     d.label(COL2, d.y, "Closing value");
     d.y += 12.0;
-    let used = party(&mut d, MX, 240.0, &i.owner)?;
+    let used = party(&mut d, MX, COL2 - MX - 16.0, &i.owner)?;
     d.text(
         COL2,
         d.y + 14.0,
@@ -298,7 +298,7 @@ mod tests {
             .collect();
         let (pages, _) = compose(&i, false).unwrap();
         assert!(pages.len() >= 8, "{}", pages.len());
-        let pdf = super::super::pdf_file(&pages, "Statement").unwrap();
+        let pdf = super::super::pdf_file(&pages, "Statement", "n").unwrap();
         assert_eq!(pdf.pages as usize, pages.len());
     }
 

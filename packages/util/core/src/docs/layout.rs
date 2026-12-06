@@ -51,6 +51,7 @@ pub struct Doc {
     cur: Svg,
     white_label: bool,
     brand: Option<String>,
+    notice: &'static str,
 }
 
 fn blank() -> Svg {
@@ -68,7 +69,14 @@ impl Doc {
             cur: blank(),
             white_label,
             brand,
+            notice: brand::DISCLAIMER,
         }
+    }
+
+    /// A different notice at the foot of every page, for a document that is not a record of anything.
+    pub fn with_notice(mut self, notice: &'static str) -> Doc {
+        self.notice = notice;
+        self
     }
 
     pub fn svg(&mut self) -> &mut Svg {
@@ -164,7 +172,7 @@ impl Doc {
     pub fn finish(mut self) -> Vec<String> {
         self.pages.push(self.cur);
         let total = self.pages.len();
-        let (wl, brand_text) = (self.white_label, self.brand.clone());
+        let (wl, brand_text, notice) = (self.white_label, self.brand.clone(), self.notice);
         self.pages
             .into_iter()
             .enumerate()
@@ -184,7 +192,7 @@ impl Doc {
                     format!("snapfzz.com  \u{b7}  Page {} of {total}", i + 1)
                 };
                 p.text(W - MX, H - 44.0, &right, Text::new(8.0, 400, FAINT).end());
-                brand::disclaimer(&mut p, W / 2.0, H - 27.0, W - 2.0 * MX, 7.8, MUTED);
+                brand::notice(&mut p, notice, W / 2.0, H - 27.0, W - 2.0 * MX, 7.8, MUTED);
                 p.finish()
             })
             .collect()

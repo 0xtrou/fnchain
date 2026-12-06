@@ -9,6 +9,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use snapfzz_shared_core::ApiError;
 use snapfzz_shared_engine::{Api, Ctx};
+use snapfzz_shared_render::brand;
 use snapfzz_shared_render::fmt::short;
 use snapfzz_shared_render::svg::Text;
 
@@ -335,7 +336,7 @@ pub fn compose(i: &ReceiptIn, white_label: bool) -> Result<(Vec<String>, Receipt
 
 async fn render(i: ReceiptIn, ctx: Ctx) -> Result<ReceiptOut, ApiError> {
     let (pages, mut out) = compose(&i, ctx.white_label)?;
-    out.file = pdf_file(&pages, "Receipt")?;
+    out.file = pdf_file(&pages, "Receipt", brand::DISCLAIMER)?;
     Ok(out)
 }
 

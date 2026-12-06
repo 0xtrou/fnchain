@@ -1337,10 +1337,10 @@
     {
       "id": "multi.invoice.render",
       "endpoint": "POST /v1/invoice/render",
-      "name": "Invoice to PDF + payment link",
+      "name": "Payment request to PDF + payment link",
       "name_vi": "Hóa đơn → PDF + link thanh toán",
       "chain": "multi",
-      "io": "invoice details → PDF + link + multi-chain QR",
+      "io": "payment details → PDF + link + multi-chain QR",
       "io_vi": "thông tin hóa đơn → PDF + link + QR đa chain",
       "group": "acct",
       "volume": 2,

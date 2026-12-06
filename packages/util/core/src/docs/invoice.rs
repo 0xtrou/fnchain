@@ -1,6 +1,7 @@
-//! `multi.invoice.render`: invoice details to a PDF with payment URIs and QR codes.
+//! `multi.invoice.render`: details of a payment request to a PDF with payment URIs and QR codes.
+//! The API id keeps its name; the page says "Payment request" and is not a tax invoice.
 
-use super::layout::{self, Cell, Col, Doc, INK, MUTED, MX, W};
+use super::layout::{self, Cell, Col, Doc, INK, MUTED, MX};
 use super::pay::{PayTo, PaymentUri, uri};
 use super::{COL2, Dec, Party, PdfFile, dec, invalid, opt_text, party, pdf_file, right_edge, text};
 use crate::num::Num;
@@ -9,6 +10,7 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use snapfzz_shared_core::ApiError;
 use snapfzz_shared_engine::{Api, Ctx};
+use snapfzz_shared_render::brand;
 use snapfzz_shared_render::svg::{Paint, Text};
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -18,14 +20,14 @@ pub struct Item {
     pub description: String,
     /// Quantity, a decimal string above zero.
     pub quantity: Num,
-    /// Price of one unit in the invoice currency, a decimal string.
+    /// Price of one unit in the currency of the request, a decimal string.
     pub unit_price: Num,
 }
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct InvoiceIn {
-    /// Invoice number, at most 32 characters.
+    /// Reference number, at most 32 characters.
     pub number: String,
     /// Issue date, Unix milliseconds.
     pub issue_date: i64,
@@ -35,11 +37,11 @@ pub struct InvoiceIn {
     pub buyer: Party,
     /// Currency code or asset, such as `USD` or `USDC`. At most 8 characters.
     pub currency: String,
-    /// Decimals of every amount on the invoice, 0 to 8. Default 2.
+    /// Decimals of every amount on the payment request, 0 to 8. Default 2.
     pub decimals: Option<u8>,
     /// 1 to 100 lines.
     pub items: Vec<Item>,
-    /// Discount in the invoice currency, taken off before tax.
+    /// Discount in the currency of the request, taken off before tax.
     pub discount: Option<Num>,
     /// Tax rate in percent, such as `"8.5"`.
     pub tax_percent: Option<Num>,
@@ -81,7 +83,7 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
         return Err(invalid("decimals", "decimals must be 0 to 8."));
     }
     if i.items.is_empty() || i.items.len() > 100 {
-        return Err(invalid("items", "An invoice has 1 to 100 lines."));
+        return Err(invalid("items", "A payment request has 1 to 100 lines."));
     }
     let mut rows: Vec<Vec<Cell>> = Vec::new();
     let mut subtotal = Dec::ZERO;
@@ -167,8 +169,8 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
     let notes = opt_text("notes", &i.notes, 500, 6)?;
     let brand = opt_text("brand_name", &i.brand_name, 24, 1)?;
 
-    let mut d = Doc::new(white_label, brand);
-    d.title("Invoice");
+    let mut d = Doc::new(white_label, brand).with_notice(brand::PAYMENT_REQUEST_NOTICE);
+    d.title("Payment request");
     let right = right_edge();
     d.text(right, 64.0, &number, Text::new(10.0, 500, INK).mono().end());
     d.text(
@@ -188,9 +190,9 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
 
     d.y = 128.0;
     d.label(MX, d.y, "From");
-    d.label(COL2, d.y, "Bill to");
+    d.label(COL2, d.y, "Payer");
     d.y += 12.0;
-    let width = W / 2.0 - MX - 16.0;
+    let width = COL2 - MX - 16.0;
     let (h1, h2) = (
         party(&mut d, MX, width, &i.seller)?,
         party(&mut d, COL2, width, &i.buyer)?,
@@ -200,25 +202,25 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
     let cols = [
         Col {
             x: MX,
-            width: 250.0,
+            width: COL2 - MX - 12.0,
             right: false,
             label: "Description".into(),
         },
         Col {
-            x: 310.0,
+            x: COL2,
             width: 50.0,
             right: true,
             label: "Qty".into(),
         },
         Col {
-            x: 370.0,
-            width: 80.0,
+            x: 350.0,
+            width: 90.0,
             right: true,
             label: "Unit price".into(),
         },
         Col {
-            x: 460.0,
-            width: right - 460.0,
+            x: 450.0,
+            width: right - 450.0,
             right: true,
             label: format!("Amount ({currency})"),
         },
@@ -235,7 +237,7 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
     d.ensure(lines.len() as f64 * 20.0 + 40.0);
     d.y += 12.0;
     for (label, value) in &lines {
-        d.text(330.0, d.y + 12.0, label, Text::new(9.5, 400, MUTED));
+        d.text(COL2, d.y + 12.0, label, Text::new(9.5, 400, MUTED));
         d.text(
             right,
             d.y + 12.0,
@@ -244,63 +246,84 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
         );
         d.y += 20.0;
     }
-    d.rule(d.y + 2.0, INK, 1.0);
-    d.text(330.0, d.y + 22.0, "Total due", Text::new(12.0, 700, INK));
+    let rule_y = d.y + 2.0;
+    d.svg().line(COL2, rule_y, right, rule_y, INK, 1.0);
+    d.text(
+        COL2,
+        d.y + 22.0,
+        &format!("Amount due ({currency})"),
+        Text::new(11.0, 700, INK),
+    );
     d.text(
         right,
         d.y + 22.0,
-        &format!("{} {currency}", show(total, dp)?),
+        &show(total, dp)?,
         Text::new(12.0, 700, INK).mono().end(),
     );
     d.y += 44.0;
 
     if !uris.is_empty() {
-        d.ensure(30.0 + 124.0);
+        d.ensure(30.0 + 230.0);
         d.label(MX, d.y + 8.0, "Pay with crypto");
-        d.y += 18.0;
-        for u in &uris {
-            let text_w = right - 12.0 - (MX + 126.0);
-            let uri_lines = d.wrap(&u.uri, text_w, 7.6, 500, true);
-            let box_h = (60.0 + uri_lines.len() as f64 * 10.5 + 14.0).max(120.0);
-            d.ensure(box_h + 10.0);
+        d.y += 20.0;
+        let per_row = if uris.len() == 1 {
+            2
+        } else {
+            uris.len().min(3)
+        };
+        let gap = 12.0;
+        let cw = (right - MX - gap * (per_row as f64 - 1.0)) / per_row as f64;
+        let qr = (cw - 24.0).min(124.0);
+        for row in uris.chunks(per_row) {
+            let wrapped: Vec<Vec<String>> = row
+                .iter()
+                .map(|u| d.wrap(&u.uri, cw - 24.0, 6.8, 500, true))
+                .collect();
+            let lines = wrapped.iter().map(Vec::len).max().unwrap_or(1) as f64;
+            let card_h = 12.0 + qr + 12.0 + 15.0 + 8.0 + 14.0 + 6.0 + lines * 9.0 + 12.0;
+            d.ensure(card_h + 12.0);
             let top = d.y;
-            d.svg().rect(
-                MX,
-                top,
-                right - MX,
-                box_h,
-                8.0,
-                Paint::stroke(layout::LINE, 0.75),
-            );
-            layout::qr(d.svg(), MX + 12.0, top + 12.0, 96.0, &u.uri);
-            let chip = d.m.width(&u.chain, 7.5, 600, false) + 14.0;
-            d.svg().rect(
-                MX + 126.0,
-                top + 14.0,
-                chip,
-                15.0,
-                7.5,
-                Paint::stroke(layout::LINE, 0.75),
-            );
-            d.text(MX + 133.0, top + 24.5, &u.chain, Text::new(7.5, 600, MUTED));
-            let amount = Dec::parse(&u.amount)
-                .map(Dec::grouped)
-                .unwrap_or_else(|| u.amount.clone());
-            d.text(
-                MX + 126.0,
-                top + 48.0,
-                &format!("{amount} {}", u.asset),
-                Text::new(12.0, 600, INK),
-            );
-            for (n, l) in uri_lines.iter().enumerate() {
-                d.text(
-                    MX + 126.0,
-                    top + 66.0 + n as f64 * 10.5,
-                    l,
-                    Text::new(7.6, 500, MUTED).mono(),
+            for (k, (u, uri_lines)) in row.iter().zip(&wrapped).enumerate() {
+                let x = MX + k as f64 * (cw + gap);
+                d.svg()
+                    .rect(x, top, cw, card_h, 8.0, Paint::stroke(layout::LINE, 0.75));
+                layout::qr(d.svg(), x + 12.0, top + 12.0, qr, &u.uri);
+                let pill_y = top + 12.0 + qr + 12.0;
+                let chip = d.m.width(&u.chain, 7.5, 600, false) + 14.0;
+                d.svg().rect(
+                    x + 12.0,
+                    pill_y,
+                    chip,
+                    15.0,
+                    7.5,
+                    Paint::stroke(layout::LINE, 0.75),
                 );
+                d.text(
+                    x + 19.0,
+                    pill_y + 10.5,
+                    &u.chain,
+                    Text::new(7.5, 600, MUTED),
+                );
+                let amount = Dec::parse(&u.amount)
+                    .map(Dec::grouped)
+                    .unwrap_or_else(|| u.amount.clone());
+                let amount_y = pill_y + 15.0 + 8.0 + 11.0;
+                d.text(
+                    x + 12.0,
+                    amount_y,
+                    &format!("{amount} {}", u.asset),
+                    Text::new(11.0, 600, INK),
+                );
+                for (n, l) in uri_lines.iter().enumerate() {
+                    d.text(
+                        x + 12.0,
+                        amount_y + 14.0 + n as f64 * 9.0,
+                        l,
+                        Text::new(6.8, 500, MUTED).mono(),
+                    );
+                }
             }
-            d.y += box_h + 10.0;
+            d.y += card_h + gap;
         }
     }
     if let Some(n) = notes {
@@ -332,17 +355,21 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, Invoice
 
 async fn render(i: InvoiceIn, ctx: Ctx) -> Result<InvoiceOut, ApiError> {
     let (pages, mut out) = compose(&i, ctx.white_label)?;
-    out.file = pdf_file(&pages, &format!("Invoice {}", i.number.trim()))?;
+    out.file = pdf_file(
+        &pages,
+        &format!("Payment request {}", i.number.trim()),
+        brand::PAYMENT_REQUEST_NOTICE,
+    )?;
     Ok(out)
 }
 
 pub fn render_v1() -> Api {
-    Api::builder::<InvoiceIn, InvoiceOut>("multi.invoice.render", "1.0.0")
-        .summary("Invoice details to a PDF with payment links and QR codes")
+    Api::builder::<InvoiceIn, InvoiceOut>("multi.invoice.render", "1.1.0")
+        .summary("Payment request details to a PDF with payment links and QR codes")
         .description(
-            "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
+            "Lays out an A4 payment request (not a tax invoice) from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
              Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. \
-             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
+             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page says it is a payment request, not a tax invoice.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

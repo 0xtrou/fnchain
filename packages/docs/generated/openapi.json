@@ -22545,7 +22545,7 @@
     },
     "/v1/invoice/render": {
       "post": {
-        "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.",
+        "description": "Lays out an A4 payment request (not a tax invoice) from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page says it is a payment request, not a tax invoice.",
         "operationId": "multi.invoice.render",
         "parameters": [
           {
@@ -22709,7 +22709,7 @@
                       },
                       "unit_price": {
                         "$ref": "#/$defs/Num",
-                        "description": "Price of one unit in the invoice currency, a decimal string."
+                        "description": "Price of one unit in the currency of the request, a decimal string."
                       }
                     },
                     "required": [
@@ -22832,7 +22832,7 @@
                     "type": "string"
                   },
                   "decimals": {
-                    "description": "Decimals of every amount on the invoice, 0 to 8. Default 2.",
+                    "description": "Decimals of every amount on the payment request, 0 to 8. Default 2.",
                     "format": "uint8",
                     "maximum": 255,
                     "minimum": 0,
@@ -22850,7 +22850,7 @@
                         "type": "null"
                       }
                     ],
-                    "description": "Discount in the invoice currency, taken off before tax."
+                    "description": "Discount in the currency of the request, taken off before tax."
                   },
                   "due_date": {
                     "description": "Due date, Unix milliseconds.",
@@ -22880,7 +22880,7 @@
                     ]
                   },
                   "number": {
-                    "description": "Invoice number, at most 32 characters.",
+                    "description": "Reference number, at most 32 characters.",
                     "type": "string"
                   },
                   "payment": {
@@ -22950,12 +22950,12 @@
                     "value": {
                       "discount": "0.00",
                       "file": {
-                        "bytes": 21001,
+                        "bytes": 20697,
                         "content_type": "application/pdf",
-                        "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
+                        "disclaimer": "This is a payment request, not a tax invoice.",
                         "encoding": "base64",
                         "pages": 1,
-                        "sha256": "a8524b7f12e7f4b5ad45d7c1c15513787b68eb11d03c31bcb9c5f908dc5ffc3a"
+                        "sha256": "38fea165945c23b14155b875c8bd9bb04eaea2e4033629ea1a27fb735e736b33"
                       },
                       "payment_uris": [],
                       "subtotal": "39.98",
@@ -22967,12 +22967,12 @@
                     "value": {
                       "discount": "309.97",
                       "file": {
-                        "bytes": 68358,
+                        "bytes": 52341,
                         "content_type": "application/pdf",
-                        "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
+                        "disclaimer": "This is a payment request, not a tax invoice.",
                         "encoding": "base64",
-                        "pages": 2,
-                        "sha256": "beb9d77a6c008dc47dd633e9b0a6e994cc652e5eea8610bb098f4b93b7d4aafc"
+                        "pages": 1,
+                        "sha256": "b626e3f1afce3d564077747e339ce4b4ac083c8143aeb0b6211de246ba108671"
                       },
                       "payment_uris": [
                         {
@@ -23003,12 +23003,12 @@
                     "value": {
                       "discount": "309.97",
                       "file": {
-                        "bytes": 25170,
+                        "bytes": 24870,
                         "content_type": "application/pdf",
-                        "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
+                        "disclaimer": "This is a payment request, not a tax invoice.",
                         "encoding": "base64",
                         "pages": 1,
-                        "sha256": "a73915bcaf556ef7550832dea7a7bc0ab813cefbcabdfb292ddb4a25e02d330e"
+                        "sha256": "72ec47f57d5053870d3f88256992eda2e34e8a006df41a1d7101b8d2d3f2937c"
                       },
                       "payment_uris": [],
                       "subtotal": "6809.97",
@@ -23176,14 +23176,14 @@
             "description": "Error. No credits used."
           }
         },
-        "summary": "Invoice details to a PDF with payment links and QR codes",
+        "summary": "Payment request details to a PDF with payment links and QR codes",
         "tags": [
           "multi"
         ],
         "x-api-id": "multi.invoice.render",
         "x-credit-tier": "document",
         "x-credits": "0.02",
-        "x-default-version": "1.0.0",
+        "x-default-version": "1.1.0",
         "x-versions": [
           {
             "credit_tier": "document",
@@ -23204,7 +23204,7 @@
                     },
                     "unit_price": {
                       "$ref": "#/$defs/Num",
-                      "description": "Price of one unit in the invoice currency, a decimal string."
+                      "description": "Price of one unit in the currency of the request, a decimal string."
                     }
                   },
                   "required": [
@@ -23327,7 +23327,7 @@
                   "type": "string"
                 },
                 "decimals": {
-                  "description": "Decimals of every amount on the invoice, 0 to 8. Default 2.",
+                  "description": "Decimals of every amount on the payment request, 0 to 8. Default 2.",
                   "format": "uint8",
                   "maximum": 255,
                   "minimum": 0,
@@ -23345,7 +23345,7 @@
                       "type": "null"
                     }
                   ],
-                  "description": "Discount in the invoice currency, taken off before tax."
+                  "description": "Discount in the currency of the request, taken off before tax."
                 },
                 "due_date": {
                   "description": "Due date, Unix milliseconds.",
@@ -23375,7 +23375,7 @@
                   ]
                 },
                 "number": {
-                  "description": "Invoice number, at most 32 characters.",
+                  "description": "Reference number, at most 32 characters.",
                   "type": "string"
                 },
                 "payment": {
@@ -23546,7 +23546,7 @@
             "released_at": "2026-12-06",
             "status": "stable",
             "sunset_at": null,
-            "version": "1.0.0"
+            "version": "1.1.0"
           }
         ]
       }
@@ -30393,25 +30393,25 @@
                 "examples": {
                   "november-three-assets": {
                     "value": {
-                      "bytes": 23663,
+                      "bytes": 23660,
                       "closing_value": "59933.50",
                       "currency": "USD",
                       "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                       "pages": 1,
                       "result_format": "pdf",
-                      "sha256": "ee0a6aa3b053652123540e448562e01438455758c37e5716068fc4ec1f4a4be5",
+                      "sha256": "eacd1964c0f2291bb54e7857d1b0f2feb3faad5d72bb89335eff7a9194808dff",
                       "summary": "Statement for November 2026: closing value 59,933.50 USD, 1 pages."
                     }
                   },
                   "white-label": {
                     "value": {
-                      "bytes": 23465,
+                      "bytes": 23464,
                       "closing_value": "59933.50",
                       "currency": "USD",
                       "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                       "pages": 1,
                       "result_format": "pdf",
-                      "sha256": "4644e5ef23535463691cd997eb6164c5ec39f47a5b9ef8aca2e9deab3e26a7f0",
+                      "sha256": "29a237b8c7dced0c4c355d85a1001d3195d31746ca38752080e9b4dc5f7100e8",
                       "summary": "Statement for November 2026: closing value 59,933.50 USD, 1 pages."
                     }
                   }

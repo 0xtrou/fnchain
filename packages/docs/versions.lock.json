@@ -5561,7 +5561,7 @@
             },
             "unit_price": {
               "$ref": "#/$defs/Num",
-              "description": "Price of one unit in the invoice currency, a decimal string."
+              "description": "Price of one unit in the currency of the request, a decimal string."
             }
           },
           "required": [
@@ -5684,7 +5684,7 @@
           "type": "string"
         },
         "decimals": {
-          "description": "Decimals of every amount on the invoice, 0 to 8. Default 2.",
+          "description": "Decimals of every amount on the payment request, 0 to 8. Default 2.",
           "format": "uint8",
           "maximum": 255,
           "minimum": 0,
@@ -5702,7 +5702,7 @@
               "type": "null"
             }
           ],
-          "description": "Discount in the invoice currency, taken off before tax."
+          "description": "Discount in the currency of the request, taken off before tax."
         },
         "due_date": {
           "description": "Due date, Unix milliseconds.",
@@ -5732,7 +5732,7 @@
           ]
         },
         "number": {
-          "description": "Invoice number, at most 32 characters.",
+          "description": "Reference number, at most 32 characters.",
           "type": "string"
         },
         "payment": {
@@ -5900,7 +5900,7 @@
       "type": "object"
     },
     "status": "stable",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "multi.receipt.render@1": {
     "input": {

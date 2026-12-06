@@ -66,7 +66,7 @@ Businesses, funds and taxpayers. Paid yearly, little price shopping, hard to lea
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `multi.invoice.render` | `POST /v1/invoice/render` | Invoice to PDF + payment link | multi | invoice details → PDF + link + multi-chain QR | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | — | — | v1 stable on vps |
+| `multi.invoice.render` | `POST /v1/invoice/render` | Payment request to PDF + payment link | multi | payment details → PDF + link + multi-chain QR | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | — | — | v1 stable on vps |
 | `multi.receipt.render` | `POST /v1/receipt/render` | Tx to PDF receipt | multi | hash + data → receipt, journal entry | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | — | — | v1 stable on vps |
 | `multi.ledger.import` | `POST /v1/ledger/import (job)` | Exchange CSV to ledger | multi | exports from Binance, OKX, wallets… → one unified ledger | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC, PRC | ✅ Dozens of exchange formats that keep changing; needs an LLM to match, historical prices and RPC | — |
 | `multi.ledger.reconcile` | `POST /v1/ledger/reconcile (job)` | Reconciliation | multi | on-chain txs + internal books → matched, mismatched, missing | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC | — | — |
