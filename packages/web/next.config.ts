@@ -20,10 +20,19 @@ const config: NextConfig = {
       { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
       { key: "Referrer-Policy", value: "no-referrer" },
     ];
-    return ["/app", "/account", "/signin", "/auth", "/oauth", "/pay", "/mock"].flatMap((p) => [
+    // Every page (ADR-033): no MIME sniffing, no full URL to other sites, no device APIs, HTTPS only.
+    // The rules below come later, so their stricter values win on the signed-in pages.
+    const everywhere = [
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+      { key: "Strict-Transport-Security", value: "max-age=31536000" },
+    ];
+    const paths = ["/app", "/account", "/signin", "/auth", "/oauth", "/pay", "/mock"].flatMap((p) => [
       { source: p, headers: noindex },
       { source: `${p}/:path*`, headers: noindex },
     ]);
+    return [{ source: "/:path*", headers: everywhere }, ...paths];
   },
 };
 
