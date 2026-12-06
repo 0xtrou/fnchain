@@ -38,6 +38,10 @@ Every API is a pure function: input → output ([ADR-001](../../../governance/ad
 - Vectors may carry `uploads` (`{id: text}`, served in 7-byte chunks unless `chunk` is set) and a `dataset` the result file must equal. Record node answers as `rpc`.
 - Nothing else to write: the jobs Worker queues, runs and bills it (`packages/jobs`, internal-contracts §8.1). A new domain with job APIs adds its `engine()` to `engines()` in `packages/jobs/workers/jobs/src/lib.rs`.
 
+## 5c. Heavy APIs (ADR-045)
+- The Workers Free plan allows about 10 ms of CPU per call. Time the new API with `cargo run -q --release -p snapfzz-engine-host -- bench` after adding cases near its input limits to `packages/host/containers/engine-host/src/stress.rs`; for the real number run `snapfzz-engine-host cases` and `scripts/engine-timing.ts` against `wrangler dev` (MEM-046 has the method). Above 8 ms in workerd (worst-case median), set `"host": "vps"` on the catalog version (`catalog-update`); the Worker then forwards the call to the engine host and the code does not change.
+- A new domain adds its `engine()` to `engines()` in `packages/host/containers/engine-host/src/lib.rs` and its error registry to `registries()` in `packages/jobs/workers/jobs/src/host.rs`.
+
 ## 6. Metering and limits
 - Credits come from the API's `credit_tier` via `packages/pricing/credit-tiers.json`. Do not hard-code numbers.
 - Check plan access: LITE cannot call `heavy`, `container` (`forbidden_tier`).
