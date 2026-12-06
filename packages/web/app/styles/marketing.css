@@ -141,7 +141,7 @@ a.cta { color: #0a0a0a; }
 .docs-article { flex: 999 1 560px; min-width: 0; max-width: 720px; display: flex; flex-direction: column; gap: 24px; }
 .docs-h1 { font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.025em; }
 .docs-h2 { margin-top: 16px; font-size: 22px; line-height: 30px; font-weight: 600; scroll-margin-top: 24px; }
-.docs-toc { flex: 0 1 180px; min-width: 160px; position: sticky; top: 24px; align-self: flex-start; }
+.docs-toc { flex: 0 1 180px; min-width: 160px; align-self: flex-start; }
 .docs-toc b { font-size: 12px; font-weight: 600; }
 .docs-toc a { display: block; font-size: 13px; line-height: 28px; color: var(--muted); }
 .docs-toc a:hover { color: var(--ink); }
@@ -199,7 +199,7 @@ a.cta { color: #0a0a0a; }
 @media (max-width: 760px) { .spec.spec-row { grid-template-columns: 1fr 1fr; } .spec.spec-row > div { border-right: 0; border-bottom: 1px solid var(--line); } }
 .docs-article.wide { max-width: 1120px; }
 .spec.spec-row { grid-template-columns: 2fr 1fr 1fr 1fr 1.4fr; }
-.docs-side { position: sticky; top: 16px; align-self: flex-start; max-height: calc(100vh - 32px); overflow-y: auto; padding-bottom: 24px; }
+.docs-side { align-self: flex-start; padding-bottom: 24px; }
 .docs-side a { display: flex; align-items: center; gap: 8px; }
 .docs-grp { color: var(--faint); font-size: 12px; padding: 18px 10px 6px; }
 .docs-nav-group:first-child .docs-grp { padding-top: 0; }
@@ -236,3 +236,22 @@ a.cta { color: #0a0a0a; }
 /* On docs pages the header spans the docs layout, so the logo lines up with the docs menu. */
 body:has(.docs-wrap) .site-nav .wrap { max-width: 1400px; }
 .nav-links { margin-left: 12px; }
+
+/* Docs setup pages: facts, numbered steps, reference tables */
+.facts { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.facts > div { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; display: flex; flex-direction: column; gap: 4px; }
+.facts dt { font-size: 12px; color: var(--muted); }
+.facts dd { margin: 0; font-size: 14px; }
+.dsteps { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+.dstep { display: flex; gap: 16px; position: relative; padding-bottom: 36px; }
+.dstep:last-child { padding-bottom: 0; }
+.dstep-n { flex: none; width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--line2); display: grid; place-items: center; font-size: 13px; font-weight: 600; background: var(--bg); position: relative; z-index: 1; }
+.dsteps .dstep:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 28px; bottom: 0; border-left: 1px solid var(--line); }
+.dstep-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding-top: 2px; }
+.dstep-h { font-size: 18px; line-height: 24px; font-weight: 600; scroll-margin-top: 24px; }
+.tbl-wrap { border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.tbl-wrap .tbl td { vertical-align: top; }
+.chain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; }
+.tbl-wrap .tbl tr:last-child td { border-bottom: 0; }
+.sub-h { font-size: 14px; font-weight: 600; margin-top: 4px; }
+@media (max-width: 760px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

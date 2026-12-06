@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { DocsShell } from "@/components/DocsShell";
+import { DocsHead, RefTable, SetupFacts } from "@/components/docs/Setup";
 
 export const metadata: Metadata = pageMetadata({
   title: "CLI",
@@ -10,33 +11,44 @@ export const metadata: Metadata = pageMetadata({
   noindex: true,
 });
 
-const commands: [string, string][] = [
-  ["snapfzz login", "Sign in from the terminal."],
-  ["snapfzz search <words>", "Find an API."],
-  ["snapfzz describe <api-id>", "Show its input and output."],
-  ["snapfzz call <api-id> <json>", "Call an API."],
-  ["snapfzz usage", "See credits used and left."],
-  ["snapfzz mcp install", "Add the MCP server to every agent it finds."],
-];
-
 export default function CliPage() {
   return (
-    <DocsShell active="/docs/cli">
-      <div className="stack" style={{ gap: 10 }}>
-        <span className="faint" style={{ fontSize: 13 }}>Connect</span>
-        <h1 className="docs-h1">
-          CLI <span className="badge" style={{ verticalAlign: "middle", marginLeft: 6, fontSize: 13 }}>Coming soon</span>
-        </h1>
-        <p className="lead" style={{ fontSize: 17 }}>One command-line tool for people and scripts. Every command takes --json.</p>
-      </div>
-      <h2 id="commands" className="docs-h2">Commands</h2>
-      <ol className="tool-list">
-        {commands.map(([cmd, what]) => (
-          <li key={cmd}><span className="mono">{cmd}</span><span className="muted">{what}</span></li>
-        ))}
-      </ol>
+    <DocsShell
+      active="/docs/cli"
+      toc={[
+        { id: "commands", label: "Planned commands" },
+        { id: "today", label: "Connect today" },
+      ]}
+    >
+      <DocsHead eyebrow="Connect" title="CLI" badge={{ label: "Coming soon" }}>
+        One command-line tool to sign in, call APIs and set up MCP in every agent on your machine.
+      </DocsHead>
+
+      <SetupFacts
+        items={[
+          ["Best for", "Terminals and shell scripts"],
+          ["Auth", "Browser sign-in or API key"],
+          ["Output", "Text, or JSON with --json"],
+          ["Status", "Not published yet"],
+        ]}
+      />
+
+      <h2 id="commands" className="docs-h2">Planned commands</h2>
+      <RefTable
+        head={["Command", "What it is for"]}
+        rows={[
+          ["snapfzz login", "Sign in from the terminal."],
+          ["snapfzz mcp install", "Add the MCP server to every agent it finds."],
+          ["snapfzz search <words>", "Find an API."],
+          ["snapfzz describe <api-id>", "Show an API's input and output."],
+          ["snapfzz call <api-id> <json>", "Call an API."],
+          ["snapfzz usage", "See credits used and left."],
+        ]}
+      />
+
+      <h2 id="today" className="docs-h2">Connect today</h2>
       <p className="muted">
-        The CLI is not published yet. You can connect today with <Link href="/docs/mcp" style={{ textDecoration: "underline" }}>MCP</Link> or{" "}
+        Until the CLI is published, connect agents with <Link href="/docs/mcp" style={{ textDecoration: "underline" }}>MCP</Link> and your own code with{" "}
         <Link href="/docs/http" style={{ textDecoration: "underline" }}>HTTP</Link>.
       </p>
     </DocsShell>
