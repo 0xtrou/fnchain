@@ -1,6 +1,7 @@
 // Real client: one small typed wrapper per Worker (auth, billing, read). Server code only.
 import { creditString, toMc, toMcOrNull } from "../credits";
 import { errorFromResponse } from "./errors";
+import { jackpotSpinMc, jackpotStatusMc, type WireSpin, type WireStatus } from "./jackpot-wire";
 import type { Backend, Balance, BillingState, LogDetail, LogList, LogQuery, LogRow, Order, PayLink, Quote, Usage, UsageCall } from "./types";
 
 // The wire carries credit strings (ADR-029); the app holds millicredits. These convert replies.
@@ -37,10 +38,10 @@ const logQuery = (q: LogQuery): string => {
   return p.size > 0 ? `?${p}` : "";
 };
 
-type Init = { method?: string; token?: string; body?: unknown };
+type Init = { method?: string; token?: string; body?: unknown; headers?: Record<string, string> };
 
 async function call<T>(base: string, path: string, init: Init = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: "application/json", ...init.headers };
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   const res = await fetch(`${base}${path}`, {
@@ -110,6 +111,8 @@ export function createHttpBackend(o: Origins): Backend {
     setBenefits: async (token, body) => stateMc(await bill("/v1/benefits", { method: "PUT", token, body })),
     pull: (token, body) => bill("/v1/draws/pull", { method: "POST", token, body }),
     drawHistory: (token) => bill("/v1/draws/history", { token }),
+    jackpot: async (token) => jackpotStatusMc(await bill<WireStatus>("/v1/jackpot", { token: token ?? undefined })),
+    jackpotSpin: async (token, client) => jackpotSpinMc(await bill<WireSpin>("/v1/jackpot/spin", { method: "POST", token, body: {}, headers: client })),
 
     usage: async (token, q) => usageMc(await read(`/v1/usage?days=${q.days}&mode=${q.mode}`, { token })),
     feedbackTickets: (token, q) => {

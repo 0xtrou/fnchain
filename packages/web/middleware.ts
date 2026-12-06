@@ -12,7 +12,8 @@ import type { CfLike } from "./lib/security/fingerprint";
 // Dev leaves SNAPFZZ_SITE_ORIGIN unset, so one host serves everything.
 // Env is read per request: on Cloudflare, process.env is filled in when a request arrives.
 
-const APP_PREFIXES = ["/app", "/account", "/signin", "/auth", "/oauth", "/device", "/pay", "/mock"];
+// /jackpot is public but spins with the session cookie, so it lives on the product host.
+const APP_PREFIXES = ["/app", "/account", "/signin", "/auth", "/oauth", "/device", "/pay", "/mock", "/jackpot"];
 
 const isAppPath = (path: string) => APP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 const hostOf = (origin: string | undefined) => {

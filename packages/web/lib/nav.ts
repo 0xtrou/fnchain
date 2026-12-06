@@ -20,6 +20,7 @@ export const consoleGroups: NavGroup[] = [
       { href: "/app/billing", label: "Plan and credits", icon: "card" },
       { href: "/app/benefits", label: "Perks", icon: "perks" },
       { href: "/app/draws", label: "Draws", icon: "draws" },
+      { href: "/jackpot", label: "Free jackpot", icon: "jackpot" },
     ],
   },
   {

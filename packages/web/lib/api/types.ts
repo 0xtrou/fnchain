@@ -92,6 +92,35 @@ export type Pull = {
   guaranteed: boolean;
 };
 
+/** The free jackpot (DEC-070). Amounts are millicredits here, credit strings on the wire. */
+export type JackpotChannel = "web" | "cli";
+export type JackpotPot = { id: string; name: string; channel: JackpotChannel; total: Mc; remaining: Mc; empty: boolean };
+export type JackpotPrize = { credits: Mc; weight: number; rarity: string };
+export type JackpotWin = { winner: string; credits: Mc; pot: string; created_at: string };
+export type JackpotMyWin = { id: string; pot: string; prize: Mc; credits: Mc; created_at: string; expires_at: string };
+export type JackpotLimits = { spins_left_today: number; next_spin_at: string | null };
+export type JackpotYou = JackpotLimits & { channel: JackpotChannel; pot: string | null; email_verified: boolean; wins: JackpotMyWin[] };
+export type JackpotStatus = {
+  id: string;
+  name: string;
+  open: boolean;
+  starts_at: string;
+  ends_at: string | null;
+  daily_spins: number;
+  cooldown_minutes: number;
+  credit_expiry_hours: number;
+  total: { total: Mc; remaining: Mc };
+  pots: JackpotPot[];
+  prizes: JackpotPrize[];
+  recent: JackpotWin[];
+  you: JackpotYou | null;
+};
+export type JackpotSpin = {
+  spin: { id: string; pot: string; channel: JackpotChannel; prize: Mc; credits: Mc; rarity: string | null; created_at: string; expires_at: string; pot_remaining: Mc };
+  you: JackpotLimits;
+  replayed: boolean;
+};
+
 export type Order = {
   id: string;
   kind: "subscription" | "topup";
@@ -337,6 +366,10 @@ export interface Backend {
   setBenefits(token: string, input: { selected: string[] }): Promise<BillingState>;
   pull(token: string, input: { count: number }): Promise<{ pulls: Pull[]; draws: DrawState }>;
   drawHistory(token: string): Promise<{ pulls: Pull[] }>;
+  // billing Worker: the free jackpot; public, with the caller's limits when a token is given
+  jackpot(token: string | null): Promise<JackpotStatus>;
+  /** `client`: the visitor's signed address (lib/api/client-ip.ts). */
+  jackpotSpin(token: string, client?: Record<string, string>): Promise<JackpotSpin>;
   // read Worker
   usage(token: string, input: { days: number; mode: KeyMode }): Promise<Usage>;
   usageCalls(token: string, input: { limit: number; mode: KeyMode }): Promise<{ calls: UsageCall[] }>;
