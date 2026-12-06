@@ -1,0 +1,8 @@
+# MEM-040 · Browser Run: PDF quick action, token permission and limits
+
+- Date: 2026-12-06. Source: developers.cloudflare.com/browser-rendering (pdf-endpoint, limits), read 2026-12-06. Related: ADR-042, MEM-001.
+- **Endpoint.** `POST https://api.cloudflare.com/client/v4/accounts/<account id>/browser-run/pdf` with `Authorization: Bearer <token>`. The older path `/browser-rendering/pdf` was also tried. Body: `html` or `url`, `pdfOptions` (`format`, `printBackground`, `preferCSSPageSize`, `margin`, `timeout`), `viewport`, `gotoOptions` (`waitUntil`, `timeout`). The response body is the PDF. Request bodies up to 50 MB.
+- **Token.** A custom API token with the `Browser Run - Edit` permission. A Worker can instead call `env.BROWSER.quickAction("pdf", {...})` with a `browser` binding and no token; workers-rs has no typed binding for it, so `snapfzz_shared_edge::browser::EdgePdf` uses the REST call.
+- **Limits.** Workers Paid: REST requests 30 per second, 200 concurrent browsers (sessions only), browser timeout 60 s. Workers Free: 1 REST request every 10 seconds, 10 browser minutes a day. Over the rate: HTTP 429 and error code 2001.
+- **Check on 2026-12-06.** The `CLOUDFLARE_API_TOKEN` in the Claude Code cloud environment answered `401 Authentication error` (code 10000) on both paths, so it does not carry Browser Run. No real PDF was produced; the PDF APIs are `beta` for that reason.
+- **To enable.** Create a token with `Browser Run - Edit`; set it as `BROWSER_RUN_TOKEN` and the account id as `CLOUDFLARE_ACCOUNT_ID` on `snapfzz-util-render` (both listed in `deploy/production.json`, settable from Odoo through `snapfzz_secrets`). Then call `multi.invoice.render` once and check the PDF.
