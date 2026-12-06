@@ -102,7 +102,7 @@ Last updated: 2026-12-06. Odoo 19 with all six addons runs on the VPS behind Cad
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-037](adrs/ADR-037-cli-release-cycle.md), index in [`adrs/README.md`](adrs/README.md).
+- ADR: [ADR-038](adrs/ADR-038-cli-device-sign-in.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-053](decisions/DEC-053-odoo-at-console-behind-caddy-and-access.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
 - MEM: [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-029](memory/MEM-029-own-limiter-replaces-rate-limiting-binding.md), [MEM-030](memory/MEM-030-mcpfs-client-behaviour.md), [MEM-031](memory/MEM-031-url-state-without-usesearchparams.md), [MEM-032](memory/MEM-032-cloudflare-worker-secrets-api.md), [MEM-033](memory/MEM-033-credential-stores-in-ci.md), [MEM-034](memory/MEM-034-forwarded-error-codes-need-the-registry.md).
 
