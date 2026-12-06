@@ -1,7 +1,7 @@
 // SNAPFZZ_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
 // Draw odds, plan prices and the promotion come from the config packages, like the real service.
 import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards, topup as topupConfig } from "../config";
-import { MC_PER_CREDIT, formatCredits, toMc } from "../credits";
+import { formatCredits, toMc } from "../credits";
 import { OAUTH_SCOPES } from "../oauth";
 import { now as envNow } from "../env";
 import { activePromotion, planPerks, planPrice } from "../pricing";
@@ -165,11 +165,9 @@ export function createMock(opts: MockOptions = {}) {
         bonus: 0,
         prepaid: 1_000_000, // millicredits: 1,000 credits
         total: 12_204_310,
-        overage_used: 0,
-        cap_credits: 30_000_000,
         period_end: monthEnd.toISOString(),
       },
-      test_balance: { monthly: 100_000, bonus: 0, prepaid: 0, total: 100_000, overage_used: 0, cap_credits: null, period_end: monthEnd.toISOString() },
+      test_balance: { monthly: 100_000, bonus: 0, prepaid: 0, total: 100_000, period_end: monthEnd.toISOString() },
       benefits: {
         slots: pro.benefit_slots,
         selected: ["wallet_x2", "rate_x2", "x402_no_markup"],
@@ -575,14 +573,6 @@ export function createMock(opts: MockOptions = {}) {
       const order: Order = { id: nextId("ord"), kind: "topup", status: "pending", plan_id: null, billing: null, credits, total_usd_cents: amount, created_at: iso() };
       state.orders.unshift(order);
       return { checkout_url: `/mock/checkout/${order.id}?return=${encodeURIComponent(`/app/billing?order=${order.id}`)}`, order_id: order.id, amount_usd_cents: amount };
-    },
-    async setCap(token, { cap_credits }) {
-      authed(token);
-      if (cap_credits !== null && (!Number.isInteger(cap_credits) || cap_credits < 0 || cap_credits % MC_PER_CREDIT !== 0)) {
-        throw new ApiError(400, { type: "invalid_input", code: "invalid_input", message: "Enter a whole number of credits.", field: "cap_credits" });
-      }
-      state.billing.balance.cap_credits = cap_credits;
-      return clone(state.billing);
     },
     async cancel(token) {
       authed(token);

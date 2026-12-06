@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { cancelSubscription, getQuote, saveCap, startCheckout, startTopup } from "@/app/app/actions";
+import { cancelSubscription, getQuote, startCheckout, startTopup } from "@/app/app/actions";
 import type { BillingPeriod, Quote } from "@/lib/api/types";
-import { MC_PER_CREDIT, formatCredits } from "@/lib/credits";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
 import { QuoteSkeleton } from "./Skeleton";
@@ -152,67 +151,6 @@ export function TopUp({ options }: { options: number[] }) {
               <b style={{ fontWeight: 500, fontSize: 14 }} className="num">{formatNumber(o)} credits</b>
             </button>
           ))}
-        </div>
-      </Sheet>
-    </section>
-  );
-}
-
-/** `cap` and `overageUsed` are millicredits; the cap is edited in whole credits. */
-export function CapEditor({ cap, overageUsed }: { cap: number | null; overageUsed: number }) {
-  const whole = cap === null ? "" : String(Math.floor(cap / MC_PER_CREDIT));
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(whole);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  function save(e: React.FormEvent) {
-    e.preventDefault();
-    const trimmed = value.replace(/[,\s]/g, "");
-    const n = trimmed === "" ? null : Number(trimmed);
-    if (n !== null && (!Number.isInteger(n) || n < 0)) {
-      setError("Enter a whole number of credits, or leave empty for no cap.");
-      return;
-    }
-    start(async () => {
-      const r = await saveCap(n);
-      if (r.ok) {
-        setEditing(false);
-        setError(null);
-      } else setError(r.message);
-    });
-  }
-  function edit() {
-    setValue(whole);
-    setError(null);
-    setEditing(true);
-  }
-  return (
-    <section className="card panel" style={{ padding: 20 }}>
-      <div className="panel-head">
-        <h2>Spending cap</h2>
-        <button type="button" className="btn sm" onClick={edit}>Edit cap</button>
-      </div>
-      <div>
-        {cap === null ? <span className="big-fig">No cap</span> : <><span className="big-fig num">{formatCredits(cap)}</span><span className="muted"> credits a month</span></>}
-      </div>
-      <div className="muted" style={{ fontSize: 14 }}>Overage so far {formatCredits(overageUsed)} credits. Calls stop at the cap.</div>
-      <Sheet
-        open={editing}
-        onClose={() => setEditing(false)}
-        title="Spending cap"
-        description="Calls stop at the cap. Leave empty for no cap."
-        onSubmit={save}
-        footer={
-          <>
-            <button type="button" className="btn sm" onClick={() => setEditing(false)}>Cancel</button>
-            <button type="submit" className="btn dark sm" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
-          </>
-        }
-      >
-        <div className="field">
-          <label htmlFor="cap">Overage cap, in credits a month</label>
-          <input id="cap" className="input num" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="No cap" autoFocus aria-describedby={error ? "cap-err" : undefined} />
-          {error && <span id="cap-err" className="err" role="alert">{error}</span>}
         </div>
       </Sheet>
     </section>

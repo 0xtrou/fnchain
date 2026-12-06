@@ -46,14 +46,14 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 
 | Call | Body | Answer |
 |---|---|---|
-| `POST /reserve` | `{request_id, api_id, api_version, key_id, list_credits}` | `{reservation_id, credits, remaining}` — `credits` is what this call will cost after benefits and free calls (may be 0). Errors: `insufficient_credits` (with `pay_url`, `credits_required`), `spending_cap_reached`, `rate_limited` (with `retry_after_s`), `forbidden_tier`. |
+| `POST /reserve` | `{request_id, api_id, api_version, key_id, list_credits}` | `{reservation_id, credits, remaining}` — `credits` is what this call will cost after benefits and free calls (may be 0). Errors: `insufficient_credits` (with `pay_url`, `credits_required`) when plan credits and top-ups do not cover the call (no overage, DEC-050), `rate_limited` (with `retry_after_s`), `forbidden_tier`. |
 | `POST /commit` | `{reservation_id, status, latency_ms}` | `{credits, remaining}` |
 | `POST /release` | `{reservation_id}` | `{remaining}` |
-| `POST /grant` | `{delta, bucket, reason, ref, expires_at?, renew?}` | idempotent on `ref`. `bucket` is `monthly`, `bonus` or `prepaid`; `expires_at` (ms) makes a lot that expires; `renew` `{period_start, period_end, carry_until?}` starts a new credit period (leftover monthly credits are replaced, or carried until `carry_until`) and the answer carries `overage_used` for the period that closed. |
-| `POST /settings` | `{plan_id, billing, status, period_start, period_end, rps, tiers_allowed, overage_allowed, cap_credits, benefits, free_grants}` | pushed by billing on every purchase, renewal, benefit, cap or draw change. `cap_credits`: `0` no overage, `null` no cap. |
+| `POST /grant` | `{delta, bucket, reason, ref, expires_at?, renew?}` | idempotent on `ref`. `bucket` is `monthly`, `bonus` or `prepaid`; `expires_at` (ms) makes a lot that expires; `renew` `{period_start, period_end, carry_until?}` starts a new credit period (leftover monthly credits are replaced, or carried until `carry_until`). The answer is `{duplicate, applied, remaining, rolled_over}`; nothing is owed for the period that closed. |
+| `POST /settings` | `{plan_id, billing, status, period_start, period_end, rps, tiers_allowed, benefits, free_grants}` | pushed by billing on every purchase, renewal, benefit or draw change. Older bodies with `overage_allowed` and `cap_credits` are accepted and those fields ignored (DEC-050). |
 | `GET /state` | — | balances by bucket, plan, cap, period |
 
-- Every amount in this contract (`list_credits`, `credits`, `remaining`, `delta`, `cap_credits`, `daily_limit_credits`, usage `credits`, raw event `credits_list`) is integer **millicredits** (ADR-029: 1 credit = 1000 mc). Only error bodies and headers that reach clients carry credit strings (`credits_required`, `credits_remaining`, `cap_credits`, `daily_limit_credits` in errors; `X-Credits-*`).
+- Every amount in this contract (`list_credits`, `credits`, `remaining`, `delta`, `daily_limit_credits`, usage `credits`, raw event `credits_list`) is integer **millicredits** (ADR-029: 1 credit = 1000 mc). Only error bodies and headers that reach clients carry credit strings (`credits_required`, `credits_remaining`, `daily_limit_credits` in errors; `X-Credits-*`).
 - `list_credits` = millicredits of the catalog version's `credit_tier` from `packages/pricing` (ADR-025: each major has its own tier).
 - A call that fails (non-2xx from the domain Worker, timeout) is released: it never costs credits. Reservations not committed within 60 s are released by the DO alarm.
 - Test mode: the DO for `{account}:test` is created with the `test_mode` grant from `plans.json` and only allows its `tiers_allowed`.

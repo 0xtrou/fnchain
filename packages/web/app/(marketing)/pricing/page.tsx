@@ -25,7 +25,7 @@ export default async function PricingPage() {
     const price = prices.find((x) => x.id === p.id)!;
     const m = perkLine(p, "month");
     const y = perkLine(p, "year");
-    const sla = slaLine(p) ?? `Overage ${formatUsd(p.overage_usd_per_thousand_credits * 100, { whole: true })} per 1,000 credits`;
+    const sla = slaLine(p) ?? "Top-ups never expire";
     return {
       id: p.id,
       name: p.name,
@@ -106,7 +106,6 @@ export default async function PricingPage() {
             <tbody>
               <tr className="grp"><th scope="colgroup">Usage</th><td /><td className="p" /><td /></tr>
               <Row label="Monthly credits" cells={plans.map((p) => <span key={p.id} className="num">{formatNumber(p.credits_month)}</span>)} />
-              <Row label="Overage per 1,000 credits" cells={plans.map((p) => <span key={p.id} className="num">{formatUsd(p.overage_usd_per_thousand_credits * 100)}</span>)} />
               <Row label="Requests per second" cells={plans.map((p) => <span key={p.id} className="num">{formatNumber(p.rate_limit_rps)}</span>)} />
               <tr className="grp"><th scope="colgroup">APIs and tools</th><td /><td className="p" /><td /></tr>
               <Row label="Instant, light and document APIs" cells={plans.map((p) => <Yes key={p.id} />)} />
@@ -211,7 +210,7 @@ export default async function PricingPage() {
             </p>
           </details>
         )}
-        <details className="card"><summary>What happens when I run out of credits?</summary><p>Calls continue at the overage rate up to the spending cap you set. Your agent can also send you a payment link to top up.</p></details>
+        <details className="card"><summary>What happens when I run out of credits?</summary><p>Calls stop. Nothing is billed after your credits run out. Top up or change plan to continue; top-ups never expire. Your agent can also send you a payment link to top up.</p></details>
         <details className="card"><summary>Which payment methods do you accept?</summary><p>Cards, through our payment partner Polar.</p></details>
         <details className="card"><summary>Can I change plans?</summary><p>Upgrades apply now and are prorated. Downgrades apply at the end of the period.</p></details>
       </section>

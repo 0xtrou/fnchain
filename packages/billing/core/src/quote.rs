@@ -205,15 +205,6 @@ pub fn quote_topup(p: &Pricing, credits: i64) -> ApiResult<TopupQuote> {
     })
 }
 
-/// What `used` millicredits of overage cost at `usd_per_thousand_credits`, in
-/// USD cents, rounded up so a used fraction of a cent is never free.
-pub fn overage_cents(used: i64, usd_per_thousand_credits: i64) -> i64 {
-    // Cents per 1,000 credits is cents per 1,000,000 mc.
-    let cents_per_million_mc = usd_per_thousand_credits.saturating_mul(100);
-    let total = i128::from(used.max(0)) * i128::from(cents_per_million_mc);
-    i64::try_from((total + 999_999) / 1_000_000).unwrap_or(i64::MAX)
-}
-
 /// Benefit slots and draws one period of a plan brings.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Perks {
@@ -396,15 +387,5 @@ mod tests {
         let pro = p.plan("pro").unwrap();
         assert_eq!(perks(p, pro, Billing::Month), Perks { slots: 3, pulls: 3 });
         assert_eq!(perks(p, pro, Billing::Year), Perks { slots: 4, pulls: 6 });
-    }
-
-    #[test]
-    fn overage_is_billed_per_thousand_credits_rounded_up() {
-        // 12 USD per 1,000 credits is 1.2 cents a credit.
-        assert_eq!(overage_cents(1_000_000, 12), 1_200);
-        assert_eq!(overage_cents(0, 12), 0);
-        assert_eq!(overage_cents(-5, 12), 0);
-        assert_eq!(overage_cents(1, 12), 1, "a millicredit is never free");
-        assert_eq!(overage_cents(i64::MAX, i64::MAX), i64::MAX, "no overflow");
     }
 }

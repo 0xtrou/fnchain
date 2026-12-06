@@ -46,10 +46,6 @@ snapfzz_shared_core::errors! {
         title: "Benefits already changed this period",
         description: "The selection can be changed once per billing period (FR-BN-2).",
         fix: "Wait for the next renewal, or change plan.";
-    INVALID_CAP = "billing.invalid_cap", InvalidInput, retryable: false, since: "0.1.0",
-        title: "Spending cap is not valid",
-        description: "The cap is overage credits allowed per period. It must be zero (no overage), a positive whole number, or null (no cap).",
-        fix: "Send cap_credits as a whole number of credits, or null.";
     ADMIN_UNAUTHORIZED = "billing.admin_unauthorized", Unauthorized, retryable: false, since: "0.1.0",
         title: "Admin token is not valid",
         description: "The admin API needs `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",

@@ -73,7 +73,7 @@ async function newAccount(): Promise<Account> {
 /** `GET /v1/billing` with the live balance in millicredits. */
 const billing = async (a: Account) => {
   const j = (await http(url('billing'), '/v1/billing', { token: a.session })).json;
-  for (const k of ['monthly', 'bonus', 'prepaid', 'total', 'overage_used'] as const) j.balance[k] = mc(j.balance[k]);
+  for (const k of ['monthly', 'bonus', 'prepaid', 'total'] as const) j.balance[k] = mc(j.balance[k]);
   return j;
 };
 const callApi = (key: string, tx: string) =>
