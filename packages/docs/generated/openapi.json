@@ -22950,12 +22950,12 @@
                     "value": {
                       "discount": "0.00",
                       "file": {
-                        "bytes": 20443,
+                        "bytes": 20642,
                         "content_type": "application/pdf",
                         "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                         "encoding": "base64",
                         "pages": 1,
-                        "sha256": "567ac5da395bde0a7daa9bd3c897556504c5cc4b359849f39ea9dbbb60aa7d53"
+                        "sha256": "291472e9cbdad90eaceeee3b3426f21b33f83e174449b8e06f76ffaaee907561"
                       },
                       "payment_uris": [],
                       "subtotal": "39.98",
@@ -22967,12 +22967,12 @@
                     "value": {
                       "discount": "309.97",
                       "file": {
-                        "bytes": 52147,
+                        "bytes": 59439,
                         "content_type": "application/pdf",
                         "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                         "encoding": "base64",
-                        "pages": 1,
-                        "sha256": "523583ac552202ba5f5c5a9b4eca8652590ca5b646b17ce1464907b2b5f771e5"
+                        "pages": 2,
+                        "sha256": "eb1529c17cda24860ae3f9ca8d2aef00da0f9967e5f4e323d517bda99eedbbf3"
                       },
                       "payment_uris": [
                         {
@@ -23003,12 +23003,12 @@
                     "value": {
                       "discount": "309.97",
                       "file": {
-                        "bytes": 24747,
+                        "bytes": 25088,
                         "content_type": "application/pdf",
                         "disclaimer": "Prepared with Snapfzz from the details provided by the issuer.",
                         "encoding": "base64",
                         "pages": 1,
-                        "sha256": "032b5fc522a401204ad29e53fda0a5209618dfbd3ceededff8abe08e7d400fed"
+                        "sha256": "6b3dbfcfe1994c96a498a0c65dd024e6d6ec4f1fec0cc4e6ac8b05c0f8baffd6"
                       },
                       "payment_uris": [],
                       "subtotal": "6809.97",
@@ -30393,25 +30393,25 @@
                 "examples": {
                   "november-three-assets": {
                     "value": {
-                      "bytes": 23660,
+                      "bytes": 23663,
                       "closing_value": "59933.50",
                       "currency": "USD",
                       "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                       "pages": 1,
                       "result_format": "pdf",
-                      "sha256": "eacd1964c0f2291bb54e7857d1b0f2feb3faad5d72bb89335eff7a9194808dff",
+                      "sha256": "ee0a6aa3b053652123540e448562e01438455758c37e5716068fc4ec1f4a4be5",
                       "summary": "Statement for November 2026: closing value 59,933.50 USD, 1 pages."
                     }
                   },
                   "white-label": {
                     "value": {
-                      "bytes": 23464,
+                      "bytes": 23465,
                       "closing_value": "59933.50",
                       "currency": "USD",
                       "disclaimer": "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.",
                       "pages": 1,
                       "result_format": "pdf",
-                      "sha256": "29a237b8c7dced0c4c355d85a1001d3195d31746ca38752080e9b4dc5f7100e8",
+                      "sha256": "4644e5ef23535463691cd997eb6164c5ec39f47a5b9ef8aca2e9deab3e26a7f0",
                       "summary": "Statement for November 2026: closing value 59,933.50 USD, 1 pages."
                     }
                   }
