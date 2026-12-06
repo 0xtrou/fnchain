@@ -1,0 +1,2 @@
+# Node for evm.logs.export in dev: any JSON-RPC URL, for example a local anvil.
+# Set RPC_EVM_1 in the environment of `bun run dev:stack` instead of here.

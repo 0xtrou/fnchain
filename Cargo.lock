@@ -2948,6 +2948,7 @@ dependencies = [
  "snapfzz-evm-core",
  "snapfzz-feedback-core",
  "snapfzz-identity-core",
+ "snapfzz-jobs-core",
  "snapfzz-security-core",
  "snapfzz-shared-core",
  "snapfzz-shared-engine",
@@ -3024,6 +3025,7 @@ dependencies = [
  "serde_json",
  "snapfzz-gateway-core",
  "snapfzz-identity-core",
+ "snapfzz-jobs-core",
  "snapfzz-security-edge",
  "snapfzz-shared-core",
  "snapfzz-shared-edge",
@@ -3057,6 +3059,34 @@ dependencies = [
  "serde_json",
  "sha2",
  "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-jobs-core"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "snapfzz-gateway-core",
+ "snapfzz-shared-core",
+]
+
+[[package]]
+name = "snapfzz-jobs-jobs"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "snapfzz-evm-core",
+ "snapfzz-gateway-core",
+ "snapfzz-jobs-core",
+ "snapfzz-shared-core",
+ "snapfzz-shared-edge",
+ "snapfzz-shared-engine",
+ "worker",
 ]
 
 [[package]]
