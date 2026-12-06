@@ -169,6 +169,12 @@ async fn settle_and_report(env: Env, r: Report) {
         channel: r.channel,
         colo: &r.colo,
         exchange: Some(audit),
+        retention_days: r
+            .trace
+            .reservation
+            .as_ref()
+            .and_then(|h| h.retention_days)
+            .unwrap_or(Pricing::get().logs.base_retention_days),
     });
     let sent = match env.queue("EVENTS") {
         Ok(q) => q.send(&ev).await.map_err(|e| e.to_string()),

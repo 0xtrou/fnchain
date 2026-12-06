@@ -5,3 +5,4 @@ cache_path = "cache"
 solc = "0.8.33"
 bytecode_hash = "none"
 cbor_metadata = false
+skip = ["*.vy"]

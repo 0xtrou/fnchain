@@ -2,7 +2,7 @@
 //! vector is run against the handler. Each domain core calls `verify_vectors`
 //! from one test, so a new API is covered without writing a new test.
 
-use crate::{Ctx, Engine, Recorded};
+use crate::{Ctx, Engine, Recorded, RecordedTools};
 use serde_json::Value;
 use std::rc::Rc;
 
@@ -50,7 +50,13 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
                 .and_then(Value::as_array)
                 .cloned()
                 .unwrap_or_default();
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)));
+            let tools = v
+                .get("tools")
+                .and_then(Value::as_array)
+                .cloned()
+                .unwrap_or_default();
+            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
+                .with_tools(Rc::new(RecordedTools(tools)));
             let input = v.get("input").cloned().unwrap_or(Value::Null);
             let got = futures::executor::block_on(api.call(input, ctx));
             match (v.get("output"), v.get("error").and_then(Value::as_str), got) {

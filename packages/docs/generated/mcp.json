@@ -2590,6 +2590,765 @@
     {
       "actions": [
         {
+          "api_id": "evm.bytecode.decompile",
+          "credit_tier": "document",
+          "credits": "0.02",
+          "default_major": 1,
+          "deprecated_at": null,
+          "description": "Reads runtime bytecode at selector and control-flow level. Returns the function selectors in the dispatcher with their entry offsets; for each function the constant storage slots it reads and writes, event topics it emits, external calls it can make and a mutability guess; whole-contract facts (proxy slots, DELEGATECALL, SELFDESTRUCT, CREATE); the compiler metadata trailer; and a pseudo-Solidity outline. It does not recover source, parameter types or bodies. Selectors are named from your ABI or signatures, then from a built-in table of standard ERC-20, ERC-721, ERC-1155, Ownable and proxy signatures, which marks a selector match and is not proof the contract implements the standard. Runs in the Worker; no container.",
+          "errors": [
+            "evm.invalid_hex",
+            "evm.bytecode_too_large",
+            "evm.invalid_abi",
+            "evm.type_too_complex"
+          ],
+          "example": {
+            "input": {
+              "bytecode": "0x60806040526004361061006e575f3560e01c806370a082311161004c57806370a08231146100ed5780638da5cb5b14610118578063a9059cbb14610163578063ed88c68e146100eb575f5ffd5b806318160ddd14610072578063355274ea1461009957806340c10f19146100cc575b5f5ffd5b34801561007d575f5ffd5b506100865f5481565b6040519081526020015b60405180910390f35b3480156100a4575f5ffd5b506100867f00000000000000000000000000000000000000000000000000000000000f424081565b3480156100d7575f5ffd5b506100eb6100e6366004610398565b610192565b005b3480156100f8575f5ffd5b506100866101073660046103c0565b60016020525f908152604090205481565b348015610123575f5ffd5b5061014b7f000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226681565b6040516001600160a01b039091168152602001610090565b34801561016e575f5ffd5b5061018261017d366004610398565b6102e2565b6040519015158152602001610090565b336001600160a01b037f000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226616146101fb5760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b7f00000000000000000000000000000000000000000000000000000000000f4240815f5461022991906103f4565b111561025d5760405162461bcd60e51b815260206004820152600360248201526206361760ec1b60448201526064016101f2565b805f5f82825461026d91906103f4565b90915550506001600160a01b0382165f90815260016020526040812080548392906102999084906103f4565b90915550506040518181526001600160a01b038316905f907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35050565b335f90815260016020526040812080548391908390610302908490610407565b90915550506001600160a01b0383165f908152600160205260408120805484929061032e9084906103f4565b90915550506040518281526001600160a01b0384169033907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35060015b92915050565b80356001600160a01b0381168114610393575f5ffd5b919050565b5f5f604083850312156103a9575f5ffd5b6103b28361037d565b946020939093013593505050565b5f602082840312156103d0575f5ffd5b6103d98261037d565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610377576103776103e0565b81810381811115610377576103776103e056fea264697066735822122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c986250776164736f6c634300081c0033"
+            },
+            "output": {
+              "code_size": 1104,
+              "events": [
+                {
+                  "emitted_by": [
+                    "0xa9059cbb",
+                    "0x40c10f19"
+                  ],
+                  "signature": "Transfer(address,address,uint256)",
+                  "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+                }
+              ],
+              "features": {
+                "create": false,
+                "create2": false,
+                "delegatecall": false,
+                "proxy_slots": [],
+                "selfdestruct": false
+              },
+              "functions": [
+                {
+                  "dynamic_storage_access": true,
+                  "emits": [],
+                  "entry": 237,
+                  "name_source": "standard",
+                  "operations": [],
+                  "reads": [],
+                  "selector": "0x70a08231",
+                  "signature": "balanceOf(address)",
+                  "state_mutability": "view",
+                  "truncated": false,
+                  "writes": []
+                },
+                {
+                  "dynamic_storage_access": false,
+                  "emits": [],
+                  "entry": 280,
+                  "name_source": "standard",
+                  "operations": [],
+                  "reads": [],
+                  "selector": "0x8da5cb5b",
+                  "signature": "owner()",
+                  "state_mutability": "view",
+                  "truncated": false,
+                  "writes": []
+                },
+                {
+                  "dynamic_storage_access": true,
+                  "emits": [
+                    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+                  ],
+                  "entry": 355,
+                  "name_source": "standard",
+                  "operations": [],
+                  "reads": [],
+                  "selector": "0xa9059cbb",
+                  "signature": "transfer(address,uint256)",
+                  "state_mutability": "nonpayable",
+                  "truncated": false,
+                  "writes": []
+                },
+                {
+                  "dynamic_storage_access": false,
+                  "emits": [],
+                  "entry": 235,
+                  "name_source": "none",
+                  "operations": [],
+                  "reads": [],
+                  "selector": "0xed88c68e",
+                  "state_mutability": "payable",
+                  "truncated": false,
+                  "writes": []
+                },
+                {
+                  "dynamic_storage_access": false,
+                  "emits": [],
+                  "entry": 114,
+                  "name_source": "standard",
+                  "operations": [],
+                  "reads": [
+                    "0x0"
+                  ],
+                  "selector": "0x18160ddd",
+                  "signature": "totalSupply()",
+                  "state_mutability": "view",
+                  "truncated": false,
+                  "writes": []
+                },
+                {
+                  "dynamic_storage_access": false,
+                  "emits": [],
+                  "entry": 153,
+                  "name_source": "none",
+                  "operations": [],
+                  "reads": [],
+                  "selector": "0x355274ea",
+                  "state_mutability": "view",
+                  "truncated": false,
+                  "writes": []
+                },
+                {
+                  "dynamic_storage_access": true,
+                  "emits": [
+                    "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+                  ],
+                  "entry": 204,
+                  "name_source": "none",
+                  "operations": [],
+                  "reads": [
+                    "0x0"
+                  ],
+                  "selector": "0x40c10f19",
+                  "state_mutability": "nonpayable",
+                  "truncated": false,
+                  "writes": [
+                    "0x0"
+                  ]
+                }
+              ],
+              "metadata": {
+                "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                "solc": "0.8.28"
+              },
+              "pseudo_source": "// Outline from bytecode by Snapfzz evm.bytecode.decompile. Selector and control-flow level:\n// parameter types, return types and bodies are not recovered. Not compilable.\n// compiler: 0.8.28\ncontract Decompiled {\n    // event Transfer(address,address,uint256)\n\n    function balanceOf(address) external view { // selector 0x70a08231, entry 0xed\n        // accesses computed slots (mapping or dynamic array)\n    }\n    function owner() external view { // selector 0x8da5cb5b, entry 0x118\n    }\n    function transfer(address,uint256) external { // selector 0xa9059cbb, entry 0x163\n        // accesses computed slots (mapping or dynamic array)\n        // emits Transfer(address,address,uint256)\n    }\n    function fn_ed88c68e(/* parameters unknown */) external payable { // selector 0xed88c68e, entry 0xeb\n    }\n    function totalSupply() external view { // selector 0x18160ddd, entry 0x72\n        // reads slot 0x0\n    }\n    function fn_355274ea(/* parameters unknown */) external view { // selector 0x355274ea, entry 0x99\n    }\n    function fn_40c10f19(/* parameters unknown */) external { // selector 0x40c10f19, entry 0xcc\n        // reads slot 0x0\n        // writes slot 0x0\n        // accesses computed slots (mapping or dynamic array)\n        // emits Transfer(address,address,uint256)\n    }\n}\n",
+              "storage_slots": [
+                "0x0"
+              ],
+              "summary": "7 function selector(s) found, 4 named; 1 event topic(s); 1 constant storage slot(s)."
+            }
+          },
+          "input_schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "abi": {
+                "default": null,
+                "description": "Optional JSON ABI (array, fragment or compiler artifact) used to name selectors, events and parameters."
+              },
+              "bytecode": {
+                "description": "Runtime bytecode as 0x hex, for example the result of eth_getCode.",
+                "type": "string"
+              },
+              "signatures": {
+                "default": [],
+                "description": "Optional function signatures such as `transfer(address,uint256)`, used to name selectors.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "bytecode"
+            ],
+            "title": "DecompileInput",
+            "type": "object"
+          },
+          "major": 1,
+          "method": "POST",
+          "name": "decompile",
+          "output_schema": {
+            "$defs": {
+              "EventInfo": {
+                "properties": {
+                  "emitted_by": {
+                    "description": "Selectors of the functions that can emit it.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "signature": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "topic0": {
+                    "description": "Topic 0, 0x hex.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "topic0",
+                  "emitted_by"
+                ],
+                "type": "object"
+              },
+              "Features": {
+                "properties": {
+                  "create": {
+                    "type": "boolean"
+                  },
+                  "create2": {
+                    "type": "boolean"
+                  },
+                  "delegatecall": {
+                    "type": "boolean"
+                  },
+                  "proxy_slots": {
+                    "description": "Storage slots of known proxy standards that the code contains: `eip1967.implementation`, `eip1967.admin`, `eip1967.beacon`, `eip1822.proxiable`.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "selfdestruct": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "delegatecall",
+                  "selfdestruct",
+                  "create",
+                  "create2",
+                  "proxy_slots"
+                ],
+                "type": "object"
+              },
+              "FunctionInfo": {
+                "properties": {
+                  "dynamic_storage_access": {
+                    "description": "Some storage access uses a slot computed at run time (a mapping or dynamic array).",
+                    "type": "boolean"
+                  },
+                  "emits": {
+                    "description": "Topic 0 of every event the function can emit.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "entry": {
+                    "description": "Byte offset of the function's first instruction.",
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "name_source": {
+                    "description": "`abi`, `signatures`, `standard` or `none`.",
+                    "type": "string"
+                  },
+                  "operations": {
+                    "description": "External operations reachable: `call`, `staticcall`, `delegatecall`, `callcode`, `create`, `create2`, `selfdestruct`.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "reads": {
+                    "description": "Constant storage slots read, as 0x hex.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "selector": {
+                    "description": "4-byte selector, 0x hex.",
+                    "type": "string"
+                  },
+                  "signature": {
+                    "description": "Signature when a name was found, for example `transfer(address,uint256)`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "state_mutability": {
+                    "description": "`view` (no state change reachable), `nonpayable` or `payable`. A guess from the code paths.",
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "description": "The walk hit its step limit, so the lists may be incomplete.",
+                    "type": "boolean"
+                  },
+                  "writes": {
+                    "description": "Constant storage slots written, as 0x hex.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "selector",
+                  "name_source",
+                  "entry",
+                  "state_mutability",
+                  "reads",
+                  "writes",
+                  "dynamic_storage_access",
+                  "emits",
+                  "operations",
+                  "truncated"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+              "code_size": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "events": {
+                "items": {
+                  "$ref": "#/$defs/EventInfo"
+                },
+                "type": "array"
+              },
+              "features": {
+                "$ref": "#/$defs/Features"
+              },
+              "functions": {
+                "items": {
+                  "$ref": "#/$defs/FunctionInfo"
+                },
+                "type": "array"
+              },
+              "metadata": {
+                "additionalProperties": true,
+                "description": "Decoded CBOR metadata trailer (compiler version, metadata hash), when present.",
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "pseudo_source": {
+                "description": "Pseudo-Solidity outline. Not compilable.",
+                "type": "string"
+              },
+              "storage_slots": {
+                "description": "Union of constant storage slots over all functions.",
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code_size",
+              "functions",
+              "events",
+              "features",
+              "storage_slots",
+              "pseudo_source",
+              "summary"
+            ],
+            "title": "DecompileOutput",
+            "type": "object"
+          },
+          "path": "/v1/evm/bytecode/decompile",
+          "released_at": "2026-12-06",
+          "status": "stable",
+          "summary": "Decompile runtime bytecode to a function outline",
+          "sunset_at": null,
+          "version": "1.0.0",
+          "versions": [
+            {
+              "credit_tier": "document",
+              "credits": "0.02",
+              "deprecated_at": null,
+              "errors": [
+                "evm.invalid_hex",
+                "evm.bytecode_too_large",
+                "evm.invalid_abi",
+                "evm.type_too_complex"
+              ],
+              "example": {
+                "input": {
+                  "bytecode": "0x60806040526004361061006e575f3560e01c806370a082311161004c57806370a08231146100ed5780638da5cb5b14610118578063a9059cbb14610163578063ed88c68e146100eb575f5ffd5b806318160ddd14610072578063355274ea1461009957806340c10f19146100cc575b5f5ffd5b34801561007d575f5ffd5b506100865f5481565b6040519081526020015b60405180910390f35b3480156100a4575f5ffd5b506100867f00000000000000000000000000000000000000000000000000000000000f424081565b3480156100d7575f5ffd5b506100eb6100e6366004610398565b610192565b005b3480156100f8575f5ffd5b506100866101073660046103c0565b60016020525f908152604090205481565b348015610123575f5ffd5b5061014b7f000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226681565b6040516001600160a01b039091168152602001610090565b34801561016e575f5ffd5b5061018261017d366004610398565b6102e2565b6040519015158152602001610090565b336001600160a01b037f000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226616146101fb5760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b7f00000000000000000000000000000000000000000000000000000000000f4240815f5461022991906103f4565b111561025d5760405162461bcd60e51b815260206004820152600360248201526206361760ec1b60448201526064016101f2565b805f5f82825461026d91906103f4565b90915550506001600160a01b0382165f90815260016020526040812080548392906102999084906103f4565b90915550506040518181526001600160a01b038316905f907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35050565b335f90815260016020526040812080548391908390610302908490610407565b90915550506001600160a01b0383165f908152600160205260408120805484929061032e9084906103f4565b90915550506040518281526001600160a01b0384169033907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35060015b92915050565b80356001600160a01b0381168114610393575f5ffd5b919050565b5f5f604083850312156103a9575f5ffd5b6103b28361037d565b946020939093013593505050565b5f602082840312156103d0575f5ffd5b6103d98261037d565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610377576103776103e0565b81810381811115610377576103776103e056fea264697066735822122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c986250776164736f6c634300081c0033"
+                },
+                "output": {
+                  "code_size": 1104,
+                  "events": [
+                    {
+                      "emitted_by": [
+                        "0xa9059cbb",
+                        "0x40c10f19"
+                      ],
+                      "signature": "Transfer(address,address,uint256)",
+                      "topic0": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+                    }
+                  ],
+                  "features": {
+                    "create": false,
+                    "create2": false,
+                    "delegatecall": false,
+                    "proxy_slots": [],
+                    "selfdestruct": false
+                  },
+                  "functions": [
+                    {
+                      "dynamic_storage_access": true,
+                      "emits": [],
+                      "entry": 237,
+                      "name_source": "standard",
+                      "operations": [],
+                      "reads": [],
+                      "selector": "0x70a08231",
+                      "signature": "balanceOf(address)",
+                      "state_mutability": "view",
+                      "truncated": false,
+                      "writes": []
+                    },
+                    {
+                      "dynamic_storage_access": false,
+                      "emits": [],
+                      "entry": 280,
+                      "name_source": "standard",
+                      "operations": [],
+                      "reads": [],
+                      "selector": "0x8da5cb5b",
+                      "signature": "owner()",
+                      "state_mutability": "view",
+                      "truncated": false,
+                      "writes": []
+                    },
+                    {
+                      "dynamic_storage_access": true,
+                      "emits": [
+                        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+                      ],
+                      "entry": 355,
+                      "name_source": "standard",
+                      "operations": [],
+                      "reads": [],
+                      "selector": "0xa9059cbb",
+                      "signature": "transfer(address,uint256)",
+                      "state_mutability": "nonpayable",
+                      "truncated": false,
+                      "writes": []
+                    },
+                    {
+                      "dynamic_storage_access": false,
+                      "emits": [],
+                      "entry": 235,
+                      "name_source": "none",
+                      "operations": [],
+                      "reads": [],
+                      "selector": "0xed88c68e",
+                      "state_mutability": "payable",
+                      "truncated": false,
+                      "writes": []
+                    },
+                    {
+                      "dynamic_storage_access": false,
+                      "emits": [],
+                      "entry": 114,
+                      "name_source": "standard",
+                      "operations": [],
+                      "reads": [
+                        "0x0"
+                      ],
+                      "selector": "0x18160ddd",
+                      "signature": "totalSupply()",
+                      "state_mutability": "view",
+                      "truncated": false,
+                      "writes": []
+                    },
+                    {
+                      "dynamic_storage_access": false,
+                      "emits": [],
+                      "entry": 153,
+                      "name_source": "none",
+                      "operations": [],
+                      "reads": [],
+                      "selector": "0x355274ea",
+                      "state_mutability": "view",
+                      "truncated": false,
+                      "writes": []
+                    },
+                    {
+                      "dynamic_storage_access": true,
+                      "emits": [
+                        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+                      ],
+                      "entry": 204,
+                      "name_source": "none",
+                      "operations": [],
+                      "reads": [
+                        "0x0"
+                      ],
+                      "selector": "0x40c10f19",
+                      "state_mutability": "nonpayable",
+                      "truncated": false,
+                      "writes": [
+                        "0x0"
+                      ]
+                    }
+                  ],
+                  "metadata": {
+                    "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                    "solc": "0.8.28"
+                  },
+                  "pseudo_source": "// Outline from bytecode by Snapfzz evm.bytecode.decompile. Selector and control-flow level:\n// parameter types, return types and bodies are not recovered. Not compilable.\n// compiler: 0.8.28\ncontract Decompiled {\n    // event Transfer(address,address,uint256)\n\n    function balanceOf(address) external view { // selector 0x70a08231, entry 0xed\n        // accesses computed slots (mapping or dynamic array)\n    }\n    function owner() external view { // selector 0x8da5cb5b, entry 0x118\n    }\n    function transfer(address,uint256) external { // selector 0xa9059cbb, entry 0x163\n        // accesses computed slots (mapping or dynamic array)\n        // emits Transfer(address,address,uint256)\n    }\n    function fn_ed88c68e(/* parameters unknown */) external payable { // selector 0xed88c68e, entry 0xeb\n    }\n    function totalSupply() external view { // selector 0x18160ddd, entry 0x72\n        // reads slot 0x0\n    }\n    function fn_355274ea(/* parameters unknown */) external view { // selector 0x355274ea, entry 0x99\n    }\n    function fn_40c10f19(/* parameters unknown */) external { // selector 0x40c10f19, entry 0xcc\n        // reads slot 0x0\n        // writes slot 0x0\n        // accesses computed slots (mapping or dynamic array)\n        // emits Transfer(address,address,uint256)\n    }\n}\n",
+                  "storage_slots": [
+                    "0x0"
+                  ],
+                  "summary": "7 function selector(s) found, 4 named; 1 event topic(s); 1 constant storage slot(s)."
+                }
+              },
+              "input_schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "abi": {
+                    "default": null,
+                    "description": "Optional JSON ABI (array, fragment or compiler artifact) used to name selectors, events and parameters."
+                  },
+                  "bytecode": {
+                    "description": "Runtime bytecode as 0x hex, for example the result of eth_getCode.",
+                    "type": "string"
+                  },
+                  "signatures": {
+                    "default": [],
+                    "description": "Optional function signatures such as `transfer(address,uint256)`, used to name selectors.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "bytecode"
+                ],
+                "title": "DecompileInput",
+                "type": "object"
+              },
+              "major": 1,
+              "output_schema": {
+                "$defs": {
+                  "EventInfo": {
+                    "properties": {
+                      "emitted_by": {
+                        "description": "Selectors of the functions that can emit it.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "signature": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "topic0": {
+                        "description": "Topic 0, 0x hex.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "topic0",
+                      "emitted_by"
+                    ],
+                    "type": "object"
+                  },
+                  "Features": {
+                    "properties": {
+                      "create": {
+                        "type": "boolean"
+                      },
+                      "create2": {
+                        "type": "boolean"
+                      },
+                      "delegatecall": {
+                        "type": "boolean"
+                      },
+                      "proxy_slots": {
+                        "description": "Storage slots of known proxy standards that the code contains: `eip1967.implementation`, `eip1967.admin`, `eip1967.beacon`, `eip1822.proxiable`.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "selfdestruct": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "delegatecall",
+                      "selfdestruct",
+                      "create",
+                      "create2",
+                      "proxy_slots"
+                    ],
+                    "type": "object"
+                  },
+                  "FunctionInfo": {
+                    "properties": {
+                      "dynamic_storage_access": {
+                        "description": "Some storage access uses a slot computed at run time (a mapping or dynamic array).",
+                        "type": "boolean"
+                      },
+                      "emits": {
+                        "description": "Topic 0 of every event the function can emit.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "entry": {
+                        "description": "Byte offset of the function's first instruction.",
+                        "format": "uint",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "name_source": {
+                        "description": "`abi`, `signatures`, `standard` or `none`.",
+                        "type": "string"
+                      },
+                      "operations": {
+                        "description": "External operations reachable: `call`, `staticcall`, `delegatecall`, `callcode`, `create`, `create2`, `selfdestruct`.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "reads": {
+                        "description": "Constant storage slots read, as 0x hex.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "selector": {
+                        "description": "4-byte selector, 0x hex.",
+                        "type": "string"
+                      },
+                      "signature": {
+                        "description": "Signature when a name was found, for example `transfer(address,uint256)`.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "state_mutability": {
+                        "description": "`view` (no state change reachable), `nonpayable` or `payable`. A guess from the code paths.",
+                        "type": "string"
+                      },
+                      "truncated": {
+                        "description": "The walk hit its step limit, so the lists may be incomplete.",
+                        "type": "boolean"
+                      },
+                      "writes": {
+                        "description": "Constant storage slots written, as 0x hex.",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "selector",
+                      "name_source",
+                      "entry",
+                      "state_mutability",
+                      "reads",
+                      "writes",
+                      "dynamic_storage_access",
+                      "emits",
+                      "operations",
+                      "truncated"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "code_size": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "events": {
+                    "items": {
+                      "$ref": "#/$defs/EventInfo"
+                    },
+                    "type": "array"
+                  },
+                  "features": {
+                    "$ref": "#/$defs/Features"
+                  },
+                  "functions": {
+                    "items": {
+                      "$ref": "#/$defs/FunctionInfo"
+                    },
+                    "type": "array"
+                  },
+                  "metadata": {
+                    "additionalProperties": true,
+                    "description": "Decoded CBOR metadata trailer (compiler version, metadata hash), when present.",
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "pseudo_source": {
+                    "description": "Pseudo-Solidity outline. Not compilable.",
+                    "type": "string"
+                  },
+                  "storage_slots": {
+                    "description": "Union of constant storage slots over all functions.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "code_size",
+                  "functions",
+                  "events",
+                  "features",
+                  "storage_slots",
+                  "pseudo_source",
+                  "summary"
+                ],
+                "title": "DecompileOutput",
+                "type": "object"
+              },
+              "released_at": "2026-12-06",
+              "status": "stable",
+              "sunset_at": null,
+              "version": "1.0.0"
+            }
+          ]
+        }
+      ],
+      "description": "evm.bytecode: decompile",
+      "name": "evm.bytecode"
+    },
+    {
+      "actions": [
+        {
           "api_id": "evm.calldata.encode",
           "credit_tier": "instant",
           "credits": "0.001",
@@ -5945,6 +6704,2921 @@
     {
       "actions": [
         {
+          "api_id": "evm.source.compile",
+          "credit_tier": "document",
+          "credits": "0.02",
+          "default_major": 1,
+          "deprecated_at": null,
+          "description": "Compiles the given sources with one pinned compiler version and returns each contract's ABI, creation and runtime bytecode, function selectors, storage layout (Solidity), immutable and library references and the decoded metadata trailer. The compiler runs in a container with no network; imports must be in `sources`. Compiler versions are fixed in the image: Solidity 0.5.17 to 0.8.39 (13 versions) and Vyper 0.3.10 and 0.4.3. A compile stops after 20 seconds.",
+          "errors": [
+            "evm.unsupported_compiler",
+            "evm.compilation_failed",
+            "evm.source.compile_timeout",
+            "evm.source.compile_output_too_large",
+            "evm.invalid_address",
+            "evm.invalid_hex"
+          ],
+          "example": {
+            "input": {
+              "compiler_version": "0.8.28",
+              "settings": {
+                "optimizer": {
+                  "enabled": true,
+                  "runs": 200
+                }
+              },
+              "sources": {
+                "VerifyToken.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Snapfzz tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"
+              }
+            },
+            "output": {
+              "compiler": {
+                "language": "solidity",
+                "long_version": "0.8.28+commit.7893614a",
+                "version": "0.8.28"
+              },
+              "contracts": [
+                {
+                  "abi": [
+                    {
+                      "inputs": [
+                        {
+                          "internalType": "uint256",
+                          "name": "cap_",
+                          "type": "uint256"
+                        }
+                      ],
+                      "stateMutability": "nonpayable",
+                      "type": "constructor"
+                    },
+                    {
+                      "anonymous": false,
+                      "inputs": [
+                        {
+                          "indexed": true,
+                          "internalType": "address",
+                          "name": "from",
+                          "type": "address"
+                        },
+                        {
+                          "indexed": true,
+                          "internalType": "address",
+                          "name": "to",
+                          "type": "address"
+                        },
+                        {
+                          "indexed": false,
+                          "internalType": "uint256",
+                          "name": "value",
+                          "type": "uint256"
+                        }
+                      ],
+                      "name": "Transfer",
+                      "type": "event"
+                    },
+                    {
+                      "inputs": [
+                        {
+                          "internalType": "address",
+                          "name": "",
+                          "type": "address"
+                        }
+                      ],
+                      "name": "balanceOf",
+                      "outputs": [
+                        {
+                          "internalType": "uint256",
+                          "name": "",
+                          "type": "uint256"
+                        }
+                      ],
+                      "stateMutability": "view",
+                      "type": "function"
+                    },
+                    {
+                      "inputs": [],
+                      "name": "cap",
+                      "outputs": [
+                        {
+                          "internalType": "uint256",
+                          "name": "",
+                          "type": "uint256"
+                        }
+                      ],
+                      "stateMutability": "view",
+                      "type": "function"
+                    },
+                    {
+                      "inputs": [],
+                      "name": "donate",
+                      "outputs": [],
+                      "stateMutability": "payable",
+                      "type": "function"
+                    },
+                    {
+                      "inputs": [
+                        {
+                          "internalType": "address",
+                          "name": "to",
+                          "type": "address"
+                        },
+                        {
+                          "internalType": "uint256",
+                          "name": "amount",
+                          "type": "uint256"
+                        }
+                      ],
+                      "name": "mint",
+                      "outputs": [],
+                      "stateMutability": "nonpayable",
+                      "type": "function"
+                    },
+                    {
+                      "inputs": [],
+                      "name": "owner",
+                      "outputs": [
+                        {
+                          "internalType": "address",
+                          "name": "",
+                          "type": "address"
+                        }
+                      ],
+                      "stateMutability": "view",
+                      "type": "function"
+                    },
+                    {
+                      "inputs": [],
+                      "name": "totalSupply",
+                      "outputs": [
+                        {
+                          "internalType": "uint256",
+                          "name": "",
+                          "type": "uint256"
+                        }
+                      ],
+                      "stateMutability": "view",
+                      "type": "function"
+                    },
+                    {
+                      "inputs": [
+                        {
+                          "internalType": "address",
+                          "name": "to",
+                          "type": "address"
+                        },
+                        {
+                          "internalType": "uint256",
+                          "name": "amount",
+                          "type": "uint256"
+                        }
+                      ],
+                      "name": "transfer",
+                      "outputs": [
+                        {
+                          "internalType": "bool",
+                          "name": "",
+                          "type": "bool"
+                        }
+                      ],
+                      "stateMutability": "nonpayable",
+                      "type": "function"
+                    }
+                  ],
+                  "bytecode": "0x60c060405234801561000f575f5ffd5b506040516104cf3803806104cf83398101604081905261002e9161003a565b3360805260a052610051565b5f6020828403121561004a575f5ffd5b5051919050565b60805160a05161045061007f5f395f818160aa01526101fd01525f8181610129015261019d01526104505ff3fe60806040526004361061006e575f3560e01c806370a082311161004c57806370a08231146100ed5780638da5cb5b14610118578063a9059cbb14610163578063ed88c68e146100eb575f5ffd5b806318160ddd14610072578063355274ea1461009957806340c10f19146100cc575b5f5ffd5b34801561007d575f5ffd5b506100865f5481565b6040519081526020015b60405180910390f35b3480156100a4575f5ffd5b506100867f000000000000000000000000000000000000000000000000000000000000000081565b3480156100d7575f5ffd5b506100eb6100e6366004610398565b610192565b005b3480156100f8575f5ffd5b506100866101073660046103c0565b60016020525f908152604090205481565b348015610123575f5ffd5b5061014b7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b039091168152602001610090565b34801561016e575f5ffd5b5061018261017d366004610398565b6102e2565b6040519015158152602001610090565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146101fb5760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b7f0000000000000000000000000000000000000000000000000000000000000000815f5461022991906103f4565b111561025d5760405162461bcd60e51b815260206004820152600360248201526206361760ec1b60448201526064016101f2565b805f5f82825461026d91906103f4565b90915550506001600160a01b0382165f90815260016020526040812080548392906102999084906103f4565b90915550506040518181526001600160a01b038316905f907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35050565b335f90815260016020526040812080548391908390610302908490610407565b90915550506001600160a01b0383165f908152600160205260408120805484929061032e9084906103f4565b90915550506040518281526001600160a01b0384169033907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35060015b92915050565b80356001600160a01b0381168114610393575f5ffd5b919050565b5f5f604083850312156103a9575f5ffd5b6103b28361037d565b946020939093013593505050565b5f602082840312156103d0575f5ffd5b6103d98261037d565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610377576103776103e0565b81810381811115610377576103776103e056fea264697066735822122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c986250776164736f6c634300081c0033",
+                  "deployed_bytecode": "0x60806040526004361061006e575f3560e01c806370a082311161004c57806370a08231146100ed5780638da5cb5b14610118578063a9059cbb14610163578063ed88c68e146100eb575f5ffd5b806318160ddd14610072578063355274ea1461009957806340c10f19146100cc575b5f5ffd5b34801561007d575f5ffd5b506100865f5481565b6040519081526020015b60405180910390f35b3480156100a4575f5ffd5b506100867f000000000000000000000000000000000000000000000000000000000000000081565b3480156100d7575f5ffd5b506100eb6100e6366004610398565b610192565b005b3480156100f8575f5ffd5b506100866101073660046103c0565b60016020525f908152604090205481565b348015610123575f5ffd5b5061014b7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b039091168152602001610090565b34801561016e575f5ffd5b5061018261017d366004610398565b6102e2565b6040519015158152602001610090565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146101fb5760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b7f0000000000000000000000000000000000000000000000000000000000000000815f5461022991906103f4565b111561025d5760405162461bcd60e51b815260206004820152600360248201526206361760ec1b60448201526064016101f2565b805f5f82825461026d91906103f4565b90915550506001600160a01b0382165f90815260016020526040812080548392906102999084906103f4565b90915550506040518181526001600160a01b038316905f907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35050565b335f90815260016020526040812080548391908390610302908490610407565b90915550506001600160a01b0383165f908152600160205260408120805484929061032e9084906103f4565b90915550506040518281526001600160a01b0384169033907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35060015b92915050565b80356001600160a01b0381168114610393575f5ffd5b919050565b5f5f604083850312156103a9575f5ffd5b6103b28361037d565b946020939093013593505050565b5f602082840312156103d0575f5ffd5b6103d98261037d565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610377576103776103e0565b81810381811115610377576103776103e056fea264697066735822122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c986250776164736f6c634300081c0033",
+                  "immutable_references": {
+                    "12": [
+                      {
+                        "length": 32,
+                        "start": 297
+                      },
+                      {
+                        "length": 32,
+                        "start": 413
+                      }
+                    ],
+                    "14": [
+                      {
+                        "length": 32,
+                        "start": 170
+                      },
+                      {
+                        "length": 32,
+                        "start": 509
+                      }
+                    ]
+                  },
+                  "link_references": {},
+                  "metadata": {
+                    "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                    "solc": "0.8.28"
+                  },
+                  "method_identifiers": {
+                    "balanceOf(address)": "70a08231",
+                    "cap()": "355274ea",
+                    "donate()": "ed88c68e",
+                    "mint(address,uint256)": "40c10f19",
+                    "owner()": "8da5cb5b",
+                    "totalSupply()": "18160ddd",
+                    "transfer(address,uint256)": "a9059cbb"
+                  },
+                  "name": "VerifyToken",
+                  "source": "VerifyToken.sol",
+                  "storage_layout": {
+                    "storage": [
+                      {
+                        "astId": 16,
+                        "contract": "VerifyToken.sol:VerifyToken",
+                        "label": "totalSupply",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_uint256"
+                      },
+                      {
+                        "astId": 20,
+                        "contract": "VerifyToken.sol:VerifyToken",
+                        "label": "balanceOf",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_mapping(t_address,t_uint256)"
+                      }
+                    ],
+                    "types": {
+                      "t_address": {
+                        "encoding": "inplace",
+                        "label": "address",
+                        "numberOfBytes": "20"
+                      },
+                      "t_mapping(t_address,t_uint256)": {
+                        "encoding": "mapping",
+                        "key": "t_address",
+                        "label": "mapping(address => uint256)",
+                        "numberOfBytes": "32",
+                        "value": "t_uint256"
+                      },
+                      "t_uint256": {
+                        "encoding": "inplace",
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                      }
+                    }
+                  }
+                }
+              ],
+              "summary": "Compiled 1 contract(s) with solidity 0.8.28: VerifyToken.",
+              "warnings": []
+            }
+          },
+          "input_schema": {
+            "$defs": {
+              "Language": {
+                "enum": [
+                  "solidity",
+                  "vyper"
+                ],
+                "type": "string"
+              },
+              "Optimizer": {
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "default": false,
+                    "description": "Turn the Solidity optimizer on.",
+                    "type": "boolean"
+                  },
+                  "runs": {
+                    "default": null,
+                    "description": "Optimizer runs. Default 200.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "Settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "evm_version": {
+                    "default": null,
+                    "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "libraries": {
+                    "additionalProperties": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "default": {},
+                    "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+                    "type": "object"
+                  },
+                  "metadata_hash": {
+                    "default": null,
+                    "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "optimize": {
+                    "default": null,
+                    "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "optimizer": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Optimizer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Solidity optimizer. Default: off."
+                  },
+                  "remappings": {
+                    "default": [],
+                    "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "via_ir": {
+                    "default": null,
+                    "description": "Compile through the Yul IR pipeline (Solidity).",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "description": "A request to compile: shared by `evm.source.compile` and `evm.source.verify`.",
+            "properties": {
+              "compiler_version": {
+                "description": "Exact compiler version, for example `0.8.28`. The versions in the image are listed in the error `evm.unsupported_compiler`.",
+                "type": "string"
+              },
+              "language": {
+                "$ref": "#/$defs/Language",
+                "default": "solidity"
+              },
+              "settings": {
+                "$ref": "#/$defs/Settings",
+                "default": {
+                  "evm_version": null,
+                  "libraries": {},
+                  "metadata_hash": null,
+                  "optimize": null,
+                  "optimizer": null,
+                  "remappings": [],
+                  "via_ir": null
+                }
+              },
+              "sources": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "File path to file content. Imports must resolve inside this map.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "compiler_version",
+              "sources"
+            ],
+            "title": "Job",
+            "type": "object"
+          },
+          "major": 1,
+          "method": "POST",
+          "name": "compile",
+          "output_schema": {
+            "$defs": {
+              "Compiled": {
+                "description": "One compiled contract.",
+                "properties": {
+                  "abi": true,
+                  "bytecode": {
+                    "description": "Creation bytecode, 0x hex. Library placeholders are zero bytes unless `settings.libraries` linked them.",
+                    "type": "string"
+                  },
+                  "deployed_bytecode": {
+                    "description": "Runtime bytecode, 0x hex: what the chain stores.",
+                    "type": "string"
+                  },
+                  "immutable_references": {
+                    "additionalProperties": {
+                      "items": {
+                        "$ref": "#/$defs/Range"
+                      },
+                      "type": "array"
+                    },
+                    "description": "Immutable variable id to the places in the runtime bytecode that hold it.",
+                    "type": "object"
+                  },
+                  "link_references": {
+                    "additionalProperties": {
+                      "items": {
+                        "$ref": "#/$defs/Range"
+                      },
+                      "type": "array"
+                    },
+                    "description": "Library `path:Name` to the places in the runtime bytecode that hold its address.",
+                    "type": "object"
+                  },
+                  "metadata": {
+                    "additionalProperties": true,
+                    "description": "The CBOR metadata trailer of the runtime bytecode, decoded; absent if there is none.",
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "method_identifiers": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Function signature to selector, for example `transfer(address,uint256)` to `a9059cbb`.",
+                    "type": "object"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "description": "Source file the contract is declared in.",
+                    "type": "string"
+                  },
+                  "storage_layout": {
+                    "description": "solc `storageLayout`; absent for Vyper."
+                  }
+                },
+                "required": [
+                  "source",
+                  "name",
+                  "abi",
+                  "bytecode",
+                  "deployed_bytecode",
+                  "method_identifiers",
+                  "immutable_references",
+                  "link_references"
+                ],
+                "type": "object"
+              },
+              "CompilerInfo": {
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "long_version": {
+                    "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language",
+                  "version",
+                  "long_version"
+                ],
+                "type": "object"
+              },
+              "Diagnostic": {
+                "properties": {
+                  "code": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location": {
+                    "description": "`file:start-end` in bytes, when the compiler gave a location.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "severity": {
+                    "description": "`warning` or `info`.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "severity",
+                  "message"
+                ],
+                "type": "object"
+              },
+              "Range": {
+                "description": "A byte range inside bytecode.",
+                "properties": {
+                  "length": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "start": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "start",
+                  "length"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+              "compiler": {
+                "$ref": "#/$defs/CompilerInfo"
+              },
+              "contracts": {
+                "description": "Every contract with bytecode, sorted by source file and name. Interfaces and abstract contracts are left out.",
+                "items": {
+                  "$ref": "#/$defs/Compiled"
+                },
+                "type": "array"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "warnings": {
+                "description": "Compiler warnings. Errors fail the call instead.",
+                "items": {
+                  "$ref": "#/$defs/Diagnostic"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "compiler",
+              "contracts",
+              "warnings",
+              "summary"
+            ],
+            "title": "CompileOutput",
+            "type": "object"
+          },
+          "path": "/v1/evm/source/compile",
+          "released_at": "2026-12-06",
+          "status": "stable",
+          "summary": "Compile Solidity or Vyper",
+          "sunset_at": null,
+          "version": "1.0.0",
+          "versions": [
+            {
+              "credit_tier": "document",
+              "credits": "0.02",
+              "deprecated_at": null,
+              "errors": [
+                "evm.unsupported_compiler",
+                "evm.compilation_failed",
+                "evm.source.compile_timeout",
+                "evm.source.compile_output_too_large",
+                "evm.invalid_address",
+                "evm.invalid_hex"
+              ],
+              "example": {
+                "input": {
+                  "compiler_version": "0.8.28",
+                  "settings": {
+                    "optimizer": {
+                      "enabled": true,
+                      "runs": 200
+                    }
+                  },
+                  "sources": {
+                    "VerifyToken.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Snapfzz tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"
+                  }
+                },
+                "output": {
+                  "compiler": {
+                    "language": "solidity",
+                    "long_version": "0.8.28+commit.7893614a",
+                    "version": "0.8.28"
+                  },
+                  "contracts": [
+                    {
+                      "abi": [
+                        {
+                          "inputs": [
+                            {
+                              "internalType": "uint256",
+                              "name": "cap_",
+                              "type": "uint256"
+                            }
+                          ],
+                          "stateMutability": "nonpayable",
+                          "type": "constructor"
+                        },
+                        {
+                          "anonymous": false,
+                          "inputs": [
+                            {
+                              "indexed": true,
+                              "internalType": "address",
+                              "name": "from",
+                              "type": "address"
+                            },
+                            {
+                              "indexed": true,
+                              "internalType": "address",
+                              "name": "to",
+                              "type": "address"
+                            },
+                            {
+                              "indexed": false,
+                              "internalType": "uint256",
+                              "name": "value",
+                              "type": "uint256"
+                            }
+                          ],
+                          "name": "Transfer",
+                          "type": "event"
+                        },
+                        {
+                          "inputs": [
+                            {
+                              "internalType": "address",
+                              "name": "",
+                              "type": "address"
+                            }
+                          ],
+                          "name": "balanceOf",
+                          "outputs": [
+                            {
+                              "internalType": "uint256",
+                              "name": "",
+                              "type": "uint256"
+                            }
+                          ],
+                          "stateMutability": "view",
+                          "type": "function"
+                        },
+                        {
+                          "inputs": [],
+                          "name": "cap",
+                          "outputs": [
+                            {
+                              "internalType": "uint256",
+                              "name": "",
+                              "type": "uint256"
+                            }
+                          ],
+                          "stateMutability": "view",
+                          "type": "function"
+                        },
+                        {
+                          "inputs": [],
+                          "name": "donate",
+                          "outputs": [],
+                          "stateMutability": "payable",
+                          "type": "function"
+                        },
+                        {
+                          "inputs": [
+                            {
+                              "internalType": "address",
+                              "name": "to",
+                              "type": "address"
+                            },
+                            {
+                              "internalType": "uint256",
+                              "name": "amount",
+                              "type": "uint256"
+                            }
+                          ],
+                          "name": "mint",
+                          "outputs": [],
+                          "stateMutability": "nonpayable",
+                          "type": "function"
+                        },
+                        {
+                          "inputs": [],
+                          "name": "owner",
+                          "outputs": [
+                            {
+                              "internalType": "address",
+                              "name": "",
+                              "type": "address"
+                            }
+                          ],
+                          "stateMutability": "view",
+                          "type": "function"
+                        },
+                        {
+                          "inputs": [],
+                          "name": "totalSupply",
+                          "outputs": [
+                            {
+                              "internalType": "uint256",
+                              "name": "",
+                              "type": "uint256"
+                            }
+                          ],
+                          "stateMutability": "view",
+                          "type": "function"
+                        },
+                        {
+                          "inputs": [
+                            {
+                              "internalType": "address",
+                              "name": "to",
+                              "type": "address"
+                            },
+                            {
+                              "internalType": "uint256",
+                              "name": "amount",
+                              "type": "uint256"
+                            }
+                          ],
+                          "name": "transfer",
+                          "outputs": [
+                            {
+                              "internalType": "bool",
+                              "name": "",
+                              "type": "bool"
+                            }
+                          ],
+                          "stateMutability": "nonpayable",
+                          "type": "function"
+                        }
+                      ],
+                      "bytecode": "0x60c060405234801561000f575f5ffd5b506040516104cf3803806104cf83398101604081905261002e9161003a565b3360805260a052610051565b5f6020828403121561004a575f5ffd5b5051919050565b60805160a05161045061007f5f395f818160aa01526101fd01525f8181610129015261019d01526104505ff3fe60806040526004361061006e575f3560e01c806370a082311161004c57806370a08231146100ed5780638da5cb5b14610118578063a9059cbb14610163578063ed88c68e146100eb575f5ffd5b806318160ddd14610072578063355274ea1461009957806340c10f19146100cc575b5f5ffd5b34801561007d575f5ffd5b506100865f5481565b6040519081526020015b60405180910390f35b3480156100a4575f5ffd5b506100867f000000000000000000000000000000000000000000000000000000000000000081565b3480156100d7575f5ffd5b506100eb6100e6366004610398565b610192565b005b3480156100f8575f5ffd5b506100866101073660046103c0565b60016020525f908152604090205481565b348015610123575f5ffd5b5061014b7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b039091168152602001610090565b34801561016e575f5ffd5b5061018261017d366004610398565b6102e2565b6040519015158152602001610090565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146101fb5760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b7f0000000000000000000000000000000000000000000000000000000000000000815f5461022991906103f4565b111561025d5760405162461bcd60e51b815260206004820152600360248201526206361760ec1b60448201526064016101f2565b805f5f82825461026d91906103f4565b90915550506001600160a01b0382165f90815260016020526040812080548392906102999084906103f4565b90915550506040518181526001600160a01b038316905f907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35050565b335f90815260016020526040812080548391908390610302908490610407565b90915550506001600160a01b0383165f908152600160205260408120805484929061032e9084906103f4565b90915550506040518281526001600160a01b0384169033907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35060015b92915050565b80356001600160a01b0381168114610393575f5ffd5b919050565b5f5f604083850312156103a9575f5ffd5b6103b28361037d565b946020939093013593505050565b5f602082840312156103d0575f5ffd5b6103d98261037d565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610377576103776103e0565b81810381811115610377576103776103e056fea264697066735822122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c986250776164736f6c634300081c0033",
+                      "deployed_bytecode": "0x60806040526004361061006e575f3560e01c806370a082311161004c57806370a08231146100ed5780638da5cb5b14610118578063a9059cbb14610163578063ed88c68e146100eb575f5ffd5b806318160ddd14610072578063355274ea1461009957806340c10f19146100cc575b5f5ffd5b34801561007d575f5ffd5b506100865f5481565b6040519081526020015b60405180910390f35b3480156100a4575f5ffd5b506100867f000000000000000000000000000000000000000000000000000000000000000081565b3480156100d7575f5ffd5b506100eb6100e6366004610398565b610192565b005b3480156100f8575f5ffd5b506100866101073660046103c0565b60016020525f908152604090205481565b348015610123575f5ffd5b5061014b7f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b039091168152602001610090565b34801561016e575f5ffd5b5061018261017d366004610398565b6102e2565b6040519015158152602001610090565b336001600160a01b037f000000000000000000000000000000000000000000000000000000000000000016146101fb5760405162461bcd60e51b81526020600482015260096024820152683737ba1037bbb732b960b91b60448201526064015b60405180910390fd5b7f0000000000000000000000000000000000000000000000000000000000000000815f5461022991906103f4565b111561025d5760405162461bcd60e51b815260206004820152600360248201526206361760ec1b60448201526064016101f2565b805f5f82825461026d91906103f4565b90915550506001600160a01b0382165f90815260016020526040812080548392906102999084906103f4565b90915550506040518181526001600160a01b038316905f907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35050565b335f90815260016020526040812080548391908390610302908490610407565b90915550506001600160a01b0383165f908152600160205260408120805484929061032e9084906103f4565b90915550506040518281526001600160a01b0384169033907fddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef9060200160405180910390a35060015b92915050565b80356001600160a01b0381168114610393575f5ffd5b919050565b5f5f604083850312156103a9575f5ffd5b6103b28361037d565b946020939093013593505050565b5f602082840312156103d0575f5ffd5b6103d98261037d565b9392505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610377576103776103e0565b81810381811115610377576103776103e056fea264697066735822122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c986250776164736f6c634300081c0033",
+                      "immutable_references": {
+                        "12": [
+                          {
+                            "length": 32,
+                            "start": 297
+                          },
+                          {
+                            "length": 32,
+                            "start": 413
+                          }
+                        ],
+                        "14": [
+                          {
+                            "length": 32,
+                            "start": 170
+                          },
+                          {
+                            "length": 32,
+                            "start": 509
+                          }
+                        ]
+                      },
+                      "link_references": {},
+                      "metadata": {
+                        "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                        "solc": "0.8.28"
+                      },
+                      "method_identifiers": {
+                        "balanceOf(address)": "70a08231",
+                        "cap()": "355274ea",
+                        "donate()": "ed88c68e",
+                        "mint(address,uint256)": "40c10f19",
+                        "owner()": "8da5cb5b",
+                        "totalSupply()": "18160ddd",
+                        "transfer(address,uint256)": "a9059cbb"
+                      },
+                      "name": "VerifyToken",
+                      "source": "VerifyToken.sol",
+                      "storage_layout": {
+                        "storage": [
+                          {
+                            "astId": 16,
+                            "contract": "VerifyToken.sol:VerifyToken",
+                            "label": "totalSupply",
+                            "offset": 0,
+                            "slot": "0",
+                            "type": "t_uint256"
+                          },
+                          {
+                            "astId": 20,
+                            "contract": "VerifyToken.sol:VerifyToken",
+                            "label": "balanceOf",
+                            "offset": 0,
+                            "slot": "1",
+                            "type": "t_mapping(t_address,t_uint256)"
+                          }
+                        ],
+                        "types": {
+                          "t_address": {
+                            "encoding": "inplace",
+                            "label": "address",
+                            "numberOfBytes": "20"
+                          },
+                          "t_mapping(t_address,t_uint256)": {
+                            "encoding": "mapping",
+                            "key": "t_address",
+                            "label": "mapping(address => uint256)",
+                            "numberOfBytes": "32",
+                            "value": "t_uint256"
+                          },
+                          "t_uint256": {
+                            "encoding": "inplace",
+                            "label": "uint256",
+                            "numberOfBytes": "32"
+                          }
+                        }
+                      }
+                    }
+                  ],
+                  "summary": "Compiled 1 contract(s) with solidity 0.8.28: VerifyToken.",
+                  "warnings": []
+                }
+              },
+              "input_schema": {
+                "$defs": {
+                  "Language": {
+                    "enum": [
+                      "solidity",
+                      "vyper"
+                    ],
+                    "type": "string"
+                  },
+                  "Optimizer": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "enabled": {
+                        "default": false,
+                        "description": "Turn the Solidity optimizer on.",
+                        "type": "boolean"
+                      },
+                      "runs": {
+                        "default": null,
+                        "description": "Optimizer runs. Default 200.",
+                        "format": "uint32",
+                        "minimum": 0,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "Settings": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "evm_version": {
+                        "default": null,
+                        "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "libraries": {
+                        "additionalProperties": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "default": {},
+                        "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+                        "type": "object"
+                      },
+                      "metadata_hash": {
+                        "default": null,
+                        "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "optimize": {
+                        "default": null,
+                        "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "optimizer": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/Optimizer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "Solidity optimizer. Default: off."
+                      },
+                      "remappings": {
+                        "default": [],
+                        "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "via_ir": {
+                        "default": null,
+                        "description": "Compile through the Yul IR pipeline (Solidity).",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "description": "A request to compile: shared by `evm.source.compile` and `evm.source.verify`.",
+                "properties": {
+                  "compiler_version": {
+                    "description": "Exact compiler version, for example `0.8.28`. The versions in the image are listed in the error `evm.unsupported_compiler`.",
+                    "type": "string"
+                  },
+                  "language": {
+                    "$ref": "#/$defs/Language",
+                    "default": "solidity"
+                  },
+                  "settings": {
+                    "$ref": "#/$defs/Settings",
+                    "default": {
+                      "evm_version": null,
+                      "libraries": {},
+                      "metadata_hash": null,
+                      "optimize": null,
+                      "optimizer": null,
+                      "remappings": [],
+                      "via_ir": null
+                    }
+                  },
+                  "sources": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "File path to file content. Imports must resolve inside this map.",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "compiler_version",
+                  "sources"
+                ],
+                "title": "Job",
+                "type": "object"
+              },
+              "major": 1,
+              "output_schema": {
+                "$defs": {
+                  "Compiled": {
+                    "description": "One compiled contract.",
+                    "properties": {
+                      "abi": true,
+                      "bytecode": {
+                        "description": "Creation bytecode, 0x hex. Library placeholders are zero bytes unless `settings.libraries` linked them.",
+                        "type": "string"
+                      },
+                      "deployed_bytecode": {
+                        "description": "Runtime bytecode, 0x hex: what the chain stores.",
+                        "type": "string"
+                      },
+                      "immutable_references": {
+                        "additionalProperties": {
+                          "items": {
+                            "$ref": "#/$defs/Range"
+                          },
+                          "type": "array"
+                        },
+                        "description": "Immutable variable id to the places in the runtime bytecode that hold it.",
+                        "type": "object"
+                      },
+                      "link_references": {
+                        "additionalProperties": {
+                          "items": {
+                            "$ref": "#/$defs/Range"
+                          },
+                          "type": "array"
+                        },
+                        "description": "Library `path:Name` to the places in the runtime bytecode that hold its address.",
+                        "type": "object"
+                      },
+                      "metadata": {
+                        "additionalProperties": true,
+                        "description": "The CBOR metadata trailer of the runtime bytecode, decoded; absent if there is none.",
+                        "type": [
+                          "object",
+                          "null"
+                        ]
+                      },
+                      "method_identifiers": {
+                        "additionalProperties": {
+                          "type": "string"
+                        },
+                        "description": "Function signature to selector, for example `transfer(address,uint256)` to `a9059cbb`.",
+                        "type": "object"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "description": "Source file the contract is declared in.",
+                        "type": "string"
+                      },
+                      "storage_layout": {
+                        "description": "solc `storageLayout`; absent for Vyper."
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "name",
+                      "abi",
+                      "bytecode",
+                      "deployed_bytecode",
+                      "method_identifiers",
+                      "immutable_references",
+                      "link_references"
+                    ],
+                    "type": "object"
+                  },
+                  "CompilerInfo": {
+                    "properties": {
+                      "language": {
+                        "type": "string"
+                      },
+                      "long_version": {
+                        "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "language",
+                      "version",
+                      "long_version"
+                    ],
+                    "type": "object"
+                  },
+                  "Diagnostic": {
+                    "properties": {
+                      "code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "location": {
+                        "description": "`file:start-end` in bytes, when the compiler gave a location.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "description": "`warning` or `info`.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "severity",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "Range": {
+                    "description": "A byte range inside bytecode.",
+                    "properties": {
+                      "length": {
+                        "format": "uint",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "start": {
+                        "format": "uint",
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "start",
+                      "length"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "compiler": {
+                    "$ref": "#/$defs/CompilerInfo"
+                  },
+                  "contracts": {
+                    "description": "Every contract with bytecode, sorted by source file and name. Interfaces and abstract contracts are left out.",
+                    "items": {
+                      "$ref": "#/$defs/Compiled"
+                    },
+                    "type": "array"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "warnings": {
+                    "description": "Compiler warnings. Errors fail the call instead.",
+                    "items": {
+                      "$ref": "#/$defs/Diagnostic"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "compiler",
+                  "contracts",
+                  "warnings",
+                  "summary"
+                ],
+                "title": "CompileOutput",
+                "type": "object"
+              },
+              "released_at": "2026-12-06",
+              "status": "stable",
+              "sunset_at": null,
+              "version": "1.0.0"
+            }
+          ]
+        },
+        {
+          "api_id": "evm.source.verify",
+          "credit_tier": "document",
+          "credits": "0.02",
+          "default_major": 1,
+          "deprecated_at": null,
+          "description": "Compiles the sources with the given compiler version and settings in the toolchain container, reads the runtime code from the node (eth_getCode through the `RPC_<NETWORK>` secret) or takes `bytecode`, and compares them. Returns `exact` when identical, `metadata_differs` when only the CBOR metadata trailer differs, and `none` with the first differing offset otherwise. Immutable variables and library addresses are read from the deployed code and returned. Only runtime code is compared; constructor arguments are not part of it. The compiler versions are those of `evm.source.compile`.",
+          "errors": [
+            "evm.unsupported_compiler",
+            "evm.compilation_failed",
+            "evm.source.compile_timeout",
+            "evm.source.compile_output_too_large",
+            "evm.contract_not_found",
+            "evm.no_code_at_address",
+            "evm.invalid_address",
+            "evm.invalid_hex",
+            "evm.forbidden_secret"
+          ],
+          "example": {
+            "input": {
+              "address": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+              "compiler_version": "0.8.28",
+              "contract": "VerifyToken",
+              "network": "evm:1",
+              "settings": {
+                "optimizer": {
+                  "enabled": true,
+                  "runs": 200
+                }
+              },
+              "sources": {
+                "VerifyToken.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Snapfzz tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"
+              }
+            },
+            "output": {
+              "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+              "compiled_metadata": {
+                "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                "solc": "0.8.28"
+              },
+              "compiled_size": 1104,
+              "compiler": {
+                "language": "solidity",
+                "long_version": "0.8.28+commit.7893614a",
+                "version": "0.8.28"
+              },
+              "contract": {
+                "name": "VerifyToken",
+                "source": "VerifyToken.sol"
+              },
+              "immutables": {
+                "12": "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+                "14": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+              },
+              "libraries": {},
+              "match_type": "exact",
+              "network": "evm:1",
+              "onchain_code_hash": "0x06d0f27e0fde921bb868069bbeaa9fce6e50338d8d7756180969806b00573e85",
+              "onchain_metadata": {
+                "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                "solc": "0.8.28"
+              },
+              "onchain_size": 1104,
+              "summary": "VerifyToken matches: the runtime code is identical, metadata included.",
+              "verified": true
+            }
+          },
+          "input_schema": {
+            "$defs": {
+              "Language": {
+                "enum": [
+                  "solidity",
+                  "vyper"
+                ],
+                "type": "string"
+              },
+              "Optimizer": {
+                "additionalProperties": false,
+                "properties": {
+                  "enabled": {
+                    "default": false,
+                    "description": "Turn the Solidity optimizer on.",
+                    "type": "boolean"
+                  },
+                  "runs": {
+                    "default": null,
+                    "description": "Optimizer runs. Default 200.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              },
+              "Settings": {
+                "additionalProperties": false,
+                "properties": {
+                  "evm_version": {
+                    "default": null,
+                    "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "libraries": {
+                    "additionalProperties": {
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "type": "object"
+                    },
+                    "default": {},
+                    "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+                    "type": "object"
+                  },
+                  "metadata_hash": {
+                    "default": null,
+                    "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "optimize": {
+                    "default": null,
+                    "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "optimizer": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Optimizer"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "default": null,
+                    "description": "Solidity optimizer. Default: off."
+                  },
+                  "remappings": {
+                    "default": [],
+                    "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  "via_ir": {
+                    "default": null,
+                    "description": "Compile through the Yul IR pipeline (Solidity).",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "address": {
+                "default": null,
+                "description": "Deployed contract. The runtime code is read with eth_getCode.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "bytecode": {
+                "default": null,
+                "description": "Runtime bytecode to compare with, as 0x hex. Use instead of `network` and `address`.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "compiler_version": {
+                "description": "Exact compiler version, for example `0.8.28`.",
+                "type": "string"
+              },
+              "contract": {
+                "description": "Contract to verify: `Name`, or `path/File.sol:Name` if two files declare the same name.",
+                "type": "string"
+              },
+              "language": {
+                "$ref": "#/$defs/Language",
+                "default": "solidity"
+              },
+              "network": {
+                "default": null,
+                "description": "Network of the deployed contract, for example `evm:1`. Needed with `address`.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "settings": {
+                "$ref": "#/$defs/Settings",
+                "default": {
+                  "evm_version": null,
+                  "libraries": {},
+                  "metadata_hash": null,
+                  "optimize": null,
+                  "optimizer": null,
+                  "remappings": [],
+                  "via_ir": null
+                },
+                "description": "The settings the contract was compiled with: optimizer, EVM version, metadata hash and so on."
+              },
+              "sources": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "File path to file content, exactly as compiled.",
+                "type": "object"
+              }
+            },
+            "required": [
+              "compiler_version",
+              "sources",
+              "contract"
+            ],
+            "title": "VerifyInput",
+            "type": "object"
+          },
+          "major": 1,
+          "method": "POST",
+          "name": "verify",
+          "output_schema": {
+            "$defs": {
+              "CompilerInfo": {
+                "properties": {
+                  "language": {
+                    "type": "string"
+                  },
+                  "long_version": {
+                    "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "language",
+                  "version",
+                  "long_version"
+                ],
+                "type": "object"
+              },
+              "ContractRef": {
+                "properties": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source",
+                  "name"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+              "address": {
+                "description": "Checksummed address, when one was sent.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "compiled_metadata": {
+                "additionalProperties": true,
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "compiled_size": {
+                "description": "Size of the compiled runtime code in bytes.",
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "compiler": {
+                "$ref": "#/$defs/CompilerInfo"
+              },
+              "contract": {
+                "$ref": "#/$defs/ContractRef"
+              },
+              "first_difference": {
+                "description": "Offset of the first differing byte when `match_type` is `none`.",
+                "format": "uint",
+                "minimum": 0,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "immutables": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Immutable variable id to the value found in the deployed code.",
+                "type": "object"
+              },
+              "libraries": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "description": "Library `path:Name` to the address found in the deployed code.",
+                "type": "object"
+              },
+              "match_type": {
+                "description": "`exact`, `metadata_differs` or `none`.",
+                "type": "string"
+              },
+              "network": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "onchain_code_hash": {
+                "description": "keccak256 of the code that was compared with.",
+                "type": "string"
+              },
+              "onchain_metadata": {
+                "additionalProperties": true,
+                "type": [
+                  "object",
+                  "null"
+                ]
+              },
+              "onchain_size": {
+                "description": "Size of the code that was compared with, in bytes.",
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "verified": {
+                "description": "True for `exact` and `metadata_differs`.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "verified",
+              "match_type",
+              "contract",
+              "compiler",
+              "compiled_size",
+              "onchain_size",
+              "onchain_code_hash",
+              "immutables",
+              "libraries",
+              "summary"
+            ],
+            "title": "VerifyOutput",
+            "type": "object"
+          },
+          "path": "/v1/evm/source/verify",
+          "released_at": "2026-12-06",
+          "status": "stable",
+          "summary": "Verify source code against deployed bytecode",
+          "sunset_at": null,
+          "version": "1.0.0",
+          "versions": [
+            {
+              "credit_tier": "document",
+              "credits": "0.02",
+              "deprecated_at": null,
+              "errors": [
+                "evm.unsupported_compiler",
+                "evm.compilation_failed",
+                "evm.source.compile_timeout",
+                "evm.source.compile_output_too_large",
+                "evm.contract_not_found",
+                "evm.no_code_at_address",
+                "evm.invalid_address",
+                "evm.invalid_hex",
+                "evm.forbidden_secret"
+              ],
+              "example": {
+                "input": {
+                  "address": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+                  "compiler_version": "0.8.28",
+                  "contract": "VerifyToken",
+                  "network": "evm:1",
+                  "settings": {
+                    "optimizer": {
+                      "enabled": true,
+                      "runs": 200
+                    }
+                  },
+                  "sources": {
+                    "VerifyToken.sol": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Snapfzz tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"
+                  }
+                },
+                "output": {
+                  "address": "0x5FbDB2315678afecb367f032d93F642f64180aa3",
+                  "compiled_metadata": {
+                    "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                    "solc": "0.8.28"
+                  },
+                  "compiled_size": 1104,
+                  "compiler": {
+                    "language": "solidity",
+                    "long_version": "0.8.28+commit.7893614a",
+                    "version": "0.8.28"
+                  },
+                  "contract": {
+                    "name": "VerifyToken",
+                    "source": "VerifyToken.sol"
+                  },
+                  "immutables": {
+                    "12": "0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+                    "14": "0x00000000000000000000000000000000000000000000000000000000000f4240"
+                  },
+                  "libraries": {},
+                  "match_type": "exact",
+                  "network": "evm:1",
+                  "onchain_code_hash": "0x06d0f27e0fde921bb868069bbeaa9fce6e50338d8d7756180969806b00573e85",
+                  "onchain_metadata": {
+                    "ipfs": "0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761",
+                    "solc": "0.8.28"
+                  },
+                  "onchain_size": 1104,
+                  "summary": "VerifyToken matches: the runtime code is identical, metadata included.",
+                  "verified": true
+                }
+              },
+              "input_schema": {
+                "$defs": {
+                  "Language": {
+                    "enum": [
+                      "solidity",
+                      "vyper"
+                    ],
+                    "type": "string"
+                  },
+                  "Optimizer": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "enabled": {
+                        "default": false,
+                        "description": "Turn the Solidity optimizer on.",
+                        "type": "boolean"
+                      },
+                      "runs": {
+                        "default": null,
+                        "description": "Optimizer runs. Default 200.",
+                        "format": "uint32",
+                        "minimum": 0,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "Settings": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "evm_version": {
+                        "default": null,
+                        "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "libraries": {
+                        "additionalProperties": {
+                          "additionalProperties": {
+                            "type": "string"
+                          },
+                          "type": "object"
+                        },
+                        "default": {},
+                        "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+                        "type": "object"
+                      },
+                      "metadata_hash": {
+                        "default": null,
+                        "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "optimize": {
+                        "default": null,
+                        "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "optimizer": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/Optimizer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ],
+                        "default": null,
+                        "description": "Solidity optimizer. Default: off."
+                      },
+                      "remappings": {
+                        "default": [],
+                        "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+                        "items": {
+                          "type": "string"
+                        },
+                        "type": "array"
+                      },
+                      "via_ir": {
+                        "default": null,
+                        "description": "Compile through the Yul IR pipeline (Solidity).",
+                        "type": [
+                          "boolean",
+                          "null"
+                        ]
+                      }
+                    },
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "address": {
+                    "default": null,
+                    "description": "Deployed contract. The runtime code is read with eth_getCode.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "bytecode": {
+                    "default": null,
+                    "description": "Runtime bytecode to compare with, as 0x hex. Use instead of `network` and `address`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "compiler_version": {
+                    "description": "Exact compiler version, for example `0.8.28`.",
+                    "type": "string"
+                  },
+                  "contract": {
+                    "description": "Contract to verify: `Name`, or `path/File.sol:Name` if two files declare the same name.",
+                    "type": "string"
+                  },
+                  "language": {
+                    "$ref": "#/$defs/Language",
+                    "default": "solidity"
+                  },
+                  "network": {
+                    "default": null,
+                    "description": "Network of the deployed contract, for example `evm:1`. Needed with `address`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "settings": {
+                    "$ref": "#/$defs/Settings",
+                    "default": {
+                      "evm_version": null,
+                      "libraries": {},
+                      "metadata_hash": null,
+                      "optimize": null,
+                      "optimizer": null,
+                      "remappings": [],
+                      "via_ir": null
+                    },
+                    "description": "The settings the contract was compiled with: optimizer, EVM version, metadata hash and so on."
+                  },
+                  "sources": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "File path to file content, exactly as compiled.",
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "compiler_version",
+                  "sources",
+                  "contract"
+                ],
+                "title": "VerifyInput",
+                "type": "object"
+              },
+              "major": 1,
+              "output_schema": {
+                "$defs": {
+                  "CompilerInfo": {
+                    "properties": {
+                      "language": {
+                        "type": "string"
+                      },
+                      "long_version": {
+                        "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+                        "type": "string"
+                      },
+                      "version": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "language",
+                      "version",
+                      "long_version"
+                    ],
+                    "type": "object"
+                  },
+                  "ContractRef": {
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "source": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "source",
+                      "name"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "address": {
+                    "description": "Checksummed address, when one was sent.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "compiled_metadata": {
+                    "additionalProperties": true,
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "compiled_size": {
+                    "description": "Size of the compiled runtime code in bytes.",
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "compiler": {
+                    "$ref": "#/$defs/CompilerInfo"
+                  },
+                  "contract": {
+                    "$ref": "#/$defs/ContractRef"
+                  },
+                  "first_difference": {
+                    "description": "Offset of the first differing byte when `match_type` is `none`.",
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": [
+                      "integer",
+                      "null"
+                    ]
+                  },
+                  "immutables": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Immutable variable id to the value found in the deployed code.",
+                    "type": "object"
+                  },
+                  "libraries": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "description": "Library `path:Name` to the address found in the deployed code.",
+                    "type": "object"
+                  },
+                  "match_type": {
+                    "description": "`exact`, `metadata_differs` or `none`.",
+                    "type": "string"
+                  },
+                  "network": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "onchain_code_hash": {
+                    "description": "keccak256 of the code that was compared with.",
+                    "type": "string"
+                  },
+                  "onchain_metadata": {
+                    "additionalProperties": true,
+                    "type": [
+                      "object",
+                      "null"
+                    ]
+                  },
+                  "onchain_size": {
+                    "description": "Size of the code that was compared with, in bytes.",
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "summary": {
+                    "type": "string"
+                  },
+                  "verified": {
+                    "description": "True for `exact` and `metadata_differs`.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "verified",
+                  "match_type",
+                  "contract",
+                  "compiler",
+                  "compiled_size",
+                  "onchain_size",
+                  "onchain_code_hash",
+                  "immutables",
+                  "libraries",
+                  "summary"
+                ],
+                "title": "VerifyOutput",
+                "type": "object"
+              },
+              "released_at": "2026-12-06",
+              "status": "stable",
+              "sunset_at": null,
+              "version": "1.0.0"
+            }
+          ]
+        }
+      ],
+      "description": "evm.source: compile, verify",
+      "name": "evm.source"
+    },
+    {
+      "actions": [
+        {
+          "api_id": "evm.storage.diff",
+          "credit_tier": "light",
+          "credits": "0.005",
+          "default_major": 1,
+          "deprecated_at": null,
+          "description": "Compares the solc `storageLayout` of the live implementation with the one you want to upgrade to, by byte position, and reports variables that moved, changed type, were removed or collide with new ones, plus renames, struct growth and safely appended variables. `compatible` is false if any finding is an error. It reads layouts only: it does not compile, so it needs no container; get layouts from `evm.source.compile` or solc.",
+          "errors": [
+            "evm.invalid_storage_layout"
+          ],
+          "example": {
+            "input": {
+              "new": {
+                "storage": [
+                  {
+                    "astId": 4,
+                    "contract": "Vault.sol:Vault",
+                    "label": "owner",
+                    "offset": 0,
+                    "slot": "0",
+                    "type": "t_address"
+                  },
+                  {
+                    "astId": 6,
+                    "contract": "Vault.sol:Vault",
+                    "label": "fee",
+                    "offset": 0,
+                    "slot": "1",
+                    "type": "t_uint128"
+                  },
+                  {
+                    "astId": 8,
+                    "contract": "Vault.sol:Vault",
+                    "label": "limit",
+                    "offset": 16,
+                    "slot": "1",
+                    "type": "t_uint128"
+                  },
+                  {
+                    "astId": 12,
+                    "contract": "Vault.sol:Vault",
+                    "label": "deposits",
+                    "offset": 0,
+                    "slot": "2",
+                    "type": "t_mapping(t_address,t_uint256)"
+                  },
+                  {
+                    "astId": 15,
+                    "contract": "Vault.sol:Vault",
+                    "label": "history",
+                    "offset": 0,
+                    "slot": "3",
+                    "type": "t_array(t_uint256)dyn_storage"
+                  },
+                  {
+                    "astId": 17,
+                    "contract": "Vault.sol:Vault",
+                    "label": "paused",
+                    "offset": 0,
+                    "slot": "4",
+                    "type": "t_bool"
+                  },
+                  {
+                    "astId": 19,
+                    "contract": "Vault.sol:Vault",
+                    "label": "treasury",
+                    "offset": 1,
+                    "slot": "4",
+                    "type": "t_address"
+                  },
+                  {
+                    "astId": 21,
+                    "contract": "Vault.sol:Vault",
+                    "label": "lastUpdate",
+                    "offset": 21,
+                    "slot": "4",
+                    "type": "t_uint64"
+                  }
+                ],
+                "types": {
+                  "t_address": {
+                    "encoding": "inplace",
+                    "label": "address",
+                    "numberOfBytes": "20"
+                  },
+                  "t_array(t_uint256)dyn_storage": {
+                    "base": "t_uint256",
+                    "encoding": "dynamic_array",
+                    "label": "uint256[]",
+                    "numberOfBytes": "32"
+                  },
+                  "t_bool": {
+                    "encoding": "inplace",
+                    "label": "bool",
+                    "numberOfBytes": "1"
+                  },
+                  "t_mapping(t_address,t_uint256)": {
+                    "encoding": "mapping",
+                    "key": "t_address",
+                    "label": "mapping(address => uint256)",
+                    "numberOfBytes": "32",
+                    "value": "t_uint256"
+                  },
+                  "t_uint128": {
+                    "encoding": "inplace",
+                    "label": "uint128",
+                    "numberOfBytes": "16"
+                  },
+                  "t_uint256": {
+                    "encoding": "inplace",
+                    "label": "uint256",
+                    "numberOfBytes": "32"
+                  },
+                  "t_uint64": {
+                    "encoding": "inplace",
+                    "label": "uint64",
+                    "numberOfBytes": "8"
+                  }
+                }
+              },
+              "old": {
+                "storage": [
+                  {
+                    "astId": 4,
+                    "contract": "Vault.sol:Vault",
+                    "label": "owner",
+                    "offset": 0,
+                    "slot": "0",
+                    "type": "t_address"
+                  },
+                  {
+                    "astId": 6,
+                    "contract": "Vault.sol:Vault",
+                    "label": "fee",
+                    "offset": 0,
+                    "slot": "1",
+                    "type": "t_uint128"
+                  },
+                  {
+                    "astId": 8,
+                    "contract": "Vault.sol:Vault",
+                    "label": "limit",
+                    "offset": 16,
+                    "slot": "1",
+                    "type": "t_uint128"
+                  },
+                  {
+                    "astId": 12,
+                    "contract": "Vault.sol:Vault",
+                    "label": "deposits",
+                    "offset": 0,
+                    "slot": "2",
+                    "type": "t_mapping(t_address,t_uint256)"
+                  },
+                  {
+                    "astId": 15,
+                    "contract": "Vault.sol:Vault",
+                    "label": "history",
+                    "offset": 0,
+                    "slot": "3",
+                    "type": "t_array(t_uint256)dyn_storage"
+                  },
+                  {
+                    "astId": 17,
+                    "contract": "Vault.sol:Vault",
+                    "label": "paused",
+                    "offset": 0,
+                    "slot": "4",
+                    "type": "t_bool"
+                  }
+                ],
+                "types": {
+                  "t_address": {
+                    "encoding": "inplace",
+                    "label": "address",
+                    "numberOfBytes": "20"
+                  },
+                  "t_array(t_uint256)dyn_storage": {
+                    "base": "t_uint256",
+                    "encoding": "dynamic_array",
+                    "label": "uint256[]",
+                    "numberOfBytes": "32"
+                  },
+                  "t_bool": {
+                    "encoding": "inplace",
+                    "label": "bool",
+                    "numberOfBytes": "1"
+                  },
+                  "t_mapping(t_address,t_uint256)": {
+                    "encoding": "mapping",
+                    "key": "t_address",
+                    "label": "mapping(address => uint256)",
+                    "numberOfBytes": "32",
+                    "value": "t_uint256"
+                  },
+                  "t_uint128": {
+                    "encoding": "inplace",
+                    "label": "uint128",
+                    "numberOfBytes": "16"
+                  },
+                  "t_uint256": {
+                    "encoding": "inplace",
+                    "label": "uint256",
+                    "numberOfBytes": "32"
+                  }
+                }
+              }
+            },
+            "output": {
+              "compatible": true,
+              "findings": [
+                {
+                  "kind": "appended",
+                  "message": "`treasury` is new and placed after all existing storage.",
+                  "new": {
+                    "label": "treasury",
+                    "offset": 1,
+                    "slot": "4",
+                    "type": "address"
+                  },
+                  "severity": "info"
+                },
+                {
+                  "kind": "appended",
+                  "message": "`lastUpdate` is new and placed after all existing storage.",
+                  "new": {
+                    "label": "lastUpdate",
+                    "offset": 21,
+                    "slot": "4",
+                    "type": "uint64"
+                  },
+                  "severity": "info"
+                }
+              ],
+              "new_variables": 8,
+              "old_variables": 6,
+              "summary": "Compatible: 6 old variable(s) keep their storage; 0 warning(s)."
+            }
+          },
+          "input_schema": {
+            "$defs": {
+              "Layout": {
+                "description": "solc's `storageLayout` output for one contract.",
+                "properties": {
+                  "storage": {
+                    "items": {
+                      "$ref": "#/$defs/Variable"
+                    },
+                    "type": "array"
+                  },
+                  "types": {
+                    "additionalProperties": {
+                      "$ref": "#/$defs/TypeInfo"
+                    },
+                    "default": {},
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "storage"
+                ],
+                "type": "object"
+              },
+              "Num": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                ],
+                "description": "A number that solc writes as a string or as a JSON integer."
+              },
+              "TypeInfo": {
+                "properties": {
+                  "base": {
+                    "default": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "encoding": {
+                    "type": "string"
+                  },
+                  "key": {
+                    "default": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "members": {
+                    "default": null,
+                    "items": {
+                      "$ref": "#/$defs/Variable"
+                    },
+                    "type": [
+                      "array",
+                      "null"
+                    ]
+                  },
+                  "numberOfBytes": {
+                    "$ref": "#/$defs/Num"
+                  },
+                  "value": {
+                    "default": null,
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "encoding",
+                  "label",
+                  "numberOfBytes"
+                ],
+                "type": "object"
+              },
+              "Variable": {
+                "description": "One variable of a layout (or one member of a struct).",
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "offset": {
+                    "$ref": "#/$defs/Num",
+                    "description": "Byte offset inside the slot."
+                  },
+                  "slot": {
+                    "$ref": "#/$defs/Num"
+                  },
+                  "type": {
+                    "description": "Key into `types`.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "offset",
+                  "slot",
+                  "type"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "new": {
+                "$ref": "#/$defs/Layout",
+                "description": "Layout of the implementation you want to upgrade to."
+              },
+              "old": {
+                "$ref": "#/$defs/Layout",
+                "description": "Layout of the implementation that is live."
+              }
+            },
+            "required": [
+              "old",
+              "new"
+            ],
+            "title": "DiffInput",
+            "type": "object"
+          },
+          "major": 1,
+          "method": "POST",
+          "name": "diff",
+          "output_schema": {
+            "$defs": {
+              "Finding": {
+                "properties": {
+                  "kind": {
+                    "description": "`moved`, `type_changed`, `deleted`, `collision`, `renamed`, `struct_extended`, `gap_reuse` or `appended`.",
+                    "type": "string"
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "new": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Place"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "old": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Place"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "severity": {
+                    "description": "`error`, `warning` or `info`.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "severity",
+                  "kind",
+                  "message"
+                ],
+                "type": "object"
+              },
+              "Place": {
+                "properties": {
+                  "label": {
+                    "type": "string"
+                  },
+                  "offset": {
+                    "format": "uint64",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "slot": {
+                    "description": "Slot as a decimal string.",
+                    "type": "string"
+                  },
+                  "type": {
+                    "description": "Readable type, for example `mapping(address => uint256)`.",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "label",
+                  "slot",
+                  "offset",
+                  "type"
+                ],
+                "type": "object"
+              }
+            },
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "properties": {
+              "compatible": {
+                "description": "True if no finding is an error: existing state keeps its meaning.",
+                "type": "boolean"
+              },
+              "findings": {
+                "items": {
+                  "$ref": "#/$defs/Finding"
+                },
+                "type": "array"
+              },
+              "new_variables": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "old_variables": {
+                "format": "uint",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "summary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "compatible",
+              "findings",
+              "old_variables",
+              "new_variables",
+              "summary"
+            ],
+            "title": "DiffOutput",
+            "type": "object"
+          },
+          "path": "/v1/evm/storage/diff",
+          "released_at": "2026-12-06",
+          "status": "stable",
+          "summary": "Compare two storage layouts",
+          "sunset_at": null,
+          "version": "1.0.0",
+          "versions": [
+            {
+              "credit_tier": "light",
+              "credits": "0.005",
+              "deprecated_at": null,
+              "errors": [
+                "evm.invalid_storage_layout"
+              ],
+              "example": {
+                "input": {
+                  "new": {
+                    "storage": [
+                      {
+                        "astId": 4,
+                        "contract": "Vault.sol:Vault",
+                        "label": "owner",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_address"
+                      },
+                      {
+                        "astId": 6,
+                        "contract": "Vault.sol:Vault",
+                        "label": "fee",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_uint128"
+                      },
+                      {
+                        "astId": 8,
+                        "contract": "Vault.sol:Vault",
+                        "label": "limit",
+                        "offset": 16,
+                        "slot": "1",
+                        "type": "t_uint128"
+                      },
+                      {
+                        "astId": 12,
+                        "contract": "Vault.sol:Vault",
+                        "label": "deposits",
+                        "offset": 0,
+                        "slot": "2",
+                        "type": "t_mapping(t_address,t_uint256)"
+                      },
+                      {
+                        "astId": 15,
+                        "contract": "Vault.sol:Vault",
+                        "label": "history",
+                        "offset": 0,
+                        "slot": "3",
+                        "type": "t_array(t_uint256)dyn_storage"
+                      },
+                      {
+                        "astId": 17,
+                        "contract": "Vault.sol:Vault",
+                        "label": "paused",
+                        "offset": 0,
+                        "slot": "4",
+                        "type": "t_bool"
+                      },
+                      {
+                        "astId": 19,
+                        "contract": "Vault.sol:Vault",
+                        "label": "treasury",
+                        "offset": 1,
+                        "slot": "4",
+                        "type": "t_address"
+                      },
+                      {
+                        "astId": 21,
+                        "contract": "Vault.sol:Vault",
+                        "label": "lastUpdate",
+                        "offset": 21,
+                        "slot": "4",
+                        "type": "t_uint64"
+                      }
+                    ],
+                    "types": {
+                      "t_address": {
+                        "encoding": "inplace",
+                        "label": "address",
+                        "numberOfBytes": "20"
+                      },
+                      "t_array(t_uint256)dyn_storage": {
+                        "base": "t_uint256",
+                        "encoding": "dynamic_array",
+                        "label": "uint256[]",
+                        "numberOfBytes": "32"
+                      },
+                      "t_bool": {
+                        "encoding": "inplace",
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                      },
+                      "t_mapping(t_address,t_uint256)": {
+                        "encoding": "mapping",
+                        "key": "t_address",
+                        "label": "mapping(address => uint256)",
+                        "numberOfBytes": "32",
+                        "value": "t_uint256"
+                      },
+                      "t_uint128": {
+                        "encoding": "inplace",
+                        "label": "uint128",
+                        "numberOfBytes": "16"
+                      },
+                      "t_uint256": {
+                        "encoding": "inplace",
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                      },
+                      "t_uint64": {
+                        "encoding": "inplace",
+                        "label": "uint64",
+                        "numberOfBytes": "8"
+                      }
+                    }
+                  },
+                  "old": {
+                    "storage": [
+                      {
+                        "astId": 4,
+                        "contract": "Vault.sol:Vault",
+                        "label": "owner",
+                        "offset": 0,
+                        "slot": "0",
+                        "type": "t_address"
+                      },
+                      {
+                        "astId": 6,
+                        "contract": "Vault.sol:Vault",
+                        "label": "fee",
+                        "offset": 0,
+                        "slot": "1",
+                        "type": "t_uint128"
+                      },
+                      {
+                        "astId": 8,
+                        "contract": "Vault.sol:Vault",
+                        "label": "limit",
+                        "offset": 16,
+                        "slot": "1",
+                        "type": "t_uint128"
+                      },
+                      {
+                        "astId": 12,
+                        "contract": "Vault.sol:Vault",
+                        "label": "deposits",
+                        "offset": 0,
+                        "slot": "2",
+                        "type": "t_mapping(t_address,t_uint256)"
+                      },
+                      {
+                        "astId": 15,
+                        "contract": "Vault.sol:Vault",
+                        "label": "history",
+                        "offset": 0,
+                        "slot": "3",
+                        "type": "t_array(t_uint256)dyn_storage"
+                      },
+                      {
+                        "astId": 17,
+                        "contract": "Vault.sol:Vault",
+                        "label": "paused",
+                        "offset": 0,
+                        "slot": "4",
+                        "type": "t_bool"
+                      }
+                    ],
+                    "types": {
+                      "t_address": {
+                        "encoding": "inplace",
+                        "label": "address",
+                        "numberOfBytes": "20"
+                      },
+                      "t_array(t_uint256)dyn_storage": {
+                        "base": "t_uint256",
+                        "encoding": "dynamic_array",
+                        "label": "uint256[]",
+                        "numberOfBytes": "32"
+                      },
+                      "t_bool": {
+                        "encoding": "inplace",
+                        "label": "bool",
+                        "numberOfBytes": "1"
+                      },
+                      "t_mapping(t_address,t_uint256)": {
+                        "encoding": "mapping",
+                        "key": "t_address",
+                        "label": "mapping(address => uint256)",
+                        "numberOfBytes": "32",
+                        "value": "t_uint256"
+                      },
+                      "t_uint128": {
+                        "encoding": "inplace",
+                        "label": "uint128",
+                        "numberOfBytes": "16"
+                      },
+                      "t_uint256": {
+                        "encoding": "inplace",
+                        "label": "uint256",
+                        "numberOfBytes": "32"
+                      }
+                    }
+                  }
+                },
+                "output": {
+                  "compatible": true,
+                  "findings": [
+                    {
+                      "kind": "appended",
+                      "message": "`treasury` is new and placed after all existing storage.",
+                      "new": {
+                        "label": "treasury",
+                        "offset": 1,
+                        "slot": "4",
+                        "type": "address"
+                      },
+                      "severity": "info"
+                    },
+                    {
+                      "kind": "appended",
+                      "message": "`lastUpdate` is new and placed after all existing storage.",
+                      "new": {
+                        "label": "lastUpdate",
+                        "offset": 21,
+                        "slot": "4",
+                        "type": "uint64"
+                      },
+                      "severity": "info"
+                    }
+                  ],
+                  "new_variables": 8,
+                  "old_variables": 6,
+                  "summary": "Compatible: 6 old variable(s) keep their storage; 0 warning(s)."
+                }
+              },
+              "input_schema": {
+                "$defs": {
+                  "Layout": {
+                    "description": "solc's `storageLayout` output for one contract.",
+                    "properties": {
+                      "storage": {
+                        "items": {
+                          "$ref": "#/$defs/Variable"
+                        },
+                        "type": "array"
+                      },
+                      "types": {
+                        "additionalProperties": {
+                          "$ref": "#/$defs/TypeInfo"
+                        },
+                        "default": {},
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "storage"
+                    ],
+                    "type": "object"
+                  },
+                  "Num": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "format": "uint64",
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    ],
+                    "description": "A number that solc writes as a string or as a JSON integer."
+                  },
+                  "TypeInfo": {
+                    "properties": {
+                      "base": {
+                        "default": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "encoding": {
+                        "type": "string"
+                      },
+                      "key": {
+                        "default": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "members": {
+                        "default": null,
+                        "items": {
+                          "$ref": "#/$defs/Variable"
+                        },
+                        "type": [
+                          "array",
+                          "null"
+                        ]
+                      },
+                      "numberOfBytes": {
+                        "$ref": "#/$defs/Num"
+                      },
+                      "value": {
+                        "default": null,
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "encoding",
+                      "label",
+                      "numberOfBytes"
+                    ],
+                    "type": "object"
+                  },
+                  "Variable": {
+                    "description": "One variable of a layout (or one member of a struct).",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "offset": {
+                        "$ref": "#/$defs/Num",
+                        "description": "Byte offset inside the slot."
+                      },
+                      "slot": {
+                        "$ref": "#/$defs/Num"
+                      },
+                      "type": {
+                        "description": "Key into `types`.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "offset",
+                      "slot",
+                      "type"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "additionalProperties": false,
+                "properties": {
+                  "new": {
+                    "$ref": "#/$defs/Layout",
+                    "description": "Layout of the implementation you want to upgrade to."
+                  },
+                  "old": {
+                    "$ref": "#/$defs/Layout",
+                    "description": "Layout of the implementation that is live."
+                  }
+                },
+                "required": [
+                  "old",
+                  "new"
+                ],
+                "title": "DiffInput",
+                "type": "object"
+              },
+              "major": 1,
+              "output_schema": {
+                "$defs": {
+                  "Finding": {
+                    "properties": {
+                      "kind": {
+                        "description": "`moved`, `type_changed`, `deleted`, `collision`, `renamed`, `struct_extended`, `gap_reuse` or `appended`.",
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "new": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/Place"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "old": {
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/Place"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "severity": {
+                        "description": "`error`, `warning` or `info`.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "severity",
+                      "kind",
+                      "message"
+                    ],
+                    "type": "object"
+                  },
+                  "Place": {
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "offset": {
+                        "format": "uint64",
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "slot": {
+                        "description": "Slot as a decimal string.",
+                        "type": "string"
+                      },
+                      "type": {
+                        "description": "Readable type, for example `mapping(address => uint256)`.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "slot",
+                      "offset",
+                      "type"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "properties": {
+                  "compatible": {
+                    "description": "True if no finding is an error: existing state keeps its meaning.",
+                    "type": "boolean"
+                  },
+                  "findings": {
+                    "items": {
+                      "$ref": "#/$defs/Finding"
+                    },
+                    "type": "array"
+                  },
+                  "new_variables": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "old_variables": {
+                    "format": "uint",
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "summary": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "compatible",
+                  "findings",
+                  "old_variables",
+                  "new_variables",
+                  "summary"
+                ],
+                "title": "DiffOutput",
+                "type": "object"
+              },
+              "released_at": "2026-12-06",
+              "status": "stable",
+              "sunset_at": null,
+              "version": "1.0.0"
+            }
+          ]
+        },
+        {
           "api_id": "evm.storage.slot",
           "credit_tier": "instant",
           "credits": "0.001",
@@ -6356,7 +10030,7 @@
           ]
         }
       ],
-      "description": "evm.storage: slot",
+      "description": "evm.storage: diff, slot",
       "name": "evm.storage"
     },
     {

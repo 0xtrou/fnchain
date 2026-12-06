@@ -20,6 +20,10 @@
 | [`evm.abi.sdk`](evm.abi.sdk/README.md) | `POST /v1/evm/abi/sdk` | [v1](evm.abi.sdk/v1.md) stable | 1.0.0 |
 | [`evm.abi.openapi`](evm.abi.openapi/README.md) | `POST /v1/evm/abi/openapi` | [v1](evm.abi.openapi/v1.md) stable | 1.0.0 |
 | [`evm.natspec.docs`](evm.natspec.docs/README.md) | `POST /v1/evm/natspec/docs` | [v1](evm.natspec.docs/v1.md) stable | 1.0.0 |
+| [`evm.source.compile`](evm.source.compile/README.md) | `POST /v1/evm/source/compile` | [v1](evm.source.compile/v1.md) stable | 1.0.0 |
+| [`evm.bytecode.decompile`](evm.bytecode.decompile/README.md) | `POST /v1/evm/bytecode/decompile` | [v1](evm.bytecode.decompile/v1.md) stable | 1.0.0 |
+| [`evm.source.verify`](evm.source.verify/README.md) | `POST /v1/evm/source/verify` | [v1](evm.source.verify/v1.md) stable | 1.0.0 |
+| [`evm.storage.diff`](evm.storage.diff/README.md) | `POST /v1/evm/storage/diff` | [v1](evm.storage.diff/v1.md) stable | 1.0.0 |
 | [`evm.storage.slot`](evm.storage.slot/README.md) | `POST /v1/evm/storage/slot` | [v1](evm.storage.slot/v1.md) stable | 1.0.0 |
 | [`evm.vm.execute`](evm.vm.execute/README.md) | `POST /v1/evm/vm/execute` | [v1](evm.vm.execute/v1.md) stable | 1.0.0 |
 | [`evm.uniswap-v4.hook-salt`](evm.uniswap-v4.hook-salt/README.md) | `POST /v1/evm/uniswap-v4/hook-salt` | [v1](evm.uniswap-v4.hook-salt/v1.md) stable | 1.0.0 |

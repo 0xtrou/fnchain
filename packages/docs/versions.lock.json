@@ -691,6 +691,232 @@
     "status": "stable",
     "version": "1.0.0"
   },
+  "evm.bytecode.decompile@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "default": null,
+          "description": "Optional JSON ABI (array, fragment or compiler artifact) used to name selectors, events and parameters."
+        },
+        "bytecode": {
+          "description": "Runtime bytecode as 0x hex, for example the result of eth_getCode.",
+          "type": "string"
+        },
+        "signatures": {
+          "default": [],
+          "description": "Optional function signatures such as `transfer(address,uint256)`, used to name selectors.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "bytecode"
+      ],
+      "title": "DecompileInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "EventInfo": {
+          "properties": {
+            "emitted_by": {
+              "description": "Selectors of the functions that can emit it.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "signature": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "topic0": {
+              "description": "Topic 0, 0x hex.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "topic0",
+            "emitted_by"
+          ],
+          "type": "object"
+        },
+        "Features": {
+          "properties": {
+            "create": {
+              "type": "boolean"
+            },
+            "create2": {
+              "type": "boolean"
+            },
+            "delegatecall": {
+              "type": "boolean"
+            },
+            "proxy_slots": {
+              "description": "Storage slots of known proxy standards that the code contains: `eip1967.implementation`, `eip1967.admin`, `eip1967.beacon`, `eip1822.proxiable`.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "selfdestruct": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "delegatecall",
+            "selfdestruct",
+            "create",
+            "create2",
+            "proxy_slots"
+          ],
+          "type": "object"
+        },
+        "FunctionInfo": {
+          "properties": {
+            "dynamic_storage_access": {
+              "description": "Some storage access uses a slot computed at run time (a mapping or dynamic array).",
+              "type": "boolean"
+            },
+            "emits": {
+              "description": "Topic 0 of every event the function can emit.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "entry": {
+              "description": "Byte offset of the function's first instruction.",
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name_source": {
+              "description": "`abi`, `signatures`, `standard` or `none`.",
+              "type": "string"
+            },
+            "operations": {
+              "description": "External operations reachable: `call`, `staticcall`, `delegatecall`, `callcode`, `create`, `create2`, `selfdestruct`.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "reads": {
+              "description": "Constant storage slots read, as 0x hex.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "selector": {
+              "description": "4-byte selector, 0x hex.",
+              "type": "string"
+            },
+            "signature": {
+              "description": "Signature when a name was found, for example `transfer(address,uint256)`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state_mutability": {
+              "description": "`view` (no state change reachable), `nonpayable` or `payable`. A guess from the code paths.",
+              "type": "string"
+            },
+            "truncated": {
+              "description": "The walk hit its step limit, so the lists may be incomplete.",
+              "type": "boolean"
+            },
+            "writes": {
+              "description": "Constant storage slots written, as 0x hex.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "selector",
+            "name_source",
+            "entry",
+            "state_mutability",
+            "reads",
+            "writes",
+            "dynamic_storage_access",
+            "emits",
+            "operations",
+            "truncated"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "code_size": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "events": {
+          "items": {
+            "$ref": "#/$defs/EventInfo"
+          },
+          "type": "array"
+        },
+        "features": {
+          "$ref": "#/$defs/Features"
+        },
+        "functions": {
+          "items": {
+            "$ref": "#/$defs/FunctionInfo"
+          },
+          "type": "array"
+        },
+        "metadata": {
+          "additionalProperties": true,
+          "description": "Decoded CBOR metadata trailer (compiler version, metadata hash), when present.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "pseudo_source": {
+          "description": "Pseudo-Solidity outline. Not compilable.",
+          "type": "string"
+        },
+        "storage_slots": {
+          "description": "Union of constant storage slots over all functions.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code_size",
+        "functions",
+        "events",
+        "features",
+        "storage_slots",
+        "pseudo_source",
+        "summary"
+      ],
+      "title": "DecompileOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.calldata.encode@1": {
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1885,6 +2111,878 @@
         "summary"
       ],
       "title": "VerifyOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.source.compile@1": {
+    "input": {
+      "$defs": {
+        "Language": {
+          "enum": [
+            "solidity",
+            "vyper"
+          ],
+          "type": "string"
+        },
+        "Optimizer": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "description": "Turn the Solidity optimizer on.",
+              "type": "boolean"
+            },
+            "runs": {
+              "default": null,
+              "description": "Optimizer runs. Default 200.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Settings": {
+          "additionalProperties": false,
+          "properties": {
+            "evm_version": {
+              "default": null,
+              "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "libraries": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "default": {},
+              "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+              "type": "object"
+            },
+            "metadata_hash": {
+              "default": null,
+              "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimize": {
+              "default": null,
+              "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimizer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Optimizer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Solidity optimizer. Default: off."
+            },
+            "remappings": {
+              "default": [],
+              "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "via_ir": {
+              "default": null,
+              "description": "Compile through the Yul IR pipeline (Solidity).",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "A request to compile: shared by `evm.source.compile` and `evm.source.verify`.",
+      "properties": {
+        "compiler_version": {
+          "description": "Exact compiler version, for example `0.8.28`. The versions in the image are listed in the error `evm.unsupported_compiler`.",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language",
+          "default": "solidity"
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings",
+          "default": {
+            "evm_version": null,
+            "libraries": {},
+            "metadata_hash": null,
+            "optimize": null,
+            "optimizer": null,
+            "remappings": [],
+            "via_ir": null
+          }
+        },
+        "sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "File path to file content. Imports must resolve inside this map.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "compiler_version",
+        "sources"
+      ],
+      "title": "Job",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Compiled": {
+          "description": "One compiled contract.",
+          "properties": {
+            "abi": true,
+            "bytecode": {
+              "description": "Creation bytecode, 0x hex. Library placeholders are zero bytes unless `settings.libraries` linked them.",
+              "type": "string"
+            },
+            "deployed_bytecode": {
+              "description": "Runtime bytecode, 0x hex: what the chain stores.",
+              "type": "string"
+            },
+            "immutable_references": {
+              "additionalProperties": {
+                "items": {
+                  "$ref": "#/$defs/Range"
+                },
+                "type": "array"
+              },
+              "description": "Immutable variable id to the places in the runtime bytecode that hold it.",
+              "type": "object"
+            },
+            "link_references": {
+              "additionalProperties": {
+                "items": {
+                  "$ref": "#/$defs/Range"
+                },
+                "type": "array"
+              },
+              "description": "Library `path:Name` to the places in the runtime bytecode that hold its address.",
+              "type": "object"
+            },
+            "metadata": {
+              "additionalProperties": true,
+              "description": "The CBOR metadata trailer of the runtime bytecode, decoded; absent if there is none.",
+              "type": [
+                "object",
+                "null"
+              ]
+            },
+            "method_identifiers": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Function signature to selector, for example `transfer(address,uint256)` to `a9059cbb`.",
+              "type": "object"
+            },
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "description": "Source file the contract is declared in.",
+              "type": "string"
+            },
+            "storage_layout": {
+              "description": "solc `storageLayout`; absent for Vyper."
+            }
+          },
+          "required": [
+            "source",
+            "name",
+            "abi",
+            "bytecode",
+            "deployed_bytecode",
+            "method_identifiers",
+            "immutable_references",
+            "link_references"
+          ],
+          "type": "object"
+        },
+        "CompilerInfo": {
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "long_version": {
+              "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "language",
+            "version",
+            "long_version"
+          ],
+          "type": "object"
+        },
+        "Diagnostic": {
+          "properties": {
+            "code": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "location": {
+              "description": "`file:start-end` in bytes, when the compiler gave a location.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "message": {
+              "type": "string"
+            },
+            "severity": {
+              "description": "`warning` or `info`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "severity",
+            "message"
+          ],
+          "type": "object"
+        },
+        "Range": {
+          "description": "A byte range inside bytecode.",
+          "properties": {
+            "length": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "start": {
+              "format": "uint",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "start",
+            "length"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "compiler": {
+          "$ref": "#/$defs/CompilerInfo"
+        },
+        "contracts": {
+          "description": "Every contract with bytecode, sorted by source file and name. Interfaces and abstract contracts are left out.",
+          "items": {
+            "$ref": "#/$defs/Compiled"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "warnings": {
+          "description": "Compiler warnings. Errors fail the call instead.",
+          "items": {
+            "$ref": "#/$defs/Diagnostic"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "compiler",
+        "contracts",
+        "warnings",
+        "summary"
+      ],
+      "title": "CompileOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.source.verify@1": {
+    "input": {
+      "$defs": {
+        "Language": {
+          "enum": [
+            "solidity",
+            "vyper"
+          ],
+          "type": "string"
+        },
+        "Optimizer": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "description": "Turn the Solidity optimizer on.",
+              "type": "boolean"
+            },
+            "runs": {
+              "default": null,
+              "description": "Optimizer runs. Default 200.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Settings": {
+          "additionalProperties": false,
+          "properties": {
+            "evm_version": {
+              "default": null,
+              "description": "EVM version, for example `paris` or `cancun`. Default: the compiler's.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "libraries": {
+              "additionalProperties": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "default": {},
+              "description": "Library addresses: `{ \"path.sol\": { \"LibName\": \"0x…\" } }` (Solidity).",
+              "type": "object"
+            },
+            "metadata_hash": {
+              "default": null,
+              "description": "`ipfs`, `bzzr1` or `none`: the hash written in the metadata trailer (Solidity).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimize": {
+              "default": null,
+              "description": "Vyper optimization mode: `gas`, `codesize` or `none`.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "optimizer": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Optimizer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Solidity optimizer. Default: off."
+            },
+            "remappings": {
+              "default": [],
+              "description": "Import remappings such as `@oz/=lib/oz/` (Solidity).",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "via_ir": {
+              "default": null,
+              "description": "Compile through the Yul IR pipeline (Solidity).",
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "address": {
+          "default": null,
+          "description": "Deployed contract. The runtime code is read with eth_getCode.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "bytecode": {
+          "default": null,
+          "description": "Runtime bytecode to compare with, as 0x hex. Use instead of `network` and `address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compiler_version": {
+          "description": "Exact compiler version, for example `0.8.28`.",
+          "type": "string"
+        },
+        "contract": {
+          "description": "Contract to verify: `Name`, or `path/File.sol:Name` if two files declare the same name.",
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/$defs/Language",
+          "default": "solidity"
+        },
+        "network": {
+          "default": null,
+          "description": "Network of the deployed contract, for example `evm:1`. Needed with `address`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "settings": {
+          "$ref": "#/$defs/Settings",
+          "default": {
+            "evm_version": null,
+            "libraries": {},
+            "metadata_hash": null,
+            "optimize": null,
+            "optimizer": null,
+            "remappings": [],
+            "via_ir": null
+          },
+          "description": "The settings the contract was compiled with: optimizer, EVM version, metadata hash and so on."
+        },
+        "sources": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "File path to file content, exactly as compiled.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "compiler_version",
+        "sources",
+        "contract"
+      ],
+      "title": "VerifyInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "CompilerInfo": {
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "long_version": {
+              "description": "Version with the build commit, for example `0.8.28+commit.7893614a`.",
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "language",
+            "version",
+            "long_version"
+          ],
+          "type": "object"
+        },
+        "ContractRef": {
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "source",
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "address": {
+          "description": "Checksummed address, when one was sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compiled_metadata": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "compiled_size": {
+          "description": "Size of the compiled runtime code in bytes.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "compiler": {
+          "$ref": "#/$defs/CompilerInfo"
+        },
+        "contract": {
+          "$ref": "#/$defs/ContractRef"
+        },
+        "first_difference": {
+          "description": "Offset of the first differing byte when `match_type` is `none`.",
+          "format": "uint",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "immutables": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Immutable variable id to the value found in the deployed code.",
+          "type": "object"
+        },
+        "libraries": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Library `path:Name` to the address found in the deployed code.",
+          "type": "object"
+        },
+        "match_type": {
+          "description": "`exact`, `metadata_differs` or `none`.",
+          "type": "string"
+        },
+        "network": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "onchain_code_hash": {
+          "description": "keccak256 of the code that was compared with.",
+          "type": "string"
+        },
+        "onchain_metadata": {
+          "additionalProperties": true,
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "onchain_size": {
+          "description": "Size of the code that was compared with, in bytes.",
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "verified": {
+          "description": "True for `exact` and `metadata_differs`.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "verified",
+        "match_type",
+        "contract",
+        "compiler",
+        "compiled_size",
+        "onchain_size",
+        "onchain_code_hash",
+        "immutables",
+        "libraries",
+        "summary"
+      ],
+      "title": "VerifyOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.storage.diff@1": {
+    "input": {
+      "$defs": {
+        "Layout": {
+          "description": "solc's `storageLayout` output for one contract.",
+          "properties": {
+            "storage": {
+              "items": {
+                "$ref": "#/$defs/Variable"
+              },
+              "type": "array"
+            },
+            "types": {
+              "additionalProperties": {
+                "$ref": "#/$defs/TypeInfo"
+              },
+              "default": {},
+              "type": "object"
+            }
+          },
+          "required": [
+            "storage"
+          ],
+          "type": "object"
+        },
+        "Num": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "description": "A number that solc writes as a string or as a JSON integer."
+        },
+        "TypeInfo": {
+          "properties": {
+            "base": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "encoding": {
+              "type": "string"
+            },
+            "key": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "label": {
+              "type": "string"
+            },
+            "members": {
+              "default": null,
+              "items": {
+                "$ref": "#/$defs/Variable"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "numberOfBytes": {
+              "$ref": "#/$defs/Num"
+            },
+            "value": {
+              "default": null,
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "encoding",
+            "label",
+            "numberOfBytes"
+          ],
+          "type": "object"
+        },
+        "Variable": {
+          "description": "One variable of a layout (or one member of a struct).",
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "offset": {
+              "$ref": "#/$defs/Num",
+              "description": "Byte offset inside the slot."
+            },
+            "slot": {
+              "$ref": "#/$defs/Num"
+            },
+            "type": {
+              "description": "Key into `types`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "offset",
+            "slot",
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "new": {
+          "$ref": "#/$defs/Layout",
+          "description": "Layout of the implementation you want to upgrade to."
+        },
+        "old": {
+          "$ref": "#/$defs/Layout",
+          "description": "Layout of the implementation that is live."
+        }
+      },
+      "required": [
+        "old",
+        "new"
+      ],
+      "title": "DiffInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Finding": {
+          "properties": {
+            "kind": {
+              "description": "`moved`, `type_changed`, `deleted`, `collision`, `renamed`, `struct_extended`, `gap_reuse` or `appended`.",
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "new": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Place"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "old": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Place"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "severity": {
+              "description": "`error`, `warning` or `info`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "severity",
+            "kind",
+            "message"
+          ],
+          "type": "object"
+        },
+        "Place": {
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "offset": {
+              "format": "uint64",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "slot": {
+              "description": "Slot as a decimal string.",
+              "type": "string"
+            },
+            "type": {
+              "description": "Readable type, for example `mapping(address => uint256)`.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "label",
+            "slot",
+            "offset",
+            "type"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "compatible": {
+          "description": "True if no finding is an error: existing state keeps its meaning.",
+          "type": "boolean"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "new_variables": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "old_variables": {
+          "format": "uint",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "compatible",
+        "findings",
+        "old_variables",
+        "new_variables",
+        "summary"
+      ],
+      "title": "DiffOutput",
       "type": "object"
     },
     "status": "stable",

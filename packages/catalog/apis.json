@@ -1795,8 +1795,8 @@
       ]
     },
     {
-      "id": "evm.compile",
-      "endpoint": "POST /v1/evm/compile (job)",
+      "id": "evm.source.compile",
+      "endpoint": "POST /v1/evm/source/compile (job)",
       "name": "Compile Solidity / Vyper",
       "name_vi": "Compile Solidity / Vyper",
       "chain": "evm",
@@ -1811,28 +1811,46 @@
       ],
       "llm": "none",
       "hard_to_copy": null,
-      "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credit_tier": "document",
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
-      "id": "evm.decompile",
-      "endpoint": "POST /v1/evm/decompile (job)",
+      "id": "evm.bytecode.decompile",
+      "endpoint": "POST /v1/evm/bytecode/decompile (job)",
       "name": "Decompile bytecode",
       "name_vi": "Decompile bytecode",
       "chain": "evm",
-      "io": "bytecode → Solidity pseudocode + inferred ABI",
+      "io": "bytecode → function outline, storage slots and events",
       "io_vi": "bytecode → giả mã Solidity + ABI suy ra",
       "group": "dev",
       "volume": 2,
       "compute": 3,
-      "runtime": "container",
-      "dependencies": [
-        "CT"
-      ],
+      "runtime": "worker",
+      "dependencies": [],
       "llm": "optional",
       "hard_to_copy": null,
-      "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credit_tier": "document",
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.source.verify",
@@ -1852,8 +1870,18 @@
       ],
       "llm": "none",
       "hard_to_copy": "Every solc version and compiler setting, plus RPC",
-      "credit_tier": "heavy",
-      "credits_per_call": "0.05"
+      "credit_tier": "document",
+      "credits_per_call": "0.02",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "document",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.storage.diff",
@@ -1861,19 +1889,27 @@
       "name": "Compare storage layouts",
       "name_vi": "So sánh storage layout",
       "chain": "evm",
-      "io": "old + new implementation → slot collisions",
+      "io": "old + new storage layout → slot collisions",
       "io_vi": "implementation cũ + mới → xung đột slot",
       "group": "dev",
       "volume": 1,
       "compute": 2,
-      "runtime": "container",
-      "dependencies": [
-        "CT"
-      ],
+      "runtime": "worker",
+      "dependencies": [],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.storage.slot",

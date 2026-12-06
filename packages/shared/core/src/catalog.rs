@@ -380,7 +380,7 @@ mod tests {
     #[test]
     fn jobs() {
         let c = Catalog::get();
-        assert!(c.api("evm.compile").unwrap().is_job());
+        assert!(c.api("evm.source.compile").unwrap().is_job());
         assert!(!c.api("evm.tx.decode").unwrap().is_job());
         assert!(c.api("evm.create2.salt").unwrap().is_quoted());
     }

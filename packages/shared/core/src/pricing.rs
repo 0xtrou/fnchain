@@ -72,6 +72,19 @@ pub struct Topup {
     pub usd_cents_per_thousand_credits: i64,
 }
 
+/// How long the Logs page reaches back without a benefit (`plans.json` `logs`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Logs {
+    pub base_retention_days: i64,
+}
+
+/// x402 pay-per-call pricing (`plans.json` `x402`).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct X402 {
+    /// Price of a call over x402 as a multiple of the plan credit price.
+    pub markup_multiplier: i64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum BenefitEffect {
@@ -120,6 +133,11 @@ impl BenefitEffect {
                 | BenefitEffect::CreditsMultiplier { .. }
                 | BenefitEffect::RateMultiplier { .. }
                 | BenefitEffect::Rollover { .. }
+                // retention, x402 price, SLA and the engineer: read from the account settings
+                | BenefitEffect::RetentionDays { .. }
+                | BenefitEffect::X402PlanPrice
+                | BenefitEffect::Sla { .. }
+                | BenefitEffect::Service
         )
     }
 }
@@ -245,6 +263,8 @@ struct PlansFile {
     plans: Vec<Plan>,
     topup: Topup,
     test_mode: TestMode,
+    logs: Logs,
+    x402: X402,
 }
 #[derive(Debug, Deserialize)]
 struct BenefitsFile {
@@ -262,6 +282,8 @@ pub struct Pricing {
     pub plans: Vec<Plan>,
     pub topup: Topup,
     pub test_mode: TestMode,
+    pub logs: Logs,
+    pub x402: X402,
     pub benefits: Vec<Benefit>,
     pub gacha: Gacha,
     pub promotions: Vec<Promotion>,
@@ -294,6 +316,8 @@ impl Pricing {
             plans: p.plans,
             topup: p.topup,
             test_mode: p.test_mode,
+            logs: p.logs,
+            x402: p.x402,
             benefits: b.benefits,
             gacha: g,
             promotions: pr.promotions,

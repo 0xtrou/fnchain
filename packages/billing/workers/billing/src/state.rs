@@ -61,6 +61,7 @@ pub async fn billing_state(env: &Env, account: &str) -> ApiResult<Value> {
             "guarantee": guarantee,
         },
         "free_calls": live.free_calls_json(),
+        "perks": live.perks_json(),
     }))
 }
 

@@ -21,8 +21,6 @@ const MAX_VALUES: usize = 40;
 pub const MAX_PARAMS: usize = 100;
 /// Longest search text.
 const MAX_SEARCH: usize = 200;
-/// Retention shown to clients, in days.
-pub const RETENTION_DAYS: i64 = CALL_RETENTION_MS / crate::DAY_MS;
 
 fn bad(field: &str, message: &str) -> ApiError {
     ApiError::new(&errors::INVALID_FILTER, message.to_string()).with_field(field)
@@ -433,6 +431,10 @@ impl LogQuery {
             let names = self.channels.iter().map(|c| c.as_str().to_string());
             w.in_list("channel", names);
         }
+        // Last, so the placeholders above keep their numbers. A call is readable
+        // for the `keep_days` the account had when it was made (86400000 ms = 1 day).
+        let now = w.arg(Arg::I(now_ms));
+        w.parts.push(format!("ts + keep_days * 86400000 >= {now}"));
         w
     }
 
@@ -488,10 +490,16 @@ impl LogQuery {
 
 /// One row of the account by request id, for the detail page. The account id
 /// is part of the statement, so another account's request reads as not found.
-pub fn detail_sql(account: &str, request_id: &str) -> Sql {
+pub fn detail_sql(account: &str, request_id: &str, now_ms: i64) -> Sql {
     Sql {
-        text: format!("SELECT {COLUMNS} FROM usage_call WHERE account_id = ?1 AND event_id = ?2"),
-        args: vec![Arg::S(account.to_string()), Arg::S(request_id.to_string())],
+        text: format!(
+            "SELECT {COLUMNS} FROM usage_call WHERE account_id = ?1 AND event_id = ?2 AND ts + keep_days * 86400000 >= ?3"
+        ),
+        args: vec![
+            Arg::S(account.to_string()),
+            Arg::S(request_id.to_string()),
+            Arg::I(now_ms),
+        ],
     }
 }
 
@@ -582,12 +590,26 @@ pub fn facet_json(facet: Facet, rows: &[FacetRow]) -> Value {
     Value::Array(list)
 }
 
-/// `GET /v1/logs` body.
+/// The longest window among the account's calls that are still readable. It is
+/// what the Logs page says it keeps; an account with no calls gets the base.
+pub fn retention_sql(account: &str, now_ms: i64) -> Sql {
+    Sql {
+        text: "SELECT MAX(keep_days) AS days FROM usage_call WHERE account_id = ?1 AND ts >= ?2 AND ts + keep_days * 86400000 >= ?3".to_string(),
+        args: vec![
+            Arg::S(account.to_string()),
+            Arg::I(now_ms - CALL_RETENTION_MS),
+            Arg::I(now_ms),
+        ],
+    }
+}
+
+/// `GET /v1/logs` body. `retention_days` is the account's own window.
 pub fn list_json(
     rows: &[LogRow],
     next: Option<String>,
     total: i64,
     facets: &[(Facet, Vec<FacetRow>)],
+    retention_days: i64,
 ) -> Value {
     let mut f = Map::new();
     for (facet, r) in facets {
@@ -605,7 +627,7 @@ pub fn list_json(
         "next_cursor": next,
         "total": total,
         "facets": f,
-        "retention_days": RETENTION_DAYS,
+        "retention_days": retention_days,
     })
 }
 
@@ -729,9 +751,8 @@ mod tests {
         let q = LogQuery::parse(&[]).unwrap();
         let s = q.rows_sql("acc_1", NOW);
         assert!(
-            s.text.contains(
-                "WHERE account_id = ?1 AND ts >= ?2 ORDER BY ts DESC, event_id DESC LIMIT ?3"
-            ),
+            s.text
+                .contains("WHERE account_id = ?1 AND ts >= ?2 AND ts + keep_days * 86400000 >= ?3 ORDER BY ts DESC, event_id DESC LIMIT ?4"),
             "{}",
             s.text
         );
@@ -740,6 +761,7 @@ mod tests {
             [
                 Arg::S("acc_1".into()),
                 Arg::I(NOW - CALL_RETENTION_MS),
+                Arg::I(NOW),
                 Arg::I(51)
             ]
         );
@@ -807,12 +829,13 @@ mod tests {
         let q2 = LogQuery::parse(&p(&[("limit", "2"), ("cursor", &next)])).unwrap();
         let s = q2.rows_sql("a", NOW);
         assert!(
-            s.text.contains("(ts < ?3 OR (ts = ?3 AND event_id < ?4))"),
+            s.text.contains("(ts < ?4 OR (ts = ?4 AND event_id < ?5))"),
             "{}",
             s.text
         );
-        assert_eq!(s.args[2], Arg::I(20));
-        assert_eq!(s.args[3], Arg::S("req_b".into()));
+        assert_eq!(s.args[2], Arg::I(NOW), "the window comes before the cursor");
+        assert_eq!(s.args[3], Arg::I(20));
+        assert_eq!(s.args[4], Arg::S("req_b".into()));
         for bad in [
             LogQuery::parse(&p(&[("cursor", &next), ("sort", "latency_ms")])),
             LogQuery::parse(&p(&[("cursor", &next), ("dir", "asc")])),
@@ -835,16 +858,21 @@ mod tests {
         .unwrap();
         let s = q2.rows_sql("a", NOW);
         assert!(s.text.contains(
-            "(api_id > ?3 OR (api_id = ?3 AND event_id > ?4)) ORDER BY api_id ASC, event_id ASC"
+            "(api_id > ?4 OR (api_id = ?4 AND event_id > ?5)) ORDER BY api_id ASC, event_id ASC"
         ));
-        assert_eq!(s.args[2], Arg::S("evm.tx.decode".into()));
+        assert_eq!(s.args[3], Arg::S("evm.tx.decode".into()));
     }
 
     #[test]
     fn detail_statement_is_scoped_to_the_account() {
-        let s = detail_sql("acc_1", "req_1");
-        assert!(s.text.ends_with("WHERE account_id = ?1 AND event_id = ?2"));
-        assert_eq!(s.args, [Arg::S("acc_1".into()), Arg::S("req_1".into())]);
+        let s = detail_sql("acc_1", "req_1", NOW);
+        assert!(s.text.ends_with(
+            "WHERE account_id = ?1 AND event_id = ?2 AND ts + keep_days * 86400000 >= ?3"
+        ));
+        assert_eq!(
+            s.args,
+            [Arg::S("acc_1".into()), Arg::S("req_1".into()), Arg::I(NOW)]
+        );
     }
 
     #[test]
@@ -870,7 +898,7 @@ mod tests {
                 },
             ],
         )];
-        let body = list_json(std::slice::from_ref(&r), None, 10, &facets);
+        let body = list_json(std::slice::from_ref(&r), None, 10, &facets, 30);
         assert_eq!(body["rows"][0]["credits"], "0.001");
         assert_eq!(body["rows"][0]["has_exchange"], true);
         assert_eq!(

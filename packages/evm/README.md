@@ -49,3 +49,23 @@ SNAPFZZ_RECORD_VECTORS=1 cargo test -p snapfzz-evm-core --test onchain -- --noca
 ```
 
 Without `anvil` and `forge` (or `SNAPFZZ_FOUNDRY_BIN` pointing at their directory) the test prints `SKIPPED` and passes. The golden vectors keep the recorded node answers, so `cargo test` and the release gate run offline.
+## Containers on the VPS
+
+`evm.source.compile` and `evm.source.verify` need real compilers, which do not fit in a Worker. They run in `containers/toolchain/` (a Rust server plus pinned solc and Vyper builds, each checked against a SHA-256 when the image is built) on the founder's VPS with Docker, not on Cloudflare Containers (those need the Workers Paid plan). The `snapfzz-evm-chain` Worker calls the container over HTTPS and signs every request with the internal HMAC (`X-Snapfzz-Internal`, secret `INTERNAL_SECRET`). The container refuses unsigned or stale calls with 401; only `GET /health` is open and it says nothing but `ok`.
+
+Deploy (on the VPS, from a checkout of the repository):
+
+1. Build: `docker compose -f packages/evm/containers/docker-compose.yml build`. The compilers are downloaded and verified in this step, never at request time.
+2. Put `INTERNAL_SECRET=<same value as the Workers>` in a root-only env file, then `docker compose -f packages/evm/containers/docker-compose.yml --env-file <file> up -d`. The service binds to `127.0.0.1:8081` only.
+3. Add a Caddy site block and reload Caddy:
+   ```
+   containers.snapfzz.com {
+       reverse_proxy 127.0.0.1:8081
+   }
+   ```
+   Point the DNS record of `containers.snapfzz.com` at the VPS.
+4. Worker: the var `EVM_CONTAINERS_ORIGIN` (`https://containers.snapfzz.com`, set in `deploy/production.json`) and the existing secret `INTERNAL_SECRET` on `snapfzz-evm-chain`. `RPC_<NETWORK>` secrets are needed by `evm.source.verify` when it fetches code by address.
+
+`evm.bytecode.decompile` and `evm.storage.diff` are pure and run inside the Worker.
+
+Tests that use the container code: `cargo test -p snapfzz-evm-core` runs the golden vectors offline. The anvil tests (`packages/evm/core/tests/onchain_toolchain.rs`, run with `--test onchain_toolchain`) need `anvil` and the pinned compilers (`cargo run -p snapfzz-evm-toolchain -- install <dir>`, `COMPILERS_DIR=<dir>`); they print `SKIPPED` when a tool is missing. `SNAPFZZ_RECORD_VECTORS=1` re-records the vectors.

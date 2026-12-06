@@ -24,6 +24,7 @@ pub struct Finished<'a> {
     pub channel: Channel,
     pub colo: &'a str,
     pub exchange: Option<Exchange>,
+    pub retention_days: i64,
 }
 
 /// What went over the wire, before redaction.
@@ -80,6 +81,7 @@ pub fn raw_event(f: &Finished<'_>) -> RawEvent {
         colo: f.colo.to_string(),
         latency_ms: (f.now_ms - f.started_ms).max(0),
         exchange: f.exchange.clone(),
+        retention_days: f.retention_days,
     }
     .fit_queue()
 }
@@ -102,6 +104,7 @@ mod tests {
     #[test]
     fn event_matches_the_response() {
         let e = raw_event(&Finished {
+            retention_days: 30,
             request_id: "req_1",
             started_ms: 1_000,
             now_ms: 1_042,
@@ -203,6 +206,7 @@ mod tests {
             response_body: &serde_json::json!({}),
         });
         let e = raw_event(&Finished {
+            retention_days: 30,
             request_id: "req_1",
             started_ms: 1,
             now_ms: 2,
@@ -227,6 +231,7 @@ mod tests {
     #[test]
     fn an_event_that_is_still_too_large_loses_headers_then_exchange() {
         let mut e = raw_event(&Finished {
+            retention_days: 30,
             request_id: "req_1",
             started_ms: 1,
             now_ms: 2,

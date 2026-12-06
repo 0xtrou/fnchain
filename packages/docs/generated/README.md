@@ -6,7 +6,7 @@ Everything in this folder is generated from code. The release gate runs `bun run
 
 | File | Source |
 |---|---|
-| [`errors/`](errors/README.md), `errors.json` | `errors!` registries (122 codes) |
-| [`apis/`](apis/README.md), `openapi.json`, `llms.txt`, `mcp.json` | each domain's API engine (19 live APIs, 19 live versions) + catalog |
+| [`errors/`](errors/README.md), `errors.json` | `errors!` registries (130 codes) |
+| [`apis/`](apis/README.md), `openapi.json`, `llms.txt`, `mcp.json` | each domain's API engine (23 live APIs, 23 live versions) + catalog |
 | [`pricing.md`](pricing.md) | `packages/pricing/*.json` |
 | `../versions.lock.json` | released schemas per major; minor and patch must stay backward compatible |
