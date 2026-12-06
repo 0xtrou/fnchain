@@ -1213,6 +1213,66 @@
       "type": "invalid_input"
     },
     {
+      "code": "evm.invalid_source",
+      "description": "The source is empty, larger than 512 KiB, has braces that do not match, or holds no contract, interface or library.",
+      "docs": "https://snapfzz.com/docs/errors/evm.invalid_source",
+      "fix": "Send the Solidity source text of one or more files, with each contract body in braces. Imports are not followed: paste the files you want drawn or documented.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Solidity source could not be read",
+      "type": "invalid_input"
+    },
+    {
+      "code": "evm.invalid_natspec",
+      "description": "`userdoc` and `devdoc` must be the JSON objects solc writes: `methods`, `events`, `errors` and `stateVariables` are objects keyed by signature or name.",
+      "docs": "https://snapfzz.com/docs/errors/evm.invalid_natspec",
+      "fix": "Send the `userdoc` and `devdoc` objects from solc's output unchanged.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "NatSpec JSON is not valid",
+      "type": "invalid_input"
+    },
+    {
+      "code": "evm.invalid_bls_point",
+      "description": "A BLS12-381 public key (48 bytes) or signature (96 bytes) is not a compressed point on the curve in the prime-order subgroup, or a public key is the point at infinity.",
+      "docs": "https://snapfzz.com/docs/errors/evm.invalid_bls_point",
+      "fix": "Send the compressed encoding exactly as Ethereum clients produce it: 48-byte public keys and 96-byte signatures as 0x hex, with the compression flag set.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "BLS key or signature is not a valid point",
+      "type": "invalid_input"
+    },
+    {
+      "code": "evm.vm_limit_exceeded",
+      "description": "The call asks for more than one request may use: gas above 30,000,000, code above 49,152 bytes, calldata above 128 KiB, more than 64 accounts or 4,096 storage slots.",
+      "docs": "https://snapfzz.com/docs/errors/evm.vm_limit_exceeded",
+      "fix": "Send less state: only the accounts and slots the call reads, and a lower gas limit. The `field` property names the limit.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "EVM call is over a limit",
+      "type": "invalid_input"
+    },
+    {
+      "code": "evm.vm_invalid_transaction",
+      "description": "The EVM refused the call before running any code: the gas limit does not cover the intrinsic gas of the calldata, the caller cannot pay `value`, the nonce does not match, or the init code is too large for the hardfork.",
+      "docs": "https://snapfzz.com/docs/errors/evm.vm_invalid_transaction",
+      "fix": "Raise `gas_limit`, give the caller (`from`) a balance in `state`, or shorten the code and calldata. The message says which rule failed.",
+      "owner": "evm",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "EVM call cannot start",
+      "type": "invalid_input"
+    },
+    {
       "code": "feedback.invalid_token",
       "description": "The token in the feedback URL is malformed, was not issued by us, or was altered.",
       "docs": "https://snapfzz.com/docs/errors/feedback.invalid_token",

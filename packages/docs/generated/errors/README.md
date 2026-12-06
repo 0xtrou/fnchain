@@ -122,6 +122,11 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
 | [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
 | [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`evm.invalid_source`](evm.invalid_source.md) | `invalid_input` | 400 | no | Solidity source could not be read |
+| [`evm.invalid_natspec`](evm.invalid_natspec.md) | `invalid_input` | 400 | no | NatSpec JSON is not valid |
+| [`evm.invalid_bls_point`](evm.invalid_bls_point.md) | `invalid_input` | 400 | no | BLS key or signature is not a valid point |
+| [`evm.vm_limit_exceeded`](evm.vm_limit_exceeded.md) | `invalid_input` | 400 | no | EVM call is over a limit |
+| [`evm.vm_invalid_transaction`](evm.vm_invalid_transaction.md) | `invalid_input` | 400 | no | EVM call cannot start |
 | [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
 | [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
 | [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |

@@ -9,7 +9,13 @@
 | [`evm.calldata.encode`](evm.calldata.encode/README.md) | `POST /v1/evm/calldata/encode` | [v1](evm.calldata.encode/v1.md) stable | 1.0.0 |
 | [`evm.codec.rlp-ssz`](evm.codec.rlp-ssz/README.md) | `POST /v1/evm/codec/rlp, /v1/evm/codec/ssz` | [v1](evm.codec.rlp-ssz/v1.md) stable | 1.0.0 |
 | [`evm.sig.verify`](evm.sig.verify/README.md) | `POST /v1/evm/sig/verify` | [v1](evm.sig.verify/v1.md) stable | 1.0.0 |
+| [`evm.bls.aggregate`](evm.bls.aggregate/README.md) | `POST /v1/evm/bls/aggregate` | [v1](evm.bls.aggregate/v1.md) stable | 1.0.0 |
 | [`evm.amm.quote`](evm.amm.quote/README.md) | `POST /v1/evm/amm/quote` | [v1](evm.amm.quote/v1.md) beta | 1.0.0 |
+| [`evm.route.split`](evm.route.split/README.md) | `POST /v1/evm/route/split` | [v1](evm.route.split/v1.md) stable | 1.0.0 |
 | [`evm.liquidation.price`](evm.liquidation.price/README.md) | `POST /v1/evm/liquidation/price` | [v1](evm.liquidation.price/v1.md) beta | 1.0.0 |
+| [`evm.contract.diagram`](evm.contract.diagram/README.md) | `POST /v1/evm/contract/diagram` | [v1](evm.contract.diagram/v1.md) stable | 1.0.0 |
+| [`evm.abi.sdk`](evm.abi.sdk/README.md) | `POST /v1/evm/abi/sdk` | [v1](evm.abi.sdk/v1.md) stable | 1.0.0 |
+| [`evm.natspec.docs`](evm.natspec.docs/README.md) | `POST /v1/evm/natspec/docs` | [v1](evm.natspec.docs/v1.md) stable | 1.0.0 |
 | [`evm.storage.slot`](evm.storage.slot/README.md) | `POST /v1/evm/storage/slot` | [v1](evm.storage.slot/v1.md) stable | 1.0.0 |
+| [`evm.vm.execute`](evm.vm.execute/README.md) | `POST /v1/evm/vm/execute` | [v1](evm.vm.execute/v1.md) stable | 1.0.0 |
 | [`evm.uniswap-v4.hook-salt`](evm.uniswap-v4.hook-salt/README.md) | `POST /v1/evm/uniswap-v4/hook-salt` | [v1](evm.uniswap-v4.hook-salt/v1.md) stable | 1.0.0 |

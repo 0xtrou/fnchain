@@ -1,4 +1,102 @@
 {
+  "evm.abi.sdk@1": {
+    "input": {
+      "$defs": {
+        "Language": {
+          "oneOf": [
+            {
+              "const": "typescript",
+              "description": "A single `.ts` file for viem 2.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "The contract ABI: a JSON array of fragments, an artifact object with an `abi` array, or either as a JSON string."
+        },
+        "language": {
+          "$ref": "#/$defs/Language",
+          "default": "typescript",
+          "description": "Output language. Only `typescript` today."
+        },
+        "name": {
+          "default": null,
+          "description": "Contract name for the generated identifiers: letters, digits and underscores, up to 64. Default `Contract`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "abi"
+      ],
+      "title": "SdkInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Language": {
+          "oneOf": [
+            {
+              "const": "typescript",
+              "description": "A single `.ts` file for viem 2.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "code": {
+          "description": "The generated source.",
+          "type": "string"
+        },
+        "errors": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "events": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "file_name": {
+          "description": "Suggested file name, for example `Erc20.ts`.",
+          "type": "string"
+        },
+        "functions": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "language": {
+          "$ref": "#/$defs/Language"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "language",
+        "file_name",
+        "code",
+        "functions",
+        "events",
+        "errors",
+        "summary"
+      ],
+      "title": "SdkOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.amm.quote@1": {
     "input": {
       "$defs": {
@@ -99,6 +197,107 @@
       "type": "object"
     },
     "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.bls.aggregate@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "dst": {
+          "description": "Domain separation tag, up to 255 characters. Default is Ethereum's `BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "message": {
+          "description": "One message every signer signed (0x hex, up to 64 KiB): FastAggregateVerify. Needs `public_keys`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "messages": {
+          "description": "One message per public key, in order: AggregateVerify. Needs `public_keys` of the same length.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "public_keys": {
+          "description": "Public keys of the signers: 48-byte compressed G1 points as 0x hex. With `public_keys` and a message the aggregate is verified.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "signatures": {
+          "description": "Signatures to add up: 96-byte compressed G2 points as 0x hex. 1 to 512.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "signatures"
+      ],
+      "title": "AggregateInput",
+      "type": "object"
+    },
+    "output": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "aggregate_public_key": {
+          "description": "Sum of the public keys, 48 bytes of 0x hex. Only when `public_keys` was sent.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "aggregate_signature": {
+          "description": "Sum of the signatures, 96 bytes of 0x hex.",
+          "type": "string"
+        },
+        "scheme": {
+          "description": "`fast_aggregate_verify` (one message) or `aggregate_verify` (one message per key). Only when verified.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "signature_count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "valid": {
+          "description": "Whether the aggregate signature is valid for the keys and message(s). Only when a message was sent.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "aggregate_signature",
+        "signature_count",
+        "summary"
+      ],
+      "title": "AggregateOutput",
+      "type": "object"
+    },
+    "status": "stable",
     "version": "1.0.0"
   },
   "evm.calldata.encode@1": {
@@ -234,6 +433,126 @@
     "status": "stable",
     "version": "1.0.0"
   },
+  "evm.contract.diagram@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "abi": {
+          "description": "JSON ABI: an array of fragments, an artifact object with an `abi` array, or either as a JSON string. Send this or `source`."
+        },
+        "members": {
+          "default": true,
+          "description": "Show functions, events, errors and state variables. Default true. False draws only the classes and their inheritance.",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Class name for an ABI. Default `Contract`. Ignored for source.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Solidity source text, up to 512 KiB. Send this or `abi`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "DiagramInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "ContractInfo": {
+          "properties": {
+            "bases": {
+              "description": "Direct base contracts and interfaces, as written.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "errors": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "events": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "functions": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "is_abstract": {
+              "type": "boolean"
+            },
+            "kind": {
+              "description": "`contract`, `interface` or `library`.",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            },
+            "variables": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "name",
+            "kind",
+            "is_abstract",
+            "bases",
+            "functions",
+            "events",
+            "errors",
+            "variables"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "call_graph": {
+          "description": "Mermaid `flowchart` of calls between functions of the same contract family. Only for source, and only when a function calls another.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "class_diagram": {
+          "description": "Mermaid `classDiagram` text.",
+          "type": "string"
+        },
+        "contracts": {
+          "items": {
+            "$ref": "#/$defs/ContractInfo"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "class_diagram",
+        "contracts",
+        "summary"
+      ],
+      "title": "DiagramOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
   "evm.liquidation.price@1": {
     "input": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -316,6 +635,272 @@
       "type": "object"
     },
     "status": "beta",
+    "version": "1.0.0"
+  },
+  "evm.natspec.docs@1": {
+    "input": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "devdoc": {
+          "description": "The `devdoc` object of solc's output."
+        },
+        "name": {
+          "description": "Contract name for the page title when sending `userdoc` or `devdoc`. Default `Contract`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "source": {
+          "description": "Solidity source text, up to 512 KiB. Send this, or `userdoc` and `devdoc`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "userdoc": {
+          "description": "The `userdoc` object of solc's output."
+        }
+      },
+      "title": "NatspecInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "DocContract": {
+          "properties": {
+            "errors": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "events": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "functions": {
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "functions",
+            "events",
+            "errors"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "contracts": {
+          "items": {
+            "$ref": "#/$defs/DocContract"
+          },
+          "type": "array"
+        },
+        "markdown": {
+          "description": "One Markdown page: a section per contract.",
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "undocumented": {
+          "description": "Public or external functions with no NatSpec text, as `Contract.name`. Only for source.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "markdown",
+        "contracts",
+        "undocumented",
+        "summary"
+      ],
+      "title": "NatspecOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.route.split@1": {
+    "input": {
+      "$defs": {
+        "Model": {
+          "oneOf": [
+            {
+              "const": "constant_product",
+              "description": "x * y = k with a proportional fee on the input (Uniswap v2, Sushiswap and forks).",
+              "type": "string"
+            }
+          ]
+        },
+        "PoolInput": {
+          "additionalProperties": false,
+          "properties": {
+            "fee_bps": {
+              "description": "Pool fee in basis points of the input. Default 30 (0.3%).",
+              "format": "uint32",
+              "minimum": 0,
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "id": {
+              "description": "Your label for the pool, returned with its share. Optional.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "model": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Model"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Pool model. Default `constant_product` (Uniswap v2 style)."
+            },
+            "reserve_in": {
+              "description": "Reserve of the token you pay with, in its smallest unit.",
+              "type": "string"
+            },
+            "reserve_out": {
+              "description": "Reserve of the token you receive, in its smallest unit.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "reserve_in",
+            "reserve_out"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "amount_in": {
+          "description": "Exact amount to sell, in the smallest unit of the input token.",
+          "type": "string"
+        },
+        "pools": {
+          "description": "Between 1 and 32 pools for the same token pair and direction.",
+          "items": {
+            "$ref": "#/$defs/PoolInput"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "amount_in",
+        "pools"
+      ],
+      "title": "SplitInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "Allocation": {
+          "properties": {
+            "amount_in": {
+              "type": "string"
+            },
+            "amount_out": {
+              "type": "string"
+            },
+            "fee_amount": {
+              "description": "Part of `amount_in` kept as fee, rounded down.",
+              "type": "string"
+            },
+            "id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pool": {
+              "description": "Position of the pool in the request.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
+            },
+            "share_bps": {
+              "description": "Share of the total input, in basis points, rounded down.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "pool",
+            "amount_in",
+            "amount_out",
+            "fee_amount",
+            "share_bps"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "amount_in": {
+          "type": "string"
+        },
+        "amount_out": {
+          "description": "Total output of the split.",
+          "type": "string"
+        },
+        "best_single_out": {
+          "description": "Output of that pool alone.",
+          "type": "string"
+        },
+        "best_single_pool": {
+          "description": "Position of the best single pool for the whole amount.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "gain": {
+          "description": "`amount_out` minus `best_single_out`. Never negative.",
+          "type": "string"
+        },
+        "splits": {
+          "description": "Pools that receive part of the trade, in request order.",
+          "items": {
+            "$ref": "#/$defs/Allocation"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount_in",
+        "amount_out",
+        "splits",
+        "best_single_pool",
+        "best_single_out",
+        "gain",
+        "summary"
+      ],
+      "title": "SplitOutput",
+      "type": "object"
+    },
+    "status": "stable",
     "version": "1.0.0"
   },
   "evm.sig.verify@1": {
@@ -1165,6 +1750,391 @@
         "summary"
       ],
       "title": "SaltOutput",
+      "type": "object"
+    },
+    "status": "stable",
+    "version": "1.0.0"
+  },
+  "evm.vm.execute@1": {
+    "input": {
+      "$defs": {
+        "AccountInput": {
+          "additionalProperties": false,
+          "properties": {
+            "balance": {
+              "description": "Balance in wei. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "code": {
+              "description": "Runtime code as 0x hex. Default none.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce": {
+              "description": "Nonce. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "storage": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Storage: slot to value, each an integer string or 0x hex.",
+              "type": [
+                "object",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "BlockInput": {
+          "additionalProperties": false,
+          "properties": {
+            "basefee": {
+              "description": "Base fee in wei. Default 0.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "chain_id": {
+              "description": "Chain id. Default 1.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coinbase": {
+              "description": "Block beneficiary address. Default the zero address.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "gas_limit": {
+              "description": "Block gas limit. Default 30000000.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "number": {
+              "description": "Block number. Default 20000000.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "prevrandao": {
+              "description": "PREVRANDAO as 32 bytes of 0x hex. Default zero.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "timestamp": {
+              "description": "Block timestamp in seconds. Default 1700000000.",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "type": "object"
+        },
+        "Hardfork": {
+          "enum": [
+            "london",
+            "paris",
+            "shanghai",
+            "cancun",
+            "prague",
+            "osaka"
+          ],
+          "type": "string"
+        },
+        "Mode": {
+          "oneOf": [
+            {
+              "const": "call",
+              "description": "Call the contract at `to`. Its code is `code`, or the code of `to` in `state`.",
+              "type": "string"
+            },
+            {
+              "const": "create",
+              "description": "Deploy: run `code` as init code, with `calldata` appended as constructor arguments.",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "properties": {
+        "block": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BlockInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Block environment."
+        },
+        "calldata": {
+          "description": "Calldata as 0x hex, up to 128 KiB. Default empty. In `create` mode it is appended to `code`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "code": {
+          "description": "Bytecode as 0x hex, up to 49,152 bytes. In `call` mode it is installed at `to`, replacing any code `state` has there. In `create` mode it is the init code.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "from": {
+          "description": "Caller. Default `0x0000000000000000000000000000000000001000`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_limit": {
+          "description": "Gas limit, at most 30,000,000. Default 30,000,000.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hardfork": {
+          "$ref": "#/$defs/Hardfork",
+          "default": "prague",
+          "description": "Rules to run under. Default `prague`."
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode",
+          "default": "call",
+          "description": "`call` (default) or `create`."
+        },
+        "state": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AccountInput"
+          },
+          "description": "Starting state: address to account. Up to 64 accounts and 4,096 storage slots. Anything not listed is empty.",
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "to": {
+          "description": "Callee in `call` mode. Default `0x0000000000000000000000000000000000002000`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "value": {
+          "description": "Wei sent with the call. The caller needs the balance. Default 0.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "title": "VmInput",
+      "type": "object"
+    },
+    "output": {
+      "$defs": {
+        "AccountChange": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "balance_after": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "balance_before": {
+              "description": "Balance in wei before and after, when it changed.",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "code_after": {
+              "description": "Runtime code after the call, when it changed (a deployment).",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "created": {
+              "description": "True when the account was created by this call.",
+              "type": "boolean"
+            },
+            "nonce_after": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "nonce_before": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "selfdestructed": {
+              "description": "True when the account was destroyed by SELFDESTRUCT in the same transaction that created it.",
+              "type": "boolean"
+            },
+            "storage": {
+              "description": "Storage slots whose value changed, in slot order.",
+              "items": {
+                "$ref": "#/$defs/SlotChange"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "address",
+            "created",
+            "selfdestructed",
+            "storage"
+          ],
+          "type": "object"
+        },
+        "LogOutput": {
+          "properties": {
+            "address": {
+              "type": "string"
+            },
+            "data": {
+              "type": "string"
+            },
+            "topics": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "address",
+            "topics",
+            "data"
+          ],
+          "type": "object"
+        },
+        "SlotChange": {
+          "properties": {
+            "after": {
+              "description": "Value after the call, 32 bytes of 0x hex.",
+              "type": "string"
+            },
+            "before": {
+              "description": "Value before the call, 32 bytes of 0x hex.",
+              "type": "string"
+            },
+            "slot": {
+              "description": "Slot, 32 bytes of 0x hex.",
+              "type": "string"
+            }
+          },
+          "required": [
+            "slot",
+            "before",
+            "after"
+          ],
+          "type": "object"
+        }
+      },
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "created_address": {
+          "description": "Address of the new contract in `create` mode.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gas_refunded": {
+          "description": "Refund applied to `gas_used`.",
+          "type": "string"
+        },
+        "gas_used": {
+          "description": "Gas used by the transaction, intrinsic gas included, after refunds.",
+          "type": "string"
+        },
+        "halt_reason": {
+          "description": "Why execution halted, for example `OutOfGas`, `InvalidFEOpcode` or `StackUnderflow`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "logs": {
+          "description": "Logs emitted, in order. Empty after a revert or halt.",
+          "items": {
+            "$ref": "#/$defs/LogOutput"
+          },
+          "type": "array"
+        },
+        "output": {
+          "description": "Return data, or revert data, as 0x hex. In `create` mode on success it is the deployed runtime code.",
+          "type": "string"
+        },
+        "revert_reason": {
+          "description": "Decoded `Error(string)` or `Panic(uint256)` message of a revert. Custom errors are left in `output`.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state_changes": {
+          "description": "Accounts that changed, sorted by address. Empty after a revert or halt, apart from the caller's gas and nonce.",
+          "items": {
+            "$ref": "#/$defs/AccountChange"
+          },
+          "type": "array"
+        },
+        "status": {
+          "description": "`success`, `revert` or `halt`.",
+          "type": "string"
+        },
+        "success": {
+          "type": "boolean"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "success",
+        "output",
+        "gas_used",
+        "gas_refunded",
+        "logs",
+        "state_changes",
+        "summary"
+      ],
+      "title": "VmOutput",
       "type": "object"
     },
     "status": "stable",

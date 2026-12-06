@@ -915,7 +915,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.proof.verify",
@@ -1001,7 +1011,17 @@
       "llm": "none",
       "hard_to_copy": "Optimization across many pool types; a small mistake costs the customer money",
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.amm.quote",
@@ -1424,8 +1444,8 @@
       "name": "Contract to diagram",
       "name_vi": "Contract → sơ đồ",
       "chain": "evm",
-      "io": "source → SVG of inheritance, call graph, storage",
-      "io_vi": "source → SVG kế thừa, call graph, storage",
+      "io": "Solidity source or ABI → Mermaid class diagram and call graph",
+      "io_vi": "Solidity source hoặc ABI → sơ đồ Mermaid (lớp, call graph)",
       "group": "viz",
       "volume": 1,
       "compute": 2,
@@ -1434,7 +1454,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "multi.nft.preview",
@@ -1654,8 +1684,8 @@
       "name": "ABI to SDK",
       "name_vi": "ABI → SDK",
       "chain": "evm",
-      "io": "ABI → typed TypeScript, Python, Go, Rust client",
-      "io_vi": "ABI → client TypeScript, Python, Go, Rust có type",
+      "io": "ABI → typed TypeScript client (viem)",
+      "io_vi": "ABI → client TypeScript có type (viem)",
       "group": "dev",
       "volume": 2,
       "compute": 2,
@@ -1664,7 +1694,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.abi.openapi",
@@ -1702,7 +1742,17 @@
       "llm": "optional",
       "hard_to_copy": null,
       "credit_tier": "instant",
-      "credits_per_call": "0.001"
+      "credits_per_call": "0.001",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "instant",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "evm.compile",
@@ -1936,8 +1986,8 @@
       "name": "EVM as a function",
       "name_vi": "EVM như một hàm",
       "chain": "evm",
-      "io": "bytecode + calldata + state → result, trace, gas (revm WASM)",
-      "io_vi": "bytecode + calldata + state → kết quả, trace, gas (revm WASM)",
+      "io": "bytecode + calldata + state → output, gas, logs, state changes (revm)",
+      "io_vi": "bytecode + calldata + state → output, gas, log, thay đổi state (revm)",
       "group": "sim",
       "volume": 3,
       "compute": 2,
@@ -1946,7 +1996,17 @@
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "light",
-      "credits_per_call": "0.005"
+      "credits_per_call": "0.005",
+      "versions": [
+        {
+          "major": 1,
+          "status": "stable",
+          "credit_tier": "light",
+          "released_at": "2026-12-06",
+          "deprecated_at": null,
+          "sunset_at": null
+        }
+      ]
     },
     {
       "id": "solana.vm.execute",
