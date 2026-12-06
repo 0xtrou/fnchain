@@ -1,4 +1,4 @@
-# MEM-047 · Turnstile on sign-in: what was checked in Cloudflare's docs, and the choices that follow
+# MEM-048 · Turnstile on sign-in: what was checked in Cloudflare's docs, and the choices that follow
 
 - Date: 2026-12-06. Source: developers.cloudflare.com/turnstile (server-side validation, client-side rendering, content security policy, testing), read the same day. Related: ADR-033, DEC-049, ADR-020.
 

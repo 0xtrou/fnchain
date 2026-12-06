@@ -145,7 +145,7 @@ pub async fn verify<T: Transport>(
         ));
     }
     let host = reply.hostname.unwrap_or_default().to_ascii_lowercase();
-    if host.is_empty() || !cfg.hostnames.iter().any(|h| *h == host) {
+    if host.is_empty() || !cfg.hostnames.contains(&host) {
         return Err(failed("The security check is not valid for this site."));
     }
     if let Some(want) = cfg.action
@@ -258,7 +258,11 @@ mod tests {
 
     #[test]
     fn a_bad_secret_is_our_fault_and_still_refused() {
-        for c in ["invalid-input-secret", "missing-input-secret", "bad-request"] {
+        for c in [
+            "invalid-input-secret",
+            "missing-input-secret",
+            "bad-request",
+        ] {
             let m = Mock::ok(&format!(r#"{{"success":false,"error-codes":["{c}"]}}"#));
             assert_eq!(run(&m, Some("t"), None).unwrap_err().code(), "internal");
         }
