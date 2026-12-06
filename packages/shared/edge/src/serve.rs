@@ -12,6 +12,7 @@
 //! `X-Snapfzz-Api-Version` (the major). The Worker answers with the output and
 //! `X-Api-Version: <id>@<semver>`.
 
+use crate::rpc::Resolver;
 use crate::{internal, log, now_ms, request_id};
 use futures::future::LocalBoxFuture;
 use serde_json::{Value, json};
@@ -26,9 +27,10 @@ pub const TOOLS_ORIGIN_VAR: &str = "EVM_CONTAINERS_ORIGIN";
 pub const API_ID: &str = "X-Snapfzz-Api-Id";
 pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
 
-/// Node access from a Worker: `RPC_<NETWORK>` holds the node URL, with the
-/// network upper-cased and `:` as `_` (`evm:1` → `RPC_EVM_1`). `bundler:evm:1`
-/// reads `BUNDLER_EVM_1` the same way.
+/// Node access from a Worker. `RPC_<NETWORK>` holds the node URL, with the network upper-cased and `:` as
+/// `_` (`evm:1` is `RPC_EVM_1`); `bundler:evm:1` reads `BUNDLER_EVM_1` the same way. A network without a
+/// secret is served by the public directory with failover (DEC-064, ADR-042), so a missing secret breaks
+/// no API; a bundler has no public fallback.
 pub struct EdgeRpc {
     env: Env,
 }
@@ -50,39 +52,16 @@ impl Rpc for EdgeRpc {
     ) -> LocalBoxFuture<'static, Result<Value, ApiError>> {
         // Only a listed network becomes the name of a secret (L8): its node
         // (`RPC_*`) or, with the `bundler:` prefix, its ERC-4337 bundler (`BUNDLER_*`).
-        let url = match port_var(&network) {
-            Some(var) => crate::secret(&self.env, &var),
-            None => Err(ApiError::invalid(
-                "network",
-                "This network is not supported.",
-            )),
+        let Some(var) = port_var(&network) else {
+            return Box::pin(async {
+                Err(ApiError::invalid(
+                    "network",
+                    "This network is not supported.",
+                ))
+            });
         };
-        Box::pin(async move {
-            let url = match url {
-                Ok(u) => u,
-                Err(e) if e.code() == codes::INVALID_INPUT.code => return Err(e),
-                Err(_) => {
-                    return Err(ApiError::upstream(format!(
-                        "no node configured for {network}"
-                    )));
-                }
-            };
-            let body = json!({ "jsonrpc": "2.0", "id": 1, "method": method, "params": params })
-                .to_string();
-            let headers = [("content-type", "application/json".to_string())];
-            let (status, text) = crate::https(Method::Post, &url, &headers, Some(body)).await?;
-            if !(200..300).contains(&status) {
-                return Err(ApiError::upstream(format!(
-                    "{network} node answered {status}"
-                )));
-            }
-            let v: Value = serde_json::from_str(&text)
-                .map_err(|_| ApiError::upstream("node sent invalid JSON"))?;
-            match v.get("error") {
-                Some(e) => Err(ApiError::upstream(format!("{network} {method}: {e}"))),
-                None => Ok(v.get("result").cloned().unwrap_or(Value::Null)),
-            }
-        })
+        let secret = crate::secret(&self.env, &var).ok();
+        Resolver::edge().call(network, method, params, secret)
     }
 }
 
