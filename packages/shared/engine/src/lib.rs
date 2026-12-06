@@ -15,10 +15,12 @@
 
 mod api;
 mod ctx;
+mod job;
 mod verify;
 
 pub use api::{Api, ApiBuilder};
 pub use ctx::{Ctx, NoRpc, Recorded, Rpc};
+pub use job::{Chunks, JobIo, JobPlan, MemFile, MemIo, Output};
 pub use verify::{VectorFailure, verify_vectors};
 
 use serde_json::Value;
@@ -90,6 +92,13 @@ impl Engine {
             }
             None => return Err(ApiError::of(&codes::API_NOT_AVAILABLE)),
         };
+        // A job API runs in the queue consumer, never inside a request.
+        if api.is_job() {
+            return Err(ApiError::new(
+                &codes::API_NOT_AVAILABLE,
+                format!("{id} runs as an asynchronous job."),
+            ));
+        }
         let out = api.call(input, ctx).await?;
         Ok((out, api))
     }
