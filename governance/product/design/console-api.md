@@ -233,5 +233,26 @@ type X402Settlement = { id: string; payer: string; chain: string; asset: string;
 
 Each event moves the account's lead in the CRM pipeline: New signup, Key created, First API call, Paid, Cancelled.
 
+**Security admin API** (ADR-033, `snapfzz-security-security`, reached through the gateway at `api.…/v1/admin/security/*`). Auth is the same `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`. It is compared in constant time, and a Worker without the secret refuses every call (`security.admin_unauthorized`, 401). Unlike the routes above, these routes write. Every change rebuilds the ban snapshot in KV and answers with `snapshot` (`{built_at, counts, settings}`). Lists are paged by `cursor` (`limit` defaults to 50, at most 200).
+
+| Method and path | Response |
+|---|---|
+| `GET /v1/admin/security/bans?kind=&cursor=&limit=` | `200 { "bans": [SecurityBan], "next_cursor": "…" \| null }`, oldest first |
+| `POST /v1/admin/security/bans` | Body `{ "kind": "ip" \| "fp" \| "email" \| "email_domain" \| "account", "value": "…", "note"?: "…", "created_by": "…" }`. `201 { "ban": SecurityBan, "snapshot": {…} }`; `200` with the existing ban when `(kind, value)` is already banned. A bad value is `invalid_request`. |
+| `DELETE /v1/admin/security/bans/{id}?removed_by=` | `200 { "removed": "ban_…", "snapshot": {…} }`; unknown id `security.ban_not_found` (404) |
+| `GET /v1/admin/security/events?since=<ms>&ip=&fp=&signature=&cursor=&limit=` | `200 { "events": [SecurityEventRow], "next_cursor": "…" \| null }`, oldest first; at most one of `ip`, `fp`, `signature` |
+| `GET /v1/admin/security/settings` | `200 { "hard_ban": bool, "auto_watch": bool, "updated_by": "…" \| null, "updated_at": ms }` |
+| `PUT /v1/admin/security/settings` | Body `{ "hard_ban"?: bool, "auto_watch"?: bool, "updated_by": "…" }`. `200` with the settings and `snapshot` |
+| `POST /v1/admin/security/snapshot` | Rebuilds the snapshot from D1. `200 { "built_at", "counts", "settings" }` |
+
+```ts
+type SecurityBan = { id: string; kind: string; value: string; note: string | null; created_by: string; created_at: number /* ms */ };
+type SecurityEventRow = { id: string; created_at: number; surface: "api" | "mcp" | "auth" | "billing" | "usage" | "status" | "web";
+  kind: "severe" | "burst"; signature_id: string; signature_label: string; ip: string | null; fp: string | null;
+  browser_like: boolean; ban_candidate: boolean; cross_site: boolean; status: number; method: string;
+  path: string /* secrets redacted */; network: object; components: object; headers: object /* redacted */ };
+```
+
 ## 8. Changes
 Change this contract in the same PR as the code on both sides.
+- 2026-12-06: security admin API (ADR-033). Every public route can now answer `security.banned` (403), `security.refused` (403, only with hard ban on) or `security.too_many_requests` (429, `retry_after_s`). Sign-in, OAuth, feedback and unknown-key bursts answer `security.too_many_requests` instead of `rate_limited`.

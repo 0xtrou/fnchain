@@ -31,6 +31,7 @@ Design rule that follows: **the only per-request write is one append to the raw 
 | `jobs` | Async jobs: queue consumers and job state | none | `JobDO`, R2, Queue `jobs` | `JobDO` |
 | `chain-evm`, `chain-solana`, `chain-ton`, `chain-sui`, `chain-bitcoin`, `util` | Pure functional APIs | none | — | RPC providers, bundle data |
 | `web` | Next.js site and dashboard (OpenNext) | `snapfzz.com`, `app.` | — | `read`, `auth`, `billing` |
+| `security` | Our own edge security ([ADR-033](../../adrs/ADR-033-own-edge-security-layer.md)): security event ingest, bans, settings and the ban snapshot. Admin routes are reached through the gateway at `/v1/admin/security/*` | none | D1 `core` (`security_*`), KV `keys` (`security:snapshot`) | D1 `core` |
 
 - Code for each Worker lives in its domain package ([ADR-019](../../adrs/ADR-019-packages-by-domain.md)):
   - `gateway` → `packages/gateway`;
@@ -41,7 +42,14 @@ Design rule that follows: **the only per-request write is one append to the raw 
   - `mcp` → `packages/agents`;
   - `chain-*` → `packages/<chain>`;
   - `util` → `packages/util`;
-  - `web` → `packages/web`.
+  - `web` → `packages/web`;
+  - `security` → `packages/security`.
+- There is no Cloudflare WAF ([DEC-052](../../decisions/DEC-052-own-edge-security-no-cloudflare-waf.md)). Every public Worker and the web middleware run the security guard first, before anything else:
+  - it refuses banned addresses, fingerprints, accounts and emails;
+  - it hides scanner probes behind a 404;
+  - it limits bursts of sign-ins, OAuth, feedback and unknown keys per isolate.
+
+  The guard reads the ban snapshot from KV and reports to `security`. It fails open (ADR-033).
 - Chain Workers stay stateless and write nothing ([ADR-001](../../adrs/ADR-001-functional-apis-only.md)). They scale without touching any database.
 - Workers talk through service bindings with `fetch` and the internal HMAC header (Phase 0 design §3). Only `gateway`, `mcp`, `auth`, `billing` (webhooks), `read` and `web` have public routes.
 - Each Worker owns its stores: no two Workers write the same table. `core` is written only by `auth` and `billing`, and the read shards only by `indexer`.
@@ -238,4 +246,5 @@ Assume 5,000 API calls/s at peak and 20,000 active accounts.
 | R-9 | Leases and delayed settlement move correctness into the gateway and the indexer | Property tests: leases never exceed the balance plus the cap; settlement is idempotent; recomputing a window gives the same result; the daily reconciliation diff is 0 in a soak test |
 | R-11 | A raw event is lost (Pipelines and the fallback Queue both fail) | The call goes unbilled, which errs toward the customer. `events_lost` alert. Target < 0.001% |
 | R-12 | Settlement writes two stores (D1 ledger, then AccountDO) | Unique `ref` in both; D1 first; the daily reconciliation compares each DO with its ledger |
+| R-13 | The security guard counts per isolate and fails open, so a flood spread across many isolates or locations is not stopped by it | Cloudflare's network DDoS protection stays on (it is not the WAF). Watch events in Odoo show the pattern, and bans reach every location in about two minutes (MEM-029) |
 | R-10 | Hyperdrive + Postgres not used | Revisit only if one dataset must exceed 10 GB with joins or search |

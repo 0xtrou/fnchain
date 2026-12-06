@@ -16,17 +16,19 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 | `snapfzz-agents-mcp` | `packages/agents/workers/mcp` | 8792 | MCP server, four tools (ADR-022) |
 | `snapfzz-evm-chain` | `packages/evm/workers/chain` | 8793 | EVM engine (ADR-027) |
 | `snapfzz-status-probe` | `packages/status/workers/probe` | 8794 | uptime probe (Durable Object alarm, once a minute) and `GET /v1/status` (ADR-030) |
+| `snapfzz-security-security` | `packages/security/workers/security` | 8795 | security event ingest, bans, settings, ban snapshot, `/v1/admin/security/*` (ADR-033) |
 | web | `packages/web` | 3000 | site and dashboard |
 
 Shared resources (same names in every `wrangler.toml` that needs them):
-- D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499. The dev script applies all of them in number order.
+- D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499, security 0600–0699. The dev script applies all of them in number order.
 - D1 `STATUS` = database `snapfzz-status`, id `00000000-0000-0000-0000-0000000057a7`, only for `snapfzz-status-probe` (ADR-030). Migrations `0500`–`0599` in `packages/status/migrations`; `scripts/d1-databases.ts` sends them there instead of `snapfzz-core`.
 - KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to millicredits through the pricing credit price (`credit_reference_usd_cents`). An API key has neither and may use everything. Entries live 300 s (DEC-040); a revoked key or token is rewritten as a tombstone (`revoked: true`, 600 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
+- KV `KEYS` also holds `security:snapshot`: the ban snapshot `{v, built_at, ips, fps, emails, email_domains, accounts, settings: {hard_ban, auto_watch}}`. Emails are stored as `hex(sha256("email:" + email))`, so the snapshot holds no address in clear. Domains are stored as they are, and a domain ban also covers its subdomains. Only `snapfzz-security-security` writes it, when an admin changes a ban or a setting. Every guarded Worker and the web app read it: cached 60 s per isolate, then served stale while one refresh runs. A cold isolate waits at most 300 ms, and any failure means no bans, so the guard fails open (ADR-033, MEM-029).
 - Queue `snapfzz-raw-events`, producer binding `EVENTS` (gateway), consumer `snapfzz-usage-indexer`.
 - R2 `RAW` = bucket `snapfzz-raw` (indexer only).
 - Durable Object namespace `ACCOUNTS`: class `AccountDO` in script `snapfzz-billing-account` (ADR-028). Object name `{account_id}:{mode}` (`live` | `test`), so test keys have their own balance.
-- Service bindings: `AUTH` → identity, `BILLING` → billing, `FEEDBACK` → feedback, `GATEWAY` → gateway (MCP), `CHAIN_EVM` → `snapfzz-evm-chain` (later `CHAIN_SOLANA`, …, `UTIL`).
-- Secrets (same value in every Worker that uses them, `.dev.vars` in dev): `INTERNAL_SECRET`, `SESSION_SECRET`, `KEY_PEPPER`, `FEEDBACK_SECRET`; billing also `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `DEV_PAYMENTS=1` in dev.
+- Service bindings: `AUTH` → identity, `BILLING` → billing, `FEEDBACK` → feedback, `GATEWAY` → gateway (MCP), `SECURITY` → `snapfzz-security-security` (gateway, MCP, identity, billing, usage read, status probe and web), `CHAIN_EVM` → `snapfzz-evm-chain` (later `CHAIN_SOLANA`, …, `UTIL`).
+- Secrets (same value in every Worker that uses them, `.dev.vars` in dev): `INTERNAL_SECRET`, `SESSION_SECRET`, `KEY_PEPPER`, `FEEDBACK_SECRET`; billing also `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `DEV_PAYMENTS=1` in dev. The security Worker also takes `SNAPFZZ_ADMIN_TOKEN` (admin routes) and `SECURITY_INGEST_SECRET`, which it shares with the web app so that the site can report events without holding `INTERNAL_SECRET`.
 
 Every internal HTTP call is signed with `X-Snapfzz-Internal` (`snapfzz_shared_core::internal`, made by `snapfzz_shared_edge::call`) and checked with `require_internal`, `read_internal` or `read_internal_json`. The header is `<unix seconds>.<hex HMAC-SHA256(INTERNAL_SECRET, message)>` and the message is five lines: `ts`, `METHOD`, `path`, `query` (without `?`), `hex(sha256(body))`. The signature therefore covers the method, the path, the query and the body, and a call is accepted for 60 s. Every Worker must run the same version of this scheme: deploy them together (a mix of old and new refuses every internal call). Errors cross Workers in the FR-GW-5 JSON shape and are re-raised with `remote_error`. A response is passed through by the gateway only when it is a well-formed `ApiError` body from our own Worker; anything else becomes `upstream_unavailable`. The messages of `internal` and `upstream_unavailable` are generic on the wire; the detail is logged with the request id.
 
@@ -76,7 +78,14 @@ Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in an
 - MCP invoke sets `X-Snapfzz-Channel: mcp` on the gateway call, signed with `X-Snapfzz-Internal`; the raw event channel is `mcp`.
 - Read Worker serves `console-api.md` §5 from `usage_minute`, and `GET /v1/logs`, `GET /v1/logs/{request_id}` from `usage_call` and R2 (ADR-031).
 
-## 8. Changes
+## 8. Security (ADR-033)
+- Every public Worker calls `snapfzz_security_edge::guard` before routing. The web middleware calls `guardRequest`. Billing's Polar webhook is the one exception.
+- `POST /internal/security/events {events: [SecurityEvent]}` (at most 20) on `SECURITY`. It is signed with `X-Snapfzz-Internal` using `INTERNAL_SECRET` from Workers, or `SECURITY_INGEST_SECRET` from the web app. Rows are inserted with `ON CONFLICT(id) DO NOTHING`, so a retry is harmless, and events older than 90 days are deleted. The guard reports only the first refusal per address and signature in 60 s, and it reports after the response (`wait_until`).
+- Account and email bans: identity refuses a banned email at magic-link and at session issue. The gateway and the MCP Worker refuse a banned account after the key lookup. All of these answer `security.banned` (403).
+- `security.too_many_requests` (429, `retry_after_s`) replaces the old `rate_limited` answers that came from the Workers Rate Limiting binding (MEM-029).
+
+## 9. Changes
+- 2026-12-06: `snapfzz-security-security` (port 8795), migrations 0600–0699, KV `security:snapshot`, the `SECURITY` binding and `SECURITY_INGEST_SECRET` (ADR-033). The `[[ratelimits]]` bindings are removed.
 - 2026-12-05: `snapfzz-status-probe` (port 8794) and its own D1 `snapfzz-status` (ADR-030). It calls no other Worker: it checks the public URLs as a customer would.
 - 2026-12-05: billing's `POST /internal/billing/run-periods` became `POST /internal/tasks/{task_id}` (plus `GET /internal/tasks`); the one cron trigger runs tasks by id (DEC-035).
 - 2026-12-05: billing Worker added `expires_at` and `renew` to `/grant`, the settings shape above, and `POST /internal/do/{account}/{live|test}/{call}` (signed) which forwards any call of §3 to the DO. Billing also serves `GET /v1/billing/ledger` and `/invoices` (signed in).- 2026-12-05: first version, for the MVP agents.
