@@ -10,6 +10,7 @@
 // (methods per API). The resolver in packages/shared/edge/src/rpc.rs embeds the same files.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pretty } from './rpc-json';
 
 const ROOT = join(import.meta.dir, '..');
 const RPC_DIR = join(ROOT, 'packages/catalog/rpc');
@@ -258,7 +259,7 @@ function writeFiles(files: FileState[]): void {
     delete (body as Record<string, unknown>).supports_checked_at;
     const next = { ...body, supports_checked_at: now, networks: raw.networks };
     // keep $comment and checked_at first: object spread preserves their order
-    writeFileSync(f.path, `${JSON.stringify(next, null, 2)}\n`);
+    writeFileSync(f.path, pretty(next));
   }
 }
 

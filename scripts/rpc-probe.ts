@@ -6,6 +6,7 @@
 // below. An endpoint is kept only when it answers with the right chain and stays near the chain head.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pretty } from './rpc-json';
 
 const ROOT = join(import.meta.dir, '..');
 const OUT = join(ROOT, 'packages/catalog/rpc');
@@ -177,7 +178,8 @@ async function main() {
     const rs = (await pool(urls, 12, (u) => probeEvm(id, u))).filter((r): r is EvmResult => r !== null);
     const fresh = keepFresh(rs).sort((a, b) => Number(b.eth_getProof) - Number(a.eth_getProof) || b.eth_getLogs_max_range - a.eth_getLogs_max_range || a.latency_ms - b.latency_ms);
     console.log(`evm:${id} ${EVM[id]!.name}: ${fresh.length} of ${urls.length} usable`);
-    evm[String(id)] = { network: `evm:${id}`, name: EVM[id]!.name, endpoints: fresh.map(({ head: _h, ...r }) => r) };
+    // The flags measured here only rank the endpoints; scripts/rpc-provider-test.ts writes the capability flags.
+    evm[String(id)] = { network: `evm:${id}`, name: EVM[id]!.name, endpoints: fresh.map(({ url, latency_ms }) => ({ url, latency_ms })) };
   }
   const others: Record<string, { network: string; name: string; kind: string; endpoints: unknown[] }[]> = {};
   for (const o of OTHERS) {
@@ -203,9 +205,9 @@ async function main() {
   };
   keepSupports('evm.json', Object.values(evm) as { endpoints: unknown[] }[]);
   for (const [chain, nets] of Object.entries(others)) keepSupports(`${chain}.json`, nets);
-  const header = { $comment: 'Free, keyless, non-archival public RPC endpoints, checked by scripts/rpc-probe.ts (DEC-064). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order.', checked_at };
-  writeFileSync(join(OUT, 'evm.json'), `${JSON.stringify({ ...header, networks: evm }, null, 2)}\n`);
-  for (const [chain, nets] of Object.entries(others)) writeFileSync(join(OUT, `${chain}.json`), `${JSON.stringify({ ...header, networks: nets }, null, 2)}\n`);
+  const header = { $comment: 'Free, keyless, non-archival public RPC endpoints, found by scripts/rpc-probe.ts (DEC-064); `supports` is measured by scripts/rpc-provider-test.ts (bun run rpc:test). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order, filtered by capability (packages/shared/edge/src/rpc.rs).', checked_at };
+  writeFileSync(join(OUT, 'evm.json'), pretty({ ...header, networks: evm }));
+  for (const [chain, nets] of Object.entries(others)) writeFileSync(join(OUT, `${chain}.json`), pretty({ ...header, networks: nets }));
   console.log(`wrote ${1 + Object.keys(others).length} files to packages/catalog/rpc`);
 }
 

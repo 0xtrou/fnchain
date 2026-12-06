@@ -1,6 +1,7 @@
 {
-  "$comment": "Free, keyless, non-archival public RPC endpoints, checked by scripts/rpc-probe.ts (DEC-064). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order.",
+  "$comment": "Free, keyless, non-archival public RPC endpoints, found by scripts/rpc-probe.ts (DEC-064); `supports` is measured by scripts/rpc-provider-test.ts (bun run rpc:test). A Worker secret RPC_<NETWORK> takes precedence; these are the default with failover in the listed order, filtered by capability (packages/shared/edge/src/rpc.rs).",
   "checked_at": "2026-12-06T14:41:17.339Z",
+  "supports_checked_at": "2026-12-06T15:07:30.453Z",
   "networks": [
     {
       "network": "bitcoin:mainnet",
@@ -12,7 +13,8 @@
           "latency_ms": 275,
           "methods": [
             "getblockchaininfo"
-          ]
+          ],
+          "supports": {"read": true, "fees": true, "tx": true}
         }
       ]
     },
@@ -26,14 +28,16 @@
           "latency_ms": 1116,
           "methods": [
             "GET /blocks/tip/height"
-          ]
+          ],
+          "supports": {"read": true, "fees": true, "utxo": true, "history": true}
         },
         {
           "url": "https://blockstream.info/api",
           "latency_ms": 1699,
           "methods": [
             "GET /blocks/tip/height"
-          ]
+          ],
+          "supports": {"read": true, "fees": true, "utxo": true, "history": true}
         }
       ]
     },
@@ -47,7 +51,8 @@
           "latency_ms": 333,
           "methods": [
             "GET /blocks/tip/height"
-          ]
+          ],
+          "supports": {"read": true, "fees": true, "utxo": true, "history": true}
         }
       ]
     }
