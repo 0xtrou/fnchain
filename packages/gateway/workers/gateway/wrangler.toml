@@ -1,0 +1,46 @@
+name = "snapfzz-gateway-gateway"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+# Origin that feedback URLs are built on (ADR-026).
+API_ORIGIN = "http://127.0.0.1:8787"
+# A domain Worker that does not answer in this time counts as a failed call.
+UPSTREAM_TIMEOUT_MS = "30000"
+
+[[kv_namespaces]]
+binding = "KEYS"
+id = "snapfzz-keys"
+
+[[queues.producers]]
+binding = "EVENTS"
+queue = "snapfzz-raw-events"
+
+# The AccountDO class is exported by the billing Worker.
+[[durable_objects.bindings]]
+name = "ACCOUNTS"
+class_name = "AccountDO"
+script_name = "snapfzz-billing-account"
+
+[[services]]
+binding = "AUTH"
+service = "snapfzz-identity-auth"
+
+[[services]]
+binding = "FEEDBACK"
+service = "snapfzz-feedback-feedback"
+
+[[services]]
+binding = "CHAIN_EVM"
+service = "snapfzz-evm-chain"
+
+[[services]]
+binding = "SECURITY"
+service = "snapfzz-security-security"
+
+[observability]
+enabled = true

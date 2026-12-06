@@ -1,0 +1,91 @@
+# Internal contracts (Phase 0 MVP)
+
+How the Workers talk to each other. Public and dashboard endpoints are in [`console-api.md`](console-api.md); the request lifecycle and the AccountDO are in [`phase-0-technical-design.md`](phase-0-technical-design.md). Where those differ from ADR-015/016 (raw events, data placement), the ADRs win.
+
+## 1. Workers, ports and bindings
+
+| Worker | Package | Local port | Owns |
+|---|---|---|---|
+| `snapfzz-gateway-gateway` | `packages/gateway/workers/gateway` | 8787 | public API `/v1/...`, MCP proxying to domain Workers |
+| `snapfzz-identity-auth` | `packages/identity/workers/auth` | 8788 | accounts, sessions, keys, OAuth |
+| `snapfzz-billing-account` | `packages/billing/workers/account` | (Durable Object only) | exports Durable Object class `AccountDO` (ADR-028); no public route |
+| `snapfzz-billing-billing` | `packages/billing/workers/billing` | 8789 | plans, checkout, webhooks, draws, benefits, pay links, top-ups; binds `AccountDO` by `script_name` |
+| `snapfzz-usage-read` | `packages/usage/workers/read` | 8790 | dashboard usage reads |
+| `snapfzz-usage-indexer` | `packages/usage/workers/indexer` | (queue consumer) | raw events → R2 + D1 aggregates |
+| `snapfzz-feedback-feedback` | `packages/feedback/workers/feedback` | 8791 | `POST /v1/feedback/{token}`, dashboard reports |
+| `snapfzz-agents-mcp` | `packages/agents/workers/mcp` | 8792 | MCP server, four tools (ADR-022) |
+| `snapfzz-evm-chain` | `packages/evm/workers/chain` | 8793 | EVM engine (ADR-027) |
+| `snapfzz-status-probe` | `packages/status/workers/probe` | 8794 | uptime probe (Durable Object alarm, once a minute) and `GET /v1/status` (ADR-030) |
+| `snapfzz-security-security` | `packages/security/workers/security` | 8795 | security event ingest, bans, settings, ban snapshot, `/v1/admin/security/*` (ADR-033) |
+| web | `packages/web` | 3000 | site and dashboard |
+
+Shared resources (same names in every `wrangler.toml` that needs them):
+- D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499, security 0600–0699. The dev script applies all of them in number order.
+- D1 `STATUS` = database `snapfzz-status`, id `00000000-0000-0000-0000-0000000057a7`, only for `snapfzz-status-probe` (ADR-030). Migrations `0500`–`0599` in `packages/status/migrations`; `scripts/d1-databases.ts` sends them there instead of `snapfzz-core`.
+- KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to millicredits through the pricing credit price (`credit_reference_usd_cents`). An API key has neither and may use everything. Entries live 300 s (DEC-040); a revoked key or token is rewritten as a tombstone (`revoked: true`, 600 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
+- KV `KEYS` also holds `security:snapshot`: the ban snapshot `{v, built_at, ips, fps, emails, email_domains, accounts, settings: {hard_ban, auto_watch}}`. Emails are stored as `hex(sha256("email:" + email))`, so the snapshot holds no address in clear. Domains are stored as they are, and a domain ban also covers its subdomains. Only `snapfzz-security-security` writes it, when an admin changes a ban or a setting. Every guarded Worker and the web app read it: cached 60 s per isolate, then served stale while one refresh runs. A cold isolate waits at most 300 ms, and any failure means no bans, so the guard fails open (ADR-033, MEM-029).
+- Queue `snapfzz-raw-events`, producer binding `EVENTS` (gateway), consumer `snapfzz-usage-indexer`.
+- R2 `RAW` = bucket `snapfzz-raw` (indexer only).
+- Durable Object namespace `ACCOUNTS`: class `AccountDO` in script `snapfzz-billing-account` (ADR-028). Object name `{account_id}:{mode}` (`live` | `test`), so test keys have their own balance.
+- Service bindings: `AUTH` → identity, `BILLING` → billing, `FEEDBACK` → feedback, `GATEWAY` → gateway (MCP), `SECURITY` → `snapfzz-security-security` (gateway, MCP, identity, billing, usage read, status probe and web), `CHAIN_EVM` → `snapfzz-evm-chain` (later `CHAIN_SOLANA`, …, `UTIL`).
+- Secrets (same value in every Worker that uses them, `.dev.vars` in dev): `INTERNAL_SECRET`, `SESSION_SECRET`, `KEY_PEPPER`, `FEEDBACK_SECRET`; billing also `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `DEV_PAYMENTS=1` in dev. The security Worker also takes `SNAPFZZ_ADMIN_TOKEN` (admin routes) and `SECURITY_INGEST_SECRET`, which it shares with the web app so that the site can report events without holding `INTERNAL_SECRET`.
+
+Every internal HTTP call is signed with `X-Snapfzz-Internal` (`snapfzz_shared_core::internal`, made by `snapfzz_shared_edge::call`) and checked with `require_internal`, `read_internal` or `read_internal_json`. The header is `<unix seconds>.<hex HMAC-SHA256(INTERNAL_SECRET, message)>` and the message is five lines: `ts`, `METHOD`, `path`, `query` (without `?`), `hex(sha256(body))`. The signature therefore covers the method, the path, the query and the body, and a call is accepted for 60 s. Every Worker must run the same version of this scheme: deploy them together (a mix of old and new refuses every internal call). Errors cross Workers in the FR-GW-5 JSON shape and are re-raised with `remote_error`. A response is passed through by the gateway only when it is a well-formed `ApiError` body from our own Worker; anything else becomes `upstream_unavailable`. The messages of `internal` and `upstream_unavailable` are generic on the wire; the detail is logged with the request id.
+
+Environment: every Worker needs `ENVIRONMENT` set to `production`, `staging` or `dev`; a missing or unknown value fails closed (the request is refused). Dev behaviour (`dev_link`, the `/dev/*` payment routes) needs `ENVIRONMENT=dev` and an explicit `DEV_MODE=1`, which only `.dev.vars` carries; production tomls never do, and `scripts/deploy-guard.ts` refuses to deploy a Worker that has them. Billing dev payments also need `DEV_PAYMENTS=1`.
+
+OAuth scopes and limits: the gateway refuses a call whose token lacks `apis` with `forbidden_scope` (403). The `usage` scope gates the `credits_remaining` header and fields, and `pay_links` gates `pay_url`. The daily limit is enforced in the AccountDO: credits charged today (UTC day) per connection plus credits held by calls in flight, plus the new call, must not exceed `daily_limit_credits`; otherwise `billing.daily_limit_reached` (429, `retry_after_s` to the next UTC day).
+
+## 2. Identity (exists)
+- `POST /internal/keys/lookup {hash}` → `KeyInfo`. The gateway first reads KV `key:<hash>`; `hash = snapfzz_identity_core::key_hash(KEY_PEPPER, key)`.
+- `POST /internal/sessions/verify` with the dashboard's `Authorization: Bearer snapfzzs.…` → `{account}`. Every other Worker resolves dashboard sessions through this call.
+- `GET /internal/accounts/{id}` → `{account, status}`.
+- `POST /internal/tokens/lookup {hash}` → `KeyInfo` for an OAuth access token (`snapfzzo_…`, same `key_hash`). `key_id` is the agent connection id (`agt_…`), `mode` is always `live`. Unknown or expired: 401 `identity.invalid_token`. The gateway and the MCP Worker read KV `key:<hash>` first, as for API keys.
+- `GET /internal/connections/{id}` → the connection (account, client, daily limit in USD cents, revoked).
+
+## 3. Gateway → AccountDO (billing)
+Called on the DO stub (`ACCOUNTS.idFromName("{account_id}:{mode}")`), JSON in and out:
+
+| Call | Body | Answer |
+|---|---|---|
+| `POST /reserve` | `{request_id, api_id, api_version, key_id, list_credits}` | `{reservation_id, credits, remaining}` — `credits` is what this call will cost after benefits and free calls (may be 0). Errors: `insufficient_credits` (with `pay_url`, `credits_required`) when plan credits and top-ups do not cover the call (no overage, DEC-050), `rate_limited` (with `retry_after_s`), `forbidden_tier`. |
+| `POST /commit` | `{reservation_id, status, latency_ms}` | `{credits, remaining}` |
+| `POST /release` | `{reservation_id}` | `{remaining}` |
+| `POST /grant` | `{delta, bucket, reason, ref, expires_at?, renew?}` | idempotent on `ref`. `bucket` is `monthly`, `bonus` or `prepaid`; `expires_at` (ms) makes a lot that expires; `renew` `{period_start, period_end, carry_until?}` starts a new credit period (leftover monthly credits are replaced, or carried until `carry_until`). The answer is `{duplicate, applied, remaining, rolled_over}`; nothing is owed for the period that closed. |
+| `POST /settings` | `{plan_id, billing, status, period_start, period_end, rps, tiers_allowed, benefits, free_grants}` | pushed by billing on every purchase, renewal, benefit or draw change. Older bodies with `overage_allowed` and `cap_credits` are accepted and those fields ignored (DEC-050). |
+| `GET /state` | — | balances by bucket, plan, cap, period |
+
+- Every amount in this contract (`list_credits`, `credits`, `remaining`, `delta`, `daily_limit_credits`, usage `credits`, raw event `credits_list`) is integer **millicredits** (ADR-029: 1 credit = 1000 mc). Only error bodies and headers that reach clients carry credit strings (`credits_required`, `credits_remaining`, `daily_limit_credits` in errors; `X-Credits-*`).
+- `list_credits` = millicredits of the catalog version's `credit_tier` from `packages/pricing` (ADR-025: each major has its own tier).
+- A call that fails (non-2xx from the domain Worker, timeout) is released: it never costs credits. Reservations not committed within 60 s are released by the DO alarm.
+- Test mode: the DO for `{account}:test` is created with the `test_mode` grant from `plans.json` and only allows its `tiers_allowed`.
+
+## 4. Gateway → domain Worker
+`POST /internal/call` on `CHAIN_<X>` with `X-Snapfzz-Api-Id`, `X-Snapfzz-Api-Version` (the resolved major) and the caller's JSON body; answer is the output with `X-Api-Version` (see `snapfzz_shared_edge::serve`). The gateway picks the binding from `Matched::domain()`.
+
+## 5. Gateway response and raw event
+- Headers on every response: `X-Request-Id`, `X-Api-Version` (success), `X-Credits-Used`, `X-Credits-Remaining`, `X-Feedback-Url` (ADR-026), `Deprecation`/`Sunset` for deprecated versions. Errors also carry `error.feedback_url`.
+- After commit or release, one `RawEvent` (`snapfzz_shared_core::event`) is sent to `EVENTS`. This is the only per-request write (ADR-015).
+
+## 6. Feedback
+- Token: `snapfzz_shared_core::feedback::sign(FEEDBACK_SECRET, claims)`, URL `{public origin}/v1/feedback/{token}`. The gateway forwards `/v1/feedback/*` to `FEEDBACK`.
+- `POST /v1/feedback/{token} {kind: bug|wrong_result|docs|idea|other, message, expected?}` → `201 {id}`; once per `request_id`. No key needed. Rejects messages that contain key-like secrets (`feedback.secret_detected`, ADR-006).
+- `GET /v1/feedback` (session) → the account's reports, newest first.
+
+## 7. Usage
+- Indexer: batches of `RawEvent` → R2 `raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson` and upserts D1 `usage_minute(account_id, mode, api_id, api_version, key_id, minute, calls, ok, errors, credits)`.
+- `minute` is Unix ms truncated to the minute. `credits` is the list price of 2xx calls and 0 otherwise, because `RawEvent` carries no charged amount. Table `usage_call(event_id PK, …)` makes the indexer idempotent: it inserts with `OR IGNORE`, then recomputes each touched `usage_minute` cell from `usage_call` (kept 30 days; slim log index with `method`, `path`, `error_code`, `channel`, `has_exchange`, ADR-031). The indexer also writes `audit/{account slug}/{yyyy}/{mm}/{dd}/{request_id}.json` (kept, DEC-046) (redacted request and response) to R2.
+- MCP invoke sets `X-Snapfzz-Channel: mcp` on the gateway call, signed with `X-Snapfzz-Internal`; the raw event channel is `mcp`.
+- Read Worker serves `console-api.md` §5 from `usage_minute`, and `GET /v1/logs`, `GET /v1/logs/{request_id}` from `usage_call` and R2 (ADR-031).
+
+## 8. Security (ADR-033)
+- Every public Worker calls `snapfzz_security_edge::guard` before routing. The web middleware calls `guardRequest`. Billing's Polar webhook is the one exception.
+- `POST /internal/security/events {events: [SecurityEvent]}` (at most 20) on `SECURITY`. It is signed with `X-Snapfzz-Internal` using `INTERNAL_SECRET` from Workers, or `SECURITY_INGEST_SECRET` from the web app. Rows are inserted with `ON CONFLICT(id) DO NOTHING`, so a retry is harmless, and events older than 90 days are deleted. The guard reports only the first refusal per address and signature in 60 s, and it reports after the response (`wait_until`).
+- Account and email bans: identity refuses a banned email at magic-link and at session issue. The gateway and the MCP Worker refuse a banned account after the key lookup. All of these answer `security.banned` (403).
+- `security.too_many_requests` (429, `retry_after_s`) replaces the old `rate_limited` answers that came from the Workers Rate Limiting binding (MEM-029).
+
+## 9. Changes
+- 2026-12-06: `snapfzz-security-security` (port 8795), migrations 0600–0699, KV `security:snapshot`, the `SECURITY` binding and `SECURITY_INGEST_SECRET` (ADR-033). The `[[ratelimits]]` bindings are removed.
+- 2026-12-05: `snapfzz-status-probe` (port 8794) and its own D1 `snapfzz-status` (ADR-030). It calls no other Worker: it checks the public URLs as a customer would.
+- 2026-12-05: billing's `POST /internal/billing/run-periods` became `POST /internal/tasks/{task_id}` (plus `GET /internal/tasks`); the one cron trigger runs tasks by id (DEC-035).
+- 2026-12-05: billing Worker added `expires_at` and `renew` to `/grant`, the settings shape above, and `POST /internal/do/{account}/{live|test}/{call}` (signed) which forwards any call of §3 to the DO. Billing also serves `GET /v1/billing/ledger` and `/invoices` (signed in).- 2026-12-05: first version, for the MVP agents.

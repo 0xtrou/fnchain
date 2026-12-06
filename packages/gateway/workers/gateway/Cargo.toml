@@ -1,0 +1,22 @@
+[package]
+name = "snapfzz-gateway-gateway"
+description = "Gateway Worker: the public API. Auth, versions, credit reservation, forwarding to domain Workers, headers, raw events."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-gateway-core.workspace = true
+snapfzz-identity-core.workspace = true
+snapfzz-security-edge.workspace = true
+worker.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true

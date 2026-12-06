@@ -1,0 +1,64 @@
+{
+  "$comment": "Credits charged per call, by compute tier, as decimal strings with at most three decimals. See governance/adrs/ADR-029-credit-redenominated-to-one-cent.md. One credit is USD 0.01 at list price; the code counts in millicredits (1 credit = 1000 mc).",
+  "credit_reference_usd_cents": 1,
+  "tiers": [
+    {
+      "id": "instant",
+      "label": "Instant",
+      "credits": "0.001",
+      "cpu_ms_budget": 5,
+      "runtime": "worker",
+      "label_vi": "Tức thì"
+    },
+    {
+      "id": "light",
+      "label": "Light",
+      "credits": "0.005",
+      "cpu_ms_budget": 100,
+      "runtime": "worker",
+      "label_vi": "Nhẹ"
+    },
+    {
+      "id": "document",
+      "label": "Document",
+      "credits": "0.02",
+      "cpu_ms_budget": null,
+      "runtime": "browser-run",
+      "label_vi": "Tài liệu"
+    },
+    {
+      "id": "heavy",
+      "label": "Heavy",
+      "credits": "0.05",
+      "cpu_ms_budget": 5000,
+      "runtime": "queue-r2",
+      "label_vi": "Nặng"
+    },
+    {
+      "id": "container",
+      "label": "Container",
+      "credits": "0.5",
+      "cpu_ms_budget": null,
+      "runtime": "container",
+      "label_vi": "Container"
+    },
+    {
+      "id": "gpu",
+      "label": "GPU",
+      "credits": null,
+      "quoted": true,
+      "cpu_ms_budget": null,
+      "runtime": "external-gpu",
+      "label_vi": "GPU"
+    }
+  ],
+  "billing_rules": {
+    "charge_on_success_only": true,
+    "refund_failed_jobs": true,
+    "response_headers": [
+      "X-Credits-Used",
+      "X-Credits-Remaining",
+      "X-Request-Id"
+    ]
+  }
+}

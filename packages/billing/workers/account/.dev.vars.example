@@ -1,0 +1,5 @@
+# Copy to .dev.vars for `wrangler dev`, or let `bun run dev:stack` write it.
+INTERNAL_SECRET=dev-internal-secret
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

@@ -1,0 +1,301 @@
+[
+  {
+    "input": {
+      "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "kind": "personal_message",
+      "message": "Sign in to Gumpbox",
+      "signature": "0x2d35e283f5a37c25a5eb0dbfbbad2e7c527100fdb4545185df9a805431a19df441ea82363a955ee2c31fbb0302064f48ab4e9ec3f5cef02b9e75bea5b282891e1b"
+    },
+    "name": "personal-message-matches-address",
+    "output": {
+      "hash": "0x7869d0561c484433e8bd0f9b34ca274d540088309b9dfabce5a99ac2a8fc6adb",
+      "scheme": "ecrecover",
+      "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "summary": "Signed by 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.",
+      "valid": true
+    },
+    "source": "Signed with alloy 2.7 (alloy-signer-local) using the public Hardhat test account #0; the recovered sender equals that account's known address 0xf39Fd6e5...2266. personal_sign over \"Sign in to Gumpbox\"."
+  },
+  {
+    "input": {
+      "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "kind": "personal_message",
+      "message": "Sign in to Gumpbox",
+      "signature": "0x2d35e283f5a37c25a5eb0dbfbbad2e7c527100fdb4545185df9a805431a19df441ea82363a955ee2c31fbb0302064f48ab4e9ec3f5cef02b9e75bea5b282891e"
+    },
+    "name": "personal-message-compact-eip2098",
+    "output": {
+      "hash": "0x7869d0561c484433e8bd0f9b34ca274d540088309b9dfabce5a99ac2a8fc6adb",
+      "scheme": "ecrecover",
+      "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "summary": "Signed by 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.",
+      "valid": true
+    },
+    "source": "Signed with alloy 2.7 (alloy-signer-local) using the public Hardhat test account #0; the recovered sender equals that account's known address 0xf39Fd6e5...2266. Same signature in EIP-2098 64-byte form."
+  },
+  {
+    "input": {
+      "kind": "personal_message",
+      "message": "Sign in to Gumpbox",
+      "signature": "0x2d35e283f5a37c25a5eb0dbfbbad2e7c527100fdb4545185df9a805431a19df441ea82363a955ee2c31fbb0302064f48ab4e9ec3f5cef02b9e75bea5b282891e1b"
+    },
+    "name": "personal-message-reports-signer",
+    "output": {
+      "hash": "0x7869d0561c484433e8bd0f9b34ca274d540088309b9dfabce5a99ac2a8fc6adb",
+      "scheme": "ecrecover",
+      "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "summary": "Signed by 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.",
+      "valid": true
+    },
+    "source": "Signed with alloy 2.7 (alloy-signer-local) using the public Hardhat test account #0; the recovered sender equals that account's known address 0xf39Fd6e5...2266."
+  },
+  {
+    "input": {
+      "address": "0x000000000000000000000000000000000000dEaD",
+      "kind": "personal_message",
+      "message": "Sign in to Gumpbox",
+      "signature": "0x2d35e283f5a37c25a5eb0dbfbbad2e7c527100fdb4545185df9a805431a19df441ea82363a955ee2c31fbb0302064f48ab4e9ec3f5cef02b9e75bea5b282891e1b"
+    },
+    "name": "personal-message-other-address",
+    "output": {
+      "hash": "0x7869d0561c484433e8bd0f9b34ca274d540088309b9dfabce5a99ac2a8fc6adb",
+      "scheme": "ecrecover",
+      "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "summary": "Signature recovers to 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266, not 0x000000000000000000000000000000000000dEaD.",
+      "valid": false
+    },
+    "source": "Signed with alloy 2.7 (alloy-signer-local) using the public Hardhat test account #0; the recovered sender equals that account's known address 0xf39Fd6e5...2266. Address is not the signer."
+  },
+  {
+    "input": {
+      "address": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "kind": "hash",
+      "signature": "0x18ef8a6f11af0c3629d49e72a22b6057907916e70d41a956b1abb4aea421d9e86681c7a0582270d397b7dd69e9722e24308bea099b3ac362ff529fefc6176bf91b"
+    },
+    "name": "raw-digest",
+    "output": {
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "scheme": "ecrecover",
+      "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "summary": "Signed by 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266.",
+      "valid": true
+    },
+    "source": "Signed with alloy 2.7 (alloy-signer-local) using the public Hardhat test account #0; the recovered sender equals that account's known address 0xf39Fd6e5...2266. Digest keccak256(\"gumpbox hash vector\")."
+  },
+  {
+    "input": {
+      "address": "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
+      "kind": "typed_data",
+      "signature": "0x4355c47d63924e8a72e509b65029052eb6c299d53a04e167c5775fd466751c9d07299936d304c153f6443dfa05f40ff007d72911b6f72307f996231605b915621c",
+      "typed_data": {
+        "domain": {
+          "chainId": 1,
+          "name": "Ether Mail",
+          "verifyingContract": "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC",
+          "version": "1"
+        },
+        "message": {
+          "contents": "Hello, Bob!",
+          "from": {
+            "name": "Cow",
+            "wallet": "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826"
+          },
+          "to": {
+            "name": "Bob",
+            "wallet": "0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB"
+          }
+        },
+        "primaryType": "Mail",
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "Mail": [
+            {
+              "name": "from",
+              "type": "Person"
+            },
+            {
+              "name": "to",
+              "type": "Person"
+            },
+            {
+              "name": "contents",
+              "type": "string"
+            }
+          ],
+          "Person": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "wallet",
+              "type": "address"
+            }
+          ]
+        }
+      }
+    },
+    "name": "eip712-mail-example",
+    "output": {
+      "hash": "0xbe609aee343fb3c4b28e1df9e632fca64fcfaede20f02e86244efddf30957bd2",
+      "scheme": "ecrecover",
+      "signer": "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
+      "summary": "Signed by 0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826.",
+      "valid": true
+    },
+    "source": "EIP-712 reference example (Ether Mail): signing hash 0xbe609aee...7bd2, signer 0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826 (key keccak256(\"cow\"))."
+  },
+  {
+    "input": {
+      "address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "kind": "hash",
+      "network": "evm:1",
+      "signature": "0x1234"
+    },
+    "name": "contract-wallet-eip1271-accepts",
+    "output": {
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "scheme": "eip1271",
+      "summary": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed accepted the signature (EIP-1271).",
+      "valid": true
+    },
+    "rpc": [
+      {
+        "method": "eth_call",
+        "network": "evm:1",
+        "params": [
+          {
+            "data": "0x1626ba7e3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
+          },
+          "latest"
+        ],
+        "result": "0x1626ba7e00000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "source": "EIP-1271: isValidSignature(bytes32,bytes) returns 0x1626ba7e. Node answer recorded."
+  },
+  {
+    "input": {
+      "address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "kind": "hash",
+      "network": "evm:1",
+      "signature": "0x1234"
+    },
+    "name": "contract-wallet-eip1271-rejects",
+    "output": {
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "scheme": "eip1271",
+      "summary": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed did not accept the signature (EIP-1271).",
+      "valid": false
+    },
+    "rpc": [
+      {
+        "method": "eth_call",
+        "network": "evm:1",
+        "params": [
+          {
+            "data": "0x1626ba7e3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
+          },
+          "latest"
+        ],
+        "result": "0xffffffff00000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "source": "EIP-1271: any other answer means invalid."
+  },
+  {
+    "input": {
+      "address": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "kind": "hash",
+      "network": "evm:1",
+      "signature": "0x1234"
+    },
+    "name": "contract-wallet-reverts",
+    "output": {
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "scheme": "eip1271",
+      "summary": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed did not accept the signature (EIP-1271).",
+      "valid": false
+    },
+    "rpc": [
+      {
+        "error": "execution reverted",
+        "method": "eth_call",
+        "network": "evm:1",
+        "params": [
+          {
+            "data": "0x1626ba7e3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000021234000000000000000000000000000000000000000000000000000000000000",
+            "to": "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed"
+          },
+          "latest"
+        ]
+      }
+    ],
+    "source": "A wallet that reverts is not valid."
+  },
+  {
+    "error": "evm.forbidden_secret",
+    "input": {
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "kind": "hash",
+      "signature": "0xabababababababababababababababababababababababababababababababab"
+    },
+    "name": "signature-is-a-private-key",
+    "source": "ADR-006: 32 bytes in the signature field is refused."
+  },
+  {
+    "error": "evm.invalid_signature",
+    "input": {
+      "hash": "0x3a663d8febedc1c866f9ea2256d73256c7e6654b4c1b11fdee2ed38abf628ae8",
+      "kind": "hash",
+      "signature": "0x1234"
+    },
+    "name": "signature-wrong-length",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.invalid_typed_data",
+    "input": {
+      "kind": "typed_data",
+      "signature": "0x4355c47d63924e8a72e509b65029052eb6c299d53a04e167c5775fd466751c9d07299936d304c153f6443dfa05f40ff007d72911b6f72307f996231605b915621c",
+      "typed_data": {
+        "primaryType": "Mail"
+      }
+    },
+    "name": "typed-data-missing-types",
+    "source": "Input check."
+  },
+  {
+    "error": "evm.forbidden_secret",
+    "input": {
+      "kind": "personal_message",
+      "message": "river stone cloud paper lamp forest window candle orbit maple quiet tiger",
+      "signature": "0x2d35e283f5a37c25a5eb0dbfbbad2e7c527100fdb4545185df9a805431a19df441ea82363a955ee2c31fbb0302064f48ab4e9ec3f5cef02b9e75bea5b282891e1b"
+    },
+    "name": "message-is-a-recovery-phrase",
+    "source": "ADR-006: seed-phrase-shaped text is refused."
+  }
+]

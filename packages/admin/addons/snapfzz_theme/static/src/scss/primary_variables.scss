@@ -1,0 +1,42 @@
+// Snapfzz tokens. Values come from packages/design-system/canvas/site.css.
+// This file only declares variables; it is loaded before Odoo's own defaults.
+
+$snapfzz-ink: #0A0A0A;
+$snapfzz-lime: #C8F031;
+$snapfzz-bg: #FFFFFF;
+$snapfzz-bg2: #FAFAFA;
+$snapfzz-bg3: #F2F2F2;
+$snapfzz-line: #EAEAEA;
+$snapfzz-line2: #D4D4D4;
+$snapfzz-muted: #5C5C5C;
+$snapfzz-faint: #8F8F8F;
+$snapfzz-ok: #15803D;
+$snapfzz-bad: #B91C1C;
+$snapfzz-warn: #A16207;
+
+// Brand
+$o-community-color: $snapfzz-ink;
+$o-brand-odoo: $snapfzz-ink;
+$o-brand-primary: $snapfzz-ink;
+$o-brand-secondary: $snapfzz-muted;
+
+// Status colors
+$o-success: $snapfzz-ok;
+$o-danger: $snapfzz-bad;
+$o-warning: $snapfzz-warn;
+
+// Neutral greys
+$o-gray-100: $snapfzz-bg2;
+$o-gray-200: $snapfzz-bg3;
+$o-gray-300: $snapfzz-line;
+$o-gray-400: $snapfzz-line2;
+$o-gray-500: $snapfzz-faint;
+$o-gray-600: $snapfzz-muted;
+$o-gray-900: $snapfzz-ink;
+
+// Shape and type (Bootstrap variables, used by Odoo)
+$border-radius: 8px;
+$border-radius-lg: 12px;
+$border-color: $snapfzz-line;
+$font-family-sans-serif: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

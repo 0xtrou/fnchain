@@ -1,0 +1,14 @@
+# Copy to .dev.vars for `wrangler dev`, or let `bun run dev:stack` write it.
+INTERNAL_SECRET=dev-internal-secret
+SESSION_SECRET=dev-session-secret
+POLAR_WEBHOOK_SECRET=dev-polar-webhook-secret
+POLAR_ACCESS_TOKEN=dev-not-used
+SNAPFZZ_ADMIN_TOKEN=dev-admin-token
+# The dev payment provider: a checkout page on this Worker, same webhook path as Polar.
+DEV_PAYMENTS=1
+# Optional: deliver order.paid and subscription.canceled events to the Odoo app.
+# ODOO_WEBHOOK_URL=http://127.0.0.1:8069/snapfzz/webhook
+# ODOO_WEBHOOK_SECRET=dev-odoo-secret
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

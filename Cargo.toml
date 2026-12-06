@@ -1,0 +1,59 @@
+[workspace]
+resolver = "3"
+members = [
+  "packages/shared/*",
+  "packages/*/core",
+  "packages/*/workers/*",
+  "packages/docs/generator",
+  "packages/security/edge",
+
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+license = "UNLICENSED"
+publish = false
+rust-version = "1.91"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+schemars = "1.2"
+thiserror = "2"
+sha2 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+base64 = "0.22"
+wasm-bindgen = "0.2"
+worker = { version = "0.9", features = ["d1", "queue"] }
+getrandom = { version = "0.3", features = ["wasm_js"] }
+futures = "0.3"
+snapfzz-shared-core = { path = "packages/shared/core" }
+snapfzz-shared-edge = { path = "packages/shared/edge" }
+snapfzz-shared-engine = { path = "packages/shared/engine" }
+snapfzz-identity-core = { path = "packages/identity/core" }
+snapfzz-billing-core = { path = "packages/billing/core" }
+snapfzz-usage-core = { path = "packages/usage/core" }
+snapfzz-agents-core = { path = "packages/agents/core" }
+snapfzz-gateway-core = { path = "packages/gateway/core" }
+snapfzz-feedback-core = { path = "packages/feedback/core" }
+snapfzz-evm-core = { path = "packages/evm/core" }
+snapfzz-status-core = { path = "packages/status/core" }
+snapfzz-security-core = { path = "packages/security/core" }
+snapfzz-security-edge = { path = "packages/security/edge" }
+alloy-primitives = { version = "1.7", default-features = false, features = ["std", "k256"] }
+alloy-rlp = { version = "0.3", default-features = false, features = ["std"] }
+alloy-dyn-abi = { version = "1.7", default-features = false, features = ["std", "eip712"] }
+alloy-json-abi = { version = "1.7", default-features = false, features = ["std", "serde_json"] }
+alloy-sol-types = { version = "1.7", default-features = false, features = ["std"] }
+alloy-consensus = { version = "2.7", default-features = false, features = ["std", "k256"] }
+alloy-eips = { version = "2.7", default-features = false, features = ["std"] }
+serde_path_to_error = "0.1"
+getrandom-02 = { package = "getrandom", version = "0.2", features = ["custom"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = "z"
+panic = "abort"

@@ -1,0 +1,29 @@
+[package]
+name = "snapfzz-evm-core"
+description = "EVM domain logic (ADR-027): tx and calldata decode, ABI encode, RLP, signature verify, storage slots, batch calldata, AMM quote, liquidation price, Uniswap v4 hook salts."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-engine.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+schemars.workspace = true
+serde_path_to_error.workspace = true
+alloy-primitives.workspace = true
+alloy-rlp.workspace = true
+alloy-dyn-abi.workspace = true
+alloy-json-abi.workspace = true
+alloy-sol-types.workspace = true
+alloy-consensus.workspace = true
+alloy-eips.workspace = true
+
+# k256 links rand_core, which needs a getrandom backend on wasm32. The core is
+# pure and never draws randomness, so the backend always returns an error.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom-02.workspace = true

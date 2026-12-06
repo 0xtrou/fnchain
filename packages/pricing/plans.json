@@ -1,0 +1,87 @@
+{
+  "$comment": "Exactly three plans (ADR-004). Prices are proposals to validate during beta.",
+  "annual": {
+    "discount": 0.2,
+    "extra_benefit_slots": 1,
+    "gacha_pulls_multiplier": 2
+  },
+  "plans": [
+    {
+      "id": "lite",
+      "name": "LITE",
+      "price_usd_month": 29,
+      "credits_month": 3000,
+      "benefit_slots": 1,
+      "gacha_pulls_month": 1,
+      "gacha_monthly_guarantee": null,
+      "rate_limit_rps": 50,
+      "tiers_allowed": [
+        "instant",
+        "light",
+        "document"
+      ],
+      "priority_queue": false,
+      "sla": null
+    },
+    {
+      "id": "pro",
+      "name": "PRO",
+      "highlight": "Most popular",
+      "price_usd_month": 149,
+      "credits_month": 20000,
+      "benefit_slots": 3,
+      "gacha_pulls_month": 3,
+      "gacha_monthly_guarantee": "rare",
+      "rate_limit_rps": 250,
+      "tiers_allowed": [
+        "instant",
+        "light",
+        "document",
+        "heavy",
+        "container",
+        "gpu"
+      ],
+      "priority_queue": false,
+      "sla": 99.9,
+      "highlight_vi": "Phổ biến nhất"
+    },
+    {
+      "id": "max",
+      "name": "MAX",
+      "price_usd_month": 599,
+      "credits_month": 100000,
+      "benefit_slots": 5,
+      "gacha_pulls_month": 10,
+      "gacha_monthly_guarantee": "epic",
+      "rate_limit_rps": 1000,
+      "tiers_allowed": [
+        "instant",
+        "light",
+        "document",
+        "heavy",
+        "container",
+        "gpu"
+      ],
+      "priority_queue": true,
+      "sla": 99.95
+    }
+  ],
+  "topup": {
+    "$comment": "Prepaid credits bought on top of a plan or on their own. They never expire and are spent last. The price per 1,000 credits is the credit price.",
+    "min_credits": 1000,
+    "max_credits": 500000,
+    "step_credits": 100,
+    "suggested_credits": 5000,
+    "usd_cents_per_thousand_credits": 1200
+  },
+  "test_mode": {
+    "$comment": "Test keys (snapfzz_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
+    "credits_month": 100,
+    "rate_limit_rps": 10,
+    "tiers_allowed": [
+      "instant",
+      "light",
+      "document"
+    ]
+  }
+}

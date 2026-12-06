@@ -1,0 +1,13 @@
+{
+  "name": "@snapfzz-api/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The API catalog: apis.json is the source of truth; README.md is generated from it (ADR-010).",
+  "exports": {
+    "./apis.json": "./apis.json"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "check": "bun scripts/build.ts --check"
+  }
+}

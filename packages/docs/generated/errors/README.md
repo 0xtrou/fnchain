@@ -1,0 +1,125 @@
+# Error codes
+
+<!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
+
+Every error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls use no credits (FR-CR-2).
+
+```json
+{
+  "error": {
+    "code": "invalid_input",
+    "docs": "https://snapfzz.com/docs/errors/invalid_input",
+    "field": "tx",
+    "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
+    "message": "Field tx must be 0x-prefixed hex.",
+    "request_id": "req_0190…",
+    "retryable": false,
+    "type": "invalid_input"
+  }
+}
+```
+
+| Code | Type | Status | Retry | Title |
+|---|---|---|---|---|
+| [`invalid_json`](invalid_json.md) | `invalid_input` | 400 | no | Request body is not valid JSON |
+| [`invalid_input`](invalid_input.md) | `invalid_input` | 400 | no | Input is not valid |
+| [`body_too_large`](body_too_large.md) | `invalid_input` | 400 | no | Request body is larger than 1 MB |
+| [`missing_key`](missing_key.md) | `unauthorized` | 401 | no | No API key was sent |
+| [`invalid_key`](invalid_key.md) | `unauthorized` | 401 | no | API key is not valid |
+| [`invalid_session`](invalid_session.md) | `unauthorized` | 401 | no | Session is not valid |
+| [`insufficient_credits`](insufficient_credits.md) | `insufficient_credits` | 402 | no | Not enough credits |
+| [`forbidden_tier`](forbidden_tier.md) | `forbidden_tier` | 403 | no | This plan cannot use this tier |
+| [`forbidden_benefit`](forbidden_benefit.md) | `forbidden_tier` | 403 | no | Benefit needs a higher plan |
+| [`forbidden`](forbidden.md) | `forbidden` | 403 | no | Not allowed |
+| [`forbidden_scope`](forbidden_scope.md) | `forbidden` | 403 | no | Connection lacks this scope |
+| [`internal_only`](internal_only.md) | `forbidden` | 403 | no | Internal endpoint |
+| [`route_not_found`](route_not_found.md) | `not_found` | 404 | no | No API at this path |
+| [`api_not_available`](api_not_available.md) | `not_found` | 404 | no | API is listed but not live yet |
+| [`api_version_not_found`](api_version_not_found.md) | `not_found` | 404 | no | No such version of this API |
+| [`api_version_sunset`](api_version_sunset.md) | `gone` | 410 | no | This version of the API has been retired |
+| [`invalid_version`](invalid_version.md) | `invalid_input` | 400 | no | Version header is not valid |
+| [`not_found`](not_found.md) | `not_found` | 404 | no | Resource not found |
+| [`conflict`](conflict.md) | `conflict` | 409 | no | Conflicts with the current state |
+| [`no_pulls_left`](no_pulls_left.md) | `conflict` | 409 | no | No draws left |
+| [`no_subscription`](no_subscription.md) | `conflict` | 409 | no | No active plan |
+| [`rate_limited`](rate_limited.md) | `rate_limited` | 429 | yes | Too many requests |
+| [`upstream_unavailable`](upstream_unavailable.md) | `upstream_unavailable` | 503 | yes | A service we depend on is not answering |
+| [`job_failed`](job_failed.md) | `job_failed` | 500 | yes | Job failed |
+| [`internal`](internal.md) | `internal` | 500 | yes | Internal error |
+| [`identity.magic_link_invalid`](identity.magic_link_invalid.md) | `unauthorized` | 401 | no | Sign-in link is not valid |
+| [`identity.magic_link_other_browser`](identity.magic_link_other_browser.md) | `unauthorized` | 401 | no | Sign-in link opened in another browser |
+| [`identity.too_many_keys`](identity.too_many_keys.md) | `conflict` | 409 | no | Too many API keys |
+| [`identity.email_rate_limited`](identity.email_rate_limited.md) | `rate_limited` | 429 | yes | Too many sign-in emails |
+| [`identity.invalid_token`](identity.invalid_token.md) | `unauthorized` | 401 | no | Access token is not valid |
+| [`identity.oauth_invalid_request`](identity.oauth_invalid_request.md) | `invalid_input` | 400 | no | OAuth request is malformed |
+| [`identity.oauth_invalid_client`](identity.oauth_invalid_client.md) | `unauthorized` | 401 | no | OAuth client is not known |
+| [`identity.oauth_invalid_grant`](identity.oauth_invalid_grant.md) | `invalid_input` | 400 | no | Authorization code or refresh token is not valid |
+| [`identity.oauth_unsupported_grant_type`](identity.oauth_unsupported_grant_type.md) | `invalid_input` | 400 | no | Grant type is not supported |
+| [`identity.oauth_invalid_scope`](identity.oauth_invalid_scope.md) | `invalid_input` | 400 | no | Scope is not supported |
+| [`identity.oauth_invalid_redirect_uri`](identity.oauth_invalid_redirect_uri.md) | `invalid_input` | 400 | no | Redirect URI is not allowed |
+| [`identity.oauth_invalid_client_metadata`](identity.oauth_invalid_client_metadata.md) | `invalid_input` | 400 | no | Client metadata is not valid |
+| [`identity.oauth_client_unreachable`](identity.oauth_client_unreachable.md) | `invalid_input` | 400 | yes | Client metadata document could not be fetched |
+| [`identity.passkey_invalid`](identity.passkey_invalid.md) | `unauthorized` | 401 | no | Passkey sign-in failed |
+| [`identity.passkey_registration_invalid`](identity.passkey_registration_invalid.md) | `invalid_input` | 400 | no | Passkey could not be added |
+| [`identity.passkey_already_registered`](identity.passkey_already_registered.md) | `conflict` | 409 | no | Passkey is already registered |
+| [`identity.too_many_passkeys`](identity.too_many_passkeys.md) | `conflict` | 409 | no | Too many passkeys |
+| [`identity.passkey_not_found`](identity.passkey_not_found.md) | `not_found` | 404 | no | No such passkey |
+| [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
+| [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
+| [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |
+| [`billing.checkout_unavailable`](billing.checkout_unavailable.md) | `upstream_unavailable` | 503 | yes | Checkout is not available |
+| [`billing.daily_limit_reached`](billing.daily_limit_reached.md) | `rate_limited` | 429 | yes | Connection reached its daily limit |
+| [`billing.webhook_signature_invalid`](billing.webhook_signature_invalid.md) | `unauthorized` | 401 | no | Webhook signature is not valid |
+| [`billing.webhook_payload_invalid`](billing.webhook_payload_invalid.md) | `invalid_input` | 400 | no | Webhook payload is not understood |
+| [`billing.pay_link_invalid`](billing.pay_link_invalid.md) | `not_found` | 404 | no | Payment link is not valid |
+| [`billing.too_many_benefits`](billing.too_many_benefits.md) | `invalid_input` | 400 | no | More benefits than slots |
+| [`billing.benefit_unavailable`](billing.benefit_unavailable.md) | `invalid_input` | 400 | no | Benefit cannot be picked yet |
+| [`billing.benefit_change_used`](billing.benefit_change_used.md) | `conflict` | 409 | no | Benefits already changed this period |
+| [`billing.admin_unauthorized`](billing.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`billing.reservation_not_found`](billing.reservation_not_found.md) | `not_found` | 404 | no | Reservation not found |
+| [`billing.invalid_grant`](billing.invalid_grant.md) | `invalid_input` | 400 | no | Grant is not valid |
+| [`billing.dev_payments_off`](billing.dev_payments_off.md) | `not_found` | 404 | no | Dev payments are off |
+| [`billing.order_not_payable`](billing.order_not_payable.md) | `conflict` | 409 | no | Order cannot be paid |
+| [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
+| [`usage.invalid_filter`](usage.invalid_filter.md) | `invalid_input` | 400 | no | Log filter is not valid |
+| [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |
+| [`usage.log_not_found`](usage.log_not_found.md) | `not_found` | 404 | no | Request not found in the log |
+| [`usage.log_expired`](usage.log_expired.md) | `gone` | 410 | no | Stored request and response are gone |
+| [`agents.unknown_resource`](agents.unknown_resource.md) | `not_found` | 404 | no | No such resource |
+| [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
+| [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |
+| [`agents.invalid_arguments`](agents.invalid_arguments.md) | `invalid_input` | 400 | no | Tool arguments are not valid |
+| [`agents.unknown_uri`](agents.unknown_uri.md) | `not_found` | 404 | no | No resource at this URI |
+| [`agents.invalid_cursor`](agents.invalid_cursor.md) | `invalid_input` | 400 | no | Pagination cursor is not valid |
+| [`evm.invalid_hex`](evm.invalid_hex.md) | `invalid_input` | 400 | no | Input is not valid hex |
+| [`evm.invalid_address`](evm.invalid_address.md) | `invalid_input` | 400 | no | Input is not a valid EVM address |
+| [`evm.invalid_number`](evm.invalid_number.md) | `invalid_input` | 400 | no | Input is not a valid integer |
+| [`evm.forbidden_secret`](evm.forbidden_secret.md) | `forbidden` | 403 | no | Input looks like a private key or recovery phrase |
+| [`evm.invalid_abi`](evm.invalid_abi.md) | `invalid_input` | 400 | no | ABI or function signature is not valid |
+| [`evm.abi_args_mismatch`](evm.abi_args_mismatch.md) | `invalid_input` | 400 | no | Arguments do not match the function |
+| [`evm.calldata_decode_failed`](evm.calldata_decode_failed.md) | `invalid_input` | 400 | no | Calldata does not match the ABI |
+| [`evm.tx_decode_failed`](evm.tx_decode_failed.md) | `invalid_input` | 400 | no | Raw transaction could not be decoded |
+| [`evm.rlp_decode_failed`](evm.rlp_decode_failed.md) | `invalid_input` | 400 | no | Bytes are not valid RLP |
+| [`evm.invalid_rlp_value`](evm.invalid_rlp_value.md) | `invalid_input` | 400 | no | Value cannot be RLP encoded |
+| [`evm.invalid_signature`](evm.invalid_signature.md) | `invalid_input` | 400 | no | Signature is not valid |
+| [`evm.invalid_typed_data`](evm.invalid_typed_data.md) | `invalid_input` | 400 | no | EIP-712 typed data is not valid |
+| [`evm.invalid_pool_state`](evm.invalid_pool_state.md) | `invalid_input` | 400 | no | Pool state is not valid |
+| [`evm.insufficient_liquidity`](evm.insufficient_liquidity.md) | `invalid_input` | 400 | no | Pool cannot fill this amount |
+| [`evm.math_overflow`](evm.math_overflow.md) | `invalid_input` | 400 | no | Result does not fit in 256 bits |
+| [`evm.invalid_hook_flags`](evm.invalid_hook_flags.md) | `invalid_input` | 400 | no | Hook permission flags are not valid |
+| [`evm.salt_not_found`](evm.salt_not_found.md) | `invalid_input` | 400 | no | No salt found within the iteration limit |
+| [`evm.too_many_authorizations`](evm.too_many_authorizations.md) | `invalid_input` | 400 | no | Transaction has too many EIP-7702 authorizations |
+| [`evm.type_too_complex`](evm.type_too_complex.md) | `invalid_input` | 400 | no | ABI or typed-data type is nested too deeply or is too large |
+| [`evm.invalid_position`](evm.invalid_position.md) | `invalid_input` | 400 | no | Position is not valid |
+| [`feedback.invalid_token`](feedback.invalid_token.md) | `unauthorized` | 401 | no | Feedback link is not valid |
+| [`feedback.expired`](feedback.expired.md) | `gone` | 410 | no | Feedback link expired |
+| [`feedback.already_submitted`](feedback.already_submitted.md) | `conflict` | 409 | no | Feedback already sent for this request |
+| [`feedback.secret_detected`](feedback.secret_detected.md) | `invalid_input` | 400 | no | Report contains something that looks like a secret |
+| [`feedback.ticket_not_found`](feedback.ticket_not_found.md) | `not_found` | 404 | no | Feedback ticket not found |
+| [`feedback.ticket_full`](feedback.ticket_full.md) | `conflict` | 409 | no | Ticket has too many messages |
+| [`feedback.admin_unauthorized`](feedback.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
+| [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |
+| [`security.too_many_requests`](security.too_many_requests.md) | `rate_limited` | 429 | yes | Too many requests from this address |
+| [`security.admin_unauthorized`](security.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
+| [`security.ban_not_found`](security.ban_not_found.md) | `not_found` | 404 | no | Ban not found |

@@ -1,0 +1,13 @@
+# Copy to .env.local for `next dev`, or to .dev.vars for `wrangler dev` / `bun run preview`.
+# SNAPFZZ_MOCK=1 answers every call from in-memory fixtures. No backend needed.
+SNAPFZZ_MOCK=1
+
+# Used when SNAPFZZ_MOCK=0. Local ports from governance/product/design/console-api.md section 1.
+SNAPFZZ_AUTH_ORIGIN=http://127.0.0.1:8788
+SNAPFZZ_BILLING_ORIGIN=http://127.0.0.1:8789
+SNAPFZZ_READ_ORIGIN=http://127.0.0.1:8790
+SNAPFZZ_API_ORIGIN=http://127.0.0.1:8787
+SNAPFZZ_WEB_ORIGIN=http://localhost:3000
+
+# Optional: pretend it is this time (RFC 3339) to preview a promotion.
+# SNAPFZZ_NOW=2026-12-20T00:00:00Z

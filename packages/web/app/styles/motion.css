@@ -1,0 +1,64 @@
+/* Motion: short, ease-out, never in the way. All of it is off under prefers-reduced-motion (last rule). */
+:root { --ease: cubic-bezier(0.22, 0.61, 0.36, 1); --t-fast: 120ms; --t-base: 180ms; --t-slow: 240ms; interpolate-size: allow-keywords; }
+
+/* Enter: a section fades in and rises a few pixels. The final frame is transform: none, so nothing keeps a containing block. */
+@keyframes rise-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+/* Public pages only rise, without the fade: text that starts at opacity 0 is not painted until the
+   animation runs, which pushes the largest paint (PageSpeed LCP) behind the scripts. */
+@keyframes rise-only { from { transform: translateY(6px); } to { transform: none; } }
+main > * { animation: rise-only var(--t-slow) var(--ease) backwards; }
+.app-main > :not(.sk-root), .center-main > * { animation: rise-in var(--t-slow) var(--ease) backwards; }
+.draws-body > * { animation: rise-in var(--t-slow) var(--ease) backwards; }
+.sk-root .draws-body > * { animation: none; }
+
+/* Buttons, links and controls: colour, border and shadow ease; a press moves 1px. */
+.btn, .auth-btn, .theme-toggle, .ia, .chip, .chip-s, .opt, .benefit, .one, .tabs-link a, .seg-l button, .app-nav a, .linkbtn,
+.nav-links a, .fcol a, .docs-side a, .docs-toc a, .draws-odds-btn, .db, .input, .cta, .tg, .pill, .mobile-menu a {
+  transition: color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    box-shadow var(--t-base) var(--ease), opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.btn:not([disabled]):not([aria-disabled="true"]):active, .auth-btn:not(:disabled):active, .theme-toggle:active, .ia:active, .chip:active,
+.opt:not([disabled]):active, .one:active, .cta:active, .db:active { transform: translateY(1px); }
+.btn.dark:hover { opacity: 1; filter: brightness(1.18); }
+:root[data-theme="dark"] .btn.dark:hover { filter: brightness(0.88); }
+.btn.dark, .btn.brand { transition-property: color, background-color, border-color, box-shadow, filter, transform; }
+
+/* Cards that act as links or choices lift their border; tables highlight the row under the pointer. */
+.one:hover, .benefit:not(.static):not(.locked):hover, .opt:not([disabled]):hover { border-color: var(--ink); }
+.tbl tbody td { transition: background-color var(--t-fast) var(--ease); }
+.card, .benefit, .opt { transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease), opacity var(--t-base) var(--ease); }
+.post h3 { transition: color var(--t-fast) var(--ease); }
+
+/* Selection state: the check dot, the meter and the bars grow instead of snapping. */
+.dot { transition: border-width var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+.meter > span, .bar-track > div { transition: width var(--t-slow) var(--ease); }
+.bar { transition: background-color var(--t-fast) var(--ease), height var(--t-slow) var(--ease); }
+.bar:hover { background: var(--muted); }
+.bar.today:hover { background: var(--ink); }
+@keyframes bar-grow { from { transform: scaleY(0); } to { transform: none; } }
+.bars .bar { transform-origin: bottom; animation: bar-grow var(--t-slow) var(--ease) backwards; }
+@keyframes meter-grow { from { width: 0; } }
+.meter > span, .bar-track > div { animation: meter-grow var(--t-slow) var(--ease) backwards; }
+
+/* Menus and accordions. */
+.mobile-menu, .app-nav.open { animation: fade-in var(--t-base) var(--ease); }
+.faq details::details-content { block-size: 0; overflow: clip; transition: block-size var(--t-base) var(--ease), content-visibility var(--t-base) allow-discrete; }
+.faq details[open]::details-content { block-size: auto; }
+.faq summary { transition: color var(--t-fast) var(--ease); }
+.faq summary:hover { color: var(--muted); }
+details.card::details-content { block-size: 0; overflow: clip; transition: block-size var(--t-base) var(--ease), content-visibility var(--t-base) allow-discrete; }
+details.card[open]::details-content { block-size: auto; }
+
+/* Dialogs and notices. */
+dialog.modal[open] { animation: rise-in var(--t-base) var(--ease); }
+dialog.modal::backdrop { animation: fade-in var(--t-base) var(--ease); }
+.notice, .secret-box { animation: rise-in var(--t-base) var(--ease) backwards; }
+
+/* Theme switch: surfaces ease between light and dark. */
+body, .card, .app-side, .tbl th, .input { transition: background-color var(--t-base) var(--ease), border-color var(--t-base) var(--ease), color var(--t-base) var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .btn:active, .auth-btn:active, .theme-toggle:active, .ia:active, .chip:active, .opt:active, .one:active, .cta:active, .db:active { transform: none !important; }
+}

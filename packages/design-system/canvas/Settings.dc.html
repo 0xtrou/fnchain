@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings — API keys</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}.tb{padding:10px 2px;margin-right:20px;font-size:14px;color:var(--muted);border-bottom:2px solid transparent}.tb[aria-current]{color:var(--ink);border-color:var(--ink);font-weight:500}.ia{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:6px;background:transparent;cursor:pointer;color:var(--muted)}.ia:hover{background:var(--bg3);color:var(--ink)}</style>
+</helmet>
+<div class="site" data-theme="{{ theme }}" style="display:flex;flex-wrap:wrap;min-height:900px">
+<div class="m-full" style="flex:0 0 auto;display:flex"><dc-import name="AppSide" theme="{{ theme }}" on-toggle-theme="{{ toggleTheme }}" active="keys" hint-size="240px,900px"></dc-import></div>
+<main class="m-pad" style="flex:999 1 640px;min-width:0;padding:28px 32px 48px;display:flex;flex-direction:column;gap:24px;box-sizing:border-box;max-width:1100px">
+<h1 style="margin:0;font-size:24px;line-height:32px;font-weight:600">Settings</h1>
+<nav aria-label="Settings" style="display:flex;border-bottom:1px solid var(--line);flex-wrap:wrap"><a class="tb" href="#">Account</a><a class="tb" href="#">Team</a><a class="tb" href="#" aria-current="page">API keys</a><a class="tb" href="#">Agents</a><a class="tb" href="#">Webhooks</a><a class="tb" href="#">Security</a></nav>
+
+<section class="card">
+<div class="tbl-head"><div><h2>API keys</h2><p>For servers, bots and CI. Agents in Claude or ChatGPT sign in under Agents instead.</p></div><button type="button" class="btn dark sm">Create key</button></div>
+<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Name</th><th>Key</th><th>Mode</th><th>Created</th><th>Last used</th><th class="r">Daily limit</th><th><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Actions</span></th></tr></thead><tbody>
+<tr><td><b style="font-weight:500">trading-bot</b></td><td><span class="mono muted">snapfzz_live_8fK2…</span></td><td><span class="badge ok">Live</span></td><td>12 Nov 2026</td><td>06:42 UTC today</td><td class="r">$25.00</td><td class="r"><button type="button" class="ia" aria-label="Roll key trading-bot" title="Roll key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button type="button" class="ia" aria-label="Revoke key trading-bot" title="Revoke key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></button></td></tr>
+<tr><td><b style="font-weight:500">ci-tests</b></td><td><span class="mono muted">snapfzz_test_q91X…</span></td><td><span class="badge">Test</span></td><td>2 Dec 2026</td><td>3 Dec 2026</td><td class="r faint">No limit</td><td class="r"><button type="button" class="ia" aria-label="Roll key ci-tests" title="Roll key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button><button type="button" class="ia" aria-label="Revoke key ci-tests" title="Revoke key"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></button></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="card" style="padding:20px;display:flex;flex-direction:column;gap:16px;max-width:640px">
+<div><h2 style="margin:0;font-size:16px;font-weight:600">Create key</h2><p class="muted" style="margin:0;font-size:14px">The key is shown once. Store it as SNAPFZZ_API_KEY.</p></div>
+<div class="m-1col" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">
+<div class="field"><label for="kn">Name</label><input id="kn" class="input" value="payments-service"></div>
+<div class="field"><label for="km">Mode</label><select id="km" class="input"><option>Live</option><option>Test</option></select></div>
+<div class="field"><label for="kl">Daily limit</label><div style="position:relative"><input id="kl" class="input" value="10.00" style="padding-left:24px"><span class="faint" style="position:absolute;left:12px;top:8px">$</span></div></div>
+</div>
+<div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn sm">Cancel</button><button type="button" class="btn dark sm">Create key</button></div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { const theme = (this.state && this.state.theme) || (this.props.theme === 'dark' ? 'dark' : 'light'); return Object.assign({ theme, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }) }, this.baseVals()); } baseVals() { return {}; } }
+</script>
+</body>
+</html>

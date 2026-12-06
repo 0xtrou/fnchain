@@ -1,0 +1,121 @@
+/* Status page (/status) and the landing uptime strip (components/UptimeStrip.tsx). Status colours only:
+   green (--ok-fill) for days and parts without failures, amber (--warn-fill) for failed checks, red (--bad-fill)
+   for incidents, grey (--none-fill) for no data. Text uses the matching AA tone (--ok, --warn, --bad). */
+:root { --st-none: var(--none-fill); }
+.st-page { max-width: 1040px; padding-top: 64px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 24px; }
+.st-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.st-title { font-size: 48px; line-height: 54px; }
+.st-head .lead { max-width: 640px; }
+
+.st-dot { --c: var(--faint); width: 12px; height: 12px; border-radius: 50%; flex: none; background: var(--c); color: var(--c); }
+.st-dot.operational { --c: var(--ok-fill); } .st-dot.degraded { --c: var(--warn-fill); } .st-dot.down { --c: var(--bad-fill); }
+.st-dot.unknown, .st-dot.ended { --c: var(--faint); }
+.st-dot.operational, .st-dot.down { animation: st-pulse 2.4s var(--ease, ease-out) infinite; }
+@keyframes st-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 40%, transparent); }
+  70%, 100% { box-shadow: 0 0 0 8px color-mix(in srgb, currentColor 0%, transparent); }
+}
+
+.st-banner { --c: var(--faint); display: flex; align-items: center; gap: 16px; padding: 20px 24px; border-color: color-mix(in srgb, var(--c) 35%, var(--line)); background: color-mix(in srgb, var(--c) 8%, var(--card)); }
+.st-banner.operational { --c: var(--ok-fill); } .st-banner.degraded { --c: var(--warn-fill); } .st-banner.down { --c: var(--bad-fill); }
+.st-banner.operational .st-banner-title { color: var(--ok); } .st-banner.degraded .st-banner-title { color: var(--warn); }
+.st-banner.down .st-banner-title { color: var(--bad); }
+.st-banner-title { font-size: 18px; line-height: 26px; font-weight: 600; }
+.st-banner .muted { font-size: 14px; }
+.st-mock { border-color: var(--warn-fill); }
+.st-mock-tag { font-size: 11px; font-weight: 600; line-height: 18px; padding: 0 6px; border-radius: 4px; border: 1px solid var(--warn); color: var(--warn); }
+
+.st-figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.st-fig { padding: 18px 20px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-fig + .st-fig { border-left: 1px solid var(--line); }
+.st-fl { font-size: 13px; color: var(--muted); }
+.st-fv { font-size: 26px; line-height: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.st-fc { font-size: 12px; line-height: 18px; color: var(--faint); }
+
+.st-list { overflow: visible; }
+.st-list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 24px 14px; flex-wrap: wrap; }
+.st-list-head h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+.st-legend { display: inline-flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; font-size: 12px; }
+.st-key { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-left: 6px; }
+.st-comps { list-style: none; margin: 0; padding: 0; }
+.st-comp { padding: 18px 24px 16px; border-top: 1px solid var(--line); }
+.st-comp-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.st-comp-name { display: flex; align-items: center; gap: 10px; }
+.st-comp-name b { font-weight: 600; }
+.st-comp-nums { display: flex; gap: 16px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.st-axis { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 12px; line-height: 18px; }
+
+/* Day bars. */
+.st-bars { display: flex; gap: 2px; height: 34px; margin-top: 12px; }
+.st-bars.compact { height: 24px; margin-top: 0; }
+.st-bar { --tone: var(--st-none); position: relative; flex: 1; min-width: 0; border-radius: 2px; background: var(--tone); outline: none; transform-origin: bottom;
+  animation: st-grow 360ms var(--ease, ease-out) backwards; animation-delay: calc(var(--i, 0) * 4ms); transition: filter var(--t-fast, 120ms) var(--ease, ease-out); }
+.st-bars > .st-bar.sk { flex: 1; border-radius: 2px; animation: none; }
+.st-bar.ok { --tone: var(--ok-fill); }
+.st-bar.warn { --tone: var(--warn-fill); }
+.st-bar.bad { --tone: var(--bad-fill); }
+.st-key.ok { background: var(--ok-fill); } .st-key.warn { background: var(--warn-fill); }
+.st-key.bad { background: var(--bad-fill); } .st-key.none { background: var(--st-none); }
+.st-bar:hover, .st-bar:focus { filter: brightness(1.15) saturate(1.1); }
+:root[data-theme="dark"] .st-bar:hover, :root[data-theme="dark"] .st-bar:focus { filter: brightness(1.25); }
+.st-bar.none:hover, .st-bar.none:focus { background: color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+@keyframes st-grow { from { transform: scaleY(0.25); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.st-tip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translate(-50%, 4px); z-index: 5; pointer-events: none;
+  display: flex; flex-direction: column; gap: 1px; min-width: 150px; padding: 8px 10px; white-space: nowrap;
+  background: var(--card); color: var(--ink); border: 1px solid var(--line2); border-radius: 8px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  font-size: 12px; line-height: 18px; opacity: 0; visibility: hidden;
+  transition: opacity var(--t-fast, 120ms) var(--ease, ease-out), transform var(--t-fast, 120ms) var(--ease, ease-out), visibility 0s linear var(--t-fast, 120ms);
+}
+.st-tip b { font-weight: 600; }
+.st-bar:hover .st-tip, .st-bar:focus .st-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); transition-delay: 0s; }
+.st-bar:nth-child(-n + 12) .st-tip { left: 0; transform: translate(0, 4px); }
+.st-bar:nth-last-child(-n + 12) .st-tip { left: auto; right: 0; transform: translate(0, 4px); }
+.st-bar:nth-child(-n + 12):hover .st-tip, .st-bar:nth-child(-n + 12):focus .st-tip,
+.st-bar:nth-last-child(-n + 12):hover .st-tip, .st-bar:nth-last-child(-n + 12):focus .st-tip { transform: none; }
+
+.st-section { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.st-incidents { list-style: none; margin: 0; padding: 0; }
+.st-incident { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; font-size: 14px; }
+.st-incident + .st-incident { border-top: 1px solid var(--line); }
+.st-incident .st-dot { margin-top: 6px; width: 8px; height: 8px; }
+.st-incident b { font-weight: 600; }
+.st-method { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 22px; max-width: 720px; }
+
+/* Landing strip. */
+.st-strip { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding: 16px 20px; color: var(--ink); }
+.st-strip:hover { border-color: var(--line2); }
+.st-strip-head { display: flex; align-items: center; gap: 10px; flex: none; }
+.st-strip-head .st-dot { width: 10px; height: 10px; }
+.st-strip-title { font-size: 14px; font-weight: 600; }
+.st-strip-body { display: flex; align-items: center; gap: 16px; flex: 1 1 360px; min-width: 0; }
+.st-strip-pct { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.st-strip-pct .muted { font-weight: 400; }
+.st-strip-body .st-bars { flex: 1; min-width: 120px; }
+.st-strip-link { font-size: 13px; color: var(--muted); margin-left: auto; white-space: nowrap; }
+.st-strip:hover .st-strip-link { color: var(--ink); }
+
+@media (max-width: 640px) {
+  .st-page { padding-top: 40px; padding-bottom: 64px; gap: 16px; }
+  .st-title { font-size: 36px; line-height: 42px; }
+  .st-banner { padding: 16px 18px; gap: 14px; }
+  .st-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-fig:nth-child(3) { border-left: 0; }
+  .st-fig:nth-child(n + 3) { border-top: 1px solid var(--line); }
+  .st-fv { font-size: 22px; line-height: 30px; }
+  .st-list-head, .st-comp { padding-left: 18px; padding-right: 18px; }
+  /* Phones show the last 30 days; the full 90 stay in the numbers. */
+  .st-comp .st-bar:nth-child(-n + 60) { display: none; }
+  .st-comp .st-bar:nth-child(-n + 72) .st-tip { left: 0; right: auto; transform: translate(0, 4px); }
+  .st-comp .st-bar:nth-child(-n + 72):hover .st-tip, .st-comp .st-bar:nth-child(-n + 72):focus .st-tip { transform: none; }
+  .st-axis .st-axis-mid { display: none; }
+  .st-strip-body { flex-wrap: wrap; gap: 8px; }
+  .st-strip-body .st-bars { flex-basis: 100%; }
+  .st-strip-link { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .st-dot.operational, .st-dot.down, .st-bar { animation: none; }
+  .st-tip, .st-bar { transition: none; }
+}

@@ -1,0 +1,28 @@
+name = "snapfzz-usage-indexer"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+
+[[d1_databases]]
+binding = "CORE"
+database_name = "snapfzz-core"
+database_id = "00000000-0000-0000-0000-00000000c0re"
+migrations_dir = "../../migrations"
+
+[[r2_buckets]]
+binding = "RAW"
+bucket_name = "snapfzz-raw"
+
+[[queues.consumers]]
+queue = "snapfzz-raw-events"
+max_batch_size = 100
+max_batch_timeout = 5
+max_retries = 5
+
+[observability]
+enabled = true

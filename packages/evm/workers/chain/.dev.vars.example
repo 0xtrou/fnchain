@@ -1,0 +1,7 @@
+# Copy to .dev.vars (gitignored), or let `bun run dev:stack` generate it.
+INTERNAL_SECRET=dev-internal-secret-change-me
+# Node URLs for APIs that read chain state (evm.sig.verify with EIP-1271).
+# RPC_EVM_1=https://ethereum-rpc.publicnode.com
+# Dev mode is explicit: ENVIRONMENT=dev and DEV_MODE=1. Never set DEV_MODE anywhere that is deployed.
+ENVIRONMENT=dev
+DEV_MODE=1

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <!-- Values are set on the server in Settings, Technical, System Parameters. No secret lives in the repo. -->
+  <record id="param_webhook_secret" model="ir.config_parameter">
+    <field name="key">snapfzz.webhook_secret</field>
+    <field name="value"></field>
+  </record>
+  <record id="param_admin_api_base" model="ir.config_parameter">
+    <field name="key">snapfzz.admin_api_base</field>
+    <field name="value"></field>
+  </record>
+  <record id="param_admin_token" model="ir.config_parameter">
+    <field name="key">snapfzz.admin_token</field>
+    <field name="value"></field>
+  </record>
+  <!-- The API origin (api.snapfzz.com), which serves /v1/admin/feedback/*. Uses snapfzz.admin_token too. -->
+  <record id="param_feedback_api_base" model="ir.config_parameter">
+    <field name="key">snapfzz.feedback_api_base</field>
+    <field name="value"></field>
+  </record>
+  <!-- The API origin that serves /v1/admin/security/* (ADR-033). Empty: snapfzz.feedback_api_base is used. Uses snapfzz.admin_token too. -->
+  <record id="param_security_api_base" model="ir.config_parameter">
+    <field name="key">snapfzz.security_api_base</field>
+    <field name="value"></field>
+  </record>
+</odoo>

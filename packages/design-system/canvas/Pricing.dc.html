@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pricing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.dk{background:#0A0A0A;color:#FAFAFA}
+.tg{height:40px;padding:0 18px;border:0;border-radius:999px;background:transparent;color:#D4D4D4;font:inherit;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.tg.on{background:#ff9900;color:#0A0A0A}
+.site .lnk{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:#1A1A1A;color:#E5E5E5;font-size:13px;font-weight:500}
+@media (max-width:640px){.pc{padding:22px!important}}
+.pc{position:relative;background:#141414;border:1px solid #262626;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.rib{position:absolute;top:22px;right:-6px;background:#ff9900;color:#0A0A0A;font-size:13px;font-weight:700;padding:4px 14px 4px 18px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.cta{height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px}
+.sec{font-size:13px;color:#A3A3A3;margin-top:4px}
+.it{display:flex;gap:10px;font-size:14px;line-height:22px;color:#E5E5E5}
+.big{font-weight:700;font-size:18px}
+.tag{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;background:#262626;color:#ff9900;border-radius:4px;padding:2px 8px}
+.cmp{width:100%;min-width:880px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:14px}
+.cmp th,.cmp td{padding:14px 24px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+.cmp thead th{padding:24px;vertical-align:top}
+.cmp tbody th{font-weight:400;color:var(--muted)}
+.cmp .p{background:var(--bg2)}
+.cmp tr.grp th{padding:28px 24px 10px;font-size:13px;font-weight:600;color:var(--ink)}
+.cmp tr.grp td{padding-top:28px}
+.cmp tr.grp th,.cmp tr.grp td{border-bottom:0}
+.cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+.cmp .no{color:var(--faint)}
+.lt{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.lt th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:10px 24px;background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lt td{padding:14px 24px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lt tr:last-child td{border-bottom:0}
+.lt .r{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div class="site" data-theme="{{ theme }}">
+<dc-import name="Nav" theme="{{ theme }}" on-toggle-theme="{{ toggleTheme }}" active="pricing" hint-size="100%,100px"></dc-import>
+
+<section class="dk">
+<div class="wrap" style="padding-top:56px;padding-bottom:80px;display:flex;flex-direction:column;gap:28px">
+<h1 style="margin:0;text-align:center;font-size:44px;line-height:52px;font-weight:600;letter-spacing:-0.03em">Pricing</h1>
+
+<div style="border:1px solid #3A3320;border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap;background:#14120B">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font-size:13px;font-weight:600;color:#FFB547">Year-end sale · ends 5 Jan 2027</span><span style="font-size:22px;line-height:28px;font-weight:800;letter-spacing:-0.01em"><span style="color:#ff9900">55% off</span> yearly, <span style="color:#ff9900">35% off</span> monthly</span><span style="color:#A3A3A3;font-size:14px">New plans and upgrades. Yearly also adds 1 perk and 2× draws. Monthly price applies for the first 3 months.</span></div>
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+<div role="timer" aria-label="Time left in the sale" style="display:flex;gap:6px"><sc-for list="{{ clock }}" as="c" hint-placeholder-count="4"><span style="display:flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 0;border-radius:10px;background:#1F1B10;border:1px solid #3A3320"><b class="num" style="font-size:22px;line-height:28px;font-weight:700">{{ c.v }}</b><span style="font-size:11px;color:#A3A3A3">{{ c.l }}</span></span></sc-for></div>
+<button type="button" onClick="{{ setYear }}" class="btn" style="background:#ff9900;border-color:#ff9900;color:#0A0A0A">Get 55% off</button>
+</div>
+</div>
+
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+<a class="lnk" href="#compare">Compare plans ›</a>
+<div role="group" aria-label="Billing period" style="display:inline-flex;padding:4px;background:#1A1A1A;border-radius:999px">
+<button type="button" class="{{ yCls }}" onClick="{{ setYear }}" aria-pressed="{{ yearly }}">Yearly <span style="font-size:12px;font-weight:600;background:#0A0A0A;color:#ff9900;border-radius:999px;padding:2px 8px">55% off</span></button>
+<button type="button" class="{{ mCls }}" onClick="{{ setMonth }}" aria-pressed="{{ monthly }}">Monthly <span style="font-size:12px;font-weight:600;background:#0A0A0A;color:#FFB547;border-radius:999px;padding:2px 8px">35% off</span></button>
+</div>
+<div style="display:flex;gap:8px"><a class="lnk" href="#faq">FAQ ›</a><a class="lnk" href="#credits">Credits ›</a></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px;align-items:end;padding-top:12px">
+<sc-for list="{{ plans }}" as="p" hint-placeholder-count="3">
+<div style="{{ p.wrapStyle }}">
+<sc-if value="{{ p.popular }}" hint-placeholder-val="{{ false }}"><div style="text-align:center;font-size:13px;font-weight:700;color:#0A0A0A;padding:8px 0 10px">Most popular</div></sc-if>
+<div class="pc" style="{{ p.cardStyle }}">
+<span class="rib">{{ off }}</span>
+<div><div style="{{ p.nameStyle }}">{{ p.name }}</div><div style="{{ p.tagStyle }}">{{ p.tagline }}</div></div>
+<div style="min-height:96px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px">
+<span style="color:#737373;text-decoration:line-through;font-size:15px">{{ p.was }}</span>
+<span><span style="font-size:22px;font-weight:600">$</span><span class="num" style="font-size:56px;line-height:60px;font-weight:700;letter-spacing:-0.03em">{{ p.whole }}</span><span style="font-size:22px;font-weight:600">{{ p.cents }}</span><span style="color:#A3A3A3;font-size:15px"> / month</span></span>
+<span style="color:#A3A3A3;font-size:13px">{{ p.billed }}</span>
+</div>
+<a class="cta" href="SignIn.dc.html" style="background:#ff9900;color:#0A0A0A">{{ p.cta }}</a>
+<div style="display:flex;flex-direction:column;gap:10px">
+<span class="sec">Credits</span>
+<div class="it"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff9900" stroke-width="2.4" style="flex:none;margin-top:4px" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span><span class="big" style="{{ p.numStyle }}">{{ p.credits }}</span> monthly credits ≈ {{ p.calls }} decode calls<br><span class="tag">Shared across API, MCP and CLI</span></span></div>
+<span class="sec">Each month</span>
+<sc-for list="{{ p.items }}" as="i" hint-placeholder-count="3"><div class="it"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff9900" stroke-width="2.4" style="flex:none;margin-top:4px" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>{{ i }}</span></div></sc-for>
+<span class="sec">Limits and APIs</span>
+<sc-for list="{{ p.limits }}" as="i" hint-placeholder-count="3"><div class="it"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ff9900" stroke-width="2.4" style="flex:none;margin-top:4px" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg><span>{{ i }}</span></div></sc-for>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="border:1px solid #262626;border-radius:16px;padding:20px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><b style="font-weight:600">No account? Pay per call</b><div style="color:#A3A3A3;font-size:14px">Agents pay in USDC with x402 on instant and light APIs. About 10× the plan price per credit.</div></div><a class="lnk" href="Docs.dc.html">How x402 works ›</a></div>
+</div>
+</section>
+
+<section id="compare" class="wrap" style="padding-top:72px;padding-bottom:56px;display:flex;flex-direction:column;gap:24px">
+<h2 class="h2">Compare plans</h2>
+<div class="card" style="overflow-x:auto"><table class="cmp">
+<colgroup><col style="width:31%"><col style="width:23%"><col style="width:23%"><col style="width:23%"></colgroup>
+<thead><tr><th scope="col" style="vertical-align:bottom"><span class="muted" style="font-weight:400;font-size:13px">All prices in USD.</span></th><th scope="col"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:8px;height:24px"><span style="width:10px;height:10px;border-radius:3px;background:#E5E5E5;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span><span style="font-size:16px;font-weight:600;color:var(--ink)">Lite</span></div><span class="muted" style="font-weight:400;font-size:13px">For side projects and bots</span><a class="btn sm" href="SignIn.dc.html" style="align-self:flex-start">Get Lite</a></div></th><th scope="col" class="p"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:8px;height:24px"><span style="width:10px;height:10px;border-radius:3px;background:#ff9900;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span><span style="font-size:16px;font-weight:600;color:var(--ink)">Pro</span><span style="font-size:12px;font-weight:600;background:#ff9900;color:#0A0A0A;border-radius:999px;padding:0 8px;line-height:20px">Most popular</span></div><span class="muted" style="font-weight:400;font-size:13px">For apps in production</span><a class="btn sm dark" href="SignIn.dc.html" style="align-self:flex-start">Get Pro</a></div></th><th scope="col"><div style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;align-items:center;gap:8px;height:24px"><span style="width:10px;height:10px;border-radius:3px;background:#FFB547;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)"></span><span style="font-size:16px;font-weight:600;color:var(--ink)">Max</span></div><span class="muted" style="font-weight:400;font-size:13px">For teams at scale</span><a class="btn sm" href="SignIn.dc.html" style="align-self:flex-start">Get Max</a></div></th></tr></thead>
+<tbody>
+<tr class="grp"><th scope="colgroup">Usage</th><td></td><td class="p"></td><td></td></tr>
+<tr><th scope="row">Monthly credits</th><td><span class="num">3,000,000</span></td><td class="p"><span class="num">20,000,000</span></td><td><span class="num">100,000,000</span></td></tr>
+<tr><th scope="row">Requests per second</th><td><span class="num">50</span></td><td class="p"><span class="num">250</span></td><td><span class="num">1,000</span></td></tr>
+<tr class="grp"><th scope="colgroup">APIs and tools</th><td></td><td class="p"></td><td></td></tr>
+<tr><th scope="row">Instant, light and document APIs</th><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr>
+<tr><th scope="row">Heavy, container and GPU jobs</th><td><span class="no" aria-label="Not included">—</span></td><td class="p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg> <span class="muted" style="margin-left:6px">Priority queue</span></td></tr>
+<tr><th scope="row">MCP server and CLI</th><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr>
+<tr><th scope="row">Agent spend limits and payment links</th><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td class="p"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td><td><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Included" style="vertical-align:middle"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></td></tr>
+<tr class="grp"><th scope="colgroup">Perks and draws</th><td></td><td class="p"></td><td></td></tr>
+<tr><th scope="row">Perks each month</th><td><span class="num">1</span></td><td class="p"><span class="num">3</span></td><td><span class="num">5</span></td></tr>
+<tr><th scope="row">Draws each month</th><td><span class="num">1</span></td><td class="p"><span class="num">3</span> <span class="muted">· at least one Rare</span></td><td><span class="num">10</span> <span class="muted">· at least one Epic</span></td></tr>
+<tr class="grp"><th scope="colgroup">Reliability</th><td></td><td class="p"></td><td></td></tr>
+<tr><th scope="row">Uptime SLA</th><td><span class="no" aria-label="Not included">—</span></td><td class="p"><span class="num">99.9%</span></td><td><span class="num">99.95%</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="credits" class="wrap" style="padding-bottom:56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:20px;align-items:start">
+<div class="card" style="overflow:hidden"><div style="padding:24px 24px 16px;display:flex;flex-direction:column;gap:4px"><h3 class="h3">Credits per call</h3><p class="muted" style="margin:0;font-size:14px">Charged only when a call succeeds. 1 credit is $0.01.</p></div>
+<table class="lt"><colgroup><col style="width:30%"><col><col style="width:22%"></colgroup><thead><tr><th>Tier</th><th>Example</th><th class="r">Credits</th></tr></thead><tbody><tr><td style="font-weight:500">Instant</td><td><span class="mono muted">solana.fee.priority</span></td><td class="r">0.001</td></tr><tr><td style="font-weight:500">Light</td><td><span class="mono muted">solana.tx.optimize</span></td><td class="r">0.005</td></tr><tr><td style="font-weight:500">Document</td><td><span class="mono muted">multi.invoice.render</span></td><td class="r">0.02</td></tr><tr><td style="font-weight:500">Heavy</td><td><span class="mono muted">multi.tax.report</span></td><td class="r">0.05</td></tr><tr><td style="font-weight:500">Container</td><td><span class="mono muted">solana.program.build</span></td><td class="r">0.5</td></tr><tr><td style="font-weight:500">GPU</td><td><span class="mono muted">multi.zk.prove</span></td><td class="r">Quoted</td></tr></tbody></table></div>
+<div class="card" style="overflow:hidden"><div style="padding:24px 24px 16px;display:flex;justify-content:space-between;gap:16px;align-items:flex-start"><div style="display:flex;flex-direction:column;gap:4px"><h3 class="h3">Monthly draws</h3><p class="muted" style="margin:0;font-size:14px">Lite gets 1 draw a month, Pro 3, Max 10. Legendary within 50 draws.</p></div><a href="Draw.dc.html" style="font-size:14px;font-weight:500;white-space:nowrap">See all rewards ›</a></div>
+<table class="lt"><colgroup><col style="width:30%"><col><col style="width:30%"></colgroup><thead><tr><th>Rarity</th><th>Example reward</th><th class="r">Odds</th></tr></thead><tbody><tr><td style="font-weight:500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#5f7389;margin-right:10px;vertical-align:1px"></span>Common</td><td class="muted">+100K credits</td><td class="r"><div style="display:flex;align-items:center;justify-content:flex-end;gap:10px"><span style="width:64px;height:6px;border-radius:9px;background:var(--bg3);overflow:hidden;display:block"><span style="display:block;height:100%;width:62%;background:#5f7389"></span></span><span style="width:32px">62%</span></div></td></tr><tr><td style="font-weight:500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1f6fd0;margin-right:10px;vertical-align:1px"></span>Rare</td><td class="muted">+1 perk this month</td><td class="r"><div style="display:flex;align-items:center;justify-content:flex-end;gap:10px"><span style="width:64px;height:6px;border-radius:9px;background:var(--bg3);overflow:hidden;display:block"><span style="display:block;height:100%;width:28%;background:#1f6fd0"></span></span><span style="width:32px">28%</span></div></td></tr><tr><td style="font-weight:500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#7c43c9;margin-right:10px;vertical-align:1px"></span>Epic</td><td class="muted">+50% credits this month</td><td class="r"><div style="display:flex;align-items:center;justify-content:flex-end;gap:10px"><span style="width:64px;height:6px;border-radius:9px;background:var(--bg3);overflow:hidden;display:block"><span style="display:block;height:100%;width:8%;background:#7c43c9"></span></span><span style="width:32px">8%</span></div></td></tr><tr><td style="font-weight:500"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#e8650c;margin-right:10px;vertical-align:1px"></span>Legendary</td><td class="muted">50% off next month</td><td class="r"><div style="display:flex;align-items:center;justify-content:flex-end;gap:10px"><span style="width:64px;height:6px;border-radius:9px;background:var(--bg3);overflow:hidden;display:block"><span style="display:block;height:100%;width:2%;background:#e8650c"></span></span><span style="width:32px">2%</span></div></td></tr></tbody></table></div>
+</section>
+
+<section id="faq" class="wrap" style="padding-bottom:96px;display:flex;flex-direction:column;gap:16px;max-width:840px">
+<h2 class="h2">Questions</h2>
+<details class="card" style="padding:18px 20px"><summary style="cursor:pointer;font-weight:500">How does the year-end sale work?</summary><p class="muted" style="margin:12px 0 0">Until 5 Jan 2027, new plans and upgrades get 55% off the first year when paid yearly, or 35% off the first 3 months when paid monthly. After that, the regular price applies.</p></details>
+<details class="card" style="padding:18px 20px"><summary style="cursor:pointer;font-weight:500">What happens when I run out of credits?</summary><p class="muted" style="margin:12px 0 0">Calls stop. Nothing is billed after your credits run out. Top up or change plan to continue; top-ups never expire. Your agent can also send you a payment link to top up.</p></details>
+<details class="card" style="padding:18px 20px"><summary style="cursor:pointer;font-weight:500">Which payment methods do you accept?</summary><p class="muted" style="margin:12px 0 0">Cards, Apple Pay and Google Pay. USDC and USDT get 5% extra credits.</p></details>
+<details class="card" style="padding:18px 20px"><summary style="cursor:pointer;font-weight:500">Can I change plans?</summary><p class="muted" style="margin:12px 0 0">Upgrades apply now and are prorated. Downgrades apply at the end of the period.</p></details>
+</section>
+
+<dc-import name="Footer" theme="{{ theme }}" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":3550}}'>
+class Component extends DCLogic {
+  renderVals() { const theme = (this.state && this.state.theme) || (this.props.theme === 'dark' ? 'dark' : 'light'); return Object.assign({ theme, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }) }, this.baseVals()); }
+  constructor(p){ super(p); this.state = { yearly: true, now: Date.now() }; }
+  componentDidMount() { this.timer = setInterval(() => this.setState({ now: Date.now() }), 1000); }
+  componentWillUnmount() { clearInterval(this.timer); }
+  baseVals() {
+    const y = this.state.yearly;
+    const P = [
+      { name: 'Lite', tag: 'For side projects and bots', color: '#FAFAFA', m: 29, credits: '3,000', calls: '3M', perks: 1, draws: 1, guar: '', rps: '50', apis: 'Instant, light and document APIs', sla: 'Top-ups never expire' },
+      { name: 'Pro', tag: 'For apps in production', color: '#ff9900', m: 149, credits: '20,000', calls: '20M', perks: 3, draws: 3, guar: ', at least one Rare', rps: '250', apis: 'All APIs, including jobs and GPU', sla: '99.9% uptime SLA', popular: true },
+      { name: 'Max', tag: 'For teams at scale', color: '#FACC15', m: 599, credits: '100,000', calls: '100M', perks: 5, draws: 10, guar: ', at least one Epic', rps: '1,000', apis: 'All APIs, priority job queue', sla: '99.95% uptime SLA' }
+    ];
+    // From config/pricing/promotions.json (year-end-2026)
+    const SALE = { ends: Date.parse('2027-01-06T00:00:00Z'), yearly: 55, monthly: 35, monthlyMonths: 3 };
+    const pct = y ? SALE.yearly : SALE.monthly;
+    const left = Math.max(0, SALE.ends - (this.state.now || Date.now()));
+    const pad = (n) => String(n).padStart(2, '0');
+    const clock = [[Math.floor(left / 864e5), 'days'], [Math.floor(left / 36e5) % 24, 'hours'], [Math.floor(left / 6e4) % 60, 'min'], [Math.floor(left / 1e3) % 60, 'sec']].map(([v, l]) => ({ v: pad(v), l }));
+    const money = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return {
+      yearly: y, monthly: !y, clock, off: pct + '% off',
+      yCls: y ? 'tg on' : 'tg', mCls: y ? 'tg' : 'tg on',
+      setYear: () => this.setState({ yearly: true }), setMonth: () => this.setState({ yearly: false }),
+      plans: P.map(p => {
+        const cents = Math.round(p.m * (100 - pct)); const price = cents / 100;
+        const s = price.toFixed(2).split('.');
+        const perks = p.perks + (y ? 1 : 0), draws = p.draws * (y ? 2 : 1);
+        return {
+          name: p.name, tagline: p.tag, popular: !!p.popular,
+          wrapStyle: p.popular ? 'background:#ff9900;border-radius:22px;padding:0 3px 3px' : '',
+          cardStyle: p.popular ? 'border-color:#141414' : '',
+          nameStyle: 'font-size:34px;line-height:40px;font-weight:700;letter-spacing:-0.02em;color:' + p.color,
+          tagStyle: 'font-size:15px;font-weight:500;color:' + (p.name === 'Lite' ? '#A3A3A3' : p.color),
+          numStyle: 'color:' + p.color,
+          was: '$' + money(p.m), whole: s[0], cents: '.' + s[1],
+          billed: y ? 'Billed $' + money(cents * 12 / 100) + ' for the first year' : 'For 3 months, then $' + money(p.m) + ' / month',
+          cta: 'Get ' + p.name, credits: p.credits, calls: p.calls,
+          items: [perks + (perks === 1 ? ' perk' : ' perks') + ' you pick', draws + (draws === 1 ? ' draw' : ' draws') + p.guar, 'Agent spend limits and payment links'],
+          limits: [p.rps + ' requests per second', p.apis, p.sla]
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

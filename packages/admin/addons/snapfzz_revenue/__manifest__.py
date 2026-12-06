@@ -1,0 +1,20 @@
+{
+    "name": "Snapfzz Revenue",
+    "version": "19.0.1.0.0",
+    "category": "Sales/CRM",
+    "summary": "Subscription revenue metrics: MRR, ARR, churn, plan mix and x402 revenue",
+    "description": "Odoo Community has no Subscriptions app. This addon snapshots MRR, ARR, churn, plan mix, top-ups and x402 revenue once a day from the Snapfzz account mirror.",
+    "author": "Snapfzz",
+    "license": "LGPL-3",
+    "depends": ["snapfzz_admin", "sale_management"],
+    "data": [
+        "security/ir.model.access.csv",
+        "data/ir_cron.xml",
+        "views/revenue_snapshot_views.xml",
+        "views/churn_views.xml",
+        "views/x402_views.xml",
+        "views/snapfzz_account_views.xml",
+        "views/menu.xml",
+    ],
+    "installable": True,
+}

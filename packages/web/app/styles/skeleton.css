@@ -1,0 +1,24 @@
+/* Loading skeletons (components/Skeleton.tsx). They reuse the real layout classes; these rules only paint the placeholders. */
+:root { --sk: color-mix(in srgb, var(--ink) 8%, var(--bg)); --sk-hi: color-mix(in srgb, var(--ink) 7%, transparent); }
+.sk-root { display: contents; }
+.sk, .sk-t, .sk-ink { background-color: var(--sk); position: relative; overflow: hidden; }
+.sk { display: block; flex: none; border-radius: 6px; }
+.sk.c { border-radius: 50%; }
+/* Text placeholders: a bar that sits on the text line, so the line keeps the height of real text. */
+.sk-t { display: inline-block; height: 0.72em; vertical-align: middle; border-radius: 4px; max-width: 100%; }
+/* Known text, painted over: same wrapping and size as the real string. */
+.sk-ink { color: transparent; border-radius: 4px; box-decoration-break: clone; -webkit-box-decoration-break: clone; user-select: none; background-clip: border-box; }
+.sk::after, .sk-t::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--sk-hi), transparent); animation: sk-shimmer 1.4s var(--ease, ease-out) infinite;
+}
+@keyframes sk-shimmer { to { transform: translateX(100%); } }
+.sk-bars { align-items: flex-end; }
+.sk-bars > .sk { flex: 1; min-width: 4px; border-radius: 3px 3px 0 0; }
+@media (max-width: 640px) { .sk-bars > .sk { min-width: 0; } .conn .sk.conn-btn { margin-left: 56px; } }
+.sk-pcard { width: 100%; height: 100%; font-size: clamp(10px, 5.4cqw, 17px); border-radius: 1.3em; }
+@media (prefers-reduced-motion: reduce) { .sk::after, .sk-t::after { animation: none; display: none; } }
+/* A real .btn painted over: same width as its label in every layout. */
+.btn.sk-btn { background-color: var(--sk); border-color: transparent; color: transparent; position: relative; clip-path: inset(0 round 8px); pointer-events: none; user-select: none; }
+.btn.sk-btn::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, var(--sk-hi), transparent); animation: sk-shimmer 1.4s var(--ease, ease-out) infinite; }
+@media (prefers-reduced-motion: reduce) { .btn.sk-btn::after { animation: none; display: none; } }

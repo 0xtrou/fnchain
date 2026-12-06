@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "snapfzz-web-web",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  // Edge guard (ADR-033): the ban snapshot `security:snapshot` and the watch-event ingest.
+  "kv_namespaces": [{ "binding": "KEYS", "id": "snapfzz-keys" }],
+  "services": [{ "binding": "SECURITY", "service": "snapfzz-security-security" }],
+  "vars": {
+    "SNAPFZZ_MOCK": "0",
+    "SNAPFZZ_AUTH_ORIGIN": "http://127.0.0.1:8788",
+    "SNAPFZZ_BILLING_ORIGIN": "http://127.0.0.1:8789",
+    "SNAPFZZ_READ_ORIGIN": "http://127.0.0.1:8790",
+    "SNAPFZZ_API_ORIGIN": "http://127.0.0.1:8787",
+    "SNAPFZZ_WEB_ORIGIN": "http://localhost:8787"
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "$comment": "Gacha pulls come with a plan (plans.json). Weights are percentages and must sum to 100. Pity counts pulls since the last legendary, across months. The monthly guarantee upgrades the last pull of the month if nothing at or above the plan's guaranteed rarity has dropped.",
+  "pity": {
+    "legendary_hard_pity": 50
+  },
+  "rarities": [
+    {
+      "id": "common",
+      "name": "Common",
+      "weight": 62,
+      "color": "#5f7389",
+      "name_vi": "Thường"
+    },
+    {
+      "id": "rare",
+      "name": "Rare",
+      "weight": 28,
+      "color": "#1f6fd0",
+      "name_vi": "Hiếm"
+    },
+    {
+      "id": "epic",
+      "name": "Epic",
+      "weight": 8,
+      "color": "#7c43c9",
+      "name_vi": "Sử thi"
+    },
+    {
+      "id": "legendary",
+      "name": "Legendary",
+      "weight": 2,
+      "color": "#e8650c",
+      "name_vi": "Huyền thoại"
+    }
+  ],
+  "rewards": [
+    {
+      "id": "credits_pct_3",
+      "rarity": "common",
+      "name": "+3% credits this month",
+      "name_vi": "+3% credit tháng này",
+      "effect": {
+        "type": "credits_pct",
+        "value": 0.03
+      }
+    },
+    {
+      "id": "credits_100k",
+      "rarity": "common",
+      "name": "+100 credits",
+      "name_vi": "+100 credit",
+      "effect": {
+        "type": "credits_flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "pnl_7d",
+      "rarity": "common",
+      "name": "Free PnL cards for 7 days",
+      "name_vi": "Card PnL miễn phí 7 ngày",
+      "effect": {
+        "type": "benefit_trial",
+        "benefit": "pnl_unlimited",
+        "days": 7
+      },
+      "list_value_usd": 5
+    },
+    {
+      "id": "pdf_200",
+      "rarity": "common",
+      "name": "200 free PDF calls",
+      "name_vi": "200 lượt PDF miễn phí",
+      "effect": {
+        "type": "free_calls",
+        "tier": "document",
+        "calls": 200
+      },
+      "list_value_usd": 4
+    },
+    {
+      "id": "credits_pct_15",
+      "rarity": "rare",
+      "name": "+15% credits this month",
+      "name_vi": "+15% credit tháng này",
+      "effect": {
+        "type": "credits_pct",
+        "value": 0.15
+      }
+    },
+    {
+      "id": "extra_slot",
+      "rarity": "rare",
+      "name": "+1 benefit slot this month",
+      "name_vi": "+1 ô benefit tháng này",
+      "effect": {
+        "type": "benefit_slot",
+        "value": 1
+      },
+      "list_value_usd": 15
+    },
+    {
+      "id": "rate_x2_14d",
+      "rarity": "rare",
+      "name": "Rate limit ×2 for 14 days",
+      "name_vi": "Rate limit ×2 trong 14 ngày",
+      "effect": {
+        "type": "benefit_trial",
+        "benefit": "rate_x2",
+        "days": 14
+      },
+      "list_value_usd": 8
+    },
+    {
+      "id": "tax_report_1",
+      "rarity": "rare",
+      "name": "1 free tax report",
+      "name_vi": "1 báo cáo thuế miễn phí",
+      "effect": {
+        "type": "free_jobs",
+        "api": "multi.tax.report",
+        "jobs": 1
+      },
+      "list_value_usd": 49
+    },
+    {
+      "id": "credits_pct_50",
+      "rarity": "epic",
+      "name": "+50% credits this month",
+      "name_vi": "+50% credit tháng này",
+      "effect": {
+        "type": "credits_pct",
+        "value": 0.5
+      }
+    },
+    {
+      "id": "vanity_medium",
+      "rarity": "epic",
+      "name": "1 vanity contract address (medium)",
+      "name_vi": "1 địa chỉ contract đẹp (mức vừa)",
+      "effect": {
+        "type": "free_jobs",
+        "api": "evm.create2.salt",
+        "jobs": 1,
+        "max_difficulty": "medium"
+      },
+      "list_value_usd": 79
+    },
+    {
+      "id": "merkle_1",
+      "rarity": "epic",
+      "name": "1 free Merkle distribution",
+      "name_vi": "1 đợt Merkle distribution miễn phí",
+      "effect": {
+        "type": "free_jobs",
+        "api": "evm.merkle.distribution",
+        "jobs": 1
+      },
+      "list_value_usd": 99
+    },
+    {
+      "id": "priority_30d",
+      "rarity": "epic",
+      "name": "Priority queue for 30 days",
+      "name_vi": "Hàng đợi ưu tiên 30 ngày",
+      "effect": {
+        "type": "benefit_trial",
+        "benefit": "priority_queue",
+        "days": 30
+      },
+      "list_value_usd": 40
+    },
+    {
+      "id": "half_next_month",
+      "rarity": "legendary",
+      "name": "50% off next month",
+      "name_vi": "Giảm 50% tháng sau",
+      "effect": {
+        "type": "discount_next_invoice",
+        "value": 0.5
+      }
+    },
+    {
+      "id": "launch_pack",
+      "rarity": "legendary",
+      "name": "Free Launch Pack",
+      "name_vi": "Launch Pack miễn phí",
+      "effect": {
+        "type": "bundle",
+        "bundle": "launch_pack"
+      },
+      "list_value_usd": 499
+    },
+    {
+      "id": "plan_upgrade_1m",
+      "rarity": "legendary",
+      "name": "Next plan up for 1 month",
+      "name_vi": "Lên gói trên 1 tháng",
+      "effect": {
+        "type": "plan_upgrade",
+        "months": 1,
+        "fallback_on_top_plan": {
+          "type": "credits_pct",
+          "value": 1.0
+        }
+      }
+    }
+  ],
+  "bundles": [
+    {
+      "id": "launch_pack",
+      "name": "Launch Pack",
+      "grants": [
+        { "type": "credits_flat", "value": 10000 },
+        { "type": "free_jobs", "api": "multi.tax.report", "jobs": 1 },
+        { "type": "free_jobs", "api": "evm.merkle.distribution", "jobs": 1 },
+        { "type": "benefit_trial", "benefit": "priority_queue", "days": 30 }
+      ]
+    }
+  ]
+}

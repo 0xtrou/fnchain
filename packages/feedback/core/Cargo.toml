@@ -1,0 +1,13 @@
+[package]
+name = "snapfzz-feedback-core"
+description = "Feedback logic: token check, report validation, key-like secret detection (ADR-006, ADR-026). Pure."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true

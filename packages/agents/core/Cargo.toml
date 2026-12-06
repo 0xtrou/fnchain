@@ -1,0 +1,18 @@
+[package]
+name = "snapfzz-agents-core"
+description = "MCP server logic (ADR-022): JSON-RPC, the four tools, resources, one skill, search and invoke planning over the generated mcp.json. Pure."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+
+[features]
+dev-fixture = []

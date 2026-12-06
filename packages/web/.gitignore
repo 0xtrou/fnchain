@@ -1,0 +1,4 @@
+public/brand/
+public/llms.txt
+public/openapi.json
+next-env.d.ts

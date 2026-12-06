@@ -1,0 +1,7 @@
+# Release gate, only when merging into main (DEC-022). Merge with --no-ff so
+# this hook runs: a fast-forward creates no merge commit and skips it.
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+if [ "$branch" = "main" ]; then
+  echo "release gate: merging into main"
+  bun scripts/release-gate.ts
+fi

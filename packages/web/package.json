@@ -1,0 +1,40 @@
+{
+  "name": "@snapfzz-api/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Marketing site and signed-in dashboard (Next.js on Cloudflare Workers via OpenNext).",
+  "scripts": {
+    "sync:brand": "bun scripts/sync-brand.ts",
+    "dev": "bun run sync:brand && next dev",
+    "build": "bun run sync:brand && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "bun test",
+    "preview": "bun run sync:brand && opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "bun run sync:brand && opennextjs-cloudflare build && opennextjs-cloudflare deploy"
+  },
+  "dependencies": {
+    "@scalar/api-reference-react": "0.9.102",
+    "@snapfzz-api/catalog": "workspace:*",
+    "@snapfzz-api/design-system": "workspace:*",
+    "@snapfzz-api/docs": "workspace:*",
+    "@snapfzz-api/pricing": "workspace:*",
+    "geist": "1.9.2",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "1.20.20",
+    "@types/node": "22.19.0",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.2.3",
+    "eslint": "9.39.1",
+    "eslint-config-next": "16.5.0",
+    "jiti": "2.6.1",
+    "typescript": "5.9.2",
+    "wrangler": "4.171.0"
+  }
+}

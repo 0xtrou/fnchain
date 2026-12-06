@@ -1,0 +1,15 @@
+{
+  "name": "@snapfzz-api/docs",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference docs generated from code: error knowledge base, OpenAPI, API pages, llms.txt, pricing tables (ADR-020).",
+  "exports": {
+    "./errors.json": "./generated/errors.json",
+    "./openapi.json": "./generated/openapi.json",
+    "./generated/*": "./generated/*"
+  },
+  "scripts": {
+    "build": "cargo run -q -p snapfzz-docs -- build",
+    "check": "cargo run -q -p snapfzz-docs -- check"
+  }
+}

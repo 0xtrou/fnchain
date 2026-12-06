@@ -1,0 +1,68 @@
+//! EVM domain logic (ADR-019, ADR-027): pure functional APIs on the API engine.
+//! Each module declares its APIs with `Api::builder`; `engine()` registers them.
+
+#[cfg(target_arch = "wasm32")]
+mod no_random {
+    fn refuse(_buf: &mut [u8]) -> Result<(), getrandom_02::Error> {
+        Err(getrandom_02::Error::UNSUPPORTED)
+    }
+    getrandom_02::register_custom_getrandom!(refuse);
+}
+
+pub mod abi;
+pub mod amm;
+pub mod batch;
+pub mod calldata;
+pub mod codec;
+pub mod errors;
+pub mod hook;
+pub mod liquidation;
+pub mod sig;
+pub mod storage;
+pub mod tx;
+pub mod units;
+pub mod util;
+
+use snapfzz_shared_engine::Engine;
+
+/// Every EVM API version this domain serves.
+pub fn engine() -> Engine {
+    Engine::builder("evm")
+        .api(tx::decode_v1())
+        .api(calldata::encode_v1())
+        .api(codec::rlp_v1())
+        .api(sig::verify_v1())
+        .api(storage::slot_v1())
+        .api(batch::batch_v1())
+        .api(amm::quote_v1())
+        .api(liquidation::price_v1())
+        .api(hook::salt_v1())
+        .build()
+}
+
+#[cfg(test)]
+mod tests {
+    use snapfzz_shared_engine::verify_vectors;
+
+    #[test]
+    fn engine_builds_and_vectors_hold() {
+        let e = super::engine();
+        assert_eq!(e.apis().count(), 9, "an API failed to register");
+        let failures = verify_vectors(&e);
+        assert!(
+            failures.is_empty(),
+            "{}",
+            failures
+                .iter()
+                .map(ToString::to_string)
+                .collect::<Vec<_>>()
+                .join("\n")
+        );
+    }
+
+    #[test]
+    fn engine_matches_the_catalog() {
+        let problems = super::engine().check_catalog(snapfzz_shared_core::catalog::Catalog::get());
+        assert!(problems.is_empty(), "{problems:?}");
+    }
+}

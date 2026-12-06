@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Terms of service</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>body{margin:0}.lg h2{margin:28px 0 8px;font-size:20px;line-height:28px;font-weight:600}.lg p{margin:0;color:var(--muted)}.ph{display:block;border:1px dashed var(--line2);border-radius:8px;padding:12px 14px;color:var(--faint);font-size:14px}</style>
+</helmet>
+<div class="site" data-theme="{{ theme }}">
+<dc-import name="Nav" theme="{{ theme }}" on-toggle-theme="{{ toggleTheme }}" active="" hint-size="100%,100px"></dc-import>
+<div class="wrap" style="display:flex;flex-wrap:wrap;gap:56px;padding-top:56px;padding-bottom:96px;max-width:1100px">
+<aside class="side m-hide" style="flex:0 1 220px;min-width:200px"><b style="display:block;font-size:12px;font-weight:600;padding:0 10px 6px">Legal</b><a href="#" aria-current="page">Terms of service</a><a href="#">Privacy policy</a><a href="#">Acceptable use</a><a href="#">Refund policy</a><a href="#">Cookie policy</a><a href="#">Data processing</a><a href="#">Subprocessors</a></aside>
+<article class="lg" style="flex:999 1 560px;min-width:0;max-width:720px">
+<h1 style="margin:0;font-size:40px;line-height:48px;font-weight:600;letter-spacing:-0.025em">Terms of service</h1>
+<p style="margin-top:8px">Last updated [date]</p>
+<h2>1. Who we are</h2><span class="ph">[Legal entity, registered address and contact email, from counsel]</span>
+<h2>2. Your account and API keys</h2><span class="ph">[Account rules, key security, agent access you grant, from counsel]</span>
+<h2>3. Plans, credits and payment</h2><span class="ph">[Billing through our merchant of record, renewals, prepaid credits and top-ups, refunds, from counsel]</span>
+<h2>4. Non-custodial service</h2><p>We never ask for, store or use private keys, seed phrases or mnemonics. APIs return unsigned transactions. You sign and send them yourself.</p>
+<h2>5. Acceptable use</h2><span class="ph">[Prohibited uses and enforcement, from counsel]</span>
+<h2>6. Availability and SLA</h2><span class="ph">[Uptime commitments per plan and service credits, from counsel]</span>
+<h2>7. Liability</h2><span class="ph">[Limitation of liability and disclaimers, from counsel]</span>
+<h2>8. Changes to these terms</h2><span class="ph">[Notice period and how we tell you, from counsel]</span>
+</article>
+</div>
+<dc-import name="Footer" theme="{{ theme }}" hint-size="100%,360px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() { const theme = (this.state && this.state.theme) || (this.props.theme === 'dark' ? 'dark' : 'light'); return Object.assign({ theme, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }) }, this.baseVals()); } baseVals() { return {}; } }
+</script>
+</body>
+</html>

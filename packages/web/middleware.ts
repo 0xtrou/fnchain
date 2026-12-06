@@ -1,0 +1,70 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { SESSION_COOKIE } from "./lib/api/session";
+import { guardRequest, type GuardDeps, type SecurityBindings } from "./lib/security/edge";
+import type { CfLike } from "./lib/security/fingerprint";
+
+// Two hosts, one app (DEC-037):
+// - SNAPFZZ_SITE_ORIGIN (https://snapfzz.com) serves the public site: landing, pricing, catalog, docs, blog;
+// - SNAPFZZ_WEB_ORIGIN (https://platform.snapfzz.com) serves the signed-in product and everything around
+//   sign-in and payment.
+// A page asked for on the wrong host gets a 301 to the same path on the right one, and www goes to the site.
+// Dev leaves SNAPFZZ_SITE_ORIGIN unset, so one host serves everything.
+// Env is read per request: on Cloudflare, process.env is filled in when a request arrives.
+
+const APP_PREFIXES = ["/app", "/account", "/signin", "/auth", "/oauth", "/pay", "/mock"];
+
+const isAppPath = (path: string) => APP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
+const hostOf = (origin: string | undefined) => {
+  try {
+    return origin ? new URL(origin).host.toLowerCase() : "";
+  } catch {
+    return "";
+  }
+};
+
+/** The guard's bindings on Cloudflare. In `next dev` there is no Worker context: the guard still refuses
+ *  severe signatures and has no bans (fails open). */
+function guardDeps(event: NextFetchEvent): GuardDeps {
+  const fallback: GuardDeps = { env: {}, cf: undefined, waitUntil: (p) => event.waitUntil(p) };
+  if (process.env.NODE_ENV !== "production") return fallback;
+  try {
+    const c = getCloudflareContext();
+    // CloudflareEnv has no entries for our own bindings; SecurityBindings names the three the guard reads.
+    const env = c.env as unknown as SecurityBindings;
+    return { env, cf: c.cf as CfLike | undefined, waitUntil: (p) => c.ctx.waitUntil(p) };
+  } catch {
+    return fallback;
+  }
+}
+
+export async function middleware(req: NextRequest, event: NextFetchEvent) {
+  // First: the edge guard (ADR-033).
+  const refused = await guardRequest(req, guardDeps(event));
+  if (refused) return refused;
+  const path = req.nextUrl.pathname;
+  const host = (req.headers.get("host") ?? "").toLowerCase();
+  const site = process.env.SNAPFZZ_SITE_ORIGIN;
+  const web = process.env.SNAPFZZ_WEB_ORIGIN;
+  const siteHost = hostOf(site);
+  const webHost = hostOf(web);
+  if (site && web && siteHost && webHost) {
+    const move = (origin: string) => NextResponse.redirect(new URL(path + req.nextUrl.search, origin), 301);
+    if (host === `www.${siteHost}`) return move(isAppPath(path) ? web : site);
+    if (host === siteHost && isAppPath(path)) return move(web);
+    if (host === webHost && path === "/") return NextResponse.redirect(new URL("/app", web), 302);
+    if (host === webHost && !isAppPath(path)) return move(site);
+  }
+  // Cheap gate: no session cookie, no /app. The pages and Workers still check the token itself.
+  const gated = ["/app", "/account"].some((p) => path === p || path.startsWith(`${p}/`));
+  if (gated && !req.cookies.has(SESSION_COOKIE)) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/signin";
+    url.search = `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
+    return NextResponse.redirect(url);
+  }
+  return NextResponse.next();
+}
+
+// Every page, so the host rules cover them all; build files and brand assets skip the middleware.
+export const config = { matcher: ["/((?!_next/static|_next/image|brand/|favicon).*)"] };

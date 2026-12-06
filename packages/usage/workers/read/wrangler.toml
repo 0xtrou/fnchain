@@ -1,0 +1,39 @@
+name = "snapfzz-usage-read"
+main = "build/worker/shim.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[build]
+command = "worker-build --release"
+
+[vars]
+
+[[d1_databases]]
+binding = "CORE"
+database_name = "snapfzz-core"
+database_id = "00000000-0000-0000-0000-00000000c0re"
+migrations_dir = "../../migrations"
+
+# Audit objects (`audit/{account}/...`, ADR-031) are read by request id after
+# the index row in D1 was found for the signed-in account.
+[[r2_buckets]]
+binding = "RAW"
+bucket_name = "snapfzz-raw"
+
+# Sessions are checked by the auth Worker (POST /internal/sessions/verify).
+[[services]]
+binding = "AUTH"
+service = "snapfzz-identity-auth"
+
+# The ban snapshot `security:snapshot`, read by the edge guard (ADR-033).
+[[kv_namespaces]]
+binding = "KEYS"
+id = "snapfzz-keys"
+
+# Watch events from the edge guard (ADR-033).
+[[services]]
+binding = "SECURITY"
+service = "snapfzz-security-security"
+
+[observability]
+enabled = true

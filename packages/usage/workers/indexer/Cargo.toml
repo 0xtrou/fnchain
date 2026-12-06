@@ -1,0 +1,20 @@
+[package]
+name = "snapfzz-usage-indexer"
+description = "Queue consumer: raw events to R2 NDJSON batches and D1 usage aggregates, idempotent on event id."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+snapfzz-shared-core.workspace = true
+snapfzz-shared-edge.workspace = true
+snapfzz-usage-core.workspace = true
+worker.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+futures.workspace = true
