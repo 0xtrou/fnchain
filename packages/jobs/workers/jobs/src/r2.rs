@@ -148,8 +148,13 @@ impl Output for R2Output {
     }
 }
 
-impl JobIo for R2Io {
-    fn open_upload(&self, id: &str) -> LocalBoxFuture<'static, Result<Box<dyn Chunks>, ApiError>> {
+impl R2Io {
+    /// An upload as a byte stream, and its size. The host runs a job from this
+    /// (`host.rs`); `open_upload` hands the same stream to a job that runs here.
+    pub fn upload_stream(
+        &self,
+        id: &str,
+    ) -> LocalBoxFuture<'static, Result<(worker::ByteStream, u64), ApiError>> {
         let (bucket, db) = (self.bucket.clone(), self.db.clone());
         let (account, mode, id) = (self.account_id.clone(), self.mode.clone(), id.to_string());
         Box::pin(async move {
@@ -169,11 +174,22 @@ impl JobIo for R2Io {
                 .await
                 .map_err(r2_err("get upload"))?
                 .ok_or_else(missing)?;
+            let size = obj.size();
             let stream = obj
                 .body()
                 .ok_or_else(|| ApiError::internal("r2 object has no body"))?
                 .stream()
                 .map_err(r2_err("stream upload"))?;
+            Ok((stream, size))
+        })
+    }
+}
+
+impl JobIo for R2Io {
+    fn open_upload(&self, id: &str) -> LocalBoxFuture<'static, Result<Box<dyn Chunks>, ApiError>> {
+        let opened = self.upload_stream(id);
+        Box::pin(async move {
+            let (stream, _) = opened.await?;
             Ok(Box::new(R2Chunks { stream }) as Box<dyn Chunks>)
         })
     }

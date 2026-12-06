@@ -115,7 +115,14 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
         "run",
         serde_json::json!({ "job_id": row.id, "api": row.api_id, "attempt": row.attempts, "request_id": row.request_id }),
     );
-    match api.job_run(input, ctx, Rc::new(io)).await {
+    // A job the catalog marks `"host": "vps"` computes on the engine host (ADR-045); this Worker
+    // still writes the result, the job's state, the credits and the raw event.
+    let io = Rc::new(io);
+    let outcome = match crate::host::origin_for(env, &row.api_id, row.api_version as u32) {
+        Some(origin) => crate::host::run(env, &origin, &row.request_id, api, input, &io).await,
+        None => api.job_run(input, ctx, io).await,
+    };
+    match outcome {
         Ok(summary) => {
             let file = stored.borrow().clone();
             match file {

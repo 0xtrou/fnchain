@@ -12,6 +12,7 @@
 //! `X-Snapfzz-Api-Version` (the major). The Worker answers with the output and
 //! `X-Api-Version: <id>@<semver>`.
 
+use crate::host;
 use crate::rpc::Resolver;
 use crate::{internal, log, now_ms, request_id};
 use futures::future::LocalBoxFuture;
@@ -141,12 +142,20 @@ async fn route(
         }
         (Method::Post, "/internal/call") => {
             // The signature covers the body, so it is checked once the body is read.
-            let input: Value = crate::read_internal_json(req, env, crate::MAX_BODY).await?;
+            let bytes = crate::read_internal(req, env, crate::MAX_BODY).await?;
             let id = header(req, API_ID).ok_or_else(|| ApiError::of(&codes::API_NOT_AVAILABLE))?;
             let major = header(req, API_MAJOR)
                 .as_deref()
                 .and_then(parse_major)
                 .ok_or_else(|| ApiError::of(&codes::INVALID_VERSION))?;
+            // Heavy APIs run on the engine host while the account is on the Workers Free plan.
+            if engine.get(&id, major).is_some()
+                && host::wanted(&id, major)
+                && let Some(origin) = host::origin(env)
+            {
+                return host::forward(env, engine.domain, &origin, &id, major, rid, bytes).await;
+            }
+            let input: Value = crate::parse_json(&bytes)?;
             let ctx = Ctx::new(rid, Rc::new(EdgeRpc::new(env.clone())))
                 .with_tools(Rc::new(EdgeTools::new(env.clone(), TOOLS_ORIGIN_VAR)));
             let (out, api) = engine.dispatch(&id, major, input, ctx).await?;
