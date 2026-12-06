@@ -166,7 +166,7 @@ pub fn openapi(apis: &[Live]) -> Value {
             .collect();
         let majors: Vec<String> = api.versions.iter().map(|v| v.major.to_string()).collect();
         let op = json!({
-            "operationId": api.id(), "summary": d.spec.summary, "description": d.spec.description,
+            "x-api-id": api.id(), "summary": d.spec.summary, "description": d.spec.description,
             "tags": [api.entry.chain.clone()],
             "x-default-version": d.spec.version, "x-credit-tier": d.cat.credit_tier, "x-credits": d.credits(),
             "x-versions": versions,
@@ -190,16 +190,21 @@ pub fn openapi(apis: &[Live]) -> Value {
                     "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
             }
         });
-        for p in api.entry.paths() {
+        let routes = api.entry.paths();
+        let several = routes.len() > 1;
+        for p in routes {
             let path = if p.contains("{chain}") {
                 p.replace("{chain}", &api.entry.chain)
             } else {
                 p
             };
-            paths.insert(
-                path,
-                json!({ api.entry.method().to_lowercase(): op.clone() }),
-            );
+            // One API can serve several routes; OpenAPI needs a unique operationId for each.
+            let mut route_op = op.clone();
+            route_op["operationId"] = json!(match path.rsplit('/').next() {
+                Some(last) if several => format!("{}.{last}", api.id()),
+                _ => api.id().to_string(),
+            });
+            paths.insert(path, json!({ api.entry.method().to_lowercase(): route_op }));
         }
     }
     json!({
