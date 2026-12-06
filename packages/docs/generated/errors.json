@@ -577,6 +577,66 @@
       "type": "rate_limited"
     },
     {
+      "code": "identity.oauth_authorization_pending",
+      "description": "Device sign-in (RFC 8628): the code has not been allowed or denied on the website yet.",
+      "docs": "https://snapfzz.com/docs/errors/identity.oauth_authorization_pending",
+      "fix": "Poll the token endpoint again after `interval` seconds.",
+      "owner": "identity",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Waiting for the person to enter the code",
+      "type": "invalid_input"
+    },
+    {
+      "code": "identity.oauth_slow_down",
+      "description": "Device sign-in: the token endpoint was polled before `interval` seconds passed.",
+      "docs": "https://snapfzz.com/docs/errors/identity.oauth_slow_down",
+      "fix": "Add 5 seconds to the interval and poll again.",
+      "owner": "identity",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Polling too fast",
+      "type": "invalid_input"
+    },
+    {
+      "code": "identity.oauth_access_denied",
+      "description": "Device sign-in: the person denied the request on the website.",
+      "docs": "https://snapfzz.com/docs/errors/identity.oauth_access_denied",
+      "fix": "Start the sign-in again if this was a mistake.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Sign-in was declined",
+      "type": "invalid_input"
+    },
+    {
+      "code": "identity.oauth_expired_token",
+      "description": "Device sign-in: the code was not used within 15 minutes, or it was already exchanged.",
+      "docs": "https://snapfzz.com/docs/errors/identity.oauth_expired_token",
+      "fix": "Start the sign-in again to get a new code.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Device code expired",
+      "type": "invalid_input"
+    },
+    {
+      "code": "identity.device_code_invalid",
+      "description": "The code is mistyped, expired (codes last 15 minutes), or was already answered.",
+      "docs": "https://snapfzz.com/docs/errors/identity.device_code_invalid",
+      "fix": "Check the code in your terminal, or run `snapfzz auth login` again for a new one.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "That code is not valid",
+      "type": "invalid_input"
+    },
+    {
       "code": "identity.session_required",
       "description": "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",
       "docs": "https://snapfzz.com/docs/errors/identity.session_required",

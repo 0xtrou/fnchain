@@ -20,7 +20,7 @@ const MAX_PASSES: usize = 6;
 /// `(table, delete statement, grace in ms past the expiry)`. The grace keeps a
 /// row long enough for the checks that read expired rows (a used code or a
 /// rotated refresh token is still reported as such).
-const SWEEPS: [(&str, &str, i64); 6] = [
+const SWEEPS: [(&str, &str, i64); 7] = [
     (
         "session",
         "DELETE FROM session WHERE id IN (SELECT id FROM session WHERE expires_at < ?1 LIMIT 500)",
@@ -34,6 +34,11 @@ const SWEEPS: [(&str, &str, i64); 6] = [
     (
         "oauth_code",
         "DELETE FROM oauth_code WHERE hash IN (SELECT hash FROM oauth_code WHERE expires_at < ?1 LIMIT 500)",
+        DAY_MS,
+    ),
+    (
+        "device_auth",
+        "DELETE FROM device_auth WHERE device_hash IN (SELECT device_hash FROM device_auth WHERE expires_at < ?1 LIMIT 500)",
         DAY_MS,
     ),
     (
