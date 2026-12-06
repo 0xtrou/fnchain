@@ -1,6 +1,6 @@
 {
   "name": "@snapfzz-api/docs",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "description": "Reference docs generated from code: error knowledge base, OpenAPI, API pages, llms.txt, pricing tables (ADR-020).",
   "exports": {
