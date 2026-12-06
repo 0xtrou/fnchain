@@ -5,7 +5,7 @@ One-page summary for every agent. Read it first, and update it when something du
 - **[Research]**: has a source and a date;
 - **[Hypothesis]**: not verified.
 
-Last updated: 2026-12-05. Security pass over billing, payments, identity, gateway, audit log and feedback: fixes merged and deployed (pentest reports summarised in the merge of 2026-12-05); sign-in links bound to the requesting browser (DEC-049); Polar copy and logo set from scripts/polar-copy.ts. Audit log and feedback tickets deployed (ADR-031, ADR-032, DEC-045, DEC-046); LLM crawlers allowed pending a Bot Management token (DEC-047). Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Credit redenominated to USD 0.01 with millicredits inside (DEC-042, ADR-029). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
+Last updated: 2026-12-06. Our own edge security layer in `packages/security` replaces the Cloudflare WAF and the rate-limiting binding (DEC-052, ADR-033, MEM-029); not deployed yet. 2026-12-05: security pass over billing, payments, identity, gateway, audit log and feedback: fixes merged and deployed (pentest reports summarised in the merge of 2026-12-05); sign-in links bound to the requesting browser (DEC-049); Polar copy and logo set from scripts/polar-copy.ts. Audit log and feedback tickets deployed (ADR-031, ADR-032, DEC-045, DEC-046); LLM crawlers allowed pending a Bot Management token (DEC-047). Rebranded to Snapfzz (DEC-034). MVP started (DEC-020): error codes and docs from code (ADR-020), husky release gate (ADR-021), four-tool MCP (ADR-022), admin on Odoo (ADR-023, ADR-024), API versions as products (ADR-025), one-time feedback URLs (ADR-026), API engine with builders (ADR-027). Credit redenominated to USD 0.01 with millicredits inside (DEC-042, ADR-029). Earlier the same day the repo was reorganized to the gumpbox-hq layout (DEC-018, ADR-018), and packages are split by business domain (DEC-019, ADR-019). ADR-014 and ADR-017 were approved.
 
 ## What it is
 - [Founder] A crypto API-as-a-service under Snapfzz (https://snapfzz.com). The catalog has 99 small, pure **functional APIs** (input → output) across EVM, Solana, TON, Sui and Bitcoin ([catalog](../packages/catalog/README.md)).
@@ -34,6 +34,12 @@ Last updated: 2026-12-05. Security pass over billing, payments, identity, gatewa
   - Not yet proven: Polar against the real Polar API (needs `POLAR_*` product and discount ids), the Odoo addon on a running Odoo, `GET /v1/admin/accounts`, deploy to Cloudflare.
   - Merged into main on 2026-12-05. Rebranded to Snapfzz the same day (DEC-034): public site on `snapfzz.com`, signed-in product and sign-in on `platform.snapfzz.com` (DEC-037), API on `api.snapfzz.com`, plus `auth.`, `billing.`, `usage.`, `mcp.`; Workers `snapfzz-*`, keys `snapfzz_live_`/`snapfzz_test_`. Deploy with `bun scripts/deploy.ts` (settings in `deploy/production.json`). Sign-in email through Resend from `no-reply@updates.snapfzz.com` (DEC-033, DEC-034); it needs `updates.snapfzz.com` verified in Resend and a key allowed to send from it. The repo moves to the Snapfzz GitHub org (founder transfers it). Verified on production on 2026-12-05 (MEM-018); Polar products, discounts and webhook are set up in the Snapfzz org by `scripts/polar-setup.ts` (MEM-019); the platform runs one cron trigger on billing that runs tasks by `task_id` (DEC-035). `AccountDO` runs in its own Worker `snapfzz-billing-account` since 2026-12-05 (ADR-028, MEM-020). The old `gbx-*` resources and `gumpbox-console` were deleted.
   - Status page (DEC-044, ADR-030): `snapfzz-status-probe` checks 7 public URLs once a minute from a Durable Object alarm into its own D1 `snapfzz-status`; `snapfzz.com/status` and a landing strip show the measured data. Deployed 2026-12-05 at `status.snapfzz.com`.
+  - Edge security (DEC-052, ADR-033), built 2026-12-06 and not deployed:
+    - The guard is ported from th.legal and the ban list from seitrace-workspace. There is no Cloudflare WAF.
+    - The guard runs first on the gateway, MCP, identity, billing (except the Polar webhook), usage read, status probe and web.
+    - Worker `snapfzz-security-security` stores bans, events and settings in D1 (migration 0600) and publishes the ban snapshot to KV `security:snapshot`.
+    - Odoo manages it through `/v1/admin/security/*` (Security menu, 5-minute sync).
+    - Deploy: migrate, then deploy the security Worker first, then the other Workers and the web app. New secret `SECURITY_INGEST_SECRET`.
   - Next: add chains (Solana, TON, Sui, Bitcoin) as new engines; the business layer should not change.
 - PR #1 (design and layout) merged into main on 2026-12-05.
 
@@ -94,9 +100,9 @@ Last updated: 2026-12-05. Security pass over billing, payments, identity, gatewa
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-032](adrs/ADR-032-feedback-tickets-as-conversations.md), index in [`adrs/README.md`](adrs/README.md).
-- DEC: [DEC-049](decisions/DEC-049-magic-links-bound-to-the-browser.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md), [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md).
+- ADR: [ADR-033](adrs/ADR-033-own-edge-security-layer.md), index in [`adrs/README.md`](adrs/README.md).
+- DEC: [DEC-052](decisions/DEC-052-own-edge-security-no-cloudflare-waf.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
+- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md), [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-029](memory/MEM-029-own-limiter-replaces-rate-limiting-binding.md).
 
 ## Open decisions (founder)
 | DEC | Question |
