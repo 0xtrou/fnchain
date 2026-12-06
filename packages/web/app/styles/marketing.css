@@ -241,7 +241,7 @@ body:has(.docs-wrap) .site-nav .wrap { max-width: 1400px; }
 .facts { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .facts > div { padding: 14px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; display: flex; flex-direction: column; gap: 4px; }
 .facts dt { font-size: 12px; color: var(--muted); }
-.facts dd { margin: 0; font-size: 14px; }
+.facts dd { margin: 0; font-size: 14px; min-width: 0; overflow-wrap: anywhere; }
 .dsteps { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
 .dstep { display: flex; gap: 16px; position: relative; padding-bottom: 36px; }
 .dstep:last-child { padding-bottom: 0; }
