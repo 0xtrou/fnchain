@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CHAIN_ORDER, catalogStats } from "@/lib/catalog-stats";
 import { apiById, catalog } from "@/lib/config";
 import { chainName } from "@/lib/labels";
+import { DocsSearch } from "@/components/DocsSearch";
 
 type Item = { href: string; label: string; badge?: string; count?: number; external?: boolean };
 type Group = { group: string; items: Item[] };
@@ -77,8 +78,12 @@ export function DocsShell({ active, toc, wide, children }: { active: string; toc
   return (
     <div className="wrap docs-wrap">
       <aside className="docs-side m-hide" aria-label="Docs">
+        <DocsSearch />
         <NavLinks active={active} />
       </aside>
+      <div className="docs-search-m">
+        <DocsSearch />
+      </div>
       <details className="docs-side-m">
         <summary>Docs menu</summary>
         <div className="docs-side">
