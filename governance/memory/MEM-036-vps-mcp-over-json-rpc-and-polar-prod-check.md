@@ -1,0 +1,6 @@
+# MEM-036 · VPS MCP over plain JSON-RPC; checking Polar is on production
+
+- Date: 2026-12-06. Source: deploying `snapfzz_menu` and a Polar check. Related: DEC-053, DEC-055, MEM-019, MEM-035.
+- **VPS MCP without the connector.** The Gumpbox VPS MCP answers plain JSON-RPC over HTTPS (`initialize`, `tools/list`, `tools/call`; stateless, no session header). Its four tools take `{resource, action, params}`; the key is `params`, not `payload`. The Snapfzz VPS is the server named `omniroute`. Reuse its Trusted session (`sessions.list_sessions`) and run commands with `terminal_use.execute_headless_command`.
+- **Limits.** A command has a length limit ("command is too long"), so files cannot ride in one base64 command. Sending them in chunks was blocked by the Claude Code auto-mode classifier. Copy addon files with Gumpbox `file_transfer` from the founder's Mac, or with a git checkout on the VPS.
+- **Polar is production when:** `snapfzz-billing-billing` has `POLAR_API_BASE = https://api.polar.sh` and no `DEV_PAYMENTS` binding (read with the Cloudflare `workers/scripts/<name>/settings` API), and `bun scripts/polar-setup.ts --check` reports the `Snapfzz` organization with every product, discount and the webhook ok. `wrangler.toml` defaults to the sandbox base; `deploy/production.json` overrides it on deploy.

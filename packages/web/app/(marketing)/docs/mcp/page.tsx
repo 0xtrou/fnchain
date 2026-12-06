@@ -54,7 +54,7 @@ export default function McpPage() {
         items={[
           ["Best for", "AI agents and chat apps"],
           ["Sign-in", "OAuth in the browser"],
-          ["Server URL", <span key="u" className="mono" style={{ fontSize: 13 }}>{MCP_URL}</span>],
+          ["Server URL", <span key="u" className="mono" style={{ fontSize: 13 }}>{MCP_URL.split("/").map((part, i) => (i === 0 ? part : <span key={i}>/<wbr />{part}</span>))}</span>],
           ["Transport", "Streamable HTTP"],
         ]}
       />

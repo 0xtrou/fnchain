@@ -21,6 +21,8 @@ Install in this order from Apps. Each is a separate addon so one concern changes
 | `snapfzz_sales_ux` | Salesforce Lightning-style screens on CRM and Sales: path bar, highlights row, tabbed record page, pipeline cards, list filters, Sales home. See its README |
 | `snapfzz_revenue` | MRR, ARR, churn, net new MRR, plan mix, top-up and x402 revenue, one snapshot a day. Odoo Community has no Subscriptions app, so this is ours. Definitions in its README |
 | `snapfzz_workflows` | Auditable rules the agents run (stuck signups, dunning, churn follow-up, low credits). Every seed rule starts as a dry run. Agents call it over `/jsonrpc` as a user in the `Snapfzz Agent` group. `snapfzz.plan_credits` mirrors `packages/pricing/plans.json` and must be updated with it |
+| `snapfzz_access` | Sign in to Odoo with the Cloudflare Access login (verified JWT, team keys, app audience), no second password. See its README |
+| `snapfzz_menu` | App switcher in titled groups (Snapfzz, Customers, Finance, Workspace, System), Discuss app hidden, chat icon removed from the navbar; record chatter stays (DEC-055). See its README |
 | `snapfzz_secrets` | Worker secrets through the Cloudflare API: which are set or missing on each Worker, set or generate one value on every Worker that uses it, change log. Values are never stored (ADR-035). See its README |
 
 ## Layout
@@ -35,6 +37,8 @@ addons/snapfzz_sales_ux/  Lightning-style CRM and quotation screens
 addons/snapfzz_revenue/   MRR and churn
 addons/snapfzz_workflows/ agent-run rules and the run log
 addons/snapfzz_secrets/   Worker secrets through the Cloudflare API
+addons/snapfzz_access/    Odoo sign-in from the Cloudflare Access login
+addons/snapfzz_menu/      grouped app menu, no Discuss or chat
 ```
 
 ## Run on the VPS
@@ -44,7 +48,7 @@ cp .env.example .env            # set both passwords
 docker compose --env-file .env up -d
 # create the one database, snapfzz, and install every addon (about a minute)
 docker compose --env-file .env run --rm -T odoo odoo -d snapfzz \
-  -i snapfzz_admin,snapfzz_theme,snapfzz_sales_ux,snapfzz_revenue,snapfzz_workflows,snapfzz_secrets \
+  -i snapfzz_admin,snapfzz_theme,snapfzz_sales_ux,snapfzz_revenue,snapfzz_workflows,snapfzz_secrets,snapfzz_access,snapfzz_menu \
   --stop-after-init --no-http
 ```
 The database manager is off (`list_db = False`) and Odoo serves only `snapfzz`. Odoo 19 takes the master password only from its config file, so the container writes the config from `.env` at start. Change the `admin` password right after the install: it starts as `admin`.

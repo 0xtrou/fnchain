@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     apple: "/brand/snapfzz-api-180.png",
   },
   openGraph: { type: "website", siteName: "Snapfzz", locale: "en_US", url: SITE_URL, title: "Snapfzz", description: SITE_DESCRIPTION },
-  twitter: { card: "summary_large_image", title: "Snapfzz", description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", site: "@_solo_engineer", title: "Snapfzz", description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {

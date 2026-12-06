@@ -4,8 +4,8 @@ import { patch } from "@web/core/utils/patch";
 import { WebClient } from "@web/webclient/webclient";
 
 const TITLE = "Snapfzz Admin";
-const FAVICON = "/snapfzz_theme/static/src/img/snapfzz-api-32.png";
-const TOUCH_ICON = "/snapfzz_theme/static/src/img/snapfzz-api-180.png";
+const FAVICON = "/snapfzz_theme/static/src/img/snapfzz-api-32.png?v=2";
+const TOUCH_ICON = "/snapfzz_theme/static/src/img/snapfzz-api-180.png?v=2";
 
 patch(WebClient.prototype, {
     setup() {
