@@ -104,7 +104,7 @@ Last updated: 2026-12-06. Business X account is @_solo_engineer, linked in the s
 ## Chain heads
 - ADR: [ADR-038](adrs/ADR-038-cli-device-sign-in.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-054](decisions/DEC-054-business-x-account-solo-engineer.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-029](memory/MEM-029-own-limiter-replaces-rate-limiting-binding.md), [MEM-030](memory/MEM-030-mcpfs-client-behaviour.md), [MEM-031](memory/MEM-031-url-state-without-usesearchparams.md), [MEM-032](memory/MEM-032-cloudflare-worker-secrets-api.md), [MEM-033](memory/MEM-033-credential-stores-in-ci.md), [MEM-034](memory/MEM-034-forwarded-error-codes-need-the-registry.md).
+- MEM: [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-029](memory/MEM-029-own-limiter-replaces-rate-limiting-binding.md), [MEM-030](memory/MEM-030-mcpfs-client-behaviour.md), [MEM-031](memory/MEM-031-url-state-without-usesearchparams.md), [MEM-032](memory/MEM-032-cloudflare-worker-secrets-api.md), [MEM-033](memory/MEM-033-credential-stores-in-ci.md), [MEM-034](memory/MEM-034-forwarded-error-codes-need-the-registry.md), [MEM-035](memory/MEM-035-odoo-static-cache-and-detached-upgrades.md).
 
 ## Open decisions (founder)
 | DEC | Question |
