@@ -88,6 +88,14 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             Free calls: {billing.free_calls.map((f) => `${formatNumber(f.remaining)} ${f.scope}${f.until ? ` until ${formatIsoDay(f.until)}` : ""}`).join(", ")}.
           </p>
         )}
+        {billing.perks && (
+          <p className="muted" style={{ fontSize: 14 }}>
+            Logs kept {billing.perks.log_retention_days} days
+            {billing.perks.x402_plan_price ? " · x402 calls at plan price" : ""}
+            {billing.perks.sla_percent !== null ? ` · ${billing.perks.sla_percent}% uptime commitment` : ""}
+            {billing.perks.services.includes("dedicated_engineer") ? " · dedicated engineer" : ""}.
+          </p>
+        )}
       </section>
 
       <div className="cols-auto" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(380px, 100%), 1fr))" }}>

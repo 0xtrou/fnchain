@@ -74,6 +74,14 @@
     "suggested_credits": 5000,
     "usd_cents_per_thousand_credits": 1200
   },
+  "logs": {
+    "$comment": "How long the Logs page keeps an account's requests when no benefit says otherwise. The benefit `logs_30d` (retention_days) raises it. The audit objects on R2 are kept anyway (DEC-046); this is how far back the account can look.",
+    "base_retention_days": 7
+  },
+  "x402": {
+    "$comment": "x402 pay-per-call for agents (ADR-008): a call costs its plan credit price times this multiplier, unless the account has the benefit x402_no_markup (effect x402_plan_price), which charges the plan price.",
+    "markup_multiplier": 10
+  },
   "test_mode": {
     "$comment": "Test keys (snapfzz_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
     "credits_month": 100,

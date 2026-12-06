@@ -17,7 +17,7 @@ use snapfzz_billing_core::account::{
     Account, Grant, RateBucket, Reservation, ReserveError, ReserveRequest, day_of, ms_to_next_day,
     within_daily_limit,
 };
-use snapfzz_billing_core::entitlements::Settings;
+use snapfzz_billing_core::entitlements::{Settings, perks};
 use snapfzz_billing_core::errors::{DAILY_LIMIT_REACHED, INVALID_GRANT, RESERVATION_NOT_FOUND};
 use snapfzz_billing_core::paylink::{self, PayClaims};
 use snapfzz_billing_core::selection::{PaySuggestion, suggest};
@@ -281,7 +281,7 @@ impl AccountDO {
         let id = snapfzz_billing_core::account::reservation_id(&input.request_id);
         if let Some(r) = self.reservation(&id)? {
             return Ok(
-                json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now) }),
+                json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now), "retention_days": perks(p, &a.settings, now).log_retention_days }),
             );
         }
         if let Err(retry) = self.bucket.borrow_mut().take(a.settings.rps, now) {
@@ -311,7 +311,7 @@ impl AccountDO {
                 self.save(&a)?;
                 self.wake_by(r.expires_at).await?;
                 Ok(
-                    json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now) }),
+                    json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now), "retention_days": perks(p, &a.settings, now).log_retention_days }),
                 )
             }
             Err(ReserveError::ForbiddenTier { tier }) => Err(ApiError::new(

@@ -288,6 +288,62 @@ pub fn price_call(
     }
 }
 
+// perks that read the account's benefits at use time: logs, x402 price, SLA, engineer
+/// What an account's live benefits and plan give beyond credits and rate.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Perks {
+    /// Days the Logs page reaches back.
+    pub log_retention_days: i64,
+    /// x402 calls cost the plan price, not the agent price.
+    pub x402_plan_price: bool,
+    /// Uptime commitment in percent: the better of the plan's and a benefit's.
+    pub sla_percent: Option<f64>,
+    /// Benefits that are a service from the team (`dedicated_engineer`), by id.
+    pub services: Vec<String>,
+}
+
+/// The perks of an account at `now`. Settings keep only the benefit ids, so a
+/// trial that ends stops giving its perk without a new push.
+pub fn perks(p: &Pricing, settings: &Settings, now: i64) -> Perks {
+    let mut out = Perks {
+        log_retention_days: p.logs.base_retention_days,
+        x402_plan_price: false,
+        sla_percent: settings
+            .plan_id
+            .as_deref()
+            .and_then(|id| p.plan(id))
+            .and_then(|pl| pl.sla),
+        services: Vec::new(),
+    };
+    for a in settings.benefits.iter().filter(|a| benefit_live(a, now)) {
+        let Some(b) = p.benefit(&a.id).filter(|b| b.effect.implemented()) else {
+            continue;
+        };
+        match &b.effect {
+            BenefitEffect::RetentionDays { days } => {
+                out.log_retention_days = out.log_retention_days.max(*days);
+            }
+            BenefitEffect::X402PlanPrice => out.x402_plan_price = true,
+            BenefitEffect::Sla { percent } => {
+                out.sla_percent = Some(out.sla_percent.map_or(*percent, |s| s.max(*percent)));
+            }
+            BenefitEffect::Service => out.services.push(b.id.clone()),
+            _ => {}
+        }
+    }
+    out
+}
+
+/// Credits (millicredits) one call costs over x402: the plan price times the
+/// agent multiplier from `plans.json`, or the plan price with `x402_no_markup`.
+pub fn x402_price(p: &Pricing, perks: &Perks, list: i64) -> i64 {
+    if perks.x402_plan_price {
+        list
+    } else {
+        list.saturating_mul(p.x402.markup_multiplier.max(1))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -495,5 +551,59 @@ mod tests {
         assert_eq!((c.credits, c.free_ref), (50, None));
         let c = price_call(p, &s, &counters, "multi.doc.pdf", "document", 20, 10);
         assert_eq!((c.credits, c.free_ref.as_deref()), (0, Some("t")));
+    }
+
+    #[test]
+    fn perks_follow_the_live_benefits() {
+        let p = Pricing::get();
+        let base = build_settings(p, 10, Some(&sub("max")), &[], &[], &[]);
+        let none = perks(p, &base, 10);
+        assert_eq!(none.log_retention_days, p.logs.base_retention_days);
+        assert!(!none.x402_plan_price && none.services.is_empty());
+        let picked = build_settings(
+            p,
+            10,
+            Some(&sub("max")),
+            &sel(&[
+                "logs_30d",
+                "x402_no_markup",
+                "sla_9999",
+                "dedicated_engineer",
+            ]),
+            &[],
+            &[],
+        );
+        let got = perks(p, &picked, 10);
+        assert_eq!(got.log_retention_days, 30);
+        assert!(got.x402_plan_price);
+        assert_eq!(got.sla_percent, Some(99.99));
+        assert_eq!(got.services, vec!["dedicated_engineer".to_string()]);
+        assert_eq!(x402_price(p, &none, 5), 5 * p.x402.markup_multiplier);
+        assert_eq!(x402_price(p, &got, 5), 5);
+    }
+
+    #[test]
+    fn a_plan_below_the_benefit_gets_no_perk_and_a_trial_ends() {
+        let p = Pricing::get();
+        let lite = build_settings(
+            p,
+            10,
+            Some(&sub("lite")),
+            &sel(&["sla_9999", "dedicated_engineer"]),
+            &[],
+            &[],
+        );
+        let got = perks(p, &lite, 10);
+        assert_eq!((got.sla_percent, got.services.len()), (None, 0), "MAX only");
+        let trial = Trial {
+            benefit: "logs_30d".into(),
+            until: 100,
+        };
+        let s = build_settings(p, 10, Some(&sub("lite")), &[], &[trial], &[]);
+        assert_eq!(perks(p, &s, 50).log_retention_days, 30);
+        assert_eq!(
+            perks(p, &s, 100).log_retention_days,
+            p.logs.base_retention_days
+        );
     }
 }

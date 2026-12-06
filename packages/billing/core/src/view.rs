@@ -3,7 +3,7 @@
 //! millicredits; every credit amount leaves here as a credit string (ADR-029).
 
 use crate::account::Account;
-use crate::entitlements::{ActiveBenefit, FreeCounter};
+use crate::entitlements::{ActiveBenefit, FreeCounter, Perks, perks};
 use crate::quote::{Billing, QuoteContext, quote_plan};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -98,6 +98,10 @@ pub struct StateView {
     pub benefits: Vec<ActiveBenefit>,
     pub free_calls: Vec<FreeCounter>,
     pub reservations: i64,
+    /// Perks of the live benefits (logs, x402 price, SLA, engineer). Absent
+    /// from an AccountDO that was deployed before they existed.
+    #[serde(default)]
+    pub perks: Option<Perks>,
 }
 
 pub fn state_view(a: &Account, now: i64, reservations: i64) -> StateView {
@@ -117,10 +121,24 @@ pub fn state_view(a: &Account, now: i64, reservations: i64) -> StateView {
         benefits: a.settings.benefits.clone(),
         free_calls: a.free.iter().filter(|c| c.remaining > 0).cloned().collect(),
         reservations,
+        perks: Some(perks(Pricing::get(), &a.settings, now)),
     }
 }
 
 impl StateView {
+    /// The console's `perks` object; `None` when the AccountDO predates perks.
+    pub fn perks_json(&self) -> Value {
+        match &self.perks {
+            Some(k) => json!({
+                "log_retention_days": k.log_retention_days,
+                "x402_plan_price": k.x402_plan_price,
+                "sla_percent": k.sla_percent,
+                "services": k.services,
+            }),
+            None => Value::Null,
+        }
+    }
+
     /// The console's `Balance`, in credit strings.
     pub fn balance(&self) -> Value {
         json!({

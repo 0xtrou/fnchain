@@ -69,6 +69,16 @@ export type BillingState = {
   benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
   draws: DrawState;
   free_calls: { scope: string; remaining: number; until: string | null }[];
+  /** What the live benefits give beyond credits; null while the account service is updating. */
+  perks: Perks | null;
+};
+
+export type Perks = {
+  log_retention_days: number;
+  x402_plan_price: boolean;
+  sla_percent: number | null;
+  /** Benefit ids that are a service from the team, such as `dedicated_engineer`. */
+  services: string[];
 };
 
 export type Pull = {
