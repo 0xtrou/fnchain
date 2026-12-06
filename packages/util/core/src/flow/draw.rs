@@ -1,11 +1,11 @@
-//! The flow diagram: header with chips, one column of address cards per hop, Sankey
-//! bands between them, and a legend. Dark like a graph explorer, or light.
+//! The flow diagram, kept plain: thin bars for addresses, soft bands for the flows between them, a
+//! two-line label next to each bar, one line of summary on top. Dark, or light.
 
 use super::graph::Graph;
 use snapfzz_shared_render::brand;
 use snapfzz_shared_render::fmt::{fixed, fixed_grouped, group, short};
 use snapfzz_shared_render::raster::text_width;
-use snapfzz_shared_render::svg::{Paint, Svg, Text, n};
+use snapfzz_shared_render::svg::{Paint, Svg, Text, esc, n};
 
 pub struct Cfg {
     pub title: String,
@@ -17,31 +17,28 @@ pub struct Cfg {
 
 struct Pal {
     page: &'static str,
-    card: &'static str,
     line: &'static str,
+    card: &'static str,
     ink: &'static str,
     muted: &'static str,
-    faint: &'static str,
 }
 
 fn pal(dark: bool) -> Pal {
     if dark {
         Pal {
             page: "#0B0D10",
-            card: "#12151A",
-            line: "#252A32",
+            card: "#13161B",
+            line: "#2A2F38",
             ink: "#F4F4F5",
             muted: "#A1A1AA",
-            faint: "#71717A",
         }
     } else {
         Pal {
             page: "#FFFFFF",
-            card: "#FFFFFF",
-            line: "#E4E4E7",
+            card: "#F6F6F7",
+            line: "#DDDDE1",
             ink: "#0A0A0A",
             muted: "#52525B",
-            faint: "#8F8F8F",
         }
     }
 }
@@ -78,272 +75,220 @@ fn plain(v: f64) -> String {
     s.trim_end_matches('.').to_string()
 }
 
-struct Band {
-    edge: usize,
-    x1: f64,
-    x2: f64,
-    y1: f64,
-    y2: f64,
-    t1: f64,
-    t2: f64,
+const CARD_W: f64 = 214.0;
+const CARD_H: f64 = 104.0;
+
+struct Placed {
+    x: f64,
+    y: f64,
+}
+
+fn cap(s: &str) -> String {
+    let mut cs = s.chars();
+    cs.next().map_or(String::new(), |f| {
+        f.to_uppercase().collect::<String>() + cs.as_str()
+    })
+}
+
+/// A small tile in the header: a big number over a muted caption.
+fn stat(svg: &mut Svg, x: f64, value: &str, caption: &str, p: &Pal) {
+    svg.rect(x, 40.0, 150.0, 64.0, 12.0, Paint::fill(p.card));
+    svg.rect(x + 0.5, 40.5, 149.0, 63.0, 12.0, Paint::stroke(p.line, 1.0));
+    svg.text(x + 20.0, 78.0, value, Text::new(26.0, 700, p.ink));
+    svg.text(
+        x + 20.0 + text_width(value, 26.0, 700, false) + 10.0,
+        78.0,
+        caption,
+        Text::new(13.0, 500, p.muted),
+    );
 }
 
 pub fn draw(g: &Graph, cfg: &Cfg) -> (String, u32, u32, String) {
     let p = pal(cfg.dark);
     let ncols = g.columns.len();
-    let (m, card_h, vgap) = (64.0, 88.0, 26.0);
-    let head = 178.0;
-    let min_w = (2.0 * m + ncols as f64 * 236.0 + (ncols as f64 - 1.0) * 210.0).max(1400.0);
-    let w = cfg.width.map_or(min_w, f64::from);
-    let card_w = ((w - 2.0 * m - (ncols as f64 - 1.0) * 190.0) / ncols as f64).clamp(170.0, 236.0);
-    let gap = if ncols > 1 {
-        (w - 2.0 * m - ncols as f64 * card_w) / (ncols as f64 - 1.0)
+    let m = 56.0;
+    let min_w = 2.0 * m + ncols as f64 * CARD_W + (ncols as f64 - 1.0) * 90.0;
+    let w = cfg.width.map_or(min_w.max(1200.0), f64::from);
+    let span = if ncols > 1 {
+        (w - 2.0 * m - CARD_W) / (ncols as f64 - 1.0)
     } else {
         0.0
     };
     let max_col = g.columns.iter().map(Vec::len).max().unwrap_or(1) as f64;
+    let head = 150.0;
+    let row = CARD_H + 30.0;
+    let plot_h = (max_col * row - 30.0).max(CARD_H * 2.0 + 30.0);
     let disc_h = brand::disclaimer_height(w - 2.0 * m, 11.0);
-    let foot = 96.0 + disc_h;
-    let h = (head + max_col * card_h + (max_col - 1.0) * vgap + foot + 36.0).max(620.0);
-    let (wi, hi) = (w as u32, h as u32);
-    let mut svg = Svg::new(wi, hi);
-    svg.def(&format!(
-        "<radialGradient id=\"top\" cx=\"0.1\" cy=\"0\" r=\"0.6\"><stop offset=\"0\" stop-color=\"{}\" stop-opacity=\"{}\"/><stop offset=\"1\" stop-color=\"{}\" stop-opacity=\"0\"/></radialGradient>",
-        brand::ORANGE,
-        if cfg.dark { "0.10" } else { "0.07" },
-        brand::ORANGE
-    ));
+    let foot = 92.0 + disc_h;
+    let h = head + plot_h + foot;
+    let (img_w, img_h) = (w as u32, h as u32);
+    let mut svg = Svg::new(img_w, img_h);
     svg.rect(0.0, 0.0, w, h, 0.0, Paint::fill(p.page));
-    svg.rect(0.0, 0.0, w, h, 0.0, Paint::fill("url(#top)"));
 
-    // Card geometry.
-    let plot_h = h - head - foot;
-    let mut cx = vec![0.0; g.nodes.len()];
-    let mut cy = vec![0.0; g.nodes.len()];
+    let mut at: Vec<Placed> = g.nodes.iter().map(|_| Placed { x: 0.0, y: 0.0 }).collect();
     for (c, col) in g.columns.iter().enumerate() {
-        let total = col.len() as f64 * card_h + (col.len() as f64 - 1.0) * vgap;
-        let y0 = head + (plot_h - total) / 2.0;
-        for (i, v) in col.iter().enumerate() {
-            cx[*v] = m + c as f64 * (card_w + gap);
-            cy[*v] = y0 + i as f64 * (card_h + vgap) + card_h / 2.0;
+        let total = col.len() as f64 * CARD_H + (col.len() as f64 - 1.0) * 30.0;
+        let mut y = head + (plot_h - total) / 2.0;
+        for v in col {
+            at[*v] = Placed {
+                x: m + c as f64 * span,
+                y,
+            };
+            y += CARD_H + 30.0;
         }
     }
 
-    // Band ports: bands leave and enter a card stacked around its middle.
-    let node_value = |v: usize| {
-        let (i, o): (f64, f64) = g.edges.iter().fold((0.0, 0.0), |(i, o), e| {
-            (
-                i + if e.to == v { e.value } else { 0.0 },
-                o + if e.from == v { e.value } else { 0.0 },
-            )
-        });
-        i.max(o)
-    };
-    let gmax = (0..g.nodes.len())
-        .map(node_value)
+    // Band thickness follows the value, between a hairline and most of a card.
+    let top = g
+        .edges
+        .iter()
+        .map(|e| e.value)
         .fold(f64::MIN_POSITIVE, f64::max);
-    let thick = |v: f64| (v / gmax * (card_h - 24.0)).max(2.0);
-    let mut out_top = vec![0.0; g.edges.len()];
-    let mut in_top = vec![0.0; g.edges.len()];
-    for v in 0..g.nodes.len() {
+    let thick: Vec<f64> = g
+        .edges
+        .iter()
+        .map(|e| (e.value / top * 64.0).clamp(8.0, 64.0))
+        .collect();
+    let mut out_y = vec![0.0; g.edges.len()];
+    let mut in_y = vec![0.0; g.edges.len()];
+    let centre = |v: usize| at[v].y + CARD_H / 2.0;
+    for (v, pl) in at.iter().enumerate() {
         let mut outs: Vec<usize> = (0..g.edges.len())
             .filter(|e| g.edges[*e].from == v)
             .collect();
-        outs.sort_by(|a, b| cy[g.edges[*a].to].total_cmp(&cy[g.edges[*b].to]));
-        let total: f64 = outs.iter().map(|e| thick(g.edges[*e].value)).sum();
-        let mut y = cy[v] - total / 2.0;
+        outs.sort_by(|a, b| centre(g.edges[*a].to).total_cmp(&centre(g.edges[*b].to)));
+        let sum: f64 =
+            outs.iter().map(|e| thick[*e]).sum::<f64>() + 4.0 * outs.len().saturating_sub(1) as f64;
+        let mut y = pl.y + (CARD_H - sum.min(CARD_H - 8.0)) / 2.0;
         for e in outs {
-            out_top[e] = y;
-            y += thick(g.edges[e].value);
+            out_y[e] = y;
+            y += thick[e] + 4.0;
         }
         let mut ins: Vec<usize> = (0..g.edges.len()).filter(|e| g.edges[*e].to == v).collect();
-        ins.sort_by(|a, b| cy[g.edges[*a].from].total_cmp(&cy[g.edges[*b].from]));
-        let total: f64 = ins.iter().map(|e| thick(g.edges[*e].value)).sum();
-        let mut y = cy[v] - total / 2.0;
+        ins.sort_by(|a, b| centre(g.edges[*a].from).total_cmp(&centre(g.edges[*b].from)));
+        let sum: f64 =
+            ins.iter().map(|e| thick[*e]).sum::<f64>() + 4.0 * ins.len().saturating_sub(1) as f64;
+        let mut y = pl.y + (CARD_H - sum.min(CARD_H - 8.0)) / 2.0;
         for e in ins {
-            in_top[e] = y;
-            y += thick(g.edges[e].value);
+            in_y[e] = y;
+            y += thick[e] + 4.0;
         }
     }
-    let bands: Vec<Band> = (0..g.edges.len())
-        .map(|e| {
-            let t = thick(g.edges[e].value);
-            Band {
-                edge: e,
-                x1: cx[g.edges[e].from] + card_w,
-                x2: cx[g.edges[e].to],
-                y1: out_top[e],
-                y2: in_top[e],
-                t1: t,
-                t2: t,
-            }
-        })
-        .collect();
 
-    // Header.
-    svg.text(m, 78.0, &cfg.title, Text::new(34.0, 700, p.ink));
+    // Header: title, one line of facts, three tiles.
+    svg.rect(m, 44.0, 5.0, 58.0, 2.5, Paint::fill(brand::ORANGE));
+    svg.text(m + 22.0, 70.0, &cfg.title, Text::new(30.0, 700, p.ink));
     let transfers = g.edges.len() + g.skipped;
-    svg.text(
-        m,
-        108.0,
-        &format!("{transfers} transfers between {} addresses", g.nodes.len()),
-        Text::new(15.0, 400, p.muted),
-    );
+    let total = g.total();
     let mut chains: Vec<&str> = g.nodes.iter().filter_map(|n| n.chain.as_deref()).collect();
     chains.sort_unstable();
     chains.dedup();
-    let mut chips: Vec<String> = Vec::new();
-    let total = g.total();
-    if g.usd_mode {
-        chips.push(format!("Total {}", usd_text(total)));
-    } else if let Some(a) = g.edges.first() {
-        chips.push(format!("Total {} {}", plain(total), a.asset));
-    }
-    chips.push(format!(
-        "{} hop{}",
-        ncols - 1,
-        if ncols == 2 { "" } else { "s" }
-    ));
-    if !chains.is_empty() {
-        chips.push(format!(
-            "{} chain{}",
-            chains.len(),
-            if chains.len() == 1 { "" } else { "s" }
-        ));
-    }
-    let mut x = w - m;
-    for (i, c) in chips.iter().enumerate().rev() {
-        let cw = text_width(c, 14.0, 600, false) + 32.0;
-        x -= cw;
-        let first = i == 0;
-        svg.rect(
-            x,
-            52.0,
-            cw,
-            36.0,
-            10.0,
-            Paint::both(
-                if first { "#FF9900" } else { p.card },
-                if first { "#FF9900" } else { p.line },
-                1.0,
-            ),
-        );
-        svg.text(
-            x + cw / 2.0,
-            75.0,
-            c,
-            Text::new(14.0, 600, if first { "#0A0A0A" } else { p.ink }).middle(),
-        );
-        x -= 10.0;
+    let traced = if g.usd_mode {
+        format!("{} traced", usd_text(total))
+    } else {
+        g.edges.first().map_or(String::new(), |a| {
+            format!("{} {} traced", plain(total), a.asset)
+        })
+    };
+    let hops = ncols - 1;
+    let facts = format!(
+        "{traced}  \u{b7}  {transfers} transfer{}  \u{b7}  {hops} hop{}  \u{b7}  {} chain{}",
+        if transfers == 1 { "" } else { "s" },
+        if hops == 1 { "" } else { "s" },
+        chains.len().max(1),
+        if chains.len() > 1 { "s" } else { "" }
+    );
+    svg.text(m + 22.0, 98.0, &facts, Text::new(14.0, 400, p.muted));
+    if w >= 1100.0 {
+        let tiles = [
+            (transfers.to_string(), "Transfers"),
+            (hops.to_string(), "Hops"),
+            (chains.len().max(1).to_string(), "Chains"),
+        ];
+        for (i, (v, c)) in tiles.iter().enumerate() {
+            stat(
+                &mut svg,
+                w - m - 150.0 - (2 - i) as f64 * 166.0 + 0.0 - 0.0,
+                v,
+                c,
+                &p,
+            );
+        }
     }
 
-    // Column captions.
-    for c in 0..ncols {
-        let label = if c == 0 {
-            "SOURCES".to_string()
-        } else if c == ncols - 1 {
-            "DESTINATIONS".to_string()
-        } else {
-            format!("HOP {c}")
-        };
-        let x = m + c as f64 * (card_w + gap);
-        svg.text(
-            x,
-            head - 30.0,
-            &label,
-            Text::new(11.0, 600, p.faint).spacing(1.6),
-        );
-        svg.line(x, head - 18.0, x + card_w, head - 18.0, p.line, 1.0);
-    }
-
-    // Bands.
+    // Bands first, so the cards sit on top.
     let color_of = |v: usize| {
         g.nodes[v]
             .chain
             .as_deref()
             .map_or("#8A8F98", |c| brand::chain_style(c).0)
     };
-    for b in &bands {
-        let e = &g.edges[b.edge];
+    for (i, e) in g.edges.iter().enumerate() {
+        let (x1, x2) = (at[e.from].x + CARD_W - 2.0, at[e.to].x + 2.0);
+        let t = thick[i];
         svg.def(&format!(
-            "<linearGradient id=\"e{}\" gradientUnits=\"userSpaceOnUse\" x1=\"{}\" y1=\"0\" x2=\"{}\" y2=\"0\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{}\"/></linearGradient>",
-            b.edge,
-            n(b.x1),
-            n(b.x2),
+            "<linearGradient id=\"e{i}\" gradientUnits=\"userSpaceOnUse\" x1=\"{}\" y1=\"0\" x2=\"{}\" y2=\"0\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{}\"/></linearGradient>",
+            n(x1),
+            n(x2),
             color_of(e.from),
             color_of(e.to)
         ));
-        let xm = (b.x1 + b.x2) / 2.0;
-        let d = format!(
-            "M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z",
-            n(b.x1),
-            n(b.y1),
-            n(xm),
-            n(b.y1),
-            n(xm),
-            n(b.y2),
-            n(b.x2),
-            n(b.y2),
-            n(b.x2),
-            n(b.y2 + b.t2),
-            n(xm),
-            n(b.y2 + b.t2),
-            n(xm),
-            n(b.y1 + b.t1),
-            n(b.x1),
-            n(b.y1 + b.t1)
-        );
+        let xm = (x1 + x2) / 2.0;
+        let (ya, yb) = (out_y[i], in_y[i]);
         svg.raw(&format!(
-            "<path d=\"{d}\" fill=\"url(#e{})\" fill-opacity=\"{}\" stroke=\"{}\" stroke-opacity=\"0.14\" stroke-width=\"1\"/>",
-            b.edge,
-            if cfg.dark { "0.55" } else { "0.5" },
-            p.ink
+            "<path d=\"M{} {}C{} {} {} {} {} {}L{} {}C{} {} {} {} {} {}Z\" fill=\"url(#e{i})\" fill-opacity=\"{}\"/>",
+            n(x1), n(ya), n(xm), n(ya), n(xm), n(yb), n(x2), n(yb),
+            n(x2), n(yb + t), n(xm), n(yb + t), n(xm), n(ya + t), n(x1), n(ya + t),
+            if cfg.dark { "0.55" } else { "0.45" }
         ));
     }
 
-    // Cards.
+    // Cards: accent edge, chain badge, name, chain, amount.
     for (v, node) in g.nodes.iter().enumerate() {
-        let (x, y) = (cx[v], cy[v] - card_h / 2.0);
-        svg.rect(x, y, card_w, card_h, 14.0, Paint::both(p.card, p.line, 1.0));
         let (color, letter) = node
             .chain
             .as_deref()
-            .map_or(("#737373", "?"), brand::chain_style);
-        brand::badge(&mut svg, x + 28.0, y + 30.0, 13.0, letter, color);
-        if let Some(name) = &node.name {
-            svg.text(x + 52.0, y + 28.0, name, Text::new(14.0, 600, p.ink));
-            svg.text(
-                x + 52.0,
-                y + 46.0,
-                &short(&node.address, 6, 4),
-                Text::new(11.5, 500, p.muted).mono(),
-            );
+            .map_or(("#8A8F98", "?"), brand::chain_style);
+        let pl = &at[v];
+        svg.rect(pl.x, pl.y, CARD_W, CARD_H, 12.0, Paint::fill(p.card));
+        svg.rect(
+            pl.x + 0.5,
+            pl.y + 0.5,
+            CARD_W - 1.0,
+            CARD_H - 1.0,
+            12.0,
+            Paint::stroke(p.line, 1.0),
+        );
+        svg.rect(
+            pl.x,
+            pl.y + 10.0,
+            4.0,
+            CARD_H - 20.0,
+            2.0,
+            Paint::fill(color),
+        );
+        brand::badge(&mut svg, pl.x + 34.0, pl.y + 32.0, 14.0, letter, color);
+        let title = node
+            .name
+            .clone()
+            .unwrap_or_else(|| short(&node.address, 6, 4));
+        let t = if node.name.is_some() {
+            Text::new(15.0, 600, p.ink)
         } else {
+            Text::new(14.0, 600, p.ink).mono()
+        };
+        svg.text(pl.x + 60.0, pl.y + 31.0, &title, t);
+        if let Some(c) = node.chain.as_deref() {
             svg.text(
-                x + 52.0,
-                y + 35.0,
-                &short(&node.address, 6, 4),
-                Text::new(13.0, 500, p.ink).mono(),
+                pl.x + 60.0,
+                pl.y + 48.0,
+                &cap(c),
+                Text::new(12.0, 600, color),
             );
         }
-        if node.bridge {
-            svg.rect(
-                x + card_w - 76.0,
-                y + 12.0,
-                62.0,
-                20.0,
-                6.0,
-                Paint::both(brand::ORANGE, brand::ORANGE, 1.0).opacity(0.16),
-            );
-            svg.text(
-                x + card_w - 45.0,
-                y + 26.0,
-                "Bridge",
-                Text::new(10.5, 700, brand::ORANGE).middle(),
-            );
-        }
-        svg.line(x + 14.0, y + 56.0, x + card_w - 14.0, y + 56.0, p.line, 1.0);
-        let amount = if node.assets.len() == 1 {
+        let amount = if g.usd_mode {
+            usd_text(node.usd_in.max(node.usd_out))
+        } else if node.assets.len() == 1 {
             node.assets
                 .iter()
                 .next()
@@ -353,113 +298,40 @@ pub fn draw(g: &Graph, cfg: &Cfg) -> (String, u32, u32, String) {
             format!("{} assets", node.assets.len())
         };
         svg.text(
-            x + 14.0,
-            y + 77.0,
+            pl.x + 20.0,
+            pl.y + 86.0,
             &amount,
-            Text::new(12.5, 500, p.ink).mono(),
-        );
-        if g.usd_mode {
-            svg.text(
-                x + card_w - 14.0,
-                y + 77.0,
-                &usd_text(node.usd_in.max(node.usd_out)),
-                Text::new(12.5, 500, p.muted).mono().end(),
-            );
-        }
-    }
-
-    // Band labels: the largest bands only.
-    let mut by_value: Vec<usize> = (0..g.edges.len()).collect();
-    by_value.sort_by(|a, b| g.edges[*b].value.total_cmp(&g.edges[*a].value));
-    for &e in by_value.iter().take(24) {
-        let (edge, b) = (&g.edges[e], &bands[e]);
-        let text = match (g.usd_mode, edge.usd) {
-            (true, Some(u)) => format!(
-                "{} {} \u{b7} {}",
-                amount_text(edge.amount),
-                edge.asset,
-                usd_text(u)
-            ),
-            _ => format!("{} {}", amount_text(edge.amount), edge.asset),
-        };
-        let adjacent = g.nodes[edge.to].layer == g.nodes[edge.from].layer + 1;
-        let lx = if adjacent {
-            (b.x1 + b.x2) / 2.0
-        } else {
-            b.x1 + gap * 0.5
-        };
-        let ly = if adjacent {
-            (b.y1 + b.y2 + b.t1) / 2.0
-        } else {
-            b.y1 + b.t1 / 2.0
-        };
-        let tw = text_width(&text, 11.0, 500, true) + 18.0;
-        svg.rect(
-            lx - tw / 2.0,
-            ly - 11.0,
-            tw,
-            22.0,
-            7.0,
-            Paint::both(p.page, p.line, 1.0),
-        );
-        svg.text(
-            lx,
-            ly + 4.0,
-            &text,
-            Text::new(11.0, 500, p.ink).mono().middle(),
+            Text::new(24.0, 700, p.ink),
         );
     }
 
-    // Legend and footer.
-    let ly = h - foot + 22.0;
-    let mut lx = m;
-    for c in chains.iter().take(6) {
-        let (color, _) = brand::chain_style(c);
-        svg.circle(lx + 5.0, ly - 4.0, 5.0, Paint::fill(color));
-        let name = c
-            .chars()
-            .next()
-            .map(|f| f.to_uppercase().collect::<String>() + &c[f.len_utf8()..])
-            .unwrap_or_default();
-        svg.text(lx + 16.0, ly, &name, Text::new(13.0, 400, p.muted));
-        lx += 16.0 + text_width(&name, 13.0, 400, false) + 22.0;
-    }
-    svg.text(
-        w - m,
-        ly,
-        if g.usd_mode {
-            "Band width follows USD value"
-        } else {
-            "Band width follows amount"
-        },
-        Text::new(13.0, 400, p.faint).end(),
-    );
-    svg.line(m, h - foot + 40.0, w - m, h - foot + 40.0, p.line, 1.0);
+    // Footer.
+    let fy = h - 24.0 - disc_h;
+    svg.line(m, fy - 36.0, w - m, fy - 36.0, p.line, 1.0);
     brand::footer(
         &mut svg,
         m,
         w - m,
-        h - 24.0 - disc_h,
+        fy,
         cfg.dark,
         cfg.white_label,
         cfg.brand.as_deref(),
     );
-
     brand::disclaimer(&mut svg, w / 2.0, h - 12.0, w - 2.0 * m, 11.0, p.muted);
 
     let alt = format!(
-        "{}: {transfers} transfers between {} addresses over {} hop{}{}.",
+        "{}: {transfers} transfers between {} addresses over {hops} hop{}{}.",
         cfg.title,
         g.nodes.len(),
-        ncols - 1,
-        if ncols == 2 { "" } else { "s" },
+        if hops == 1 { "" } else { "s" },
         if g.usd_mode {
             format!(", {} in total", usd_text(total))
         } else {
             String::new()
         }
     );
-    (svg.finish(), wi, hi, alt)
+    let _ = (group, fixed, esc);
+    (svg.finish(), img_w, img_h, alt)
 }
 
 #[cfg(test)]
