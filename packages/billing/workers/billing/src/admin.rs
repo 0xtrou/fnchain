@@ -45,13 +45,13 @@ fn param(req: &Request, key: &str) -> Option<String> {
         .map(|(_, v)| v.to_string())
 }
 
-/// `GET /v1/admin/orders?updated_since&cursor&limit`.
-pub async fn orders(req: &Request, env: &Env) -> ApiResult<Value> {
-    require_admin(req, env)?;
+/// Paging of the admin lists: `limit` (1 to `max`), and a position from
+/// `updated_since` or from the opaque `cursor` (`<ms>:<id>`, base64url).
+fn page(req: &Request, max: i64) -> ApiResult<(i64, i64, String)> {
     let limit = param(req, "limit")
         .and_then(|l| l.parse::<i64>().ok())
         .unwrap_or(200)
-        .clamp(1, 500);
+        .clamp(1, max);
     let (mut since, mut after) = (0, String::new());
     if let Some(s) = param(req, "updated_since") {
         since = parse_rfc3339(&s)
@@ -64,19 +64,65 @@ pub async fn orders(req: &Request, env: &Env) -> ApiResult<Value> {
         since = t.parse().map_err(|_| bad())?;
         after = id.to_string();
     }
+    Ok((limit, since, after))
+}
+
+fn cursor(t: i64, id: &str) -> String {
+    B64.encode(format!("{t}:{id}"))
+}
+
+/// `GET /v1/admin/orders?updated_since&cursor&limit`.
+pub async fn orders(req: &Request, env: &Env) -> ApiResult<Value> {
+    require_admin(req, env)?;
+    let (limit, since, after) = page(req, 500)?;
     let db = push::db(env)?;
     let mut rows = store::orders_since(&db, since, &after, limit + 1).await?;
     let more = rows.len() as i64 > limit;
     rows.truncate(limit as usize);
     let next = if more {
-        rows.last()
-            .map(|o| B64.encode(format!("{}:{}", o.updated_at, o.id)))
+        rows.last().map(|o| cursor(o.updated_at, &o.id))
     } else {
         None
     };
     Ok(
         json!({ "orders": rows.iter().map(odoo::admin_order).collect::<Vec<_>>(), "next_cursor": next }),
     )
+}
+
+#[derive(Deserialize)]
+struct ChangedAccount {
+    id: String,
+    t: i64,
+}
+
+/// `GET /v1/admin/accounts?updated_since&cursor&limit`: accounts created, or
+/// whose plan changed, since the position, oldest change first. Odoo's
+/// backfill repairs what the webhook missed. Each row reads the account's
+/// balance from `AccountDO`, so a page holds at most 200.
+pub async fn accounts(req: &Request, env: &Env) -> ApiResult<Value> {
+    require_admin(req, env)?;
+    let (limit, since, after) = page(req, 200)?;
+    let db = push::db(env)?;
+    let mut rows: Vec<ChangedAccount> = edge::d1::all(
+        &db,
+        "SELECT id, t FROM (SELECT a.id AS id, MAX(a.created_at, COALESCE(s.updated_at, 0)) AS t \
+         FROM account a LEFT JOIN subscription s ON s.account_id = a.id) \
+         WHERE t > ?1 OR (t = ?1 AND id > ?2) ORDER BY t, id LIMIT ?3",
+        &[since.into(), after.as_str().into(), (limit + 1).into()],
+    )
+    .await?;
+    let more = rows.len() as i64 > limit;
+    rows.truncate(limit as usize);
+    let mut accounts = Vec::with_capacity(rows.len());
+    for r in &rows {
+        accounts.push(odoo::admin_account(env, &r.id).await?);
+    }
+    let next = if more {
+        rows.last().map(|r| cursor(r.t, &r.id))
+    } else {
+        None
+    };
+    Ok(json!({ "accounts": accounts, "next_cursor": next }))
 }
 
 #[derive(Deserialize)]

@@ -111,6 +111,9 @@ async fn route(
         }
 
         (Method::Get, ["v1", "admin", "orders"]) => ok(rid, 200, &admin::orders(req, env).await?),
+        (Method::Get, ["v1", "admin", "accounts"]) => {
+            ok(rid, 200, &admin::accounts(req, env).await?)
+        }
         (Method::Post, ["v1", "admin", "payment-links"]) => {
             ok(rid, 200, &admin::payment_link(req, env).await?)
         }
