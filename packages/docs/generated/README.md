@@ -6,7 +6,7 @@ Everything in this folder is generated from code. The release gate runs `bun run
 
 | File | Source |
 |---|---|
-| [`errors/`](errors/README.md), `errors.json` | `errors!` registries (154 codes) |
+| [`errors/`](errors/README.md), `errors.json` | `errors!` registries (155 codes) |
 | [`apis/`](apis/README.md), `openapi.json`, `llms.txt`, `mcp.json` | each domain's API engine (27 live APIs, 27 live versions) + catalog |
 | [`local/`](local/README.md) | catalog entries that run in the CLI (4 free local tools) |
 | [`pricing.md`](pricing.md) | `packages/pricing/*.json` |
