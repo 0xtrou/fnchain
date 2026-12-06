@@ -509,7 +509,6 @@ pub fn log(domain: &str, event: &str, fields: Value) {
 }
 
 /// D1 helpers: typed parameters and error mapping.
-pub mod browser;
 pub mod serve;
 
 pub mod d1 {

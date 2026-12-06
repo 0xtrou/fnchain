@@ -7122,7 +7122,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Composes an A4 invoice from lines, discount and tax, checks the total to the last digit, and renders it to PDF in a browser. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them.",
+          "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -7196,11 +7196,11 @@
             "output": {
               "discount": "309.97",
               "file": {
-                "bytes": 177717,
+                "bytes": 65275,
                 "content_type": "application/pdf",
                 "encoding": "base64",
-                "html_sha256": "cd380260d1267c5cdfc7bdb7318daa16accf8ec0ae0e6faf8a2ab3521379ccb3",
-                "sha256": "cd2632533a8a9f5852bfad5a813cdb277887738fff817a9ea5916d8b4d8af4ea"
+                "pages": 2,
+                "sha256": "b6f4b1f95b83884e792aa70ccbc3afbab09b1a2d2d034fa0b68d5c6909dbfac6"
               },
               "payment_uris": [
                 {
@@ -7521,12 +7521,14 @@
                     "description": "Always `base64`.",
                     "type": "string"
                   },
-                  "html_sha256": {
-                    "description": "SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.",
-                    "type": "string"
+                  "pages": {
+                    "description": "Number of A4 pages.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
                   },
                   "sha256": {
-                    "description": "SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.",
+                    "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
                     "type": "string"
                   }
                 },
@@ -7534,8 +7536,8 @@
                   "content_type",
                   "encoding",
                   "bytes",
+                  "pages",
                   "sha256",
-                  "html_sha256",
                   "data"
                 ],
                 "type": "object"
@@ -7578,7 +7580,7 @@
           },
           "path": "/v1/invoice/render",
           "released_at": "2026-12-06",
-          "status": "beta",
+          "status": "stable",
           "summary": "Invoice details to a PDF with payment links and QR codes",
           "sunset_at": null,
           "version": "1.0.0",
@@ -7660,11 +7662,11 @@
                 "output": {
                   "discount": "309.97",
                   "file": {
-                    "bytes": 177717,
+                    "bytes": 65275,
                     "content_type": "application/pdf",
                     "encoding": "base64",
-                    "html_sha256": "cd380260d1267c5cdfc7bdb7318daa16accf8ec0ae0e6faf8a2ab3521379ccb3",
-                    "sha256": "cd2632533a8a9f5852bfad5a813cdb277887738fff817a9ea5916d8b4d8af4ea"
+                    "pages": 2,
+                    "sha256": "b6f4b1f95b83884e792aa70ccbc3afbab09b1a2d2d034fa0b68d5c6909dbfac6"
                   },
                   "payment_uris": [
                     {
@@ -7983,12 +7985,14 @@
                         "description": "Always `base64`.",
                         "type": "string"
                       },
-                      "html_sha256": {
-                        "description": "SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.",
-                        "type": "string"
+                      "pages": {
+                        "description": "Number of A4 pages.",
+                        "format": "uint32",
+                        "minimum": 0,
+                        "type": "integer"
                       },
                       "sha256": {
-                        "description": "SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.",
+                        "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
                         "type": "string"
                       }
                     },
@@ -7996,8 +8000,8 @@
                       "content_type",
                       "encoding",
                       "bytes",
+                      "pages",
                       "sha256",
-                      "html_sha256",
                       "data"
                     ],
                     "type": "object"
@@ -8039,7 +8043,7 @@
                 "type": "object"
               },
               "released_at": "2026-12-06",
-              "status": "beta",
+              "status": "stable",
               "sunset_at": null,
               "version": "1.0.0"
             }
@@ -8057,7 +8061,7 @@
           "credits": "0.02",
           "default_major": 1,
           "deprecated_at": null,
-          "description": "Renders a receipt for one confirmed transfer and returns a balanced journal entry: debits equal credits to the last digit. You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices.",
+          "description": "Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes.",
           "errors": [
             "util.invalid_document",
             "util.invalid_decimal",
@@ -8089,11 +8093,11 @@
             "output": {
               "currency": "USD",
               "file": {
-                "bytes": 125671,
+                "bytes": 22150,
                 "content_type": "application/pdf",
                 "encoding": "base64",
-                "html_sha256": "3bce0ae53a56bf8147d999e78058852c84709b528faa6eb870efe2cf4262ca89",
-                "sha256": "e1c964081d738c6718c7bd17ab4e2841cc1b5a7972433e5caee6c0064a703eeb"
+                "pages": 1,
+                "sha256": "781db34e3d05ab7b3d3086c0083ce2679d3f6e4421ea1248f549e3e70e761051"
               },
               "journal": [
                 {
@@ -8399,12 +8403,14 @@
                     "description": "Always `base64`.",
                     "type": "string"
                   },
-                  "html_sha256": {
-                    "description": "SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.",
-                    "type": "string"
+                  "pages": {
+                    "description": "Number of A4 pages.",
+                    "format": "uint32",
+                    "minimum": 0,
+                    "type": "integer"
                   },
                   "sha256": {
-                    "description": "SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.",
+                    "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
                     "type": "string"
                   }
                 },
@@ -8412,8 +8418,8 @@
                   "content_type",
                   "encoding",
                   "bytes",
+                  "pages",
                   "sha256",
-                  "html_sha256",
                   "data"
                 ],
                 "type": "object"
@@ -8446,7 +8452,7 @@
           },
           "path": "/v1/receipt/render",
           "released_at": "2026-12-06",
-          "status": "beta",
+          "status": "stable",
           "summary": "Transaction data to a PDF receipt and a journal entry",
           "sunset_at": null,
           "version": "1.0.0",
@@ -8486,11 +8492,11 @@
                 "output": {
                   "currency": "USD",
                   "file": {
-                    "bytes": 125671,
+                    "bytes": 22150,
                     "content_type": "application/pdf",
                     "encoding": "base64",
-                    "html_sha256": "3bce0ae53a56bf8147d999e78058852c84709b528faa6eb870efe2cf4262ca89",
-                    "sha256": "e1c964081d738c6718c7bd17ab4e2841cc1b5a7972433e5caee6c0064a703eeb"
+                    "pages": 1,
+                    "sha256": "781db34e3d05ab7b3d3086c0083ce2679d3f6e4421ea1248f549e3e70e761051"
                   },
                   "journal": [
                     {
@@ -8794,12 +8800,14 @@
                         "description": "Always `base64`.",
                         "type": "string"
                       },
-                      "html_sha256": {
-                        "description": "SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.",
-                        "type": "string"
+                      "pages": {
+                        "description": "Number of A4 pages.",
+                        "format": "uint32",
+                        "minimum": 0,
+                        "type": "integer"
                       },
                       "sha256": {
-                        "description": "SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.",
+                        "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
                         "type": "string"
                       }
                     },
@@ -8807,8 +8815,8 @@
                       "content_type",
                       "encoding",
                       "bytes",
+                      "pages",
                       "sha256",
-                      "html_sha256",
                       "data"
                     ],
                     "type": "object"
@@ -8840,7 +8848,7 @@
                 "type": "object"
               },
               "released_at": "2026-12-06",
-              "status": "beta",
+              "status": "stable",
               "sunset_at": null,
               "version": "1.0.0"
             }

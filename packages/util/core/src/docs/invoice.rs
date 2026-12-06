@@ -1,14 +1,15 @@
 //! `multi.invoice.render`: invoice details to a PDF with payment URIs and QR codes.
 
-use super::pay::{PayTo, PaymentUri, qr_svg, uri};
-use super::{Dec, Party, PdfFile, dec, invalid, opt_text, page, party_html, pdf_file, text};
+use super::layout::{self, Cell, Col, Doc, INK, MUTED, MX, W};
+use super::pay::{PayTo, PaymentUri, uri};
+use super::{COL2, Dec, Party, PdfFile, dec, invalid, opt_text, party, pdf_file, right_edge, text};
 use crate::num::Num;
 use crate::time;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use snapfzz_shared_core::ApiError;
 use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::svg::esc;
+use snapfzz_shared_render::svg::{Paint, Text};
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -64,33 +65,25 @@ pub struct InvoiceOut {
     pub payment_uris: Vec<PaymentUri>,
 }
 
-struct Money {
-    dp: u32,
-}
-
-impl Money {
-    fn show(&self, d: Dec) -> Result<String, ApiError> {
-        d.round(self.dp)
-            .map(Dec::grouped)
-            .ok_or_else(|| invalid("items", "The amounts are too large to add up."))
-    }
+fn show(d: Dec, dp: u32) -> Result<String, ApiError> {
+    d.round(dp).map(Dec::grouped).ok_or_else(too_large)
 }
 
 fn too_large() -> ApiError {
     invalid("items", "The amounts are too large to add up.")
 }
 
-pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(String, InvoiceOut), ApiError> {
+/// The invoice pages and the numbers the API returns. The `file` field is filled by the caller.
+pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(Vec<String>, InvoiceOut), ApiError> {
     let currency = text("currency", &i.currency, 8, 1)?;
     let dp = u32::from(i.decimals.unwrap_or(2));
     if dp > 8 {
         return Err(invalid("decimals", "decimals must be 0 to 8."));
     }
-    let money = Money { dp };
     if i.items.is_empty() || i.items.len() > 100 {
         return Err(invalid("items", "An invoice has 1 to 100 lines."));
     }
-    let mut rows = String::new();
+    let mut rows: Vec<Vec<Cell>> = Vec::new();
     let mut subtotal = Dec::ZERO;
     for (n, it) in i.items.iter().enumerate() {
         let qty = dec("quantity", &it.quantity)?;
@@ -109,13 +102,12 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(String, InvoiceOut),
             .and_then(|l| l.round(dp))
             .ok_or_else(too_large)?;
         subtotal = subtotal.plus(line).ok_or_else(too_large)?;
-        rows.push_str(&format!(
-            "<tr><td>{}</td><td class=\"r num\">{}</td><td class=\"r num\">{}</td><td class=\"r num\">{}</td></tr>",
-            esc(&text("description", &it.description, 120, 1)?),
-            qty.grouped(),
-            money.show(price)?,
-            money.show(line)?
-        ));
+        rows.push(vec![
+            Cell::new(text("description", &it.description, 120, 1)?),
+            Cell::new(qty.grouped()).mono(),
+            Cell::new(show(price, dp)?).mono(),
+            Cell::new(show(line, dp)?).mono(),
+        ]);
     }
     let discount = match &i.discount {
         Some(d) => dec("discount", d)?,
@@ -170,87 +162,176 @@ pub fn compose(i: &InvoiceIn, white_label: bool) -> Result<(String, InvoiceOut),
             .collect::<Result<_, _>>()?,
         Some(_) => return Err(invalid("payment", "At most 6 payment methods.")),
     };
-
     let number = text("number", &i.number, 32, 1)?;
     let tax_label = opt_text("tax_label", &i.tax_label, 24, 1)?.unwrap_or_else(|| "Tax".into());
-    let mut dates = format!("<div>Issued <b>{}</b></div>", time::date_long(i.issue_date));
-    if let Some(d) = i.due_date {
-        dates.push_str(&format!("<div>Due <b>{}</b></div>", time::date_long(d)));
-    }
-    let mut totals = format!(
-        "<tr><td class=\"muted\">Subtotal</td><td class=\"r num\">{}</td></tr>",
-        money.show(subtotal)?
+    let notes = opt_text("notes", &i.notes, 500, 6)?;
+    let brand = opt_text("brand_name", &i.brand_name, 24, 1)?;
+
+    let mut d = Doc::new(white_label, brand);
+    d.title("Invoice");
+    let right = right_edge();
+    d.text(right, 64.0, &number, Text::new(10.0, 500, INK).mono().end());
+    d.text(
+        right,
+        80.0,
+        &format!("Issued {}", time::date_long(i.issue_date)),
+        Text::new(9.5, 400, MUTED).end(),
     );
+    if let Some(due) = i.due_date {
+        d.text(
+            right,
+            94.0,
+            &format!("Due {}", time::date_long(due)),
+            Text::new(9.5, 400, MUTED).end(),
+        );
+    }
+
+    d.y = 128.0;
+    d.label(MX, d.y, "From");
+    d.label(COL2, d.y, "Bill to");
+    d.y += 12.0;
+    let width = W / 2.0 - MX - 16.0;
+    let (h1, h2) = (
+        party(&mut d, MX, width, &i.seller)?,
+        party(&mut d, COL2, width, &i.buyer)?,
+    );
+    d.y += h1.max(h2) + 26.0;
+
+    let cols = [
+        Col {
+            x: MX,
+            width: 250.0,
+            right: false,
+            label: "Description".into(),
+        },
+        Col {
+            x: 310.0,
+            width: 50.0,
+            right: true,
+            label: "Qty".into(),
+        },
+        Col {
+            x: 370.0,
+            width: 80.0,
+            right: true,
+            label: "Unit price".into(),
+        },
+        Col {
+            x: 460.0,
+            width: right - 460.0,
+            right: true,
+            label: format!("Amount ({currency})"),
+        },
+    ];
+    layout::table(&mut d, &cols, rows);
+
+    let mut lines: Vec<(String, String)> = vec![("Subtotal".into(), show(subtotal, dp)?)];
     if discount.m != 0 {
-        totals.push_str(&format!(
-            "<tr><td class=\"muted\">Discount</td><td class=\"r num\">-{}</td></tr>",
-            money.show(discount)?
-        ));
+        lines.push(("Discount".into(), format!("-{}", show(discount, dp)?)));
     }
     if pct.m != 0 {
-        totals.push_str(&format!(
-            "<tr><td class=\"muted\">{} ({}%)</td><td class=\"r num\">{}</td></tr>",
-            esc(&tax_label),
-            pct.text(),
-            money.show(tax)?
-        ));
+        lines.push((format!("{tax_label} ({}%)", pct.text()), show(tax, dp)?));
     }
-    totals.push_str(&format!(
-        "<tr class=\"grand\"><td>Total due</td><td class=\"r num\">{} {}</td></tr>",
-        money.show(total)?,
-        esc(&currency)
-    ));
-    let mut pay_html = String::new();
+    d.ensure(lines.len() as f64 * 20.0 + 40.0);
+    d.y += 12.0;
+    for (label, value) in &lines {
+        d.text(330.0, d.y + 12.0, label, Text::new(9.5, 400, MUTED));
+        d.text(
+            right,
+            d.y + 12.0,
+            value,
+            Text::new(9.5, 500, INK).mono().end(),
+        );
+        d.y += 20.0;
+    }
+    d.rule(d.y + 2.0, INK, 1.0);
+    d.text(330.0, d.y + 22.0, "Total due", Text::new(12.0, 700, INK));
+    d.text(
+        right,
+        d.y + 22.0,
+        &format!("{} {currency}", show(total, dp)?),
+        Text::new(12.0, 700, INK).mono().end(),
+    );
+    d.y += 44.0;
+
     if !uris.is_empty() {
-        pay_html.push_str("<div class=\"label\" style=\"margin-top:22px\">Pay with crypto</div>");
+        d.ensure(30.0 + 124.0);
+        d.label(MX, d.y + 8.0, "Pay with crypto");
+        d.y += 18.0;
         for u in &uris {
-            let qr = qr_svg(&u.uri)
-                .ok_or_else(|| invalid("payment", "A payment URI is too long for a QR code."))?;
-            pay_html.push_str(&format!(
-                "<div class=\"box pay\">{qr}<div><div><span class=\"pill\">{}</span> <b>{} {}</b></div><div class=\"mono uri\" style=\"margin-top:6px\">{}</div></div></div>",
-                esc(&u.chain),
-                esc(&u.amount),
-                esc(&u.asset),
-                esc(&u.uri)
-            ));
+            let text_w = right - 12.0 - (MX + 126.0);
+            let uri_lines = d.wrap(&u.uri, text_w, 7.6, 500, true);
+            let box_h = (60.0 + uri_lines.len() as f64 * 10.5 + 14.0).max(120.0);
+            d.ensure(box_h + 10.0);
+            let top = d.y;
+            d.svg().rect(
+                MX,
+                top,
+                right - MX,
+                box_h,
+                8.0,
+                Paint::stroke(layout::LINE, 0.75),
+            );
+            layout::qr(d.svg(), MX + 12.0, top + 12.0, 96.0, &u.uri);
+            let chip = d.m.width(&u.chain, 7.5, 600, false) + 14.0;
+            d.svg().rect(
+                MX + 126.0,
+                top + 14.0,
+                chip,
+                15.0,
+                7.5,
+                Paint::stroke(layout::LINE, 0.75),
+            );
+            d.text(MX + 133.0, top + 24.5, &u.chain, Text::new(7.5, 600, MUTED));
+            let amount = Dec::parse(&u.amount)
+                .map(Dec::grouped)
+                .unwrap_or_else(|| u.amount.clone());
+            d.text(
+                MX + 126.0,
+                top + 48.0,
+                &format!("{amount} {}", u.asset),
+                Text::new(12.0, 600, INK),
+            );
+            for (n, l) in uri_lines.iter().enumerate() {
+                d.text(
+                    MX + 126.0,
+                    top + 66.0 + n as f64 * 10.5,
+                    l,
+                    Text::new(7.6, 500, MUTED).mono(),
+                );
+            }
+            d.y += box_h + 10.0;
         }
     }
-    let notes = match opt_text("notes", &i.notes, 500, 6)? {
-        Some(n) => format!("<div class=\"notes\">{}</div>", esc(&n)),
-        None => String::new(),
-    };
-    let body = format!(
-        "<div class=\"head\"><div><div class=\"bar\"></div><h1>Invoice</h1></div><div class=\"meta\"><div class=\"mono\"><b>{}</b></div>{dates}</div></div>\
-         <div class=\"cols\"><div class=\"col\"><div class=\"label\">From</div>{}</div><div class=\"col\"><div class=\"label\">Bill to</div>{}</div></div>\
-         <table><thead><tr><th>Description</th><th class=\"r\">Qty</th><th class=\"r\">Unit price</th><th class=\"r\">Amount ({})</th></tr></thead><tbody>{rows}</tbody></table>\
-         <table class=\"totals\"><tbody>{totals}</tbody></table>{pay_html}{notes}",
-        esc(&number),
-        party_html(&i.seller)?,
-        party_html(&i.buyer)?,
-        esc(&currency)
-    );
-    let brand = opt_text("brand_name", &i.brand_name, 24, 1)?;
-    let html = page(
-        &format!("Invoice {number}"),
-        &body,
-        white_label,
-        brand.as_deref(),
-    );
+    if let Some(n) = notes {
+        d.y += 10.0;
+        let lines = d.wrap(&n, right - MX, 9.5, 400, false);
+        d.ensure(lines.len() as f64 * 13.0 + 10.0);
+        let h = d.paragraph(MX, &n, right - MX, Text::new(9.5, 400, MUTED), 13.0);
+        d.y += h;
+    }
     let out = InvoiceOut {
-        file: super::pdf_file(&[], ""),
+        file: PdfFile {
+            content_type: String::new(),
+            encoding: String::new(),
+            bytes: 0,
+            pages: 0,
+            sha256: String::new(),
+            data: String::new(),
+        },
         subtotal: subtotal.round(dp).map(Dec::text).unwrap_or_default(),
         discount: discount.round(dp).map(Dec::text).unwrap_or_default(),
         tax: tax.text(),
         total: total.text(),
         payment_uris: uris,
     };
-    Ok((html, out))
+
+    Ok((d.finish(), out))
 }
 
 async fn render(i: InvoiceIn, ctx: Ctx) -> Result<InvoiceOut, ApiError> {
-    let (html, mut out) = compose(&i, ctx.white_label)?;
-    let pdf = ctx.pdf(html.clone()).await?;
-    out.file = pdf_file(&pdf, &html);
+    let (pages, mut out) = compose(&i, ctx.white_label)?;
+    out.file = pdf_file(&pages, &format!("Invoice {}", i.number.trim()))?;
     Ok(out)
 }
 
@@ -258,9 +339,9 @@ pub fn render_v1() -> Api {
     Api::builder::<InvoiceIn, InvoiceOut>("multi.invoice.render", "1.0.0")
         .summary("Invoice details to a PDF with payment links and QR codes")
         .description(
-            "Composes an A4 invoice from lines, discount and tax, checks the total to the last digit, and renders it to PDF in a browser. \
+            "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
              Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. \
-             The response also lists the URIs, so a payment page can use them.",
+             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

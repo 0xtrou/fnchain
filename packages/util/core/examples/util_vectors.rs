@@ -2,7 +2,7 @@
 //! and write PNG previews. Run after a deliberate change to a renderer, then review the diff.
 //!
 //! ```text
-//! cargo run -p snapfzz-util-core --example vectors [-- <preview dir>]
+//! cargo run -p snapfzz-util-core --example util_vectors [-- <preview dir>]
 //! ```
 //! A vector keeps its `name`, `input`, `source` and `ctx`; `output` and `output_digest` are rewritten.
 //! A vector with `"digest": true` stores PNG data by SHA-256 only. A vector with `error` is left alone.
@@ -10,7 +10,7 @@
 use base64::Engine as _;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_engine::{Ctx, FakePdf, Recorded};
+use snapfzz_shared_engine::{Ctx, Recorded};
 use std::{fs, path::Path, rc::Rc};
 
 fn main() {
@@ -43,9 +43,7 @@ fn main() {
                 .pointer("/ctx/white_label")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
-                .with_pdf(Rc::new(FakePdf))
-                .with_white_label(white);
+            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc))).with_white_label(white);
             let input = v["input"].clone();
             let started = std::time::Instant::now();
             let (mut out, _) = futures::executor::block_on(engine.dispatch(id, 1, input, ctx))
@@ -69,6 +67,19 @@ fn main() {
                 fs::create_dir_all(dir).unwrap();
                 fs::write(
                     format!("{dir}/{id}-{}.png", v["name"].as_str().unwrap()),
+                    bytes,
+                )
+                .unwrap();
+            }
+            if let (Some(dir), Some(b64)) =
+                (&preview, out.pointer("/file/data").and_then(Value::as_str))
+            {
+                fs::create_dir_all(dir).unwrap();
+                let bytes = base64::engine::general_purpose::STANDARD
+                    .decode(b64)
+                    .unwrap();
+                fs::write(
+                    format!("{dir}/{id}-{}.pdf", v["name"].as_str().unwrap()),
                     bytes,
                 )
                 .unwrap();

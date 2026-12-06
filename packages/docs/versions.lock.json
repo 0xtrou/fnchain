@@ -2286,12 +2286,14 @@
               "description": "Always `base64`.",
               "type": "string"
             },
-            "html_sha256": {
-              "description": "SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.",
-              "type": "string"
+            "pages": {
+              "description": "Number of A4 pages.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
             },
             "sha256": {
-              "description": "SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.",
+              "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
               "type": "string"
             }
           },
@@ -2299,8 +2301,8 @@
             "content_type",
             "encoding",
             "bytes",
+            "pages",
             "sha256",
-            "html_sha256",
             "data"
           ],
           "type": "object"
@@ -2341,7 +2343,7 @@
       "title": "InvoiceOut",
       "type": "object"
     },
-    "status": "beta",
+    "status": "stable",
     "version": "1.0.0"
   },
   "multi.receipt.render@1": {
@@ -2627,12 +2629,14 @@
               "description": "Always `base64`.",
               "type": "string"
             },
-            "html_sha256": {
-              "description": "SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.",
-              "type": "string"
+            "pages": {
+              "description": "Number of A4 pages.",
+              "format": "uint32",
+              "minimum": 0,
+              "type": "integer"
             },
             "sha256": {
-              "description": "SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.",
+              "description": "SHA-256 of the PDF bytes, hex. The same input always gives the same value.",
               "type": "string"
             }
           },
@@ -2640,8 +2644,8 @@
             "content_type",
             "encoding",
             "bytes",
+            "pages",
             "sha256",
-            "html_sha256",
             "data"
           ],
           "type": "object"
@@ -2672,7 +2676,7 @@
       "title": "ReceiptOut",
       "type": "object"
     },
-    "status": "beta",
+    "status": "stable",
     "version": "1.0.0"
   },
   "solana.card.launch@1": {

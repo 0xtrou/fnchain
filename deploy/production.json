@@ -81,9 +81,7 @@
         "ENVIRONMENT": "production"
       },
       "secrets": [
-        "INTERNAL_SECRET",
-        "CLOUDFLARE_ACCOUNT_ID",
-        "BROWSER_RUN_TOKEN"
+        "INTERNAL_SECRET"
       ]
     },
     {

@@ -2,7 +2,7 @@
 //! vector is run against the handler. Each domain core calls `verify_vectors`
 //! from one test, so a new API is covered without writing a new test.
 
-use crate::{Ctx, Engine, FakePdf, Recorded};
+use crate::{Ctx, Engine, Recorded};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::rc::Rc;
@@ -82,9 +82,7 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
                 .pointer("/ctx/white_label")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
-            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc)))
-                .with_pdf(Rc::new(FakePdf))
-                .with_white_label(white_label);
+            let ctx = Ctx::new("req_vector", Rc::new(Recorded(rpc))).with_white_label(white_label);
             let input = v.get("input").cloned().unwrap_or(Value::Null);
             let mut got = futures::executor::block_on(api.call(input, ctx));
             if let Ok(have) = got.as_mut()

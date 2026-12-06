@@ -6,6 +6,7 @@
 pub mod brand;
 pub mod fmt;
 pub mod image;
+pub mod pdf;
 pub mod raster;
 pub mod svg;
 pub mod time;

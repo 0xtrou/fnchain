@@ -1,21 +1,22 @@
-//! Document APIs (`browser-run`): invoice, receipt and statement. Each one composes an
-//! HTML page here, as a pure function of its input, and the Worker's browser turns it into
-//! a PDF. Golden vectors pin the HTML, which is what the browser receives.
+//! Document APIs: invoice, receipt and statement. Each one lays its pages out as SVG in PDF points
+//! (`layout.rs`) and `shared/render` turns the pages into a PDF in Rust, with no browser. The
+//! PDF has no clock in it, so a vector can pin its bytes.
 
 pub mod dec;
 pub mod invoice;
+pub mod layout;
 pub mod pay;
 pub mod receipt;
 pub mod statement;
 
-use crate::errors::INVALID_DOCUMENT;
+use crate::errors::{INVALID_DOCUMENT, RENDER_FAILED};
 use base64::Engine as _;
+use layout::{Doc, INK, MUTED, MX};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use snapfzz_shared_core::ApiError;
-use snapfzz_shared_render::raster::{BOLD, MONO, REGULAR, SEMIBOLD};
-use snapfzz_shared_render::svg::esc;
+use snapfzz_shared_render::svg::Text;
 
 pub use dec::Dec;
 
@@ -42,23 +43,26 @@ pub struct PdfFile {
     pub encoding: String,
     /// Size of the PDF in bytes.
     pub bytes: u32,
-    /// SHA-256 of the PDF bytes, hex. A browser stamps each PDF with the time it was made, so this changes between calls.
+    /// Number of A4 pages.
+    pub pages: u32,
+    /// SHA-256 of the PDF bytes, hex. The same input always gives the same value.
     pub sha256: String,
-    /// SHA-256 of the HTML sent to the browser, hex. The same input always gives the same value.
-    pub html_sha256: String,
     /// The PDF, base64.
     pub data: String,
 }
 
-pub fn pdf_file(pdf: &[u8], html: &str) -> PdfFile {
-    PdfFile {
+/// Turn finished pages into the PDF the API returns.
+pub fn pdf_file(pages: &[String], title: &str) -> Result<PdfFile, ApiError> {
+    let pdf = snapfzz_shared_render::pdf::from_svgs(pages, title)
+        .map_err(|e| ApiError::new(&RENDER_FAILED, e.to_string()))?;
+    Ok(PdfFile {
         content_type: "application/pdf".into(),
         encoding: "base64".into(),
         bytes: pdf.len() as u32,
-        sha256: hex::encode(Sha256::digest(pdf)),
-        html_sha256: hex::encode(Sha256::digest(html.as_bytes())),
-        data: base64::engine::general_purpose::STANDARD.encode(pdf),
-    }
+        pages: pages.len() as u32,
+        sha256: hex::encode(Sha256::digest(&pdf)),
+        data: base64::engine::general_purpose::STANDARD.encode(&pdf),
+    })
 }
 
 pub fn invalid(field: &str, msg: impl Into<String>) -> ApiError {
@@ -103,82 +107,44 @@ pub fn dec(field: &str, n: &crate::num::Num) -> Result<Dec, ApiError> {
     Dec::parse(&t).ok_or_else(|| crate::num::bad(field))
 }
 
-/// Text with line breaks, safe for HTML.
-pub fn multiline(s: &str) -> String {
-    s.split('\n').map(esc).collect::<Vec<_>>().join("<br>")
-}
-
-pub fn party_html(p: &Party) -> Result<String, ApiError> {
-    let mut out = format!(
-        "<div class=\"name\">{}</div>",
-        esc(&text("name", &p.name, 80, 1)?)
+/// A party's lines at the cursor column `x`, `width` wide. Returns the height used.
+pub fn party(d: &mut Doc, x: f64, width: f64, p: &Party) -> Result<f64, ApiError> {
+    let top = d.y;
+    d.text(
+        x,
+        top + 12.0,
+        &text("name", &p.name, 80, 1)?,
+        Text::new(11.5, 600, INK),
     );
+    d.y = top + 16.0;
     if let Some(a) = opt_text("address", &p.address, 200, 3)? {
-        out.push_str(&format!("<div>{}</div>", multiline(&a)));
+        let h = d.paragraph(x, &a, width, Text::new(9.5, 400, MUTED), 13.0);
+        d.y += h;
     }
     if let Some(e) = opt_text("email", &p.email, 80, 1)? {
-        out.push_str(&format!("<div>{}</div>", esc(&e)));
+        let h = d.paragraph(x, &e, width, Text::new(9.5, 400, MUTED), 13.0);
+        d.y += h;
     }
     if let Some(t) = opt_text("tax_id", &p.tax_id, 40, 1)? {
-        out.push_str(&format!("<div class=\"mono muted\">{}</div>", esc(&t)));
+        let h = d.paragraph(
+            x,
+            &t,
+            width,
+            Text::new(8.5, 500, layout::FAINT).mono(),
+            13.0,
+        );
+        d.y += h;
     }
-    Ok(out)
+    let used = d.y - top;
+    d.y = top;
+    Ok(used)
 }
 
-fn font_face(family: &str, weight: u16, bytes: &[u8]) -> String {
-    format!(
-        "@font-face{{font-family:'{family}';font-weight:{weight};src:url(data:font/ttf;base64,{}) format('truetype')}}",
-        base64::engine::general_purpose::STANDARD.encode(bytes)
-    )
-}
+/// Left edge of the second column on a page.
+pub const COL2: f64 = layout::W / 2.0 + 8.0;
 
-const CSS: &str = "@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}\
-body{font-family:Geist,'Helvetica Neue',Arial,sans-serif;color:#0A0A0A;font-size:10.5pt;line-height:1.45;-webkit-print-color-adjust:exact;print-color-adjust:exact}\
-.sheet{width:210mm;min-height:297mm;padding:16mm 16mm 22mm;position:relative}\
-.bar{height:4px;background:#FF9900;border-radius:2px;width:44px;margin-bottom:14px}\
-h1{font-size:28pt;line-height:1.1;margin:0;font-weight:700;letter-spacing:-0.5px}\
-.head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}\
-.meta{text-align:right;font-size:10pt;color:#5C5C5C}.meta b{color:#0A0A0A;font-weight:600}\
-.cols{display:flex;gap:28px;margin-bottom:22px}.col{flex:1}\
-.label{font-size:8pt;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:#8F8F8F;margin-bottom:6px}\
-.name{font-weight:600;font-size:11.5pt}.muted{color:#5C5C5C}\
-.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:9pt}\
-table{width:100%;border-collapse:collapse}th{font-size:8pt;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:#8F8F8F;text-align:left;padding:8px 0;border-bottom:1px solid #0A0A0A}\
-td{padding:9px 0;border-bottom:1px solid #EAEAEA;vertical-align:top}.r{text-align:right}.num{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:9.5pt;white-space:nowrap}\
-.totals{margin-left:auto;width:62%;margin-top:14px}.totals td{border:0;padding:4px 0}.totals .grand td{border-top:1px solid #0A0A0A;padding-top:9px;font-weight:700;font-size:12.5pt}\
-.box{border:1px solid #EAEAEA;border-radius:10px;padding:12px 14px}\
-.pay{display:flex;gap:16px;align-items:center;margin-top:10px;page-break-inside:avoid}.pay svg{width:34mm;height:34mm;flex:none;border:1px solid #EAEAEA;border-radius:8px}\
-.uri{word-break:break-all;color:#5C5C5C}.pill{display:inline-block;border:1px solid #EAEAEA;border-radius:99px;padding:1px 8px;font-size:8pt;font-weight:600;color:#5C5C5C}\
-.notes{margin-top:18px;color:#5C5C5C;white-space:pre-wrap}\
-.foot{position:absolute;left:16mm;right:16mm;bottom:10mm;display:flex;justify-content:space-between;font-size:8pt;color:#8F8F8F;border-top:1px solid #EAEAEA;padding-top:6px}\
-.pos{color:#15803D}.neg{color:#B91C1C}";
-
-/// A whole A4 page around `body`, with the Geist fonts inline and a footer line.
-pub fn page(title: &str, body: &str, white_label: bool, brand: Option<&str>) -> String {
-    let faces = [
-        font_face("Geist", 400, REGULAR),
-        font_face("Geist", 600, SEMIBOLD),
-        font_face("Geist", 700, BOLD),
-        font_face("Geist Mono", 500, MONO),
-    ]
-    .concat();
-    let foot = if white_label {
-        brand
-            .map(|b| {
-                format!(
-                    "<div class=\"foot\"><span>{}</span><span></span></div>",
-                    esc(b)
-                )
-            })
-            .unwrap_or_default()
-    } else {
-        "<div class=\"foot\"><span>Made with Snapfzz</span><span>snapfzz.com</span></div>"
-            .to_string()
-    };
-    format!(
-        "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{}</title><style>{faces}{CSS}</style></head><body><div class=\"sheet\">{body}{foot}</div></body></html>",
-        esc(title)
-    )
+pub fn right_edge() -> f64 {
+    layout::W - MX
 }
 
 #[cfg(test)]
@@ -186,21 +152,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn page_is_self_contained_and_stable() {
-        let a = page("Invoice", "<p>x</p>", false, None);
-        assert_eq!(a, page("Invoice", "<p>x</p>", false, None));
-        assert!(a.contains("Made with Snapfzz") && a.contains("base64,"));
-        assert!(!a.contains("src=\"http") && !a.contains("<link"));
-        let w = page("Invoice", "<p>x</p>", true, Some("Acme <Desk>"));
-        assert!(!w.contains("snapfzz.com") && w.contains("Acme &lt;Desk&gt;"));
-    }
-
-    #[test]
     fn text_rules() {
         assert!(text("f", "a\nb", 10, 2).is_ok());
         assert!(text("f", "a\nb", 10, 1).is_err());
         assert!(text("f", " ", 10, 1).is_err());
         assert!(text("f", "a\u{7}", 10, 1).is_err());
-        assert_eq!(multiline("a<b\nc"), "a&lt;b<br>c");
+    }
+
+    #[test]
+    fn pdf_file_is_stable() {
+        let page = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"595\" height=\"842\"><rect width=\"10\" height=\"10\"/></svg>".to_string();
+        let a = pdf_file(std::slice::from_ref(&page), "T").unwrap();
+        assert_eq!(a.sha256, pdf_file(&[page], "T").unwrap().sha256);
+        assert_eq!(a.pages, 1);
     }
 }

@@ -2,7 +2,7 @@
 //! and write PNG previews. Run after a deliberate change to a renderer, then review the diff.
 //!
 //! ```text
-//! cargo run -p snapfzz-solana-core --example vectors [-- <preview dir>]
+//! cargo run -p snapfzz-solana-core --example solana_vectors [-- <preview dir>]
 //! ```
 //! A vector keeps its `name`, `input`, `source` and `ctx`; `output` and `output_digest` are rewritten.
 //! A vector with `"digest": true` stores PNG data by SHA-256 only. A vector with `error` is left alone.

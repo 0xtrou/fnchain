@@ -88,15 +88,11 @@ fn header(req: &Request, name: &str) -> Option<String> {
     req.headers().get(name).ok().flatten()
 }
 
-/// Adds what a Worker has beyond RPC to the context, such as a browser.
-pub type Extend = fn(Ctx, &Env) -> Ctx;
-
 async fn route(
     engine: &Engine,
     req: &mut Request,
     env: &Env,
     rid: &str,
-    extend: Extend,
 ) -> Result<Response, ApiError> {
     let path = req.path();
     match (req.method(), path.as_str()) {
@@ -114,10 +110,8 @@ async fn route(
                 .and_then(parse_major)
                 .ok_or_else(|| ApiError::of(&codes::INVALID_VERSION))?;
             let white_label = header(req, WHITE_LABEL).as_deref() == Some("1");
-            let ctx = extend(
-                Ctx::new(rid, Rc::new(EdgeRpc::new(env.clone()))).with_white_label(white_label),
-                env,
-            );
+            let ctx =
+                Ctx::new(rid, Rc::new(EdgeRpc::new(env.clone()))).with_white_label(white_label);
             let (out, api) = engine.dispatch(&id, major, input, ctx).await?;
             let res = crate::json(200, &out, rid).map_err(internal("response"))?;
             res.headers()
@@ -130,23 +124,12 @@ async fn route(
 }
 
 /// Serve an engine: health, and signed internal calls from the gateway.
-pub async fn serve(engine: &Engine, req: Request, env: Env) -> worker::Result<Response> {
-    serve_with(engine, req, env, |ctx, _| ctx).await
-}
-
-/// [`serve`] with `extend` run on every call's context, for Workers that hold a
-/// browser or another port besides node RPC.
-pub async fn serve_with(
-    engine: &Engine,
-    mut req: Request,
-    env: Env,
-    extend: Extend,
-) -> worker::Result<Response> {
+pub async fn serve(engine: &Engine, mut req: Request, env: Env) -> worker::Result<Response> {
     let rid = request_id(&req);
     let started = now_ms();
     let api = header(&req, API_ID);
     let result = match crate::check_environment(&env) {
-        Ok(()) => route(engine, &mut req, &env, &rid, extend).await,
+        Ok(()) => route(engine, &mut req, &env, &rid).await,
         Err(e) => Err(e),
     };
     let (status, code) = match &result {

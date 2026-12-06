@@ -1,7 +1,8 @@
 //! `multi.receipt.render`: a transaction's data to a PDF receipt and a balanced journal entry.
 //! The caller sends what happened on chain and the fiat rate; the API reads no chain and no prices.
 
-use super::{Dec, PdfFile, dec, invalid, opt_text, page, pdf_file, text};
+use super::layout::{self, Cell, Col, Doc, INK, MUTED, MX};
+use super::{Dec, PdfFile, dec, invalid, opt_text, pdf_file, right_edge, text};
 use crate::num::Num;
 use crate::time;
 use schemars::JsonSchema;
@@ -9,7 +10,7 @@ use serde::{Deserialize, Serialize};
 use snapfzz_shared_core::ApiError;
 use snapfzz_shared_engine::{Api, Ctx};
 use snapfzz_shared_render::fmt::short;
-use snapfzz_shared_render::svg::esc;
+use snapfzz_shared_render::svg::Text;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
@@ -123,7 +124,7 @@ fn big() -> ApiError {
     invalid("amount", "The amounts are too large to value.")
 }
 
-pub fn compose(i: &ReceiptIn, white_label: bool) -> Result<(String, ReceiptOut), ApiError> {
+pub fn compose(i: &ReceiptIn, white_label: bool) -> Result<(Vec<String>, ReceiptOut), ApiError> {
     let asset = text("asset", &i.asset, 12, 1)?;
     let paid = units("amount", &i.amount, i.decimals)?;
     let direction = i.direction.unwrap_or_default();
@@ -216,86 +217,124 @@ pub fn compose(i: &ReceiptIn, white_label: bool) -> Result<(String, ReceiptOut),
     let chain = text("chain", &i.chain, 24, 1)?;
     let hash = text("hash", &i.hash, 100, 1)?;
     let (from, to) = (text("from", &i.from, 100, 1)?, text("to", &i.to, 100, 1)?);
-    let mut facts = String::new();
-    let mut fact = |k: &str, v: String| {
-        facts.push_str(&format!(
-            "<tr><td class=\"muted\" style=\"width:32%\">{k}</td><td>{v}</td></tr>"
-        ))
-    };
-    fact("Status", "<span class=\"pill\">Confirmed</span>".into());
-    fact("Network", esc(&chain));
-    fact("Time", time::date_time_utc(i.timestamp));
+    let mut facts: Vec<(String, Cell)> = vec![
+        ("Status".into(), Cell::new("Confirmed").bold()),
+        ("Network".into(), Cell::new(chain)),
+        ("Time".into(), Cell::new(time::date_time_utc(i.timestamp))),
+    ];
     if let Some(b) = i.block {
-        fact("Block", format!("<span class=\"num\">{b}</span>"));
+        facts.push(("Block".into(), Cell::new(b.to_string()).mono()));
     }
-    fact(
-        "From",
-        format!("<span class=\"mono\">{}</span>", esc(&from)),
-    );
-    fact("To", format!("<span class=\"mono\">{}</span>", esc(&to)));
-    fact(
-        "Amount",
-        format!("<b class=\"num\">{} {}</b>", paid.grouped(), esc(&asset)),
-    );
+    facts.push(("Transaction".into(), Cell::new(hash.clone()).mono()));
+    facts.push(("From".into(), Cell::new(from).mono()));
+    facts.push(("To".into(), Cell::new(to).mono()));
+    facts.push((
+        "Amount".into(),
+        Cell::new(format!("{} {asset}", paid.grouped()))
+            .mono()
+            .bold(),
+    ));
     if let Some((f, fa, _)) = &fee {
-        fact(
-            "Network fee",
-            format!("<span class=\"num\">{} {}</span>", f.grouped(), esc(fa)),
-        );
-    }
-    if i.fiat.is_some() {
-        fact(
-            "Value",
-            format!("<b class=\"num\">{} {}</b>", main.grouped(), esc(&currency)),
-        );
-    }
-    if let Some(e) = opt_text("entity", &i.entity, 80, 1)? {
-        fact("Entity", esc(&e));
-    }
-    if let Some(m) = opt_text("memo", &i.memo, 200, 1)? {
-        fact("Memo", esc(&m));
-    }
-    let mut rows = String::new();
-    for l in &journal {
-        let cell = |v: &str| {
-            if v.is_empty() {
-                String::new()
-            } else {
-                Dec::parse(v).map(Dec::grouped).unwrap_or_default()
-            }
-        };
-        rows.push_str(&format!(
-            "<tr><td>{}</td><td class=\"r num\">{}</td><td class=\"r num\">{}</td></tr>",
-            esc(&l.account),
-            cell(&l.debit),
-            cell(&l.credit)
+        facts.push((
+            "Network fee".into(),
+            Cell::new(format!("{} {fa}", f.grouped())).mono(),
         ));
     }
-    let body = format!(
-        "<div class=\"head\"><div><div class=\"bar\"></div><h1>Receipt</h1></div><div class=\"meta\"><div class=\"mono\"><b>{}</b></div><div>{}</div></div></div>\
-         <table><tbody>{facts}</tbody></table>\
-         <div class=\"label\" style=\"margin-top:26px\">Journal entry ({})</div>\
-         <table><thead><tr><th>Account</th><th class=\"r\">Debit</th><th class=\"r\">Credit</th></tr></thead><tbody>{rows}</tbody></table>",
-        esc(&short(&hash, 10, 8)),
-        time::date_long(i.timestamp),
-        esc(&currency)
-    );
+    if i.fiat.is_some() {
+        facts.push((
+            "Value".into(),
+            Cell::new(format!("{} {currency}", main.grouped()))
+                .mono()
+                .bold(),
+        ));
+    }
+    if let Some(e) = opt_text("entity", &i.entity, 80, 1)? {
+        facts.push(("Entity".into(), Cell::new(e)));
+    }
+    if let Some(m) = opt_text("memo", &i.memo, 200, 1)? {
+        facts.push(("Memo".into(), Cell::new(m)));
+    }
     let brand = opt_text("brand_name", &i.brand_name, 24, 1)?;
-    let html = page("Receipt", &body, white_label, brand.as_deref());
-    Ok((
-        html,
-        ReceiptOut {
-            file: pdf_file(&[], ""),
-            currency,
-            journal,
+
+    let mut d = Doc::new(white_label, brand);
+    d.title("Receipt");
+    let right = right_edge();
+    d.text(
+        right,
+        64.0,
+        &short(&hash, 10, 8),
+        Text::new(10.0, 500, INK).mono().end(),
+    );
+    d.text(
+        right,
+        80.0,
+        &time::date_long(i.timestamp),
+        Text::new(9.5, 400, MUTED).end(),
+    );
+    d.y = 124.0;
+    layout::facts(&mut d, facts);
+
+    d.y += 28.0;
+    d.ensure(110.0);
+    d.label(MX, d.y, &format!("Journal entry ({currency})"));
+    d.y += 12.0;
+    let cols = [
+        Col {
+            x: MX,
+            width: 290.0,
+            right: false,
+            label: "Account".into(),
         },
-    ))
+        Col {
+            x: 350.0,
+            width: 90.0,
+            right: true,
+            label: "Debit".into(),
+        },
+        Col {
+            x: 450.0,
+            width: right - 450.0,
+            right: true,
+            label: "Credit".into(),
+        },
+    ];
+    let cell = |v: &str| {
+        Cell::new(if v.is_empty() {
+            String::new()
+        } else {
+            Dec::parse(v).map(Dec::grouped).unwrap_or_default()
+        })
+        .mono()
+    };
+    let rows = journal
+        .iter()
+        .map(|l| {
+            vec![
+                Cell::new(l.account.clone()),
+                cell(&l.debit),
+                cell(&l.credit),
+            ]
+        })
+        .collect();
+    layout::table(&mut d, &cols, rows);
+    let out = ReceiptOut {
+        file: PdfFile {
+            content_type: String::new(),
+            encoding: String::new(),
+            bytes: 0,
+            pages: 0,
+            sha256: String::new(),
+            data: String::new(),
+        },
+        currency,
+        journal,
+    };
+    Ok((d.finish(), out))
 }
 
 async fn render(i: ReceiptIn, ctx: Ctx) -> Result<ReceiptOut, ApiError> {
-    let (html, mut out) = compose(&i, ctx.white_label)?;
-    let pdf = ctx.pdf(html.clone()).await?;
-    out.file = pdf_file(&pdf, &html);
+    let (pages, mut out) = compose(&i, ctx.white_label)?;
+    out.file = pdf_file(&pages, "Receipt")?;
     Ok(out)
 }
 
@@ -303,8 +342,8 @@ pub fn render_v1() -> Api {
     Api::builder::<ReceiptIn, ReceiptOut>("multi.receipt.render", "1.0.0")
         .summary("Transaction data to a PDF receipt and a journal entry")
         .description(
-            "Renders a receipt for one confirmed transfer and returns a balanced journal entry: debits equal credits to the last digit. \
-             You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices.",
+            "Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. \
+             You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

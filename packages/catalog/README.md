@@ -14,7 +14,7 @@ Every planned functional API (input → output). [`apis.json`](./apis.json) is t
 | Hard to copy | Why someone coding with AI on a single provider can't rebuild it in a weekend. |
 | Versions | Live major versions and their status ([ADR-025](../../governance/adrs/ADR-025-api-versions-as-products.md)). Each major has its own tier, docs and dates. At most three are live. |
 
-**99 APIs** · 65 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
+**99 APIs** · 68 run directly on Workers · 23 in the "gold mine" (volume ≥ 4, compute ≤ 2) · 15 hard to copy
 
 ## 1. Transactions that work (`tx`)
 
@@ -66,11 +66,11 @@ Businesses, funds and taxpayers. Paid yearly, little price shopping, hard to lea
 
 | ID | Endpoint | API | Chain | Input → output | Volume | Compute | Credits | Runtime | Deps | Hard to copy | Versions |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `multi.invoice.render` | `POST /v1/invoice/render` | Invoice to PDF + payment link | multi | invoice details → PDF + link + multi-chain QR | ●●○○○ | 🔸 5–100 ms | 0.02 | browser-run | BR | — | v1 beta |
-| `multi.receipt.render` | `POST /v1/receipt/render` | Tx to PDF receipt | multi | hash + data → receipt, journal entry | ●●○○○ | 🔸 5–100 ms | 0.02 | browser-run | BR, RPC, PRC | — | v1 beta |
+| `multi.invoice.render` | `POST /v1/invoice/render` | Invoice to PDF + payment link | multi | invoice details → PDF + link + multi-chain QR | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | — | — | v1 stable |
+| `multi.receipt.render` | `POST /v1/receipt/render` | Tx to PDF receipt | multi | hash + data → receipt, journal entry | ●●○○○ | 🔸 5–100 ms | 0.02 | worker | RPC, PRC | — | v1 stable |
 | `multi.ledger.import` | `POST /v1/ledger/import (job)` | Exchange CSV to ledger | multi | exports from Binance, OKX, wallets… → one unified ledger | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC, PRC | ✅ Dozens of exchange formats that keep changing; needs an LLM to match, historical prices and RPC | — |
 | `multi.ledger.reconcile` | `POST /v1/ledger/reconcile (job)` | Reconciliation | multi | on-chain txs + internal books → matched, mismatched, missing | ●●○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, RPC | — | — |
-| `multi.statement.render` | `POST /v1/statement/render (job)` | Portfolio statement PDF | multi | assets + transactions → monthly statement | ●●○○○ | 🔶 0.1–5 s | 0.02 | browser-run | BR, RPC, PRC | — | — |
+| `multi.statement.render` | `POST /v1/statement/render (job)` | Portfolio statement PDF | multi | assets + transactions → monthly statement | ●●○○○ | 🔶 0.1–5 s | 0.02 | worker | RPC, PRC | — | — |
 | `multi.tokenomics.schedule` | `POST /v1/tokenomics/schedule` | Tokenomics to unlock schedule | multi | vesting table → circulating supply timeline + chart + CSV | ●○○○○ | ⚡ <5 ms | 0.001 | worker | LLM | — | — |
 | `multi.tax.report` | `POST /v1/tax/report (job)` | Ledger to tax report | multi | ledger + country + FIFO/HIFO → tax report | ●○○○○ | 🔶 0.1–5 s | 0.05 | queue-r2 | LLM, PRC | ✅ Each country's tax rules, historical prices and transaction classification | — |
 

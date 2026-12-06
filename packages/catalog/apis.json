@@ -1268,10 +1268,8 @@
       "group": "acct",
       "volume": 2,
       "compute": 2,
-      "runtime": "browser-run",
-      "dependencies": [
-        "BR"
-      ],
+      "runtime": "worker",
+      "dependencies": [],
       "llm": "none",
       "hard_to_copy": null,
       "credit_tier": "document",
@@ -1279,7 +1277,7 @@
       "versions": [
         {
           "major": 1,
-          "status": "beta",
+          "status": "stable",
           "credit_tier": "document",
           "released_at": "2026-12-06",
           "deprecated_at": null,
@@ -1298,9 +1296,8 @@
       "group": "acct",
       "volume": 2,
       "compute": 3,
-      "runtime": "browser-run",
+      "runtime": "worker",
       "dependencies": [
-        "BR",
         "RPC",
         "PRC"
       ],
@@ -1320,9 +1317,8 @@
       "group": "acct",
       "volume": 2,
       "compute": 2,
-      "runtime": "browser-run",
+      "runtime": "worker",
       "dependencies": [
-        "BR",
         "RPC",
         "PRC"
       ],
@@ -1333,7 +1329,7 @@
       "versions": [
         {
           "major": 1,
-          "status": "beta",
+          "status": "stable",
           "credit_tier": "document",
           "released_at": "2026-12-06",
           "deprecated_at": null,

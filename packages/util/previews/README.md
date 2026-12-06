@@ -1,3 +1,3 @@
 # Previews
 
-Images of the live APIs, made from the golden vectors (real Binance, CoinGecko and Solana mainnet data). `invoice.png` and `receipt.png` are the composed pages shown in Chromium; the PDF comes from Browser Run (MEM-040). Regenerate the API images with `cargo run --release -p snapfzz-util-core --example vectors -- <dir>`.
+Images of the live APIs, made from the golden vectors (real Binance, CoinGecko and Solana mainnet data). `invoice.pdf` and `receipt.pdf` are the PDFs the document APIs return for their vectors; the PNGs are their first pages. Regenerate with `cargo run --release -p snapfzz-util-core --example util_vectors -- <dir>`.

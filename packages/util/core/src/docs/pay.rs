@@ -1,5 +1,5 @@
 //! Payment methods on an invoice: a validated address, the payment URI wallets read
-//! (EIP-681, Solana Pay, BIP-21, TON transfer) and its QR code as inline SVG.
+//! (EIP-681, Solana Pay, BIP-21, TON transfer).
 
 use super::dec::Dec;
 use schemars::JsonSchema;
@@ -140,19 +140,6 @@ pub fn uri(p: &PayTo) -> Result<PaymentUri, String> {
     })
 }
 
-/// The QR code of `text` as an `<svg>` element, 132 pixels square, dark modules on white.
-pub fn qr_svg(text: &str) -> Option<String> {
-    let code = qrcode::QrCode::new(text.as_bytes()).ok()?;
-    let svg = code
-        .render::<qrcode::render::svg::Color>()
-        .min_dimensions(132, 132)
-        .quiet_zone(true)
-        .dark_color(qrcode::render::svg::Color("#0A0A0A"))
-        .light_color(qrcode::render::svg::Color("#FFFFFF"))
-        .build();
-    svg.find("<svg").map(|i| svg[i..].to_string())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -212,12 +199,5 @@ mod tests {
             ))
             .is_err()
         );
-    }
-
-    #[test]
-    fn qr_is_an_svg() {
-        let s = qr_svg("bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.0015").unwrap();
-        assert!(s.starts_with("<svg") && s.contains("</svg>"));
-        assert_eq!(qr_svg("same").unwrap(), qr_svg("same").unwrap());
     }
 }
