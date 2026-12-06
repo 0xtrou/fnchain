@@ -87,16 +87,16 @@ Last updated: 2026-12-05. Security pass over billing, payments, identity, gatewa
 - [Founder] **Code layout:** packages are split by domain or business, so that debugging stays in one folder (ADR-019).
 - [Founder] **Errors and docs:** every error has a stable code with a knowledge-base page; reference docs are generated from code and never drift (ADR-020).
 - [Founder] **Release gate:** no dependence on CI. A husky `pre-merge-commit` hook gates merges into main. Files stay under 1,000 lines. No TODO-style comments: "Fuck bullshit comments" (ADR-021).
-- [Founder] **MCP:** four discovery tools, after Seitrace MCP (ADR-022).
+- [Founder] **MCP:** four discovery tools, after Seitrace MCP (ADR-022). Option to mount the server as a folder with OpenAI's mcpfs: read-only resources (catalog, one page per API, pricing, errors) and the `snapfzz` skill through the MCP Skills extension, labelled "Developer preview" on the site (ADR-034, MEM-030).
 - [Founder] **Versions:** each major (1.0.0, 2.0.0, 3.0.0) is a product with its own price, docs and dates; at most three live; minor and patch stay backward compatible (ADR-025).
 - [Founder] **Feedback:** every response carries a one-time feedback URL agents can post to at once (ADR-026).
 - [Founder] **Engine:** build APIs with a factory/builder abstraction, like an engine (ADR-027).
 - [Founder] **Workflow:** hands the repo to other agents. Keep records current so work continues without the original conversation.
 
 ## Chain heads
-- ADR: [ADR-032](adrs/ADR-032-feedback-tickets-as-conversations.md), index in [`adrs/README.md`](adrs/README.md).
+- ADR: [ADR-034](adrs/ADR-034-mcpfs-option-resources-and-skill.md), index in [`adrs/README.md`](adrs/README.md).
 - DEC: [DEC-049](decisions/DEC-049-magic-links-bound-to-the-browser.md). Open: DEC-001, DEC-003, DEC-004, DEC-006 to DEC-014.
-- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md), [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md).
+- MEM: [MEM-027](memory/MEM-027-cloudflare-blocks-ai-crawlers-by-default.md), [MEM-028](memory/MEM-028-workers-rate-limiting-binding.md), [MEM-030](memory/MEM-030-mcpfs-client-behaviour.md).
 
 ## Open decisions (founder)
 | DEC | Question |
