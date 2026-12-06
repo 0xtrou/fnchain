@@ -11,7 +11,7 @@
  * deploy/production.json. Generated configs go to .deploy/ (gitignored).
  *
  * Secrets: a platform secret (INTERNAL_SECRET, SESSION_SECRET, KEY_PEPPER, FEEDBACK_SECRET,
- * SNAPFZZ_ADMIN_TOKEN) is set on a Worker only when that Worker does not have it yet. Values are
+ * SNAPFZZ_ADMIN_TOKEN, SECURITY_INGEST_SECRET) is set on a Worker only when that Worker does not have it yet. Values are
  * generated once into .deploy/secrets.json; keep a copy in the password manager. A value is
  * generated only while no Worker has that secret: if the file is lost, it is never refilled with
  * values that differ from production (restore it, or `rotate` the secret). KEY_PEPPER cannot be
@@ -46,7 +46,8 @@ interface Cfg {
   /** Expiry for one prefix of a bucket (DEC-046: raw events expire, audit objects are kept). */
   r2_expire_prefix?: Record<string, Record<string, number>>;
   workers: WorkerCfg[];
-  web: { name: string; dir: string; domains: string[]; vars: Record<string, string> };
+  /** `secrets`: platform secrets the web app needs (SECURITY_INGEST_SECRET for the edge guard, ADR-033). */
+  web: { name: string; dir: string; domains: string[]; vars: Record<string, string>; secrets?: string[] };
 }
 
 const cfg: Cfg = JSON.parse(readFileSync(join(ROOT, 'deploy/production.json'), 'utf8'));
@@ -172,7 +173,7 @@ function existingSecrets(name: string): Set<string> {
   }
 }
 
-const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER'];
+const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER', 'SECURITY_INGEST_SECRET'];
 const gen = () => randomBytes(32).toString('base64url');
 
 /** Platform secrets that at least one deployed Worker already has. */
@@ -204,6 +205,24 @@ function rotate(name: string): void {
     guard(w);
     wrangler(['secret', 'put', name, '--name', w.name], ROOT, s[name]);
     log(`${w.name}: rotated ${name}`);
+  }
+  if ((cfg.web.secrets ?? []).includes(name)) {
+    wrangler(['secret', 'put', name, '--name', cfg.web.name], ROOT, s[name]);
+    log(`${cfg.web.name}: rotated ${name}`);
+  }
+}
+
+/** The web app's platform secrets that it does not have yet. */
+function putWebSecrets(values: Record<string, string>): void {
+  const web = cfg.web;
+  const have = existingSecrets(web.name);
+  for (const k of web.secrets ?? []) {
+    if (/^DEV_/.test(k)) throw new Error(`${web.name}: ${k} is a dev-only setting and cannot be deployed`);
+    if (have.has(k)) continue;
+    const v = values[k];
+    if (!v) throw new Error(`${k} is not in .deploy/secrets.json and ${web.name} does not have it; restore it from the password manager`);
+    wrangler(['secret', 'put', k, '--name', web.name], ROOT, v);
+    log(`${web.name}: set ${k}`);
   }
 }
 
@@ -259,7 +278,7 @@ function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
   }
 }
 
-function deployWeb(): void {
+function deployWeb(values: Record<string, string>): void {
   const web = cfg.web;
   const dir = join(ROOT, web.dir);
   for (const k of Object.keys(web.vars)) if (/^DEV_/.test(k)) throw new Error(`${web.name}: ${k} is a dev-only setting and cannot be deployed`);
@@ -269,9 +288,11 @@ function deployWeb(): void {
   const base = JSON.parse(
     readFileSync(join(dir, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''),
   ) as Record<string, unknown>;
+  const kv = (base.kv_namespaces ?? []) as { binding: string; id: string }[];
   const conf = {
     ...base,
     $schema: undefined,
+    kv_namespaces: kv.map((k) => ({ ...k, id: cfg.kv[k.id] ?? k.id })),
     main: join(dir, '.open-next/worker.js'),
     assets: { directory: join(dir, '.open-next/assets'), binding: 'ASSETS' },
     vars: web.vars,
@@ -282,6 +303,7 @@ function deployWeb(): void {
   writeFileSync(file, JSON.stringify(conf, null, 2));
   wrangler(['deploy', '-c', file], dir);
   log(`deployed ${web.name} → ${web.domains.join(', ')}`);
+  putWebSecrets(values);
 }
 
 /** Each bucket in r2_expire_days gets one rule that deletes objects after that many days. */
@@ -315,6 +337,7 @@ function main(): void {
   const values = loadSecrets(deployedSecrets());
   if (args[0] === 'secrets') {
     for (const w of cfg.workers) putSecrets(w, values);
+    putWebSecrets(values);
     return;
   }
   const only = new Set(args);
@@ -331,7 +354,7 @@ function main(): void {
     }
     deployWorker(w, values);
   }
-  if (only.size === 0 || only.has(cfg.web.name)) deployWeb();
+  if (only.size === 0 || only.has(cfg.web.name)) deployWeb(values);
   log('done');
 }
 

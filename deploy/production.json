@@ -15,6 +15,19 @@
   },
   "workers": [
     {
+      "name": "snapfzz-security-security",
+      "dir": "packages/security/workers/security",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "SNAPFZZ_ADMIN_TOKEN",
+        "SECURITY_INGEST_SECRET"
+      ]
+    },
+    {
       "name": "snapfzz-identity-auth",
       "dir": "packages/identity/workers/auth",
       "domains": [
@@ -211,6 +224,9 @@
       "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
       "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com",
       "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com"
-    }
+    },
+    "secrets": [
+      "SECURITY_INGEST_SECRET"
+    ]
   }
 }

@@ -60,6 +60,7 @@ function loadSecrets(): Record<string, string> {
     FEEDBACK_SECRET: hex(),
     POLAR_WEBHOOK_SECRET: hex(),
     SNAPFZZ_ADMIN_TOKEN: hex(),
+    SECURITY_INGEST_SECRET: hex(),
     POLAR_ACCESS_TOKEN: 'dev-not-used',
     DEV_PAYMENTS: '1',
   };
