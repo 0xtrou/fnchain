@@ -7,6 +7,7 @@ import auth from "./commands/auth";
 import billing from "./commands/billing";
 import { completionCommand } from "./commands/completion";
 import discover from "./commands/discover";
+import jackpot from "./commands/jackpot";
 import jobs from "./commands/jobs";
 import keys from "./commands/keys";
 import mcp from "./commands/mcp";
@@ -17,7 +18,7 @@ import zk from "./commands/zk";
 
 export function registry(): Registry<App> {
   const reg = new Registry<App>();
-  const all = [...auth, ...discover, ...jobs, ...keys, ...mcp, ...usage, ...billing, ...account, ...salt, ...vanity, ...zk] as Command<App>[];
+  const all = [...auth, ...discover, ...jobs, ...keys, ...mcp, ...usage, ...billing, ...jackpot, ...account, ...salt, ...vanity, ...zk] as Command<App>[];
   reg.add(...all);
   reg.add(completionCommand(() => reg.commands));
   return reg;
