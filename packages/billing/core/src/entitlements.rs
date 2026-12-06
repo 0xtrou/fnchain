@@ -3,7 +3,6 @@
 //! (FR-CR-9). Every effect goes through `BenefitEffect::implemented()`, so a
 //! benefit the server cannot apply is never active.
 
-use crate::wallet::OveragePolicy;
 use serde::{Deserialize, Serialize};
 use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
 
@@ -35,7 +34,8 @@ pub struct FreeCounter {
     pub until: Option<i64>,
 }
 
-/// The `POST /settings` body (internal-contracts §3).
+/// The `POST /settings` body (internal-contracts §3). Settings stored or sent
+/// before DEC-050 may carry `overage_allowed` and `cap_credits`; serde skips them.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Settings {
     pub plan_id: Option<String>,
@@ -46,27 +46,12 @@ pub struct Settings {
     /// Requests per second after rate benefits.
     pub rps: i64,
     pub tiers_allowed: Vec<String>,
-    /// Whether the plan bills overage at all.
-    pub overage_allowed: bool,
-    /// Overage credits allowed per period: `0` none, `None` no cap.
-    pub cap_credits: Option<i64>,
     pub benefits: Vec<ActiveBenefit>,
     pub free_grants: Vec<FreeGrant>,
 }
 
 impl Settings {
-    pub fn overage_policy(&self) -> OveragePolicy {
-        if !self.overage_allowed {
-            return OveragePolicy::None;
-        }
-        match self.cap_credits {
-            Some(c) if c <= 0 => OveragePolicy::None,
-            Some(c) => OveragePolicy::Capped(c),
-            None => OveragePolicy::Unlimited,
-        }
-    }
-
-    /// Settings of an account with no plan: the LITE tiers and rate, no overage.
+    /// Settings of an account with no plan: the LITE tiers and rate.
     pub fn free(p: &Pricing) -> Settings {
         let lite = &p.plans[0];
         Settings {
@@ -77,8 +62,6 @@ impl Settings {
             period_end: None,
             rps: lite.rate_limit_rps,
             tiers_allowed: lite.tiers_allowed.clone(),
-            overage_allowed: false,
-            cap_credits: Some(0),
             benefits: Vec::new(),
             free_grants: Vec::new(),
         }
@@ -94,8 +77,6 @@ impl Settings {
             period_end: None,
             rps: p.test_mode.rate_limit_rps,
             tiers_allowed: p.test_mode.tiers_allowed.clone(),
-            overage_allowed: false,
-            cap_credits: Some(0),
             benefits: Vec::new(),
             free_grants: Vec::new(),
         }
@@ -117,7 +98,6 @@ pub struct SubscriptionView {
     pub status: String,
     pub period_start: i64,
     pub period_end: i64,
-    pub cap_credits: Option<i64>,
     /// Plan won from a draw, and until when.
     pub upgrade: Option<(String, i64)>,
 }
@@ -186,8 +166,8 @@ pub fn active_benefits(
 }
 
 /// Settings for an account, from its subscription, picked benefits, trials
-/// and free grants. Billing calls this and pushes the result on every plan,
-/// benefit or cap change, and on every renewal.
+/// and free grants. Billing calls this and pushes the result on every plan
+/// or benefit change, and on every renewal.
 pub fn build_settings(
     p: &Pricing,
     now: i64,
@@ -219,10 +199,6 @@ pub fn build_settings(
         period_end: Some(sub.period_end),
         rps: rate_with_benefits(p, plan.rate_limit_rps, &benefits),
         tiers_allowed: plan.tiers_allowed.clone(),
-        // Overage is a debt billed when the period closes. A subscription whose
-        // payment failed keeps its plan for the grace period, but cannot add to it.
-        overage_allowed: sub.status == "active",
-        cap_credits: sub.cap_credits,
         benefits,
         free_grants: live_free,
     }
@@ -323,7 +299,6 @@ mod tests {
             status: "active".into(),
             period_start: 0,
             period_end: 1_000_000,
-            cap_credits: Some(0),
             upgrade: None,
         }
     }
@@ -338,11 +313,9 @@ mod tests {
         assert_eq!(s.plan_id.as_deref(), Some("pro"));
         assert_eq!(s.rps, 500, "rate_x2 doubles PRO's 250");
         assert!(s.tiers_allowed.contains(&"gpu".to_string()));
-        assert!(s.overage_allowed);
         let none = build_settings(p, 10, None, &[], &[], &[]);
         assert_eq!(none.plan_id, None);
         assert_eq!(none.tiers_allowed, vec!["instant", "light", "document"]);
-        assert_eq!(none.overage_policy(), OveragePolicy::None);
     }
 
     #[test]
@@ -413,15 +386,12 @@ mod tests {
         );
         let late = build_settings(p, s.period_end + 1, Some(&s), &[], &[], &[]);
         assert!(
-            late.plan_id.is_some() && !late.overage_allowed,
-            "a past-due plan runs through the grace period, without overage"
+            late.plan_id.is_some(),
+            "a past-due plan runs through the grace period"
         );
         s.status = "canceled".into();
         let live = build_settings(p, s.period_end - 1, Some(&s), &[], &[], &[]);
-        assert!(
-            live.plan_id.is_some() && !live.overage_allowed,
-            "a canceled plan runs to period end, without overage"
-        );
+        assert!(live.plan_id.is_some(), "a canceled plan runs to period end");
         assert!(
             build_settings(p, s.period_end, Some(&s), &[], &[], &[])
                 .plan_id
@@ -444,6 +414,15 @@ mod tests {
 
     fn settings_with(ids: &[&str]) -> Settings {
         build_settings(Pricing::get(), 10, Some(&sub("pro")), &sel(ids), &[], &[])
+    }
+
+    #[test]
+    fn settings_sent_with_overage_fields_still_load() {
+        let mut old = serde_json::to_value(settings_with(&[])).unwrap();
+        old["overage_allowed"] = true.into();
+        old["cap_credits"] = serde_json::Value::Null;
+        let s: Settings = serde_json::from_value(old).unwrap();
+        assert_eq!(s, settings_with(&[]));
     }
 
     #[test]
@@ -517,15 +496,5 @@ mod tests {
         assert_eq!((c.credits, c.free_ref), (50, None));
         let c = price_call(p, &s, &counters, "multi.doc.pdf", "document", 20, 10);
         assert_eq!((c.credits, c.free_ref.as_deref()), (0, Some("t")));
-    }
-
-    #[test]
-    fn overage_policy_from_cap() {
-        let mut s = settings_with(&[]);
-        assert_eq!(s.overage_policy(), OveragePolicy::None);
-        s.cap_credits = Some(500);
-        assert_eq!(s.overage_policy(), OveragePolicy::Capped(500));
-        s.cap_credits = None;
-        assert_eq!(s.overage_policy(), OveragePolicy::Unlimited);
     }
 }

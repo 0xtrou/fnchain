@@ -239,9 +239,6 @@ async fn signed_in(
             .await?;
             ok(rid, 200, &checkout::checkout_json(&url, &order, None))
         }
-        (Method::Put, ["v1", "billing", "cap"]) => {
-            ok(rid, 200, &state::set_cap(req, env, acc).await?)
-        }
         (Method::Post, ["v1", "billing", "cancel"]) => {
             ok(rid, 200, &state::cancel(env, acc).await?)
         }

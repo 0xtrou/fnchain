@@ -135,7 +135,7 @@ sequenceDiagram
   2. Apply pricing in `packages/usage/core::metering` with the event's `pricing_version`. That covers benefit effects (FR-CR-9) and free calls. The result is deterministic: rerunning a window gives the same numbers.
 - **Settle:** `POST /settle` to each AccountDO with `ref = usage:{account}:{minute}`. It is idempotent: replays and reruns are no-ops. The DO charges the actual credits and closes the leases used in that window, returning what was not spent.
 - **Ledger (ADR-016):** when an hour closes, `indexer` sums that hour's `usage_minute` rows. It writes one usage row per account to D1 `ledger`, with `ref = usage:{account}:{hour}`, then tells the AccountDO the hour is committed. Order: D1 first, then the DO.
-- **Write read models:** to the D1 read shards and the Iceberg `usage_minute` billing table. Invoices and overage (FR-CR-6) are computed from `usage_minute`.
+- **Write read models:** to the D1 read shards and the Iceberg `usage_minute` billing table. Usage reports are computed from `usage_minute`; nothing is billed from usage, since plans and top-ups are prepaid (FR-CR-6, DEC-050).
 - **Daily reconciliation:**
   - Recompute each closed day from the raw log (`COUNT DISTINCT` over the whole day).
   - Post any difference as an adjustment, `ref = adj:{account}:{day}:{run}`.
@@ -154,7 +154,7 @@ It no longer takes per-request calls, so the ~1,000 req/s per-object limit stops
 
 ### 3.5 D1: system of record for user and transactional data (ADR-016)
 - **`core`**: global, low-rate data: `account`, `api_key`, `subscription`, `agent_grant`, `order`, `invoice`, `promotion_redemption`.
-- **`ledger`**: `credit_ledger` (id, account_id, delta, reason, ref UNIQUE, created_at). Reasons: grant, topup, refund, gacha, usage, overage, adjustment.
+- **`ledger`**: `credit_ledger` (id, account_id, delta, reason, ref UNIQUE, created_at). Reasons: grant, topup, refund, gacha, usage, adjustment (no `overage`, DEC-050).
   - It has its own 64-logical-shard map, `hash(account_id) mod 64`, separate from the read shards; at launch all shards are on 1 physical database.
   - Writes:
     - `billing` writes grants, top-ups and gacha rewards when they happen;

@@ -107,7 +107,7 @@ pub async fn grant(
 }
 
 /// Compute the account's settings from D1 and push them to the live DO. Runs
-/// on every purchase, renewal and benefit, cap or draw change.
+/// on every purchase, renewal and benefit or draw change.
 pub async fn push_settings(env: &Env, account: &str) -> ApiResult<()> {
     let now = edge::now_ms();
     let db = db(env)?;

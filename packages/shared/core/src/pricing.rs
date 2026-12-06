@@ -28,8 +28,6 @@ pub struct Plan {
     pub name: String,
     pub price_usd_month: i64,
     pub credits_month: Credits,
-    /// Overage price in whole USD per 1,000 credits.
-    pub overage_usd_per_thousand_credits: i64,
     pub benefit_slots: i64,
     pub gacha_pulls_month: i64,
     pub gacha_monthly_guarantee: Option<String>,

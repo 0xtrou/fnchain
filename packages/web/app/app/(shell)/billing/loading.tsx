@@ -17,9 +17,8 @@ export default function BillingLoading() {
           </div>
           <div><Skeleton w={98} h={32} r={8} /></div>
         </PanelSkeleton>
-        <PanelSkeleton pad title="Spending cap" note={<Skeleton w={75} h={32} r={8} />}>
-          <div><span className="big-fig"><SkText w={110} /></span> <SkText w={110} /></div>
-          <div className="muted" style={{ fontSize: 14 }}><SkText w="85%" /></div>
+        <PanelSkeleton pad title="When credits run out">
+          <p className="muted" style={{ fontSize: 14 }}><SkInk>Calls use monthly credits first, then top-ups. When both are used up, calls stop and nothing more is charged. Top up or change plan to continue.</SkInk></p>
         </PanelSkeleton>
       </div>
 

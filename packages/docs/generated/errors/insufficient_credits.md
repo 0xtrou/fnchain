@@ -4,11 +4,11 @@
 
 **Not enough credits.**
 
-The balance (plan credits, bonus and top-ups, plus overage if the plan allows it) does not cover this call. Test keys use the separate test balance.
+The balance (plan credits, bonus and top-ups) does not cover this call. There is no overage: the call is refused and costs nothing. Test keys use the separate test balance.
 
 ## What to do
 
-Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The next call succeeds once the payment is done.
+Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done.
 
 ## Details
 
@@ -28,7 +28,7 @@ Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The 
   "error": {
     "code": "insufficient_credits",
     "docs": "https://snapfzz.com/docs/errors/insufficient_credits",
-    "fix": "Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The next call succeeds once the payment is done.",
+    "fix": "Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done.",
     "message": "Not enough credits",
     "request_id": "req_0190…",
     "retryable": false,

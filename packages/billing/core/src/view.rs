@@ -30,7 +30,6 @@ pub fn pricing_view(p: &Pricing, now: i64) -> Value {
                 "benefit_slots": pl.benefit_slots, "gacha_pulls_month": pl.gacha_pulls_month,
                 "gacha_monthly_guarantee": pl.gacha_monthly_guarantee,
                 "tiers_allowed": pl.tiers_allowed, "priority_queue": pl.priority_queue, "sla": pl.sla,
-                "overage_usd_cents_per_thousand_credits": pl.overage_usd_per_thousand_credits * 100,
                 "price": {
                     "month_usd_cents": price(Billing::Month),
                     "year_usd_cents": year,
@@ -94,8 +93,6 @@ pub struct StateView {
     pub bonus: i64,
     pub prepaid: i64,
     pub total: i64,
-    pub overage_used: i64,
-    pub cap_credits: Option<i64>,
     pub rps: i64,
     pub tiers_allowed: Vec<String>,
     pub benefits: Vec<ActiveBenefit>,
@@ -115,8 +112,6 @@ pub fn state_view(a: &Account, now: i64, reservations: i64) -> StateView {
         bonus,
         prepaid: a.wallet.prepaid,
         total: a.wallet.monthly + bonus + a.wallet.prepaid,
-        overage_used: a.wallet.overage_used,
-        cap_credits: a.settings.cap_credits,
         rps: a.settings.rps,
         tiers_allowed: a.settings.tiers_allowed.clone(),
         benefits: a.settings.benefits.clone(),
@@ -131,7 +126,6 @@ impl StateView {
         json!({
             "monthly": credits_str(self.monthly), "bonus": credits_str(self.bonus),
             "prepaid": credits_str(self.prepaid), "total": credits_str(self.total),
-            "overage_used": credits_str(self.overage_used), "cap_credits": self.cap_credits.map(credits_str),
             "period_end": self.period_end.map(rfc3339),
         })
     }
@@ -158,9 +152,10 @@ mod tests {
         assert_eq!(v["plans"][1]["price"]["month_usd_cents"], 14_900);
         assert_eq!(v["plans"][1]["price"]["year_usd_cents"], 143_040);
         assert_eq!(v["plans"][1]["price"]["year_per_month_usd_cents"], 11_920);
-        assert_eq!(
-            v["plans"][0]["overage_usd_cents_per_thousand_credits"],
-            1_200
+        assert!(
+            v["plans"][0]
+                .get("overage_usd_cents_per_thousand_credits")
+                .is_none()
         );
         assert_eq!(v["plans"][0]["credits_month"], "3000");
         assert_eq!(v["tiers"][0]["credits"], "0.001");
@@ -198,6 +193,6 @@ mod tests {
         );
         assert_eq!(state_view(&a, 100, 0).total, 15, "the lot expired");
         assert_eq!(s.balance()["total"], "0.022");
-        assert_eq!(s.balance()["cap_credits"], "0");
+        assert!(s.balance().get("cap_credits").is_none());
     }
 }

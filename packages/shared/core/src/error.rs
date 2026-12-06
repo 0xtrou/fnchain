@@ -179,12 +179,8 @@ pub mod codes {
             fix: "Sign in again.";
         INSUFFICIENT_CREDITS = "insufficient_credits", InsufficientCredits, retryable: false, since: "0.1.0",
             title: "Not enough credits",
-            description: "The balance (plan credits, bonus and top-ups, plus overage if the plan allows it) does not cover this call. Test keys use the separate test balance.",
-            fix: "Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The next call succeeds once the payment is done.";
-        SPENDING_CAP_REACHED = "spending_cap_reached", InsufficientCredits, retryable: false, since: "0.1.0",
-            title: "Spending cap reached",
-            description: "The account's hard spending cap stops overage at this point (FR-CR-6).",
-            fix: "Raise or remove the cap in Billing, or wait for the next period.";
+            description: "The balance (plan credits, bonus and top-ups) does not cover this call. There is no overage: the call is refused and costs nothing. Test keys use the separate test balance.",
+            fix: "Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done.";
         FORBIDDEN_TIER = "forbidden_tier", ForbiddenTier, retryable: false, since: "0.1.0",
             title: "This plan cannot use this tier",
             description: "The API's compute tier is not in the plan's allowed tiers (FR-JOB-7). Test keys allow instant, light and document tiers.",
@@ -406,13 +402,25 @@ impl From<serde_json::Error> for ApiError {
 
 pub type ApiResult<T> = Result<T, ApiError>;
 
-/// Checks a set of registries: codes are unique and well formed. Used by tests
-/// and by the docs generator.
+/// Codes that were once returned and are gone. A code is never reused, so no
+/// registry may declare one of these again.
+/// - `spending_cap_reached`, `billing.invalid_cap`: overage and its cap were
+///   removed (DEC-050).
+pub const RETIRED_CODES: &[&str] = &["spending_cap_reached", "billing.invalid_cap"];
+
+/// Checks a set of registries: codes are unique, well formed and not retired.
+/// Used by tests and by the docs generator.
 pub fn check_registry(all: &[&ErrorDef]) -> Result<(), String> {
     let mut seen = std::collections::BTreeSet::new();
     for d in all {
         if !seen.insert(d.code) {
             return Err(format!("duplicate error code {}", d.code));
+        }
+        if RETIRED_CODES.contains(&d.code) {
+            return Err(format!(
+                "error code {} is retired and cannot be reused",
+                d.code
+            ));
         }
         let ok = !d.code.is_empty()
             && d.code
@@ -485,5 +493,15 @@ mod tests {
         check_registry(codes::ALL).unwrap();
         assert_eq!(codes::INSUFFICIENT_CREDITS.status(), 402);
         assert_eq!(codes::RATE_LIMITED.status(), 429);
+    }
+
+    #[test]
+    fn a_retired_code_cannot_come_back() {
+        static OLD: ErrorDef = ErrorDef {
+            code: "spending_cap_reached",
+            ..codes::INSUFFICIENT_CREDITS
+        };
+        let e = check_registry(&[&OLD]).unwrap_err();
+        assert!(e.contains("retired"), "{e}");
     }
 }

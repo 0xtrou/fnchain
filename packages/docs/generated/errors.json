@@ -74,26 +74,14 @@
     },
     {
       "code": "insufficient_credits",
-      "description": "The balance (plan credits, bonus and top-ups, plus overage if the plan allows it) does not cover this call. Test keys use the separate test balance.",
+      "description": "The balance (plan credits, bonus and top-ups) does not cover this call. There is no overage: the call is refused and costs nothing. Test keys use the separate test balance.",
       "docs": "https://snapfzz.com/docs/errors/insufficient_credits",
-      "fix": "Open `pay_url` to upgrade or top up in one step, or raise the spending cap. The next call succeeds once the payment is done.",
+      "fix": "Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done.",
       "owner": "platform",
       "retryable": false,
       "since": "0.1.0",
       "status": 402,
       "title": "Not enough credits",
-      "type": "insufficient_credits"
-    },
-    {
-      "code": "spending_cap_reached",
-      "description": "The account's hard spending cap stops overage at this point (FR-CR-6).",
-      "docs": "https://snapfzz.com/docs/errors/spending_cap_reached",
-      "fix": "Raise or remove the cap in Billing, or wait for the next period.",
-      "owner": "platform",
-      "retryable": false,
-      "since": "0.1.0",
-      "status": 402,
-      "title": "Spending cap reached",
       "type": "insufficient_credits"
     },
     {
@@ -659,18 +647,6 @@
       "status": 409,
       "title": "Benefits already changed this period",
       "type": "conflict"
-    },
-    {
-      "code": "billing.invalid_cap",
-      "description": "The cap is overage credits allowed per period. It must be zero (no overage), a positive whole number, or null (no cap).",
-      "docs": "https://snapfzz.com/docs/errors/billing.invalid_cap",
-      "fix": "Send cap_credits as a whole number of credits, or null.",
-      "owner": "billing",
-      "retryable": false,
-      "since": "0.1.0",
-      "status": 400,
-      "title": "Spending cap is not valid",
-      "type": "invalid_input"
     },
     {
       "code": "billing.admin_unauthorized",

@@ -145,9 +145,6 @@ fn pricing() -> String {
         format!("${}", x.price_usd_month)
     }));
     s.push_str(&row("Credits / month", &|x| group_credits(x.credits_month)));
-    s.push_str(&row("Overage / 1,000 credits", &|x| {
-        format!("${}", x.overage_usd_per_thousand_credits)
-    }));
     s.push_str(&row("Benefit slots", &|x| x.benefit_slots.to_string()));
     s.push_str(&row("Draws / month", &|x| x.gacha_pulls_month.to_string()));
     s.push_str(&row("Monthly guarantee", &|x| {

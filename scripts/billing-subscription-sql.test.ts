@@ -1,7 +1,7 @@
-// The subscription writes a customer's own request makes (cap, cancel, draw rewards) must change one
+// The subscription writes a customer's own request makes (cancel, draw rewards) must change one
 // thing each. A webhook (revoked, past due) may land between the request's read and its write; if the
 // request saved the whole row it read, it would put the old status and period back and a revoked plan
-// would be active again, with whatever cap the customer chose.
+// would be active again.
 import { Database } from 'bun:sqlite';
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -20,7 +20,7 @@ function sub(): Database {
   const db = new Database(':memory:');
   db.exec(readFileSync(join(ROOT, 'packages/billing/migrations/0100_billing.sql'), 'utf8'));
   db.exec(`INSERT INTO subscription (account_id, plan_id, billing, status, period_start, period_end, paid_until,
-    cap_credits, created_at, updated_at) VALUES ('acc_1', 'pro', 'month', 'active', 0, 5000, 5000, 0, 0, 0)`);
+    created_at, updated_at) VALUES ('acc_1', 'pro', 'month', 'active', 0, 5000, 5000, 0, 0)`);
   return db;
 }
 
@@ -30,13 +30,6 @@ function revoke(db: Database): void {
 }
 
 const row = (db: Database) => db.query('SELECT * FROM subscription WHERE account_id = ?1').get('acc_1') as Record<string, unknown>;
-
-test('setting the cap leaves a status the webhook just changed alone', () => {
-  const db = sub();
-  revoke(db);
-  db.query(sql('UPDATE subscription SET cap_credits')).run('acc_1', null, 9);
-  expect(row(db)).toMatchObject({ status: 'canceled', period_end: 100, cap_credits: null, updated_at: 9 });
-});
 
 test('cancelling at period end leaves status and period alone', () => {
   const db = sub();
