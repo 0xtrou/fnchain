@@ -111,14 +111,14 @@ pub enum BenefitEffect {
 
 impl BenefitEffect {
     /// Whether the server applies this effect today. Benefits whose effect is
-    /// not implemented are shown but cannot be picked.
+    /// not implemented are shown but cannot be picked. Monthly free calls stay off
+    /// until the APIs they name ship and a per-period grant exists (DEC-051).
     pub fn implemented(&self) -> bool {
         matches!(
             self,
             BenefitEffect::FreeApis { .. }
                 | BenefitEffect::CreditsMultiplier { .. }
                 | BenefitEffect::RateMultiplier { .. }
-                | BenefitEffect::MonthlyFreeCalls { .. }
                 | BenefitEffect::Rollover { .. }
         )
     }
