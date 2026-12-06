@@ -35,6 +35,13 @@ function Icon({ name }: { name: IconName }) {
   );
 }
 
+const accountLinks: { href: string; label: string; icon: IconName }[] = [
+  { href: "/account", label: "Profile", icon: "user" },
+  { href: "/account/security", label: "Security", icon: "shield" },
+  { href: "/account/preferences", label: "Preferences", icon: "sliders" },
+  { href: "/app/billing", label: "Plan and credits", icon: "card" },
+];
+
 export function SideNav({ title, sub, groups, signOut = true, label }: { title: string; sub?: string | null; groups: NavGroup[]; signOut?: boolean; label: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -66,6 +73,12 @@ export function SideNav({ title, sub, groups, signOut = true, label }: { title: 
             })}
           </div>
         ))}
+        <div className="nav-group m-only">
+          <Link href="/account" onClick={() => setOpen(false)}>
+            <Icon name="user" />
+            Account
+          </Link>
+        </div>
         {signOut && (
           <form action={logout} className="nav-group nav-signout m-only">
             <button type="submit" className="linkbtn">Sign out</button>
@@ -74,22 +87,37 @@ export function SideNav({ title, sub, groups, signOut = true, label }: { title: 
       </nav>
       <span style={{ flex: 1 }} className="m-hide" />
       <div className="app-foot m-hide">
-        <div className="acct-chip" title={sub ? `${title} · ${sub}` : title}>
-          <span className="acct-avatar" aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>
-          <span className="acct-txt">
-            <b>{title}</b>
-            {sub && <span>{sub}</span>}
-          </span>
+        <div className="acct-menu">
+          <Link href="/account" className="acct-chip" aria-haspopup="menu" title={sub ? `${title} · ${sub}` : title}>
+            <span className="acct-avatar" aria-hidden="true">{title.slice(0, 1).toUpperCase()}</span>
+            <span className="acct-txt">
+              <b>{title}</b>
+              {sub && <span>{sub}</span>}
+            </span>
+          </Link>
+          <div className="acct-pop" role="menu" aria-label="Account">
+            <div className="acct-pop-head">
+              <b>{title}</b>
+              {sub && <span>{sub}</span>}
+            </div>
+            {accountLinks.map((l) => (
+              <Link key={l.href} href={l.href} role="menuitem">
+                <Icon name={l.icon} />
+                {l.label}
+              </Link>
+            ))}
+            {signOut && (
+              <form action={logout} className="acct-pop-sep">
+                <button type="submit" role="menuitem">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="nav-ico"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11" /></svg>
+                  Sign out
+                </button>
+              </form>
+            )}
+          </div>
         </div>
         <div className="acct-actions">
           <ThemeToggle />
-          {signOut && (
-            <form action={logout}>
-              <button type="submit" className="theme-toggle" aria-label="Sign out" title="Sign out">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11" /></svg>
-              </button>
-            </form>
-          )}
         </div>
       </div>
     </aside>
