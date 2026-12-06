@@ -459,6 +459,16 @@ export function createMock(opts: MockOptions = {}) {
       url.searchParams.set("code", `mock_code_${nextId("c")}`);
       return { redirect_url: url.toString() };
     },
+    async deviceInfo(token, code) {
+      authed(token);
+      const c = code.replace(/[\s-]/g, "").toUpperCase();
+      if (c !== "BCDFGHJK") throw new ApiError(400, { type: "invalid_input", code: "identity.device_code_invalid", message: "That code is not valid.", field: "code" });
+      return { user_code: "BCDF-GHJK", client_id: "snapfzz-cli", client_name: "Snapfzz CLI", verified: true, scopes: clone(OAUTH_SCOPES), requested_at: Date.now() };
+    },
+    async deviceDecide(token, input) {
+      const info = await this.deviceInfo(token, input.code);
+      return { user_code: info.user_code, status: input.decision === "allow" ? "allowed" : "denied" };
+    },
     async listConnections(token) {
       authed(token);
       return { connections: clone([...state.connections].sort((a, b) => b.created_at.localeCompare(a.created_at))) };
