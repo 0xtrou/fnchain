@@ -2,7 +2,7 @@
 // cut down to one API for its reference page and playground.
 import spec from "@/public/openapi.json";
 
-type Operation = { operationId: string; summary?: string; description?: string; [k: string]: unknown };
+type Operation = { operationId: string; "x-api-id"?: string; summary?: string; description?: string; [k: string]: unknown };
 type Paths = Record<string, Record<string, Operation>>;
 
 export type OpenApiDoc = { paths: Paths; info: Record<string, unknown>; [k: string]: unknown };
@@ -13,7 +13,7 @@ const doc = spec as unknown as OpenApiDoc;
 export function operationsOf(apiId: string): [string, string, Operation][] {
   return Object.entries(doc.paths).flatMap(([path, methods]) =>
     Object.entries(methods)
-      .filter(([, op]) => op.operationId === apiId)
+      .filter(([, op]) => op["x-api-id"] === apiId)
       .map(([method, op]): [string, string, Operation] => [path, method, op]),
   );
 }
@@ -23,10 +23,8 @@ export function specFor(apiId: string): OpenApiDoc | null {
   const ops = operationsOf(apiId);
   if (!ops.length) return null;
   const paths: Paths = {};
-  ops.forEach(([path, method, op], i) => {
-    // One catalog API can serve several routes under the same id; operation ids must be unique.
-    const operationId = ops.length > 1 ? `${apiId}.${path.split("/").at(-1) ?? i}` : apiId;
-    paths[path] = { ...(paths[path] ?? {}), [method]: { ...op, operationId, tags: [apiId] } };
-  });
+  for (const [path, method, op] of ops) {
+    paths[path] = { ...(paths[path] ?? {}), [method]: { ...op, tags: [apiId] } };
+  }
   return { ...doc, info: { ...doc.info, title: apiId }, paths, tags: [{ name: apiId }] };
 }

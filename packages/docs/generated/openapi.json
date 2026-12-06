@@ -344,6 +344,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.amm.quote",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -678,6 +679,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.calldata.encode",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -757,7 +759,7 @@
     "/v1/evm/codec/rlp": {
       "post": {
         "description": "Encodes nested JSON lists and byte strings to RLP and decodes canonical RLP back to JSON. Send `format: \"rlp\"`. Decoding rejects truncated data, non-canonical forms and bytes after the item. SSZ is not live yet.",
-        "operationId": "evm.codec.rlp-ssz",
+        "operationId": "evm.codec.rlp-ssz.rlp",
         "parameters": [
           {
             "description": "Major version to call. Without it the default version answers.",
@@ -993,6 +995,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.codec.rlp-ssz",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -1079,7 +1082,7 @@
     "/v1/evm/codec/ssz": {
       "post": {
         "description": "Encodes nested JSON lists and byte strings to RLP and decodes canonical RLP back to JSON. Send `format: \"rlp\"`. Decoding rejects truncated data, non-canonical forms and bytes after the item. SSZ is not live yet.",
-        "operationId": "evm.codec.rlp-ssz",
+        "operationId": "evm.codec.rlp-ssz.ssz",
         "parameters": [
           {
             "description": "Major version to call. Without it the default version answers.",
@@ -1315,6 +1318,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.codec.rlp-ssz",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -1615,6 +1619,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.liquidation.price",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -2125,6 +2130,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.sig.verify",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -2642,6 +2648,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.storage.slot",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -3094,6 +3101,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.tx.batch",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -3818,6 +3826,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.tx.decode",
         "x-credit-tier": "instant",
         "x-credits": "0.001",
         "x-default-version": "1.0.0",
@@ -4430,6 +4439,7 @@
         "tags": [
           "evm"
         ],
+        "x-api-id": "evm.uniswap-v4.hook-salt",
         "x-credit-tier": "light",
         "x-credits": "0.005",
         "x-default-version": "1.0.0",
