@@ -1,6 +1,7 @@
 // One version for the whole app (DEC-057, ADR-039). The source is `version` in the root Cargo.toml
 // ([workspace.package]); every package.json, the CLI's src/version.ts and its commands.lock.json carry
-// the same number.
+// the same number. The internal Odoo console (packages/admin) is not part of it (DEC-058): its addons keep
+// Odoo's own 19.0.x.y.z versions.
 //   bun scripts/version.ts           print the version and every file that holds it
 //   bun scripts/version.ts --check   fail when any file disagrees with Cargo.toml (release gate)
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -10,6 +11,8 @@ const ROOT = join(import.meta.dir, '..');
 const CARGO = join(ROOT, 'Cargo.toml');
 const CLI_VERSION = join(ROOT, 'packages/cli/src/version.ts');
 const CLI_LOCK = join(ROOT, 'packages/cli/commands.lock.json');
+// Internal tools outside the app version (DEC-058).
+const INTERNAL = new Set(['admin']);
 
 /** The workspace version in Cargo.toml: the one source. */
 export function appVersion(): string {
@@ -23,7 +26,7 @@ function packageFiles(): string[] {
   const files = [join(ROOT, 'package.json')];
   for (const name of readdirSync(dir).sort()) {
     const f = join(dir, name, 'package.json');
-    if (existsSync(f)) files.push(f);
+    if (existsSync(f) && !INTERNAL.has(name)) files.push(f);
   }
   return files;
 }
