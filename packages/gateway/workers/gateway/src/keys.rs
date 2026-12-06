@@ -3,6 +3,7 @@
 use serde_json::{Value, json};
 use snapfzz_gateway_core::auth::parse_authorization;
 use snapfzz_gateway_core::{KeyInfo, NegativeCache};
+use snapfzz_security_edge as security;
 use snapfzz_shared_core::{ApiError, codes};
 use snapfzz_shared_edge as edge;
 use std::cell::RefCell;
@@ -53,21 +54,22 @@ async fn lookup(env: &Env, hash: &str, oauth: bool) -> Result<KeyInfo, ApiError>
 }
 
 /// A lookup at identity for a credential the cache does not know. Random keys
-/// are all different, so the negative cache does not stop a flood of them; this
-/// limits the lookups one address can cause. Valid keys are in the cache and
-/// never reach it.
+/// are all different, so the negative cache does not stop a flood of them; the
+/// security guard's key-miss limit bounds the lookups one address can cause
+/// (ADR-033). Valid keys are in the cache and never reach it.
 async fn lookup_limited(
     req: &Request,
     env: &Env,
     hash: &str,
     key: &str,
 ) -> Result<KeyInfo, ApiError> {
-    edge::limit_ip(env, "LOOKUP_LIMIT", req).await?;
+    security::key_miss(req, env, security::Surface::Api).await?;
     lookup(env, hash, snapfzz_gateway_core::auth::is_access_token(key)).await
 }
 
 /// The account behind the request's Bearer key. Revoked and unknown keys are
-/// `invalid_key`; no header is `missing_key`.
+/// `invalid_key`; no header is `missing_key`; a banned account is
+/// `security.banned` (ADR-033).
 pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError> {
     let header = req.headers().get("Authorization").ok().flatten();
     let (key, mode) = parse_authorization(header.as_deref())?;
@@ -90,5 +92,7 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError>
             }
         },
     };
-    info.accept(mode)
+    let info = info.accept(mode)?;
+    security::refuse_account(env, &info.account_id).await?;
+    Ok(info)
 }

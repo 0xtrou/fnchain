@@ -15,6 +15,7 @@ snapfzz-shared-core.workspace = true
 snapfzz-shared-edge.workspace = true
 snapfzz-gateway-core.workspace = true
 snapfzz-identity-core.workspace = true
+snapfzz-security-edge.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true
