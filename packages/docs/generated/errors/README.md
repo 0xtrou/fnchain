@@ -89,6 +89,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`agents.unknown_action`](agents.unknown_action.md) | `not_found` | 404 | no | No such action |
 | [`agents.unknown_version`](agents.unknown_version.md) | `not_found` | 404 | no | No such version |
 | [`agents.invalid_arguments`](agents.invalid_arguments.md) | `invalid_input` | 400 | no | Tool arguments are not valid |
+| [`agents.unknown_uri`](agents.unknown_uri.md) | `not_found` | 404 | no | No resource at this URI |
+| [`agents.invalid_cursor`](agents.invalid_cursor.md) | `invalid_input` | 400 | no | Pagination cursor is not valid |
 | [`evm.invalid_hex`](evm.invalid_hex.md) | `invalid_input` | 400 | no | Input is not valid hex |
 | [`evm.invalid_address`](evm.invalid_address.md) | `invalid_input` | 400 | no | Input is not a valid EVM address |
 | [`evm.invalid_number`](evm.invalid_number.md) | `invalid_input` | 400 | no | Input is not a valid integer |
