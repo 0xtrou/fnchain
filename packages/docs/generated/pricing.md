@@ -2,7 +2,7 @@
 
 <!-- Generated from code by snapfzz-docs 0.1.0 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
-From `packages/pricing/*.json` (version `f59ea532199a`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
+From `packages/pricing/*.json` (version `a3c2157c401b`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
 
 ## Plans
 
@@ -10,7 +10,6 @@ From `packages/pricing/*.json` (version `f59ea532199a`). One credit is USD 0.01 
 |---|---|---|---|
 | Price / month | $29 | $149 | $599 |
 | Credits / month | 3,000 | 20,000 | 100,000 |
-| Overage / 1,000 credits | $12 | $9 | $7 |
 | Benefit slots | 1 | 3 | 5 |
 | Draws / month | 1 | 3 | 10 |
 | Monthly guarantee | none | rare | epic |

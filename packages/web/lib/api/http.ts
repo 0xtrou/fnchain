@@ -5,8 +5,8 @@ import type { Backend, Balance, BillingState, LogDetail, LogList, LogQuery, LogR
 
 // The wire carries credit strings (ADR-029); the app holds millicredits. These convert replies.
 type Wire = string | number;
-type WireBalance = Omit<Balance, "monthly" | "bonus" | "prepaid" | "total" | "overage_used" | "cap_credits"> & {
-  monthly: Wire; bonus: Wire; prepaid: Wire; total: Wire; overage_used: Wire; cap_credits: Wire | null;
+type WireBalance = Omit<Balance, "monthly" | "bonus" | "prepaid" | "total"> & {
+  monthly: Wire; bonus: Wire; prepaid: Wire; total: Wire;
 };
 const balanceMc = (b: WireBalance): Balance => ({
   ...b,
@@ -14,8 +14,6 @@ const balanceMc = (b: WireBalance): Balance => ({
   bonus: toMc(b.bonus),
   prepaid: toMc(b.prepaid),
   total: toMc(b.total),
-  overage_used: toMc(b.overage_used),
-  cap_credits: toMcOrNull(b.cap_credits),
 });
 type WireState = Omit<BillingState, "balance" | "test_balance"> & { balance: WireBalance; test_balance: WireBalance };
 const stateMc = (s: WireState): BillingState => ({ ...s, balance: balanceMc(s.balance), test_balance: balanceMc(s.test_balance) });
@@ -99,8 +97,6 @@ export function createHttpBackend(o: Origins): Backend {
       return { ...r, quote: quoteMc(r.quote) };
     },
     topup: (token, { credits }) => bill("/v1/billing/topup", { method: "POST", token, body: { credits: creditString(credits) } }),
-    setCap: async (token, { cap_credits }) =>
-      stateMc(await bill("/v1/billing/cap", { method: "PUT", token, body: { cap_credits: cap_credits === null ? null : creditString(cap_credits) } })),
     cancel: async (token) => stateMc(await bill("/v1/billing/cancel", { method: "POST", token })),
     orders: async (token) => {
       const r = await bill<{ orders: WithCredits<Order, "credits">[] }>("/v1/billing/orders", { token });

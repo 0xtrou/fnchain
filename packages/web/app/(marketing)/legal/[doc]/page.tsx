@@ -10,7 +10,7 @@ const docs: Record<string, { title: string; sections: Section[] }> = {
     sections: [
       { title: "1. Who we are", placeholder: "Legal entity, registered address and contact email, from counsel" },
       { title: "2. Your account and API keys", placeholder: "Account rules, key security, agent access you grant, from counsel" },
-      { title: "3. Plans, credits and payment", placeholder: "Billing through our merchant of record, renewals, overage, refunds, from counsel" },
+      { title: "3. Plans, credits and payment", placeholder: "Billing through our merchant of record, renewals, prepaid credits and top-ups, refunds, from counsel" },
       { title: "4. Non-custodial service", text: "We never ask for, store or use private keys, seed phrases or mnemonics. APIs return unsigned transactions. You sign and send them yourself." },
       { title: "5. Acceptable use", placeholder: "Prohibited uses and enforcement, from counsel" },
       { title: "6. Availability and SLA", placeholder: "Uptime commitments per plan and service credits, from counsel" },

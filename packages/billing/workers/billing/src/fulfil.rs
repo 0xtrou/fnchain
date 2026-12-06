@@ -7,7 +7,7 @@ use crate::{odoo, provider, push};
 use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::{build_settings, in_force};
 use snapfzz_billing_core::period::{Cause, Renewal, paid_until, renewal};
-use snapfzz_billing_core::quote::{Billing, overage_cents};
+use snapfzz_billing_core::quote::Billing;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult, ids};
 use snapfzz_shared_edge as edge;
@@ -58,7 +58,6 @@ async fn topup(env: &Env, order: &OrderRow, now: i64) -> ApiResult<()> {
         Some(&order.id),
         "topup",
         order.total_usd_cents,
-        0,
         0,
         0,
         "paid",
@@ -131,7 +130,6 @@ async fn subscribe(
         period_end: r.period_end,
         paid_until: paid_until(r.period_start, billing),
         cancel_at_period_end: 0,
-        cap_credits: existing.as_ref().map_or(Some(0), |s| s.cap_credits),
         provider: Some(o.provider.clone()),
         provider_ref: sub_ref.or_else(|| existing.as_ref().and_then(|s| s.provider_ref.clone())),
         promotion_id: o.promotion_id.clone(),
@@ -145,7 +143,7 @@ async fn subscribe(
     store::save_subscription(db, &sub).await?;
     new_period_state(db, acc, &sub, &r, &o.id, now).await?;
     push::push_settings(env, acc).await?;
-    let out = grant_period(
+    grant_period(
         env,
         acc,
         &r,
@@ -157,7 +155,6 @@ async fn subscribe(
         },
     )
     .await?;
-    overage_invoice(db, existing.as_ref(), &o.id, out, now).await?;
     let kind = if o.source == "renewal" {
         "renewal"
     } else {
@@ -172,7 +169,6 @@ async fn subscribe(
         o.total_usd_cents,
         o.discount_usd_cents,
         refund_due,
-        0,
         "paid",
         Some((r.period_start, r.period_end)),
         now,
@@ -226,54 +222,6 @@ async fn grant_period(
         Some(json!({ "period_start": r.period_start, "period_end": r.period_end, "carry_until": r.carry_until })),
     )
     .await
-}
-
-/// Overage used in the period that just closed becomes a due invoice.
-async fn overage_invoice(
-    db: &D1Database,
-    old: Option<&SubRow>,
-    key: &str,
-    grant: Value,
-    now: i64,
-) -> ApiResult<()> {
-    let used = grant
-        .get("overage_used")
-        .and_then(Value::as_i64)
-        .unwrap_or(0);
-    let (Some(old), true) = (old, used > 0) else {
-        return Ok(());
-    };
-    let usd_per_thousand = Pricing::get()
-        .plan(&old.plan_id)
-        .map_or(0, |p| p.overage_usd_per_thousand_credits);
-    let amount = overage_cents(used, usd_per_thousand);
-    store::insert_invoice(
-        db,
-        &format!("inv_over_{key}"),
-        &old.account_id,
-        None,
-        "overage",
-        amount,
-        0,
-        0,
-        used,
-        "due",
-        Some((old.period_start, old.period_end)),
-        now,
-    )
-    .await?;
-    store::ledger(
-        db,
-        &old.account_id,
-        "live",
-        0,
-        None,
-        "overage",
-        &format!("overage:{key}"),
-        now,
-    )
-    .await?;
-    Ok(())
 }
 
 /// A payment the provider took for the next period of an existing subscription.
@@ -346,9 +294,9 @@ pub async fn run_period(env: &Env, sub: &SubRow, now: i64) -> ApiResult<bool> {
             pulls: 0,
             slots: 0,
         };
-        // The period is closing: what was used on overage is billed, not forgiven.
-        let out = grant_period(env, acc, &r, &key, "expiry").await?;
-        overage_invoice(&db, Some(sub), &key, out, now).await?;
+        // The period is closing. Plans are prepaid (DEC-050): the account keeps
+        // its top-ups and nothing is owed, so no invoice is made.
+        grant_period(env, acc, &r, &key, "expiry").await?;
         push::push_settings(env, acc).await?;
         store::record_event(&db, "internal", &key, "once", now).await?;
         return Ok(true);
@@ -386,8 +334,7 @@ pub async fn run_period(env: &Env, sub: &SubRow, now: i64) -> ApiResult<bool> {
     next.period_end = r.period_end;
     new_period_state(&db, acc, &next, &r, &key, now).await?;
     push::push_settings(env, acc).await?;
-    let out = grant_period(env, acc, &r, &key, "renewal").await?;
-    overage_invoice(&db, Some(sub), &key, out, now).await?;
+    grant_period(env, acc, &r, &key, "renewal").await?;
     Ok(true)
 }
 

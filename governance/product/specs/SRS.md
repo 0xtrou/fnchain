@@ -147,11 +147,11 @@ Built first because they are high volume, low compute and run on Workers ("gold 
 ### 3.4 Credits and metering
 - **FR-CR-1** Each API has a `credit_tier`; credits per call come from `packages/pricing/credit-tiers.json`. One credit is USD 0.01; per-call prices are fractions of a credit (`instant` 0.001). All stored and computed amounts are integer millicredits (1 credit = 1000 mc); customers see credits as decimal strings ([ADR-029](../../adrs/ADR-029-credit-redenominated-to-one-cent.md)).
 - **FR-CR-2** Credits are debited **only on success** (2xx). A call that fails costs nothing, whatever the cause: invalid input, upstream or RPC error, timeout, internal error, rate limit or rejection (owner, 2026-12-05). Failed jobs are refunded in full.
-- **FR-CR-3** Every request is written as a raw event (id = request id) to an append-only log before billing; the raw log is the source of truth for usage. Admission uses credit leases from an **Account Durable Object** (one per account), which never leases more than the balance plus the remaining cap, and enforces rate limits. ([ADR-015](../../adrs/ADR-015-usage-billing-from-raw-events.md))
+- **FR-CR-3** Every request is written as a raw event (id = request id) to an append-only log before billing; the raw log is the source of truth for usage. Admission uses credit leases from an **Account Durable Object** (one per account), which never leases more than the balance, and enforces rate limits. ([ADR-015](../../adrs/ADR-015-usage-billing-from-raw-events.md))
 - **FR-CR-4** An indexer aggregates raw events in 1-minute windows (deduplicated by event id, successful calls only), settles each account idempotently, and writes permanent billing tables; a daily reconciliation recomputes each day from the raw log. Raw events carry: account, key or agent grant, api id, tier, credits, pricing version, latency, status. Analytics Engine is for live dashboards only.
 - **FR-CR-5** Monthly grant on renewal: `credits_month` from the plan plus gacha credit rewards for that month.
-- **FR-CR-6** Overage is billed per 1,000 credits at the plan's `overage_usd_per_thousand_credits`. Customers can set a **hard spending cap**; at the cap, calls fail with `insufficient_credits`.
-- **FR-CR-7** Alerts by email and webhook at 80% and 100% of monthly credits and of the cap.
+- **FR-CR-6** No overage ([DEC-050](../../decisions/DEC-050-no-overage-prepaid-only.md)). A call spends the plan's monthly credits (and bonus lots), then prepaid top-ups. When both are empty the call fails with `insufficient_credits`, costs nothing, and nothing is billed afterwards. There is no spending cap setting.
+- **FR-CR-7** Alerts by email and webhook at 80% and 100% of monthly credits.
 - **FR-CR-8** Prepaid credit top-ups MAY be bought in USDT/USDC on top of a plan.
 - **FR-CR-9** Benefit effects modify metering: e.g. `pnl_unlimited` makes `multi.card.pnl` and `multi.chart.render` free; `wallet_x2` halves credits for the wallet API set; `rate_x2` doubles the rate limit.
 
@@ -213,7 +213,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-UI-6** Admin console (role-gated): accounts, manual credit grants, refunds, abuse suspensions, config preview.
 
 ### 3.10 Billing and payments
-- **FR-BL-1** Card subscriptions, overage and top-ups through **Polar** as merchant of record, behind a Rust `PaymentProvider` trait so Dodo Payments can be added as backup ([ADR-011](../../adrs/ADR-011-payments-polar-and-stablecoins.md)). Polar webhooks drive subscription state; invoices come from the provider.
+- **FR-BL-1** Card subscriptions and top-ups through **Polar** as merchant of record, behind a Rust `PaymentProvider` trait so Dodo Payments can be added as backup ([ADR-011](../../adrs/ADR-011-payments-polar-and-stablecoins.md)). Polar webhooks drive subscription state; invoices come from the provider.
 - **FR-BL-2** Stablecoin payments (USDT on TRON/EVM/Solana/TON, USDC) for plans and top-ups, with +5% bonus credits.
 - **FR-BL-3** Failed payment: 7-day grace period, then downgrade to read-only dashboard; API calls return `insufficient_credits`.
 
@@ -303,7 +303,7 @@ Header `X-Snapfzz-Signature: t=<unix>,v1=<hex hmac of "t.body">`.
 | `account` | id, email, name, country, created_at, status |
 | `api_key` | id, account_id, prefix, hash, mode (live/test), created_at, last_used_at, revoked_at |
 | `subscription` | account_id, plan_id, billing (month/year), period_start, period_end, status, cap_usd |
-| `credit_ledger` | D1 `ledger` shards (ADR-016): id, account_id, delta, reason (grant, usage, gacha, refund, topup, overage, adjustment), ref (unique), created_at. Usage: one row per account per hour |
+| `credit_ledger` | D1 `ledger` shards (ADR-016): id, account_id, delta, reason (grant, usage, gacha, refund, topup, adjustment; `overage` is no longer written, DEC-050), ref (unique), created_at. Usage: one row per account per hour |
 | `raw_event` | Basin Pipelines → Iceberg on R2 (ADR-015): event_id, account, key or agent grant, api_id, tier, credits, pricing_version, latency_ms, status. Analytics Engine gets a sampled copy for live dashboards |
 | `benefit_selection` | account_id, period, benefit_ids[], changed_at |
 | `gacha_pull` | id, account_id, period, rarity, reward_id, pity_before, pity_after, created_at |

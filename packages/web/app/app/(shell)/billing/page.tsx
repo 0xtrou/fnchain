@@ -68,7 +68,10 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
             <p className="muted">You have no plan. Choose one below.</p>
           )}
         </section>
-        <BillingPanels.Cap cap={bd.cap_credits} overageUsed={bd.overage_used} />
+        <section className="card panel" style={{ padding: 20 }}>
+          <h2>When credits run out</h2>
+          <p className="muted" style={{ fontSize: 14 }}>Calls use monthly credits first, then top-ups. When both are used up, calls stop and nothing more is charged. Top up or change plan to continue.</p>
+        </section>
       </div>
 
       <section className="card panel" style={{ padding: 20 }}>

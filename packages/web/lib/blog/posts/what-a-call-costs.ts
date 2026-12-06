@@ -16,7 +16,6 @@ export const post: Post = {
     { title: "Snapfzz pricing", url: "/pricing" },
     { title: "Snapfzz API catalog", url: "/catalog" },
     { title: "Snapfzz error: insufficient_credits", url: "/docs/errors/insufficient_credits" },
-    { title: "Snapfzz error: spending_cap_reached", url: "/docs/errors/spending_cap_reached" },
   ],
   body: () => {
     const tiers = tierFacts();
@@ -33,8 +32,8 @@ export const post: Post = {
       p("The price belongs to a version of an API. Each major version has its own tier in the catalog, so a new version can be priced differently from the old one without surprising anyone who pinned the old one."),
       h2("What do the plans include?"),
       table(
-        ["Plan", "Price", "Credits each month", "Instant calls each month", "Overage", "Tiers"],
-        ...plans.map((x) => [x.name, x.price, x.credits, x.instantCalls, x.overage, x.tiers]),
+        ["Plan", "Price", "Credits each month", "Instant calls each month", "Tiers"],
+        ...plans.map((x) => [x.name, x.price, x.credits, x.instantCalls, x.tiers]),
       ),
       p(`The instant-call column is the monthly credits divided by ${instant ? creditText(Math.round(Number(instant.credits) * 1000)) : "the tier price"} credits per call. It is the most calls you could make if every call were in the instant tier. ${
         everyPlanCoversLiveApis()
@@ -54,7 +53,7 @@ export const post: Post = {
       p("Every response from the gateway carries `X-Request-Id`, `X-Credits-Used` and, once the account has been reached, `X-Credits-Remaining`. The dashboard shows usage by day. Because balances settle from raw per-request events, `X-Credits-Remaining` is approximate."),
       h2("What happens when credits run out?"),
       p("The next call fails with `insufficient_credits` and HTTP status 402. The error carries a `pay_url`. A person can open it to upgrade or top up in one step, and the next call works once the payment is done. An agent can hand the link to its user. See [errors your agent can act on](/blog/errors-your-agent-can-act-on)."),
-      p("On a plan with overage, calls continue past the monthly credits at the overage rate, up to a spending cap you set. At the cap, calls fail with `spending_cap_reached`."),
+      p("A call spends the plan's monthly credits first, then top-ups. There is no overage: when both are used up, calls stop and nothing is billed afterwards. Top-ups are prepaid and never expire."),
       h2("Can I limit what an agent spends?"),
       p("Yes. When you connect an MCP app, you choose a daily spend limit for that app: $1, $5, $25 or no limit. Calls stop when the limit is reached, with the error `billing.daily_limit_reached`, which is retryable. You can change the limit later under connected apps."),
       h2("What do test keys cost?"),

@@ -105,7 +105,7 @@ async function newAccount(): Promise<Account> {
 const balance = async (a: Account) => {
   const j = (await http(url('billing'), '/v1/billing', { token: a.session })).json;
   for (const b of [j.balance, j.test_balance]) {
-    for (const k of ['monthly', 'bonus', 'prepaid', 'total', 'overage_used'] as const) {
+    for (const k of ['monthly', 'bonus', 'prepaid', 'total'] as const) {
       expect(typeof b[k]).toBe('string');
       b[k] = mc(b[k]);
     }

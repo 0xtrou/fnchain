@@ -28,7 +28,6 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`invalid_key`](invalid_key.md) | `unauthorized` | 401 | no | API key is not valid |
 | [`invalid_session`](invalid_session.md) | `unauthorized` | 401 | no | Session is not valid |
 | [`insufficient_credits`](insufficient_credits.md) | `insufficient_credits` | 402 | no | Not enough credits |
-| [`spending_cap_reached`](spending_cap_reached.md) | `insufficient_credits` | 402 | no | Spending cap reached |
 | [`forbidden_tier`](forbidden_tier.md) | `forbidden_tier` | 403 | no | This plan cannot use this tier |
 | [`forbidden_benefit`](forbidden_benefit.md) | `forbidden_tier` | 403 | no | Benefit needs a higher plan |
 | [`forbidden`](forbidden.md) | `forbidden` | 403 | no | Not allowed |
@@ -76,7 +75,6 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`billing.too_many_benefits`](billing.too_many_benefits.md) | `invalid_input` | 400 | no | More benefits than slots |
 | [`billing.benefit_unavailable`](billing.benefit_unavailable.md) | `invalid_input` | 400 | no | Benefit cannot be picked yet |
 | [`billing.benefit_change_used`](billing.benefit_change_used.md) | `conflict` | 409 | no | Benefits already changed this period |
-| [`billing.invalid_cap`](billing.invalid_cap.md) | `invalid_input` | 400 | no | Spending cap is not valid |
 | [`billing.admin_unauthorized`](billing.admin_unauthorized.md) | `unauthorized` | 401 | no | Admin token is not valid |
 | [`billing.reservation_not_found`](billing.reservation_not_found.md) | `not_found` | 404 | no | Reservation not found |
 | [`billing.invalid_grant`](billing.invalid_grant.md) | `invalid_input` | 400 | no | Grant is not valid |

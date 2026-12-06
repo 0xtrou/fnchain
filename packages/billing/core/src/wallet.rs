@@ -1,6 +1,7 @@
 //! Balance buckets and the order credits are spent in (FR-CR-5, FR-CR-6):
 //! monthly plan credits, then bonus lots (draws, rollover; soonest expiry
-//! first), then prepaid top-ups, then overage inside the cap.
+//! first), then prepaid top-ups. There is no overage (DEC-050): when these are
+//! empty the spend is refused and nothing is owed.
 
 use serde::{Deserialize, Serialize};
 
@@ -40,25 +41,16 @@ impl Bucket {
     }
 }
 
-/// How much overage a spend may use.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum OveragePolicy {
-    /// The plan has no overage, or the cap is zero.
-    None,
-    /// Overage up to this many credits in the period.
-    Capped(i64),
-    Unlimited,
-}
-
 /// Where a spend took its credits from, so a release puts them back exactly.
+/// Reservations stored before DEC-050 may carry an `overage` field; serde
+/// skips it, and no overage is ever put back or billed.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Spend {
     pub monthly: i64,
     pub lots: Vec<SpendLot>,
     pub prepaid: i64,
-    pub overage: i64,
     /// The wallet's period counter when the spend was made. A spend of an
-    /// earlier period does not put its plan credits or overage back.
+    /// earlier period does not put its plan credits back.
     #[serde(default)]
     pub epoch: u64,
 }
@@ -72,29 +64,26 @@ pub struct SpendLot {
 
 impl Spend {
     pub fn total(&self) -> i64 {
-        self.monthly
-            + self.lots.iter().map(|l| l.credits).sum::<i64>()
-            + self.prepaid
-            + self.overage
+        self.monthly + self.lots.iter().map(|l| l.credits).sum::<i64>() + self.prepaid
     }
 }
 
+/// Plan credits, bonus and top-ups together do not cover the spend.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SpendError {
-    /// Not enough credits, and no overage is allowed.
-    Insufficient { available: i64, required: i64 },
-    /// Overage is allowed but the cap would be passed.
-    CapReached { cap: i64, used: i64, required: i64 },
+pub struct Insufficient {
+    pub available: i64,
+    pub required: i64,
 }
 
+/// A wallet stored before DEC-050 may carry an `overage_used` field; serde
+/// skips it on load.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Wallet {
     pub monthly: i64,
     pub lots: Vec<Lot>,
     pub prepaid: i64,
-    pub overage_used: i64,
     pub next_lot_id: u64,
-    /// Counts renewals. Plan credits and overage belong to one period only.
+    /// Counts renewals. Plan credits belong to one period only.
     #[serde(default)]
     pub epoch: u64,
     /// Where the last renewal carried unused plan credits until, if it did.
@@ -105,8 +94,6 @@ pub struct Wallet {
 /// What a renewal changed.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Renewed {
-    /// Overage used in the period that ended; billed on its invoice.
-    pub overage_used: i64,
     /// Plan credits left unused at renewal.
     pub leftover: i64,
     /// Part of the leftover that moved into a rollover lot.
@@ -135,7 +122,7 @@ impl Wallet {
             .sum()
     }
 
-    /// Credits that can be spent without overage.
+    /// Credits that can be spent: plan, bonus and prepaid.
     pub fn available(&self, now: i64) -> i64 {
         self.monthly + self.bonus(now) + self.prepaid
     }
@@ -149,12 +136,8 @@ impl Wallet {
         idx
     }
 
-    pub fn spend(
-        &mut self,
-        credits: i64,
-        now: i64,
-        policy: OveragePolicy,
-    ) -> Result<Spend, SpendError> {
+    /// Take `credits` in spend order, or refuse and change nothing.
+    pub fn spend(&mut self, credits: i64, now: i64) -> Result<Spend, Insufficient> {
         let mut out = Spend {
             epoch: self.epoch,
             ..Spend::default()
@@ -164,32 +147,11 @@ impl Wallet {
         }
         self.expire(now);
         let available = self.available(now);
-        let overage_needed = (credits - available).max(0);
-        if overage_needed > 0 {
-            match policy {
-                OveragePolicy::None => {
-                    return Err(SpendError::Insufficient {
-                        available,
-                        required: credits,
-                    });
-                }
-                OveragePolicy::Capped(cap) => {
-                    if cap <= 0 {
-                        return Err(SpendError::Insufficient {
-                            available,
-                            required: credits,
-                        });
-                    }
-                    if self.overage_used + overage_needed > cap {
-                        return Err(SpendError::CapReached {
-                            cap,
-                            used: self.overage_used,
-                            required: credits,
-                        });
-                    }
-                }
-                OveragePolicy::Unlimited => {}
-            }
+        if credits > available {
+            return Err(Insufficient {
+                available,
+                required: credits,
+            });
         }
         let mut left = credits;
         let take = |from: &mut i64, left: &mut i64| -> i64 {
@@ -215,23 +177,19 @@ impl Wallet {
         }
         self.lots.retain(|l| l.credits > 0);
         out.prepaid = take(&mut self.prepaid, &mut left);
-        out.overage = left;
-        self.overage_used += left;
         Ok(out)
     }
 
     /// Put a spend back (release of a failed or expired reservation).
     ///
-    /// Plan credits and overage belong to the period they were spent in. If a
-    /// renewal came in between, the new period already has its own full grant
-    /// and a fresh overage counter, so putting the old amounts back would hand
-    /// out the old period's credits again (or erase new overage). Those plan
+    /// Plan credits belong to the period they were spent in. If a renewal came
+    /// in between, the new period already has its own full grant, so putting
+    /// the old amount back would hand out the old period's credits again. Those plan
     /// credits go where a renewal would have put them: into the rollover lot
     /// when the last renewal carried one, otherwise they lapse with the period.
     pub fn refund(&mut self, s: &Spend, now: i64) {
         if s.epoch == self.epoch {
             self.monthly += s.monthly;
-            self.overage_used = (self.overage_used - s.overage).max(0);
         } else if s.monthly > 0
             && let Some(until) = self.carry_until.filter(|u| *u > now)
         {
@@ -317,8 +275,7 @@ impl Wallet {
 
     /// Start a new plan period: unused plan credits go into a rollover lot
     /// when `carry_until` is in the future (the rollover benefit, or a plan
-    /// change), then the monthly bucket is set to `new_monthly` and the overage
-    /// counter resets.
+    /// change), then the monthly bucket is set to `new_monthly`.
     pub fn renew(&mut self, new_monthly: i64, carry_until: Option<i64>, now: i64) -> Renewed {
         self.expire(now);
         let leftover = self.monthly;
@@ -336,13 +293,10 @@ impl Wallet {
             });
             rolled_over = leftover;
         }
-        let overage_used = self.overage_used;
         self.monthly = new_monthly;
-        self.overage_used = 0;
         self.epoch += 1;
         self.carry_until = carry_until;
         Renewed {
-            overage_used,
             leftover,
             rolled_over,
         }
@@ -367,28 +321,26 @@ mod tests {
     }
 
     #[test]
-    fn spend_order_is_monthly_bonus_prepaid_overage() {
+    fn spend_order_is_monthly_bonus_prepaid() {
         let mut w = wallet();
-        let s = w.spend(100, 0, OveragePolicy::None).unwrap();
-        assert_eq!((s.monthly, s.prepaid, s.overage), (100, 0, 0));
+        let s = w.spend(100, 0).unwrap();
+        assert_eq!((s.monthly, s.prepaid), (100, 0));
         // Next 60: bonus lots, soonest expiry first, never-expiring last.
-        let s = w.spend(60, 0, OveragePolicy::None).unwrap();
+        let s = w.spend(60, 0).unwrap();
         assert_eq!(
             s.lots.iter().map(|l| l.credits).collect::<Vec<_>>(),
             vec![20, 30, 10]
         );
         assert_eq!(s.prepaid, 0);
-        let s = w.spend(50, 0, OveragePolicy::None).unwrap();
+        let s = w.spend(50, 0).unwrap();
         assert_eq!(s.prepaid, 50);
         assert_eq!(w.available(0), 0);
-        let s = w.spend(7, 0, OveragePolicy::Unlimited).unwrap();
-        assert_eq!((s.overage, w.overage_used), (7, 7));
     }
 
     #[test]
     fn partial_spend_across_buckets() {
         let mut w = wallet();
-        let s = w.spend(125, 0, OveragePolicy::None).unwrap();
+        let s = w.spend(125, 0).unwrap();
         assert_eq!(s.monthly, 100);
         assert_eq!(
             s.lots.iter().map(|l| (l.id, l.credits)).collect::<Vec<_>>(),
@@ -401,7 +353,7 @@ mod tests {
     #[test]
     fn expired_lots_are_not_spent() {
         let mut w = wallet();
-        let s = w.spend(150, 1_500, OveragePolicy::None);
+        let s = w.spend(150, 1_500);
         // monthly 100 + lot 30 (expires 2000) + forever 10 + prepaid 50 = 190 left after the early lot expired.
         let s = s.unwrap();
         assert_eq!(s.monthly, 100);
@@ -411,44 +363,56 @@ mod tests {
     }
 
     #[test]
-    fn cap_rules() {
+    fn a_spend_past_plan_and_prepaid_is_refused_and_nothing_is_owed() {
+        let mut w = Wallet {
+            monthly: 10,
+            prepaid: 5,
+            ..Wallet::default()
+        };
+        let s = w.spend(15, 0).unwrap();
+        assert_eq!((s.monthly, s.prepaid, s.total()), (10, 5, 15));
+        assert_eq!(
+            w.spend(1, 0),
+            Err(Insufficient {
+                available: 0,
+                required: 1
+            })
+        );
+        // A refused spend changes nothing: no debt, no negative bucket.
+        assert_eq!((w.monthly, w.prepaid, w.available(0)), (0, 0, 0));
+        // Even a part the balance could cover is refused whole.
         let mut w = Wallet {
             monthly: 10,
             ..Wallet::default()
         };
         assert_eq!(
-            w.spend(11, 0, OveragePolicy::None),
-            Err(SpendError::Insufficient {
+            w.spend(11, 0),
+            Err(Insufficient {
                 available: 10,
                 required: 11
             })
         );
-        assert_eq!(
-            w.spend(11, 0, OveragePolicy::Capped(0)),
-            Err(SpendError::Insufficient {
-                available: 10,
-                required: 11
-            })
-        );
-        let s = w.spend(15, 0, OveragePolicy::Capped(5)).unwrap();
-        assert_eq!(s.overage, 5);
-        assert_eq!(
-            w.spend(1, 0, OveragePolicy::Capped(5)),
-            Err(SpendError::CapReached {
-                cap: 5,
-                used: 5,
-                required: 1
-            })
-        );
-        // Nothing changes on a refused spend.
-        assert_eq!((w.monthly, w.overage_used), (0, 5));
+        assert_eq!(w.monthly, 10);
+        // A renewal owes nothing for the period that closed.
+        let r = w.renew(100, None, 1);
+        assert_eq!((r.leftover, w.monthly), (10, 100));
+    }
+
+    #[test]
+    fn a_wallet_stored_with_overage_still_loads() {
+        let old = r#"{"monthly":7,"lots":[],"prepaid":3,"overage_used":40,"next_lot_id":0}"#;
+        let w: Wallet = serde_json::from_str(old).unwrap();
+        assert_eq!((w.monthly, w.prepaid, w.epoch), (7, 3, 0));
+        let held = r#"{"monthly":1,"lots":[],"prepaid":2,"overage":9,"epoch":0}"#;
+        let s: Spend = serde_json::from_str(held).unwrap();
+        assert_eq!(s.total(), 3, "old overage is never put back or billed");
     }
 
     #[test]
     fn refund_restores_exactly_even_if_a_lot_was_emptied() {
         let mut w = wallet();
         let before = w.clone();
-        let s = w.spend(210, 0, OveragePolicy::None).unwrap();
+        let s = w.spend(210, 0).unwrap();
         assert!(w.lots.is_empty());
         w.refund(&s, 0);
         assert_eq!(w.available(0), 210);
@@ -459,7 +423,7 @@ mod tests {
         assert_eq!(ids, vec![(1, 30), (2, 20), (3, 10)]);
         // A lot that expired meanwhile is dropped, not resurrected.
         let mut w = wallet();
-        let s = w.spend(210, 0, OveragePolicy::None).unwrap();
+        let s = w.spend(210, 0).unwrap();
         w.refund(&s, 1_500);
         assert_eq!(w.available(1_500), 210 - 20);
     }
@@ -491,7 +455,7 @@ mod tests {
                 } else {
                     let want = 1 + rng.below(120) as i64;
                     let before = w.available(0);
-                    match w.spend(want, 0, OveragePolicy::None) {
+                    match w.spend(want, 0) {
                         Ok(s) => {
                             assert_eq!(s.total(), want, "round {round}");
                             assert_eq!(w.available(0), before - want);
@@ -519,19 +483,17 @@ mod tests {
     fn renewal_and_rollover() {
         let mut w = Wallet {
             monthly: 40,
-            overage_used: 9,
             ..Wallet::default()
         };
         let r = w.renew(1_000, None, 10);
         assert_eq!(
             r,
             Renewed {
-                overage_used: 9,
                 leftover: 40,
                 rolled_over: 0
             }
         );
-        assert_eq!((w.monthly, w.overage_used, w.lots.len()), (1_000, 0, 0));
+        assert_eq!((w.monthly, w.lots.len()), (1_000, 0));
         w.monthly = 300;
         let r = w.renew(1_000, Some(5_000), 10);
         assert_eq!(r.rolled_over, 300);
@@ -554,7 +516,7 @@ mod tests {
             ..Wallet::default()
         };
         // Everything is held by calls still running when the period renews.
-        let held = w.spend(100, 0, OveragePolicy::None).unwrap();
+        let held = w.spend(100, 0).unwrap();
         w.renew(100, None, 10);
         assert_eq!(w.available(10), 100);
         w.refund(&held, 10);
@@ -571,7 +533,7 @@ mod tests {
             monthly: 100,
             ..Wallet::default()
         };
-        let held = w.spend(60, 0, OveragePolicy::None).unwrap();
+        let held = w.spend(60, 0).unwrap();
         w.renew(100, Some(5_000), 10);
         assert_eq!(w.available(10), 140, "40 unused rolled over");
         w.refund(&held, 10);
@@ -584,17 +546,6 @@ mod tests {
     }
 
     #[test]
-    fn a_late_release_does_not_erase_overage_of_the_new_period() {
-        let mut w = Wallet::default();
-        let held = w.spend(50, 0, OveragePolicy::Unlimited).unwrap();
-        assert_eq!(w.overage_used, 50);
-        w.renew(0, None, 10);
-        w.spend(30, 10, OveragePolicy::Unlimited).unwrap();
-        w.refund(&held, 10);
-        assert_eq!(w.overage_used, 30);
-    }
-
-    #[test]
     fn a_release_in_the_same_period_restores_everything() {
         let mut w = Wallet {
             monthly: 10,
@@ -602,7 +553,7 @@ mod tests {
             ..Wallet::default()
         };
         w.renew(10, None, 5);
-        let held = w.spend(20, 6, OveragePolicy::None).unwrap();
+        let held = w.spend(20, 6).unwrap();
         w.refund(&held, 6);
         assert_eq!((w.monthly, w.prepaid), (10, 10));
     }

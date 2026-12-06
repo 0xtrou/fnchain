@@ -5,7 +5,7 @@
 use crate::entitlements::{FreeCounter, Settings, price_call};
 use crate::period::month_bounds;
 use crate::wallet::Spend;
-use crate::wallet::{Bucket, SpendError, Wallet};
+use crate::wallet::{Bucket, Wallet};
 use serde::{Deserialize, Serialize};
 use snapfzz_shared_core::pricing::Pricing;
 
@@ -79,14 +79,10 @@ pub enum ReserveError {
     ForbiddenTier {
         tier: String,
     },
+    /// Plan credits and prepaid top-ups do not cover the call (DEC-050).
     Insufficient {
         required: i64,
         remaining: i64,
-    },
-    CapReached {
-        required: i64,
-        remaining: i64,
-        cap: i64,
     },
 }
 
@@ -118,8 +114,6 @@ pub struct Renew {
 pub struct GrantOutcome {
     pub applied: i64,
     pub remaining: i64,
-    /// Overage of the period that a renewal closed.
-    pub overage_used: i64,
     pub rolled_over: i64,
 }
 
@@ -192,20 +186,13 @@ impl Account {
             now,
         );
         let remaining = self.remaining(now);
-        let spend = self
-            .wallet
-            .spend(price.credits, now, self.settings.overage_policy())
-            .map_err(|e| match e {
-                SpendError::Insufficient { required, .. } => ReserveError::Insufficient {
-                    required,
+        let spend =
+            self.wallet
+                .spend(price.credits, now)
+                .map_err(|e| ReserveError::Insufficient {
+                    required: e.required,
                     remaining,
-                },
-                SpendError::CapReached { cap, required, .. } => ReserveError::CapReached {
-                    required,
-                    remaining,
-                    cap,
-                },
-            })?;
+                })?;
         if let Some(r) = &price.free_ref
             && let Some(c) = self.free.iter_mut().find(|c| c.ref_ == *r)
         {
@@ -251,7 +238,6 @@ impl Account {
             return GrantOutcome {
                 applied: g.delta,
                 remaining: self.remaining(now),
-                overage_used: out.overage_used,
                 rolled_over: out.rolled_over,
             };
         }
@@ -261,7 +247,6 @@ impl Account {
         GrantOutcome {
             applied,
             remaining: self.remaining(now),
-            overage_used: 0,
             rolled_over: 0,
         }
     }
@@ -361,7 +346,6 @@ mod tests {
             status: "active".into(),
             period_start: 0,
             period_end: 10_000_000,
-            cap_credits: Some(0),
             upgrade: None,
         };
         let sel: Vec<String> = selected.iter().map(|s| s.to_string()).collect();
@@ -441,11 +425,11 @@ mod tests {
     }
 
     #[test]
-    fn cap_reached_after_overage() {
+    fn calls_stop_when_plan_and_prepaid_run_out() {
         let p = Pricing::get();
         let mut a = pro(p, &[]);
-        a.settings.cap_credits = Some(10);
-        a.wallet.monthly = 0;
+        a.wallet.monthly = 5;
+        a.wallet.prepaid = 5;
         a.reserve(p, "light", &req("req_a", "evm.abi.encode", 5), 0)
             .unwrap();
         a.reserve(p, "light", &req("req_b", "evm.abi.encode", 5), 0)
@@ -453,8 +437,14 @@ mod tests {
         let e = a
             .reserve(p, "light", &req("req_c", "evm.abi.encode", 5), 0)
             .unwrap_err();
-        assert!(matches!(e, ReserveError::CapReached { cap: 10, .. }));
-        assert_eq!(a.wallet.overage_used, 10);
+        assert_eq!(
+            e,
+            ReserveError::Insufficient {
+                required: 5,
+                remaining: 0
+            }
+        );
+        assert_eq!((a.wallet.monthly, a.wallet.prepaid), (0, 0), "nothing owed");
     }
 
     #[test]
@@ -534,7 +524,6 @@ mod tests {
     fn renewal_grant_resets_the_period() {
         let p = Pricing::get();
         let mut a = pro(p, &[]);
-        a.wallet.overage_used = 12;
         let g = Grant {
             delta: 20_000_000,
             bucket: "monthly".into(),
@@ -548,9 +537,42 @@ mod tests {
             }),
         };
         let out = a.grant(&g, Bucket::Monthly, 5);
-        assert_eq!((out.overage_used, out.rolled_over), (12, 100));
+        assert_eq!(out.rolled_over, 100);
         assert_eq!(out.remaining, 20_000_100);
         assert_eq!(a.settings.period_end, Some(20));
+    }
+
+    #[test]
+    fn a_lapse_keeps_top_ups_and_owes_nothing() {
+        let p = Pricing::get();
+        let mut a = pro(p, &[]);
+        a.wallet.prepaid = 40;
+        // Spend the plan and part of the top-ups, then the plan lapses.
+        a.reserve(p, "light", &req("req_a", "evm.abi.encode", 5), 0)
+            .unwrap();
+        let lapse = Grant {
+            delta: 0,
+            bucket: "monthly".into(),
+            reason: "expiry".into(),
+            ref_: "lapse:1".into(),
+            expires_at: None,
+            renew: Some(Renew {
+                period_start: 10,
+                period_end: 10,
+                carry_until: None,
+            }),
+        };
+        let out = a.grant(&lapse, Bucket::Monthly, 10);
+        assert_eq!(
+            out,
+            GrantOutcome {
+                applied: 0,
+                remaining: 40,
+                rolled_over: 0
+            },
+            "only the top-ups are left, and the outcome carries nothing to invoice"
+        );
+        assert_eq!((a.wallet.monthly, a.wallet.prepaid), (0, 40));
     }
 
     #[test]
