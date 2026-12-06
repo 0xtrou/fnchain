@@ -23,8 +23,10 @@
       },
       "secrets": [
         "INTERNAL_SECRET",
-        "SNAPFZZ_ADMIN_TOKEN",
         "SECURITY_INGEST_SECRET"
+      ],
+      "provided": [
+        "SNAPFZZ_ADMIN_TOKEN"
       ]
     },
     {
