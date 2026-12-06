@@ -43,6 +43,52 @@ pub async fn commit(env: &Env, r: &Row, latency_ms: i64) {
     settle(env, r, "commit", body).await;
 }
 
+/// Whether a job's credits are still held when an attempt starts.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Hold {
+    /// Held, and held for the whole attempt.
+    Held,
+    /// Already released (the alarm freed them while the job waited): the job must not run.
+    Gone,
+    /// The account did not answer: try again later.
+    Unknown,
+}
+
+/// Read an `extend` answer of the account: only `reservation_not_found` says the hold is gone.
+pub fn hold_from(answer: &Result<(u16, Value), ApiError>) -> Hold {
+    match answer {
+        Ok((s, _)) if (200..300).contains(s) => Hold::Held,
+        Ok((404, b))
+            if b.pointer("/error/code").and_then(Value::as_str)
+                == Some("billing.reservation_not_found") =>
+        {
+            Hold::Gone
+        }
+        _ => Hold::Unknown,
+    }
+}
+
+/// Make sure the job's credits are held for an attempt before it runs (a job that waited longer
+/// than its first hold would otherwise run, and settle, for free).
+pub async fn hold(env: &Env, r: &Row) -> Hold {
+    let Some(res) = &r.reservation_id else {
+        return Hold::Held;
+    };
+    let out = account_call(
+        env,
+        &r.account_id,
+        &r.mode,
+        "extend",
+        json!({ "reservation_id": res, "hold_ms": snapfzz_jobs_core::flow::RUN_HOLD_MS }),
+    )
+    .await;
+    let h = hold_from(&out);
+    if h == Hold::Unknown {
+        log_failure(&out, &r.request_id, "extend");
+    }
+    h
+}
+
 /// Give the credits back: the job failed or was cancelled.
 pub async fn release(env: &Env, r: &Row) {
     let Some(res) = &r.reservation_id else { return };
@@ -148,6 +194,30 @@ pub async fn emit(env: &Env, r: &Row, status: u16, error_code: Option<&str>, now
             DOMAIN,
             "event_lost",
             json!({ "job_id": r.id, "request_id": r.request_id, "message": e }),
+        );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn err(code: &str) -> Value {
+        json!({ "error": { "code": code } })
+    }
+
+    #[test]
+    fn only_a_missing_reservation_stops_a_job() {
+        assert_eq!(hold_from(&Ok((200, json!({})))), Hold::Held);
+        assert_eq!(
+            hold_from(&Ok((404, err("billing.reservation_not_found")))),
+            Hold::Gone
+        );
+        assert_eq!(hold_from(&Ok((404, err("not_found")))), Hold::Unknown);
+        assert_eq!(hold_from(&Ok((503, Value::Null))), Hold::Unknown);
+        assert_eq!(
+            hold_from(&Err(ApiError::upstream("account down"))),
+            Hold::Unknown
         );
     }
 }

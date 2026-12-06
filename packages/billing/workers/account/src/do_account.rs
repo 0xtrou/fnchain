@@ -397,6 +397,28 @@ impl AccountDO {
         Ok(json!({ "remaining": a.remaining(now) }))
     }
 
+    /// Hold a reservation for longer. A job calls it before it runs: an unknown reservation
+    /// (already released by the alarm) is `reservation_not_found`, and the job does not run.
+    async fn extend(&self, req: &mut Request, now: i64) -> ApiResult<Value> {
+        #[derive(Deserialize)]
+        struct Body {
+            reservation_id: String,
+            hold_ms: i64,
+        }
+        let b: Body = edge::read_json(req).await?;
+        let mut r = self
+            .reservation(&b.reservation_id)?
+            .ok_or_else(|| ApiError::of(&RESERVATION_NOT_FOUND))?;
+        r.extend(now, b.hold_ms);
+        let json = serde_json::to_string(&r).map_err(|e| ApiError::internal(e.to_string()))?;
+        self.exec(
+            "UPDATE reservation SET expires_at = ?, json = ? WHERE id = ?",
+            vec![r.expires_at.into(), json.into(), r.id.clone().into()],
+        )?;
+        self.wake_by(r.expires_at).await?;
+        Ok(json!({ "reservation_id": r.id, "expires_at": r.expires_at }))
+    }
+
     async fn grant(&self, req: &mut Request, now: i64) -> ApiResult<Value> {
         let g: Grant = edge::read_json(req).await?;
         let (_, test) = self.identity(Some(req));
@@ -453,6 +475,7 @@ impl AccountDO {
             (Method::Post, "reserve") => self.reserve(req, now).await,
             (Method::Post, "commit") => self.commit(req, now).await,
             (Method::Post, "release") => self.release(req, now).await,
+            (Method::Post, "extend") => self.extend(req, now).await,
             (Method::Post, "grant") => self.grant(req, now).await,
             (Method::Post, "settings") => self.settings(req, now).await,
             (Method::Get, "state") => self.state(req, now).await,

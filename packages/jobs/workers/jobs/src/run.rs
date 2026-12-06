@@ -80,6 +80,19 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
         finish_err(env, &db, &row, &ApiError::of(&errors::ATTEMPTS_EXHAUSTED)).await?;
         return Ok(Next::Ack);
     }
+    // The credits must still be held, and for the whole attempt. A job that waited past its first
+    // hold (a long backlog) is not run: its credits are already back with the account.
+    match billing::hold(env, &row).await {
+        billing::Hold::Held => {}
+        billing::Hold::Gone => {
+            finish_err(env, &db, &row, &ApiError::of(&errors::HOLD_EXPIRED)).await?;
+            return Ok(Next::Ack);
+        }
+        billing::Hold::Unknown => {
+            store::requeue(&db, job_id).await?;
+            return Ok(Next::RetryIn(30));
+        }
+    }
     let input: Value = store::input(&db, job_id)
         .await?
         .and_then(|s| serde_json::from_str(&s).ok())

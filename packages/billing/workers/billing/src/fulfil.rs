@@ -7,6 +7,7 @@ use crate::{odoo, provider, push};
 use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::{build_settings, in_force};
 use snapfzz_billing_core::period::{Cause, Renewal, paid_until, renewal};
+use snapfzz_billing_core::polar;
 use snapfzz_billing_core::quote::Billing;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult, ids};
@@ -141,6 +142,18 @@ async fn subscribe(
         updated_at: now,
     };
     store::save_subscription(db, &sub).await?;
+    // A new Polar subscription replaces the old one, which must stop charging the person.
+    let old_ref = existing.as_ref().and_then(|s| s.provider_ref.as_deref());
+    if let Some(old) =
+        polar::superseded_subscription(old_ref, sub.provider_ref.as_deref(), &o.provider)
+        && let Err(e) = provider::polar_cancel(env, old).await
+    {
+        edge::log(
+            "billing",
+            "superseded_subscription_not_cancelled",
+            json!({ "account_id": acc, "order_id": o.id, "error": e.message }),
+        );
+    }
     new_period_state(db, acc, &sub, &r, &o.id, now).await?;
     push::push_settings(env, acc).await?;
     grant_period(
