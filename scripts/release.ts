@@ -118,9 +118,11 @@ if (import.meta.main) {
     writeFileSync(log, [head!.trimEnd(), '', text.trimEnd(), ...rest.map((r) => `\n${r.trimEnd()}`)].join('\n') + '\n');
     sh('bun', ['scripts/docs.ts'], CLI);
     sh('cargo', ['update', '--workspace', '--offline'], ROOT);
+    // The generated reference carries the app version, so it is written again at the new one.
+    sh('bun', ['run', 'docs:build'], ROOT);
     const bad = mismatches();
     if (bad.length) throw new Error(`Versions disagree after writing:\n${bad.join('\n')}`);
-    git('add', ...files, 'Cargo.lock', 'packages/cli/commands.lock.json', 'packages/cli/docs/reference.md', 'CHANGELOG.md');
+    git('add', ...files, 'Cargo.lock', 'packages/cli/commands.lock.json', 'packages/cli/docs/reference.md', 'packages/docs', 'CHANGELOG.md');
     git('commit', '-m', `chore(release): ${p.next}`);
     git('tag', '-a', `v${p.next}`, '-m', `Snapfzz ${p.next}`);
     console.log(`Tagged v${p.next}. Push main and the tag, then run --publish for the CLI and scripts/deploy.ts for the platform.`);
