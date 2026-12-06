@@ -38,7 +38,15 @@ pub struct CallPlan<'a> {
     /// Price of the tier before benefits, in millicredits.
     pub list_credits: i64,
     pub binding: String,
+    /// A job API (`queue-r2`): the call is submitted to the jobs Worker, which answers `202`.
+    pub queued: bool,
 }
+
+/// How long the credits of a job stay held (the AccountDO alarm frees them after that).
+pub const JOB_HOLD_MS: i64 = 2 * 3_600_000;
+
+/// Binding of the jobs Worker, which serves every API with runtime `queue-r2`.
+pub const JOBS_BINDING: &str = "JOBS";
 
 /// Steps 3 and 4: resolve the version (`Snapfzz-Version`, today's date from the
 /// clock) and price it from the version's credit tier.
@@ -49,7 +57,8 @@ pub fn plan<'a>(
     today: &str,
 ) -> Result<CallPlan<'a>, ApiError> {
     let api = matched.api;
-    if api.is_job() {
+    let queued = api.is_job() && api.runtime == "queue-r2";
+    if api.is_job() && !queued {
         return Err(ApiError::new(
             &codes::API_NOT_AVAILABLE,
             format!(
@@ -65,14 +74,18 @@ pub fn plan<'a>(
             format!("{}@{} has no fixed price.", api.id, version.major),
         )
     })?;
-    let binding =
-        binding_for(matched.domain()).ok_or_else(|| ApiError::of(&codes::ROUTE_NOT_FOUND))?;
+    let binding = if queued {
+        JOBS_BINDING.to_string()
+    } else {
+        binding_for(matched.domain()).ok_or_else(|| ApiError::of(&codes::ROUTE_NOT_FOUND))?
+    };
     Ok(CallPlan {
         api,
         version,
         tier: &version.credit_tier,
         list_credits,
         binding,
+        queued,
     })
 }
 
@@ -99,7 +112,10 @@ mod tests {
          "versions": [{"major": 1, "status": "stable", "credit_tier": "instant", "released_at": "2026-06-01"}]},
         {"id": "evm.deploy.verify", "endpoint": "POST /v1/evm/deploy/verify (job)", "chain": "evm", "group": "tx",
          "runtime": "container", "credit_tier": "heavy",
-         "versions": [{"major": 1, "status": "stable", "credit_tier": "heavy", "released_at": "2026-06-01"}]}
+         "versions": [{"major": 1, "status": "stable", "credit_tier": "heavy", "released_at": "2026-06-01"}]},
+        {"id": "evm.merkle.distribution", "endpoint": "POST /v1/evm/merkle/distribution (job)", "chain": "evm", "group": "tx",
+         "runtime": "queue-r2", "credit_tier": "heavy",
+         "versions": [{"major": 1, "status": "beta", "credit_tier": "heavy", "released_at": "2026-06-01"}]}
       ]}"#;
 
     fn run(
@@ -173,6 +189,18 @@ mod tests {
                 .code(),
             "api_not_available"
         );
+    }
+
+    #[test]
+    fn a_queue_r2_api_is_submitted_to_the_jobs_worker() {
+        let cat = Catalog::parse(CATALOG).unwrap();
+        let m = route(&cat, "POST", "/v1/evm/merkle/distribution").unwrap();
+        let p = plan(m, Pricing::get(), None, "2026-12-05").unwrap();
+        assert_eq!((p.binding.as_str(), p.queued), ("JOBS", true));
+        assert_eq!(p.list_credits, Pricing::get().tier_mc("heavy").unwrap());
+        // A container job is still not served.
+        let m = route(&cat, "POST", "/v1/evm/deploy/verify").unwrap();
+        assert!(!plan(m, Pricing::get(), None, "2026-12-05").is_ok());
     }
 
     #[test]

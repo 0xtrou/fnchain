@@ -4,6 +4,7 @@
 
 mod account;
 mod call;
+mod jobs;
 mod keys;
 
 use call::{Failure, Success, Trace};
@@ -113,6 +114,10 @@ async fn settle_and_report(env: Env, r: Report) {
     let Some(who) = r.trace.account.clone() else {
         return;
     };
+    // An accepted job is settled by the jobs Worker when it ends.
+    if r.trace.deferred {
+        return;
+    }
     let now = edge::now_ms();
     if let Some(held) = &r.trace.reservation {
         let result = match settle(r.trace.upstream_status) {
@@ -221,7 +226,11 @@ async fn api_call(
         trace.internal_signed,
     );
     let (status, mut body, api_version) = match outcome {
-        Ok(Success { body, api_version }) => (200, body, api_version),
+        Ok(Success {
+            status,
+            body,
+            api_version,
+        }) => (status, body, api_version),
         Err(Failure {
             status,
             body,
@@ -344,6 +353,9 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
             forward(req, &env, &rid, "FEEDBACK").await
         }
         _ if path.starts_with("/v1/admin/security/") => forward(req, &env, &rid, "SECURITY").await,
+        _ if path == "/v1/uploads" || path == "/v1/jobs" || path.starts_with("/v1/jobs/") => {
+            jobs::handle(req, &env, &rid).await
+        }
         _ if path.starts_with("/v1/") => api_call(req, env, &ctx, rid, started).await,
         _ => {
             let mut res = edge::error(&ApiError::of(&codes::ROUTE_NOT_FOUND), DOMAIN, &rid)?;
