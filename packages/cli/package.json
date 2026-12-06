@@ -1,6 +1,6 @@
 {
   "name": "@snapfzz/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Snapfzz from the terminal: find and call functional crypto APIs, and manage keys, connected agents, usage, logs and billing.",
   "license": "UNLICENSED",
   "type": "module",
