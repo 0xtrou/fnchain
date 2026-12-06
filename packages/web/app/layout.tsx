@@ -17,6 +17,7 @@ import "./styles/home.css";
 import "./styles/bleed.css";
 import "./styles/logs.css";
 import "./styles/feedback.css";
+import "./styles/auth.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

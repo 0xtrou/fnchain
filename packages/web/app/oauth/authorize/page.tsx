@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConsentForm } from "@/components/ConsentForm";
-import { Logo } from "@/components/Logo";
-import { ThemeToggle } from "@/components/ThemeToggle";
+import { AuthHead, AuthIcon, AuthPage, SignedInAs } from "@/components/AuthCard";
 import { withSession } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import type { OAuthClientInfo, OAuthParams } from "@/lib/api/types";
@@ -43,36 +42,31 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
   }
 
   return (
-    <div className="center-page">
-      <div className="center-top">
-        <Logo />
-        <ThemeToggle />
-      </div>
-      <div className="card center-card wide">
-        {info ? (
-          <>
-            <div className="consent-head">
-              <span className="consent-app" aria-hidden="true">{info.client_name[0]}</span>
-              <span className="consent-link" aria-hidden="true">⇄</span>
-              <span className="mark" aria-hidden="true" style={{ width: 44, height: 44, borderRadius: 12 }} />
-            </div>
-            <div className="stack" style={{ gap: 6, textAlign: "center" }}>
-              <h1 style={{ fontSize: 22, lineHeight: "30px", fontWeight: 600 }}>Allow {info.client_name} to use your Snapfzz account?</h1>
-              <p className="muted" style={{ fontSize: 14 }}>
-                Signed in as <b style={{ fontWeight: 500, color: "var(--ink)" }}>{email}</b>.{" "}
-                <Link href={`/signin?next=${encodeURIComponent(back)}`} style={{ textDecoration: "underline" }}>Not you?</Link>
-              </p>
-            </div>
-            <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} warning={info.warning ?? null} host={info.redirect_host} />
-          </>
-        ) : (
-          <>
-            <h1 style={{ fontSize: 22, lineHeight: "30px", fontWeight: 600 }}>Cannot connect this app</h1>
-            <p className="muted">{problem}</p>
-            <Link className="btn" href="/app/connections">Connected apps</Link>
-          </>
-        )}
-      </div>
-    </div>
+    <AuthPage>
+      {info ? (
+        <>
+          <AuthHead
+            icon={
+              <div className="auth-pair" aria-hidden="true">
+                <span className="consent-app">{info.client_name[0]}</span>
+                <span className="consent-link">⇄</span>
+                <span className="mark" />
+              </div>
+            }
+            title={`Connect ${info.client_name}`}
+            sub={`${info.client_name} wants access to your Snapfzz account.`}
+          />
+          <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} warning={info.warning ?? null} host={info.redirect_host} />
+          <SignedInAs email={email} back={back} />
+        </>
+      ) : (
+        <>
+          <AuthHead icon={<AuthIcon name="alert" tone="bad" />} title="Cannot connect this app" sub={problem} />
+          <div className="auth-actions">
+            <Link className="btn dark" href="/app/connections">Connected apps</Link>
+          </div>
+        </>
+      )}
+    </AuthPage>
   );
 }

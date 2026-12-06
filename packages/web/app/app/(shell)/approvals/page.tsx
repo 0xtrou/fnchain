@@ -11,31 +11,30 @@ export default async function ApprovalsPage() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Approvals</h1><p>Sensitive changes asked for from the Snapfzz CLI. Nothing changes until you approve.</p></div>
+        <div><h1>Approvals</h1><p>Changes the CLI asked for. Nothing happens until you approve.</p></div>
         <Link className="btn sm" href="/docs/cli">About the CLI</Link>
       </div>
       <section className="card">
         {approvals.length ? (
-          <div className="tbl-wrap">
-            <table className="tbl">
-              <thead><tr><th>Change</th><th>Details</th><th>Status</th><th>Asked</th></tr></thead>
-              <tbody>
-                {approvals.map((a) => {
-                  const s = STATUS_LABELS[a.status];
-                  return (
-                    <tr key={a.id}>
-                      <td><Link href={`/app/approvals/${a.id}`}>{actionLabel(a)}</Link></td>
-                      <td className="wrap-cell">{a.summary}</td>
-                      <td><span className={`badge ${s.tone}`}>{s.label}</span></td>
-                      <td className="num">{formatIsoDay(a.created_at)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <ul className="appr-list">
+            {approvals.map((a) => {
+              const s = STATUS_LABELS[a.status];
+              return (
+                <li key={a.id}>
+                  <div className="appr-main">
+                    <Link href={`/app/approvals/${a.id}`}>{actionLabel(a)}</Link>
+                    <span>{a.summary}</span>
+                  </div>
+                  <div className="appr-side">
+                    <span className={`badge ${s.tone}`}>{s.label}</span>
+                    <span className="num">{formatIsoDay(a.created_at)}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         ) : (
-          <p className="muted" style={{ padding: 24 }}>No requests yet. When the CLI asks to create a key, change your plan or make another sensitive change, it shows up here.</p>
+          <p className="muted" style={{ padding: 24 }}>No requests yet. When the CLI asks for a sensitive change, it shows up here.</p>
         )}
       </section>
     </>
