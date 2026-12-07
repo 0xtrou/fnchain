@@ -116,7 +116,7 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
   const [cmdHead, ...cmdRest] = AGENT_COMMAND.split(" && ");
 
   return (
-    <div className="jackpot">
+    <div className={result ? "jackpot has-result" : "jackpot"}>
       <section className="jp-hero" aria-label="Spin">
         <header className="jp-title">
           <h1>{s.name}<Spark /></h1>
@@ -157,7 +157,7 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
           )}
           <p className="jp-left">Spins left today: <span className="jp-count num">{signedIn ? left : s.daily_spins}</span></p>
           {status && <p className="jp-status">{status}</p>}
-          {wins[0] && <p className="jp-status num">{creditsText(wins[0].credits)} expire in {countdown(Date.parse(wins[0].expires_at) - now)}</p>}
+          {wins[0] && !result && <p className="jp-status num">{creditsText(wins[0].credits)} expire in {countdown(Date.parse(wins[0].expires_at) - now)}</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
         </div>
       </section>

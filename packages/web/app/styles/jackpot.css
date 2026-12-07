@@ -29,9 +29,9 @@
 .jp-pct { font-size: 15px; color: var(--muted); }
 
 /* Fan: five cards with a little overlap, the biggest prize raised in the centre. --step is the distance between cards. */
-.jp-fan { --fw: 172px; --step: 0.86; grid-area: fan; list-style: none; margin: 0; padding: 34px 8px 24px; display: flex; justify-content: center; align-items: center; }
-.jp-slot { width: var(--fw); flex: none; margin-inline: calc(var(--fw) * (var(--step) - 1) / 2); transform: perspective(900px) rotateY(calc(var(--o) * -12deg)) rotate(calc(var(--o) * 7deg)) translateY(calc(var(--a) * var(--a) * var(--fw) * 0.05 + var(--a) * var(--fw) * 0.03)); transition: filter 0.15s; position: relative; }
-.jp-slot.centre { transform: translateY(calc(var(--fw) * -0.07)) scale(1.16); }
+.jp-fan { --fw: 172px; --step: 0.86; --turn: 7deg; --tilt: 12deg; --lift: 1.16; grid-area: fan; list-style: none; margin: 0; padding: 34px 8px 24px; display: flex; justify-content: center; align-items: center; }
+.jp-slot { width: var(--fw); flex: none; margin-inline: calc(var(--fw) * (var(--step) - 1) / 2); transform: perspective(900px) rotateY(calc(var(--o) * var(--tilt) * -1)) rotate(calc(var(--o) * var(--turn))) translateY(calc(var(--a) * var(--a) * var(--fw) * 0.05 + var(--a) * var(--fw) * 0.03)); transition: filter 0.15s; position: relative; }
+.jp-slot.centre { transform: translateY(calc(var(--fw) * -0.07)) scale(var(--lift)); }
 .jp-move { animation: jp-in 600ms cubic-bezier(0.2, 1.2, 0.4, 1) backwards; animation-delay: calc(var(--a) * 90ms); }
 .jp-slot.hot { filter: brightness(1.15) drop-shadow(0 0 18px color-mix(in srgb, var(--brand) 60%, transparent)); }
 .jp-fan.shuffle .jp-move { animation: jp-shuffle 0.38s cubic-bezier(0.45, 0, 0.55, 1) calc(var(--k) * 55ms) infinite alternate; }
@@ -40,7 +40,7 @@
 @keyframes jp-in { from { opacity: 0; transform: translateY(30px) scale(0.9); } }
 @keyframes jp-shuffle { from { transform: none; } to { transform: translateX(calc(var(--o) * var(--step) * -46%)) translateY(-5%) rotate(calc(var(--o) * -5deg)); } }
 @keyframes jp-settle { from { transform: translateX(calc(var(--o) * var(--step) * -30%)) translateY(-3%); } to { transform: none; } }
-@keyframes jp-rise { to { transform: translateX(calc(var(--o) * var(--step) * -100%)) translateY(-6%) rotate(calc(var(--o) * -7deg)) scale(1.16); } }
+@keyframes jp-rise { to { transform: translateX(calc(var(--o) * var(--step) * -100%)) translateY(-6%) rotate(calc(var(--o) * var(--turn) * -1)) scale(var(--lift)); } }
 
 /* Spin */
 .jp-spin { grid-area: spin; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-top: 18px; text-align: center; }
@@ -57,6 +57,11 @@
 .jp-count { display: inline-block; min-width: 40px; margin-left: 6px; padding: 2px 12px; border-radius: 9px; font-weight: 700; color: #e06e00; background: color-mix(in srgb, var(--brand) 14%, transparent); border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); }
 :root[data-theme="dark"] .jp-count { color: var(--brand); }
 .jp-status { margin: 0; font-size: 14px; color: var(--muted); }
+.jackpot.has-result .jp-spin { visibility: hidden; }
+.jackpot .draws-overlay { background: rgba(0, 0, 0, 0.92); }
+.jackpot .draws-result { gap: 0; }
+.jackpot .draws-result .result-note { margin: 24px 0 0; font-size: 15px; line-height: 1.5; }
+.jackpot .draws-result .btn { margin-top: 20px; height: 44px; }
 
 /* Prize ladder */
 .jp-ladder { display: flex; align-items: center; gap: 28px; padding: 18px 28px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04); }
@@ -137,7 +142,8 @@
   .jp-pot h2 { font-size: 18px; }
   .jp-pot-icon { width: 32px; height: 32px; }
   .jp-pot p { margin: 8px 0 8px; font-size: 15px; }
-  .jp-fan { --fw: min(150px, calc((100vw - 40px) / 3.15)); --step: 0.56; padding: 30px 0 18px; }
+  .jp-fan { --fw: min(120px, calc((100vw - 32px) / 4.35)); --step: 0.82; --turn: 3.5deg; --tilt: 5deg; --lift: 1.1; padding: 22px 0 12px; }
+  .jp-slot { transform: perspective(900px) rotateY(calc(var(--o) * var(--tilt) * -1)) rotate(calc(var(--o) * var(--turn))) translateY(calc(var(--a) * var(--fw) * 0.05)); }
   .jp-spin { width: 100%; }
   .jp-spin-btn { min-width: 0; width: 100%; height: 58px; font-size: 24px; }
   .jp-spin-btn:has(.num) { font-size: 18px; }
