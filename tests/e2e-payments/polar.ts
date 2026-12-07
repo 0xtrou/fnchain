@@ -11,7 +11,12 @@ const API = 'https://sandbox-api.polar.sh/v1';
 export async function polarApi<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = process.env.SNAPFZZ_POLAR_SANDBOX_API_KEY;
   if (!token) throw new Error('SNAPFZZ_POLAR_SANDBOX_API_KEY is not set');
-  const res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+  let res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+  // The sandbox throttles refunds after a few runs: wait and try again.
+  for (let attempt = 1; res.status === 429 && attempt <= 6; attempt++) {
+    await Bun.sleep(10_000 * attempt);
+    res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
+  }
   const text = await res.text();
   if (!res.ok) throw new Error(`Polar ${path} → ${res.status}: ${text.slice(0, 300)}`);
   return JSON.parse(text) as T;
