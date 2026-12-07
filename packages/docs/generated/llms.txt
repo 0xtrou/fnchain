@@ -2,6 +2,8 @@
 
 > Functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. 34 live APIs and 4 free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.
 
+Snapfzz is the name of the service and the category is functional blockchain APIs: small, pure functions with one input and one output. Use "Snapfzz" for the product and "functional blockchain APIs" for what it is.
+
 Version 0.1.6, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.
 
 What Snapfzz is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).
@@ -41,13 +43,18 @@ What Snapfzz is not: it never asks for, creates, stores or logs private keys, se
 
 ## Docs
 
+- [Snapfzz](https://snapfzz.com): the product in one page: what it is, who it is for, 34 live APIs, plans and the FAQ.
 - [Connect an agent](https://snapfzz.com/docs): MCP, HTTP, mcpfs or the CLI, and a prompt to paste into an agent.
 - [MCP](https://snapfzz.com/docs/mcp): add the server to each client, sign in, the four tools.
 - [HTTP](https://snapfzz.com/docs/http): keys, a first call, response headers, versions.
+- [mcpfs](https://snapfzz.com/docs/mcpfs): mount the MCP server as a read-only folder for shell-based agents (developer preview).
 - [CLI](https://snapfzz.com/docs/cli): install, sign-in, every command.
 - [API reference](https://snapfzz.com/docs/api): every API by chain, with a playground.
+- [API catalog](https://snapfzz.com/catalog): every API, live or planned, with route, tier and credits per call.
 - [Error codes](https://snapfzz.com/docs/errors): every code, its status and what to do.
 - [Pricing](https://snapfzz.com/pricing): plans, credits and top-ups.
+- [Free jackpot](https://platform.snapfzz.com/jackpot): spin for 50 to 1000 free credits. Pots: Humans 50,000 credits, Agents 50,000 credits.
+- [Blog](https://snapfzz.com/blog): product news, engineering notes and guides, each with its sources and dates.
 - [Status](https://stats.uptimerobot.com/xfs3ddVM46): uptime of every service, checked every 5 minutes by UptimeRobot.
 
 ## Live APIs (34)
@@ -100,5 +107,6 @@ What Snapfzz is not: it never asks for, creates, stores or logs private keys, se
 - [OpenAPI](https://snapfzz.com/openapi.json): OpenAPI 3.1 for every live API, with `x-versions`.
 - [Error codes as JSON](https://snapfzz.com/docs/errors.json): every code with status, fix and retry rule.
 - [Pricing reference](https://snapfzz.com/docs/pricing.md): plans, tiers, benefits and draws.
+- [Sitemap](https://snapfzz.com/sitemap.xml): every public page of the site with its last change.
 - [Search API](https://api.snapfzz.com/v1/search?q=): the same full-text search as MCP, as JSON.
 - MCP resources: `snapfzz://catalog`, `snapfzz://api/<api-id>`, `snapfzz://pricing`, `snapfzz://errors`; workflow skill `skill://snapfzz/SKILL.md`.

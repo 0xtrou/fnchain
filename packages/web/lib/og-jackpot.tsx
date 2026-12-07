@@ -79,7 +79,7 @@ export async function renderJackpotOg(): Promise<ImageResponse> {
             {jackpot.pots.map((pot) => (
               <div key={pot.id} style={{ display: "flex", gap: 8 }}>
                 <div style={{ display: "flex", color: "#d4d4d4", fontWeight: 500 }}>{pot.name} pot</div>
-                <div style={{ display: "flex", color: "#ff9900", fontWeight: 600 }}>{formatNumber(pot.credits)}</div>
+                <div style={{ display: "flex", color: "#ff9900", fontWeight: 600 }}>{`${formatNumber(pot.credits)} credits`}</div>
               </div>
             ))}
           </div>
