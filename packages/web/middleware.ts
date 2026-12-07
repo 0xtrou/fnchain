@@ -46,7 +46,7 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const refused = await guardRequest(req, guardDeps(event));
   if (refused) return refused;
   const path = req.nextUrl.pathname;
-  // Product analytics through our own path on each host (ADR-048). Off without a project key.
+  // Product analytics through our own path on each host (ADR-050). Off without a project key.
   if (isIngestPath(path)) {
     // Read by name, at run time: a literal `process.env.NEXT_PUBLIC_…` would be frozen at build.
     if (!env("NEXT_PUBLIC_POSTHOG_KEY")) return new NextResponse(null, { status: 404 });

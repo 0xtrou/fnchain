@@ -4,7 +4,7 @@
 - Date: 2026-12-07
 - Decided by: founder (2026-12-07)
 - Supersedes: none
-- Depends on: ADR-048, ADR-033, ADR-006, ADR-043, MEM-049
+- Depends on: ADR-050, ADR-033, ADR-006, ADR-043, MEM-049
 
 ## Decision
 - The website (snapfzz.com) and the console (platform.snapfzz.com) use PostHog for product analytics, in the founder's existing project on the **US** cloud (project 233876). The public project key is in `deploy/production.json`; with no key, analytics is off and no script loads.

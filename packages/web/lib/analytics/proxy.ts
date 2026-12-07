@@ -1,4 +1,4 @@
-// The first-party analytics path (ADR-048): `/ingest/*` on each host is forwarded to PostHog by the
+// The first-party analytics path (ADR-050): `/ingest/*` on each host is forwarded to PostHog by the
 // web Worker, so events stay on our own domain and no third-party cookie domain is involved.
 // Only the body, the query and a short header allowlist go through: never our cookies (the session
 // token is an HTTP-only cookie on the same host) and never an Authorization header.

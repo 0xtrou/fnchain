@@ -1,4 +1,4 @@
-# ADR-048 · First-party analytics: `/ingest` proxy in the web Worker and a consent-gated client
+# ADR-050 · First-party analytics: `/ingest` proxy in the web Worker and a consent-gated client
 
 - Status: Accepted
 - Date: 2026-12-07

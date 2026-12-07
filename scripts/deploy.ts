@@ -285,7 +285,7 @@ function deployWeb(values: Record<string, string>): void {
   log(`building ${web.name}`);
   run(['bun', 'run', 'sync:brand'], dir);
   // Public (NEXT_PUBLIC_*) vars go into the build as well, so a page rendered at build time sees them
-  // (the analytics key, ADR-048); the Worker reads every var again at run time.
+  // (the analytics key, ADR-050); the Worker reads every var again at run time.
   const publicVars = Object.fromEntries(Object.entries(web.vars).filter(([k]) => k.startsWith('NEXT_PUBLIC_')));
   run(['bunx', 'opennextjs-cloudflare', 'build'], dir, undefined, publicVars);
   const base = JSON.parse(

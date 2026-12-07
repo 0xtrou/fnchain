@@ -1,6 +1,6 @@
-# MEM-052 · PostHog behind our proxy: trailing slashes, gzip bodies and headless browsers
+# MEM-054 · PostHog behind our proxy: trailing slashes, gzip bodies and headless browsers
 
-- Date: 2026-12-07. Source: building DEC-073 / ADR-048 with `posthog-js` 1.453.2 and Next.js 16.5.0, tested with Playwright against `next dev` in the container; Next's bundled docs for `skipTrailingSlashRedirect`. Related: DEC-073, ADR-048, DEC-071.
+- Date: 2026-12-07. Source: building DEC-073 / ADR-050 with `posthog-js` 1.453.2 and Next.js 16.5.0, tested with Playwright against `next dev` in the container; Next's bundled docs for `skipTrailingSlashRedirect`. Related: DEC-073, ADR-050, DEC-071.
 - **Trailing slash.** `posthog-js` posts to `${api_host}/e/`. Next's default redirect strips the slash before middleware runs, so `/ingest/e/` would 308 first. We set `skipTrailingSlashRedirect` and redirect in middleware. Build the redirect from `new URL(req.url)`: `req.nextUrl.clone()` formats the path with the slash again, which made `/pricing/` redirect to itself.
 - **Bodies.** Events arrive as `text/plain` gzip (magic bytes `1f 8b`) with no `compression` query param. A test that reads them must check the bytes, not the URL.
 - **Headless browsers.** PostHog drops every event when `navigator.webdriver` is true ("user agent looks like a bot"), and a headless Chrome user agent is filtered too. Playwright checks set a normal Chrome user agent and override `navigator.webdriver` in an init script; production config does not set `opt_out_useragent_filter`.

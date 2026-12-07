@@ -1,6 +1,6 @@
 "use client";
 
-// Product analytics for every route (DEC-073, ADR-048), mounted once in the root layout.
+// Product analytics for every route (DEC-073, ADR-050), mounted once in the root layout.
 // Without a project key it renders nothing and loads nothing.
 import Link from "next/link";
 import { usePathname } from "next/navigation";

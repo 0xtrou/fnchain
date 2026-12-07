@@ -1,4 +1,4 @@
-// The browser side of product analytics (DEC-073, ADR-048). PostHog loads only when a project key is
+// The browser side of product analytics (DEC-073, ADR-050). PostHog loads only when a project key is
 // set and the visitor has not declined; without a key every function here does nothing and no script loads.
 // - Before a choice: memory only (no cookie, no localStorage), anonymous pageviews and product events.
 // - Accepted: first-party cookie and localStorage, masked autocapture and replay on public pages, identify.

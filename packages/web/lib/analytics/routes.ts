@@ -1,4 +1,4 @@
-// How analytics treats each route (DEC-073, ADR-048). Paths only: hosts do not matter, because both
+// How analytics treats each route (DEC-073, ADR-050). Paths only: hosts do not matter, because both
 // snapfzz.com and platform.snapfzz.com serve the same app.
 
 const under = (path: string, prefixes: readonly string[]) => prefixes.some((p) => path === p || path.startsWith(`${p}/`));
