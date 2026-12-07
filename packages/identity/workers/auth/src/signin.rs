@@ -7,6 +7,7 @@ use serde_json::{Value, json};
 use snapfzz_identity_core::errors::{
     EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAGIC_LINK_OTHER_BROWSER, MAX_LINKS_PER_HOUR,
 };
+use snapfzz_identity_core::free_grants::canonical_email;
 use snapfzz_identity_core::{
     MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
 };
@@ -164,8 +165,13 @@ pub(crate) async fn find_or_create_account(
     let id = ids::id("acc", &edge::random::<12>()?);
     edge::d1::run(
         db,
-        "INSERT INTO account (id, email, created_at) VALUES (?1, ?2, ?3) ON CONFLICT(email) DO NOTHING",
-        &[(&id).into(), email.into(), now.into()],
+        "INSERT INTO account (id, email, created_at, email_canonical) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(email) DO NOTHING",
+        &[
+            (&id).into(),
+            email.into(),
+            now.into(),
+            (&canonical_email(email)).into(),
+        ],
     )
     .await?;
     let a: Option<AccountRow> = edge::d1::first(db, SELECT, &[email.into()]).await?;
@@ -244,6 +250,7 @@ pub async fn issue_session(
     // Banned accounts, emails and email domains are refused by every sign-in method (ADR-033).
     snapfzz_security_edge::refuse_account(env, &account.id).await?;
     snapfzz_security_edge::refuse_email(env, &account.email).await?;
+    crate::free_grants::remember(db, account).await?;
     let sid = ids::id("ses", &edge::random::<16>()?);
     let exp = now + SESSION_TTL_MS;
     edge::d1::run(

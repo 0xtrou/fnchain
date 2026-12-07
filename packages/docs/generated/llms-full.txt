@@ -999,6 +999,8 @@ A legendary is guaranteed after 50 draws without one.
 | `identity.session_required` | 403 | no | Open the console in your browser and do it there. |
 | `identity.turnstile_failed` | 400 | no | Reload the page, complete the security check and send the form again. |
 | `identity.turnstile_unavailable` | 503 | yes | Try again in a moment with a fresh check. |
+| `identity.disposable_email` | 403 | no | Create a live key, or sign in with a permanent email address. |
+| `identity.same_mailbox` | 403 | no | Create a live key, or use test keys in the first account of this mailbox. |
 | `billing.unknown_plan` | 400 | no | Use a plan id from GET /v1/pricing. |
 | `billing.topup_out_of_range` | 400 | no | Send a credits amount inside the limits, in multiples of the step. |
 | `billing.already_subscribed` | 409 | no | Pick another plan or billing period, or top up credits instead. |
@@ -1022,6 +1024,8 @@ A legendary is guaranteed after 50 draws without one.
 | `jackpot.email_not_verified` | 403 | no | Sign in with an email link, or with Google, Apple or X using a verified email. |
 | `jackpot.ip_limit` | 429 | yes | Spin again after 00:00 UTC (see `retry_after_s`), or from your own network. |
 | `jackpot.wrong_channel` | 403 | no | Use the website, or run `snapfzz jackpot spin` after `snapfzz auth login`. |
+| `jackpot.disposable_email` | 403 | no | Sign in with a permanent email address to spin. |
+| `jackpot.same_mailbox` | 403 | no | Spin from the first account of this mailbox. |
 | `usage.invalid_range` | 400 | no | Send a value inside the range. |
 | `usage.invalid_filter` | 400 | no | Use the values the field allows: `status` as 2xx, 4xx, 5xx or a code from 100 to 599, `channel` as http, mcp or x402, `mode` as live or test, `sort` from the documented list, `from` and `to` as Unix milliseconds or RFC 3339. |
 | `usage.invalid_cursor` | 400 | no | Send the `next_cursor` of the previous page with the same `sort` and `dir`, or start again without a cursor. |
@@ -1113,6 +1117,7 @@ A legendary is guaranteed after 50 draws without one.
 | `jobs.too_many_active` | 429 | yes | Wait for some jobs to finish, then submit again. The call cost no credits. |
 | `jobs.attempts_exhausted` | 500 | yes | Run the job again. |
 | `jobs.hold_expired` | 500 | yes | Run the job again. |
+| `jobs.run_timeout` | 500 | no | Split the input into smaller jobs. |
 | `jobs.queue_unavailable` | 503 | yes | Try again in a moment. |
 | `security.banned` | 403 | no | If you think this is a mistake, write to the Snapfzz team from another channel and include the request id. |
 | `security.refused` | 403 | no | Call a documented endpoint. See the API reference. |

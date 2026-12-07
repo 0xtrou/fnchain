@@ -5,6 +5,7 @@ pub mod approvals;
 pub mod cbor;
 pub mod device;
 pub mod errors;
+pub mod free_grants;
 #[cfg(target_arch = "wasm32")]
 mod no_random;
 pub mod oauth;

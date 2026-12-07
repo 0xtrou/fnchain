@@ -5,7 +5,7 @@ Who is calling: people (sessions) and agents or apps (API keys).
 | | |
 |---|---|
 | Worker | `snapfzz-identity-auth` (`workers/auth`), public at `auth.<domain>` |
-| Stores | D1 `core`: `account`, `api_key`, `session`, `magic_link`, `passkey`, `passkey_challenge`, `social_identity`, `social_state` (`migrations/`); KV `KEYS` (key cache for the gateway) |
+| Stores | D1 `core`: `account` (with `email_canonical`), `api_key`, `session`, `magic_link`, `passkey`, `passkey_challenge`, `social_identity`, `social_state` (`migrations/`); KV `KEYS` (key cache for the gateway) |
 | Core | `snapfzz-identity-core`: key format and HMAC hashing, signed session tokens, magic-link tokens, email checks, Google, Apple and X token checks (`social.rs`), WebAuthn checks (`passkey.rs`, `cbor.rs`) |
 | Errors | `identity.*` in `core/src/errors.rs` (knowledge base in `packages/docs/generated/errors/`) |
 | Contract | [`console-api.md`](../../governance/product/design/console-api.md) §3 |
@@ -25,6 +25,13 @@ Who is calling: people (sessions) and agents or apps (API keys).
 
 ## Turnstile
 Signing in and creating an account need a Cloudflare Turnstile token (managed widget on `/signin`). `POST /v1/auth/magic-link` takes it as `turnstile`; `GET /v1/auth/social/{provider}/start` as the `turnstile` query parameter (the web app passes the form's token on). The Worker checks it with siteverify (`snapfzz-identity-core::turnstile`): `success`, hostname on the list, action, the caller's IP as `remoteip`, a 5 s timeout. A bad token is `identity.turnstile_failed` (400); a timeout or Cloudflare fault is `identity.turnstile_unavailable` (503, retryable); neither lets the request through. Not behind it: passkey sign-in (it opens an existing account with a signed challenge), `/v1/auth/verify` (needs the one-time link and the browser binding), the CLI device flow and OAuth authorize (they need a signed-in session). See MEM-048.
+
+## Free grants (DEC-072)
+Free test credits (test keys) and the free jackpot go once per mailbox, and never to an address at a disposable email provider. Such an account still signs in, buys and uses live keys.
+- `snapfzz_identity_core::free_grants`: `canonical_email` drops the `+tag`, and for Gmail the dots (`googlemail.com` is `gmail.com`); `is_disposable` checks the domain and its parents against `core/data/disposable-domains.json`.
+- `account.email_canonical` (migration `0011_email_canonical.sql`) is written for new accounts and filled at sign-in for older ones; the oldest account of a canonical address keeps the grants.
+- `POST /v1/keys` with `mode: test` answers `identity.disposable_email` or `identity.same_mailbox`; `/internal/principal` reports `free_grants` and `free_grants_block` so billing refuses a spin with `jackpot.disposable_email` or `jackpot.same_mailbox`.
+- Refresh the list: `bun run identity:disposable` (source and date in the JSON; `--check` validates it), then deploy `snapfzz-identity-auth`.
 
 ## Social sign-in
 Google, Apple and X give a verified email; the callback links `(provider, subject)` to the account with that email (created on first sign-in), writes a one-time `magic_link` token and redirects to `{WEB_ORIGIN}/auth/callback?token=…`. Failures redirect to `{WEB_ORIGIN}/signin?error=…`. State, PKCE verifier and nonce sit in `social_state` for 10 minutes, single use. Google and Apple ID tokens are checked (RS256) against the provider's JWKS, cached in KV `KEYS` for an hour. Pure logic and tests: `core/src/social.rs`. Details and redirect URIs to register: [`console-api.md`](../../governance/product/design/console-api.md) §3.0.

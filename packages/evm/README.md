@@ -77,15 +77,7 @@ It is the `engine-host` service in the same compose file, so one `docker compose
 
 1. Build and start: `docker compose -f packages/evm/containers/docker-compose.yml --env-file <file> up -d --build engine-host` (the env file has `INTERNAL_SECRET`, as for the toolchain). The service binds to `127.0.0.1:8082` only.
 2. Optional node secrets (`RPC_EVM_1`, ...) go in `packages/evm/containers/engine-host.env` (root-only, `KEY=value` lines). Without one the public directory serves that network (ADR-042).
-3. Caddy: in the existing `containers.snapfzz.com` site block add, before the `reverse_proxy 127.0.0.1:8081` line:
-   ```
-   handle_path /engine/* {
-       reverse_proxy 127.0.0.1:8082 {
-           flush_interval -1
-       }
-   }
-   ```
-   `handle_path` strips `/engine`, so the host sees the path the Worker signed. `flush_interval -1` sends the job stream as it is produced. No DNS change.
+3. Caddy: in the existing `containers.snapfzz.com` site block add, before the `reverse_proxy 127.0.0.1:8081` line, the `handle_path /engine/*` block from [`packages/host/README.md`](../host/README.md#limits-and-caddy) (body sizes and timeouts per route, ADR-047). `handle_path` strips `/engine`, so the host sees the path the Worker signed. `flush_interval -1` sends the job stream as it is produced. No DNS change.
 4. Workers: the var `ENGINE_HOST_ORIGIN` (`https://containers.snapfzz.com/engine`) on `snapfzz-evm-chain` and `snapfzz-jobs-jobs`, set in `deploy/production.json`. Leave it unset and the Workers run everything themselves.
 5. Check: `curl -s https://containers.snapfzz.com/engine/health` answers `{"ok":true,"domain":"host",...}`; a signed `POST /engine/internal/call` for `evm.vm.execute` answers 200.
 

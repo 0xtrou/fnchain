@@ -99,7 +99,15 @@ export type JackpotPrize = { credits: Mc; weight: number; rarity: string };
 export type JackpotWin = { winner: string; credits: Mc; pot: string; created_at: string };
 export type JackpotMyWin = { id: string; pot: string; prize: Mc; credits: Mc; created_at: string; expires_at: string };
 export type JackpotLimits = { spins_left_today: number; next_spin_at: string | null };
-export type JackpotYou = JackpotLimits & { channel: JackpotChannel; pot: string | null; email_verified: boolean; wins: JackpotMyWin[] };
+/** `free_grants` is false for a disposable address or a second account of one mailbox (DEC-072). */
+export type JackpotYou = JackpotLimits & {
+  channel: JackpotChannel;
+  pot: string | null;
+  email_verified: boolean;
+  free_grants?: boolean;
+  free_grants_block?: "disposable_email" | "same_mailbox" | "unknown" | null;
+  wins: JackpotMyWin[];
+};
 export type JackpotStatus = {
   id: string;
   name: string;

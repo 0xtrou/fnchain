@@ -6,6 +6,7 @@ mod cleanup;
 mod connections;
 mod device;
 mod email;
+mod free_grants;
 mod keys;
 mod oauth;
 mod passkeys;

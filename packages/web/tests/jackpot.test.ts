@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { jackpot, rarities } from "../lib/config";
 import { jackpotSpinMc, jackpotStatusMc } from "../lib/api/jackpot-wire";
 import { allowance, createJackpotMock, rollPrize } from "../lib/api/mock-jackpot";
-import { ago, countdown, creditsText, fanOrder, potPercent } from "../lib/jackpot";
+import { ago, countdown, creditsText, fanOrder, noFreeSpins, potPercent } from "../lib/jackpot";
 import { fxOf } from "../lib/rarity-fx";
 import { clientIpSig } from "../lib/api/client-ip";
 
@@ -81,6 +81,11 @@ describe("jackpot display", () => {
     expect(potPercent(50, 100)).toBe(50);
     expect(creditsText(250_000)).toBe("250 credits");
     expect(ago(new Date(T - 5 * 60_000).toISOString(), T)).toBe("5 min ago");
+  });
+  test("an account without free grants gets one plain line (DEC-072)", () => {
+    expect(noFreeSpins("disposable_email")).toBe("Free spins need a permanent email address.");
+    expect(noFreeSpins("same_mailbox")).toBe("This mailbox spins in its first account.");
+    expect(noFreeSpins(null)).toBe("Free spins need a permanent email address.");
   });
   test("wire amounts become millicredits", () => {
     const s = jackpotStatusMc({

@@ -9,9 +9,10 @@ use snapfzz_shared_core::catalog::{Catalog, Host};
 use snapfzz_shared_core::enginewire::{
     Frame, FrameReader, JOB_RUN_PATH, RunHead, STREAM_TYPE, UploadRef, encode_head,
 };
-use snapfzz_shared_core::internal;
+use snapfzz_shared_core::{hostsig, internal};
 use std::io::Read;
 use std::sync::OnceLock;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 const SECRET: &str = "host-test-secret";
 
@@ -23,9 +24,27 @@ fn base() -> &'static str {
             secret: SECRET.into(),
             toolchain_origin: "http://127.0.0.1:9".into(),
             threads: 4,
+            accept_v1: false,
+            limits: Default::default(),
         };
         server::serve_for_tests(cfg).expect("start the host")
     })
+}
+
+/// A fresh nonce: the host refuses one it has seen.
+fn nonce() -> String {
+    static N: AtomicU64 = AtomicU64::new(0);
+    format!(
+        "{:016x}{:016x}",
+        now_ms() as u64,
+        N.fetch_add(1, Ordering::Relaxed)
+    )
+}
+
+/// The v2 signature a Worker sends (ADR-047) over `headers` and `body`.
+fn sign(secret: &str, path: &str, headers: &[(&str, String)], body: &[u8]) -> String {
+    let h: Vec<(&str, &str)> = headers.iter().map(|(k, v)| (*k, v.as_str())).collect();
+    hostsig::sign(secret, now_ms(), &nonce(), "POST", path, "", &h, body)
 }
 
 struct Answer {
@@ -66,17 +85,17 @@ fn call(id: &str, major: u32, signed: bool, body: &[u8]) -> Answer {
 
 /// A call as the gateway sends it for an account with the `white_label` perk when `white_label`.
 fn call_as(id: &str, major: u32, signed: bool, white_label: bool, body: &[u8]) -> Answer {
-    let sig = internal::sign(SECRET, now_ms(), "POST", "/internal/call", "", body);
     let mut headers = vec![
         ("X-Snapfzz-Api-Id", id.to_string()),
         ("X-Snapfzz-Api-Version", major.to_string()),
         ("content-type", "application/json".to_string()),
     ];
-    if signed {
-        headers.push((internal::HEADER, sig));
-    }
     if white_label {
         headers.push(("X-Snapfzz-White-Label", "1".to_string()));
+    }
+    if signed {
+        let sig = sign(SECRET, "/internal/call", &headers, body);
+        headers.push((internal::HEADER, sig));
     }
     send("/internal/call", &headers, body.to_vec())
 }
@@ -181,30 +200,33 @@ fn unsigned_and_tampered_calls_are_refused() {
     let unsigned = call("evm.bls.aggregate", 1, false, body);
     assert_eq!(unsigned.status, 403);
     assert_eq!(json_of(&unsigned)["error"]["code"], "internal_only");
+    let api = || {
+        vec![
+            ("X-Snapfzz-Api-Id", "evm.bls.aggregate".to_string()),
+            ("X-Snapfzz-Api-Version", "1".to_string()),
+        ]
+    };
     // Signed for another body.
-    let sig = internal::sign(SECRET, now_ms(), "POST", "/internal/call", "", b"{}");
-    let tampered = send(
-        "/internal/call",
-        &[
-            ("X-Snapfzz-Api-Id", "evm.bls.aggregate".into()),
-            ("X-Snapfzz-Api-Version", "1".into()),
-            (internal::HEADER, sig),
-        ],
-        body.to_vec(),
-    );
-    assert_eq!(tampered.status, 403);
+    let mut tampered = api();
+    tampered.push((
+        internal::HEADER,
+        sign(SECRET, "/internal/call", &api(), b"{}"),
+    ));
+    assert_eq!(send("/internal/call", &tampered, body.to_vec()).status, 403);
     // Signed with another secret.
-    let wrong = internal::sign("other", now_ms(), "POST", "/internal/call", "", body);
-    let a = send(
-        "/internal/call",
-        &[
-            ("X-Snapfzz-Api-Id", "evm.bls.aggregate".into()),
-            ("X-Snapfzz-Api-Version", "1".into()),
-            (internal::HEADER, wrong),
-        ],
-        body.to_vec(),
-    );
-    assert_eq!(a.status, 403);
+    let mut wrong = api();
+    wrong.push((
+        internal::HEADER,
+        sign("other", "/internal/call", &api(), body),
+    ));
+    assert_eq!(send("/internal/call", &wrong, body.to_vec()).status, 403);
+    // The old signature, without the headers and the nonce, is refused.
+    let mut v1 = api();
+    v1.push((
+        internal::HEADER,
+        internal::sign(SECRET, now_ms(), "POST", "/internal/call", "", body),
+    ));
+    assert_eq!(send("/internal/call", &v1, body.to_vec()).status, 403);
 }
 
 #[test]
@@ -250,7 +272,7 @@ fn job_request(tag: &str, v: &Value, signed: bool) -> Answer {
             .collect(),
     };
     let mut body = encode_head(&head).unwrap();
-    let sig = internal::sign(SECRET, now_ms(), "POST", JOB_RUN_PATH, "", &body[4..]);
+    let sig = sign(SECRET, JOB_RUN_PATH, &[], &body[4..]);
     for (_, t) in &uploads {
         body.extend_from_slice(t.as_bytes());
     }
@@ -375,7 +397,7 @@ fn a_job_run_needs_the_signature_and_a_whole_body() {
         }],
     };
     let mut body = encode_head(&head).unwrap();
-    let sig = internal::sign(SECRET, now_ms(), "POST", JOB_RUN_PATH, "", &body[4..]);
+    let sig = sign(SECRET, JOB_RUN_PATH, &[], &body[4..]);
     body.extend_from_slice(b"short");
     let a = send(JOB_RUN_PATH, &[(internal::HEADER, sig)], body);
     assert!(a.status >= 400, "{}", a.status);
@@ -386,9 +408,20 @@ fn a_signed_route_without_a_fresh_header_is_refused_before_the_body_is_read() {
     for path in ["/internal/call", JOB_RUN_PATH, "/internal/jobs/validate"] {
         // No header, a stale one and one that is not a timestamp.
         let stale = format!("{}.{}", now_ms() - 3_600_000, "00");
+        let stale_v2 = hostsig::sign(
+            SECRET,
+            now_ms() - 3_600_000,
+            &nonce(),
+            "POST",
+            path,
+            "",
+            &[],
+            b"",
+        );
         for headers in [
             vec![],
             vec![(internal::HEADER, stale)],
+            vec![(internal::HEADER, stale_v2)],
             vec![(internal::HEADER, "x.y".to_string())],
         ] {
             let a = send(path, &headers, vec![b'{'; 2048]);
@@ -416,7 +449,7 @@ fn upload_sizes_that_overflow_or_pass_the_cap_are_refused_before_any_allocation(
                 .collect(),
         };
         let body = encode_head(&head).unwrap();
-        let sig = internal::sign(SECRET, now_ms(), "POST", JOB_RUN_PATH, "", &body[4..]);
+        let sig = sign(SECRET, JOB_RUN_PATH, &[], &body[4..]);
         let a = send(JOB_RUN_PATH, &[(internal::HEADER, sig)], body);
         assert_eq!(a.status, 413, "{sizes:?}");
         assert_eq!(json_of(&a)["error"]["code"], "jobs.upload_too_large");

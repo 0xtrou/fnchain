@@ -1,0 +1,16 @@
+{
+  "$comment": "One mailbox, one set of free grants (DEC-072). snapfzz_identity_core::free_grants::canonical_email and the backfill in migrations/0011_email_canonical.sql must both give `canonical` for `email` (lower case with one @, as normalize_email stores it).",
+  "cases": [
+    { "email": "ana@example.com", "canonical": "ana@example.com" },
+    { "email": "ana+news@example.com", "canonical": "ana@example.com" },
+    { "email": "ana+a+b@example.com", "canonical": "ana@example.com" },
+    { "email": "a.na@example.com", "canonical": "a.na@example.com" },
+    { "email": "a.n.a@gmail.com", "canonical": "ana@gmail.com" },
+    { "email": "a.n.a+spin2@gmail.com", "canonical": "ana@gmail.com" },
+    { "email": "ana@googlemail.com", "canonical": "ana@gmail.com" },
+    { "email": "a.na+x.y@googlemail.com", "canonical": "ana@gmail.com" },
+    { "email": "ana@sub.gmail.com", "canonical": "ana@sub.gmail.com" },
+    { "email": "ana@mail.example.co.uk", "canonical": "ana@mail.example.co.uk" },
+    { "email": "+tag@example.com", "canonical": "@example.com" }
+  ]
+}

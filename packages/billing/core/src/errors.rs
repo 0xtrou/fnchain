@@ -94,4 +94,12 @@ snapfzz_shared_core::errors! {
         title: "Spin from the website or the Snapfzz CLI",
         description: "People spin the human pot from a signed-in website session; agents spin the agent pot from the Snapfzz CLI signed in with `snapfzz auth login`. API keys, test keys and other connected apps cannot spin, and a `pot` in the body must match the channel.",
         fix: "Use the website, or run `snapfzz jackpot spin` after `snapfzz auth login`.";
+    JACKPOT_DISPOSABLE_EMAIL = "jackpot.disposable_email", Forbidden, retryable: false, since: "0.1.4",
+        title: "No free spins for a disposable email address",
+        description: "The account's email is at a disposable email provider. It can sign in and buy, but it cannot spin the free jackpot.",
+        fix: "Sign in with a permanent email address to spin.";
+    JACKPOT_SAME_MAILBOX = "jackpot.same_mailbox", Forbidden, retryable: false, since: "0.1.4",
+        title: "This mailbox already spins in another account",
+        description: "An older account has the same mailbox: the same address with a +tag, or for Gmail with other dots. The free jackpot is one account per mailbox.",
+        fix: "Spin from the first account of this mailbox.";
 }

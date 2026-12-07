@@ -13,12 +13,16 @@
 pub mod bench;
 pub mod call;
 pub mod jobs;
+pub mod limits;
 pub mod native;
+pub mod pool;
+pub mod replay;
 pub mod server;
 pub mod stress;
 
 use serde_json::{Value, json};
-use snapfzz_shared_core::internal;
+use snapfzz_shared_core::hostsig::{self, Incoming};
+use snapfzz_shared_core::{ApiError, codes, internal};
 use snapfzz_shared_engine::Engine;
 use std::io::{Cursor, Read};
 
@@ -50,6 +54,10 @@ pub struct Config {
     pub toolchain_origin: String,
     /// Requests handled at once (`HOST_THREADS`).
     pub threads: usize,
+    /// `INTERNAL_ACCEPT_V1=1` also accepts the old signature, which does not cover the headers
+    /// and has no nonce: only for the minutes of a rolling deploy (ADR-047). Off by default.
+    pub accept_v1: bool,
+    pub limits: limits::Limits,
 }
 
 impl Config {
@@ -64,6 +72,8 @@ impl Config {
                 .and_then(|n| n.parse().ok())
                 .unwrap_or(4)
                 .max(1),
+            accept_v1: var("INTERNAL_ACCEPT_V1").as_deref() == Some("1"),
+            limits: limits::Limits::default(),
         }
     }
 }
@@ -90,17 +100,58 @@ impl Request {
     /// not the signature check (the signature covers the body, which is read after this): it only
     /// lets the host refuse a request with no usable header before it spends a thread reading
     /// a body for it.
-    pub fn has_fresh_header(&self) -> bool {
-        self.header(internal::HEADER)
-            .and_then(|h| h.split_once('.').and_then(|(ts, _)| ts.parse::<i64>().ok()))
-            .is_some_and(|ts| (native::now_ms() - ts).abs() <= internal::MAX_SKEW_MS)
+    pub fn has_fresh_header(&self, cfg: &Config) -> bool {
+        let now = native::now_ms();
+        self.header(internal::HEADER).is_some_and(|h| {
+            hostsig::fresh(&h, now)
+                || (cfg.accept_v1
+                    && h.split_once('.')
+                        .and_then(|(ts, _)| ts.parse::<i64>().ok())
+                        .is_some_and(|ts| (now - ts).abs() <= internal::MAX_SKEW_MS))
+        })
     }
 
-    /// Whether `signed_body` carries a valid internal signature for this request.
-    pub fn signed(&self, secret: &str, signed_body: &[u8]) -> bool {
+    /// Check the signature against `signed_body` (ADR-047): the v2 signature over the method,
+    /// path, body and every header the host reads, and a nonce not seen before. Any failure is
+    /// `internal_only`, logged with its reason.
+    pub fn check_signature(&self, cfg: &Config, signed_body: &[u8]) -> Result<(), ApiError> {
+        let now = native::now_ms();
+        let refuse = |reason: String| {
+            log(
+                "signature_refused",
+                json!({ "path": self.path, "reason": reason }),
+            );
+            ApiError::of(&codes::INTERNAL_ONLY)
+        };
+        let req = Incoming {
+            method: &self.method,
+            path: &self.path,
+            query: &self.query,
+            headers: &self.headers,
+        };
+        match hostsig::verify(&cfg.secret, now, &req, signed_body) {
+            Ok(parts) => {
+                match replay::shared().record(parts.nonce, parts.ts, now, replay::MAX_NONCES) {
+                    replay::Seen::First => Ok(()),
+                    replay::Seen::Again => Err(refuse("replayed".into())),
+                    replay::Seen::Full => Err(refuse("nonce_set_full".into())),
+                }
+            }
+            Err(hostsig::Refused::Malformed)
+                if cfg.accept_v1 && self.signed_v1(cfg, signed_body) =>
+            {
+                log("legacy_signature", json!({ "path": self.path }));
+                Ok(())
+            }
+            Err(e) => Err(refuse(e.reason())),
+        }
+    }
+
+    /// The old signature (method, path, query, body; no headers, no nonce).
+    fn signed_v1(&self, cfg: &Config, signed_body: &[u8]) -> bool {
         self.header(internal::HEADER).is_some_and(|sig| {
             internal::verify(
-                secret,
+                &cfg.secret,
                 native::now_ms(),
                 &self.method,
                 &self.path,

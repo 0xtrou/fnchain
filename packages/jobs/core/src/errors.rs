@@ -53,6 +53,10 @@ snapfzz_shared_core::errors! {
         title: "The job waited too long",
         description: "The job stayed in the queue longer than its credits could be held (2 hours), so they were released and the job did not run. It cost no credits.",
         fix: "Run the job again.";
+    RUN_TIMEOUT = "jobs.run_timeout", JobFailed, retryable: false, since: "0.1.4",
+        title: "The job ran too long",
+        description: "A job may compute for at most 15 minutes. This one was stopped and cost no credits.",
+        fix: "Split the input into smaller jobs.";
     QUEUE_UNAVAILABLE = "jobs.queue_unavailable", UpstreamUnavailable, retryable: true, since: "0.1.0",
         title: "The job could not be queued",
         description: "The queue did not accept the job. It was not charged.",

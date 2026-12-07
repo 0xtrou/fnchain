@@ -86,6 +86,8 @@ export function createJackpotMock(
             channel: "web",
             pot: "human",
             email_verified: true,
+            free_grants: true,
+            free_grants_block: null,
             spins_left_today: a.spins_left_today,
             next_spin_at: a.next_spin_at === null ? null : new Date(a.next_spin_at).toISOString(),
             wins: mine.filter((m) => Date.parse(m.expires_at) > now).map(({ at: _at, ...w }) => w),

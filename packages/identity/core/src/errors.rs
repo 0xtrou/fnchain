@@ -125,6 +125,14 @@ snapfzz_shared_core::errors! {
         title: "Security check could not be verified",
         description: "Cloudflare did not answer the check in time or answered with an error. The request is refused, never let through.",
         fix: "Try again in a moment with a fresh check.";
+    DISPOSABLE_EMAIL = "identity.disposable_email", Forbidden, retryable: false, since: "0.1.4",
+        title: "No free test credits for a disposable email address",
+        description: "The account's email is at a disposable email provider. It can sign in, buy a plan or top-up and use live keys, but it gets no free test credits, so it cannot create test keys.",
+        fix: "Create a live key, or sign in with a permanent email address.";
+    SAME_MAILBOX = "identity.same_mailbox", Forbidden, retryable: false, since: "0.1.4",
+        title: "Free test credits are used by another account",
+        description: "An older account has the same mailbox: the same address with a +tag, or for Gmail with other dots. Free test credits go to one account per mailbox. This account can still buy and use live keys.",
+        fix: "Create a live key, or use test keys in the first account of this mailbox.";
 }
 
 /// Most active keys per account.

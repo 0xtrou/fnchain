@@ -78,6 +78,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.session_required`](identity.session_required.md) | `forbidden` | 403 | no | Sign in on the website for this |
 | [`identity.turnstile_failed`](identity.turnstile_failed.md) | `invalid_input` | 400 | no | Security check failed |
 | [`identity.turnstile_unavailable`](identity.turnstile_unavailable.md) | `upstream_unavailable` | 503 | yes | Security check could not be verified |
+| [`identity.disposable_email`](identity.disposable_email.md) | `forbidden` | 403 | no | No free test credits for a disposable email address |
+| [`identity.same_mailbox`](identity.same_mailbox.md) | `forbidden` | 403 | no | Free test credits are used by another account |
 | [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
 | [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |
@@ -101,6 +103,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`jackpot.email_not_verified`](jackpot.email_not_verified.md) | `forbidden` | 403 | no | Verify your email to spin |
 | [`jackpot.ip_limit`](jackpot.ip_limit.md) | `rate_limited` | 429 | yes | Too many spins from this network today |
 | [`jackpot.wrong_channel`](jackpot.wrong_channel.md) | `forbidden` | 403 | no | Spin from the website or the Snapfzz CLI |
+| [`jackpot.disposable_email`](jackpot.disposable_email.md) | `forbidden` | 403 | no | No free spins for a disposable email address |
+| [`jackpot.same_mailbox`](jackpot.same_mailbox.md) | `forbidden` | 403 | no | This mailbox already spins in another account |
 | [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
 | [`usage.invalid_filter`](usage.invalid_filter.md) | `invalid_input` | 400 | no | Log filter is not valid |
 | [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |
@@ -192,6 +196,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`jobs.too_many_active`](jobs.too_many_active.md) | `rate_limited` | 429 | yes | Too many jobs are waiting or running |
 | [`jobs.attempts_exhausted`](jobs.attempts_exhausted.md) | `job_failed` | 500 | yes | The job did not finish after 3 attempts |
 | [`jobs.hold_expired`](jobs.hold_expired.md) | `job_failed` | 500 | yes | The job waited too long |
+| [`jobs.run_timeout`](jobs.run_timeout.md) | `job_failed` | 500 | no | The job ran too long |
 | [`jobs.queue_unavailable`](jobs.queue_unavailable.md) | `upstream_unavailable` | 503 | yes | The job could not be queued |
 | [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
 | [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |

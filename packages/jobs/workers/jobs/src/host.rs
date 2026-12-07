@@ -14,10 +14,10 @@ use snapfzz_shared_core::enginewire::{
     Frame, FrameReader, JOB_RUN_PATH, JOB_VALIDATE_PATH, RunHead, STREAM_TYPE, UploadRef,
     encode_head,
 };
-use snapfzz_shared_core::{ApiError, ErrorDef, codes, internal};
+use snapfzz_shared_core::{ApiError, ErrorDef, codes};
 use snapfzz_shared_edge::{self as edge, host};
 use snapfzz_shared_engine::{Api, JobIo, JobPlan, Output};
-use worker::{Env, Fetch, Headers, Method, Request, RequestInit, Response};
+use worker::{Env, Fetch, Method, Request, RequestInit, Response};
 
 type Bytes = Result<Vec<u8>, worker::Error>;
 
@@ -87,22 +87,15 @@ async fn request(
     let secret = edge::secret(env, "INTERNAL_SECRET")?;
     let encoded = encode_head(head)?;
     // The signature covers the head (without its length prefix), not the uploads that follow.
-    let sig = internal::sign(
+    let headers = host::signed_headers(
         &secret,
-        edge::now_ms(),
-        "POST",
         JOB_RUN_PATH,
-        "",
+        &[
+            ("content-type", "application/octet-stream"),
+            ("X-Request-Id", request_id),
+        ],
         &encoded[4..],
-    );
-    let headers = Headers::new();
-    for (k, v) in [
-        (internal::HEADER, sig.as_str()),
-        ("content-type", "application/octet-stream"),
-        ("X-Request-Id", request_id),
-    ] {
-        headers.set(k, v).map_err(edge::internal("header"))?;
-    }
+    )?;
     let body = Response::from_stream(body_stream(encoded, streams))
         .map_err(edge::internal("request body"))?;
     let web: worker::web_sys::Response = body.into();
@@ -185,24 +178,18 @@ pub async fn validate(
     host::check_origin(origin)?;
     let secret = edge::secret(env, "INTERNAL_SECRET")?;
     let body = input.to_string().into_bytes();
-    let sig = internal::sign(
+    let major = major.to_string();
+    let headers = host::signed_headers(
         &secret,
-        edge::now_ms(),
-        "POST",
         JOB_VALIDATE_PATH,
-        "",
+        &[
+            ("content-type", "application/json"),
+            ("X-Snapfzz-Api-Id", api_id),
+            ("X-Snapfzz-Api-Version", major.as_str()),
+            ("X-Request-Id", request_id),
+        ],
         &body,
-    );
-    let headers = Headers::new();
-    for (k, v) in [
-        (internal::HEADER, sig.as_str()),
-        ("content-type", "application/json"),
-        ("X-Snapfzz-Api-Id", api_id),
-        ("X-Snapfzz-Api-Version", &major.to_string()),
-        ("X-Request-Id", request_id),
-    ] {
-        headers.set(k, v).map_err(edge::internal("header"))?;
-    }
+    )?;
     let mut init = RequestInit::new();
     init.with_method(Method::Post)
         .with_headers(headers)
