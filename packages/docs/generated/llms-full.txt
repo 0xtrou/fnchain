@@ -2,7 +2,7 @@
 
 > Functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. 34 live APIs and 4 free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.
 
-Version 0.1.5, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.
+Version 0.1.6, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.
 
 What Snapfzz is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).
 

@@ -1,6 +1,6 @@
 # `evm.source.compile_output_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Compiler output is too large.**
 

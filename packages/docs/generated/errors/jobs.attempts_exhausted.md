@@ -1,6 +1,6 @@
 # `jobs.attempts_exhausted`
 
-<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The job did not finish after 3 attempts.**
 

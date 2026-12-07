@@ -2,6 +2,16 @@
 
 One version for the whole Snapfzz app: the Workers, the web app, the console addons and `@snapfzz/cli` (DEC-057, ADR-039). Written by `scripts/release.ts` from the conventional commits since the last `v*` tag.
 
+## 0.1.6 (2026-12-07)
+
+### Features
+
+- **repo**: release --patch and bun.lock in the release commit (#27) (521ccfc)
+
+### Other changes
+
+- remove the in-house status probe, uptime on uptimerobot (#26) (0215d01)
+
 ## 0.1.5 (2026-12-07)
 
 ### Features
