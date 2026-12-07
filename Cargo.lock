@@ -3978,7 +3978,7 @@ checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
 
 [[package]]
 name = "snapfzz-agents-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "hex",
  "serde",
@@ -3989,7 +3989,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-agents-mcp"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4003,7 +4003,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-billing-account"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4016,7 +4016,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-billing-billing"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -4036,7 +4036,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-billing-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -4049,7 +4049,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-docs"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde_json",
  "snapfzz-agents-core",
@@ -4068,7 +4068,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-engine-host"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "hex",
@@ -4088,7 +4088,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-evm-chain"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "snapfzz-evm-core",
  "snapfzz-shared-edge",
@@ -4097,7 +4097,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-evm-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "alloy-consensus",
  "alloy-dyn-abi",
@@ -4124,7 +4124,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-evm-toolchain"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "hex",
  "serde",
@@ -4136,7 +4136,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-feedback-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4145,7 +4145,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-feedback-feedback"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4158,7 +4158,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-gateway-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4167,7 +4167,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-gateway-gateway"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "serde",
@@ -4183,7 +4183,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-identity-auth"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4196,7 +4196,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-identity-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -4213,7 +4213,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-jobs-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4223,7 +4223,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-jobs-jobs"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "hex",
@@ -4242,7 +4242,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-security-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "hex",
  "serde",
@@ -4253,7 +4253,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-security-edge"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "hex",
@@ -4266,7 +4266,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-security-security"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4278,7 +4278,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-shared-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -4292,7 +4292,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-shared-edge"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "getrandom 0.3.4",
@@ -4305,7 +4305,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-shared-engine"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "hex",
@@ -4319,7 +4319,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-shared-render"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -4334,7 +4334,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-solana-chain"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "snapfzz-shared-edge",
  "snapfzz-solana-core",
@@ -4343,7 +4343,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-solana-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -4359,7 +4359,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-status-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "serde",
  "serde_json",
@@ -4368,7 +4368,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-status-probe"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "serde",
@@ -4383,7 +4383,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-usage-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "hex",
@@ -4395,7 +4395,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-usage-indexer"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "serde",
@@ -4408,7 +4408,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-usage-read"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "futures",
  "serde",
@@ -4423,7 +4423,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-util-core"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "base64 0.22.1",
  "futures",
@@ -4440,7 +4440,7 @@ dependencies = [
 
 [[package]]
 name = "snapfzz-util-render"
-version = "0.1.3"
+version = "0.1.4"
 dependencies = [
  "snapfzz-shared-edge",
  "snapfzz-util-core",
