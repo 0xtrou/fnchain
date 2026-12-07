@@ -22,6 +22,10 @@
       "name": "@snapfzz-api/catalog",
       "version": "0.1.4",
     },
+    "packages/contracts": {
+      "name": "@snapfzz-api/contracts",
+      "version": "0.1.4",
+    },
     "packages/cli": {
       "name": "@snapfzz/cli",
       "version": "0.1.4",
@@ -734,6 +738,8 @@
     "@snapfzz-api/admin": ["@snapfzz-api/admin@workspace:packages/admin"],
 
     "@snapfzz-api/catalog": ["@snapfzz-api/catalog@workspace:packages/catalog"],
+
+    "@snapfzz-api/contracts": ["@snapfzz-api/contracts@workspace:packages/contracts"],
 
     "@snapfzz-api/design-system": ["@snapfzz-api/design-system@workspace:packages/design-system"],
 

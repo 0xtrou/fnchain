@@ -10,18 +10,12 @@ use alloy_primitives::{Address, U256};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
+use snapfzz_contracts::{Contract, evm};
 use snapfzz_shared_core::{ApiError, ApiResult};
 use snapfzz_shared_engine::{Api, Ctx};
 
 /// Longest data accepted, in bytes. Larger than any real transaction.
 const MAX_DATA: usize = 131_072;
-
-/// OP-stack GasPriceOracle predeploy, the same address on every OP-stack chain.
-const OP_ORACLE: &str = "0x420000000000000000000000000000000000000F";
-/// Scroll L1GasPriceOracle predeploy.
-const SCROLL_ORACLE: &str = "0x5300000000000000000000000000000000000002";
-/// Arbitrum NodeInterface (a virtual contract the node answers for).
-const ARB_NODE_INTERFACE: &str = "0x00000000000000000000000000000000000000C8";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Stack {
@@ -31,13 +25,30 @@ enum Stack {
 }
 
 impl Stack {
-    fn of(network: &str) -> Option<Stack> {
-        match network {
-            "evm:10" | "evm:8453" | "evm:81457" | "evm:84532" => Some(Stack::Op),
-            "evm:534352" => Some(Stack::Scroll),
-            "evm:42161" | "evm:421614" => Some(Stack::Arbitrum),
-            _ => None,
+    /// The contract that prices L1 data on this stack (packages/contracts/evm): the
+    /// OP-stack GasPriceOracle predeploy, Scroll's L1GasPriceOracle predeploy, or
+    /// Arbitrum's NodeInterface (a virtual contract the node answers for).
+    fn oracle(self) -> &'static Contract {
+        match self {
+            Stack::Op => &evm::OP_GAS_PRICE_ORACLE,
+            Stack::Scroll => &evm::SCROLL_L1_GAS_PRICE_ORACLE,
+            Stack::Arbitrum => &evm::ARBITRUM_NODE_INTERFACE,
         }
+    }
+    /// The stack whose oracle lists the chain in packages/contracts.
+    fn of(network: &str) -> Option<Stack> {
+        let chain = network.strip_prefix("evm:")?;
+        [Stack::Op, Stack::Scroll, Stack::Arbitrum]
+            .into_iter()
+            .find(|s| s.oracle().lists_chain(chain))
+    }
+    /// The oracle's address on `network`, EIP-55.
+    fn oracle_address(self, network: &str) -> ApiResult<String> {
+        network
+            .strip_prefix("evm:")
+            .and_then(|chain| self.oracle().address(chain))
+            .map(|a| abi::checksum(&a))
+            .ok_or_else(|| ApiError::internal(format!("No oracle address for {network}.")))
     }
     fn name(self) -> &'static str {
         match self {
@@ -114,10 +125,10 @@ async fn eth_call(ctx: &Ctx, network: &str, to: &str, call: Vec<u8>) -> ApiResul
     node::data("eth_call", &v)
 }
 
-async fn l1_fee_oracle(ctx: &Ctx, network: &str, oracle: &str, tx: &[u8]) -> ApiResult<U256> {
-    let f = abi::function_from_signature("oracle", "getL1Fee(bytes)")?;
+async fn l1_fee_oracle(ctx: &Ctx, network: &str, stack: Stack, tx: &[u8]) -> ApiResult<U256> {
+    let f = abi::contract_function(stack.oracle(), "getL1Fee(bytes)")?;
     let call = abi::encode_call(&f, &[json!(util::hex0x(tx))], "args")?;
-    let out = eth_call(ctx, network, oracle, call).await?;
+    let out = eth_call(ctx, network, &stack.oracle_address(network)?, call).await?;
     node::word("eth_call", &out, 0)
 }
 
@@ -128,14 +139,15 @@ async fn arbitrum_l1(
     to: Option<&Address>,
     data: &[u8],
 ) -> ApiResult<(U256, U256)> {
-    let f = abi::function_from_signature(
-        "node_interface",
+    let f = abi::contract_function(
+        Stack::Arbitrum.oracle(),
         "gasEstimateL1Component(address,bool,bytes)",
     )?;
     let target = to.map_or_else(|| abi::checksum(&Address::ZERO), abi::checksum);
     let args = [json!(target), json!(to.is_none()), json!(util::hex0x(data))];
     let call = abi::encode_call(&f, &args, "args")?;
-    let out = eth_call(ctx, network, ARB_NODE_INTERFACE, call).await?;
+    let oracle = Stack::Arbitrum.oracle_address(network)?;
+    let out = eth_call(ctx, network, &oracle, call).await?;
     Ok((
         node::word("eth_call", &out, 0)?,
         node::word("eth_call", &out, 1)?,
@@ -194,8 +206,7 @@ pub async fn l2(input: FeeInput, ctx: Ctx) -> ApiResult<FeeOutput> {
     let net = input.network.as_str();
 
     let (l1_fee, l1_units) = match stack {
-        Stack::Op => (l1_fee_oracle(&ctx, net, OP_ORACLE, &tx).await?, None),
-        Stack::Scroll => (l1_fee_oracle(&ctx, net, SCROLL_ORACLE, &tx).await?, None),
+        Stack::Op | Stack::Scroll => (l1_fee_oracle(&ctx, net, stack, &tx).await?, None),
         Stack::Arbitrum => {
             let (units, base) = arbitrum_l1(&ctx, net, to.as_ref(), &data).await?;
             (units.saturating_mul(base), Some(units))
@@ -299,6 +310,19 @@ mod tests {
                     | "evm:421614"
             );
             assert_eq!(Stack::of(n).is_some(), known, "{n}");
+        }
+    }
+
+    #[test]
+    fn oracle_addresses_are_the_ones_called_before_the_contracts_package() {
+        for (n, want) in [
+            ("evm:10", "0x420000000000000000000000000000000000000F"),
+            ("evm:81457", "0x420000000000000000000000000000000000000F"),
+            ("evm:534352", "0x5300000000000000000000000000000000000002"),
+            ("evm:421614", "0x00000000000000000000000000000000000000C8"),
+        ] {
+            let s = Stack::of(n).expect("stack");
+            assert_eq!(s.oracle_address(n).expect("address"), want, "{n}");
         }
     }
 }

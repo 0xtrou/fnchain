@@ -12,6 +12,8 @@
     "catalog:build": "bun run --filter @snapfzz-api/catalog build",
     "catalog:check": "bun run --filter @snapfzz-api/catalog check",
     "config:check": "bun run --filter @snapfzz-api/pricing check",
+    "contracts:build": "bun run --filter @snapfzz-api/contracts build",
+    "contracts:check": "bun run --filter @snapfzz-api/contracts check",
     "identity:disposable": "bun packages/identity/scripts/disposable-domains.ts",
     "docs:build": "cargo run -q -p snapfzz-docs -- build && bun packages/cli/scripts/docs.ts",
     "docs:check": "cargo run -q -p snapfzz-docs -- check && bun packages/cli/scripts/docs.ts --check",

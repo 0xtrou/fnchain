@@ -1,5 +1,5 @@
 //! On-chain checks for the container EVM APIs, on contracts we wrote
-//! (`packages/evm/testdata/contracts`): compile them with the pinned compilers,
+//! (`packages/contracts/evm/fixtures/contracts`): compile them with the pinned compilers,
 //! deploy them on a local anvil chain, and run `evm.source.compile`, `evm.source.verify`,
 //! `evm.bytecode.decompile` and `evm.storage.diff` against what is on that chain.
 //!
@@ -35,7 +35,9 @@ fn repo() -> PathBuf {
 }
 
 fn contract(name: &str) -> String {
-    let p = repo().join("packages/evm/testdata/contracts").join(name);
+    let p = repo()
+        .join("packages/contracts/evm/fixtures/contracts")
+        .join(name);
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 

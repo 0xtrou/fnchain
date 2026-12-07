@@ -10,6 +10,7 @@ rust-version.workspace = true
 [dependencies]
 snapfzz-shared-core.workspace = true
 snapfzz-shared-engine.workspace = true
+snapfzz-contracts.workspace = true
 futures.workspace = true
 serde.workspace = true
 serde_json.workspace = true

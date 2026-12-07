@@ -15,6 +15,8 @@ Marking an API: set `"host": "vps"` on its version in `packages/catalog/apis.jso
 
 Tests: `cargo test -p snapfzz-engine-host` starts the host on a loopback port and checks every delegated API against its golden vectors over HTTP, the job streams (with an upload and a 20,000-row job), and the signature checks.
 
+Build on the VPS: the source archive holds the root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` and every package except `web`, `cli`, `sdk-ts`, `design-system` and `admin`. It must include `packages/contracts`: `snapfzz-contracts` reads its ABIs and addresses at build time ([ADR-051](../../governance/adrs/ADR-051-contracts-abis-and-idls-in-packages-contracts.md)), and the build fails without it.
+
 Run locally: `INTERNAL_SECRET=dev LISTEN=127.0.0.1:8082 cargo run --release -p snapfzz-engine-host`, then `ENGINE_HOST_ORIGIN=http://127.0.0.1:8082` (a loopback `http` origin is allowed) in the Worker's `.dev.vars`.
 
 ## Engines and job checks

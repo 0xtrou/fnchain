@@ -1,0 +1,20 @@
+{
+  "id": "safe-multisend",
+  "name": "MultiSend",
+  "kind": "contract",
+  "standard": null,
+  "version": "1.4.1",
+  "addresses": {
+    "50104": "0x309D0B190FeCCa8e1D5D8309a16F7e3CB133E885",
+    "531050104": "0x309D0B190FeCCa8e1D5D8309a16F7e3CB133E885",
+    "*": "0x38869bf66a61cF6bDB996A6aE40D5853Fd43B526"
+  },
+  "addresses_from": "src/assets/v1.4.1/multi_send.json in @safe-global/safe-deployments 1.37.68 (npm); \"*\" is the canonical deployment, other keys are chains with only another deployment",
+  "abi_from": "src/assets/v1.4.1/multi_send.json in @safe-global/safe-deployments 1.37.68 (npm)",
+  "source_url": "https://github.com/safe-global/safe-smart-account/blob/v1.4.1/contracts/libraries/MultiSend.sol",
+  "licence": "LGPL-3.0-only (contract); deployment data MIT",
+  "used_by": [
+    "evm.tx.batch"
+  ],
+  "notes": "A Safe calls multiSend by delegatecall, so evm.tx.batch returns only the calldata, not this address."
+}

@@ -1,5 +1,5 @@
 //! On-chain checks of the queued EVM APIs against contracts we wrote
-//! (`packages/evm/testdata/contracts`), on a local anvil chain:
+//! (`packages/contracts/evm/fixtures/contracts`), on a local anvil chain:
 //!
 //! - `evm.logs.export` reads the logs of `LogsEmitter` and must give back exactly
 //!   what was sent;
@@ -132,7 +132,7 @@ struct Artifact {
 
 fn artifact(name: &str) -> Artifact {
     let path = format!(
-        "{}/../testdata/artifacts/{name}.json",
+        "{}/../../contracts/evm/fixtures/artifacts/{name}.json",
         env!("CARGO_MANIFEST_DIR")
     );
     let v: Value =

@@ -1,0 +1,74 @@
+{
+  "id": "uniswap-v4-hooks",
+  "name": "Hooks",
+  "kind": "library",
+  "standard": null,
+  "version": "1.0.2",
+  "addresses": {},
+  "addresses_from": null,
+  "abi_from": null,
+  "source_url": "https://github.com/Uniswap/v4-core/blob/main/src/libraries/Hooks.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.uniswap-v4.hook-salt"
+  ],
+  "notes": "source/Hooks.sol is src/libraries/Hooks.sol of @uniswap/v4-core 1.0.2 (npm). The permission flags (Permissions field names and the bit of each *_FLAG constant) are read from it.",
+  "permission_flags": [
+    {
+      "name": "beforeInitialize",
+      "bit": 13
+    },
+    {
+      "name": "afterInitialize",
+      "bit": 12
+    },
+    {
+      "name": "beforeAddLiquidity",
+      "bit": 11
+    },
+    {
+      "name": "afterAddLiquidity",
+      "bit": 10
+    },
+    {
+      "name": "beforeRemoveLiquidity",
+      "bit": 9
+    },
+    {
+      "name": "afterRemoveLiquidity",
+      "bit": 8
+    },
+    {
+      "name": "beforeSwap",
+      "bit": 7
+    },
+    {
+      "name": "afterSwap",
+      "bit": 6
+    },
+    {
+      "name": "beforeDonate",
+      "bit": 5
+    },
+    {
+      "name": "afterDonate",
+      "bit": 4
+    },
+    {
+      "name": "beforeSwapReturnDelta",
+      "bit": 3
+    },
+    {
+      "name": "afterSwapReturnDelta",
+      "bit": 2
+    },
+    {
+      "name": "afterAddLiquidityReturnDelta",
+      "bit": 1
+    },
+    {
+      "name": "afterRemoveLiquidityReturnDelta",
+      "bit": 0
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "erc1822",
+  "name": "IERC1822Proxiable",
+  "kind": "interface",
+  "standard": "ERC-1822",
+  "version": "5.6.1",
+  "addresses": {},
+  "addresses_from": null,
+  "abi_from": "build/contracts/IERC1822Proxiable.json in @openzeppelin/contracts 5.6.1 (npm)",
+  "source_url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.6.1/contracts/interfaces/draft-IERC1822.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.bytecode.decompile"
+  ]
+}

@@ -62,6 +62,7 @@ pdf-writer = "0.12"
 snapfzz-shared-render = { path = "packages/shared/render" }
 snapfzz-util-core = { path = "packages/util/core" }
 snapfzz-solana-core = { path = "packages/solana/core" }
+snapfzz-contracts = { path = "packages/contracts/core" }
 
 [profile.release]
 lto = true

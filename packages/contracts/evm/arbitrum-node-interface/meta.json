@@ -1,0 +1,18 @@
+{
+  "id": "arbitrum-node-interface",
+  "name": "NodeInterface",
+  "kind": "predeploy",
+  "standard": null,
+  "version": "3.2.0",
+  "addresses": {
+    "42161": "0x00000000000000000000000000000000000000C8",
+    "421614": "0x00000000000000000000000000000000000000C8"
+  },
+  "addresses_from": "Arbitrum NodeInterface, https://docs.arbitrum.io/build-decentralized-apps/nodeinterface/overview (a virtual contract the node answers for)",
+  "abi_from": "build/contracts/src/node-interface/NodeInterface.sol/NodeInterface.json in @arbitrum/nitro-contracts 3.2.0 (npm)",
+  "source_url": "https://github.com/OffchainLabs/nitro-contracts/blob/v3.2.0/src/node-interface/NodeInterface.sol",
+  "licence": "BUSL-1.1 (source); the ABI is the published interface",
+  "used_by": [
+    "evm.fee.l2"
+  ]
+}

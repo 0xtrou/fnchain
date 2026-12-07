@@ -19,23 +19,8 @@ pub const MAX_ITERATIONS: u64 = 200_000;
 /// per-call cost that grows with the input, so this bounds it.
 pub const MAX_INIT_CODE_BYTES: usize = 49_152;
 
-/// Hook permission names and bits, as in `Hooks.sol`.
-pub const FLAGS: [(&str, u16); 14] = [
-    ("beforeInitialize", 1 << 13),
-    ("afterInitialize", 1 << 12),
-    ("beforeAddLiquidity", 1 << 11),
-    ("afterAddLiquidity", 1 << 10),
-    ("beforeRemoveLiquidity", 1 << 9),
-    ("afterRemoveLiquidity", 1 << 8),
-    ("beforeSwap", 1 << 7),
-    ("afterSwap", 1 << 6),
-    ("beforeDonate", 1 << 5),
-    ("afterDonate", 1 << 4),
-    ("beforeSwapReturnDelta", 1 << 3),
-    ("afterSwapReturnDelta", 1 << 2),
-    ("afterAddLiquidityReturnDelta", 1 << 1),
-    ("afterRemoveLiquidityReturnDelta", 1),
-];
+/// Hook permission names and bits, as in `Hooks.sol` (packages/contracts/evm/uniswap-v4-hooks).
+pub const FLAGS: [(&str, u16); 14] = snapfzz_contracts::evm::UNISWAP_V4_HOOKS_PERMISSION_FLAGS;
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

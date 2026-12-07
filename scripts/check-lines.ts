@@ -13,6 +13,7 @@ const EXEMPT: { pattern: RegExp; reason: string }[] = [
   { pattern: /^packages\/docs\/generated\//, reason: 'generated from code by snapfzz-docs, never edited' },
   { pattern: /(^|\/)[^/]+\.lock\.json$/, reason: 'lock file written by a tool (versions.lock.json, commands.lock.json); grows with every API or command (founder, 2026-12-06)' },
   { pattern: /^packages\/catalog\/apis\.json$/, reason: 'catalog data, one entry per API (ADR-010)' },
+  { pattern: /^packages\/contracts\/[a-z]+\/[^/]+\/(abi|idl)\.json$/, reason: 'official ABI or IDL copied from its published source, never hand-written (ADR-051)' },
 ];
 
 const git = (args: string[]): string => {

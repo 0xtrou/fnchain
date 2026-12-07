@@ -38,7 +38,7 @@ The network list is `packages/shared/core/src/networks.rs`; a network that is no
 
 ## On-chain tests
 
-`packages/evm/testdata/contracts` holds the Solidity test contracts we wrote: an EIP-1271 wallet, ERC-4337 EntryPoint v0.6 and v0.7 test doubles, an OP-stack and Scroll fee oracle, an Arbitrum NodeInterface, and a contract with known storage. `packages/evm/core/tests/onchain/` builds them with `forge`, puts them on a local `anvil` chain (chain id 1), runs `evm.sig.verify` (EIP-1271), `evm.fee.l2`, `evm.proof.verify`, `evm.abi.openapi` and `evm.aa.userop` through a node port that talks to that chain, and checks each answer against the chain itself (the contract's own `getUserOpHash`, the proofs the node produces, the oracle's own fee). No third-party contract and no public RPC is used.
+`packages/contracts/evm/fixtures/contracts` holds the Solidity test contracts we wrote: an EIP-1271 wallet, ERC-4337 EntryPoint v0.6 and v0.7 test doubles, an OP-stack and Scroll fee oracle, an Arbitrum NodeInterface, and a contract with known storage. `packages/evm/core/tests/onchain/` builds them with `forge`, puts them on a local `anvil` chain (chain id 1), runs `evm.sig.verify` (EIP-1271), `evm.fee.l2`, `evm.proof.verify`, `evm.abi.openapi` and `evm.aa.userop` through a node port that talks to that chain, and checks each answer against the chain itself (the contract's own `getUserOpHash`, the proofs the node produces, the oracle's own fee). No third-party contract and no public RPC is used.
 
 ```bash
 # Foundry (anvil + forge): https://getfoundry.sh

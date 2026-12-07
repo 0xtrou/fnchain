@@ -2,7 +2,7 @@
 // artifacts/<Name>.json ({ abi, bytecode }), which the on-chain tests deploy to a
 // local anvil chain. The artifacts are committed, so the tests need only `anvil`.
 //
-//   bun packages/evm/testdata/build-jobs-contracts.ts
+//   bun packages/contracts/evm/fixtures/build-jobs-contracts.ts
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
