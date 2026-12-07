@@ -81,7 +81,7 @@ export function BlogCarousel({ posts }: { posts: CardPost[] }) {
       <div className="bhero-track" ref={track} onScroll={onScroll} aria-live={playing ? "off" : "polite"}>
         {posts.map((p, i) => (
           <div key={p.slug} className="bhero-slide" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
-            <PostCover slug={p.slug} category={p.category} size="hero" />
+            <PostCover slug={p.slug} title={p.title} category={p.category} size="hero" priority={i === 0} />
             <div className="bhero-copy">
               <span className="bkicker">{p.category}{i === 0 ? " · Latest" : ""}</span>
               <h2 className="bhero-title">

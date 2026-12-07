@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Inline } from "@/components/Inline";
 import { JsonLd } from "@/components/JsonLd";
 import { PostCard } from "@/components/blog/PostCard";
+import { PostCover } from "@/components/blog/PostCover";
 import { Rail } from "@/components/blog/Rail";
 import { blocksOf, postBySlug, postDate, posts, readingMinutes, wordCount } from "@/lib/blog";
 import { cardOf } from "@/lib/blog/card";
@@ -116,6 +117,9 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
         <h1 className="h1">{post.title}</h1>
         <p className="summary"><Inline text={post.summary} /></p>
       </header>
+      <figure className="article-cover">
+        <PostCover slug={post.slug} title={post.title} category={post.category} size="hero" priority />
+      </figure>
       <div className="article-body">
         {toc.length > 2 && (
           <nav aria-label="On this page" className="toc">

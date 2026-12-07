@@ -16,7 +16,7 @@ export function PostCard({ p, headingLevel = 3 }: { p: CardPost; headingLevel?: 
   const H = `h${headingLevel}` as "h2" | "h3";
   return (
     <article className="bcard">
-      <PostCover slug={p.slug} category={p.category} />
+      <PostCover slug={p.slug} title={p.title} category={p.category} />
       <div className="bcard-body">
         <span className="bkicker">{p.category}</span>
         <H className="bcard-title">
