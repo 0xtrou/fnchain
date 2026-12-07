@@ -34,8 +34,8 @@ const TOPUP = 1_000;
 const TX = '0x02f8b001078459682f008506fc23ac0082fde894a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4880b844a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e8c080a0494b0c0692c06f6b5cf7110f6b0dbe9b9c92677b9b47dc1bf5dd84df5b5713c5a0594c74aba079c68cf42a60541fd3eac9992e0f0d66e051881968c7824353c43c';
 
 type Reply = { status: number; json: any; text: string };
-async function http(base: string, path: string, o: { token?: string; body?: unknown } = {}): Promise<Reply> {
-  const headers: Record<string, string> = { Accept: 'application/json' };
+async function http(base: string, path: string, o: { token?: string; body?: unknown; headers?: Record<string, string> } = {}): Promise<Reply> {
+  const headers: Record<string, string> = { Accept: 'application/json', ...o.headers };
   if (o.token) headers.Authorization = `Bearer ${o.token}`;
   if (o.body !== undefined) headers['Content-Type'] = 'application/json';
   const res = await fetch(`${base}${path}`, { method: o.body === undefined ? 'GET' : 'POST', headers, body: o.body === undefined ? undefined : JSON.stringify(o.body) });
@@ -64,9 +64,11 @@ type Account = { session: string; key: string };
 /** Polar refuses addresses on domains without mail, so accounts use a disposable inbox domain. */
 async function newAccount(): Promise<Account> {
   const email = `snapfzz-e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mailinator.com`;
-  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app' } });
+  const browser = randomBytes(32).toString('hex');
+  const ip = `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
+  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': ip } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
-  const session = (await http(url('identity'), '/v1/auth/verify', { body: { token } })).json.session_token as string;
+  const session = (await http(url('identity'), '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': ip } })).json.session_token as string;
   const key = (await http(url('identity'), '/v1/keys', { token: session, body: { name: 'payments e2e', mode: 'live' } })).json.secret as string;
   return { session, key };
 }

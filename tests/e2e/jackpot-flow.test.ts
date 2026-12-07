@@ -2,6 +2,8 @@
 // identity and billing). Steps are skipped when a Worker is not running.
 import { describe, expect, test } from 'bun:test';
 import { createHash, randomBytes } from 'node:crypto';
+/** The sign-in burst limit is per address (ADR-033): each test account signs in from its own. */
+const rip = () => `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
 
 const PORTS = { identity: 8788, billing: 8789 } as const;
 type Name = keyof typeof PORTS;
@@ -39,9 +41,9 @@ const b64url = (b: Buffer) => b.toString('base64url');
 async function signIn(): Promise<string> {
   const email = `jackpot-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   const browser = b64url(randomBytes(32));
-  const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/jackpot', browser } });
+  const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/jackpot', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
-  const v = await http('identity', '/v1/auth/verify', { body: { token, browser } });
+  const v = await http('identity', '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': rip() } });
   return v.json.session_token as string;
 }
 

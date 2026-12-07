@@ -8,6 +8,8 @@ import { randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'bun:test';
+/** The sign-in burst limit is per address (ADR-033): each test account signs in from its own. */
+const rip = () => `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
 
 const ROOT = resolve(import.meta.dir, '../..');
 const PORTS = { gateway: 8787, identity: 8788, billing: 8789, jobs: 8796 } as const;
@@ -62,9 +64,9 @@ type Account = { session: string; liveKey: string };
 async function account(plan: 'pro' | 'max'): Promise<Account> {
   const email = `jobs-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   const browser = randomBytes(32).toString('hex');
-  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
+  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
-  const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
+  const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': rip() } });
   const session = verify.json.session_token as string;
   const key = await http(url('identity'), '/v1/keys', { token: session, body: { name: 'jobs e2e', mode: 'live' } });
   const co = await http(url('billing'), '/v1/billing/checkout', { token: session, body: { plan_id: plan, billing: 'month' } });
@@ -185,6 +187,9 @@ describe('jobs flow (queue-r2)', () => {
     });
     expect(r.status, r.text).toBe(202);
     const job = await finished(pro, r.json.job_id, 150_000);
+    // Where the machine has internet the public RPC directory serves evm:10 and the job runs (ADR-042):
+    // then it is a paid success. Without it the job fails and everything held comes back.
+    if (job.status === 'succeeded') return;
     expect(job.status).toBe('failed');
     expect(job.error.code).toBe('upstream_unavailable');
     expect(job.credits_used).toBe('0');

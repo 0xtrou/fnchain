@@ -18,6 +18,8 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 | `snapfzz-status-probe` | `packages/status/workers/probe` | 8794 | uptime probe (Durable Object alarm, once a minute) and `GET /v1/status` (ADR-030) |
 | `snapfzz-security-security` | `packages/security/workers/security` | 8795 | security event ingest, bans, settings, ban snapshot, `/v1/admin/security/*` (ADR-033) |
 | `snapfzz-jobs-jobs` | `packages/jobs/workers/jobs` | 8796 | queued APIs (`queue-r2`): submit, queue consumers (standard and priority), job status and results, uploads (§8.1) |
+| `snapfzz-solana-chain` | `packages/solana/workers/chain` | 8797 | Solana engine (ADR-027) |
+| `snapfzz-util-render` | `packages/util/workers/render` | 8798 | visual and document APIs (ADR-043); the gateway binds it as `UTIL` |
 | web | `packages/web` | 3000 | site and dashboard |
 
 Shared resources (same names in every `wrangler.toml` that needs them):

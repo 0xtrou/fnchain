@@ -9,6 +9,8 @@ import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'bun:test';
+/** The sign-in burst limit is per address (ADR-033): each test account signs in from its own. */
+const rip = () => `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
 
 const ROOT = resolve(import.meta.dir, '../..');
 const PORTS = { gateway: 8787, identity: 8788, billing: 8789, usage: 8790, feedback: 8791, mcp: 8792, evm: 8793 } as const;
@@ -89,10 +91,10 @@ async function newAccount(): Promise<Account> {
   const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   // DEC-049: the link only works in the browser that asked for it.
   const browser = randomBytes(32).toString('hex');
-  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
+  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   expect(link.status).toBe(200);
   const token = new URL(link.json.dev_link).searchParams.get('token');
-  const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
+  const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': rip() } });
   expect(verify.status).toBe(200);
   const session = verify.json.session_token as string;
   const key = async (mode: 'test' | 'live') => {
@@ -166,6 +168,8 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
     for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
       const id = f.replace(/\.v1\.json$/, '');
       if (queued.has(id)) continue;
+      // The compilers run in the toolchain container, which the dev stack does not start (its own docker test covers them).
+      if (id === 'evm.source.compile' || id === 'evm.source.verify') continue;
       for (const v of JSON.parse(readFileSync(join(dir, f), 'utf8'))) {
         if (v.rpc) continue;
         const r = await internal(id, '1', v.input);
@@ -183,7 +187,7 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
     expect(checked).toBeGreaterThan(50);
   }, 120_000);
 
-  step('a node-backed API with no node configured fails cleanly', ['evm'], async () => {
+  step('a node-backed API fails cleanly without a node, or answers through the public directory (ADR-042)', ['evm'], async () => {
     const r = await internal('evm.sig.verify', '1', {
       kind: 'hash',
       hash: `0x${'11'.repeat(32)}`,
@@ -191,6 +195,9 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
       address: '0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed',
       network: 'evm:1',
     });
+    // With no outbound network the public RPC directory is empty: a clean, retryable 503. With one,
+    // the Worker finds a public node and answers.
+    if (r.status === 200) return;
     expect(r.status).toBe(503);
     expect(errorOf(r).code).toBe('upstream_unavailable');
   });
@@ -209,12 +216,12 @@ describe('business flow', () => {
   step('1. magic link, verify, session', ['identity'], async () => {
     const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
     const browser = randomBytes(32).toString('hex');
-    const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
+    const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
     expect(link.status).toBe(200);
     expect(link.json.sent).toBe(true);
     expect(link.json.dev_link).toContain('/auth/callback?token=');
     const token = new URL(link.json.dev_link).searchParams.get('token');
-    const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
+    const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': rip() } });
     expect(verify.status).toBe(200);
     expect(verify.json.new_account).toBe(true);
     expect(verify.json.account.email).toBe(email);
@@ -222,7 +229,7 @@ describe('business flow', () => {
     expect(me.status).toBe(200);
     expect(me.json.account.email).toBe(email);
     // a link works once
-    const again = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
+    const again = await http(url('identity'), '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': rip() } });
     expect(again.status).toBeGreaterThanOrEqual(400);
     expect(errorOf(again).code).toBe('identity.magic_link_invalid');
     // no session, no account
