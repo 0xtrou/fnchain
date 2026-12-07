@@ -20,11 +20,11 @@
     },
     "packages/catalog": {
       "name": "@snapfzz-api/catalog",
-      "version": "0.1.2",
+      "version": "0.1.4",
     },
     "packages/cli": {
       "name": "@snapfzz/cli",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "bin": {
         "snapfzz": "./dist/bin.js",
       },
@@ -34,19 +34,19 @@
     },
     "packages/design-system": {
       "name": "@snapfzz-api/design-system",
-      "version": "0.1.2",
+      "version": "0.1.4",
     },
     "packages/docs": {
       "name": "@snapfzz-api/docs",
-      "version": "0.1.2",
+      "version": "0.1.4",
     },
     "packages/pricing": {
       "name": "@snapfzz-api/pricing",
-      "version": "0.1.2",
+      "version": "0.1.4",
     },
     "packages/web": {
       "name": "@snapfzz-api/web",
-      "version": "0.1.2",
+      "version": "0.1.4",
       "dependencies": {
         "@scalar/api-reference-react": "0.9.102",
         "@snapfzz-api/catalog": "workspace:*",
