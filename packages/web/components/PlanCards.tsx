@@ -7,7 +7,7 @@ import { Check } from "./Icons";
 
 /**
  * Compact plan cards for the home page. Prices come from config and the live promotion.
- * `showSla` adds the uptime line from the plan config; the home page leaves it out and /status carries uptime.
+ * `showSla` adds the uptime line from the plan config; the home page leaves it out and the status page (STATUS_URL) carries uptime.
  */
 export function PlanCards({ sale, showSla = true }: { sale: Sale | null; showSla?: boolean }) {
   const prices = planPrices(sale);

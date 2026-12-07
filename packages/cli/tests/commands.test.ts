@@ -48,8 +48,16 @@ describe("basics", () => {
     expect(JSON.parse(r.out).error.code).toBe("cli.not_signed_in");
   });
   test("a bad origin is refused before anything runs", async () => {
-    const r = await cli(["status"], { env: { SNAPFZZ_STATUS_ORIGIN: "http://evil.example" } });
+    const r = await cli(["pricing"], { env: { SNAPFZZ_BILLING_ORIGIN: "http://evil.example" } });
     expect(r.code).toBe(EXIT.invalidInput);
+  });
+});
+
+describe("status", () => {
+  test("prints the UptimeRobot page and calls nothing", async () => {
+    const r = await cli(["status", "--json"], { fetch: () => Promise.reject(new Error("no network")) });
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.out)).toEqual({ status_page: "https://stats.uptimerobot.com/xfs3ddVM46" });
   });
 });
 

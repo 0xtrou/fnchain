@@ -23,6 +23,7 @@ SURFACES = [
     ("auth", "auth"),
     ("billing", "billing"),
     ("usage", "usage"),
+    # The status probe is gone (DEC-074); events it recorded before then still carry this surface.
     ("status", "status"),
     ("web", "web"),
 ]

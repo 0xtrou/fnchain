@@ -13,7 +13,7 @@ const IDENTITY = 'http://127.0.0.1:8788';
 const SHOTS = process.env.SNAPFZZ_E2E_SHOTS ?? join(tmpdir(), 'snapfzz-e2e-shots');
 const up = await fetch(`${WEB}/`, { signal: AbortSignal.timeout(2000) }).then((r) => r.status < 500).catch(() => false);
 
-const PUBLIC = ['/', '/pricing', '/docs', '/docs/http', '/docs/cli', '/docs/mcp', '/docs/errors', '/catalog', '/jackpot', '/status', '/blog', '/signin'];
+const PUBLIC = ['/', '/pricing', '/docs', '/docs/http', '/docs/cli', '/docs/mcp', '/docs/errors', '/catalog', '/jackpot', '/blog', '/signin'];
 const APP = ['/app', '/app/keys', '/app/billing', '/app/usage', '/app/logs', '/app/draws', '/app/benefits', '/app/connections', '/app/approvals', '/app/feedback', '/account/security', '/account/preferences'];
 const VIEWPORTS = [{ name: 'desktop', width: 1280, height: 900 }, { name: 'phone', width: 390, height: 844 }];
 
@@ -60,4 +60,10 @@ describe.skipIf(!up)('web pages render clean', () => {
       }, 90_000);
     }
   }
+
+  test('/status redirects for good to the UptimeRobot page (DEC-074)', async () => {
+    const res = await fetch(`${WEB}/status`, { redirect: 'manual' });
+    expect(res.status).toBe(308);
+    expect(res.headers.get('location')).toBe('https://stats.uptimerobot.com/xfs3ddVM46');
+  });
 });

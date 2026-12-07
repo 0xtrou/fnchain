@@ -2,8 +2,7 @@
   "$comment": "Production resources and settings (DEC-033, DEC-034). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
   "d1": {
-    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd",
-    "snapfzz-status": "ed8cfd51-9ac5-4fcd-8aa8-b758e66048a8"
+    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd"
   },
   "kv": {
     "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
@@ -270,27 +269,6 @@
         "INTERNAL_SECRET",
         "KEY_PEPPER"
       ]
-    },
-    {
-      "name": "snapfzz-status-probe",
-      "dir": "packages/status/workers/probe",
-      "domains": [
-        "status.snapfzz.com"
-      ],
-      "vars": {
-        "ENVIRONMENT": "production",
-        "SITE_ORIGIN": "https://snapfzz.com",
-        "PLATFORM_ORIGIN": "https://platform.snapfzz.com",
-        "API_ORIGIN": "https://api.snapfzz.com",
-        "AUTH_ORIGIN": "https://auth.snapfzz.com",
-        "BILLING_ORIGIN": "https://billing.snapfzz.com",
-        "USAGE_ORIGIN": "https://usage.snapfzz.com",
-        "MCP_ORIGIN": "https://mcp.snapfzz.com"
-      },
-      "secrets": [
-        "INTERNAL_SECRET"
-      ],
-      "warm": "https://status.snapfzz.com/v1/status"
     }
   ],
   "web": {
@@ -309,7 +287,6 @@
       "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
       "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
       "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com",
-      "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com",
       "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGg9JQwMSB6voHy_",
       "NEXT_PUBLIC_POSTHOG_KEY": "phc_qarLA7mS2V1swYcrdT57IjOK7ZZEYOlQO8mfxMreUFh",
       "NEXT_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com"

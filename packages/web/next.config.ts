@@ -1,5 +1,6 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { STATUS_URL } from "./lib/site";
 import { signinCsp } from "./lib/turnstile";
 
 const root = path.join(import.meta.dirname, "../..");
@@ -13,6 +14,10 @@ const config: NextConfig = {
   skipTrailingSlashRedirect: true,
   // The local stack (scripts/dev.ts) serves the site on 127.0.0.1 as well as localhost.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
+  // The status page moved to UptimeRobot (DEC-074); old links to /status keep working.
+  async redirects() {
+    return [{ source: "/status", destination: STATUS_URL, permanent: true }];
+  },
   // Signed-in and sign-in pages never belong in search results, whatever a page's own metadata says.
   async headers() {
     // These pages carry sessions, one-time tokens and consent buttons: never framed (clickjacking),

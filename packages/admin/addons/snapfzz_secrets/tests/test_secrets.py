@@ -51,8 +51,8 @@ class TestSecrets(TransactionCase):
         self.assertEqual(states["INTERNAL_SECRET"], "ok")
         self.assertEqual(states["OLD_THING"], "unexpected")
         self.assertEqual(states["POLAR_ACCESS_TOKEN"], "missing")
-        status = self.env["snapfzz.secret.worker"].search([("name", "=", "snapfzz-status-probe")])
-        self.assertFalse(status.deployed)
+        mcp = self.env["snapfzz.secret.worker"].search([("name", "=", "snapfzz-agents-mcp")])
+        self.assertFalse(mcp.deployed)
 
     def test_generated_admin_token_reaches_every_worker_and_odoo(self):
         self._wizard("SNAPFZZ_ADMIN_TOKEN", source="generate").action_apply()

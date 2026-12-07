@@ -58,7 +58,7 @@ export function server(routes: Record<string, Route>) {
   return { fetch, seen };
 }
 
-export const HOST = { auth: "127.0.0.1:8788", billing: "127.0.0.1:8789", read: "127.0.0.1:8790", api: "127.0.0.1:8787", site: "127.0.0.1:3000", status: "127.0.0.1:8794" };
+export const HOST = { auth: "127.0.0.1:8788", billing: "127.0.0.1:8789", read: "127.0.0.1:8790", api: "127.0.0.1:8787", site: "127.0.0.1:3000" };
 
 export type Run = { code: number; out: string; err: string; stdout: string[] };
 

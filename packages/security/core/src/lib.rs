@@ -45,20 +45,17 @@ pub enum Surface {
     Billing,
     /// `usage.snapfzz.com`.
     Usage,
-    /// `status.snapfzz.com`.
-    Status,
     /// `snapfzz.com` and `platform.snapfzz.com` (the Next.js app).
     Web,
 }
 
 impl Surface {
-    pub const ALL: [Surface; 7] = [
+    pub const ALL: [Surface; 6] = [
         Surface::Api,
         Surface::Mcp,
         Surface::Auth,
         Surface::Billing,
         Surface::Usage,
-        Surface::Status,
         Surface::Web,
     ];
 
@@ -69,7 +66,6 @@ impl Surface {
             Surface::Auth => "auth",
             Surface::Billing => "billing",
             Surface::Usage => "usage",
-            Surface::Status => "status",
             Surface::Web => "web",
         }
     }

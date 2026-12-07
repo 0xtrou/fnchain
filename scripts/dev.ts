@@ -281,7 +281,6 @@ function startWeb(): { name: string; pid: number; logFile: string } {
       SNAPFZZ_BILLING_ORIGIN: origin(8789),
       SNAPFZZ_READ_ORIGIN: origin(8790),
       SNAPFZZ_API_ORIGIN: origin(8787),
-      SNAPFZZ_STATUS_ORIGIN: origin(8794),
       SNAPFZZ_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
       // Signs the visitor address the web app forwards to billing (ADR-046).
       CLIENT_IP_SECRET: loadSecrets().CLIENT_IP_SECRET ?? '',

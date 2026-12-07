@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import config from "../next.config";
+import { STATUS_URL } from "../lib/site";
 
 describe("headers on signed-in and sign-in pages", () => {
   test("none can be framed or pass its URL on", async () => {
@@ -25,5 +26,13 @@ describe("headers on signed-in and sign-in pages", () => {
     expect(h["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
     expect(h["Strict-Transport-Security"]).toContain("max-age=");
     expect(rules.findIndex((r) => r.source === "/app")).toBeGreaterThan(all);
+  });
+});
+
+describe("redirects", () => {
+  test("/status goes to the UptimeRobot page for good", async () => {
+    const rules = (await config.redirects?.()) ?? [];
+    expect(rules).toContainEqual({ source: "/status", destination: STATUS_URL, permanent: true });
+    expect(STATUS_URL).toBe("https://stats.uptimerobot.com/xfs3ddVM46");
   });
 });

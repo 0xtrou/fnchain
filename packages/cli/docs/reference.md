@@ -15,7 +15,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`describe`](#snapfzz-describe) | Show an API's route, price, input fields and an example. |
 | [`call`](#snapfzz-call) | Call an API with JSON input and print its output. |
 | [`pricing`](#snapfzz-pricing) | Show plans, prices and top-up rates. |
-| [`status`](#snapfzz-status) | Show whether Snapfzz services are up. |
+| [`status`](#snapfzz-status) | Show the link to the public status page. |
 | [`jobs list`](#snapfzz-jobs-list) | List your recent jobs (queued APIs). |
 | [`jobs show`](#snapfzz-jobs-show) | Show a job: status, summary and result file. |
 | [`jobs result`](#snapfzz-jobs-result) | Download the result file of a finished job. |
@@ -219,11 +219,11 @@ Usage: `snapfzz pricing`
 
 ### `snapfzz status`
 
-Show whether Snapfzz services are up.
+Show the link to the public status page.
 
 Usage: `snapfzz status`
 
-<sub>status · 1.0.0</sub>
+<sub>status · 2.0.0</sub>
 
 ## jobs
 
