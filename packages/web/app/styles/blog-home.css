@@ -1,4 +1,4 @@
-/* Blog front page and the cards shared with the post page: carousel, tabs, grid, rails, generated covers. */
+/* Blog front page and the cards shared with the post page: carousel, tabs, grid, category sections, generated covers. */
 .blog-wrap { padding-top: 56px; padding-bottom: 96px; display: flex; flex-direction: column; gap: 40px; }
 .blog-head { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
 .blog-head .h1 { font-size: 40px; line-height: 46px; letter-spacing: -0.03em; }
@@ -96,12 +96,6 @@
 .btag[aria-pressed="true"] .btab-n { color: inherit; opacity: 0.7; }
 
 /* Rails: a scroll-snap row of cards. */
-.brail { display: flex; flex-direction: column; gap: 16px; border-top: 1px solid var(--line); padding-top: 32px; }
-.rail-box { position: relative; display: flex; flex-direction: column; gap: 12px; }
-.rail-nav { position: absolute; right: 0; top: -52px; display: flex; gap: 8px; }
-.rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; padding-bottom: 12px; overscroll-behavior-x: contain; }
-.rail > .bcard { flex: 0 0 min(300px, 78%); scroll-snap-align: start; }
-.rail:focus-visible { outline-offset: 4px; }
 
 @media (max-width: 960px) {
   .bhome { grid-template-columns: minmax(0, 1fr); gap: 40px; }
@@ -120,8 +114,6 @@
   .bhero-sum { -webkit-line-clamp: 3; font-size: 15px; line-height: 24px; }
   .bhero-ctl { padding: 10px 12px 10px 16px; }
   .bgrid { gap: 16px; }
-  .rail { gap: 14px; }
-  .rail-nav { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bhero-dot::before, .bcard { transition: none; }
@@ -132,8 +124,9 @@
 .cover-img { background: var(--bg3); }
 .cover-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bcard .cover-img { aspect-ratio: 3 / 2; }
-.bhero-slide .cover-hero.cover-img { min-height: 0; aspect-ratio: auto; }
-.bhero-slide .cover-hero.cover-img img { position: absolute; inset: 0; }
+/* The whole 3:2 cover shows (its words sit near the left edge); the cell is filled with the cover's own black. */
+.bhero-slide .cover-hero.cover-img { min-height: 0; aspect-ratio: auto; background: #0b0b0b; }
+.bhero-slide .cover-hero.cover-img img { position: absolute; inset: 0; object-fit: contain; }
 @media (max-width: 960px) { .bhero-slide .cover-hero.cover-img { aspect-ratio: 3 / 2; } }
 .article-cover { margin: 0; }
 .article-cover .cover { aspect-ratio: 1600 / 640; border: 1px solid var(--line); border-radius: 16px; }
