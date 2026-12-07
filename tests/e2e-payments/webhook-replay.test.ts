@@ -12,7 +12,9 @@
  * Sandbox only. Production never sees this key, secret or base URL.
  */
 import { describe, expect, test } from 'bun:test';
-import { type Account, billing, deliver, http, mc, newAccount, pricing, until, url } from './support';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { type Account, billing, deliver, http, mc, newAccount, pricing, ROOT, until, url } from './support';
 import { payCheckout, polarApi } from './polar';
 
 const ON = process.env.SNAPFZZ_PAYMENTS_REPLAY === '1';
@@ -20,6 +22,7 @@ const SECRET = process.env.SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET ?? '';
 const plans = pricing('plans.json').plans as { id: string; credits_month: number }[];
 const credits = (id: string) => mc(plans.find((p) => p.id === id)?.credits_month ?? 0);
 const TOPUP = 1_000;
+const liteProduct = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.json'), 'utf8')).POLAR_PRODUCT_LITE_MONTH as string;
 const TX = '0x02f8b001078459682f008506fc23ac0082fde894a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4880b844a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e8c080a0494b0c0692c06f6b5cf7110f6b0dbe9b9c92677b9b47dc1bf5dd84df5b5713c5a0594c74aba079c68cf42a60541fd3eac9992e0f0d66e051881968c7824353c43c';
 
 type Order = { id: string; subscription_id: string | null; net_amount: number; product_id: string; refunded_amount: number; metadata: Record<string, string> };
@@ -114,44 +117,52 @@ describe.skipIf(!ON)('payments on the Polar sandbox, webhooks delivered by hand'
     note(`mismatched order, short amount and foreign account: refused (${wrongOrder.json.payment_mismatch}, ${short.json.payment_mismatch}), prepaid stays ${before / 1000}`);
   });
 
-  test('4. upgrade PRO to MAX, then downgrade to LITE', async () => {
-    const co = await checkout('max');
-    const max = await paidOrder(co.checkout_url);
+  test('4. upgrade PRO to MAX with the subscription update, then schedule a downgrade to LITE', async () => {
+    // One Polar subscription per customer (ADR-047): a second checkout is refused.
+    const second = await http(url('billing'), '/v1/billing/checkout', { token: a.session, body: { plan_id: 'max', billing: 'month' } });
+    expect(second.json.error?.code, second.text).toBe('billing.has_subscription');
+    const since = Date.now();
+    const up = await http(url('billing'), '/v1/billing/plan-change', { token: a.session, body: { plan_id: 'max', billing: 'month' } });
+    expect(up.status, up.text).toBe(200);
+    const subId = proOrder.subscription_id as string;
+    const max = await until('the prorated order', async () => (await polarApi<{ items: (Order & { billing_reason: string; created_at: string })[] }>(`/orders/?subscription_id=${subId}&limit=20`)).items.find((o) => o.billing_reason === 'subscription_update' && Date.parse(o.created_at) >= since - 5000));
+    const before = (await billing(a)).balance.monthly;
     const sent = await deliver(SECRET, 'order.paid', max);
     expect(sent.status, sent.text).toBe(200);
     let b = await billing(a);
     expect(b.subscription.plan_id).toBe('max');
-    note(`upgrade to MAX, order ${max.id}: monthly ${b.balance.monthly / 1000} (PRO was ${credits('pro') / 1000})`);
-    // Polar keeps one subscription: the old one is cancelled when the new one is paid.
-    const oldSub = await polarApi<{ status: string; cancel_at_period_end: boolean }>(`/subscriptions/${proOrder.subscription_id}`);
-    expect(oldSub.status === 'canceled' || oldSub.cancel_at_period_end, JSON.stringify(oldSub)).toBe(true);
-    const lite = await checkout('lite');
-    const liteOrder = await paidOrder(lite.checkout_url);
-    expect((await deliver(SECRET, 'order.paid', liteOrder)).status).toBe(200);
+    expect(b.balance.monthly).toBeGreaterThan(before);
+    note(`upgrade to MAX, prorated order ${max.id} (${max.net_amount} cents): monthly ${before / 1000} -> ${b.balance.monthly / 1000}`);
+    const down = await http(url('billing'), '/v1/billing/plan-change', { token: a.session, body: { plan_id: 'lite', billing: 'month' } });
+    expect(down.status, down.text).toBe(200);
     b = await billing(a);
-    expect(b.subscription.plan_id).toBe('lite');
-    note(`downgrade to LITE, order ${liteOrder.id}: monthly ${b.balance.monthly / 1000}`);
-    proOrder = liteOrder;
+    expect(b.subscription.plan_id).toBe('max');
+    expect(b.scheduled_change.plan_id).toBe('lite');
+    note(`downgrade to LITE scheduled from ${b.scheduled_change.from}`);
   }, 600_000);
 
   test('5. renewal: a subscription_cycle payment renews the credits; a short renewal is refused', async () => {
     const subId = proOrder.subscription_id as string;
-    // Spend a little first, so the renewal visibly puts the monthly credits back to the plan's amount.
+    // Spend a little first, so the spend is visible before the renewal resets the monthly credits.
+    const start = (await billing(a)).balance.monthly;
     const spent = await http(url('gateway'), '/v1/evm/tx/decode', { token: a.key, body: { tx: TX } });
     expect(spent.status, spent.text).toBe(200);
     const before = await until('the spend', async () => {
       const b = (await billing(a)).balance;
-      return b.monthly < credits('lite') ? b : undefined;
+      return b.monthly < start ? b : undefined;
     });
-    const cycle = { ...proOrder, id: `renewal-${Date.now()}`, billing_reason: 'subscription_cycle', checkout_id: null, metadata: {} };
+    // The sandbox does not renew on demand: the cycle carries the scheduled LITE product and price.
+    const cycle = { ...proOrder, id: `renewal-${Date.now()}`, billing_reason: 'subscription_cycle', checkout_id: null, metadata: {}, product_id: liteProduct, net_amount: 2900, total_amount: 2900, tax_amount: 0 };
     const short = await deliver(SECRET, 'order.paid', { ...cycle, id: `${cycle.id}-short`, net_amount: 100, total_amount: 100 });
     expect(short.json.granted ?? false, short.text).toBe(false);
     const ok = await deliver(SECRET, 'order.paid', cycle);
     expect(ok.status, ok.text).toBe(200);
     const after = (await billing(a)).balance;
     note(`renewal of subscription ${subId}: monthly ${before.monthly / 1000} -> ${after.monthly / 1000}, short renewal refused`);
+    // The scheduled downgrade applies at the cycle: LITE's monthly credits, no scheduled change left.
     expect(after.monthly).toBe(credits('lite'));
-    expect(after.monthly).toBeGreaterThan(before.monthly);
+    expect((await billing(a)).subscription.plan_id).toBe('lite');
+    expect((await billing(a)).scheduled_change).toBeNull();
     const replay = await deliver(SECRET, 'order.paid', cycle);
     expect((await billing(a)).balance.monthly).toBe(after.monthly);
     expect(replay.status).toBe(200);
@@ -201,7 +212,10 @@ describe.skipIf(!ON)('payments on the Polar sandbox, webhooks delivered by hand'
     });
     expect((await deliver(SECRET, 'order.refunded', plan)).status).toBe(200);
     const b = await billing(a);
-    note(`full refund of plan order ${proOrder.id}: subscription ${b.subscription?.status}, monthly ${b.balance.monthly / 1000}`);
-    expect(b.subscription?.status === 'canceled' || b.balance.monthly === 0).toBe(true);
+    note(`full refund of plan order ${proOrder.id}: subscription ${JSON.stringify(b.subscription)}, monthly ${b.balance.monthly / 1000}`);
+    // No plan in force reads as no plan: subscription null, no scheduled change, no monthly credits.
+    expect(b.subscription).toBeNull();
+    expect(b.scheduled_change).toBeNull();
+    expect(b.balance.monthly).toBe(0);
   }, 240_000);
 });

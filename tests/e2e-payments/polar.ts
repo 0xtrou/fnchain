@@ -27,22 +27,26 @@ export async function checkoutOf(url: string): Promise<Checkout> {
   return (await res.json()) as Checkout;
 }
 
-/** Pay a hosted checkout with test card 4242 (or the saved one) and a US address, and wait until Polar marks it succeeded. */
-export async function payCheckout(url: string): Promise<Checkout> {
+/**
+ * Pay a hosted checkout with test card 4242 (or the saved one) and a US address, and wait until
+ * Polar marks it succeeded. `card` picks another Stripe test card, such as 4000000000000259, which
+ * pays and then opens a dispute.
+ */
+export async function payCheckout(url: string, card = '4242424242424242'): Promise<Checkout> {
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 1100 } });
     await page.goto(url, { waitUntil: 'domcontentloaded' });
-    // A returning customer gets their saved card (Visa 4242) preselected and no card fields.
+    // A returning customer gets their saved card preselected and no card fields.
     await page.locator('iframe[title*="Secure payment input"]').first().waitFor({ timeout: 30_000 });
-    const card = page.frameLocator('iframe[title*="Secure payment input"]').first();
-    const number = card.locator('input[name="number"]');
-    const saved = card.getByText('4242');
+    const frame = page.frameLocator('iframe[title*="Secure payment input"]').first();
+    const number = frame.locator('input[name="number"]');
+    const saved = frame.getByText(card.slice(-4));
     await number.or(saved).first().waitFor({ timeout: 30_000 });
     if (await number.isVisible()) {
-      await number.fill('4242424242424242');
-      await card.locator('input[name="expiry"]').fill('12 / 34');
-      await card.locator('input[name="cvc"]').fill('123');
+      await number.fill(card);
+      await frame.locator('input[name="expiry"]').fill('12 / 34');
+      await frame.locator('input[name="cvc"]').fill('123');
     }
     await page.fill('input[name="customer_name"]', 'E2E Tester');
     await page.selectOption('select[name="customer_billing_address.country"]', 'US');
