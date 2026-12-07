@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { TURNSTILE_ACTION, TURNSTILE_SCRIPT, turnstileSize, turnstileTheme } from "@/lib/turnstile";
 
 type Api = {
@@ -35,6 +35,13 @@ function loadApi(): Promise<Api> {
 const siteTheme = () =>
   turnstileTheme(document.documentElement.dataset.theme, matchMedia("(prefers-color-scheme: dark)").matches);
 
+/** Follow the site's theme toggle. The widget cannot change theme, so it is drawn again. */
+function watchTheme(change: () => void): () => void {
+  const watch = new MutationObserver(change);
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  return () => watch.disconnect();
+}
+
 /**
  * The managed-mode widget. `onToken` gets a fresh single-use token, or null once it is spent,
  * expired or failed. Bump `resetKey` after every submit: a token works once.
@@ -43,19 +50,13 @@ export function Turnstile({ siteKey, onToken, resetKey }: { siteKey: string; onT
   const box = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const cb = useRef(onToken);
-  cb.current = onToken;
-  const [theme, setTheme] = useState<"light" | "dark" | null>(null);
+  useEffect(() => {
+    cb.current = onToken;
+  }, [onToken]);
+  const theme = useSyncExternalStore<"light" | "dark" | null>(watchTheme, siteTheme, () => null);
   const [failed, setFailed] = useState(false);
   // Interaction-only: the box is 0px high until Cloudflare needs a click, then it takes a row.
   const [open, setOpen] = useState(false);
-
-  // Follow the site's theme toggle. The widget cannot change theme, so it is drawn again.
-  useEffect(() => {
-    setTheme(siteTheme());
-    const watch = new MutationObserver(() => setTheme(siteTheme()));
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-    return () => watch.disconnect();
-  }, []);
 
   useEffect(() => {
     const el = box.current;
