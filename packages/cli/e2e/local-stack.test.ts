@@ -43,7 +43,7 @@ async function post(path: string, body: unknown, token?: string): Promise<any> {
 async function session(): Promise<string> {
   const email = `cli-e2e-${Date.now()}-${randomBytes(3).toString("hex")}@example.test`;
   const browser = randomBytes(32).toString("base64url");
-  const link = await post("/v1/auth/magic-link", { email, next: "/app", browser });
+  const link = await post("/v1/auth/magic-link", { email, next: "/app", browser, turnstile: "dev" });
   const token = new URL(link.dev_link).searchParams.get("token");
   return (await post("/v1/auth/verify", { token, browser })).session_token;
 }

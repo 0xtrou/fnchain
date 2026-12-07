@@ -55,7 +55,7 @@ const b64url = (b: Buffer) => b.toString('base64url');
 async function signIn(): Promise<string> {
   const email = `cli-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   const browser = b64url(randomBytes(32));
-  const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/app', browser } });
+  const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
   expect(link.status).toBe(200);
   const token = new URL(link.json.dev_link).searchParams.get('token');
   const v = await http('identity', '/v1/auth/verify', { body: { token, browser } });

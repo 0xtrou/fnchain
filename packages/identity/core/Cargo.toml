@@ -18,6 +18,9 @@ base64.workspace = true
 rsa = { version = "0.9", default-features = false, features = ["sha2", "std"] }
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "pkcs8", "pem", "std"] }
 
+[dev-dependencies]
+futures.workspace = true
+
 # rsa and p256 link rand_core, which needs a getrandom backend on wasm32.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom-02.workspace = true

@@ -76,6 +76,8 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`identity.oauth_expired_token`](identity.oauth_expired_token.md) | `invalid_input` | 400 | no | Device code expired |
 | [`identity.device_code_invalid`](identity.device_code_invalid.md) | `invalid_input` | 400 | no | That code is not valid |
 | [`identity.session_required`](identity.session_required.md) | `forbidden` | 403 | no | Sign in on the website for this |
+| [`identity.turnstile_failed`](identity.turnstile_failed.md) | `invalid_input` | 400 | no | Security check failed |
+| [`identity.turnstile_unavailable`](identity.turnstile_unavailable.md) | `upstream_unavailable` | 503 | yes | Security check could not be verified |
 | [`billing.unknown_plan`](billing.unknown_plan.md) | `invalid_input` | 400 | no | No such plan |
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
 | [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |
