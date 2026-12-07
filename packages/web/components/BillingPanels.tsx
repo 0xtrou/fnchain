@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { cancelSubscription, getQuote, startCheckout, startTopup } from "@/app/app/actions";
 import type { BillingPeriod, Quote } from "@/lib/api/types";
+import { track } from "@/lib/analytics/client";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
 import { QuoteSkeleton } from "./Skeleton";
@@ -36,6 +37,7 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
   }, [plan, billing, open]);
 
   function pay() {
+    track("plan_checkout_started", { plan_id: plan, billing });
     startPay(async () => {
       const r = await startCheckout(plan, billing);
       if (r && !r.ok) setError(r.message);
@@ -116,6 +118,7 @@ export function TopUp({ options }: { options: number[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function go() {
+    track("topup_started");
     start(async () => {
       const r = await startTopup(credits);
       if (r && !r.ok) setError(r.message);

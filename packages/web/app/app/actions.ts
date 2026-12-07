@@ -124,7 +124,8 @@ export async function logout() {
     }
   }
   (await cookies()).delete(SESSION_COOKIE);
-  redirect("/");
+  // The analytics marker (DEC-073): the page removes it and forgets the account in this browser.
+  redirect("/#signed_out");
 }
 
 // Feedback tickets (ADR-032). They only change the Feedback page, so only that page is refreshed.

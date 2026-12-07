@@ -310,7 +310,9 @@
       "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
       "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com",
       "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com",
-      "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGg9JQwMSB6voHy_"
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGg9JQwMSB6voHy_",
+      "NEXT_PUBLIC_POSTHOG_KEY": "phc_qarLA7mS2V1swYcrdT57IjOK7ZZEYOlQO8mfxMreUFh",
+      "NEXT_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com"
     },
     "secrets": [
       "SECURITY_INGEST_SECRET",

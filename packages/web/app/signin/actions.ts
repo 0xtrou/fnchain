@@ -42,7 +42,8 @@ export async function passkeyFinish(assertion: PasskeyAssertion, nextPath: strin
   try {
     const res = await backend().passkeyLoginVerify(assertion);
     (await cookies()).set(sessionCookie(res.session_token, res.expires_at));
-    return { next: safeNext(nextPath) };
+    // The analytics marker (DEC-073): the page removes it and records a sign-in.
+    return { next: `${safeNext(nextPath).split("#")[0]}#signed_in` };
   } catch (e) {
     return { error: isApiError(e) ? e.message : "Could not sign you in with this passkey." };
   }

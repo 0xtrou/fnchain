@@ -53,12 +53,12 @@ interface Cfg {
 const cfg: Cfg = JSON.parse(readFileSync(join(ROOT, 'deploy/production.json'), 'utf8'));
 const log = (m: string) => console.log(`[deploy] ${m}`);
 
-function run(cmd: string[], cwd: string, input?: string): string {
+function run(cmd: string[], cwd: string, input?: string, extraEnv: Record<string, string> = {}): string {
   const r = spawnSync(cmd[0], cmd.slice(1), {
     cwd,
     input,
     encoding: 'utf8',
-    env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
+    env: { ...process.env, ...extraEnv, WRANGLER_SEND_METRICS: 'false' },
     maxBuffer: 64 * 1024 * 1024,
   });
   if (r.status !== 0) throw new Error(`${cmd.join(' ')} failed in ${cwd}:\n${r.stdout}${r.stderr}`);
@@ -284,7 +284,10 @@ function deployWeb(values: Record<string, string>): void {
   for (const k of Object.keys(web.vars)) if (/^DEV_/.test(k)) throw new Error(`${web.name}: ${k} is a dev-only setting and cannot be deployed`);
   log(`building ${web.name}`);
   run(['bun', 'run', 'sync:brand'], dir);
-  run(['bunx', 'opennextjs-cloudflare', 'build'], dir);
+  // Public (NEXT_PUBLIC_*) vars go into the build as well, so a page rendered at build time sees them
+  // (the analytics key, ADR-048); the Worker reads every var again at run time.
+  const publicVars = Object.fromEntries(Object.entries(web.vars).filter(([k]) => k.startsWith('NEXT_PUBLIC_')));
+  run(['bunx', 'opennextjs-cloudflare', 'build'], dir, undefined, publicVars);
   const base = JSON.parse(
     readFileSync(join(dir, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''),
   ) as Record<string, unknown>;
