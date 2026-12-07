@@ -5,6 +5,7 @@
 FROM --platform=linux/amd64 rust:1.91-slim-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+# packages/ must include packages/contracts: snapfzz-contracts reads it at build time (ADR-051).
 COPY packages packages
 RUN cargo build --release -p snapfzz-evm-toolchain
 

@@ -1,0 +1,16 @@
+{
+  "id": "erc1271",
+  "name": "IERC1271",
+  "kind": "interface",
+  "standard": "ERC-1271",
+  "version": "5.6.1",
+  "addresses": {},
+  "addresses_from": null,
+  "abi_from": "build/contracts/IERC1271.json in @openzeppelin/contracts 5.6.1 (npm)",
+  "source_url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.6.1/contracts/interfaces/IERC1271.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.sig.verify"
+  ],
+  "notes": "The magic value a valid signature returns is the isValidSignature selector, 0x1626ba7e."
+}

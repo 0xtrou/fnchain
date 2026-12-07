@@ -7,3 +7,5 @@ target
 **/.wrangler
 **/.dev.vars
 packages/*/workers/*/build
+packages/contracts/evm/fixtures/out
+packages/contracts/evm/fixtures/cache

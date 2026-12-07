@@ -5,6 +5,7 @@
 FROM --platform=linux/amd64 rust:1.91-slim-bookworm AS build
 WORKDIR /src
 COPY Cargo.toml Cargo.lock rust-toolchain.toml ./
+# packages/ must include packages/contracts: snapfzz-contracts reads it at build time (ADR-051).
 COPY packages packages
 # The Workers are built for size (opt-level z, panic abort). The host is built for speed, and a
 # panic in one request must not stop the process.

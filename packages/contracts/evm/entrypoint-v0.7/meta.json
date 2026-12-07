@@ -1,0 +1,17 @@
+{
+  "id": "entrypoint-v0.7",
+  "name": "EntryPoint",
+  "kind": "contract",
+  "standard": "ERC-4337",
+  "version": "0.7.0",
+  "addresses": {
+    "*": "0x0000000071727De22E5E9d8BAf0edAc6f37da032"
+  },
+  "addresses_from": "https://github.com/eth-infinitism/account-abstraction/releases/tag/v0.7.0 (deterministic deployment, the same address on every chain)",
+  "abi_from": "artifacts/EntryPoint.json in @account-abstraction/contracts 0.7.0 (npm)",
+  "source_url": "https://github.com/eth-infinitism/account-abstraction/blob/v0.7.0/contracts/core/EntryPoint.sol",
+  "licence": "GPL-3.0",
+  "used_by": [
+    "evm.aa.userop"
+  ]
+}

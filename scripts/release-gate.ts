@@ -23,6 +23,7 @@ const steps: Step[] = [
   { name: 'one version across the app', cmd: ['bun', 'scripts/version.ts', '--check'] },
   { name: 'catalog README matches apis.json', cmd: ['bun', 'run', 'catalog:check'] },
   { name: 'pricing config is valid', cmd: ['bun', 'run', 'config:check'] },
+  { name: 'contracts index matches the package', cmd: ['bun', 'run', 'contracts:check'] },
   { name: 'SQL statements use indexes', cmd: ['bun', 'scripts/check-sql-plans.ts'] },
   { name: 'SQL check tests', cmd: ['bun', 'test', 'scripts/check-sql-plans.test.ts'] },
   { name: 'rustfmt', cmd: ['cargo', 'fmt', '--all', '--check'], when: hasRust },

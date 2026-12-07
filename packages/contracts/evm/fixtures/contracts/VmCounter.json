@@ -1,6 +1,6 @@
 {
  "contract": "VmCounter",
- "source": "packages/evm/testdata/contracts/VmCounter.sol",
+ "source": "packages/contracts/evm/fixtures/contracts/VmCounter.sol",
  "solc": "0.8.28",
  "optimizer": "default (forge, 200 runs)",
  "abi": [

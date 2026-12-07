@@ -1,0 +1,15 @@
+{
+  "id": "erc4626",
+  "name": "IERC4626",
+  "kind": "interface",
+  "standard": "ERC-4626",
+  "version": "5.6.1",
+  "addresses": {},
+  "addresses_from": null,
+  "abi_from": "build/contracts/IERC4626.json in @openzeppelin/contracts 5.6.1 (npm)",
+  "source_url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.6.1/contracts/interfaces/IERC4626.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.bytecode.decompile"
+  ]
+}

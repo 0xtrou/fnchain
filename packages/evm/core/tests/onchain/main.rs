@@ -1,5 +1,5 @@
 //! On-chain checks for the EVM APIs that read a node, against contracts we wrote
-//! (`packages/evm/testdata/contracts`) on a local anvil chain.
+//! (`packages/contracts/evm/fixtures/contracts`) on a local anvil chain.
 //!
 //! The test needs the Foundry toolchain (`anvil` and `forge`) and is skipped,
 //! with a message, when either is missing. It
@@ -25,6 +25,7 @@ mod harness;
 
 use harness::{Chain, LiveRpc, find_tool};
 use serde_json::{Value, json};
+use snapfzz_contracts::{Address, evm};
 use snapfzz_evm_core::{abi, util};
 use snapfzz_shared_core::ApiError;
 use snapfzz_shared_engine::Ctx;
@@ -33,14 +34,26 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::Command;
 use std::rc::Rc;
+use std::sync::LazyLock;
 
 pub const WALLET: &str = "0x0000000000000000000000000000000000001271";
 pub const STORAGE: &str = "0x0000000000000000000000000000000000005702";
-pub const OP_ORACLE: &str = "0x420000000000000000000000000000000000000f";
-pub const SCROLL_ORACLE: &str = "0x5300000000000000000000000000000000000002";
-pub const NODE_INTERFACE: &str = "0x00000000000000000000000000000000000000c8";
-pub const EP06: &str = "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789";
-pub const EP07: &str = "0x0000000071727de22e5e9d8baf0edac6f37da032";
+// Where the mocks go: the real contracts' addresses, from packages/contracts.
+fn lower(a: Option<Address>) -> String {
+    format!("{:#x}", a.expect("address in packages/contracts"))
+}
+pub static OP_ORACLE: LazyLock<String> =
+    LazyLock::new(|| lower(evm::OP_GAS_PRICE_ORACLE.address("10")));
+pub static SCROLL_ORACLE: LazyLock<String> =
+    LazyLock::new(|| lower(evm::SCROLL_L1_GAS_PRICE_ORACLE.address("534352")));
+pub static NODE_INTERFACE: LazyLock<String> =
+    LazyLock::new(|| lower(evm::ARBITRUM_NODE_INTERFACE.address("42161")));
+pub static EP06: LazyLock<String> = LazyLock::new(|| lower(evm::ENTRYPOINT_V0_6.everywhere));
+pub static EP07: LazyLock<String> = LazyLock::new(|| lower(evm::ENTRYPOINT_V0_7.everywhere));
+
+// The `source` notes of recorded vectors keep the path the fixtures had when they were
+// recorded (packages/evm/testdata), so that recording again leaves the vectors byte-identical
+// (ADR-051); the fixtures now live in packages/contracts/evm/fixtures.
 
 /// Vector name prefixes this test owns; everything else in a vector file is hand-written.
 const OWNED: [&str; 2] = ["chain-", "gen-"];
@@ -128,7 +141,7 @@ pub fn call_data(sig: &str, args: Value) -> String {
 }
 
 fn contracts_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../testdata")
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../contracts/evm/fixtures")
 }
 
 fn runtime_code(name: &str) -> String {
@@ -210,11 +223,11 @@ fn apis_against_our_contracts_on_anvil() {
     for (addr, name) in [
         (WALLET, "Wallet1271"),
         (STORAGE, "StorageFixture"),
-        (OP_ORACLE, "L1FeeOracleMock"),
-        (SCROLL_ORACLE, "L1FeeOracleMock"),
-        (NODE_INTERFACE, "NodeInterfaceMock"),
-        (EP06, "EntryPointV06"),
-        (EP07, "EntryPointV07"),
+        (OP_ORACLE.as_str(), "L1FeeOracleMock"),
+        (SCROLL_ORACLE.as_str(), "L1FeeOracleMock"),
+        (NODE_INTERFACE.as_str(), "NodeInterfaceMock"),
+        (EP06.as_str(), "EntryPointV06"),
+        (EP07.as_str(), "EntryPointV07"),
     ] {
         chain.set_code(addr, &runtime_code(name));
     }

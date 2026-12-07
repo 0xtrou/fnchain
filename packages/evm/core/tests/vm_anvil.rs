@@ -310,7 +310,7 @@ fn deployed_contract_state_matches_anvil() {
     let art: Value = serde_json::from_str(
         &std::fs::read_to_string(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../testdata/contracts/VmCounter.json"
+            "/../../contracts/evm/fixtures/contracts/VmCounter.json"
         ))
         .unwrap(),
     )

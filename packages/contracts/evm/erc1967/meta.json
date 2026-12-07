@@ -1,0 +1,16 @@
+{
+  "id": "erc1967",
+  "name": "IERC1967",
+  "kind": "interface",
+  "standard": "ERC-1967",
+  "version": "5.6.1",
+  "addresses": {},
+  "addresses_from": null,
+  "abi_from": "build/contracts/IERC1967.json in @openzeppelin/contracts 5.6.1 (npm)",
+  "source_url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.6.1/contracts/interfaces/IERC1967.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.bytecode.decompile"
+  ],
+  "notes": "Events only; the proxy storage slots are in ../signatures.json."
+}

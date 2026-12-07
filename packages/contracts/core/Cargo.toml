@@ -1,0 +1,20 @@
+[package]
+name = "snapfzz-contracts"
+description = "Contract data from packages/contracts (ADR-051): addresses, ABI fragments and selectors as typed constants, generated at build time. No business logic."
+edition.workspace = true
+version.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+alloy-primitives.workspace = true
+
+[build-dependencies]
+serde_json.workspace = true
+alloy-json-abi.workspace = true
+alloy-primitives.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+alloy-json-abi.workspace = true

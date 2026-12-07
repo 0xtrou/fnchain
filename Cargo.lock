@@ -4048,6 +4048,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "snapfzz-contracts"
+version = "0.1.4"
+dependencies = [
+ "alloy-json-abi",
+ "alloy-primitives",
+ "serde_json",
+]
+
+[[package]]
 name = "snapfzz-docs"
 version = "0.1.4"
 dependencies = [
@@ -4116,6 +4125,7 @@ dependencies = [
  "serde_json",
  "serde_path_to_error",
  "sha2 0.10.9",
+ "snapfzz-contracts",
  "snapfzz-evm-toolchain",
  "snapfzz-shared-core",
  "snapfzz-shared-engine",

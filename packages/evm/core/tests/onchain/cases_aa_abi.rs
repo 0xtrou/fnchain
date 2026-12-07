@@ -26,7 +26,7 @@ fn contract_hash(lab: &Lab, version: &str, op: &Value) -> String {
     let sender = op["sender"].clone();
     let (to, sig, args) = if version == "0.6" {
         (
-            EP06,
+            EP06.as_str(),
             "getUserOpHash((address,uint256,bytes,bytes,uint256,uint256,uint256,uint256,uint256,bytes,bytes))",
             json!([[
                 sender,
@@ -62,7 +62,7 @@ fn contract_hash(lab: &Lab, version: &str, op: &Value) -> String {
             None => Vec::new(),
         };
         (
-            EP07,
+            EP07.as_str(),
             "getUserOpHash((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes))",
             json!([[
                 sender,
@@ -199,17 +199,17 @@ fn userop_cases(lab: &Lab) {
     // The nonce, from the EntryPoint.
     let account = "0x2222222222222222222222222222222222222222";
     lab.send(
-        EP06,
+        &EP06,
         "setNonce(address,uint192,uint256)",
         json!([account, "0", "5"]),
     );
     lab.send(
-        EP06,
+        &EP06,
         "setNonce(address,uint192,uint256)",
         json!([account, "7", "3"]),
     );
     lab.send(
-        EP07,
+        &EP07,
         "setNonce(address,uint192,uint256)",
         json!([account, "0", "9"]),
     );

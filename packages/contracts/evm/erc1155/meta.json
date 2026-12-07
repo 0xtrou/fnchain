@@ -1,0 +1,16 @@
+{
+  "id": "erc1155",
+  "name": "IERC1155MetadataURI",
+  "kind": "interface",
+  "standard": "ERC-1155",
+  "version": "5.6.1",
+  "addresses": {},
+  "addresses_from": null,
+  "abi_from": "build/contracts/IERC1155MetadataURI.json in @openzeppelin/contracts 5.6.1 (npm)",
+  "source_url": "https://github.com/OpenZeppelin/openzeppelin-contracts/blob/v5.6.1/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.bytecode.decompile"
+  ],
+  "notes": "IERC1155 with the metadata URI extension and ERC-165."
+}

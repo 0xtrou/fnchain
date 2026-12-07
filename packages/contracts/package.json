@@ -1,0 +1,16 @@
+{
+  "name": "@snapfzz-api/contracts",
+  "version": "0.1.4",
+  "private": true,
+  "description": "Contract sources, ABIs, IDLs, addresses and test fixtures for every chain, in one place (ADR-051). Data only: no business logic.",
+  "exports": {
+    "./index.json": "./index.json",
+    "./evm/signatures.json": "./evm/signatures.json",
+    "./evm/*/abi.json": "./evm/*/abi.json",
+    "./evm/*/meta.json": "./evm/*/meta.json"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "check": "bun scripts/build.ts --check"
+  }
+}

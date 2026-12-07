@@ -1,0 +1,17 @@
+{
+  "id": "scroll-l1-gas-price-oracle",
+  "name": "L1GasPriceOracle",
+  "kind": "predeploy",
+  "standard": null,
+  "version": "4.0.0",
+  "addresses": {
+    "534352": "0x5300000000000000000000000000000000000002"
+  },
+  "addresses_from": "Scroll predeploys, https://docs.scroll.io/en/developers/scroll-contracts/",
+  "abi_from": "Compiled from L2/predeploys/L1GasPriceOracle.sol in @scroll-tech/contracts 4.0.0 (npm) with solc 0.8.24, the version its pragma pins",
+  "source_url": "https://github.com/scroll-tech/scroll/blob/develop/contracts/src/L2/predeploys/L1GasPriceOracle.sol",
+  "licence": "MIT",
+  "used_by": [
+    "evm.fee.l2"
+  ]
+}
