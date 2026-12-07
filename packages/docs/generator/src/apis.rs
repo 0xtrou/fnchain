@@ -1,5 +1,5 @@
 //! API reference from the engines: one page per API and major, OpenAPI,
-//! `llms.txt` and the MCP data (ADR-020, ADR-022, ADR-025).
+//! and the MCP data (ADR-020, ADR-022, ADR-025).
 
 use crate::live::{Live, Version};
 use crate::render::{Files, banner_md, pretty};
@@ -217,28 +217,6 @@ pub fn openapi(apis: &[Live]) -> Value {
         "components": { "schemas": schemas,
             "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "description": "snapfzz_live_… or snapfzz_test_… key" } } }
     })
-}
-
-pub fn llms(apis: &[Live]) -> String {
-    let mut s = format!(
-        "# Snapfzz\n\n> Blockchain APIs for agents and developers: decode, build, quote, verify and render. Version {VERSION}. Generated from code.\n\nAuth: `Authorization: Bearer snapfzz_live_…`. Failed calls cost no credits. One credit is USD 0.01; `X-Credits-Used` and `X-Credits-Remaining` are credits with up to three decimals (`0.001`). Pin a major with `Snapfzz-Version: <n>`. Every response has `X-Feedback-Url`: POST a short report there if something is wrong. Errors: https://snapfzz.com/docs/errors/\n\n## Live APIs\n\n"
-    );
-    if apis.is_empty() {
-        s.push_str("No API is live yet.\n");
-    }
-    for api in apis {
-        let d = api.default();
-        let majors: Vec<String> = api
-            .versions
-            .iter()
-            .map(|v| format!("v{} {}", v.major, v.status()))
-            .collect();
-        s.push_str(&format!(
-            "- [{id}](https://snapfzz.com/docs/apis/{id}/v{m}.md): `{ep}`. {sum}. Versions: {vs}; default {ver}.\n",
-            id = api.id(), m = d.major, ep = endpoint(api), sum = d.spec.summary, vs = majors.join(", "), ver = d.spec.version
-        ));
-    }
-    s
 }
 
 /// Resources and actions for the MCP server's four tools. Resource =

@@ -11,7 +11,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`auth login`](#snapfzz-auth-login) | Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store. |
 | [`auth logout`](#snapfzz-auth-logout) | Sign out: revoke the CLI's tokens and remove them from this machine. |
 | [`auth status`](#snapfzz-auth-status) | Show who is signed in, how, until when, and the plan. |
-| [`search`](#snapfzz-search) | Find APIs by what they do. |
+| [`search`](#snapfzz-search) | Find live APIs and free local tools by what they do. Full-text: ids, names, descriptions, input fields and chain names; plurals and typos are fine. |
 | [`describe`](#snapfzz-describe) | Show an API's route, price, input fields and an example. |
 | [`call`](#snapfzz-call) | Call an API with JSON input and print its output. |
 | [`pricing`](#snapfzz-pricing) | Show plans, prices and top-up rates. |
@@ -25,7 +25,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`keys roll`](#snapfzz-keys-roll) | Replace a key's secret. The old secret stops working at once. Needs approval. |
 | [`keys revoke`](#snapfzz-keys-revoke) | Revoke a key. Calls with it stop working at once. Needs approval. |
 | [`mcp list`](#snapfzz-mcp-list) | List apps connected over MCP or OAuth, with today's spend and limit. |
-| [`mcp request`](#snapfzz-mcp-request) | Print the MCP server URL and how an agent connects; consent always happens on the website. |
+| [`mcp request`](#snapfzz-mcp-request) | Print how to add the Snapfzz MCP server to an agent: the exact command or config for each client. Consent always happens on the website. |
 | [`mcp limit`](#snapfzz-mcp-limit) | Set a connection's daily spend limit in dollars, or none. Needs approval. |
 | [`mcp remove`](#snapfzz-mcp-remove) | Disconnect an app. Its tokens stop working at once. Needs approval. |
 | [`usage`](#snapfzz-usage) | Calls and credits per day, per API and per key. |
@@ -37,7 +37,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`billing orders`](#snapfzz-billing-orders) | Plan and top-up orders. |
 | [`billing invoices`](#snapfzz-billing-invoices) | Invoices, newest first. |
 | [`billing quote`](#snapfzz-billing-quote) | Price a plan for this account, with any promotion. |
-| [`billing plan`](#snapfzz-billing-plan) | Change plan: approve on the website, then pay on the checkout page. |
+| [`billing plan`](#snapfzz-billing-plan) | Choose or change plan: approve on the website. A first plan is paid on the checkout page. |
 | [`billing topup`](#snapfzz-billing-topup) | Buy credits: approve on the website, then pay on the checkout page. |
 | [`billing cancel`](#snapfzz-billing-cancel) | Cancel the plan at the end of the period. Needs approval. |
 | [`perks list`](#snapfzz-perks-list) | Perks you picked and the ones you can pick. |
@@ -89,7 +89,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | Variable | |
 |---|---|
 | `SNAPFZZ_TOKEN` | A CLI access token to use instead of the credential store (CI). Never refreshed or saved. |
-| `SNAPFZZ_API_KEY` | An API key for `snapfzz call`; otherwise calls use your sign-in. |
+| `SNAPFZZ_API_KEY` | An API key for `snapfzz call` and `snapfzz jobs`; no sign-in or credential store needed (CI, containers). Otherwise they use your sign-in. |
 | `SNAPFZZ_ENV=local` | Use the local development stack. |
 | `SNAPFZZ_*_ORIGIN`, `SNAPFZZ_MCP_URL` | Point one service elsewhere (https only; a warning is printed for hosts outside snapfzz.com). |
 | `SNAPFZZ_NO_BROWSER` | Never open a browser; print links instead. |
@@ -102,9 +102,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 
 Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store.
 
-```
-snapfzz auth login [flags]
-```
+Usage: `snapfzz auth login [flags]`
 
 | Flag | |
 |---|---|
@@ -116,15 +114,13 @@ snapfzz auth login
 snapfzz auth login --no-browser
 ```
 
-<sub>auth.login · 1.1.0</sub>
+<sub>auth.login · 1.1.1</sub>
 
 ### `snapfzz auth logout`
 
 Sign out: revoke the CLI's tokens and remove them from this machine.
 
-```
-snapfzz auth logout
-```
+Usage: `snapfzz auth logout`
 
 <sub>auth.logout · 1.0.0</sub>
 
@@ -132,9 +128,7 @@ snapfzz auth logout
 
 Show who is signed in, how, until when, and the plan.
 
-```
-snapfzz auth status
-```
+Usage: `snapfzz auth status`
 
 <sub>auth.status · 1.0.0</sub>
 
@@ -142,25 +136,27 @@ snapfzz auth status
 
 ### `snapfzz search`
 
-Find APIs by what they do.
+Find live APIs and free local tools by what they do. Full-text: ids, names, descriptions, input fields and chain names; plurals and typos are fine.
 
-```
-snapfzz search <query...> [flags]
-```
+Usage: `snapfzz search [query...] [flags]`
 
 | Argument | |
 |---|---|
-| `<query>` (one or more) | Words to look for, like 'swap quote' or 'decode tx'. |
+| `<query>` (optional) (one or more) | Words to look for, like 'swap quote' or 'decode tx'. Leave out or * to list everything. |
 
 | Flag | |
 |---|---|
-| `--limit <n>` | Most results to show. Default `10`. |
+| `--limit <n>` | Most results to show, 1 to 100. Default `20`. |
+| `--offset <n>` | Skip this many results (the next_offset of the previous page). Default `0`. |
+| `--chain <value>` | Keep one chain: evm, solana, ton, sui, bitcoin or multi (ethereum, btc work too). |
 
 ```bash
 snapfzz search decode transaction
+snapfzz search liquidation price --json
+snapfzz search --chain evm --limit 100
 ```
 
-<sub>search · 1.0.0</sub>
+<sub>search · 1.1.0</sub>
 
 ## describe
 
@@ -168,9 +164,7 @@ snapfzz search decode transaction
 
 Show an API's route, price, input fields and an example.
 
-```
-snapfzz describe <api>
-```
+Usage: `snapfzz describe <api>`
 
 | Argument | |
 |---|---|
@@ -188,9 +182,7 @@ snapfzz describe evm.amm.quote
 
 Call an API with JSON input and print its output.
 
-```
-snapfzz call <api> [flags]
-```
+Usage: `snapfzz call <api> [flags]`
 
 | Argument | |
 |---|---|
@@ -219,9 +211,7 @@ snapfzz call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson
 
 Show plans, prices and top-up rates.
 
-```
-snapfzz pricing
-```
+Usage: `snapfzz pricing`
 
 <sub>pricing · 1.0.0</sub>
 
@@ -231,9 +221,7 @@ snapfzz pricing
 
 Show whether Snapfzz services are up.
 
-```
-snapfzz status
-```
+Usage: `snapfzz status`
 
 <sub>status · 1.0.0</sub>
 
@@ -243,9 +231,7 @@ snapfzz status
 
 List your recent jobs (queued APIs).
 
-```
-snapfzz jobs list [flags]
-```
+Usage: `snapfzz jobs list [flags]`
 
 | Flag | |
 |---|---|
@@ -257,9 +243,7 @@ snapfzz jobs list [flags]
 
 Show a job: status, summary and result file.
 
-```
-snapfzz jobs show <id> [flags]
-```
+Usage: `snapfzz jobs show <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -280,9 +264,7 @@ snapfzz jobs show job_6g2R3Lcc9s3zhxIE5nk7vk --wait
 
 Download the result file of a finished job.
 
-```
-snapfzz jobs result <id> [flags]
-```
+Usage: `snapfzz jobs result <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -302,9 +284,7 @@ snapfzz jobs result job_6g2R3Lcc9s3zhxIE5nk7vk --out claims.ndjson
 
 Cancel a queued or running job. A cancelled job costs nothing.
 
-```
-snapfzz jobs cancel <id>
-```
+Usage: `snapfzz jobs cancel <id>`
 
 | Argument | |
 |---|---|
@@ -318,9 +298,7 @@ snapfzz jobs cancel <id>
 
 List API keys.
 
-```
-snapfzz keys list [flags]
-```
+Usage: `snapfzz keys list [flags]`
 
 | Flag | |
 |---|---|
@@ -332,9 +310,7 @@ snapfzz keys list [flags]
 
 Create an API key. Needs your approval on the website. Needs an approval on the website.
 
-```
-snapfzz keys create <name> [flags]
-```
+Usage: `snapfzz keys create <name> [flags]`
 
 | Argument | |
 |---|---|
@@ -354,11 +330,9 @@ snapfzz keys create 'prod bot' --mode live
 
 ### `snapfzz keys roll`
 
-Replace a key's secret. The old secret stops working at once. Needs approval. Needs an approval on the website.
+Replace a key's secret. The old secret stops working at once. Needs approval.
 
-```
-snapfzz keys roll <id> [flags]
-```
+Usage: `snapfzz keys roll <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -370,11 +344,9 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ### `snapfzz keys revoke`
 
-Revoke a key. Calls with it stop working at once. Needs approval. Needs an approval on the website.
+Revoke a key. Calls with it stop working at once. Needs approval.
 
-```
-snapfzz keys revoke <id> [flags]
-```
+Usage: `snapfzz keys revoke <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -390,9 +362,7 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 List apps connected over MCP or OAuth, with today's spend and limit.
 
-```
-snapfzz mcp list [flags]
-```
+Usage: `snapfzz mcp list [flags]`
 
 | Flag | |
 |---|---|
@@ -402,25 +372,30 @@ snapfzz mcp list [flags]
 
 ### `snapfzz mcp request`
 
-Print the MCP server URL and how an agent connects; consent always happens on the website.
+Print how to add the Snapfzz MCP server to an agent: the exact command or config for each client. Consent always happens on the website.
 
-```
-snapfzz mcp request [agent]
-```
+Usage: `snapfzz mcp request [agent] [flags]`
 
 | Argument | |
 |---|---|
-| `<agent>` (optional) | The agent's name, shown in the steps (for example claude, codex, cursor). |
+| `<agent>` (optional) | The client: claude-code, codex, cursor, gemini, vscode, opencode, droid, amp, cline, claude, chatgpt. Leave out to list them all. |
 
-<sub>mcp.request · 1.0.0</sub>
+| Flag | |
+|---|---|
+| `--with-key` | Use the API key in SNAPFZZ_API_KEY instead of a browser sign-in (CI and servers). |
+
+```bash
+snapfzz mcp request claude-code
+snapfzz mcp request codex --with-key --json
+```
+
+<sub>mcp.request · 1.1.0</sub>
 
 ### `snapfzz mcp limit`
 
-Set a connection's daily spend limit in dollars, or none. Needs approval. Needs an approval on the website.
+Set a connection's daily spend limit in dollars, or none. Needs approval.
 
-```
-snapfzz mcp limit <id> <dollars> [flags]
-```
+Usage: `snapfzz mcp limit <id> <dollars> [flags]`
 
 | Argument | |
 |---|---|
@@ -433,11 +408,9 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ### `snapfzz mcp remove`
 
-Disconnect an app. Its tokens stop working at once. Needs approval. Needs an approval on the website.
+Disconnect an app. Its tokens stop working at once. Needs approval.
 
-```
-snapfzz mcp remove <id> [flags]
-```
+Usage: `snapfzz mcp remove <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -453,9 +426,7 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 Calls and credits per day, per API and per key.
 
-```
-snapfzz usage [flags]
-```
+Usage: `snapfzz usage [flags]`
 
 | Flag | |
 |---|---|
@@ -468,9 +439,7 @@ snapfzz usage [flags]
 
 The latest calls.
 
-```
-snapfzz usage calls [flags]
-```
+Usage: `snapfzz usage calls [flags]`
 
 | Flag | |
 |---|---|
@@ -485,9 +454,7 @@ snapfzz usage calls [flags]
 
 Search the audit log of requests.
 
-```
-snapfzz logs list [flags]
-```
+Usage: `snapfzz logs list [flags]`
 
 | Flag | |
 |---|---|
@@ -509,9 +476,7 @@ snapfzz logs list --all --json | jq -c 'select(.credits != "0")'
 
 Follow requests as they happen, newest last, until Ctrl-C.
 
-```
-snapfzz logs tail [flags]
-```
+Usage: `snapfzz logs tail [flags]`
 
 | Flag | |
 |---|---|
@@ -532,9 +497,7 @@ snapfzz logs tail --json | jq -c '{request_id, status}'
 
 Show one request with its input and output, as kept in the audit log.
 
-```
-snapfzz logs show <request-id>
-```
+Usage: `snapfzz logs show <request-id>`
 
 | Argument | |
 |---|---|
@@ -548,9 +511,7 @@ snapfzz logs show <request-id>
 
 Plan, credits left and when they renew.
 
-```
-snapfzz billing status
-```
+Usage: `snapfzz billing status`
 
 <sub>billing.status · 1.0.0</sub>
 
@@ -558,9 +519,7 @@ snapfzz billing status
 
 Plan and top-up orders.
 
-```
-snapfzz billing orders
-```
+Usage: `snapfzz billing orders`
 
 <sub>billing.orders · 1.0.0</sub>
 
@@ -568,9 +527,7 @@ snapfzz billing orders
 
 Invoices, newest first.
 
-```
-snapfzz billing invoices
-```
+Usage: `snapfzz billing invoices`
 
 <sub>billing.invoices · 1.0.0</sub>
 
@@ -578,9 +535,7 @@ snapfzz billing invoices
 
 Price a plan for this account, with any promotion.
 
-```
-snapfzz billing quote <plan> [flags]
-```
+Usage: `snapfzz billing quote <plan> [flags]`
 
 | Argument | |
 |---|---|
@@ -594,11 +549,9 @@ snapfzz billing quote <plan> [flags]
 
 ### `snapfzz billing plan`
 
-Change plan: approve on the website, then pay on the checkout page. Needs an approval on the website.
+Choose or change plan: approve on the website. A first plan is paid on the checkout page. Needs an approval on the website.
 
-```
-snapfzz billing plan <plan> [flags]
-```
+Usage: `snapfzz billing plan <plan> [flags]`
 
 | Argument | |
 |---|---|
@@ -620,9 +573,7 @@ snapfzz billing plan pro --billing year
 
 Buy credits: approve on the website, then pay on the checkout page. Needs an approval on the website.
 
-```
-snapfzz billing topup <credits> [flags]
-```
+Usage: `snapfzz billing topup <credits> [flags]`
 
 | Argument | |
 |---|---|
@@ -634,11 +585,9 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ### `snapfzz billing cancel`
 
-Cancel the plan at the end of the period. Needs approval. Needs an approval on the website.
+Cancel the plan at the end of the period. Needs approval.
 
-```
-snapfzz billing cancel [flags]
-```
+Usage: `snapfzz billing cancel [flags]`
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
@@ -650,9 +599,7 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 Perks you picked and the ones you can pick.
 
-```
-snapfzz perks list
-```
+Usage: `snapfzz perks list`
 
 <sub>perks.list · 1.0.0</sub>
 
@@ -660,9 +607,7 @@ snapfzz perks list
 
 Pick your perks (replaces the current picks).
 
-```
-snapfzz perks set <ids...>
-```
+Usage: `snapfzz perks set <ids...>`
 
 | Argument | |
 |---|---|
@@ -676,9 +621,7 @@ snapfzz perks set <ids...>
 
 Draws left this month and how close the guaranteed reward is.
 
-```
-snapfzz draws status
-```
+Usage: `snapfzz draws status`
 
 <sub>draws.status · 1.0.0</sub>
 
@@ -686,9 +629,7 @@ snapfzz draws status
 
 Use draws. Results are rolled on the server.
 
-```
-snapfzz draws pull [flags]
-```
+Usage: `snapfzz draws pull [flags]`
 
 | Flag | |
 |---|---|
@@ -700,9 +641,7 @@ snapfzz draws pull [flags]
 
 Past draws, newest first.
 
-```
-snapfzz draws history
-```
+Usage: `snapfzz draws history`
 
 <sub>draws.history · 1.0.0</sub>
 
@@ -712,9 +651,7 @@ snapfzz draws history
 
 Free jackpot: what is left in each pot and when you can spin.
 
-```
-snapfzz jackpot
-```
+Usage: `snapfzz jackpot`
 
 <sub>jackpot · 1.0.0</sub>
 
@@ -722,9 +659,7 @@ snapfzz jackpot
 
 Spin the free jackpot for the agent pot. Every spin wins credits.
 
-```
-snapfzz jackpot spin
-```
+Usage: `snapfzz jackpot spin`
 
 <sub>jackpot.spin · 1.0.0</sub>
 
@@ -734,9 +669,7 @@ snapfzz jackpot spin
 
 Your account: email, name, id and when it was created.
 
-```
-snapfzz account show
-```
+Usage: `snapfzz account show`
 
 <sub>account.show · 1.0.0</sub>
 
@@ -744,19 +677,15 @@ snapfzz account show
 
 Passkeys that can sign in to the website.
 
-```
-snapfzz account passkeys list
-```
+Usage: `snapfzz account passkeys list`
 
 <sub>account.passkeys.list · 1.0.0</sub>
 
 ### `snapfzz account passkeys remove`
 
-Remove a passkey. Needs approval. Needs an approval on the website.
+Remove a passkey. Needs approval.
 
-```
-snapfzz account passkeys remove <id> [flags]
-```
+Usage: `snapfzz account passkeys remove <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -772,9 +701,7 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 Feedback your agents sent, as tickets with the team's replies.
 
-```
-snapfzz feedback list [flags]
-```
+Usage: `snapfzz feedback list [flags]`
 
 | Flag | |
 |---|---|
@@ -787,9 +714,7 @@ snapfzz feedback list [flags]
 
 Read a ticket and its replies.
 
-```
-snapfzz feedback show <id>
-```
+Usage: `snapfzz feedback show <id>`
 
 | Argument | |
 |---|---|
@@ -801,9 +726,7 @@ snapfzz feedback show <id>
 
 Reply on a ticket. Never paste keys or secrets.
 
-```
-snapfzz feedback reply <id> <message...>
-```
+Usage: `snapfzz feedback reply <id> <message...>`
 
 | Argument | |
 |---|---|
@@ -816,9 +739,7 @@ snapfzz feedback reply <id> <message...>
 
 Close a ticket. A new reply opens it again.
 
-```
-snapfzz feedback close <id>
-```
+Usage: `snapfzz feedback close <id>`
 
 | Argument | |
 |---|---|
@@ -832,9 +753,7 @@ snapfzz feedback close <id>
 
 Approval requests and what happened to them.
 
-```
-snapfzz approvals list
-```
+Usage: `snapfzz approvals list`
 
 <sub>approvals.list · 1.0.0</sub>
 
@@ -842,9 +761,7 @@ snapfzz approvals list
 
 Wait until a request is approved or denied. Exit 0 when approved.
 
-```
-snapfzz approvals wait <id>
-```
+Usage: `snapfzz approvals wait <id>`
 
 | Argument | |
 |---|---|
@@ -856,9 +773,7 @@ snapfzz approvals wait <id>
 
 Cancel a request so it can no longer be used.
 
-```
-snapfzz approvals cancel <id>
-```
+Usage: `snapfzz approvals cancel <id>`
 
 | Argument | |
 |---|---|
@@ -872,9 +787,7 @@ snapfzz approvals cancel <id>
 
 Find a CREATE2 salt that gives a contract address with leading zeros or a pattern. Runs on this machine, free.
 
-```
-snapfzz salt create2 --deployer <value> [flags]
-```
+Usage: `snapfzz salt create2 --deployer <value> [flags]`
 
 | Flag | |
 |---|---|
@@ -900,9 +813,7 @@ snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --prefix dead --jso
 
 Find a CREATE3 salt: the same vanity address on every chain, whatever the contract's code. Runs on this machine, free.
 
-```
-snapfzz salt create3 --deployer <value> [flags]
-```
+Usage: `snapfzz salt create3 --deployer <value> [flags]`
 
 | Flag | |
 |---|---|
@@ -927,9 +838,7 @@ snapfzz salt create3 --deployer 0x… --prefix 000000
 
 Find a vanity contract address (CREATE2 or CREATE3 salt). Runs on this machine, free; no private key is involved.
 
-```
-snapfzz vanity --deployer <value> [flags]
-```
+Usage: `snapfzz vanity --deployer <value> [flags]`
 
 | Flag | |
 |---|---|
@@ -959,9 +868,7 @@ snapfzz vanity --method create2 --deployer 0x… --init-code-hash 0x… --patter
 
 Make a ZK proof on this machine, free. The local prover is not released yet.
 
-```
-snapfzz zk prove [flags]
-```
+Usage: `snapfzz zk prove [flags]`
 
 | Flag | |
 |---|---|
@@ -976,9 +883,7 @@ snapfzz zk prove [flags]
 
 Print a shell completion script.
 
-```
-snapfzz completion <shell>
-```
+Usage: `snapfzz completion <shell>`
 
 | Argument | |
 |---|---|

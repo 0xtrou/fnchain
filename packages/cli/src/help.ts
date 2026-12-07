@@ -18,13 +18,21 @@ const GROUPS: [string, string][] = [
   ["account", "Account and passkeys"],
   ["feedback", "Tickets from your agents"],
   ["approvals", "Requests waiting for your approval"],
+  ["jobs", "Queued API calls"],
+  ["jackpot", ""],
+  ["salt", "Contract-address salts, free on this machine"],
+  ["vanity", ""],
+  ["zk", "Zero-knowledge proofs, free on this machine"],
   ["pricing", ""],
   ["status", ""],
   ["completion", ""],
 ];
 
 export function overview(reg: Registry<App>, c: Paint): string {
-  const rows = GROUPS.map(([word, about]) => {
+  // A command added later is listed even before it gets a line in GROUPS.
+  const listed = new Set(GROUPS.map(([w]) => w));
+  const extra = [...new Set(reg.commands.map((x) => x.path[0]!))].filter((w) => !listed.has(w)).map((w): [string, string] => [w, ""]);
+  const rows = [...GROUPS, ...extra].filter(([word]) => reg.commands.some((x) => x.path[0] === word)).map(([word, about]) => {
     const own = reg.commands.find((x) => x.id === word);
     const subs = reg.children([word]).map((x) => x.path.slice(1).join(" "));
     return { word, about: own?.summary ?? about, subs };
@@ -39,6 +47,14 @@ export function overview(reg: Registry<App>, c: Paint): string {
     c.bold("Flags for every command"),
     ...GLOBAL_FLAGS.map((f) => `  ${padEnd(`--${f.name}${f.short ? `, -${f.short}` : ""}`, 16)}${f.describe}`),
     "",
+    c.bold("For agents and CI"),
+    "  --json on any command prints JSON; errors print {\"error\": {code, message, fix}} on stdout.",
+    "  Never prompts: without a terminal, approvals print a link and wait, or exit 6 with --no-wait.",
+    "  SNAPFZZ_API_KEY   API key for call and jobs, no sign-in needed.",
+    "  SNAPFZZ_TOKEN     CLI token for account commands where no keyring exists.",
+    "  snapfzz auth login prints a one-time code to enter on any device; no browser needed here.",
+    "  snapfzz mcp request <agent> prints the MCP setup for Claude Code, Codex, Cursor and others.",
+    "",
     c.muted("Run snapfzz <command> --help for details. Exit codes: 0 ok, 2 bad input, 3 not signed in or not allowed, 4 out of credits, 5 rate limited, 6 approval needed or refused, 1 other."),
   ].join("\n");
 }
@@ -47,10 +63,11 @@ export function group(reg: Registry<App>, word: string, c: Paint): string | null
   const subs = reg.children([word]);
   if (subs.length === 0) return null;
   const w = Math.max(...subs.map((s) => signature(s).length));
-  return [`${c.bold("Usage")}  snapfzz ${word} <command>`, "", ...subs.map((s) => `  ${padEnd(signature(s), w)}  ${s.summary}${s.sensitivity === "approval" ? c.warn(" ●") : ""}`), "", c.muted(`${c.warn("●")} needs your approval on the website.`)].join("\n");
+  const legend = subs.some((s) => s.sensitivity === "approval") ? ["", c.muted(`${c.warn("●")} needs your approval on the website.`)] : [];
+  return [`${c.bold("Usage")}  snapfzz ${word} <command>`, "", ...subs.map((s) => `  ${padEnd(signature(s), w)}  ${s.summary}${s.sensitivity === "approval" ? c.warn(" ●") : ""}`), ...legend].join("\n");
 }
 
-export function commandHelp(cmd: Command<App>, c: Paint): string {
+export function commandHelp(cmd: Command<App>, c: Paint, subs: Command<App>[] = []): string {
   const flags = cmd.flags.map((f) => {
     const name = `--${f.name}${f.short ? `, -${f.short}` : ""}${f.type === "boolean" ? "" : ` <${f.values ? f.values.join("|") : f.type === "number" ? "n" : "value"}>`}`;
     const def = f.default !== undefined && f.type !== "boolean" ? c.muted(` (default ${f.default})`) : "";
@@ -65,6 +82,7 @@ export function commandHelp(cmd: Command<App>, c: Paint): string {
     ...(cmd.args.length ? ["", c.bold("Arguments"), ...cmd.args.map((a) => `  ${padEnd(`<${a.name}>`, w)}  ${a.describe}`)] : []),
     ...(flags.length ? ["", c.bold("Flags"), ...flags.map(([n, d]) => `  ${padEnd(n, w)}  ${d}`)] : []),
     ...(cmd.examples.length ? ["", c.bold("Examples"), ...cmd.examples.map((e) => `  ${e}`)] : []),
+    ...(subs.length ? ["", c.bold("Subcommands"), ...subs.map((s) => `  ${padEnd(signature(s), w)}  ${s.summary}`)] : []),
     "",
     c.muted(`Command ${cmd.id} ${cmd.version}`),
   ].join("\n");

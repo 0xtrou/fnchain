@@ -39,6 +39,9 @@ const WEBHOOK_EVENTS = [
   'subscription.revoked',
   'order.refunded',
   'subscription.past_due',
+  'subscription.updated',
+  'dispute.created',
+  'dispute.updated',
 ];
 const CHECK = process.argv.includes('--check');
 const TOKEN_ENV = SANDBOX ? 'SNAPFZZ_POLAR_SANDBOX_API_KEY' : 'SNAPFZZ_POLAR_API_KEY';
@@ -387,17 +390,22 @@ else {
 }
 
 /**
- * A plan change is a new checkout for the new plan; billing cancels the old subscription when the new
- * one is paid (`superseded_subscription`). Polar refuses that checkout ("You already have an active
- * subscription") unless the organization allows more than one subscription per customer. Found by the
- * payment e2e round on the sandbox; the production organization had it off too.
+ * One subscription per customer (ADR-049). A plan change is Polar's own subscription update: billing
+ * sends an explicit `proration_behavior` on every change (`invoice` for upgrades, `next_period` for
+ * downgrades). The organization default only covers changes made elsewhere, such as Polar's customer
+ * portal: `next_period`, so they wait for the renewal, whose order billing reads by product.
+ * More than one subscription per customer stays off.
  */
-const orgSettings = (await polar<{ subscription_settings: { allow_multiple_subscriptions: boolean } }>('GET', `/organizations/${org[0].id}`)).subscription_settings;
-if (orgSettings.allow_multiple_subscriptions) log('ok multiple subscriptions allowed');
-else if (CHECK) log('would allow multiple subscriptions');
+type SubscriptionSettings = { allow_multiple_subscriptions: boolean; proration_behavior: string } & Record<string, unknown>;
+const orgSettings = (await polar<{ subscription_settings: SubscriptionSettings }>('GET', `/organizations/${org[0].id}`)).subscription_settings;
+const wantSettings = { allow_multiple_subscriptions: false, proration_behavior: 'next_period' };
+if (orgSettings.allow_multiple_subscriptions === wantSettings.allow_multiple_subscriptions && orgSettings.proration_behavior === wantSettings.proration_behavior) {
+  log('ok subscription settings (one subscription, changes elsewhere wait for the next cycle)');
+} else if (CHECK) log(`would set subscription settings ${JSON.stringify(wantSettings)}`);
 else {
-  await polar('PATCH', `/organizations/${org[0].id}`, { subscription_settings: { ...orgSettings, allow_multiple_subscriptions: true } });
-  log('allowed multiple subscriptions');
+  // Every field of subscription_settings is required, so the rest is sent back as it is.
+  await polar('PATCH', `/organizations/${org[0].id}`, { subscription_settings: { ...orgSettings, ...wantSettings } });
+  log(`set subscription settings ${JSON.stringify(wantSettings)}`);
 }
 
 const productIds = await syncProducts();

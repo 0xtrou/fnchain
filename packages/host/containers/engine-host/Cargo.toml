@@ -30,7 +30,6 @@ tiny_http = "0.12"
 ureq = { version = "2", features = ["json"] }
 
 [target.'cfg(unix)'.dependencies]
-libc = "0.2"
 
 [dev-dependencies]
 sha2.workspace = true

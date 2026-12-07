@@ -4072,7 +4072,6 @@ version = "0.1.4"
 dependencies = [
  "futures",
  "hex",
- "libc",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -4173,6 +4172,7 @@ dependencies = [
  "futures",
  "serde",
  "serde_json",
+ "snapfzz-agents-core",
  "snapfzz-gateway-core",
  "snapfzz-identity-core",
  "snapfzz-jobs-core",

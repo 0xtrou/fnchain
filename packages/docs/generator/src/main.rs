@@ -13,9 +13,11 @@
 mod apis;
 mod compat;
 mod live;
+mod llms;
 mod local;
 mod registry;
 mod render;
+mod search;
 mod versions;
 
 use std::collections::BTreeMap;

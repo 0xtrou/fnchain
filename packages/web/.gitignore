@@ -1,4 +1,6 @@
 public/brand/
 public/llms.txt
+public/llms-full.txt
+public/docs/
 public/openapi.json
 next-env.d.ts

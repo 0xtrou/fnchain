@@ -56,6 +56,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
                 {sub.cancel_at_period_end ? "Ends" : "Renews"} {periodEnd}
                 {sub.status === "past_due" && " · Payment failed"}
               </div>
+              {billing.scheduled_change && <BillingPanels.Scheduled planId={billing.scheduled_change.plan_id} from={billing.scheduled_change.from} />}
               <div className="stack" style={{ gap: 6 }}>
                 <div className="row" style={{ justifyContent: "space-between", fontSize: 13, gap: 8, flexWrap: "wrap" }}>
                   <span className="muted">Monthly credits</span>

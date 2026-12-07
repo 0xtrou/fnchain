@@ -8,7 +8,7 @@ The request has no `Authorization: Bearer` header.
 
 ## What to do
 
-Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live_...`.
+Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.
 
 ## Details
 
@@ -28,7 +28,7 @@ Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live
   "error": {
     "code": "missing_key",
     "docs": "https://snapfzz.com/docs/errors/missing_key",
-    "fix": "Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live_...`.",
+    "fix": "Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.",
     "message": "No API key was sent",
     "request_id": "req_0190…",
     "retryable": false,

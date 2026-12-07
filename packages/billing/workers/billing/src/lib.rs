@@ -8,13 +8,16 @@
 //! (`internal-contracts.md` §3).
 
 mod admin;
+mod changes;
 mod checkout;
 mod dev;
+mod dispute;
 mod draws;
 mod fulfil;
 mod jackpot;
 mod odoo;
 mod pay;
+mod plan_change;
 mod provider;
 mod push;
 mod refund;
@@ -274,6 +277,20 @@ async fn signed_in(
             )
             .await?;
             ok(rid, 200, &checkout::checkout_json(&url, &order, None))
+        }
+        (Method::Get, ["v1", "billing", "plan-change", "quote"]) => {
+            let input = plan_change::read_query(req)?;
+            ok(rid, 200, &plan_change::quote(env, acc, &input).await?)
+        }
+        (Method::Post, ["v1", "billing", "plan-change"]) => {
+            let input: plan_change::ChangeInput = edge::read_small_json(req).await?;
+            let payload = json!({ "plan_id": input.plan_id, "billing": input.billing.as_str() });
+            push::approved(req, env, who, "billing.plan_change", payload).await?;
+            ok(rid, 200, &plan_change::change(env, acc, &input).await?)
+        }
+        (Method::Delete, ["v1", "billing", "plan-change"]) => {
+            push::approved(req, env, who, "billing.plan_change_cancel", json!({})).await?;
+            ok(rid, 200, &plan_change::cancel_scheduled(env, acc).await?)
         }
         (Method::Post, ["v1", "billing", "cancel"]) => {
             push::approved(req, env, who, "billing.cancel", json!({})).await?;

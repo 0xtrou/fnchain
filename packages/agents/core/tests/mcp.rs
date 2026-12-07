@@ -161,6 +161,30 @@ fn list_resources_all_chain_and_query() {
             .len(),
         0
     );
+    assert_eq!(none["structuredContent"]["total"], 0);
+    assert!(
+        none["structuredContent"]["hint"]
+            .as_str()
+            .unwrap()
+            .contains("Nothing matches")
+    );
+    let typo = call(
+        &d,
+        "list_resources",
+        json!({ "query": "decod transactons" }),
+    );
+    assert_eq!(typo["structuredContent"]["resources"][0]["name"], "evm.tx");
+    let paged = call(&d, "list_resources", json!({ "limit": 1, "offset": 1 }));
+    assert_eq!(paged["structuredContent"]["total"], 3);
+    assert_eq!(
+        paged["structuredContent"]["resources"][0]["name"],
+        "evm.abi"
+    );
+    assert_eq!(paged["structuredContent"]["next_offset"], 2);
+    let alias = call(&d, "list_resources", json!({ "chain": "Ethereum" }));
+    assert_eq!(alias["structuredContent"]["total"], 2);
+    let bad_chain = call(&d, "list_resources", json!({ "chain": "dogecoin" }));
+    assert_eq!(bad_chain["structuredContent"]["field"], "chain");
     let bad = call(&d, "list_resources", json!({ "query": 5 }));
     assert_eq!(bad["isError"], true);
     assert_eq!(error_code(&bad), "agents.invalid_arguments");
@@ -365,4 +389,28 @@ fn invoke_result_carries_summary_meta_and_errors() {
     let r = tools::invoke_result(&p, &junk);
     assert_eq!(r["isError"], true);
     assert_eq!(r["structuredContent"]["code"], "upstream_unavailable");
+}
+
+#[test]
+fn list_resources_text_is_compact_and_complete() {
+    let d = data();
+    let r = call(
+        &d,
+        "list_resources",
+        json!({ "query": "decode a transaction" }),
+    );
+    let text = r["content"][0]["text"].as_str().unwrap();
+    assert!(
+        text.contains("- evm.tx: decode (Decode a raw EVM transaction)"),
+        "{text}"
+    );
+    assert!(text.contains("get_resource_action_schema"));
+    assert!(text.len() < r["structuredContent"].to_string().len());
+    let none = call(&d, "list_resources", json!({ "query": "zzzz" }));
+    assert!(
+        none["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Nothing matches")
+    );
 }

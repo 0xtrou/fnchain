@@ -10,6 +10,7 @@ import { createApprovalsMock } from "./mock-approvals";
 import { createFeedbackMock } from "./mock-feedback";
 import { createJackpotMock } from "./mock-jackpot";
 import { createLogsMock } from "./mock-logs";
+import { createPlanChangeMock } from "./mock-plan-change";
 import type {
   Account,
   ApiKey,
@@ -162,6 +163,7 @@ export function createMock(opts: MockOptions = {}) {
         period_end: monthEnd.toISOString(),
         cancel_at_period_end: false,
       },
+      scheduled_change: null,
       balance: {
         monthly: 11_204_310,
         bonus: 0,
@@ -271,6 +273,8 @@ export function createMock(opts: MockOptions = {}) {
       b.draws.guarantee = plan.gacha_monthly_guarantee;
     }
   }
+
+  const planChange = createPlanChangeMock(() => state.billing, clock);
 
   function quoteFor(plan_id: string, billing: BillingPeriod): Quote {
     const plan = plans.find((p) => p.id === plan_id);
@@ -591,6 +595,18 @@ export function createMock(opts: MockOptions = {}) {
       authed(token);
       if (state.billing.subscription) state.billing.subscription.cancel_at_period_end = true;
       return clone(state.billing);
+    },
+    async planChangeQuote(token, input) {
+      authed(token);
+      return planChange.quote(input);
+    },
+    async changePlan(token, input) {
+      authed(token);
+      return clone(planChange.change(input));
+    },
+    async cancelScheduledChange(token) {
+      authed(token);
+      return clone(planChange.cancelScheduled());
     },
     async orders(token) {
       authed(token);

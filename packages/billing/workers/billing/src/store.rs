@@ -133,6 +133,24 @@ pub async fn set_cancel_at_period_end(
     Ok(())
 }
 
+/// A plan change that applies now: the plan and period change, the paid
+/// period and the credit period stay (ADR-049).
+pub async fn set_plan(
+    db: &D1Database,
+    account: &str,
+    plan_id: &str,
+    billing: &str,
+    now: i64,
+) -> ApiResult<()> {
+    d1::run(
+        db,
+        "UPDATE subscription SET plan_id = ?2, billing = ?3, updated_at = ?4 WHERE account_id = ?1",
+        &[account.into(), plan_id.into(), billing.into(), now.into()],
+    )
+    .await?;
+    Ok(())
+}
+
 /// The plan a draw gave until `until`.
 pub async fn set_upgrade(
     db: &D1Database,

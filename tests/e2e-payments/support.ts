@@ -20,12 +20,12 @@ export function mc(c: string | number | null | undefined): number {
 }
 
 export type Reply = { status: number; json: any; text: string };
-export async function http(base: string, path: string, o: { token?: string; body?: unknown; headers?: Record<string, string>; raw?: string } = {}): Promise<Reply> {
+export async function http(base: string, path: string, o: { token?: string; body?: unknown; headers?: Record<string, string>; raw?: string; method?: string } = {}): Promise<Reply> {
   const headers: Record<string, string> = { Accept: 'application/json', ...o.headers };
   if (o.token) headers.Authorization = `Bearer ${o.token}`;
   const payload = o.raw ?? (o.body === undefined ? undefined : JSON.stringify(o.body));
   if (payload !== undefined) headers['Content-Type'] = 'application/json';
-  const res = await fetch(`${base}${path}`, { method: payload === undefined ? 'GET' : 'POST', headers, body: payload });
+  const res = await fetch(`${base}${path}`, { method: o.method ?? (payload === undefined ? 'GET' : 'POST'), headers, body: payload });
   const text = await res.text();
   let json: any = null;
   try {
