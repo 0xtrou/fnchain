@@ -1,4 +1,4 @@
-// Mock of the billing Worker's plan change (ADR-047): an upgrade applies now with the prorated
+// Mock of the billing Worker's plan change (ADR-049): an upgrade applies now with the prorated
 // difference and extra credits by the same fraction; a downgrade waits for the period end.
 import { annual, plans } from "../config";
 import { toMc } from "../credits";

@@ -226,7 +226,7 @@ async fn grant_period(
 
 /// A payment the provider took for the next period of an existing subscription,
 /// on `plan_id` and `billing`: the subscription's own, or the plan a scheduled
-/// change moves it to at this cycle (ADR-047).
+/// change moves it to at this cycle (ADR-049).
 pub async fn renewal_paid(
     env: &Env,
     sub: &SubRow,

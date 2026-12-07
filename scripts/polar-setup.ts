@@ -390,7 +390,7 @@ else {
 }
 
 /**
- * One subscription per customer (ADR-047). A plan change is Polar's own subscription update: billing
+ * One subscription per customer (ADR-049). A plan change is Polar's own subscription update: billing
  * sends an explicit `proration_behavior` on every change (`invoice` for upgrades, `next_period` for
  * downgrades). The organization default only covers changes made elsewhere, such as Polar's customer
  * portal: `next_period`, so they wait for the renewal, whose order billing reads by product.

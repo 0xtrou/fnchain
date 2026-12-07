@@ -105,7 +105,7 @@ async fn order_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value>
     match o.reason {
         Reason::SubscriptionCycle => return cycle_paid(env, event_id, o).await,
         // A plan change: the metadata is the subscription's first order, so
-        // it is matched by the subscription, never by `order_id` (ADR-047).
+        // it is matched by the subscription, never by `order_id` (ADR-049).
         Reason::SubscriptionUpdate => return plan_change::update_paid(env, event_id, o).await,
         _ => {}
     }

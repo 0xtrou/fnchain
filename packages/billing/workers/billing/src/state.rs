@@ -54,7 +54,7 @@ pub async fn billing_state(env: &Env, account: &str) -> ApiResult<Value> {
         // The plan in force, or null for no plan: never bought, ended after a
         // cancel, revoked, or refunded in full. Clients show "no plan" for null.
         "subscription": sub.as_ref().filter(|s| in_force(&s.view(), now)).map(store::SubRow::json),
-        // A downgrade waiting for the next renewal (ADR-047), or null.
+        // A downgrade waiting for the next renewal (ADR-049), or null.
         "scheduled_change": scheduled,
         "balance": live.balance(),
         "test_balance": test.balance(),

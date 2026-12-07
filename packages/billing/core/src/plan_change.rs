@@ -1,4 +1,4 @@
-//! Plan changes on an existing subscription (ADR-047). Pure arithmetic; the
+//! Plan changes on an existing subscription (ADR-049). Pure arithmetic; the
 //! Worker calls Polar's subscription update and applies the result
 //! (`workers/billing/src/plan_change.rs`).
 //!
@@ -13,7 +13,7 @@
 //! `S` of `T` seconds left, the order has a line `new * S / T` and a line
 //! `-old * S / T`, each rounded to the cent. Monthly to yearly restarts the
 //! period: the new line is the full yearly price (measured on the sandbox,
-//! MEM-051).
+//! MEM-053).
 
 use crate::quote::{Billing, renewal_floor_cents};
 use snapfzz_shared_core::pricing::Pricing;

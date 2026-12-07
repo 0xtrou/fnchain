@@ -134,7 +134,7 @@ pub async fn set_cancel_at_period_end(
 }
 
 /// A plan change that applies now: the plan and period change, the paid
-/// period and the credit period stay (ADR-047).
+/// period and the credit period stay (ADR-049).
 pub async fn set_plan(
     db: &D1Database,
     account: &str,

@@ -1,4 +1,4 @@
-//! Plan changes on the one subscription an account has (ADR-047).
+//! Plan changes on the one subscription an account has (ADR-049).
 //!
 //! `GET /v1/billing/plan-change/quote`, `POST /v1/billing/plan-change` and
 //! `DELETE /v1/billing/plan-change` (the scheduled downgrade). An upgrade is

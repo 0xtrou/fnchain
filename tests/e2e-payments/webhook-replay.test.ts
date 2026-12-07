@@ -118,7 +118,7 @@ describe.skipIf(!ON)('payments on the Polar sandbox, webhooks delivered by hand'
   });
 
   test('4. upgrade PRO to MAX with the subscription update, then schedule a downgrade to LITE', async () => {
-    // One Polar subscription per customer (ADR-047): a second checkout is refused.
+    // One Polar subscription per customer (ADR-049): a second checkout is refused.
     const second = await http(url('billing'), '/v1/billing/checkout', { token: a.session, body: { plan_id: 'max', billing: 'month' } });
     expect(second.json.error?.code, second.text).toBe('billing.has_subscription');
     const since = Date.now();

@@ -1,4 +1,4 @@
--- Plan changes on the one Polar subscription an account has (ADR-047). Written
+-- Plan changes on the one Polar subscription an account has (ADR-049). Written
 -- only by the billing Worker.
 --
 -- An upgrade row is written before the Polar update (status `requested`), so the

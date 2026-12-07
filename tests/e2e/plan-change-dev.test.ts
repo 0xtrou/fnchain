@@ -1,5 +1,5 @@
 // End to end: plan changes with the dev payment provider on the local stack (`bun run dev:stack
-// --detach`, ADR-047). The dev provider plays Polar's part with the same signed webhooks: an upgrade
+// --detach`, ADR-049). The dev provider plays Polar's part with the same signed webhooks: an upgrade
 // delivers the prorated `subscription_update` order, `POST /dev/renew` is the cycle. The Polar
 // sandbox version is tests/e2e-payments/plan-change.test.ts. Skipped when billing is down or runs
 // against the sandbox.

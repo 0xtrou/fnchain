@@ -8,7 +8,7 @@
 //! - [`entitlements`]: settings for the AccountDO and the price of one call.
 //! - [`account`]: the AccountDO state machine (reserve, commit, release, grant).
 //! - [`period`]: renewal and rollover.
-//! - [`plan_change`]: upgrades now with proration, downgrades at the next cycle (ADR-047).
+//! - [`plan_change`]: upgrades now with proration, downgrades at the next cycle (ADR-049).
 //! - [`gacha`] and [`rewards`]: draws and what their rewards do.
 //! - [`jackpot`]: the free public jackpot (DEC-070): config, roll, limits.
 //! - [`selection`]: benefit picks and pay suggestions.

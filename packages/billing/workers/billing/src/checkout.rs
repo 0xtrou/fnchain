@@ -86,7 +86,7 @@ pub async fn plan_order(
     {
         return Err(ApiError::of(&ALREADY_SUBSCRIBED));
     }
-    // One subscription per account (ADR-047): a plan in force changes through
+    // One subscription per account (ADR-049): a plan in force changes through
     // the provider's subscription update, never a second checkout.
     if let Some(s) = current(&sub, now)
         && s.status != "canceled"

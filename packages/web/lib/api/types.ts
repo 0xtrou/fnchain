@@ -45,7 +45,7 @@ export type Quote = {
   credits_month: Mc;
 };
 
-/** `GET /v1/billing/plan-change/quote` (ADR-047): an upgrade applies now and charges the prorated difference; a downgrade starts at renewal. */
+/** `GET /v1/billing/plan-change/quote` (ADR-049): an upgrade applies now and charges the prorated difference; a downgrade starts at renewal. */
 export type PlanChangeQuote = {
   direction: "upgrade" | "downgrade";
   plan_id: PlanId;

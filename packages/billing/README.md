@@ -10,7 +10,7 @@ Plans, credits and payments. Owns the `AccountDO` balance, the subscription, ord
 ## Worker routes
 Public: `GET /v1/pricing`, `GET /v1/jackpot`, `GET /v1/pay/{token}`, `POST /v1/pay/{token}/checkout`, `POST /v1/webhooks/polar`.
 Free jackpot (DEC-070, ADR-046): `POST /v1/jackpot/spin` from a website session (human pot) or the Snapfzz CLI (agent pot). The AccountDO orders an account's spins (`do_account/jackpot.rs`, table `jackpot_log`); the pots and won spins are D1 `jackpot_pot` and `jackpot_spin` (`migrations/0110_jackpot.sql`), changed by one batch per spin (`core/src/jackpot.rs`, `sql`; tested by `scripts/jackpot-sql.test.ts`). Config: `packages/pricing/jackpot.json`.
-Signed in (dashboard bearer token, checked through identity): `GET /v1/billing`, `POST /v1/billing/quote|checkout|topup|cancel`, `GET /v1/billing/plan-change/quote`, `POST|DELETE /v1/billing/plan-change` (ADR-047), `GET /v1/billing/orders|ledger|invoices`, `PUT /v1/benefits`, `POST /v1/draws/pull`, `GET /v1/draws/history`.
+Signed in (dashboard bearer token, checked through identity): `GET /v1/billing`, `POST /v1/billing/quote|checkout|topup|cancel`, `GET /v1/billing/plan-change/quote`, `POST|DELETE /v1/billing/plan-change` (ADR-049), `GET /v1/billing/orders|ledger|invoices`, `PUT /v1/benefits`, `POST /v1/draws/pull`, `GET /v1/draws/history`.
 Admin (`SNAPFZZ_ADMIN_TOKEN`): `GET /v1/admin/orders`, `POST /v1/admin/payment-links`.
 Internal (signed): `POST /internal/do/{account}/{live|test}/{call}` forwards to `AccountDO`; `GET /internal/tasks` and `POST /internal/tasks/{task_id}` list and run the periodic tasks.
 
@@ -19,7 +19,7 @@ Dev (`ENVIRONMENT=dev`, `DEV_MODE=1` and `DEV_PAYMENTS=1`, all only in `.dev.var
 
 ## Payments
 Every payment arrives as a webhook handled by one code path.
-A customer has one Polar subscription (ADR-047). A first plan is a checkout; a plan change is Polar's subscription update (`plan_change.rs`): an upgrade now with `proration_behavior: invoice`, whose `subscription_update` order grants the extra credits after the amount is checked against `core/src/plan_change.rs`; a downgrade with `next_period`, applied by the cycle order on the new product. Refunds (`refund.rs`) and disputes (`dispute.rs`) find our order through `provider_order` (migration `0111_plan_change.sql`). Polar sends signed events. The dev provider builds the same signed `order.paid` event when "Pay" is pressed. Fulfilment is idempotent on a ref (`order:{id}`, `draw:{id}:{n}`), so a retried webhook finishes the work without granting twice. A failed call never costs credits (the DO releases its reservation).
+A customer has one Polar subscription (ADR-049). A first plan is a checkout; a plan change is Polar's subscription update (`plan_change.rs`): an upgrade now with `proration_behavior: invoice`, whose `subscription_update` order grants the extra credits after the amount is checked against `core/src/plan_change.rs`; a downgrade with `next_period`, applied by the cycle order on the new product. Refunds (`refund.rs`) and disputes (`dispute.rs`) find our order through `provider_order` (migration `0111_plan_change.sql`). Polar sends signed events. The dev provider builds the same signed `order.paid` event when "Pay" is pressed. Fulfilment is idempotent on a ref (`order:{id}`, `draw:{id}:{n}`), so a retried webhook finishes the work without granting twice. A failed call never costs credits (the DO releases its reservation).
 
 ## Run locally
 ```bash

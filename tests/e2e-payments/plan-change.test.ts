@@ -1,5 +1,5 @@
 /**
- * Plan changes on the Polar sandbox (ADR-047): one subscription per customer, changed with Polar's
+ * Plan changes on the Polar sandbox (ADR-049): one subscription per customer, changed with Polar's
  * own subscription update. The first purchase is a real checkout paid with test card 4242; the
  * upgrade and downgrade are real sandbox updates, so the prorated orders are real. Webhooks are
  * delivered by hand, signed with the dev secret, from the objects read back from the sandbox API
@@ -190,7 +190,7 @@ describe.skipIf(!ON)('plan changes on the Polar sandbox', () => {
     let cycle: Order;
     if (REAL_CYCLE) {
       // Move the renewal a minute ahead; Polar's scheduler renews within about 15 minutes, applying
-      // the pending update (measured: MEM-051).
+      // the pending update (measured: MEM-053).
       await polarApi(`/subscriptions/${subId}`, { method: 'PATCH', body: JSON.stringify({ current_billing_period_end: new Date(Date.now() + 60_000).toISOString() }) });
       cycle = await until('the real cycle order', async () => (await ordersOf(subId)).find((o) => o.billing_reason === 'subscription_cycle'), 40 * 60_000);
       expect(cycle.product_id).toBe(ids.POLAR_PRODUCT_LITE_MONTH);
