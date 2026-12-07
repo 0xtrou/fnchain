@@ -4172,6 +4172,7 @@ dependencies = [
  "futures",
  "serde",
  "serde_json",
+ "snapfzz-agents-core",
  "snapfzz-gateway-core",
  "snapfzz-identity-core",
  "snapfzz-jobs-core",
