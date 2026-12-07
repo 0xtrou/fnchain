@@ -39,6 +39,13 @@ pub const FEEDBACK: Rule = Rule {
     limit: 20,
     window_ms: 60_000,
 };
+/// `GET /v1/search` needs no key, so one address is bounded here.
+pub const SEARCH: Rule = Rule {
+    id: "burst-search",
+    label: "Burst of keyless API searches",
+    limit: 120,
+    window_ms: 60_000,
+};
 /// Counted by the gateway and the MCP Worker after the key cache missed, not
 /// from the path: see `snapfzz-security-edge`.
 pub const KEY_MISS: Rule = Rule {
@@ -48,7 +55,7 @@ pub const KEY_MISS: Rule = Rule {
     window_ms: 60_000,
 };
 
-pub const ALL: [Rule; 4] = [SIGN_IN, OAUTH, FEEDBACK, KEY_MISS];
+pub const ALL: [Rule; 5] = [SIGN_IN, OAUTH, FEEDBACK, SEARCH, KEY_MISS];
 
 /// The rule a request counts against, from its surface, method and path.
 pub fn rule_of(surface: Surface, method: &str, path: &str) -> Option<Rule> {
@@ -61,6 +68,7 @@ pub fn rule_of(surface: Surface, method: &str, path: &str) -> Option<Rule> {
         (Surface::Auth, ["v1", "auth", "social", _, "start"]) if get => Some(SIGN_IN),
         (Surface::Auth, ["oauth", "register" | "token"]) if post => Some(OAUTH),
         (Surface::Api, ["v1", "feedback", token]) if post && *token != "tickets" => Some(FEEDBACK),
+        (Surface::Api, ["v1", "search"]) if get => Some(SEARCH),
         _ => None,
     }
 }
@@ -206,6 +214,8 @@ mod tests {
         );
         assert_eq!(rule_of(Surface::Api, "GET", "/v1/feedback/abc.def"), None);
         assert_eq!(rule_of(Surface::Api, "POST", "/v1/feedback/tickets"), None);
+        assert_eq!(rule_of(Surface::Api, "GET", "/v1/search"), Some(SEARCH));
+        assert_eq!(rule_of(Surface::Mcp, "GET", "/v1/search"), None);
         assert_eq!(
             rule_of(Surface::Auth, "GET", "/v1/auth/social/google/callback"),
             None
