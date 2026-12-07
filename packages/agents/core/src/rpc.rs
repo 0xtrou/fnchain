@@ -176,7 +176,16 @@ fn call(data: &McpData, id: Value, params: &Map<String, Value>) -> Step {
             Step::Done(Some(result(id.clone(), r)))
         };
     match name {
-        tools::LIST_RESOURCES => run(tools::list_resources),
+        tools::LIST_RESOURCES => Step::Done(Some(result(
+            id,
+            match tools::list_resources(data, args) {
+                Ok(v) => {
+                    let text = tools::list_text(&v);
+                    tools::ok_result(v, Some(text))
+                }
+                Err(e) => tools::error_result(&e),
+            },
+        ))),
         tools::LIST_ACTIONS => run(tools::list_actions),
         tools::GET_SCHEMA => run(tools::get_schema),
         tools::INVOKE => match tools::plan_invoke(data, args) {

@@ -10,6 +10,7 @@ pub mod errors;
 pub mod pages;
 pub mod resources;
 pub mod rpc;
+pub mod search;
 pub mod skills;
 pub mod tools;
 

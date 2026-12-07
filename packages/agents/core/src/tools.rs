@@ -1,7 +1,8 @@
 //! The four tools (ADR-022), in the order an agent uses them.
 
-use crate::data::{Action, McpData, Resource, Ver, search};
+use crate::data::{Action, McpData, Resource, Ver};
 use crate::errors;
+use crate::search::{Query, vocab};
 use serde_json::{Map, Value, json};
 use snapfzz_shared_core::catalog::{CHAINS, parse_major};
 use snapfzz_shared_core::credits::Credits;
@@ -12,36 +13,35 @@ pub const LIST_ACTIONS: &str = "list_resource_actions";
 pub const GET_SCHEMA: &str = "get_resource_action_schema";
 pub const INVOKE: &str = "invoke_resource_action";
 
-/// Most resources `list_resources` returns for a query.
-const SEARCH_LIMIT: usize = 20;
-
 /// `tools/list`: exactly four tools, in a fixed order.
 pub fn definitions() -> Value {
-    let res = json!({ "type": "string", "description": "Resource name, for example `evm.tx`." });
-    let act = json!({ "type": "string", "description": "Action name, the last part of the API id: `decode` in `evm.tx.decode`." });
-    let ver = json!({ "type": ["integer", "string"], "description": "Major version, for example 1. Leave out for the default version." });
+    let res = json!({ "type": "string", "description": "Resource name from list_resources: the API id without its last part.", "examples": ["evm.tx", "multi.chart"] });
+    let act = json!({ "type": "string", "description": "Action name, the last part of the API id: `decode` in `evm.tx.decode`.", "examples": ["decode", "render"] });
+    let ver = json!({ "type": ["integer", "string"], "description": "Major version to use, such as 1 (the Snapfzz-Version header). Leave out for the default version.", "examples": [1] });
     json!([
         {
             "name": LIST_RESOURCES,
             "title": "List resources",
-            "description": "Start here. Lists the resource groups of Snapfzz (functional blockchain APIs such as `evm.tx`). Pass `query` to rank them by what you want to do, for example \"decode a transaction\", and `chain` to keep one chain (`evm`). Next: list_resource_actions.",
+            "description": "Start here. Searches every live Snapfzz API: functional blockchain APIs that decode, build, quote, verify and render (EVM, Solana, TON, Sui, Bitcoin). Nothing here holds keys or signs; transaction APIs return unsigned transactions. Pass `query` in plain words, such as \"decode a transaction\" or \"liquidation price\", to get the resources whose actions match, best first, each with its matching actions. Full-text: ids, names, descriptions, input fields, error codes and chain names (ethereum, btc) all match, with plurals and one typo allowed. Leave `query` out, or send `*`, to list every resource. Results are paged: `total` counts every match and `next_offset` is set when there is more. `local_tools` are free CLI tools, not callable here. Next: get_resource_action_schema for the action you want.",
             "inputSchema": { "type": "object", "properties": {
-                "query": { "type": "string", "description": "What you want to do, in plain words." },
-                "chain": { "type": "string", "description": "Keep one chain: evm, solana, ton, sui, bitcoin or multi." } },
+                "query": { "type": "string", "description": "What you want to do, in plain words. Leave out or `*` to list everything.", "examples": ["decode a transaction", "render a candlestick chart"] },
+                "chain": { "type": "string", "description": "Keep one chain: evm, solana, ton, sui, bitcoin or multi. Names such as ethereum or btc work too.", "examples": ["evm"] },
+                "offset": { "type": "integer", "minimum": 0, "description": "Skip this many resources: the `next_offset` of the previous page.", "examples": [50] },
+                "limit": { "type": "integer", "minimum": 1, "maximum": 100, "description": "Resources per page, 1 to 100. Default 50." } },
                 "additionalProperties": false },
             "annotations": { "readOnlyHint": true, "idempotentHint": true, "openWorldHint": false }
         },
         {
             "name": LIST_ACTIONS,
             "title": "List resource actions",
-            "description": "Lists the actions of one resource with their tier, credits and live versions. Next: get_resource_action_schema.",
+            "description": "Lists every action of one resource with its API id, summary, tier, credits per call and live major versions. Use it to browse a resource; list_resources with a query already names the matching actions. Next: get_resource_action_schema.",
             "inputSchema": { "type": "object", "properties": { "resource": res }, "required": ["resource"], "additionalProperties": false },
             "annotations": { "readOnlyHint": true, "idempotentHint": true, "openWorldHint": false }
         },
         {
             "name": GET_SCHEMA,
             "title": "Get action schema",
-            "description": "Returns the input and output JSON Schema, a tested example, the credits and the error codes of one action. Call this before invoke_resource_action so the payload is right the first time.",
+            "description": "Returns what you need to call one action right the first time: its input and output JSON Schema, a tested example (`example.input` is a valid payload), the credits per call, the version, and the error codes it can return. Free. Call it before invoke_resource_action.",
             "inputSchema": { "type": "object", "properties": { "resource": res, "action": act, "version": ver },
                 "required": ["resource", "action"], "additionalProperties": false },
             "annotations": { "readOnlyHint": true, "idempotentHint": true, "openWorldHint": false }
@@ -49,9 +49,9 @@ pub fn definitions() -> Value {
         {
             "name": INVOKE,
             "title": "Invoke resource action",
-            "description": "Calls one action with `payload`, as the signed-in account or key. Costs the action's credits; a failed call costs nothing. Returns the API output as structuredContent. `_meta.feedback_url` takes a one-time bug or wrong-result report for this exact call. Call get_resource_action_schema first.",
+            "description": "Calls one action with `payload`, as the signed-in account or API key. Uses the action's credits only when it succeeds; a failed call is free. Success: structuredContent is the API output and the text is its summary. Failure: isError is true and structuredContent is the error {code, message, fix, docs, retryable, field?, pay_url?}. Fix the named `field` and call again; retry the same call later only when `retryable` is true; when credits run out, give `pay_url` to a person, then call again once paid. `_meta` has the credits used and left, and `feedback_url`, a one-time link to report a wrong result for this exact call. Call get_resource_action_schema first.",
             "inputSchema": { "type": "object", "properties": { "resource": res, "action": act,
-                "payload": { "type": "object", "description": "The action's input, as described by its input schema." }, "version": ver },
+                "payload": { "type": "object", "description": "The action's input, matching the input schema from get_resource_action_schema. Its `example.input` is a valid payload.", "examples": [{ "tx": "0x02f8b4…" }] }, "version": ver },
                 "required": ["resource", "action", "payload"], "additionalProperties": false },
             "annotations": { "readOnlyHint": false, "destructiveHint": false, "idempotentHint": false, "openWorldHint": true }
         }
@@ -60,9 +60,39 @@ pub fn definitions() -> Value {
 
 /// The MCP tool result for an error: `isError` with the FR-GW-5 body.
 pub fn error_result(e: &ApiError) -> Value {
-    let text = format!("{} {}", e.message, e.def.fix);
     let structured = e.to_json(None).get("error").cloned().unwrap_or(Value::Null);
-    json!({ "content": [{ "type": "text", "text": text }], "isError": true, "structuredContent": structured })
+    json!({ "content": [{ "type": "text", "text": error_text(&structured) }], "isError": true, "structuredContent": structured })
+}
+
+/// One line an agent can act on from the text alone: code, message, field,
+/// fix, retry rule, payment link and docs.
+fn error_text(e: &Value) -> String {
+    let s = |k: &str| e.get(k).and_then(Value::as_str).unwrap_or("");
+    let mut out = format!(
+        "Error `{}`: {}.",
+        s("code"),
+        s("message").trim_end_matches('.')
+    );
+    if !s("field").is_empty() {
+        out.push_str(&format!(" Field: `{}`.", s("field")));
+    }
+    if !s("fix").is_empty() {
+        out.push_str(&format!(" {}", s("fix")));
+    }
+    out.push_str(
+        if e.get("retryable").and_then(Value::as_bool) == Some(true) {
+            " Retryable: yes."
+        } else {
+            " Retryable: no, change the call first."
+        },
+    );
+    if !s("pay_url").is_empty() {
+        out.push_str(&format!(" Payment link for a person: {}", s("pay_url")));
+    }
+    if !s("docs").is_empty() {
+        out.push_str(&format!(" Docs: {}", s("docs")));
+    }
+    out
 }
 
 /// The MCP tool result for a success.
@@ -105,7 +135,19 @@ fn unknown(def: &'static ErrorDef, message: String, near: Vec<String>) -> ApiErr
 
 fn find_resource<'a>(data: &'a McpData, name: &str) -> Result<&'a Resource, ApiError> {
     data.resource(name).ok_or_else(|| {
-        let near = data.suggest(name).into_iter().map(str::to_string).collect();
+        let found = data.index().search(&Query {
+            text: name,
+            kind: Some("api"),
+            limit: 20,
+            ..Default::default()
+        });
+        let mut near: Vec<String> = Vec::new();
+        let by_search = found.hits.iter().map(|h| h.doc.resource().to_string());
+        for r in by_search.chain(data.suggest(name).into_iter().map(str::to_string)) {
+            if near.len() < 5 && !near.contains(&r) {
+                near.push(r);
+            }
+        }
         unknown(
             &errors::UNKNOWN_RESOURCE,
             format!("No resource named `{name}`."),
@@ -164,28 +206,179 @@ fn endpoint(a: &Action) -> String {
     format!("{} {}", a.method, a.path)
 }
 
-/// `list_resources`.
+/// Most resources one `list_resources` page returns, and the default.
+const PAGE_MAX: usize = 100;
+const PAGE_DEFAULT: usize = 50;
+
+fn count_arg(args: &Map<String, Value>, name: &str) -> Result<Option<usize>, ApiError> {
+    match args.get(name) {
+        None | Some(Value::Null) => Ok(None),
+        Some(Value::Number(n)) => n.as_u64().map(|n| Some(n as usize)).ok_or_else(|| {
+            args_err(
+                name,
+                &format!("`{name}` must be a whole number, 0 or more."),
+            )
+        }),
+        Some(Value::String(s)) if s.trim().parse::<usize>().is_ok() => Ok(s.trim().parse().ok()),
+        _ => Err(args_err(
+            name,
+            &format!("`{name}` must be a whole number, 0 or more."),
+        )),
+    }
+}
+
+/// `list_resources`: every resource, or the ones whose actions match `query`
+/// (full-text search, `crate::search`). Paged with `offset`, never cut.
 pub fn list_resources(data: &McpData, args: &Map<String, Value>) -> Result<Value, ApiError> {
-    let query = text_arg(args, "query", false)?;
-    let chain = text_arg(args, "chain", false)?;
-    let entry = |r: &Resource| json!({ "name": r.name, "chain": r.chain(), "description": r.description, "actions": r.actions.len() });
-    let resources: Vec<Value> = match query {
-        Some(q) => search(data, q, chain, SEARCH_LIMIT)
-            .into_iter()
-            .map(|h| {
-                let mut e = entry(h.resource);
-                e["matches"] = h
-                    .actions
-                    .iter()
-                    .take(10)
-                    .map(|(a, _)| json!({ "action": a.name, "api_id": a.api_id, "summary": a.summary }))
-                    .collect();
-                e
-            })
-            .collect(),
-        None => data.in_chain(chain).map(entry).collect(),
+    let query = text_arg(args, "query", false)?.filter(|q| *q != "*");
+    let chain_arg = text_arg(args, "chain", false)?;
+    let chain = match chain_arg {
+        None => None,
+        Some(c) => Some(vocab::chain_id(c).ok_or_else(|| {
+            args_err("chain", "`chain` is one of evm, solana, ton, sui, bitcoin or multi (names such as ethereum or btc work too).")
+        })?),
     };
-    Ok(json!({ "resources": resources }))
+    let offset = count_arg(args, "offset")?.unwrap_or(0);
+    let limit = count_arg(args, "limit")?
+        .unwrap_or(PAGE_DEFAULT)
+        .clamp(1, PAGE_MAX);
+    let entry = |r: &Resource| json!({ "name": r.name, "chain": r.chain(), "description": r.description, "actions": r.actions.len() });
+    let mut local: Vec<Value> = Vec::new();
+    let (rows, matched_actions, found) = match query {
+        None => (
+            data.in_chain(chain).map(entry).collect::<Vec<_>>(),
+            None,
+            None,
+        ),
+        Some(q) => {
+            let f = data.index().search(&Query {
+                text: q,
+                chain,
+                kind: None,
+                offset: 0,
+                limit: PAGE_MAX,
+            });
+            // Group the ranked actions by resource, best resource first.
+            let mut order: Vec<&str> = Vec::new();
+            let mut by_res: std::collections::HashMap<&str, Vec<Value>> =
+                std::collections::HashMap::new();
+            let mut n = 0;
+            for h in &f.all {
+                if h.doc.kind == "local" {
+                    local.push(json!({ "id": h.doc.id, "command": h.doc.command, "summary": h.doc.summary, "docs": h.doc.docs }));
+                    continue;
+                }
+                let Some(r) = data.resource(h.doc.resource()) else {
+                    continue;
+                };
+                let Some(a) = r.actions.iter().find(|a| a.api_id == h.doc.id) else {
+                    continue;
+                };
+                n += 1;
+                if !by_res.contains_key(r.name.as_str()) {
+                    order.push(r.name.as_str());
+                }
+                by_res.entry(r.name.as_str()).or_default().push(
+                    json!({ "action": a.name, "api_id": a.api_id, "summary": a.summary, "matched": h.matched }),
+                );
+            }
+            let rows = order
+                .into_iter()
+                .filter_map(|name| {
+                    let r = data.resource(name)?;
+                    let mut e = entry(r);
+                    e["matches"] = json!(by_res.remove(name).unwrap_or_default());
+                    Some(e)
+                })
+                .collect();
+            (rows, Some(n), Some(f))
+        }
+    };
+    let total = rows.len();
+    let start = offset.min(total);
+    let page: Vec<Value> = rows.into_iter().skip(start).take(limit).collect();
+    let end = start + page.len();
+    let mut out = json!({ "resources": page, "total": total, "offset": start, "limit": limit,
+        "next_offset": (end < total).then_some(end) });
+    if end < total {
+        out["note"] = json!(format!(
+            "Showing resources {} to {end} of {total}. Call again with offset {end} for more.",
+            start + 1
+        ));
+    }
+    if let Some(n) = matched_actions {
+        out["matched_actions"] = json!(n);
+    }
+    if !local.is_empty() {
+        out["local_tools"] = json!(local);
+        out["local_tools_note"] = json!(
+            "Local tools run free in the Snapfzz CLI (npm i -g @snapfzz/cli), not through invoke_resource_action."
+        );
+    }
+    if total == 0 && local.is_empty() {
+        let hint = found
+            .as_ref()
+            .and_then(|f| f.hint.clone())
+            .unwrap_or_else(|| {
+                "Nothing is live for this chain yet. Leave out `chain` to see every resource."
+                    .into()
+            });
+        out["hint"] = json!(hint);
+        if let Some(f) = &found
+            && !f.suggestions.is_empty()
+        {
+            out["suggestions"] = json!(f.suggestions);
+        }
+    }
+    Ok(out)
+}
+
+/// The text of a `list_resources` result: one line per resource and its matching actions.
+pub fn list_text(v: &Value) -> String {
+    let s = |x: &Value| x.as_str().unwrap_or("").to_string();
+    let mut out = Vec::new();
+    let total = v["total"].as_u64().unwrap_or(0);
+    let shown = v["resources"].as_array().map_or(0, Vec::len);
+    out.push(format!(
+        "{total} resources{}.",
+        if v["matched_actions"].is_u64() {
+            format!(" match ({} actions)", v["matched_actions"])
+        } else {
+            String::new()
+        }
+    ));
+    for r in v["resources"].as_array().into_iter().flatten() {
+        match r["matches"].as_array() {
+            Some(m) => {
+                let acts: Vec<String> = m
+                    .iter()
+                    .map(|a| format!("{} ({})", s(&a["action"]), s(&a["summary"])))
+                    .collect();
+                out.push(format!("- {}: {}", s(&r["name"]), acts.join("; ")));
+            }
+            None => out.push(format!("- {}: {}", s(&r["name"]), s(&r["description"]))),
+        }
+    }
+    if let Some(n) = v["next_offset"].as_u64() {
+        out.push(format!(
+            "Showing {shown} of {total}. Call again with offset {n} for more."
+        ));
+    }
+    for t in v["local_tools"].as_array().into_iter().flatten() {
+        out.push(format!(
+            "- local tool {}: `{}` ({}). Free in the CLI, not callable here.",
+            s(&t["id"]),
+            s(&t["command"]),
+            s(&t["summary"])
+        ));
+    }
+    if v["hint"].is_string() {
+        out.push(s(&v["hint"]));
+    }
+    if v["resources"].as_array().is_some_and(|r| !r.is_empty()) {
+        out.push("Next: get_resource_action_schema with the resource and action.".into());
+    }
+    out.join("\n")
 }
 
 /// `list_resource_actions`.
@@ -370,7 +563,7 @@ pub fn invoke_result(plan: &InvokePlan, reply: &GatewayReply) -> Value {
         let structured = reply.body.get("error").cloned().unwrap_or_else(
             || json!({ "type": "upstream_unavailable", "code": "upstream_unavailable", "message": msg, "fix": fix }),
         );
-        json!({ "content": [{ "type": "text", "text": format!("{msg} {fix}").trim() }], "isError": true, "structuredContent": structured })
+        json!({ "content": [{ "type": "text", "text": error_text(&structured) }], "isError": true, "structuredContent": structured })
     };
     res["_meta"] = meta;
     res

@@ -1,5 +1,6 @@
-//! The generated `mcp.json` (ADR-020, ADR-022 §4) and the search over it.
+//! The generated `mcp.json` (ADR-020, ADR-022 §4). Search is in [`crate::search`].
 
+use crate::search::Index;
 use serde::Deserialize;
 use serde_json::Value;
 use snapfzz_shared_core::credits::Credits;
@@ -12,12 +13,27 @@ const MCP_JSON: &str = include_str!("../../../docs/generated/mcp.json");
 #[cfg(feature = "dev-fixture")]
 const MCP_JSON: &str = include_str!("../tests/fixture.json");
 
-#[derive(Debug, Deserialize)]
+#[derive(Deserialize)]
 pub struct McpData {
     #[serde(default)]
     pub version: String,
     #[serde(default)]
     pub resources: Vec<Resource>,
+    /// The compiled-in data searches the compiled-in `search.json`.
+    #[serde(skip)]
+    compiled: bool,
+    /// Any other data (tests) searches documents made from itself.
+    #[serde(skip)]
+    own_index: std::sync::OnceLock<Index>,
+}
+
+impl std::fmt::Debug for McpData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("McpData")
+            .field("version", &self.version)
+            .field("resources", &self.resources.len())
+            .finish()
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -86,11 +102,25 @@ impl McpData {
     pub fn get() -> &'static McpData {
         static D: std::sync::OnceLock<McpData> = std::sync::OnceLock::new();
         D.get_or_init(|| {
-            McpData::parse(MCP_JSON).unwrap_or(McpData {
+            let mut d = McpData::parse(MCP_JSON).unwrap_or_else(|_| McpData {
                 version: String::new(),
                 resources: Vec::new(),
-            })
+                compiled: false,
+                own_index: std::sync::OnceLock::new(),
+            });
+            d.compiled = !cfg!(feature = "dev-fixture");
+            d
         })
+    }
+
+    /// The search index for this data (ADR-012 §4).
+    pub fn index(&self) -> &Index {
+        if self.compiled {
+            Index::get()
+        } else {
+            self.own_index
+                .get_or_init(|| Index::new(crate::search::build::from_mcp(self)))
+        }
     }
 
     pub fn resource(&self, name: &str) -> Option<&Resource> {
@@ -144,84 +174,4 @@ impl Action {
     pub fn majors(&self) -> Vec<u32> {
         self.versions.iter().map(|v| v.major).collect()
     }
-}
-
-fn words(q: &str) -> Vec<String> {
-    let mut w: Vec<String> = q
-        .to_ascii_lowercase()
-        .split(|c: char| !c.is_ascii_alphanumeric())
-        .filter(|w| w.len() > 1)
-        .map(str::to_string)
-        .collect();
-    w.sort();
-    w.dedup();
-    w
-}
-
-/// How well an action matches the query words: id and name weigh most, then
-/// summary and resource, then description. Each word counts once, at its best field.
-fn action_score(resource: &Resource, a: &Action, ws: &[String]) -> u32 {
-    let id = a.api_id.to_ascii_lowercase();
-    let name = a.name.to_ascii_lowercase();
-    let sum = a.summary.to_ascii_lowercase();
-    let res = resource.name.to_ascii_lowercase();
-    let desc = a.description.to_ascii_lowercase();
-    ws.iter()
-        .map(|w| {
-            if id.contains(w.as_str()) || name.contains(w.as_str()) {
-                3
-            } else if sum.contains(w.as_str()) || res.contains(w.as_str()) {
-                2
-            } else if desc.contains(w.as_str()) {
-                1
-            } else {
-                0
-            }
-        })
-        .sum()
-}
-
-/// A resource with the actions that match, best first.
-pub struct Hit<'a> {
-    pub resource: &'a Resource,
-    pub score: u32,
-    pub actions: Vec<(&'a Action, u32)>,
-}
-
-/// Rank resources for a query (ADR-012 §4: one search for `GET /v1/search` and MCP).
-pub fn search<'a>(
-    data: &'a McpData,
-    query: &str,
-    chain: Option<&'a str>,
-    limit: usize,
-) -> Vec<Hit<'a>> {
-    let ws = words(query);
-    if ws.is_empty() {
-        return Vec::new();
-    }
-    let mut hits: Vec<Hit<'a>> = data
-        .in_chain(chain)
-        .filter_map(|r| {
-            let mut actions: Vec<(&Action, u32)> = r
-                .actions
-                .iter()
-                .map(|a| (a, action_score(r, a, &ws)))
-                .filter(|(_, s)| *s > 0)
-                .collect();
-            actions.sort_by(|x, y| y.1.cmp(&x.1).then_with(|| x.0.name.cmp(&y.0.name)));
-            let best = actions.first()?.1;
-            Some(Hit {
-                resource: r,
-                score: best * 10 + actions.len() as u32,
-                actions,
-            })
-        })
-        .collect();
-    hits.sort_by(|a, b| {
-        b.score
-            .cmp(&a.score)
-            .then_with(|| a.resource.name.cmp(&b.resource.name))
-    });
-    hits.truncate(limit);
-    hits
 }
