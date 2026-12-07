@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
-import { REFERENCE_CHAINS, chainCounts } from "../../components/docs/ChainReference";
 import { isLiveId } from "../catalog-stats";
 import { catalog } from "../config";
 import { posts } from "../blog";
+import { pagedChains } from "../reference-chains";
 import { errorDocs } from "../errors-docs";
 import { SITE_URL } from "../site";
 import { LAUNCH_DATE, PAGE_UPDATED, PLATFORM_PATHS } from "./dates";
@@ -25,7 +25,7 @@ export function siteSitemap(): MetadataRoute.Sitemap {
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
-  const chains = REFERENCE_CHAINS.filter((c) => chainCounts(c).list.length > 0).map((c) => ({
+  const chains = pagedChains().map((c) => ({
     url: `${SITE_URL}/docs/api/${c}`,
     lastModified: PAGE_UPDATED["/docs/api"],
     changeFrequency: "weekly" as const,

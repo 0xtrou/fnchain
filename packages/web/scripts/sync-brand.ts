@@ -22,14 +22,6 @@ for (const file of readdirSync(path.join(src, "chains")).filter((f) => f.endsWit
   cpSync(path.join(src, "chains", file), path.join(dest, "chains", file));
 }
 
-// Fonts for the Open Graph images (lib/og.tsx). A Worker has no node_modules, so a page rendered
-// there reads them from the static assets instead.
-const fonts = path.join(import.meta.dir, "../node_modules/geist/dist/fonts");
-mkdirSync(path.join(dest, "og"), { recursive: true });
-for (const file of ["geist-sans/Geist-Regular.ttf", "geist-sans/Geist-Medium.ttf", "geist-sans/Geist-SemiBold.ttf", "geist-mono/GeistMono-Medium.ttf"]) {
-  cpSync(path.join(fonts, file), path.join(dest, "og", path.basename(file)));
-}
-
 // Generated reference files served as-is (ADR-020): llms.txt and llms-full.txt for agents and LLM
 // search (llmstxt.org), openapi.json for tools, and every reference page as Markdown under /docs, so the
 // links in llms.txt and the relative links between the pages resolve. All of public/docs is gitignored.

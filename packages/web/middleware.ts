@@ -88,5 +88,6 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   return NextResponse.next();
 }
 
-// Every page, so the host rules cover them all; build files and brand assets skip the middleware.
-export const config = { matcher: ["/((?!_next/static|_next/image|brand/|favicon).*)"] };
+// Every page, so the host rules cover them all; build files, brand assets and share images (public/og, served
+// on both hosts) skip the middleware. On Cloudflare, static assets never reach the Worker at all.
+export const config = { matcher: ["/((?!_next/static|_next/image|brand/|og/|favicon).*)"] };

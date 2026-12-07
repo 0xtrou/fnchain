@@ -1,0 +1,5 @@
+# Workers static assets headers (developers.cloudflare.com/workers/static-assets/headers). Cloudflare serves these
+# files without running the Worker. Share images carry a ?v= version (lib/seo/og-images.ts), so they cache for a year.
+/og/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Content-Type-Options: nosniff
