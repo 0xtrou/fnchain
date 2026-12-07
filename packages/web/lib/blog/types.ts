@@ -15,7 +15,7 @@ export type PostCategory = "Product" | "Engineering" | "Guides" | "Changelog";
 export type Post = {
   slug: string;
   title: string;
-  /** Meta description, at most 155 characters. */
+  /** Meta description, 140 to 160 characters. */
   description: string;
   /** Two or three factual sentences shown at the top of the post and in the post list. */
   summary: string;

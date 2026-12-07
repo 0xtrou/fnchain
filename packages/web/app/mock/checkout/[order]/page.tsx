@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo/metadata";
 import { notFound } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { getMock } from "@/lib/api/mock";
@@ -8,7 +9,7 @@ import { formatUsd } from "@/lib/pricing";
 import { safeNext } from "@/lib/safe-next";
 import { payMockOrder } from "./actions";
 
-export const metadata: Metadata = { title: "Mock checkout", robots: { index: false } };
+export const metadata: Metadata = privateMetadata("Mock checkout");
 
 export default async function MockCheckout({ params, searchParams }: { params: Promise<{ order: string }>; searchParams: Promise<{ return?: string }> }) {
   if (!isMock()) notFound();

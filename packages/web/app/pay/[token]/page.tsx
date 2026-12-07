@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { PayButton } from "@/components/PayButton";
 import { Logo } from "@/components/Logo";
@@ -10,7 +11,7 @@ import { planById } from "@/lib/config";
 import { formatCredits } from "@/lib/credits";
 import { formatNumber, formatUsd, formatDay, formatTimeUtc } from "@/lib/pricing";
 
-export const metadata: Metadata = { title: "Payment", robots: { index: false } };
+export const metadata: Metadata = privateMetadata("Payment");
 
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ paid?: string }> }) {
   const { token } = await params;

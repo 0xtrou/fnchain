@@ -4,7 +4,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "every-major-version-of-an-api-is-a-product",
   title: "Every major version of an API is a product",
-  description: "Pin an API version with the Snapfzz-Version header. Each major has its own price, docs and dates, and minor releases stay compatible.",
+  description: "Pin an API version with the Snapfzz-Version header. Each major has its own price, docs and dates, and minor releases stay compatible. At most three live.",
   summary:
     "Each major version of a Snapfzz API is a product with its own tier, docs page and lifecycle. Pin one with the Snapfzz-Version header or the version argument in MCP. Minor and patch releases must stay backward compatible, and a check enforces it. At most three majors of one API are live.",
   date: "2026-12-02",

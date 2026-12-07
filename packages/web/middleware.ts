@@ -15,7 +15,11 @@ import type { CfLike } from "./lib/security/fingerprint";
 // Env is read per request: on Cloudflare, process.env is filled in when a request arrives.
 
 // /jackpot is public but spins with the session cookie, so it lives on the product host.
-const APP_PREFIXES = ["/app", "/account", "/signin", "/auth", "/oauth", "/device", "/pay", "/mock", "/jackpot"];
+const APP_PREFIXES = ["/app", "/account", "/signin", "/auth", "/oauth", "/device", "/pay", "/mock", "/jackpot", "/platform-files"];
+
+// Files the platform host answers for itself instead of redirecting to the site: its robots.txt and sitemap
+// allow only /jackpot. The site keeps the static ones (app/robots.ts, app/sitemap.ts), so a monitor on them stays light (MEM-056).
+const HOST_FILES = new Set(["/robots.txt", "/sitemap.xml"]);
 
 const isAppPath = (path: string) => APP_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`));
 const hostOf = (origin: string | undefined) => {
@@ -70,6 +74,7 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
     if (host === `www.${siteHost}`) return move(isAppPath(path) ? web : site);
     if (host === siteHost && isAppPath(path)) return move(web);
     if (host === webHost && path === "/") return NextResponse.redirect(new URL("/app", web), 302);
+    if (host === webHost && HOST_FILES.has(path)) return NextResponse.rewrite(new URL(`/platform-files${path}`, req.url));
     if (host === webHost && !isAppPath(path)) return move(site);
   }
   // Cheap gate: no session cookie, no /app. The pages and Workers still check the token itself.

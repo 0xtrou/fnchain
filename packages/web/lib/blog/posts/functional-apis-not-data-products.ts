@@ -5,7 +5,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "functional-apis-not-data-products",
   title: "Functional APIs, not data products",
-  description: "Snapfzz sells functions: an input goes in, an output comes out. Here is what that rules out, what it allows, and why we chose it.",
+  description: "Snapfzz sells functions: an input goes in, an output comes out. Here is what that rules out, what it allows, and why we chose it. No private keys, ever.",
   summary:
     "Every Snapfzz API is a stateless function with a clear input and output. We do not sell labels, risk scores or detection verdicts. That keeps every API testable with fixed vectors and makes its price depend on compute, not on a dataset.",
   date: "2026-11-17",

@@ -1,6 +1,8 @@
-import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { pricingFaq } from "@/lib/seo/faq";
+import { breadcrumbs, faqPage, softwareApplication, webPage } from "@/lib/seo/jsonld";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import { PricingHero, type HeroPlan } from "@/components/PricingHero";
 import { Check } from "@/components/Icons";
 import { annual, catalog, legendaryHardPity, plans, rarities, rewards, tiers, creditReferenceUsdCents } from "@/lib/config";
@@ -9,11 +11,7 @@ import { apisLine, decodeCalls, perkLine, planColors, planTaglines, slaLine } fr
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { currentSale, planPrices } from "@/lib/sale";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Pricing",
-  description: "Three plans with monthly credits, perks and draws. Credits are charged only when a call succeeds, and failed calls are free.",
-  path: "/pricing",
-});
+export const metadata = metaFor("/pricing");
 
 const cap = (s: string) => s[0] + s.slice(1).toLowerCase();
 
@@ -50,9 +48,20 @@ export default async function PricingPage() {
     g: p.gacha_monthly_guarantee ? guaranteeLabels[p.gacha_monthly_guarantee] : null,
   });
 
+  const page = seoPage("/pricing");
+  const faq = pricingFaq(sale && { name: sale.promo.name, yearlyPct: sale.yearlyPct, monthlyPct: sale.monthlyPct, monthlyMonths: sale.monthlyMonths, endLabelYear: sale.endLabelYear });
   return (
     <>
+      <JsonLd
+        data={[
+          softwareApplication(),
+          webPage({ path: page.path, name: page.title, description: page.description, modified: page.updated }),
+          faqPage(faq),
+          breadcrumbs([{ name: "Home", path: "/" }, { name: "Pricing", path: "/pricing" }]),
+        ]}
+      />
       <PricingHero
+        summary={page.summary}
         plans={heroPlans}
         nowMs={now.getTime()}
         sale={
@@ -202,18 +211,12 @@ export default async function PricingPage() {
 
       <section id="faq" className="wrap faq" style={{ paddingBottom: 96, display: "flex", flexDirection: "column", gap: 16, maxWidth: 840 }}>
         <h2 className="h2">Questions</h2>
-        {sale && (
-          <details className="card">
-            <summary>How does the {sale.promo.name.toLowerCase()} work?</summary>
-            <p>
-              Until {sale.endLabelYear}, new plans and upgrades get {sale.yearlyPct}% off the first year when paid yearly, or {sale.monthlyPct}% off the first{" "}
-              {sale.monthlyMonths} months when paid monthly. After that, the regular price applies.
-            </p>
+        {faq.map((q) => (
+          <details key={q.question} className="card">
+            <summary>{q.question}</summary>
+            <p>{q.answer}</p>
           </details>
-        )}
-        <details className="card"><summary>What happens when I run out of credits?</summary><p>Calls stop. Nothing is billed after your credits run out. Top up or change plan to continue; top-ups never expire. Your agent can also send you a payment link to top up.</p></details>
-        <details className="card"><summary>Which payment methods do you accept?</summary><p>Cards, through our payment partner Polar.</p></details>
-        <details className="card"><summary>Can I change plans?</summary><p>Upgrades apply now and are prorated. Downgrades apply at the end of the period.</p></details>
+        ))}
       </section>
     </>
   );

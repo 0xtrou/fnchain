@@ -5,7 +5,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "what-a-call-costs",
   title: "What a call costs: credits, tiers, free failures",
-  description: "How Snapfzz prices a call: credits by compute tier, what a plan includes, and why a failed call never costs anything.",
+  description: "How Snapfzz prices a call: credits by compute tier, what a plan includes, and why a failed call never costs anything. Figures come from the pricing config.",
   summary:
     "Each call costs credits set by its compute tier. Credits are charged only when a call succeeds: the gateway holds the price first, keeps it on a successful response and gives it back on any other. The numbers on this page are read from the pricing configuration.",
   date: "2026-12-03",

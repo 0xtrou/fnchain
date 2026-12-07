@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { ConsentForm } from "@/components/ConsentForm";
 import { AuthHead, AuthIcon, AuthPage, SignedInAs } from "@/components/AuthCard";
@@ -6,7 +7,7 @@ import { withSession } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import type { OAuthClientInfo, OAuthParams } from "@/lib/api/types";
 
-export const metadata: Metadata = { title: "Connect an app", robots: { index: false } };
+export const metadata: Metadata = privateMetadata("Connect an app");
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

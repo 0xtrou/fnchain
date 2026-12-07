@@ -11,7 +11,7 @@ const dec = vec("evm.codec.rlp-ssz", "decode-list");
 export const post: Post = {
   slug: "rlp-explained",
   title: "RLP explained: encode and decode",
-  description: "How Ethereum's RLP encoding works, with byte-level examples, and how to encode and decode it through the API. SSZ is not live yet.",
+  description: "How Ethereum's RLP encoding works, with byte-level examples, and how to encode and decode it through the API. SSZ is not live yet. Tested examples.",
   summary:
     "RLP encodes byte strings and nested lists with a length prefix. evm.codec.rlp-ssz encodes JSON to RLP and decodes canonical RLP back, and rejects truncated, non-canonical or trailing data. Only RLP is live today. SSZ is announced and not available.",
   date: "2026-11-22",

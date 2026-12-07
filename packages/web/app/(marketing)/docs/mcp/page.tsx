@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import Link from "next/link";
 import { AgentTabs, type AgentTab } from "@/components/AgentTabs";
 import { DocsShell } from "@/components/DocsShell";
@@ -8,11 +8,9 @@ import { ProviderLogo } from "@/components/ProviderLogo";
 import { InstallPrompt } from "@/components/InstallPrompt";
 import { CodeBlock, DocsHead, RefTable, SetupFacts, Step } from "@/components/docs/Setup";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Connect with MCP",
-  description: "Add the Snapfzz MCP server to Claude, Claude Code, Codex, ChatGPT, VS Code and other MCP clients.",
-  path: "/docs/mcp",
-});
+export const metadata = metaFor("/docs/mcp");
+
+const page = seoPage("/docs/mcp");
 
 const u = MCP_URL;
 const tabs: AgentTab[] = [
@@ -46,9 +44,8 @@ export default function McpPage() {
         { id: "tools", label: "Tools reference" },
       ]}
     >
-      <DocsHead eyebrow="Connect" title="MCP">
-        Give an AI agent access to every Snapfzz API through one MCP server. The agent finds the API it needs, reads its schema and calls it.
-      </DocsHead>
+      <DocsLd path="/docs/mcp" title={page.title} description={page.description} updated={page.updated} section="Connect" />
+      <DocsHead eyebrow="Connect" title="MCP" updated={page.updated}>{page.summary}</DocsHead>
 
       <SetupFacts
         items={[

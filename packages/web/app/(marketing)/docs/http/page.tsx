@@ -1,15 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import { DocsShell } from "@/components/DocsShell";
 import { API_URL } from "@/lib/site";
 import { CodeBlock, DocsHead, RefTable, SetupFacts, Step } from "@/components/docs/Setup";
 
-export const metadata: Metadata = pageMetadata({
-  title: "HTTP and curl",
-  description: "Call any Snapfzz API as a plain JSON endpoint with an API key.",
-  path: "/docs/http",
-});
+export const metadata = metaFor("/docs/http");
+
+const page = seoPage("/docs/http");
 
 const keyEnv = `export SNAPFZZ_API_KEY="snapfzz_live_…"`;
 const curl = `curl -s ${API_URL}/v1/evm/tx/decode \\
@@ -35,9 +33,8 @@ export default function HttpPage() {
         { id: "errors", label: "Handle errors" },
       ]}
     >
-      <DocsHead eyebrow="Connect" title="HTTP">
-        Call any Snapfzz API from your own code. Every API is a JSON endpoint that takes a POST request with an API key.
-      </DocsHead>
+      <DocsLd path="/docs/http" title={page.title} description={page.description} updated={page.updated} section="Connect" />
+      <DocsHead eyebrow="Connect" title="HTTP" updated={page.updated}>{page.summary}</DocsHead>
 
       <SetupFacts
         items={[

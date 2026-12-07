@@ -1,26 +1,21 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { catalogStats } from "@/lib/catalog-stats";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import { DocsShell } from "@/components/DocsShell";
 import { catalogGroups } from "@/lib/config";
 import { chainName } from "@/lib/labels";
 import { DocsHead } from "@/components/docs/Setup";
 import { REFERENCE_CHAINS, chainCounts } from "@/components/docs/ChainReference";
 
-const stats = catalogStats();
-
-export const metadata: Metadata = pageMetadata({
-  title: "API reference",
-  description: `${stats.live} live APIs and ${stats.planned} coming soon, by chain. Live APIs have a schema and a test request.`,
-  path: "/docs/api",
-});
+export const metadata = metaFor("/docs/api");
 
 export default function ApiIndex() {
+  const page = seoPage("/docs/api");
   return (
     <DocsShell active="/docs/api">
-      <DocsHead eyebrow="API reference" title="All APIs">
-        {stats.live} live and {stats.planned} coming soon. Choose a chain to see its APIs by what they are used for. Live APIs have a schema and a test request.
+      <DocsLd path="/docs/api" title={page.title} description={page.description} updated={page.updated} section="Reference" />
+      <DocsHead eyebrow="API reference" title="All APIs" updated={page.updated}>
+        {page.summary}
       </DocsHead>
       <div className="chain-grid">
         {REFERENCE_CHAINS.map((c) => {

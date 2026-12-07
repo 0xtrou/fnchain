@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { docsFaq } from "@/lib/seo/faq";
+import { faqPage } from "@/lib/seo/jsonld";
+import { metaFor, seoPage } from "@/lib/seo/pages";
+import { formatIsoDay } from "@/lib/pricing";
 import { DocsShell } from "@/components/DocsShell";
 import { InstallPrompt } from "@/components/InstallPrompt";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Connect an agent",
-  description: "Connect to Snapfzz with MCP, HTTP, mcpfs or the CLI.",
-  path: "/docs",
-});
+export const metadata = metaFor("/docs");
 
 const ways = [
   { href: "/docs/mcp", title: "MCP", badge: null, best: "AI agents and chat apps", text: "Claude, Codex, ChatGPT, VS Code and other agents. Sign in once in the browser." },
@@ -18,12 +17,18 @@ const ways = [
 ];
 
 export default function DocsPage() {
+  const page = seoPage("/docs");
+  const faq = docsFaq();
   return (
-    <DocsShell active="/docs" toc={[{ id: "quick", label: "Quick start" }, { id: "methods", label: "Choose a method" }]}>
+    <DocsShell active="/docs" toc={[{ id: "quick", label: "Quick start" }, { id: "methods", label: "Choose a method" }, { id: "faq", label: "Questions" }]}>
+      <DocsLd path="/docs" title={page.title} description={page.description} updated={page.updated} section="Get started" extra={[faqPage(faq)]} />
       <div className="stack" style={{ gap: 10 }}>
         <span className="faint" style={{ fontSize: 13 }}>Get started</span>
         <h1 className="docs-h1">Connect an agent</h1>
-        <p className="lead" style={{ fontSize: 17 }}>Choose how your agent or app connects. All options use the same APIs and credits.</p>
+        <p className="lead" style={{ fontSize: 17 }}>{page.summary}</p>
+        <p className="faint" style={{ fontSize: 13 }}>
+          Updated <time dateTime={page.updated}>{formatIsoDay(page.updated)}</time>
+        </p>
       </div>
 
       <h2 id="quick" className="docs-h2">Quick start</h2>
@@ -42,6 +47,16 @@ export default function DocsPage() {
             <span style={{ fontSize: 13, fontWeight: 500 }}>Best for {w.best.toLowerCase()}</span>
             <span className="muted">{w.text}</span>
           </Link>
+        ))}
+      </div>
+
+      <h2 id="faq" className="docs-h2">Questions</h2>
+      <div className="faq stack" style={{ gap: 12 }}>
+        {faq.map((q) => (
+          <details key={q.question} className="card">
+            <summary>{q.question}</summary>
+            <p>{q.answer}</p>
+          </details>
         ))}
       </div>
     </DocsShell>

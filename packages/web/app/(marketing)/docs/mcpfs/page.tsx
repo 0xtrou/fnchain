@@ -1,16 +1,14 @@
-import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import Link from "next/link";
 import { DocsShell } from "@/components/DocsShell";
 import { McpfsSetup } from "@/components/McpfsSetup";
 import { DocsHead, SetupFacts } from "@/components/docs/Setup";
 import { MCPFS_REPO } from "@/lib/mcpfs";
 
-export const metadata: Metadata = pageMetadata({
-  title: "Mount as a folder (mcpfs)",
-  description: "Mount the Snapfzz MCP server as a read-only folder on Linux with OpenAI's mcpfs.",
-  path: "/docs/mcpfs",
-});
+export const metadata = metaFor("/docs/mcpfs");
+
+const page = seoPage("/docs/mcpfs");
 
 export default function McpfsPage() {
   return (
@@ -24,9 +22,8 @@ export default function McpfsPage() {
         { id: "limits", label: "Limits" },
       ]}
     >
-      <DocsHead eyebrow="Connect" title="mcpfs" badge={{ label: "Developer preview", tone: "info" }}>
-        Mount Snapfzz as a read-only folder for agents that work through a shell. API pages become files and tools become commands.
-      </DocsHead>
+      <DocsLd path="/docs/mcpfs" title={page.title} description={page.description} updated={page.updated} section="Connect" />
+      <DocsHead eyebrow="Connect" title="mcpfs" badge={{ label: "Developer preview", tone: "info" }} updated={page.updated}>{page.summary}</DocsHead>
 
       <SetupFacts
         items={[

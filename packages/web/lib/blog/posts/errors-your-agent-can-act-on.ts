@@ -5,7 +5,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "errors-your-agent-can-act-on",
   title: "Errors your agent can act on",
-  description: "Every Snapfzz error has a stable code, a fix, a docs link and a retry flag. How the registry works and how an agent should branch on it.",
+  description: "Every Snapfzz error has a stable code, a fix, a docs link and a retry flag. How the registry works and how an agent should branch on it. Codes are never reused.",
   summary:
     "Every error has a broad type that sets the HTTP status and an exact code that never changes. It also says what to fix, whether a retry can help, and where the docs page is. Codes are declared in code and the error pages are generated from the declarations.",
   date: "2026-11-30",

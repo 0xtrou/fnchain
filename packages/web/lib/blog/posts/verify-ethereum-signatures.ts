@@ -10,7 +10,7 @@ const td = mail.input.typed_data as { primaryType: string; domain: Record<string
 export const post: Post = {
   slug: "verify-ethereum-signatures",
   title: "Verify signatures: EIP-191, EIP-712 and EIP-1271",
-  description: "Check who signed a message, typed data or digest, including contract wallets, with evm.sig.verify. What it supports and what it does not.",
+  description: "Check who signed a message, typed data or digest, including contract wallets, with evm.sig.verify. What it supports and what it does not. Tested examples.",
   summary:
     "evm.sig.verify recovers the signer of an EIP-191 message, EIP-712 typed data or a raw 32-byte digest, and compares it with an expected address. With a network it also asks contract wallets through EIP-1271. ERC-6492 is not supported.",
   date: "2026-11-24",

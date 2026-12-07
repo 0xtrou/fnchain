@@ -1,17 +1,15 @@
-import type { Metadata } from "next";
 import { catalogStats } from "@/lib/catalog-stats";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbs, webPage } from "@/lib/seo/jsonld";
+import { metaFor, seoPage } from "@/lib/seo/pages";
+import { formatIsoDay } from "@/lib/pricing";
 import { CatalogBrowser, type CatalogRow } from "@/components/CatalogBrowser";
 import { catalog } from "@/lib/config";
 import { chainName, groupName, tierName } from "@/lib/labels";
 
 const stats = catalogStats();
 const live = new Set(stats.liveIds);
-export const metadata: Metadata = pageMetadata({
-  title: "API catalog",
-  description: `${stats.live} live APIs and ${stats.planned} coming soon: route, compute tier and credits per call for each. Credits are charged only on success.`,
-  path: "/catalog",
-});
+export const metadata = metaFor("/catalog");
 
 export default function CatalogPage() {
   const rows: CatalogRow[] = catalog.map((a) => ({
@@ -25,12 +23,23 @@ export default function CatalogPage() {
     credits: a.credits_per_call,
     free: a.local !== undefined,
   }));
+  const page = seoPage("/catalog");
+  const liveApis = catalog.filter((a) => live.has(a.id)).map((a) => ({ name: a.id, path: `/docs/api/${a.id}` }));
   return (
     <div className="wrap" style={{ paddingTop: 64, paddingBottom: 96, display: "flex", flexDirection: "column", gap: 32 }}>
+      <JsonLd
+        data={[
+          webPage({ path: page.path, name: "Snapfzz API catalog", description: page.description, modified: page.updated, type: "CollectionPage", items: liveApis }),
+          breadcrumbs([{ name: "Home", path: "/" }, { name: "API catalog", path: "/catalog" }]),
+        ]}
+      />
       <div className="stack" style={{ gap: 10 }}>
         <h1 className="h1" style={{ fontSize: 48, lineHeight: "54px" }}>API catalog</h1>
         <p className="lead" style={{ maxWidth: 680 }}>
-          {stats.live} APIs are live and {stats.planned} are coming soon. Each takes an input and returns an output. Credits are charged only when a call succeeds. Tools marked CLI run on your machine through the Snapfzz CLI and are free.
+          {page.summary} Tools marked CLI run on your machine through the Snapfzz CLI and are free.
+        </p>
+        <p className="faint" style={{ fontSize: 13 }}>
+          Updated <time dateTime={page.updated}>{formatIsoDay(page.updated)}</time>
         </p>
       </div>
       <CatalogBrowser rows={rows} />

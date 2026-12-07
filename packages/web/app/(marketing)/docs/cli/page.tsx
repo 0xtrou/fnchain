@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import { DocsShell } from "@/components/DocsShell";
 import { CodeBlock, DocsHead, RefTable, SetupFacts, Step } from "@/components/docs/Setup";
 
-export const metadata: Metadata = pageMetadata({
-  title: "CLI",
-  description: "The Snapfzz command-line tool: find and call APIs, and manage keys, connected apps, usage, logs and billing from the terminal.",
-  path: "/docs/cli",
-});
+export const metadata = metaFor("/docs/cli");
+
+const page = seoPage("/docs/cli");
 
 const link = { textDecoration: "underline" } as const;
 
@@ -25,9 +23,8 @@ export default function CliPage() {
         { id: "exit-codes", label: "Exit codes" },
       ]}
     >
-      <DocsHead eyebrow="Connect" title="CLI">
-        One command-line tool for the whole console: find and call APIs, and manage keys, connected apps, usage, logs and billing.
-      </DocsHead>
+      <DocsLd path="/docs/cli" title={page.title} description={page.description} updated={page.updated} section="Connect" />
+      <DocsHead eyebrow="Connect" title="CLI" updated={page.updated}>{page.summary}</DocsHead>
 
       <SetupFacts
         items={[

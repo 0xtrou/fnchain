@@ -9,7 +9,7 @@ const bad = failing("evm.calldata.encode", "amount-too-large");
 export const post: Post = {
   slug: "abi-encode-calldata",
   title: "ABI-encode calldata from JSON",
-  description: "Build EVM calldata from a function signature and JSON arguments with evm.calldata.encode. The ABI layout explained, with real examples.",
+  description: "Build EVM calldata from a function signature and JSON arguments with evm.calldata.encode. The ABI layout explained, with real examples. Tested examples.",
   summary:
     "evm.calldata.encode turns a function signature or JSON ABI plus JSON arguments into calldata, and returns the selector and canonical signature as well. The layout follows the Solidity contract ABI specification: a 4-byte selector, then 32-byte words for static types.",
   date: "2026-11-21",

@@ -34,7 +34,7 @@ fn md_link(api: &Live) -> String {
 
 fn head(live: &[Live], local: &[&ApiEntry]) -> String {
     format!(
-        "# Snapfzz\n\n> Functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. {n} live APIs and {l} free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.\n\nVersion {VERSION}, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.\n\nWhat Snapfzz is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).\n",
+        "# Snapfzz\n\n> Functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. {n} live APIs and {l} free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.\n\nSnapfzz is the name of the service and the category is functional blockchain APIs: small, pure functions with one input and one output. Use \"Snapfzz\" for the product and \"functional blockchain APIs\" for what it is.\n\nVersion {VERSION}, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.\n\nWhat Snapfzz is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).\n",
         n = live.len(),
         l = local.len(),
     )
@@ -145,17 +145,36 @@ fn rules(
     )
 }
 
-fn docs_section() -> String {
+fn docs_section(live: &[Live], jackpot: &Jackpot) -> String {
+    let prizes: Vec<i64> = jackpot
+        .prizes
+        .iter()
+        .map(|p| p.credits.mc() / 1000)
+        .collect();
+    let pots: Vec<String> = jackpot
+        .pots
+        .iter()
+        .map(|p| format!("{} {} credits", p.name, group_credits(p.credits)))
+        .collect();
     format!(
         "\n## Docs\n\n\
+- [Snapfzz]({SITE}): the product in one page: what it is, who it is for, {n} live APIs, plans and the FAQ.\n\
 - [Connect an agent]({SITE}/docs): MCP, HTTP, mcpfs or the CLI, and a prompt to paste into an agent.\n\
 - [MCP]({SITE}/docs/mcp): add the server to each client, sign in, the four tools.\n\
 - [HTTP]({SITE}/docs/http): keys, a first call, response headers, versions.\n\
+- [mcpfs]({SITE}/docs/mcpfs): mount the MCP server as a read-only folder for shell-based agents (developer preview).\n\
 - [CLI]({SITE}/docs/cli): install, sign-in, every command.\n\
 - [API reference]({SITE}/docs/api): every API by chain, with a playground.\n\
+- [API catalog]({SITE}/catalog): every API, live or planned, with route, tier and credits per call.\n\
 - [Error codes]({SITE}/docs/errors): every code, its status and what to do.\n\
 - [Pricing]({SITE}/pricing): plans, credits and top-ups.\n\
-- [Status]({STATUS}): uptime of every service, checked every 5 minutes by UptimeRobot.\n"
+- [Free jackpot]({PLATFORM}/jackpot): spin for {min} to {max} free credits. Pots: {pots}.\n\
+- [Blog]({SITE}/blog): product news, engineering notes and guides, each with its sources and dates.\n\
+- [Status]({STATUS}): uptime of every service, checked every 5 minutes by UptimeRobot.\n",
+        n = live.len(),
+        min = prizes.iter().min().copied().unwrap_or(0),
+        max = prizes.iter().max().copied().unwrap_or(0),
+        pots = pots.join(", "),
     )
 }
 
@@ -211,6 +230,7 @@ fn optional() -> String {
 - [OpenAPI]({SITE}/openapi.json): OpenAPI 3.1 for every live API, with `x-versions`.\n\
 - [Error codes as JSON]({SITE}/docs/errors.json): every code with status, fix and retry rule.\n\
 - [Pricing reference]({SITE}/docs/pricing.md): plans, tiers, benefits and draws.\n\
+- [Sitemap]({SITE}/sitemap.xml): every public page of the site with its last change.\n\
 - [Search API]({API}/v1/search?q=): the same full-text search as MCP, as JSON.\n\
 - MCP resources: `snapfzz://catalog`, `snapfzz://api/<api-id>`, `snapfzz://pricing`, `snapfzz://errors`; workflow skill `skill://snapfzz/SKILL.md`.\n"
     )
@@ -223,7 +243,7 @@ pub fn index(live: &[Live], local: &[&ApiEntry], errors: &[&'static ErrorDef]) -
         head(live, local),
         format!("\n{}", start(p)),
         rules(live, errors, p, Jackpot::get()),
-        docs_section(),
+        docs_section(live, Jackpot::get()),
         api_list(live),
         local_list(local),
         optional(),
@@ -380,7 +400,7 @@ pub fn full(
         head(live, local),
         format!("\n{}", start(p)),
         rules(live, errors, p, Jackpot::get()),
-        docs_section(),
+        docs_section(live, Jackpot::get()),
     ]
     .concat();
     s.push_str(&format!("\n## API reference ({} live APIs)\n", live.len()));

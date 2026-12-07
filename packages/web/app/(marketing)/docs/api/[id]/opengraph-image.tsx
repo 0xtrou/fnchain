@@ -1,6 +1,7 @@
-import { isLiveId } from "@/lib/catalog-stats";
+import { REFERENCE_CHAINS, chainCounts, isReferenceChain } from "@/components/docs/ChainReference";
 import { apiById, catalog } from "@/lib/config";
 import { renderOg } from "@/lib/og";
+import { apiCard, chainCard } from "@/lib/seo/og-cards";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -8,17 +9,10 @@ export const alt = "Snapfzz API reference";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return catalog.map((a) => ({ id: a.id }));
+  return [...REFERENCE_CHAINS.filter((c) => chainCounts(c).list.length).map((id) => ({ id })), ...catalog.map((a) => ({ id: a.id }))];
 }
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const api = apiById(id);
-  return renderOg({
-    eyebrow: isLiveId(id) ? "API reference · Live" : "API reference · Coming soon",
-    title: id,
-    monoTitle: true,
-    subtitle: api?.endpoint,
-    meta: "snapfzz.com/docs/api",
-  });
+  return renderOg(isReferenceChain(id) ? chainCard(id) : apiCard(apiById(id), id));
 }

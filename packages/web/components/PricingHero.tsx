@@ -59,13 +59,14 @@ function Clock({ endsAt, nowMs }: { endsAt: string; nowMs: number }) {
   );
 }
 
-export function PricingHero({ plans, sale, nowMs }: { plans: HeroPlan[]; sale: HeroSale; nowMs: number }) {
+export function PricingHero({ plans, sale, nowMs, summary }: { plans: HeroPlan[]; sale: HeroSale; nowMs: number; summary: string }) {
   const [yearly, setYearly] = useState(true);
   const standardYearPct = plans[0]?.year.percent_off ?? 0;
   return (
     <section className="price-dark">
       <div className="wrap price-hero">
         <h1>Pricing</h1>
+        <p className="price-sum">{summary}</p>
 
         {sale && (
           <div className="sale-box">
