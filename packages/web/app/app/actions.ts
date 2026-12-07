@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { backend, sessionToken } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import { SESSION_COOKIE } from "@/lib/api/session";
-import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, Pull, Quote, TicketThread } from "@/lib/api/types";
+import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, PlanChangeQuote, Pull, Quote, TicketThread } from "@/lib/api/types";
 import { toMc } from "@/lib/credits";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string; field?: string };
@@ -96,6 +96,25 @@ export async function startTopup(credits: number): Promise<Result<never>> {
   const r = await run((api, t) => api.topup(t, { credits: toMc(credits) }));
   if (!r.ok) return r;
   redirect(r.data.checkout_url);
+}
+
+/** The price of a plan change for a subscriber: what an upgrade charges today, or when a downgrade starts. */
+export async function getPlanChangeQuote(plan_id: string, billing: BillingPeriod): Promise<Result<PlanChangeQuote>> {
+  return run((api, t) => api.planChangeQuote(t, { plan_id, billing }));
+}
+
+/** Change the plan of the subscription the account has (no new checkout). */
+export async function changePlan(plan_id: string, billing: BillingPeriod): Promise<Result<BillingState>> {
+  const r = await run((api, t) => api.changePlan(t, { plan_id, billing }));
+  if (r.ok) refresh();
+  return r;
+}
+
+/** Keep the current plan: drop the downgrade scheduled for the next renewal. */
+export async function cancelScheduledChange(): Promise<Result<BillingState>> {
+  const r = await run((api, t) => api.cancelScheduledChange(t));
+  if (r.ok) refresh();
+  return r;
 }
 
 export async function cancelSubscription(): Promise<Result<BillingState>> {
