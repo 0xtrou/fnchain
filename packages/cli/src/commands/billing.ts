@@ -1,7 +1,7 @@
 // billing status | orders | invoices | quote | plan | topup | cancel, perks list | set, draws status |
 // pull | history. Plan changes, top-ups and cancelling need an approval on the website. A first plan
 // and top-ups are paid on the checkout page in the browser; a plan change for a subscriber changes the
-// one subscription (ADR-047): an upgrade charges the prorated difference to the saved card, a
+// one subscription (ADR-049): an upgrade charges the prorated difference to the saved card, a
 // downgrade starts at renewal.
 import type { App } from "../app";
 import { withApproval } from "../approvals";
