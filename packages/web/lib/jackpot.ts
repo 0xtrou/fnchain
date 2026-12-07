@@ -33,3 +33,12 @@ export const potLabel = (pots: { id: string; name: string }[], id: string): stri
 
 /** The agents' one-liner shown on the page. */
 export const AGENT_COMMAND = "npm i -g @snapfzz/cli && snapfzz auth login && snapfzz jackpot spin";
+
+/** The fan's order: smaller prizes on the left and right, the biggest in the centre. */
+export function fanOrder<T extends { credits: number }>(prizes: T[]): T[] {
+  const asc = [...prizes].sort((a, b) => a.credits - b.credits);
+  const top = asc.pop();
+  if (!top) return [];
+  const half = Math.ceil(asc.length / 2);
+  return [...asc.slice(0, half), top, ...asc.slice(half)];
+}

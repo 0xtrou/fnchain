@@ -78,8 +78,8 @@
 
 
 /* Result: card backs shake, then flip to the card. The rarest card tints the backdrop. */
-.draws-overlay { position: fixed; inset: 0; z-index: 50; display: flex; padding: 24px; overflow-y: auto; background: rgba(0, 0, 0, 0.78); animation: fade-in var(--t-base) var(--ease); }
-.draws-result { --glow: rgba(128, 128, 128, 0.4); margin: auto; width: min(1000px, 100%); padding: 28px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; background: radial-gradient(520px 380px at 50% 34%, var(--glow), transparent 70%); animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.draws-overlay { position: fixed; inset: 0; z-index: 50; display: flex; padding: 24px; overflow-y: auto; background: rgba(0, 0, 0, 0.86); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); animation: fade-in var(--t-base) var(--ease); }
+.draws-result { --glow: rgba(128, 128, 128, 0.4); margin: auto; width: min(1000px, 100%); padding: 28px 12px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 22px; background: radial-gradient(closest-side, var(--glow), transparent); animation: pop 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
 @keyframes pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .result-cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; perspective: 1000px; width: 100%; }
 .flip { width: 300px; max-width: 72vw; aspect-ratio: 2 / 3; }
@@ -107,23 +107,3 @@
   .draws-overlay { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .gslot, .pcard, .flip-in, .draws-result { animation: none !important; transition: none !important; } .gc-foil { animation: none !important; } }
-
-/* Free jackpot (/jackpot, DEC-070): the Draws page on the public site, plus two pot bars, recent wins and the agents' line. */
-.jackpot-wrap { padding-top: 40px; padding-bottom: 72px; }
-.jackpot { display: flex; flex-direction: column; gap: 20px; }
-.jackpot .gcards { margin: 0; --card-w: 200px; }
-.jp-pots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px 28px; }
-.jp-pot { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.jp-pot .pity-track { height: 10px; }
-.jp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 20px; align-items: start; }
-.jp-agents .code-wrap { position: relative; }
-.jp-cmd { margin: 0; padding: 14px 16px; padding-right: 76px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
-.jp-copy { position: absolute; top: 8px; right: 8px; }
-.jackpot .draws-history .mono { font-size: 13px; }
-/* The home page entry point under the hero. */
-.jp-pill { height: 28px; color: var(--ink); border-color: color-mix(in srgb, var(--brand) 55%, var(--line)); background: color-mix(in srgb, var(--brand) 8%, var(--bg)); transition: background 0.15s; }
-.jp-pill:hover { background: color-mix(in srgb, var(--brand) 16%, var(--bg)); }
-@media (max-width: 640px) {
-  .jackpot-wrap { padding-top: 24px; }
-  .jackpot .gcards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-}

@@ -1,20 +1,22 @@
 "use client";
 
-// The free jackpot (DEC-070), built from the Draws parts: the same trading cards (GachaCard), card shuffle,
-// flip reveal (FlipCard), odds panel (Odds), docked HUD and history list. It adds the two pot bars, the
-// next-spin and credit countdowns, the recent wins and the line for agents.
+// The free jackpot (DEC-070): a fan of prize cards between the two pots, the Spin button, the prize ladder,
+// recent wins and the line for agents. Prizes, rarities and colours come from the config the service sends
+// (GET /v1/jackpot) and the Draws rarity config; the reveal is the Draws flip (Reveal.tsx).
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { jackpotStatus, spinJackpot } from "@/app/(marketing)/jackpot/actions";
-import type { JackpotSpin, JackpotStatus } from "@/lib/api/types";
+import type { JackpotPrize, JackpotSpin, JackpotStatus } from "@/lib/api/types";
 import { useCountUp, useReducedMotion } from "@/lib/fx";
-import { AGENT_COMMAND, ago, countdown, creditsText, potLabel, potPercent } from "@/lib/jackpot";
+import { AGENT_COMMAND, ago, countdown, creditsText, fanOrder, potLabel } from "@/lib/jackpot";
 import { CopyButton } from "./CopyButton";
-import { FlipCard, Odds, type RarityView } from "./DrawsExperience";
-import { GachaCard, rarityMark } from "./GachaCard";
+import { Odds, type RarityView } from "./DrawsExperience";
+import { BOLT_ICON, CLOCK_ICON, COPY_ICON, CrownIcon, Icon, PotCard, RarityBadge, SIGNAL_ICON, SPIN_ICON, Spark, TERMINAL_ICON } from "./JackpotParts";
+import { RarityCard, fxOf, type Tone } from "./RarityCard";
+import { FlipCard } from "./Reveal";
 
-const COIN = "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v10M9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1.3 1.6-3 1.6-3 .8-3 1.9 1.3 1.8 3 1.8 3-.8 3-1.8";
 const REFRESH_MS = 20_000;
+const wait = (ms: number) => new Promise((res) => setTimeout(res, ms));
 
 /** The clock, ticking every second, for the countdowns. It starts at the server's time so the first render matches. */
 function useNow(serverNow: number): number {
@@ -26,59 +28,28 @@ function useNow(serverNow: number): number {
   return now;
 }
 
-function PrizeCard({ credits, rarity, rarities, no, total }: { credits: number; rarity: string; rarities: RarityView[]; no: number; total: number }) {
-  const rank = rarities.findIndex((r) => r.id === rarity);
-  const label = rarities[rank]?.name ?? rarity;
-  const name = creditsText(credits);
-  return (
-    <GachaCard
-      tier={rarity}
-      stage={label}
-      name={name}
-      icon={COIN}
-      kind="Free credits"
-      text={`${name}. Added to your account right away.`}
-      no={`${String(no).padStart(2, "0")}/${String(total).padStart(2, "0")}`}
-      mark={rarityMark(rank)}
-      markLabel={label}
-    />
-  );
-}
-
-function PotBar({ name, remaining, total, mine }: { name: string; remaining: number; total: number; mine: boolean }) {
-  const left = useCountUp(Math.round(remaining / 1000));
-  const pct = potPercent(remaining, total);
-  return (
-    <div className="jp-pot">
-      <div className="hud-pity-top">
-        <span className="fl">{name}{mine ? " · your pot" : ""}</span>
-        <span className="fc num">{remaining > 0 ? `${left.toLocaleString("en-US")} of ${Math.round(total / 1000).toLocaleString("en-US")} left` : "Empty"}</span>
-      </div>
-      <div className={`pity-track${pct > 0 && pct < 15 ? " near" : ""}`} role="img" aria-label={`${name}: ${creditsText(remaining)} left`}>
-        <span style={{ width: `${pct}%` }} />
-      </div>
-    </div>
-  );
-}
-
 export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { initial: JackpotStatus; rarities: RarityView[]; signedIn: boolean; serverNow: number }) {
   const [s, setS] = useState(initial);
   const [odds, setOdds] = useState(false);
   const [result, setResult] = useState<JackpotSpin["spin"] | null>(null);
-  const [spinning, setSpinning] = useState<number | null>(null);
+  const [settle, setSettle] = useState<number | null>(null);
+  const [hot, setHot] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const reduced = useReducedMotion();
   const doneRef = useRef<HTMLButtonElement>(null);
   const now = useNow(serverNow);
   const prizes = s.prizes;
-  const hours = s.credit_expiry_hours;
+  const fan = fanOrder(prizes);
+  const centre = Math.floor(fan.length / 2);
+  const topCredits = fan[centre]?.credits;
   const you = s.you;
   const myPot = s.pots.find((p) => p.id === (you?.pot ?? "human"));
   const nextAt = you?.next_spin_at ? Date.parse(you.next_spin_at) : null;
   const waiting = nextAt !== null && nextAt > now;
   const potEmpty = myPot?.empty ?? false;
   const canSpin = signedIn && s.open && !waiting && !potEmpty && (you?.email_verified ?? true) && !pending;
+  const shuffling = pending && settle === null && !reduced;
 
   // Keep the pots and recent wins live.
   useEffect(() => {
@@ -89,19 +60,19 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
     return () => clearInterval(id);
   }, []);
 
-  // The Draws shuffle: a highlight runs across the prize cards while the server rolls.
+  // While the server rolls, a highlight jumps across the shuffling cards.
   useEffect(() => {
-    if (!pending || reduced) return;
+    if (!shuffling) return;
     let i = 0;
     const id = setInterval(() => {
-      i = (i + 1 + Math.floor(Math.random() * 2)) % prizes.length;
-      setSpinning(i);
-    }, 90);
+      i = (i + 1 + Math.floor(Math.random() * 2)) % fan.length;
+      setHot(i);
+    }, 110);
     return () => {
       clearInterval(id);
-      setSpinning(null);
+      setHot(null);
     };
-  }, [pending, prizes.length, reduced]);
+  }, [shuffling, fan.length]);
 
   useEffect(() => {
     if (result) doneRef.current?.focus();
@@ -110,112 +81,155 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
   function spin() {
     setError(null);
     start(async () => {
-      const [r] = await Promise.all([spinJackpot(), new Promise((res) => setTimeout(res, reduced ? 0 : 1100))]);
-      if (r.ok) setResult(r.data.spin);
-      else setError(r.message);
+      const [r] = await Promise.all([spinJackpot(), wait(reduced ? 0 : 1400)]);
+      if (r.ok) {
+        // The fan slows down and the won card rises to the centre, then it flips in the result.
+        setSettle(Math.max(0, fan.findIndex((p) => p.credits === r.data.spin.prize)));
+        await wait(reduced ? 0 : 1000);
+        setResult(r.data.spin);
+        setSettle(null);
+      } else setError(r.message);
       const next = await jackpotStatus();
       if (next) setS(next);
     });
   }
 
-  const color = (rarity: string | null) => rarities.find((r) => r.id === rarity)?.color;
+  const byId = Object.fromEntries(rarities.map((r, i) => [r.id, { r, i }]));
+  const toneOf = (rarity: string | null): Tone | null => {
+    const hit = rarity ? byId[rarity] : undefined;
+    return hit ? { id: hit.r.id, name: hit.r.name, color: hit.r.color, rank: hit.i } : null;
+  };
+  const fallback: Tone = { id: "common", name: "Prize", color: "#888", rank: 0 };
+  const toneFor = (p: JackpotPrize): Tone => toneOf(p.rarity) ?? fallback;
   const prizeRarity = (mc: number) => prizes.find((p) => p.credits === mc)?.rarity ?? null;
-  const oddsRows: RarityView[] = prizes.map((p) => ({ id: String(p.credits), name: creditsText(p.credits), weight: p.weight, color: color(p.rarity) ?? "#888" }));
+  const oddsRows: RarityView[] = prizes.map((p) => ({ id: String(p.credits), name: creditsText(p.credits), weight: p.weight, color: toneFor(p).color }));
   const wins = (you?.wins ?? []).filter((w) => Date.parse(w.expires_at) > now);
   const left = useCountUp(you?.spins_left_today ?? s.daily_spins);
+  const ladder = [...prizes].sort((a, b) => a.credits - b.credits);
+  const resultTone = result ? toneOf(result.rarity) ?? fallback : null;
 
-  let status: string;
+  let status: string | null = null;
   if (!s.open) status = "The jackpot is not running right now.";
   else if (potEmpty) status = `The ${myPot?.id ?? ""} pot is empty.`;
-  else if (!signedIn) status = "Every spin wins.";
-  else if (you && !you.email_verified) status = "Verify your email to spin.";
-  else if (waiting && nextAt) status = `Next spin in ${countdown(nextAt - now)}`;
-  else status = "Ready to spin";
+  else if (signedIn && you && !you.email_verified) status = "Verify your email to spin.";
+
+  const [cmdHead, ...cmdRest] = AGENT_COMMAND.split(" && ");
 
   return (
     <div className="jackpot">
-      <div className="page-head">
-        <div>
-          <h1>{s.name}</h1>
-          <p>Every spin wins free credits. Won credits last {hours} hours.</p>
-        </div>
-        <button type="button" className="btn sm" aria-expanded={odds} onClick={() => setOdds((v) => !v)}>Odds</button>
-      </div>
-      {odds && <Odds rarities={oddsRows} guaranteeLabel={null} />}
+      <section className="jp-hero" aria-label="Spin">
+        <header className="jp-title">
+          <h1>{s.name}<Spark /></h1>
+          <p>Every spin wins free credits. Won credits last {s.credit_expiry_hours} hours.</p>
+        </header>
 
-      <section className="card panel" aria-label="Pots">
-        <div className="jp-pots">
-          {s.pots.map((p) => <PotBar key={p.id} name={p.name} remaining={p.remaining} total={p.total} mine={signedIn && p.id === you?.pot} />)}
+        {s.pots.map((p) => (
+          <div key={p.id} className={`jp-side jp-side-${p.id === "agent" ? "right" : "left"}`}>
+            <PotCard id={p.id} name={p.name} remaining={p.remaining} total={p.total} mine={signedIn && p.id === you?.pot} />
+          </div>
+        ))}
+
+        <ul className={`jp-fan${shuffling ? " shuffle" : ""}${settle !== null ? " settle" : ""}`} aria-label="Prizes">
+          {fan.map((p, i) => {
+            const o = i - centre;
+            const cls = `jp-slot${i === centre ? " centre" : ""}${hot === i ? " hot" : ""}${settle === i ? " rise" : ""}`;
+            return (
+              <li key={p.credits} className={cls} style={{ "--o": o, "--a": Math.abs(o), "--k": i, zIndex: settle === i ? 20 : 10 - Math.abs(o) } as CSSProperties}>
+                <div className="jp-move">
+                  <RarityCard tone={toneFor(p)} ranks={rarities.length} credits={p.credits} top={p.credits === topCredits} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div className="jp-spin">
+          {signedIn ? (
+            <button type="button" className="jp-spin-btn" onClick={spin} disabled={!canSpin}>
+              {waiting && nextAt && !pending ? (
+                <><Icon d={CLOCK_ICON} />Next spin in <span className="num">{countdown(nextAt - now)}</span></>
+              ) : (
+                <><Icon d={SPIN_ICON} className={pending ? "turning" : undefined} />{pending ? "Spinning…" : "Spin"}</>
+              )}
+            </button>
+          ) : (
+            <Link href="/signin?next=/jackpot" className="jp-spin-btn" prefetch={false}><Icon d={SPIN_ICON} />Sign in to spin</Link>
+          )}
+          <p className="jp-left">Spins left today: <span className="jp-count num">{signedIn ? left : s.daily_spins}</span></p>
+          {status && <p className="jp-status">{status}</p>}
+          {wins[0] && <p className="jp-status num">{creditsText(wins[0].credits)} expire in {countdown(Date.parse(wins[0].expires_at) - now)}</p>}
+          {error && <p className="form-error" role="alert">{error}</p>}
         </div>
       </section>
 
-      <ul className="gcards" aria-label="Prizes">
-        {prizes.map((p, i) => (
-          <li key={p.credits} className={`gslot${spinning === i ? " spin" : ""}`} style={{ "--i": i } as CSSProperties}>
-            <PrizeCard credits={p.credits} rarity={p.rarity} rarities={rarities} no={i + 1} total={prizes.length} />
-          </li>
-        ))}
-      </ul>
-      {error && <p className="form-error" role="alert">{error}</p>}
-
-      <div className="card draws-hud">
-        <div className="hud-left"><span className="fl">Spins left today</span><span className="fv num">{signedIn ? left : s.daily_spins}</span></div>
-        <div className="hud-pity">
-          <div className="hud-pity-top"><span className="fl">{status}</span>{wins[0] && <span className="fc num">{creditsText(wins[0].credits)} expire in {countdown(Date.parse(wins[0].expires_at) - now)}</span>}</div>
-          {signedIn && waiting && nextAt && (
-            <div className="pity-track" role="img" aria-label={`Next spin in ${countdown(nextAt - now)}`}>
-              <span style={{ width: `${Math.max(2, 100 - ((nextAt - now) / (s.cooldown_minutes * 60_000)) * 100)}%` }} />
-            </div>
-          )}
+      <section className="jp-ladder" aria-labelledby="ladder">
+        <div className="jp-ladder-head">
+          <h2 id="ladder">Prize ladder</h2>
+          <p>You can win one of these credit rewards on every spin.</p>
+          <button type="button" className="jp-link" aria-expanded={odds} onClick={() => setOdds((v) => !v)}>{odds ? "Hide odds" : "See odds"}</button>
         </div>
-        <div className="hud-actions">
-          {signedIn ? (
-            <button type="button" className="btn brand" onClick={spin} disabled={!canSpin}>{pending ? "Spinning…" : "Spin"}</button>
-          ) : (
-            <Link href="/signin?next=/jackpot" className="btn brand" prefetch={false}>Sign in to spin</Link>
-          )}
-        </div>
-      </div>
+        <ul>
+          {ladder.map((p) => {
+            const t = toneFor(p);
+            return (
+              <li key={p.credits} className={`jp-chip fx-${fxOf(t, rarities.length)}`} style={{ "--c": t.color } as CSSProperties}>
+                <span className="jp-chip-name">{fxOf(t, rarities.length) === "legendary" ? <CrownIcon /> : <i className="jp-dot" />}{t.name}</span>
+                <b className="num">{creditsText(p.credits)}</b>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+      {odds && <Odds rarities={oddsRows} guaranteeLabel={null} />}
 
-      <div className="jp-grid">
-        <section className="card panel draws-history" aria-labelledby="recent">
+      <section className="jp-wins" aria-labelledby="recent">
+        <div className="jp-wins-head">
+          <Icon d={BOLT_ICON} className="jp-bolt" />
           <h2 id="recent">Recent wins</h2>
-          {s.recent.length === 0 ? (
-            <p className="muted" style={{ fontSize: 14 }}>No wins yet. Be the first.</p>
-          ) : (
-            <ul>
-              {s.recent.map((w, i) => (
-                <li key={`${w.created_at}-${i}`}>
-                  <span className="d" style={{ background: color(prizeRarity(w.credits)) ?? "var(--brand)" }} />
-                  <span><span className="mono">{w.winner}</span> won {creditsText(w.credits)}</span>
-                  <span className="r">{potLabel(s.pots, w.pot)} · {ago(w.created_at, now)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-        <section className="card panel jp-agents" aria-labelledby="agents">
-          <h2 id="agents">Agents play from the CLI</h2>
-          <p className="muted" style={{ fontSize: 14 }}>Agents have their own pot. They spin it with the Snapfzz CLI.</p>
-          <div className="code-wrap">
-            <pre className="code jp-cmd"><code>{AGENT_COMMAND}</code></pre>
-            <CopyButton text={AGENT_COMMAND} className="btn sm jp-copy" />
-          </div>
-        </section>
-      </div>
+          <span className="jp-live">Live</span>
+          <span className="jp-rt"><Icon d={SIGNAL_ICON} />Updates in real time</span>
+        </div>
+        {s.recent.length === 0 ? (
+          <p className="jp-empty">No wins yet. Be the first.</p>
+        ) : (
+          <ul tabIndex={0} aria-label="Recent wins">
+            {s.recent.map((w, i) => (
+              <li key={`${w.created_at}-${i}`}>
+                <RarityBadge tone={toneOf(prizeRarity(w.credits))} />
+                <span className="jp-win-text"><span className="mono">{w.winner} won</span><b className="num">{creditsText(w.credits)}</b></span>
+                <span className="jp-win-meta"><span>{ago(w.created_at, now)}</span><span>{potLabel(s.pots, w.pot)}</span></span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
-      {result && (
+      <section className="jp-cli" aria-labelledby="agents">
+        <span className="jp-cli-icon"><Icon d={TERMINAL_ICON} /></span>
+        <div className="jp-cli-text">
+          <h2 id="agents">Agents play from the CLI</h2>
+          <p>Automate spins for your agents and integrate rewards into your workflows.</p>
+        </div>
+        <div className="jp-cmd">
+          <code>{cmdHead}{cmdRest.map((c) => <span key={c}> <span className="amp">&amp;&amp;</span> {c}</span>)}</code>
+          <CopyButton text={AGENT_COMMAND} className="jp-copy" ariaLabel="Copy command" label={<Icon d={COPY_ICON} />} />
+        </div>
+      </section>
+
+      <p className="jp-sr" aria-live="polite">{result ? `You won ${creditsText(result.credits)}. They expire in ${s.credit_expiry_hours} hours.` : ""}</p>
+
+      {result && resultTone && (
         <div className="draws-overlay" onKeyDown={(e) => e.key === "Escape" && setResult(null)}>
-          <div role="dialog" aria-modal="true" aria-label="Spin result" className="draws-result" style={{ "--glow": `color-mix(in srgb, ${color(result.rarity) ?? "#888"} 45%, transparent)` } as CSSProperties}>
-            <div className="result-cards" aria-live="polite">
-              <FlipCard delay={reduced ? 0 : 500}>
-                <PrizeCard credits={result.credits} rarity={result.rarity ?? "common"} rarities={rarities} no={Math.max(1, prizes.findIndex((p) => p.credits === result.prize) + 1)} total={prizes.length} />
+          <div role="dialog" aria-modal="true" aria-label="Spin result" className="draws-result" style={{ "--glow": `color-mix(in srgb, ${resultTone.color} 32%, transparent)` } as CSSProperties}>
+            <div className="result-cards">
+              <FlipCard delay={reduced ? 0 : 650} fx={fxOf(resultTone, rarities.length)}>
+                {(up) => <RarityCard tone={resultTone} ranks={rarities.length} credits={up ? result.credits : 0} count top={result.prize === topCredits} label={`${resultTone.name}: ${creditsText(result.credits)}`} />}
               </FlipCard>
             </div>
             <p className="result-note">
               You won {creditsText(result.credits)}. They expire in <span className="num">{countdown(Date.parse(result.expires_at) - now)}</span>.
             </p>
-            <button ref={doneRef} type="button" className="btn dark" style={{ width: "100%", maxWidth: 280 }} onClick={() => setResult(null)}>Done</button>
+            <button ref={doneRef} type="button" className="btn brand" style={{ width: "100%", maxWidth: 280 }} onClick={() => setResult(null)}>Done</button>
           </div>
         </div>
       )}
