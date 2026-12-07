@@ -394,11 +394,23 @@ fn invoke_result_carries_summary_meta_and_errors() {
 #[test]
 fn list_resources_text_is_compact_and_complete() {
     let d = data();
-    let r = call(&d, "list_resources", json!({ "query": "decode a transaction" }));
+    let r = call(
+        &d,
+        "list_resources",
+        json!({ "query": "decode a transaction" }),
+    );
     let text = r["content"][0]["text"].as_str().unwrap();
-    assert!(text.contains("- evm.tx: decode (Decode a raw EVM transaction)"), "{text}");
+    assert!(
+        text.contains("- evm.tx: decode (Decode a raw EVM transaction)"),
+        "{text}"
+    );
     assert!(text.contains("get_resource_action_schema"));
     assert!(text.len() < r["structuredContent"].to_string().len());
     let none = call(&d, "list_resources", json!({ "query": "zzzz" }));
-    assert!(none["content"][0]["text"].as_str().unwrap().contains("Nothing matches"));
+    assert!(
+        none["content"][0]["text"]
+            .as_str()
+            .unwrap()
+            .contains("Nothing matches")
+    );
 }
