@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { jackpot } from "../lib/config";
+import { jackpot, rarities } from "../lib/config";
 import { jackpotSpinMc, jackpotStatusMc } from "../lib/api/jackpot-wire";
 import { allowance, createJackpotMock, rollPrize } from "../lib/api/mock-jackpot";
-import { ago, countdown, creditsText, potPercent } from "../lib/jackpot";
+import { ago, countdown, creditsText, fanOrder, potPercent } from "../lib/jackpot";
+import { fxOf } from "../lib/rarity-fx";
 import { clientIpSig } from "../lib/api/client-ip";
 
 const H = 3_600_000;
@@ -94,5 +95,25 @@ describe("jackpot display", () => {
     expect(s.you?.wins[0]!.credits).toBe(250_000);
     const r = jackpotSpinMc({ spin: { id: "s", pot: "human", channel: "web", prize: "250", credits: "120", rarity: "epic", created_at: "", expires_at: "", pot_remaining: "0" }, you: { spins_left_today: 1, next_spin_at: null }, replayed: false });
     expect([r.spin.prize, r.spin.credits, r.spin.pot_remaining]).toEqual([250_000, 120_000, 0]);
+  });
+});
+
+describe("jackpot page layout", () => {
+  test("the fan puts the biggest prize in the centre, smaller ones on both sides", () => {
+    const fan = fanOrder(jackpot.prizes.map((p) => ({ credits: p.credits })));
+    expect(fan.map((p) => p.credits)).toEqual([50, 100, 1000, 250, 500]);
+    expect(fanOrder([])).toEqual([]);
+    expect(fanOrder([{ credits: 5 }]).map((p) => p.credits)).toEqual([5]);
+  });
+  test("every prize rarity is a Draws rarity, so the cards get its colour and motion", () => {
+    const ids = rarities.map((r) => r.id);
+    for (const p of jackpot.prizes) expect(ids).toContain(p.rarity);
+  });
+  test("card motion family by rarity id, or by rank for other ids", () => {
+    const tone = (id: string, rank: number) => ({ id, name: id, color: "#888", rank });
+    expect(fxOf(tone("legendary", 3))).toBe("legendary");
+    expect(fxOf(tone("gold", 3))).toBe("legendary");
+    expect(fxOf(tone("silver", 1))).toBe("rare");
+    expect(fxOf(tone("b", 1), 5)).toBe("uncommon");
   });
 });

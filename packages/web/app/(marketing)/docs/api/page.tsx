@@ -12,7 +12,7 @@ const stats = catalogStats();
 
 export const metadata: Metadata = pageMetadata({
   title: "API reference",
-  description: `${stats.live} live APIs and ${stats.planned} planned, by chain. Live APIs have a schema and a test request.`,
+  description: `${stats.live} live APIs and ${stats.planned} coming soon, by chain. Live APIs have a schema and a test request.`,
   path: "/docs/api",
 });
 
@@ -20,7 +20,7 @@ export default function ApiIndex() {
   return (
     <DocsShell active="/docs/api">
       <DocsHead eyebrow="API reference" title="All APIs">
-        {stats.live} live and {stats.planned} planned APIs. Choose a chain to see its APIs by what they are used for. Live APIs have a schema and a test request.
+        {stats.live} live and {stats.planned} coming soon. Choose a chain to see its APIs by what they are used for. Live APIs have a schema and a test request.
       </DocsHead>
       <div className="chain-grid">
         {REFERENCE_CHAINS.map((c) => {
@@ -30,7 +30,7 @@ export default function ApiIndex() {
           return (
             <Link key={c} href={`/docs/api/${c}`} className="way">
               <span className="way-title">{c === "multi" ? "Multi-chain" : chainName(c)}</span>
-              <span style={{ fontSize: 13 }}>{liveCount} live · {planned} planned</span>
+              <span style={{ fontSize: 13 }}>{liveCount} live · {planned} coming soon</span>
               <span className="muted" style={{ fontSize: 13 }}>{groups.slice(0, 4).join(", ")}{groups.length > 4 ? ` and ${groups.length - 4} more` : ""}</span>
             </Link>
           );

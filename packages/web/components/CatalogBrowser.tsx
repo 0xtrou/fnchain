@@ -11,7 +11,7 @@ export type CatalogRow = {
   chainLabel: string;
   groupLabel: string;
   tierLabel: string;
-  status: "Live" | "Planned" | "CLI";
+  status: "Live" | "Coming soon" | "CLI";
   /** Credits per call as a credit string ("0.001"); null when quoted or free. */
   credits: string | null;
   /** Runs in the CLI on the customer's machine, free. */
@@ -39,7 +39,7 @@ const columns: ColumnDef<CatalogRow, unknown>[] = [
     accessorKey: "status",
     header: "Status",
     meta: { filter: { label: "Status", all: "All statuses" } },
-    cell: (c) => <span className={c.row.original.status === "Planned" ? "badge" : "badge ok"}>{c.row.original.status}</span>,
+    cell: (c) => <span className={c.row.original.status === "Coming soon" ? "badge" : "badge ok"}>{c.row.original.status}</span>,
   },
   {
     id: "credits",

@@ -24,14 +24,14 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (isReferenceChain(id)) {
     const c = chainCounts(id);
     const name = id === "multi" ? "Multi-chain" : chainName(id);
-    return pageMetadata({ title: `${name} APIs`, description: `${c.liveCount} live and ${c.planned} planned ${name} APIs, by what they are used for.`, path: `/docs/api/${id}` });
+    return pageMetadata({ title: `${name} APIs`, description: `${c.liveCount} live and ${c.planned} coming soon ${name} APIs, by what they are used for.`, path: `/docs/api/${id}` });
   }
   const api = apiById(id);
   const live = isLiveId(id);
   return pageMetadata({
     title: api?.id ?? "API",
     description: api
-      ? `${api.id}: ${api.local ? "free CLI tool" : live ? "live" : "planned"} ${chainName(api.chain)} ${api.local ? "tool" : "API"}. Route ${api.endpoint}, ${tierName(api.credit_tier)} tier.`.slice(0, 155)
+      ? `${api.id}: ${api.local ? "free CLI tool" : live ? "live" : "coming soon"} ${chainName(api.chain)} ${api.local ? "tool" : "API"}. Route ${api.endpoint}, ${tierName(api.credit_tier)} tier.`.slice(0, 155)
       : "Snapfzz API reference.",
     path: `/docs/api/${id}`,
     noindex: !api || (!live && !api.local),
@@ -62,7 +62,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
         <Link href={`/docs/api/${api.chain}`} className="faint" style={{ fontSize: 13 }}>‹ {api.chain === "multi" ? "Multi-chain" : chainName(api.chain)} APIs</Link>
         <h1 className="docs-h1 mono" style={{ fontSize: 28, wordBreak: "break-all" }}>
           {api.id}{" "}
-          <span className={`badge${spec || api.local ? " ok" : ""}`} style={{ verticalAlign: "middle", fontSize: 13, fontFamily: "var(--font-sans)" }}>{api.local ? "CLI" : spec ? "Live" : "Planned"}</span>
+          <span className={`badge${spec || api.local ? " ok" : ""}`} style={{ verticalAlign: "middle", fontSize: 13, fontFamily: "var(--font-sans)" }}>{api.local ? "CLI" : spec ? "Live" : "Coming soon"}</span>
         </h1>
         <p className="lead" style={{ fontSize: 17 }}>{api.name}</p>
         <p className="muted mono" style={{ fontSize: 13 }}>{api.io}</p>
@@ -104,7 +104,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
             <pre className="code">{curl}</pre>
             <CopyButton text={curl.replace(/\\\n\s+/g, " ")} className="btn sm code-copy" />
           </div>
-          <p className="muted">This API is planned. Its schema and playground appear here when it goes live.</p>
+          <p className="muted">This API is coming soon. Its schema and playground appear here when it goes live.</p>
         </>
       )}
     </DocsShell>

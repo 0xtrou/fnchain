@@ -18,10 +18,14 @@ export const dynamic = "force-dynamic";
 export default async function JackpotPage() {
   const token = await sessionToken();
   const status = await backend().jackpot(token);
+  // A server component renders once per request, so reading the clock here is the request time
+  // that the client countdowns start from, not a value that changes between renders.
+  // eslint-disable-next-line react-hooks/purity
+  const serverNow = Date.now();
   const rarityViews: RarityView[] = rarities.map((r) => ({ id: r.id, name: rarityName(r.id), weight: r.weight, color: r.color }));
   return (
     <section className="wrap jackpot-wrap">
-      <JackpotExperience initial={status} rarities={rarityViews} signedIn={status.you !== null} serverNow={Date.now()} />
+      <JackpotExperience initial={status} rarities={rarityViews} signedIn={status.you !== null} serverNow={serverNow} />
     </section>
   );
 }

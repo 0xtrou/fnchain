@@ -26,11 +26,13 @@ type PageMeta = {
   noindex?: boolean;
   /** Use the title as is, without the site name. */
   absoluteTitle?: boolean;
+  /** A static image for the Open Graph and Twitter cards, in place of an opengraph-image file. */
+  image?: { path: string; width: number; height: number; alt: string };
 };
 
 /**
  * Title, description, canonical URL, Open Graph and Twitter card for one page. The images come from the
- * opengraph-image and twitter-image files next to the page, or from the nearest parent segment.
+ * opengraph-image and twitter-image files next to the page, or from the nearest parent segment, or from `image`.
  */
 export function pageMetadata(m: PageMeta): Metadata {
   const url = absoluteUrl(m.path);
@@ -47,10 +49,11 @@ export function pageMetadata(m: PageMeta): Metadata {
       url,
       title: fullTitle,
       description: m.description,
+      ...(m.image ? { images: [{ url: absoluteUrl(m.image.path), width: m.image.width, height: m.image.height, alt: m.image.alt }] } : {}),
       ...(m.type === "article"
         ? { publishedTime: m.publishedTime, modifiedTime: m.modifiedTime ?? m.publishedTime, section: m.section, tags: m.tags, authors: [SITE_NAME] }
         : {}),
     },
-    twitter: { card: "summary_large_image", site: "@_solo_engineer", title: fullTitle, description: m.description },
+    twitter: { card: "summary_large_image", site: "@_solo_engineer", title: fullTitle, description: m.description, ...(m.image ? { images: [{ url: absoluteUrl(m.image.path), alt: m.image.alt }] } : {}) },
   };
 }

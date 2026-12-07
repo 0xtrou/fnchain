@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, useTransition, type CSSProperties } from "
 import { pullDraws } from "@/app/app/actions";
 import type { DrawState, Pull } from "@/lib/api/types";
 import { useCountUp } from "@/lib/fx";
-import { GachaCard, rarityMark } from "./GachaCard";
+import { RarityCard, fxOf, type Tone } from "./RarityCard";
+import { FlipCard } from "./Reveal";
 
 export type TileView = { id: string; name: string; rarity: string; rarityLabel: string; icon: string; kind: string; no: number; total: number };
 export type RarityView = { id: string; name: string; weight: number; color: string };
@@ -13,37 +14,11 @@ type Named = Pull & { rarityLabel: string; rewardName: string };
 
 const fallbackIcon = "M12 5v14M5 12h14";
 
-function TileCard({ t, tier, name, rarityLabel, mark }: { t: TileView | undefined; tier: string; name: string; rarityLabel: string; mark: string }) {
-  return (
-    <GachaCard
-      tier={tier}
-      stage={rarityLabel}
-      name={name}
-      icon={t?.icon ?? fallbackIcon}
-      kind={t?.kind ?? "Reward"}
-      text={`${name}. Added to your account right away.`}
-      no={t ? `${String(t.no).padStart(2, "0")}/${String(t.total).padStart(2, "0")}` : "--"}
-      mark={mark}
-      markLabel={rarityLabel}
-    />
-  );
+function TileCard({ t, tone, ranks, name }: { t: TileView | undefined; tone: Tone; ranks: number; name: string }) {
+  return <RarityCard tone={tone} ranks={ranks} title={name} unit={t?.kind ?? "Reward"} icon={t?.icon ?? fallbackIcon} label={`${tone.name}: ${name}`} />;
 }
 
-export function FlipCard({ delay, children }: { delay: number; children: React.ReactNode }) {
-  const [up, setUp] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setUp(true), delay);
-    return () => clearTimeout(t);
-  }, [delay]);
-  return (
-    <div className={up ? "flip is-up" : "flip"}>
-      <div className="flip-in">
-        <div className="gback" aria-hidden="true"><span className="mark" /></div>
-        <div className="gfront">{children}</div>
-      </div>
-    </div>
-  );
-}
+export { FlipCard };
 
 export function Odds({ rarities, guaranteeLabel }: { rarities: RarityView[]; guaranteeLabel: string | null }) {
   return (
@@ -88,7 +63,7 @@ export function DrawsExperience({
   const rank = (id: string) => rarities.findIndex((x) => x.id === id);
   const label = Object.fromEntries(tiles.map((t) => [t.id, t.name]));
   const rarityLabel = Object.fromEntries(rarities.map((r) => [r.id, r.name]));
-  const markOf = (id: string) => rarityMark(rank(id));
+  const toneOf = (id: string): Tone => ({ id, name: rarityLabel[id] ?? id, color: byId[id]?.color ?? "#888", rank: Math.max(0, rank(id)) });
 
   // Shuffle a highlight across the cards while the server decides.
   useEffect(() => {
@@ -141,7 +116,7 @@ export function DrawsExperience({
       <ul className="gcards" aria-label="Rewards">
         {tiles.map((t, i) => (
           <li key={t.id} className={`gslot${spinning === t.id ? " spin" : ""}`} style={{ "--i": i } as CSSProperties}>
-            <TileCard t={t} tier={t.rarity} name={t.name} rarityLabel={t.rarityLabel} mark={markOf(t.rarity)} />
+            <TileCard t={t} tone={toneOf(t.rarity)} ranks={rarities.length} name={t.name} />
           </li>
         ))}
       </ul>
@@ -184,8 +159,8 @@ export function DrawsExperience({
           <div role="dialog" aria-modal="true" aria-label="Draw result" className="draws-result" style={{ "--glow": `color-mix(in srgb, ${byId[best.rarity]?.color ?? "#888"} 45%, transparent)` } as CSSProperties}>
             <div className={results.length > 1 ? "result-cards many" : "result-cards"} aria-live="polite">
               {results.map((p, i) => (
-                <FlipCard key={p.id} delay={500 + i * 280}>
-                  <TileCard t={tiles.find((x) => x.id === p.reward.id)} tier={p.rarity} name={p.rewardName} rarityLabel={p.rarityLabel} mark={markOf(p.rarity)} />
+                <FlipCard key={p.id} delay={500 + i * 280} fx={fxOf(toneOf(p.rarity), rarities.length)}>
+                  <TileCard t={tiles.find((x) => x.id === p.reward.id)} tone={toneOf(p.rarity)} ranks={rarities.length} name={p.rewardName} />
                 </FlipCard>
               ))}
             </div>
