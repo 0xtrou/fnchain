@@ -5,7 +5,6 @@ import { Inline } from "@/components/Inline";
 import { JsonLd } from "@/components/JsonLd";
 import { PostCard } from "@/components/blog/PostCard";
 import { PostBanner } from "@/components/blog/PostCover";
-import { Rail } from "@/components/blog/Rail";
 import { blocksOf, postBySlug, postDate, posts, readingMinutes, wordCount } from "@/lib/blog";
 import { cardOf } from "@/lib/blog/card";
 import { socialSrc, SOCIAL_HEIGHT, SOCIAL_WIDTH, coverAlt, hasCover } from "@/lib/blog/covers";
@@ -170,9 +169,9 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
       {more.length > 0 && (
         <section className="related" aria-labelledby="more">
           <h2 id="more" className="bsec-title">More in {post.category}</h2>
-          <Rail label={`More in ${post.category}`}>
+          <div className="bgrid bgrid-3">
             {more.map((r) => <PostCard key={r.slug} p={cardOf(r)} />)}
-          </Rail>
+          </div>
         </section>
       )}
     </article>
