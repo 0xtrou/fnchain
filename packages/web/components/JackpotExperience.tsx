@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { jackpotStatus, spinJackpot } from "@/app/(marketing)/jackpot/actions";
+import { track } from "@/lib/analytics/client";
 import type { JackpotPrize, JackpotSpin, JackpotStatus } from "@/lib/api/types";
 import { useCountUp, useReducedMotion } from "@/lib/fx";
 import { AGENT_COMMAND, ago, countdown, creditsText, fanOrder, noFreeSpins, potLabel } from "@/lib/jackpot";
@@ -84,6 +85,7 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
     start(async () => {
       const [r] = await Promise.all([spinJackpot(), wait(reduced ? 0 : 1400)]);
       if (r.ok) {
+        track("jackpot_spin", { prize_tier: prizeRarity(r.data.spin.prize) ?? "unknown" });
         // The fan slows down and the won card rises to the centre, then it flips in the result.
         setSettle(Math.max(0, fan.findIndex((p) => p.credits === r.data.spin.prize)));
         await wait(reduced ? 0 : 1000);

@@ -9,6 +9,8 @@ const config: NextConfig = {
   outputFileTracingRoot: root,
   turbopack: { root },
   poweredByHeader: false,
+  // PostHog posts to `/ingest/e/` with the slash; middleware.ts redirects every other path itself (ADR-050).
+  skipTrailingSlashRedirect: true,
   // The local stack (scripts/dev.ts) serves the site on 127.0.0.1 as well as localhost.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
   // Signed-in and sign-in pages never belong in search results, whatever a page's own metadata says.

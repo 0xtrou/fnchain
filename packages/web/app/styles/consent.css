@@ -1,0 +1,30 @@
+/* The cookie choice (DEC-073): a small card at the bottom, two buttons of equal weight. */
+.cookie-note {
+  position: fixed;
+  z-index: 60;
+  left: 16px;
+  bottom: 16px;
+  max-width: 420px;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+  line-height: 20px;
+}
+.cookie-note p { margin: 0; color: var(--muted); }
+.cookie-note a { color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+.cookie-note-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.cookie-note-actions .btn { min-width: 88px; }
+@media (max-width: 640px) {
+  .cookie-note { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+  .cookie-note-actions .btn { flex: 1; }
+}
+
+/* The footer's "Cookie settings" opens the choice again; it looks like the links around it. */
+.footer-linkbtn { display: block; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 14px; line-height: 30px; text-align: left; cursor: pointer; }
+.footer-linkbtn:hover { color: var(--ink); }

@@ -2,7 +2,7 @@
 
 use crate::provider;
 use crate::store::{self, SubRow};
-use crate::{fulfil, odoo, push, refund};
+use crate::{changes, dispute, fulfil, odoo, plan_change, push, refund};
 use serde_json::{Value, json};
 use snapfzz_billing_core::errors::{WEBHOOK_PAYLOAD_INVALID, WEBHOOK_SIGNATURE_INVALID};
 use snapfzz_billing_core::polar::{self, Expected, Mismatch, PaidOrder, PaymentEvent, Reason};
@@ -65,6 +65,11 @@ pub async fn process_polar(
         PaymentEvent::OrderRefunded(r) => {
             ("order.refunded", refund::order_refunded(env, *r).await?)
         }
+        PaymentEvent::SubscriptionUpdated(u) => (
+            "subscription.updated",
+            plan_change::subscription_updated(env, *u).await?,
+        ),
+        PaymentEvent::Dispute(d) => ("dispute", dispute::dispute(env, *d).await?),
         PaymentEvent::Ignored(t) => {
             store::record_event(&db, "polar", id, &t, edge::now_ms()).await?;
             return Ok(json!({ "ignored": t }));
@@ -97,8 +102,12 @@ async fn mismatch(
 
 async fn order_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value> {
     let db = push::db(env)?;
-    if o.reason == Reason::SubscriptionCycle {
-        return cycle_paid(env, event_id, o).await;
+    match o.reason {
+        Reason::SubscriptionCycle => return cycle_paid(env, event_id, o).await,
+        // A plan change: the metadata is the subscription's first order, so
+        // it is matched by the subscription, never by `order_id` (ADR-049).
+        Reason::SubscriptionUpdate => return plan_change::update_paid(env, event_id, o).await,
+        _ => {}
     }
     let order = match &o.order_id {
         Some(id) => store::order(&db, id).await?,
@@ -147,7 +156,10 @@ async fn order_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value>
         ),
         Err(m) => return mismatch(env, event_id, &o, oid, m).await,
     }
-    fulfil::fulfil_order(env, order, o.subscription).await
+    let (account, id) = (order.account_id.clone(), order.id.clone());
+    let out = fulfil::fulfil_order(env, order, o.subscription).await?;
+    changes::map_provider_order(&db, &o.provider_order, &id, &account, edge::now_ms()).await?;
+    Ok(out)
 }
 
 /// A subscription cycle has no order of ours: the subscription is found by the
@@ -176,16 +188,34 @@ async fn cycle_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value>
     if is_dev && !provider::dev_enabled(env) {
         return mismatch(env, event_id, &o, None, Mismatch::Metadata("provider")).await;
     }
-    let floor = Billing::parse(&s.billing).and_then(|b| {
-        renewal_floor_cents(Pricing::get(), &s.plan_id, b, s.promotion_id.as_deref())
-    });
-    let Some(floor) = floor else {
+    // The plan this cycle is for: the product Polar charged (a downgrade
+    // scheduled for this cycle moves it), or for dev the scheduled change.
+    let target = if is_dev {
+        plan_change::scheduled(&db, &s.account_id)
+            .await?
+            .and_then(|r| Billing::parse(&r.to_billing).map(|b| (r.to_plan, b)))
+    } else {
+        o.product_id
+            .as_deref()
+            .and_then(|p| provider::product_plan(env, p))
+    };
+    let current = Billing::parse(&s.billing).map(|b| (s.plan_id.clone(), b));
+    let Some((plan_id, billing)) = target.or(current) else {
+        return mismatch(env, event_id, &o, None, Mismatch::Metadata("plan_id")).await;
+    };
+    let same_plan = plan_id == s.plan_id && billing.as_str() == s.billing;
+    let promotion = if same_plan {
+        s.promotion_id.as_deref()
+    } else {
+        None
+    };
+    let Some(floor) = renewal_floor_cents(Pricing::get(), &plan_id, billing, promotion) else {
         return mismatch(env, event_id, &o, None, Mismatch::Metadata("plan_id")).await;
     };
     let product = if is_dev {
         None
     } else {
-        let p = provider::expected_product(env, "subscription", &s.plan_id, &s.billing);
+        let p = provider::expected_product(env, "subscription", &plan_id, billing.as_str());
         if p.is_none() {
             return mismatch(env, event_id, &o, None, Mismatch::Product).await;
         }
@@ -195,7 +225,10 @@ async fn cycle_paid(env: &Env, event_id: &str, o: PaidOrder) -> ApiResult<Value>
         Ok(extra) => floor + extra,
         Err(m) => return mismatch(env, event_id, &o, None, m).await,
     };
-    fulfil::renewal_paid(env, &s, &o.provider_order, paid).await
+    let out =
+        fulfil::renewal_paid(env, &s, &plan_id, billing.as_str(), &o.provider_order, paid).await?;
+    plan_change::applied_by_cycle(&db, &s.account_id, &plan_id, billing.as_str()).await?;
+    Ok(out)
 }
 
 async fn find(env: &Env, subscription: &str) -> ApiResult<Option<SubRow>> {

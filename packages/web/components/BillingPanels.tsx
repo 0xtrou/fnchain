@@ -1,19 +1,31 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { cancelSubscription, getQuote, startCheckout, startTopup } from "@/app/app/actions";
-import type { BillingPeriod, Quote } from "@/lib/api/types";
-import { formatNumber, formatUsd } from "@/lib/pricing";
+import { cancelScheduledChange, cancelSubscription, changePlan, getPlanChangeQuote, getQuote, startCheckout, startTopup } from "@/app/app/actions";
+import type { BillingPeriod, PlanChangeQuote, Quote } from "@/lib/api/types";
+import { track } from "@/lib/analytics/client";
+import { formatCredits } from "@/lib/credits";
+import { formatIsoDay, formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
 import { QuoteSkeleton } from "./Skeleton";
 
 /** `credits` are whole credits a month, from config. */
 export type PlanOption = { id: string; name: string; credits: number; listMonthCents: number };
 
+const planName = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
+/** What a plan change does, in one line: the charge today, or when a downgrade starts. */
+function changeSummary(q: PlanChangeQuote): string {
+  if (q.direction === "downgrade") return `Switches to ${planName(q.plan_id)} on ${formatIsoDay(q.applies_at)}. No charge today.`;
+  if (q.new_period) return `Upgrade now: pay ${formatUsd(q.charge_usd_cents)} today. A new yearly period starts today.`;
+  return `Upgrade now: pay ${formatUsd(q.charge_usd_cents)} today, +${formatCredits(q.extra_credits)} credits this period.`;
+}
+
 export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: { plans: PlanOption[]; currentPlan: string | null; currentBilling: BillingPeriod | null; yearlyHint: string }) {
   const [plan, setPlan] = useState(currentPlan === "lite" ? "pro" : currentPlan === "pro" ? "max" : (plans[1]?.id ?? "pro"));
-  const [billing, setBilling] = useState<BillingPeriod>("year");
+  const [billing, setBilling] = useState<BillingPeriod>(currentBilling ?? "year");
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [change, setChange] = useState<PlanChangeQuote | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, startQuote] = useTransition();
   const [paying, startPay] = useTransition();
@@ -25,22 +37,34 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
     if (!open) return;
     startQuote(async () => {
       const r = await getQuote(plan, billing);
-      if (r.ok) {
+      // A subscriber changes the subscription they have: show what it costs today.
+      const c = currentPlan && !same ? await getPlanChangeQuote(plan, billing) : null;
+      if (r.ok && (!c || c.ok)) {
         setQuote(r.data);
+        setChange(c && c.ok ? c.data : null);
         setError(null);
       } else {
         setQuote(null);
-        setError(r.message);
+        setChange(null);
+        setError(!r.ok ? r.message : c && !c.ok ? c.message : null);
       }
     });
-  }, [plan, billing, open]);
+  }, [plan, billing, open, currentPlan, same]);
 
   function pay() {
+    track("plan_checkout_started", { plan_id: plan, billing });
     startPay(async () => {
+      if (currentPlan) {
+        const r = await changePlan(plan, billing);
+        if (r.ok) setOpen(false);
+        else setError(r.message);
+        return;
+      }
       const r = await startCheckout(plan, billing);
       if (r && !r.ok) setError(r.message);
     });
   }
+  const cta = same ? "Current plan" : paying ? (currentPlan ? "Changing plan…" : "Opening checkout…") : change?.direction === "upgrade" ? "Upgrade now" : change ? "Schedule change" : null;
 
   return (
     <section className="card panel" style={{ padding: 20 }} aria-labelledby="change-plan">
@@ -56,13 +80,13 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
         variant="pay"
         eyebrow={currentPlan ? `Now on ${currentPlan.charAt(0).toUpperCase()}${currentPlan.slice(1)}` : "Plans"}
         description={billing === "year" ? yearlyHint : "Billed every month."}
-        note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>Secure checkout. Billed by our merchant of record.</>}
+        note={<><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4" /></svg>{currentPlan ? "Charged to your saved card. Billed by our merchant of record." : "Secure checkout. Billed by our merchant of record."}</>}
         footer={
           <>
             {error && quote && <span className="form-error" role="alert">{error}</span>}
             <button type="button" className="btn" onClick={() => setOpen(false)}>Cancel</button>
             <button type="button" className="btn pay-cta" onClick={pay} disabled={!quote || paying || same}>
-              {same ? "Current plan" : paying ? "Opening checkout…" : <>Continue<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
+              {cta ?? <>Continue<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
             </button>
           </>
         }
@@ -83,7 +107,15 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
           ))}
         </div>
         <div className="quote" aria-live="polite" aria-busy={loading}>
-          {quote ? (
+          {change ? (
+            <>
+              <div className="line total"><span>{changeSummary(change)}</span></div>
+              {change.direction === "upgrade" && !change.new_period && (
+                <div className="line"><span className="muted">Your renewal date stays {formatIsoDay(change.period_end)}.</span></div>
+              )}
+              {change.resumes_plan && <div className="line"><span className="muted">Your plan will renew again.</span></div>}
+            </>
+          ) : quote ? (
             <>
               <div className="line"><span className="muted">{billing === "year" ? "Yearly list price" : "Monthly list price"}</span><span className="num">{formatUsd(quote.list_usd_cents)}</span></div>
               {quote.discount_usd_cents > 0 && (
@@ -116,6 +148,7 @@ export function TopUp({ options }: { options: number[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function go() {
+    track("topup_started");
     start(async () => {
       const r = await startTopup(credits);
       if (r && !r.ok) setError(r.message);
@@ -154,6 +187,31 @@ export function TopUp({ options }: { options: number[] }) {
         </div>
       </Sheet>
     </section>
+  );
+}
+
+/** A downgrade waiting for the renewal, with a way to keep the current plan. */
+export function ScheduledChange({ planId, from }: { planId: string; from: string }) {
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  return (
+    <div className="row" style={{ gap: 8, flexWrap: "wrap", fontSize: 14 }}>
+      <span>Switches to {planName(planId)} on {formatIsoDay(from)}.</span>
+      <button
+        type="button"
+        className="btn sm"
+        disabled={pending}
+        onClick={() =>
+          start(async () => {
+            const r = await cancelScheduledChange();
+            if (!r.ok) setError(r.message);
+          })
+        }
+      >
+        {pending ? "Keeping plan…" : "Keep current plan"}
+      </button>
+      {error && <span className="form-error" role="alert">{error}</span>}
+    </div>
   );
 }
 

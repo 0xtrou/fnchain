@@ -1017,6 +1017,9 @@ A legendary is guaranteed after 50 draws without one.
 | `billing.invalid_grant` | 400 | no | Send delta, bucket (monthly, bonus or prepaid), reason and ref. |
 | `billing.dev_payments_off` | 404 | no | Use the real checkout URL. |
 | `billing.order_not_payable` | 409 | no | Start a new checkout. |
+| `billing.has_subscription` | 409 | no | Use POST /v1/billing/plan-change with the same plan_id and billing. GET /v1/billing/plan-change/quote shows the price first. |
+| `billing.plan_change_failed` | 503 | yes | Check the card in the billing portal and try again. If it keeps failing, contact support with the request id. |
+| `billing.no_scheduled_change` | 404 | no | Check `scheduled_change` in GET /v1/billing. |
 | `jackpot.cooldown` | 429 | yes | Spin again at `next_spin_at`. `GET /v1/jackpot` shows it too. |
 | `jackpot.daily_limit` | 429 | yes | Spin again at `next_spin_at` (after 00:00 UTC and the two-hour wait). |
 | `jackpot.pot_empty` | 410 | no | Check `GET /v1/jackpot` for the other pot or a new jackpot. |

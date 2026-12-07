@@ -4,9 +4,11 @@
 
 use crate::store::OrderRow;
 use serde_json::{Value, json};
-use snapfzz_billing_core::errors::CHECKOUT_UNAVAILABLE;
+use snapfzz_billing_core::errors::{CHECKOUT_UNAVAILABLE, PLAN_CHANGE_FAILED};
+use snapfzz_billing_core::quote::Billing;
 use snapfzz_shared_core::ApiError;
 use snapfzz_shared_core::ApiResult;
+use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_edge::{self as edge};
 use worker::{Env, Method};
 
@@ -189,11 +191,14 @@ fn safe_ref(r: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-/// Ask Polar to cancel a subscription at the end of its period.
-pub async fn polar_cancel(env: &Env, subscription_ref: &str) -> ApiResult<()> {
-    if !safe_ref(subscription_ref) {
-        return Err(unavailable("The subscription reference is not valid."));
-    }
+/// One call to the Polar API: the status and the JSON reply (`Null` when the
+/// body is not JSON). Only plain ids may be in `path`.
+async fn polar_call(
+    env: &Env,
+    method: Method,
+    path: &str,
+    body: Option<Value>,
+) -> ApiResult<(u16, Value)> {
     let token = edge::secret(env, "POLAR_ACCESS_TOKEN")
         .map_err(|_| unavailable("Polar is not configured."))?;
     let base = edge::var(env, "POLAR_API_BASE").unwrap_or_else(|| "https://api.polar.sh".into());
@@ -202,16 +207,29 @@ pub async fn polar_cancel(env: &Env, subscription_ref: &str) -> ApiResult<()> {
         ("Content-Type", "application/json".to_string()),
         ("Polar-Version", "2026-10".to_string()),
     ];
-    let (status, _) = edge::https(
-        Method::Patch,
-        &format!(
-            "{}/v1/subscriptions/{subscription_ref}",
-            base.trim_end_matches('/')
-        ),
+    let (status, text) = edge::https(
+        method,
+        &format!("{}{path}", base.trim_end_matches('/')),
         &headers,
-        Some(json!({ "cancel_at_period_end": true }).to_string()),
+        body.map(|b| b.to_string()),
     )
-    .await?;
+    .await
+    .map_err(|e| unavailable(format!("Polar did not answer: {}", e.message)))?;
+    Ok((status, serde_json::from_str(&text).unwrap_or(Value::Null)))
+}
+
+fn sub_path(subscription_ref: &str) -> ApiResult<String> {
+    if !safe_ref(subscription_ref) {
+        return Err(unavailable("The subscription reference is not valid."));
+    }
+    Ok(format!("/v1/subscriptions/{subscription_ref}"))
+}
+
+/// Ask Polar to cancel a subscription at the end of its period.
+pub async fn polar_cancel(env: &Env, subscription_ref: &str) -> ApiResult<()> {
+    let body = json!({ "cancel_at_period_end": true });
+    let (status, _) =
+        polar_call(env, Method::Patch, &sub_path(subscription_ref)?, Some(body)).await?;
     if (200..300).contains(&status) {
         Ok(())
     } else {
@@ -219,6 +237,62 @@ pub async fn polar_cancel(env: &Env, subscription_ref: &str) -> ApiResult<()> {
             "Polar refused the cancellation ({status})."
         )))
     }
+}
+
+/// The Polar subscription object.
+pub async fn polar_subscription(env: &Env, subscription_ref: &str) -> ApiResult<Value> {
+    let (status, v) = polar_call(env, Method::Get, &sub_path(subscription_ref)?, None).await?;
+    if (200..300).contains(&status) {
+        Ok(v)
+    } else {
+        Err(unavailable(format!(
+            "Polar did not return the subscription ({status})."
+        )))
+    }
+}
+
+/// Update a Polar subscription (`PATCH /v1/subscriptions/{id}`): a product
+/// change with a proration behaviour, `pending_update: null`, or
+/// `cancel_at_period_end`. Returns the updated subscription. A refusal (for
+/// an upgrade, usually a declined card) leaves the subscription as it was.
+pub async fn polar_update(env: &Env, subscription_ref: &str, body: Value) -> ApiResult<Value> {
+    let (status, v) =
+        polar_call(env, Method::Patch, &sub_path(subscription_ref)?, Some(body)).await?;
+    if (200..300).contains(&status) {
+        return Ok(v);
+    }
+    let detail = v
+        .get("error")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_string();
+    edge::log(
+        "billing",
+        "polar_update_failed",
+        json!({ "status": status, "error": detail }),
+    );
+    Err(ApiError::new(
+        &PLAN_CHANGE_FAILED,
+        format!(
+            "Polar refused the change ({status}{}).",
+            if detail.is_empty() {
+                String::new()
+            } else {
+                format!(", {detail}")
+            }
+        ),
+    ))
+}
+
+/// The plan and period a Polar product sells, from the product variables.
+pub fn product_plan(env: &Env, product_id: &str) -> Option<(String, Billing)> {
+    Pricing::get().plans.iter().find_map(|p| {
+        [Billing::Month, Billing::Year].into_iter().find_map(|b| {
+            (expected_product(env, "subscription", &p.id, b.as_str()).as_deref()
+                == Some(product_id))
+            .then(|| (p.id.clone(), b))
+        })
+    })
 }
 
 #[cfg(test)]

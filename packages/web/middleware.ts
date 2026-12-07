@@ -1,6 +1,8 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { forwardIngest, isIngestPath, posthogHost } from "./lib/analytics/proxy";
 import { SESSION_COOKIE } from "./lib/api/session";
+import { env } from "./lib/env";
 import { guardRequest, type GuardDeps, type SecurityBindings } from "./lib/security/edge";
 import type { CfLike } from "./lib/security/fingerprint";
 
@@ -44,6 +46,20 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const refused = await guardRequest(req, guardDeps(event));
   if (refused) return refused;
   const path = req.nextUrl.pathname;
+  // Product analytics through our own path on each host (ADR-050). Off without a project key.
+  if (isIngestPath(path)) {
+    // Read by name, at run time: a literal `process.env.NEXT_PUBLIC_…` would be frozen at build.
+    if (!env("NEXT_PUBLIC_POSTHOG_KEY")) return new NextResponse(null, { status: 404 });
+    return forwardIngest(req, posthogHost(env("NEXT_PUBLIC_POSTHOG_HOST")));
+  }
+  // next.config turns off Next's trailing-slash redirect so `/ingest/e/` reaches the proxy as sent;
+  // every other path keeps the redirect to its form without the slash.
+  if (path.length > 1 && path.endsWith("/")) {
+    // A plain URL: NextURL would format the path with the slash again.
+    const url = new URL(req.url);
+    url.pathname = path.replace(/\/+$/, "") || "/";
+    return NextResponse.redirect(url, 308);
+  }
   const host = (req.headers.get("host") ?? "").toLowerCase();
   const site = process.env.SNAPFZZ_SITE_ORIGIN;
   const web = process.env.SNAPFZZ_WEB_ORIGIN;

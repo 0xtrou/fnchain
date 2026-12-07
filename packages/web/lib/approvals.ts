@@ -11,6 +11,8 @@ export const ACTION_LABELS: Record<string, string> = {
   "billing.checkout": "Change plan",
   "billing.topup": "Buy credits",
   "billing.cancel": "Cancel plan",
+  "billing.plan_change": "Change plan",
+  "billing.plan_change_cancel": "Keep current plan",
 };
 
 export const STATUS_LABELS: Record<ApprovalStatus, { label: string; tone: "ok" | "warn" | "bad" | "info" | "" }> = {

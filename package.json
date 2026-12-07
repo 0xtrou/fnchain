@@ -43,5 +43,10 @@
   },
   "trustedDependencies": [
     "@polar-sh/cli"
-  ]
+  ],
+  "overrides": {
+    "@posthog/core": "1.69.2",
+    "@posthog/types": "1.427.0",
+    "dompurify": "3.5.0"
+  }
 }

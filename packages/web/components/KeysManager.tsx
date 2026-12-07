@@ -5,6 +5,7 @@ import { DataTable } from "./DataTable";
 import { createKey, revokeKey, rollKey } from "@/app/app/actions";
 import type { ApiKey, KeyMode } from "@/lib/api/types";
 import { formatIsoDay, formatTimeUtc } from "@/lib/pricing";
+import { track } from "@/lib/analytics/client";
 import { CopyButton } from "./CopyButton";
 import { Roll, Trash } from "./Icons";
 import { Sheet } from "./Sheet";
@@ -60,6 +61,7 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
       const r = await createKey(name, mode);
       if (r.ok) {
         setSecret({ name: r.data.key.name, value: r.data.secret, verb: "created" });
+        track("api_key_created", { mode });
         setName("");
       } else if (r.field === "name") setFieldError(r.message);
       else setError(r.message);
@@ -144,7 +146,7 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
         footer={
           secret ? (
             <>
-              <CopyButton text={secret.value} className="btn dark sm" label="Copy key" />
+              <CopyButton text={secret.value} className="btn dark sm" label="Copy key" event={null} />
               <button type="button" className="btn sm" onClick={closeSheet}>Done</button>
             </>
           ) : (

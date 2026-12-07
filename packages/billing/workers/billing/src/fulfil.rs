@@ -3,11 +3,10 @@
 //! retried after a failure finishes the job without doing anything twice.
 
 use crate::store::{self, OrderRow, SubRow};
-use crate::{odoo, provider, push};
+use crate::{changes, odoo, provider, push};
 use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::{build_settings, in_force};
 use snapfzz_billing_core::period::{Cause, Renewal, paid_until, renewal};
-use snapfzz_billing_core::polar;
 use snapfzz_billing_core::quote::Billing;
 use snapfzz_shared_core::pricing::Pricing;
 use snapfzz_shared_core::{ApiError, ApiResult, ids};
@@ -142,18 +141,6 @@ async fn subscribe(
         updated_at: now,
     };
     store::save_subscription(db, &sub).await?;
-    // A new Polar subscription replaces the old one, which must stop charging the person.
-    let old_ref = existing.as_ref().and_then(|s| s.provider_ref.as_deref());
-    if let Some(old) =
-        polar::superseded_subscription(old_ref, sub.provider_ref.as_deref(), &o.provider)
-        && let Err(e) = provider::polar_cancel(env, old).await
-    {
-        edge::log(
-            "billing",
-            "superseded_subscription_not_cancelled",
-            json!({ "account_id": acc, "order_id": o.id, "error": e.message }),
-        );
-    }
     new_period_state(db, acc, &sub, &r, &o.id, now).await?;
     push::push_settings(env, acc).await?;
     grant_period(
@@ -237,10 +224,14 @@ async fn grant_period(
     .await
 }
 
-/// A payment the provider took for the next period of an existing subscription.
+/// A payment the provider took for the next period of an existing subscription,
+/// on `plan_id` and `billing`: the subscription's own, or the plan a scheduled
+/// change moves it to at this cycle (ADR-049).
 pub async fn renewal_paid(
     env: &Env,
     sub: &SubRow,
+    plan_id: &str,
+    billing: &str,
     provider_order: &str,
     amount: i64,
 ) -> ApiResult<Value> {
@@ -252,11 +243,9 @@ pub async fn renewal_paid(
         account_id: sub.account_id.clone(),
         kind: "subscription".into(),
         status: "pending".into(),
-        plan_id: Some(sub.plan_id.clone()),
-        billing: Some(sub.billing.clone()),
-        credits: Pricing::get()
-            .plan(&sub.plan_id)
-            .map(|p| p.credits_month.mc()),
+        plan_id: Some(plan_id.to_string()),
+        billing: Some(billing.to_string()),
+        credits: Pricing::get().plan(plan_id).map(|p| p.credits_month.mc()),
         list_usd_cents: amount,
         discount_usd_cents: 0,
         total_usd_cents: amount,
@@ -277,7 +266,9 @@ pub async fn renewal_paid(
     if store::order(&db, &order.id).await?.is_none() {
         store::insert_order(&db, &order).await?;
     }
-    fulfil_order(env, order, sub.provider_ref.clone()).await
+    let out = fulfil_order(env, order.clone(), sub.provider_ref.clone()).await?;
+    changes::map_provider_order(&db, provider_order, &order.id, &order.account_id, now).await?;
+    Ok(out)
 }
 
 pub fn hex_id(s: &str) -> String {
