@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { posts } from "../lib/blog";
-import { COVER_SLUGS, coverSrc, hasCover } from "../lib/blog/covers";
+import { COVER_CHAINS, COVER_SLUGS, coverSrc, hasCover } from "../lib/blog/covers";
 
 const dir = join(import.meta.dir, "../public/blog/covers");
 
@@ -35,5 +35,22 @@ describe("blog covers", () => {
   test("cover paths are public URLs", () => {
     expect(coverSrc("rlp-explained")).toBe("/blog/covers/rlp-explained.webp");
     expect(hasCover("no-such-post")).toBe(false);
+  });
+  test("every chain mark a cover uses exists, is an SVG and has a source in the README", () => {
+    const chains = join(import.meta.dir, "../../design-system/brand/chains");
+    const readme = readFileSync(join(chains, "README.md"), "utf8");
+    const used = new Set(Object.values(COVER_CHAINS).flat());
+    expect(used.size).toBeGreaterThan(0);
+    for (const chain of used) {
+      const file = join(chains, `${chain}.svg`);
+      expect({ chain, exists: existsSync(file) }).toEqual({ chain, exists: true });
+      expect(readFileSync(file, "utf8")).toContain("<svg");
+      expect(readme).toContain(`\`${chain}.svg\``);
+      expect(readme).toMatch(new RegExp(`\\\`${chain}\\.svg\\\`[^\\n]*https://`));
+    }
+  });
+  test("cover chains only name posts that exist", () => {
+    for (const slug of Object.keys(COVER_CHAINS)) expect(hasCover(slug)).toBe(true);
+    expect(COVER_CHAINS["the-evm-networks-snapfzz-supports"]?.length).toBeLessThanOrEqual(6);
   });
 });

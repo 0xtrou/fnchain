@@ -30,3 +30,23 @@ const have = new Set(COVER_SLUGS);
 
 export const hasCover = (slug: string): boolean => have.has(slug);
 export const coverSrc = (slug: string): string => `/blog/covers/${slug}.webp`;
+
+export type CoverChain = "ethereum" | "base" | "optimism" | "arbitrum" | "polygon" | "bnb";
+
+/**
+ * Chain marks shown on a cover, as files in public/brand/chains. Only posts whose subject is a chain have any:
+ * the EVM APIs get Ethereum, the networks post gets the main networks it lists. MCP, billing, versions and errors posts get none.
+ */
+export const COVER_CHAINS: Readonly<Record<string, readonly CoverChain[]>> = {
+  "changelog-december-2026": ["ethereum"],
+  "the-evm-networks-snapfzz-supports": ["ethereum", "base", "arbitrum", "optimism", "polygon", "bnb"],
+  "find-a-salt-for-a-uniswap-v4-hook-address": ["ethereum"],
+  "liquidation-price-and-health-factor": ["ethereum"],
+  "quote-a-swap-constant-product": ["ethereum"],
+  "batch-calls-multicall3-and-safe-multisend": ["ethereum"],
+  "verify-ethereum-signatures": ["ethereum"],
+  "find-any-storage-slot": ["ethereum"],
+  "rlp-explained": ["ethereum"],
+  "abi-encode-calldata": ["ethereum"],
+  "decode-an-evm-transaction": ["ethereum"],
+};
