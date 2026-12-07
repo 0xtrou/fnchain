@@ -11,7 +11,7 @@ export const OG_SIZE = { width: 1200, height: 630 } as const;
 const FONTS = ["Geist-Regular.ttf", "Geist-Medium.ttf", "Geist-SemiBold.ttf", "GeistMono-Medium.ttf"] as const;
 const MARK = "snapfzz-api.svg";
 
-type Assets = { regular: ArrayBuffer; medium: ArrayBuffer; semibold: ArrayBuffer; mono: ArrayBuffer; markUri: string };
+export type Assets = { regular: ArrayBuffer; medium: ArrayBuffer; semibold: ArrayBuffer; mono: ArrayBuffer; markUri: string };
 let assets: Promise<Assets> | null = null;
 
 /** The build and `next dev` read public/brand (filled by scripts/sync-brand.ts) from disk. */
@@ -41,7 +41,7 @@ async function read(file: string): Promise<ArrayBuffer> {
  * Fonts and the mark, read on the first render. Never at import: a page's metadata imports the image
  * route for its size and alt.
  */
-function loadAssets(): Promise<Assets> {
+export function loadAssets(): Promise<Assets> {
   const loaded = assets ?? Promise.all([read(FONTS[0]), read(FONTS[1]), read(FONTS[2]), read(FONTS[3]), read(MARK)]).then(
     ([regular, medium, semibold, mono, mark]) => ({
       regular,
@@ -55,6 +55,8 @@ function loadAssets(): Promise<Assets> {
   return loaded;
 }
 
+export type OgStat = { value: string; label: string };
+
 export type OgCard = {
   /** Small orange label above the title: a category, "API reference", a product area. */
   eyebrow?: string;
@@ -64,6 +66,8 @@ export type OgCard = {
   meta?: string;
   /** Row of small tags under the subtitle. */
   chips?: string[];
+  /** Row of big numbers with a label, from the catalog or the pricing config. Up to four. */
+  stats?: OgStat[];
   /** Set the title in Geist Mono, for API ids. */
   monoTitle?: boolean;
 };
@@ -125,6 +129,16 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
           {card.subtitle && (
             <div style={{ display: "flex", fontSize: 30, lineHeight: 1.35, color: "#a1a1a1", maxWidth: 940 }}>{card.subtitle}</div>
           )}
+          {card.stats && card.stats.length > 0 && (
+            <div style={{ display: "flex", gap: 40, marginTop: 10 }}>
+              {card.stats.slice(0, 4).map((st) => (
+                <div key={st.label} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <div style={{ display: "flex", fontSize: 52, fontWeight: 600, letterSpacing: "-0.03em", color: "#ff9900" }}>{st.value}</div>
+                  <div style={{ display: "flex", fontSize: 22, color: "#a1a1a1" }}>{st.label}</div>
+                </div>
+              ))}
+            </div>
+          )}
           {card.chips && card.chips.length > 0 && (
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 6 }}>
               {card.chips.map((c) => (
@@ -164,14 +178,16 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
         </div>
       </div>
     ),
-    {
-      ...OG_SIZE,
-      fonts: [
-        { name: "Geist", data: regular, weight: 400, style: "normal" },
-        { name: "Geist", data: medium, weight: 500, style: "normal" },
-        { name: "Geist", data: semibold, weight: 600, style: "normal" },
-        { name: "Geist Mono", data: mono, weight: 600, style: "normal" },
-      ],
-    },
+    { ...OG_SIZE, fonts: ogFonts({ regular, medium, semibold, mono }) },
   );
+}
+
+/** The Geist faces every card uses. */
+export function ogFonts(a: Pick<Assets, "regular" | "medium" | "semibold" | "mono">) {
+  return [
+    { name: "Geist", data: a.regular, weight: 400 as const, style: "normal" as const },
+    { name: "Geist", data: a.medium, weight: 500 as const, style: "normal" as const },
+    { name: "Geist", data: a.semibold, weight: 600 as const, style: "normal" as const },
+    { name: "Geist Mono", data: a.mono, weight: 600 as const, style: "normal" as const },
+  ];
 }

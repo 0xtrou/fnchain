@@ -3,6 +3,9 @@ import { catalogStats } from "@/lib/catalog-stats";
 import { catalog, catalogGroups } from "@/lib/config";
 import { chainName, tierName } from "@/lib/labels";
 import { DocsHead } from "@/components/docs/Setup";
+import { DocsLd } from "@/components/docs/DocsLd";
+import { chainDescription } from "@/lib/seo/pages";
+import { PAGE_UPDATED } from "@/lib/seo/dates";
 
 /** Chains with their own reference page; "multi" holds the chain-agnostic APIs. */
 export const REFERENCE_CHAINS = ["evm", "solana", "ton", "sui", "bitcoin", "multi"] as const;
@@ -26,10 +29,19 @@ export function ChainReference({ chain }: { chain: string }) {
     .map((g) => ({ g, apis: list.filter((a) => a.group === g.id).sort((a, b) => Number(live.has(b.id)) - Number(live.has(a.id)) || a.id.localeCompare(b.id)) }))
     .filter((x) => x.apis.length);
   const title = chain === "multi" ? "Multi-chain" : chainName(chain);
+  const updated = PAGE_UPDATED["/docs/api"] ?? "";
   return (
     <>
-      <DocsHead eyebrow="API reference" title={title}>
-        {chain === "multi" ? "APIs that work across chains or need no chain." : `APIs for ${title}.`} {liveCount} live, {planned} coming soon.
+      <DocsLd
+        path={`/docs/api/${chain}`}
+        title={`${title} APIs`}
+        description={chainDescription(title, liveCount, planned)}
+        updated={updated}
+        section="API reference"
+        trail={[{ name: "Docs", path: "/docs" }, { name: "API reference", path: "/docs/api" }]}
+      />
+      <DocsHead eyebrow="API reference" title={title} updated={updated}>
+        Snapfzz has {liveCount} live and {planned} planned {title} APIs{chain === "multi" ? ", which work across chains or need no chain" : ""}. Each live API has an input schema, a tested example and a test request.
       </DocsHead>
       {groups.map(({ g, apis }) => (
         <section key={g.id} className="stack" style={{ gap: 10 }}>

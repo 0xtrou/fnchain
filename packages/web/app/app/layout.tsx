@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = { title: { default: "Dashboard", template: "%s · Snapfzz" }, robots: { index: false } };
+export const metadata: Metadata = privateMetadata("Dashboard", "%s · Snapfzz");
 
 export default function AppRootLayout({ children }: { children: React.ReactNode }) {
   return children;

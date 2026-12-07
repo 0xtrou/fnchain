@@ -31,6 +31,12 @@ export function webSite(): Json {
     description: SITE_DESCRIPTION,
     inLanguage: "en",
     publisher: organizationRef,
+    // The catalog page filters its table by ?q=, so this is a working search results URL.
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/catalog?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
   };
 }
 
@@ -64,13 +70,88 @@ export function softwareApplication(): Json {
   };
 }
 
-export function breadcrumbs(items: { name: string; path: string }[]): Json {
+export function breadcrumbs(items: { name: string; path: string }[], origin: string = SITE_URL): Json {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absoluteUrl(it.path) })),
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absoluteUrl(it.path, origin) })),
   };
 }
+
+export type PageInput = {
+  path: string;
+  name: string;
+  description: string;
+  /** ISO day of the last substantive change. */
+  modified: string;
+  /** Host the page is served on. */
+  origin?: string;
+  /** CollectionPage for a list, WebPage otherwise. */
+  type?: "WebPage" | "CollectionPage";
+  /** The list a CollectionPage is about: one entry per item. */
+  items?: { name: string; path: string }[];
+};
+
+export function webPage(a: PageInput): Json {
+  const origin = a.origin ?? SITE_URL;
+  const url = absoluteUrl(a.path, origin);
+  const websiteId = `${SITE_URL}/#website`;
+  return {
+    "@context": "https://schema.org",
+    "@type": a.type ?? "WebPage",
+    "@id": `${url}#webpage`,
+    url,
+    name: a.name,
+    description: a.description,
+    inLanguage: "en",
+    dateModified: a.modified,
+    isPartOf: { "@type": "WebSite", "@id": websiteId },
+    publisher: organizationRef,
+    ...(a.items
+      ? {
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: a.items.length,
+            itemListElement: a.items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, url: absoluteUrl(it.path, origin) })),
+          },
+        }
+      : {}),
+  };
+}
+
+export type TechArticleInput = {
+  path: string;
+  title: string;
+  description: string;
+  published: string;
+  modified: string;
+  section: string;
+  /** APIReference for the page of one API. */
+  type?: "TechArticle" | "APIReference";
+};
+
+/** A documentation page. Documentation is written by Snapfzz and kept current, so author and publisher are the organization. */
+export function techArticle(a: TechArticleInput): Json {
+  const url = absoluteUrl(a.path);
+  return {
+    "@context": "https://schema.org",
+    "@type": a.type ?? "TechArticle",
+    "@id": `${url}#article`,
+    headline: a.title,
+    description: a.description,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    datePublished: a.published,
+    dateModified: a.modified,
+    author: organizationRef,
+    publisher: { ...organizationRef, name: SITE_NAME, logo: { "@type": "ImageObject", url: LOGO } },
+    articleSection: a.section,
+    inLanguage: "en",
+    isPartOf: { "@type": "WebSite", "@id": `${SITE_URL}/#website` },
+    ...(a.type === "APIReference" ? { programmingModel: "JSON over HTTP, MCP and CLI", targetPlatform: "HTTP, MCP, CLI" } : {}),
+  };
+}
+
 
 export type ArticleInput = {
   path: string;

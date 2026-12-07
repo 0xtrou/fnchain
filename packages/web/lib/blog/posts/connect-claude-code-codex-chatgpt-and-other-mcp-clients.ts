@@ -5,7 +5,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "connect-claude-code-codex-chatgpt-and-other-mcp-clients",
   title: "Connect Claude Code, Codex, ChatGPT and more",
-  description: "Add the Snapfzz MCP server to Claude Code, Codex, Gemini CLI, opencode and more with one command, sign in once and set a daily spend limit.",
+  description: "Add the Snapfzz MCP server to Claude Code, Codex, Gemini CLI, opencode and more with one command, sign in once and set a daily spend limit for each agent.",
   summary:
     "The Snapfzz MCP server is one URL. Add it with your client's own command, sign in once in the browser and pick a daily spend limit for that app. For machines without a browser, send an API key as a bearer token instead.",
   date: "2026-12-04",

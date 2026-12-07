@@ -29,7 +29,6 @@ export const metadata: Metadata = {
   title: { default: "Snapfzz", template: "%s · Snapfzz" },
   description: SITE_DESCRIPTION,
   applicationName: "Snapfzz",
-  alternates: { canonical: "/" },
   icons: {
     icon: [
       { url: "/brand/snapfzz-api-32.png", sizes: "32x32", type: "image/png" },

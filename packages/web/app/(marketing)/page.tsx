@@ -11,17 +11,12 @@ import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { callCredits, demoHeaders, errorCodeCount, fromPrice, isBeta, liveApisOnEveryPlan, MCP_TOOLS, testCredits } from "@/lib/home-copy";
 import { homeFaq } from "@/lib/home-faq";
 import { currentSale } from "@/lib/sale";
-import { faqPage, organization, softwareApplication, webSite } from "@/lib/seo/jsonld";
-import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo/metadata";
+import { faqPage, organization, softwareApplication, webPage, webSite } from "@/lib/seo/jsonld";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 import { vec } from "@/lib/blog/vectors";
 import { jackpot } from "@/lib/config";
 
-export const metadata = pageMetadata({
-  title: "Snapfzz: blockchain APIs for developers and agents",
-  description: SITE_DESCRIPTION,
-  path: "/",
-  absoluteTitle: true,
-});
+export const metadata = metaFor("/", { absoluteTitle: true });
 
 // The demo result is a golden vector of evm.tx.decode, so the values are what the API returns.
 const demo = vec("evm.tx.decode", "eip1559-erc20-transfer");
@@ -68,7 +63,15 @@ export default async function HomePage() {
   const toolWord = countWord(MCP_TOOLS.length);
   return (
     <>
-      <JsonLd data={[organization(), webSite(), softwareApplication(), faqPage(faq)]} />
+      <JsonLd
+        data={[
+          organization(),
+          webSite(),
+          softwareApplication(),
+          webPage({ path: "/", name: seoPage("/").title, description: seoPage("/").description, modified: seoPage("/").updated }),
+          faqPage(faq),
+        ]}
+      />
       <section className="wrap hero">
         <div className="hero-copy">
           <Link className="pill" href="/catalog">
@@ -76,9 +79,7 @@ export default async function HomePage() {
             Live: {stats.live} {liveNames} APIs and an MCP server
           </Link>
           <h1 className="h1">On-chain work in one call.</h1>
-          <p className="lead">
-            Small APIs with one JSON input and one JSON output. Call them over HTTP, or connect your agent and let it find the right one.
-          </p>
+          <p className="lead">{seoPage("/").summary}</p>
           <div className="cta-row">
             <Link className="btn dark" href="/signin" prefetch={false}>
               Start building

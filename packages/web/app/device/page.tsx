@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo/metadata";
 import { DeviceForm } from "@/components/DeviceForm";
 import { AuthHead, AuthIcon, AuthPage, SignedInAs } from "@/components/AuthCard";
 import { withSession } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
 import type { DeviceInfo } from "@/lib/api/types";
 
-export const metadata: Metadata = { title: "Sign in the CLI", robots: { index: false } };
+export const metadata: Metadata = privateMetadata("Sign in the CLI");
 
 type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);

@@ -5,12 +5,11 @@ import { posts } from "@/lib/blog";
 import { CATEGORY_ORDER, cardOf } from "@/lib/blog/card";
 import { categoryCounts, popularTags } from "@/lib/blog/related";
 import { blogIndex, breadcrumbs } from "@/lib/seo/jsonld";
-import { pageMetadata } from "@/lib/seo/metadata";
+import { metaFor, seoPage } from "@/lib/seo/pages";
 
-const DESCRIPTION = "Product news, engineering notes and guides to the Snapfzz blockchain APIs, with examples taken from tested vectors.";
 const FEATURED = 5;
 
-export const metadata = pageMetadata({ title: "Blog", description: DESCRIPTION, path: "/blog" });
+export const metadata = metaFor("/blog");
 
 export default function BlogIndex() {
   const cards = posts.map(cardOf);
@@ -25,7 +24,7 @@ export default function BlogIndex() {
       />
       <header className="blog-head">
         <h1 className="h1">Blog</h1>
-        <p className="lead">Product news, engineering notes and guides. Every example comes from a tested vector.</p>
+        <p className="lead">{seoPage("/blog").summary}</p>
       </header>
       <BlogCarousel posts={cards.slice(0, FEATURED)} />
       <BlogBrowser posts={cards} categories={categories} tags={popularTags(posts)} />

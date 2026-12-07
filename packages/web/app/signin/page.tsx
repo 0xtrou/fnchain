@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { privateMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
 import { SignInForm } from "@/components/SignInForm";
 import type { SocialLink } from "@/components/SocialSignIn";
@@ -8,7 +9,7 @@ import { AuthPage } from "@/components/AuthCard";
 import { safeNext } from "@/lib/safe-next";
 import { turnstileSiteKey } from "@/lib/turnstile";
 
-export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
+export const metadata: Metadata = privateMetadata("Sign in");
 
 const PROVIDERS: { id: SocialLink["id"]; label: string }[] = [
   { id: "google", label: "Google" },

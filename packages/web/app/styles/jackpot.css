@@ -164,3 +164,9 @@
 @media (prefers-reduced-motion: reduce) {
   .jp-move, .jp-fan.shuffle .jp-move, .jp-fan.settle .jp-move, .jp-spin-btn .turning, .jp-live::before { animation: none !important; }
 }
+
+/* About and questions under the game: text for people and for answer engines. */
+.jp-about { display: flex; flex-direction: column; gap: 14px; padding-bottom: 72px; }
+.jp-about > * { width: 100%; max-width: 800px; margin-inline: auto; }
+.jp-about h2 { font-size: 22px; line-height: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.jp-about > p { color: var(--muted); font-size: 16px; line-height: 26px; }

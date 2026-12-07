@@ -3,10 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { isLiveId } from "@/lib/catalog-stats";
 import { pageMetadata } from "@/lib/seo/metadata";
+import { apiDates, apiDescription, chainDescription } from "@/lib/seo/pages";
+import { breadcrumbs, techArticle } from "@/lib/seo/jsonld";
+import { JsonLd } from "@/components/JsonLd";
 import { CopyButton } from "@/components/CopyButton";
 import { DocsShell } from "@/components/DocsShell";
 import { apiById, catalog, creditReferenceUsdCents } from "@/lib/config";
 import { toMc, usdForMc } from "@/lib/credits";
+import { formatIsoDay } from "@/lib/pricing";
 import { chainName, groupName, tierName } from "@/lib/labels";
 import { API_URL } from "@/lib/site";
 import { ApiPlayground } from "@/components/ApiPlayground";
@@ -24,15 +28,13 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   if (isReferenceChain(id)) {
     const c = chainCounts(id);
     const name = id === "multi" ? "Multi-chain" : chainName(id);
-    return pageMetadata({ title: `${name} APIs`, description: `${c.liveCount} live and ${c.planned} coming soon ${name} APIs, by what they are used for.`, path: `/docs/api/${id}` });
+    return pageMetadata({ title: `${name} APIs`, description: chainDescription(name, c.liveCount, c.planned), path: `/docs/api/${id}` });
   }
   const api = apiById(id);
   const live = isLiveId(id);
   return pageMetadata({
     title: api?.id ?? "API",
-    description: api
-      ? `${api.id}: ${api.local ? "free CLI tool" : live ? "live" : "coming soon"} ${chainName(api.chain)} ${api.local ? "tool" : "API"}. Route ${api.endpoint}, ${tierName(api.credit_tier)} tier.`.slice(0, 155)
-      : "Snapfzz API reference.",
+    description: api ? apiDescription(api, live) : "Snapfzz API reference.",
     path: `/docs/api/${id}`,
     noindex: !api || (!live && !api.local),
   });
@@ -56,8 +58,19 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
   const curl = `curl -s -X ${method} ${API_URL}${path} \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ ... }'`;
   const credits = api.credits_per_call;
   const spec = specFor(api.id);
+  const indexable = spec !== null || api.local !== undefined;
+  const dates = apiDates(api.id);
+  const crumbs = [{ name: "Home", path: "/" }, { name: "Docs", path: "/docs" }, { name: "API reference", path: "/docs/api" }, { name: `${api.chain === "multi" ? "Multi-chain" : chainName(api.chain)} APIs`, path: `/docs/api/${api.chain}` }, { name: api.id, path: `/docs/api/${api.id}` }];
   return (
     <DocsShell active={`/docs/api/${api.id}`} wide={spec !== null}>
+      {indexable && (
+        <JsonLd
+          data={[
+            techArticle({ path: `/docs/api/${api.id}`, title: api.id, description: apiDescription(api, spec !== null), published: dates.published, modified: dates.modified, section: "API reference", type: "APIReference" }),
+            breadcrumbs(crumbs),
+          ]}
+        />
+      )}
       <div className="stack" style={{ gap: 10 }}>
         <Link href={`/docs/api/${api.chain}`} className="faint" style={{ fontSize: 13 }}>‹ {api.chain === "multi" ? "Multi-chain" : chainName(api.chain)} APIs</Link>
         <h1 className="docs-h1 mono" style={{ fontSize: 28, wordBreak: "break-all" }}>
@@ -66,6 +79,11 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
         </h1>
         <p className="lead" style={{ fontSize: 17 }}>{api.name}</p>
         <p className="muted mono" style={{ fontSize: 13 }}>{api.io}</p>
+        {indexable && (
+          <p className="faint" style={{ fontSize: 13 }}>
+            Updated <time dateTime={dates.modified}>{formatIsoDay(dates.modified)}</time>
+          </p>
+        )}
       </div>
       <dl className="spec spec-row">
         <div><dt>Route</dt><dd className="mono">{api.endpoint}</dd></div>

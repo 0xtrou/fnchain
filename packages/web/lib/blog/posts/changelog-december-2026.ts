@@ -7,7 +7,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "changelog-december-2026",
   title: "Changelog: December 2026",
-  description: "What shipped in December 2026: the first nine EVM APIs, the MCP server, sign-in, plans and credits, error codes and API versions.",
+  description: "What shipped in December 2026: the first nine EVM APIs, the MCP server, sign-in, plans and credits, error codes and API versions. Updated as the month goes on.",
   summary:
     "The first release of Snapfzz: nine EVM APIs at version 1, an MCP server with four tools, API keys and OAuth sign-in, plans with credits and card checkout, a usage dashboard, generated error docs and API versions. This list is updated as the month goes on.",
   date: "2026-12-05",

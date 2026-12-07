@@ -1,7 +1,8 @@
 import { CopyButton } from "@/components/CopyButton";
+import { formatIsoDay } from "@/lib/pricing";
 
 /** Page header for a docs page: eyebrow, title, one-line summary. */
-export function DocsHead({ eyebrow, title, badge, children }: { eyebrow: string; title: string; badge?: { label: string; tone?: "info" }; children: React.ReactNode }) {
+export function DocsHead({ eyebrow, title, badge, updated, children }: { eyebrow: string; title: string; badge?: { label: string; tone?: "info" }; updated?: string; children: React.ReactNode }) {
   return (
     <div className="stack" style={{ gap: 10 }}>
       <span className="faint" style={{ fontSize: 13 }}>{eyebrow}</span>
@@ -10,6 +11,11 @@ export function DocsHead({ eyebrow, title, badge, children }: { eyebrow: string;
         {badge && <span className={badge.tone ? `badge ${badge.tone}` : "badge"} style={{ verticalAlign: "middle", marginLeft: 8, fontSize: 13 }}>{badge.label}</span>}
       </h1>
       <p className="lead" style={{ fontSize: 17 }}>{children}</p>
+      {updated && (
+        <p className="faint" style={{ fontSize: 13 }}>
+          Updated <time dateTime={updated}>{formatIsoDay(updated)}</time>
+        </p>
+      )}
     </div>
   );
 }

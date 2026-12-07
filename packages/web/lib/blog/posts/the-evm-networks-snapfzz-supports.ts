@@ -6,7 +6,7 @@ import { catalogStats } from "../../catalog-stats";
 export const post: Post = {
   slug: "the-evm-networks-snapfzz-supports",
   title: "The EVM networks Snapfzz supports",
-  description: "The EVM networks Snapfzz accepts, with chain ids, and which APIs need a node. Most live APIs do their work on the data you send.",
+  description: "The EVM networks Snapfzz accepts, with chain ids, and which APIs need a node. Most live APIs do their work on the data you send. Chain ids included.",
   summary:
     "Snapfzz accepts twelve EVM mainnets and three test networks, written as evm:<chain id>. Only evm.sig.verify needs a node, and only for EIP-1271 checks on contract wallets. Decoding, encoding and math APIs work on the data you send, on any chain.",
   date: "2026-11-29",

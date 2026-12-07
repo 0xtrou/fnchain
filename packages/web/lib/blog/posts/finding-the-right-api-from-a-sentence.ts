@@ -5,7 +5,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "finding-the-right-api-from-a-sentence",
   title: "Finding the right API from a sentence",
-  description: "How the Snapfzz MCP server ranks resources for a query: plain keyword scoring over ids, names and summaries, with no model in the loop.",
+  description: "How the Snapfzz MCP server ranks resources for a query: plain keyword scoring over ids, names and summaries, with no model in the loop. It also runs over HTTP.",
   summary:
     "list_resources accepts a query in plain words and ranks resources by keyword matches in API ids, names, summaries and descriptions. It is simple on purpose: no embeddings and no model call. The scoring rules are small enough to predict.",
   date: "2026-12-01",
