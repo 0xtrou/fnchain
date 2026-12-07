@@ -167,6 +167,7 @@ snapfzz-api-platform/
 └── packages/                      one package per business domain (ADR-019)
     ├── catalog/                  @snapfzz-api/catalog: apis.json, generated table, explorer
     ├── pricing/                  @snapfzz-api/pricing: plans, tiers, benefits, gacha, promotions
+    ├── contracts/                @snapfzz-api/contracts: ABIs, IDLs, addresses, test contracts (ADR-051)
     └── design-system/            @snapfzz-api/design-system: brand marks
 ```
 
@@ -181,6 +182,7 @@ bun install
 bun run catalog:build   # regenerate the catalog table from apis.json
 bun run catalog:check   # fail if it is stale
 bun run config:check    # validate pricing config
+bun run contracts:check # fail if the contracts index is stale
 ```
 
 ### Where things moved (2026-12-05)
@@ -201,6 +203,13 @@ bun run config:check    # validate pricing config
 | `memory/glossary.md` | `governance/glossary.md` |
 | `memory/project-history.md` | `governance/archive/project-history.md` |
 | `AGENTS.md` (rules) | `CLAUDE.md`; `AGENTS.md` now points to it |
+
+### Where things moved (2026-12-07)
+
+| Old path | New path |
+|---|---|
+| `packages/evm/testdata/` | `packages/contracts/evm/fixtures/` |
+| addresses, ABI fragments, hook flags and well-known signatures in `packages/evm/core/src/{batch,userop,fee,sig,abi,hook,decompile}.rs` | `packages/contracts/evm/<id>/meta.json`, `abi.json`, `evm/signatures.json`, read through the `snapfzz-contracts` crate |
 
 ## Contributing
 

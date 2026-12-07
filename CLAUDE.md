@@ -67,7 +67,7 @@ governance/                       everything that governs the product
 packages/                         one package per business domain (ADR-019): logic, Workers, containers, migrations, tests together
   gateway/  identity/  billing/  usage/  jobs/  agents/   platform domains
   evm/  solana/  ton/  sui/  bitcoin/  util/             API domains, one per chain plus chain-agnostic
-  catalog/  pricing/  web/  sdk-ts/  design-system/      product data, site, SDK, brand
+  catalog/  pricing/  contracts/  web/  sdk-ts/  design-system/   product data (contracts: ABIs, IDLs, addresses, ADR-051), site, SDK, brand
   docs/                                                  snapfzz-docs generator, generated/ reference (ADR-020), versions.lock.json (ADR-025)
   shared/                                                core types, edge helpers, API engine (ADR-027), image rendering (ADR-043); no business logic
   admin/                                                 internal ERP and CRM (Odoo addon, ADR-023)
@@ -119,6 +119,8 @@ bun install             # once, at the root
 bun run catalog:build   # regenerate packages/catalog/README.md from apis.json
 bun run catalog:check   # CI: fail if the catalog README is stale
 bun run config:check    # validate pricing config against itself and the catalog
+bun run contracts:build # regenerate packages/contracts/index.json (ADR-051)
+bun run contracts:check # fail if the contracts index is stale or a meta.json is wrong
 bun run commitlint      # lint commits since origin/main
 bun run docs:build      # regenerate packages/docs/generated from code
 bun run docs:check      # fail if generated docs differ from the code
