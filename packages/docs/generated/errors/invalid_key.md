@@ -8,7 +8,7 @@ The key is malformed, unknown, revoked or rolled.
 
 ## What to do
 
-Check the key, or create a new one in the dashboard.
+Check the key, or create a new one at https://platform.snapfzz.com/app/keys.
 
 ## Details
 
@@ -28,7 +28,7 @@ Check the key, or create a new one in the dashboard.
   "error": {
     "code": "invalid_key",
     "docs": "https://snapfzz.com/docs/errors/invalid_key",
-    "fix": "Check the key, or create a new one in the dashboard.",
+    "fix": "Check the key, or create a new one at https://platform.snapfzz.com/app/keys.",
     "message": "API key is not valid",
     "request_id": "req_0190…",
     "retryable": false,

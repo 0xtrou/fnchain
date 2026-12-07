@@ -49,22 +49,3 @@ fn page(a: &ApiEntry, l: &snapfzz_shared_core::catalog::LocalTool) -> String {
         example = l.example,
     )
 }
-
-/// Lines for `llms.txt`.
-pub fn llms() -> String {
-    let tools = tools();
-    if tools.is_empty() {
-        return String::new();
-    }
-    let mut s = "\n## Local tools (free, run in the CLI)\n\n".to_string();
-    for a in tools {
-        let Some(l) = &a.local else { continue };
-        s.push_str(&format!(
-            "- [{id}](https://snapfzz.com/docs/local/{id}.md): `{}`. {}. Free, runs on your machine.\n",
-            l.command,
-            a.name,
-            id = a.id
-        ));
-    }
-    s
-}
