@@ -42,3 +42,8 @@ export function fanOrder<T extends { credits: number }>(prizes: T[]): T[] {
   const half = Math.ceil(asc.length / 2);
   return [...asc.slice(0, half), top, ...asc.slice(half)];
 }
+
+/** The status line when the account gets no free spins (DEC-072): a disposable address, or a second account of one mailbox. */
+export function noFreeSpins(block: string | null | undefined): string {
+  return block === "same_mailbox" ? "This mailbox spins in its first account." : "Free spins need a permanent email address.";
+}

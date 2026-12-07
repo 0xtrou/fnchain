@@ -8,7 +8,7 @@ import { useEffect, useRef, useState, useTransition, type CSSProperties } from "
 import { jackpotStatus, spinJackpot } from "@/app/(marketing)/jackpot/actions";
 import type { JackpotPrize, JackpotSpin, JackpotStatus } from "@/lib/api/types";
 import { useCountUp, useReducedMotion } from "@/lib/fx";
-import { AGENT_COMMAND, ago, countdown, creditsText, fanOrder, potLabel } from "@/lib/jackpot";
+import { AGENT_COMMAND, ago, countdown, creditsText, fanOrder, noFreeSpins, potLabel } from "@/lib/jackpot";
 import { CopyButton } from "./CopyButton";
 import { Odds, type RarityView } from "./DrawsExperience";
 import { BOLT_ICON, CLOCK_ICON, COPY_ICON, CrownIcon, Icon, PotCard, RarityBadge, SIGNAL_ICON, SPIN_ICON, Spark, TERMINAL_ICON } from "./JackpotParts";
@@ -48,7 +48,8 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
   const nextAt = you?.next_spin_at ? Date.parse(you.next_spin_at) : null;
   const waiting = nextAt !== null && nextAt > now;
   const potEmpty = myPot?.empty ?? false;
-  const canSpin = signedIn && s.open && !waiting && !potEmpty && (you?.email_verified ?? true) && !pending;
+  const freeGrants = you?.free_grants ?? true;
+  const canSpin = signedIn && s.open && !waiting && !potEmpty && (you?.email_verified ?? true) && freeGrants && !pending;
   const shuffling = pending && settle === null && !reduced;
 
   // Keep the pots and recent wins live.
@@ -112,6 +113,7 @@ export function JackpotExperience({ initial, rarities, signedIn, serverNow }: { 
   if (!s.open) status = "The jackpot is not running right now.";
   else if (potEmpty) status = `The ${myPot?.id ?? ""} pot is empty.`;
   else if (signedIn && you && !you.email_verified) status = "Verify your email to spin.";
+  else if (signedIn && you && !freeGrants) status = noFreeSpins(you.free_grants_block);
 
   const [cmdHead, ...cmdRest] = AGENT_COMMAND.split(" && ");
 

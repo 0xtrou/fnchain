@@ -161,6 +161,12 @@ pub async fn create(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     }
     let mode = Mode::parse(&input.mode)
         .ok_or_else(|| ApiError::invalid("mode", "Mode must be live or test."))?;
+    // Test keys spend the free monthly test credits: one mailbox, no disposable address (DEC-072).
+    if mode == Mode::Test
+        && let Some(b) = crate::free_grants::block(&db(env)?, &a).await?
+    {
+        return Err(crate::free_grants::refusal(b));
+    }
     #[derive(Deserialize)]
     struct Count {
         n: i64,

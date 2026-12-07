@@ -8,7 +8,10 @@
 use crate::push::{self, Who};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_billing_core::errors::{JACKPOT_EMAIL_NOT_VERIFIED, JACKPOT_WRONG_CHANNEL};
+use snapfzz_billing_core::errors::{
+    JACKPOT_DISPOSABLE_EMAIL, JACKPOT_EMAIL_NOT_VERIFIED, JACKPOT_SAME_MAILBOX,
+    JACKPOT_WRONG_CHANNEL,
+};
 use snapfzz_billing_core::jackpot::{
     CLIENT_IP_HEADER, CLIENT_IP_SIG_HEADER, Channel, Jackpot, client_ip_ok, mask_email, sql,
 };
@@ -54,6 +57,15 @@ struct MineRow {
 /// API keys cannot spin: only a website session or the CLI connection.
 fn is_api_key(token: &str) -> bool {
     token.starts_with("snapfzz_live_") || token.starts_with("snapfzz_test_")
+}
+
+/// The refusal for an account identity gives no free grants (DEC-072). An unknown reason, or an
+/// identity Worker that does not say, is treated like a disposable address: no spin.
+fn free_grants_refusal(block: Option<&str>) -> Option<ApiError> {
+    match block? {
+        "same_mailbox" => Some(ApiError::of(&JACKPOT_SAME_MAILBOX)),
+        _ => Some(ApiError::of(&JACKPOT_DISPOSABLE_EMAIL)),
+    }
 }
 
 fn channel_of(who: &Who) -> Channel {
@@ -189,6 +201,8 @@ async fn you_json(env: &Env, j: &Jackpot, who: &Who, now: i64) -> ApiResult<Valu
         "channel": channel,
         "pot": j.pot_for(channel).map(|p| p.id.clone()),
         "email_verified": who.email_verified,
+        "free_grants": who.free_grants_block.is_none(),
+        "free_grants_block": who.free_grants_block,
         "spins_left_today": state.get("spins_left_today").cloned().unwrap_or(Value::Null),
         "next_spin_at": state.get("next_spin_at").cloned().unwrap_or(Value::Null),
         "wins": wins,
@@ -234,6 +248,9 @@ pub async fn spin(req: &mut Request, env: &Env) -> ApiResult<Value> {
     if !who.email_verified {
         return Err(ApiError::of(&JACKPOT_EMAIL_NOT_VERIFIED));
     }
+    if let Some(e) = free_grants_refusal(who.free_grants_block.as_deref()) {
+        return Err(e);
+    }
     let body: SpinBody = edge::read_small_json(req).await?;
     let j = Jackpot::get();
     let channel = channel_of(&who);
@@ -276,6 +293,18 @@ mod tests {
         assert!(is_api_key("snapfzz_test_abc"));
         assert!(!is_api_key("snapfzzo_abc"));
         assert!(!is_api_key("v1.session"));
+    }
+
+    #[test]
+    fn accounts_without_free_grants_cannot_spin() {
+        assert!(free_grants_refusal(None).is_none());
+        let e = free_grants_refusal(Some("disposable_email")).unwrap();
+        assert_eq!(e.code(), "jackpot.disposable_email");
+        assert_eq!(e.status(), 403);
+        let e = free_grants_refusal(Some("same_mailbox")).unwrap();
+        assert_eq!(e.code(), "jackpot.same_mailbox");
+        let e = free_grants_refusal(Some("unknown")).unwrap();
+        assert_eq!(e.code(), "jackpot.disposable_email");
     }
 
     #[test]
