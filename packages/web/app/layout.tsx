@@ -7,6 +7,8 @@ import "./styles/base.css";
 import "./styles/marketing.css";
 import "./styles/dashboard.css";
 import "./styles/draws.css";
+import "./styles/rarity-card.css";
+import "./styles/jackpot.css";
 import "./styles/motion.css";
 import "./styles/skeleton.css";
 import "./styles/sheet.css";

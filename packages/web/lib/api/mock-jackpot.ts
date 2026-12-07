@@ -2,6 +2,7 @@
 // prizes by weight, a pot gives what is left, two spins per UTC day and two hours between them,
 // credits expire after the configured hours. The website always spins the human pot.
 // SNAPFZZ_MOCK_JACKPOT=empty starts with the human pot empty; =cooldown starts just after a win.
+// SNAPFZZ_MOCK_JACKPOT_ROLL=0.99 fixes the roll in [0, 1), to review the reveal of one prize.
 import { jackpot } from "../config";
 import { toMc } from "../credits";
 import { ApiError } from "./errors";
@@ -118,7 +119,8 @@ export function createJackpotMock(
       }
       const left = remaining.human ?? 0;
       if (left <= 0) throw new ApiError(410, { type: "gone", code: "jackpot.pot_empty", message: "This pot is empty. Every credit in it has been won." });
-      const prize = rollPrize(rng());
+      const fixed = Number(process.env.SNAPFZZ_MOCK_JACKPOT_ROLL ?? "");
+      const prize = rollPrize(process.env.SNAPFZZ_MOCK_JACKPOT_ROLL && fixed >= 0 && fixed < 1 ? fixed : rng());
       const credits = Math.min(prize.credits, left);
       remaining.human = left - credits;
       credit(credits);

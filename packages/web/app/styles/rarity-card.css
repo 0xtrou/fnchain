@@ -1,0 +1,101 @@
+/* Rarity cards (components/RarityCard.tsx) and their reveal (components/Reveal.tsx), on the Draws page and /jackpot.
+   Sizes are in cqw of the card, so a card scales with its slot. Colours come from the rarity config (--base).
+   Motion uses transform and opacity only; loops pause offscreen (data-idle="off") and are off under reduced motion. */
+.rc { --base: #888; --c: var(--base); --mx: 50%; --my: 50%; --rx: 0deg; --ry: 0deg; --fo: 0; container-type: inline-size; position: relative; width: 100%; aspect-ratio: 3 / 4; isolation: isolate; }
+.rc.fx-common { --c: color-mix(in srgb, var(--base) 45%, #a9b1ba); }
+.rc.fx-legendary { --c: color-mix(in srgb, var(--base) 22%, #f3b200); }
+.rc { --hi: color-mix(in srgb, var(--c) 28%, #fff); --lo: color-mix(in srgb, var(--c) 72%, #000); }
+.rc::before { content: ""; position: absolute; inset: -6cqw; z-index: -1; border-radius: 16cqw; background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, transparent), transparent); opacity: 0.45; }
+.rc-float { height: 100%; }
+.rc-frame { position: relative; height: 100%; border-radius: 9cqw; padding: 3.2cqw; overflow: hidden; background: linear-gradient(155deg, var(--hi), var(--c) 48%, var(--lo)); box-shadow: inset 0 0 0 0.6cqw rgba(255, 255, 255, 0.55), 0 3cqw 8cqw color-mix(in srgb, var(--c) 32%, transparent), 0 1cqw 2cqw rgba(0, 0, 0, 0.16); transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(var(--lift, 0)); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.rc:hover .rc-frame, .rc:focus-within .rc-frame { --lift: -3cqw; }
+.rc-panel { position: relative; height: 100%; border-radius: 6.5cqw; overflow: hidden; display: flex; flex-direction: column; align-items: center; gap: 2cqw; padding: 5cqw; background: radial-gradient(circle at 50% 40%, #fff, color-mix(in srgb, var(--c) 22%, #fff) 48%, color-mix(in srgb, var(--c) 58%, #fff)); }
+.rc-rays { position: absolute; left: 50%; top: 42%; width: 190cqw; height: 190cqw; margin: -95cqw 0 0 -95cqw; background: repeating-conic-gradient(rgba(255, 255, 255, 0.6) 0 7deg, transparent 7deg 18deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 58%); mask: radial-gradient(circle, #000 12%, transparent 58%); opacity: 0.75; pointer-events: none; }
+.rc-ribbon { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 1.8cqw; padding: 2.2cqw 6cqw; border-radius: 99px; font-size: 7.4cqw; font-weight: 700; line-height: 1.2; white-space: nowrap; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 78%, #fff), var(--lo)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1cqw 2.5cqw color-mix(in srgb, var(--c) 45%, transparent); }
+.rc-ribbon svg { width: 7cqw; height: 7cqw; }
+.fx-legendary .rc-ribbon { color: #6b4300; text-shadow: none; background: linear-gradient(180deg, #fff3b8, #ffd04f); }
+.rc-art { position: relative; z-index: 1; flex: 1; width: 100%; min-height: 0; display: grid; place-items: center; }
+.rc-bob { width: 94%; display: grid; place-items: center; }
+.rc-coins { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 2cqw 1.6cqw color-mix(in srgb, var(--lo) 40%, transparent)); }
+.cn-side, .cn-edge { fill: var(--lo); }
+.cn-top { fill: color-mix(in srgb, var(--c) 72%, #fff); stroke: var(--lo); stroke-width: 0.6; }
+.cn-face { fill: color-mix(in srgb, var(--c) 82%, #fff); stroke: color-mix(in srgb, var(--c) 40%, #fff); stroke-width: 1; }
+.cn-ring { fill: none; stroke: color-mix(in srgb, var(--c) 45%, #fff); stroke-width: 1.2; }
+.cn-mini { fill: #fff; opacity: 0.85; }
+.cn-bolt { fill: #fff; stroke: var(--lo); stroke-width: 0.8; stroke-linejoin: round; }
+.cn-icon { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.rc-amount { position: relative; z-index: 1; width: 100%; display: flex; align-items: center; justify-content: center; gap: 2cqw; padding: 3.4cqw 3cqw; border-radius: 5.5cqw; text-align: center; color: #141414; background: rgba(255, 255, 255, 0.94); box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.08); }
+.rc-amount > div { display: flex; flex-direction: column; min-width: 0; }
+.rc-amount b { font-size: 15cqw; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+.rc-amount span { font-size: 7.4cqw; font-weight: 600; color: #3a3a3a; }
+.rc-amount .rc-title { font-size: 8cqw; line-height: 1.2; letter-spacing: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.rc-laurel { flex: none; width: 6cqw; height: 13cqw; color: #d9a200; }
+.rc-laurel.mirror { transform: scaleX(-1); }
+.rc-sheen, .rc-glare { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; }
+.rc-sheen { background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.6) 50%, transparent 62%); transform: translateX(-130%); }
+.rc-glare { background: radial-gradient(circle at var(--mx) var(--my), rgba(255, 255, 255, 0.7), transparent 50%); opacity: calc(var(--fo) * 0.55); transition: opacity 0.25s; mix-blend-mode: soft-light; }
+.rc-spark { position: absolute; left: var(--x); top: var(--y); width: 9cqw; height: 9cqw; margin: -4.5cqw; fill: #fff; filter: drop-shadow(0 0 1.2cqw var(--c)); opacity: 0; }
+.rc-ember { position: absolute; left: var(--x); top: var(--y); width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: radial-gradient(circle, #fff7cf, color-mix(in srgb, var(--c) 80%, #ffb000)); opacity: 0; }
+.rc-glint { position: absolute; left: 51%; top: 64%; width: 14cqw; height: 14cqw; margin: -7cqw; opacity: 0; background: radial-gradient(closest-side, #fff, transparent), linear-gradient(90deg, transparent 46%, #fff 50%, transparent 54%), linear-gradient(0deg, transparent 46%, #fff 50%, transparent 54%); pointer-events: none; }
+
+/* Idle loops, stronger with rarity. */
+.rc-float { animation: rc-float 6s ease-in-out infinite; }
+.rc-sheen { animation: rc-sheen 6s ease-in-out infinite; }
+.fx-uncommon .rc-float { animation-duration: 5s; }
+.fx-uncommon .rc-sheen { background: linear-gradient(105deg, transparent 36%, color-mix(in srgb, var(--c) 35%, #fff) 50%, transparent 64%); animation-duration: 4.5s; }
+.fx-uncommon .rc-bob, .fx-rare .rc-bob { animation: rc-bob 2.8s ease-in-out infinite; }
+.fx-rare::before, .fx-epic::before { animation: rc-pulse 2.6s ease-in-out infinite; }
+.fx-rare .rc-sheen { animation-duration: 4.5s; }
+.rc-spark { animation: rc-twinkle 2.6s ease-in-out var(--d) infinite; }
+.fx-epic .rc-bob { animation: rc-bob 2.4s ease-in-out infinite; }
+.fx-epic .rc-spark { animation-duration: 2s; }
+.rc-ember { animation: rc-ember 2.8s ease-out var(--d) infinite; }
+.fx-epic .rc-frame::after, .fx-legendary .rc-frame::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.1cqw rgba(255, 255, 255, 0.7), inset 0 0 7cqw color-mix(in srgb, var(--c) 50%, #fff); opacity: 0; animation: rc-rim 2.4s ease-in-out infinite; }
+.fx-epic .rc-sheen { animation-duration: 4s; }
+.fx-legendary::before { inset: -10cqw; animation: rc-breathe 3.2s ease-in-out infinite; }
+.fx-legendary .rc-rays { animation: rc-spin 26s linear infinite; opacity: 0.95; }
+.fx-legendary .rc-bob { animation: rc-bob 2.2s ease-in-out infinite; }
+.fx-legendary .rc-spark { animation: rc-drift 3.4s ease-in-out var(--d) infinite; }
+.fx-legendary .rc-sheen { animation-duration: 3.6s; background: linear-gradient(105deg, transparent 34%, rgba(255, 250, 220, 0.85) 50%, transparent 66%); }
+.fx-legendary .rc-glint { animation: rc-glint 4.2s ease-in-out 1.2s infinite; }
+.fx-legendary .rc-frame { box-shadow: inset 0 0 0 0.6cqw rgba(255, 255, 255, 0.7), 0 0 10cqw rgba(255, 190, 40, 0.55), 0 1cqw 2cqw rgba(0, 0, 0, 0.16); }
+.rc[data-idle="off"], .rc[data-idle="off"] * { animation-play-state: paused !important; }
+.rc[data-idle="off"]::before, .rc[data-idle="off"] .rc-frame::after { animation-play-state: paused !important; }
+
+@keyframes rc-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6cqw); } }
+@keyframes rc-sheen { 0%, 62% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+@keyframes rc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.4cqw); } }
+@keyframes rc-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.95; } }
+@keyframes rc-breathe { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes rc-twinkle { 0%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 45% { opacity: 1; transform: scale(1) rotate(45deg); } 70% { opacity: 0; transform: scale(0.3) rotate(90deg); } }
+@keyframes rc-drift { 0% { opacity: 0; transform: translateY(4cqw) scale(0.3); } 40% { opacity: 1; transform: translateY(-2cqw) scale(1) rotate(45deg); } 100% { opacity: 0; transform: translateY(-12cqw) scale(0.4) rotate(120deg); } }
+@keyframes rc-ember { 0% { opacity: 0; transform: translate(0, 0) scale(1); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(3cqw, -70cqw) scale(0.3); } }
+@keyframes rc-rim { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes rc-spin { to { transform: rotate(360deg); } }
+@keyframes rc-glint { 0%, 80%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); } 88% { opacity: 1; transform: scale(1.1) rotate(45deg); } }
+
+/* Reveal: anticipation shake on the back, a spring flip, then a burst and a flash. Legendary adds an edge flash and coins. */
+.draws-overlay { overflow-x: hidden; }
+.flip { position: relative; aspect-ratio: 3 / 4; }
+.flip-in { transition: transform 0.85s cubic-bezier(0.2, 1.45, 0.4, 1); animation: shake 0.42s ease-in-out 2; }
+.gback { border-radius: 9%/7%; }
+.rv-burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; pointer-events: none; --bc: #ffffff; }
+.rv-burst.fx-uncommon { --bc: #9cc8ff; } .rv-burst.fx-rare { --bc: #cfb2ff; } .rv-burst.fx-epic { --bc: #ffbb73; } .rv-burst.fx-legendary { --bc: #ffd84a; }
+.rv-flash { position: absolute; left: -200px; top: -260px; width: 400px; height: 520px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), color-mix(in srgb, var(--bc) 60%, transparent) 45%, transparent); opacity: 0; animation: rv-flash 0.8s ease-out 0.3s forwards; }
+.rv-bit { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 2px; background: var(--bc); box-shadow: 0 0 8px var(--bc); opacity: 0; animation: rv-bit 0.95s cubic-bezier(0.1, 0.7, 0.3, 1) calc(0.32s + var(--d)) forwards; }
+.rv-bit:nth-child(odd) { border-radius: 50%; width: 7px; height: 7px; }
+.rv-shower { position: fixed; inset: 0; z-index: 60; overflow: hidden; pointer-events: none; }
+.rv-edge { position: absolute; inset: 0; box-shadow: inset 0 0 140px 40px rgba(255, 196, 40, 0.85); opacity: 0; animation: rv-edge 1.5s ease-out 0.3s forwards; }
+.rv-coin { position: absolute; left: var(--x); top: -40px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6c4, #ffc21a 45%, #c98600); box-shadow: inset 0 0 0 2px #e0a000; opacity: 0; animation: rv-fall var(--t) cubic-bezier(0.45, 0, 0.8, 0.6) calc(0.4s + var(--d)) forwards; }
+@keyframes rv-flash { 0% { opacity: 0; transform: scale(0.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4); } }
+@keyframes rv-bit { 0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scale(0.2); } }
+@keyframes rv-edge { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes rv-fall { 0% { opacity: 1; transform: translateY(0) rotateY(0deg) scale(var(--s)); } 100% { opacity: 1; transform: translateY(calc(100vh + 80px)) rotateY(900deg) scale(var(--s)); } }
+@keyframes rc-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rc *, .rc::before, .rc .rc-frame::after { animation: none !important; }
+  .rc-sheen, .rc-spark, .rc-ember, .rc-glint, .rv-burst, .rv-shower { display: none; }
+  .rc-frame { transition: none; }
+  .flip.is-up .gfront { animation: rc-fade 0.4s ease both; }
+}
