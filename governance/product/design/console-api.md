@@ -169,7 +169,10 @@ type Jackpot = { id: string; name: string; open: boolean; starts_at: string; end
 |---|---|---|
 | `GET /v1/billing` | — | `200 BillingState` |
 | `POST /v1/billing/quote` | `{ "plan_id": "pro", "billing": "month" \| "year" }` | `200 Quote` |
-| `POST /v1/billing/checkout` | same as quote | `200 { "checkout_url": "…", "order_id": "ord_…", "quote": Quote }`. The web app redirects the browser to `checkout_url`. After payment the provider sends the person to `{WEB_ORIGIN}/app/billing?order=ord_…`. |
+| `POST /v1/billing/checkout` | same as quote | `200 { "checkout_url": "…", "order_id": "ord_…", "quote": Quote }`. The web app redirects the browser to `checkout_url`. After payment the provider sends the person to `{WEB_ORIGIN}/app/billing?order=ord_…`. For an account with a plan in force: `409 billing.has_subscription` (use plan-change, ADR-049). |
+| `GET /v1/billing/plan-change/quote?plan_id=pro&billing=month` | — | `200 PlanChangeQuote`. `409 no_subscription` without a plan, `409 billing.already_subscribed` for the same plan and period. |
+| `POST /v1/billing/plan-change` | same as quote | `200 BillingState & { plan_change: { id, direction, status, charge_usd_cents, extra_credits, applies_at } }`. An upgrade is charged to the saved card now and switches the plan now; its extra credits arrive with Polar's webhook. A downgrade is `scheduled_change`. `503 billing.plan_change_failed` when Polar refused (nothing changed). |
+| `DELETE /v1/billing/plan-change` | — | `200 BillingState`: the scheduled downgrade is dropped. `404 billing.no_scheduled_change`. |
 | `POST /v1/billing/topup` | `{ "credits": 5000 }` (whole credits, in `topup.step_credits` steps) | `200 { "checkout_url": "…", "order_id": "…", "amount_usd_cents": 6000 }` |
 | `POST /v1/billing/cancel` | — | `200 BillingState` (`cancel_at_period_end: true`) |
 | `GET /v1/billing/orders` | — | `200 { "orders": [Order] }` |
@@ -200,9 +203,13 @@ type Quote = { plan_id: string; billing: "month" | "year"; list_usd_cents: numbe
 // No overage (DEC-050): calls stop with `insufficient_credits` when the balance is empty.
 type Balance = { monthly: number; bonus: number; prepaid: number; total: number;
   period_end: string | null };
+type PlanChangeQuote = { direction: "upgrade" | "downgrade"; plan_id: string; billing: "month" | "year";
+  from: { plan_id: string; billing: "month" | "year" }; resumes_plan: boolean; applies_at: string;
+  charge_usd_cents: number; extra_credits: Credits; new_period: boolean; period_end: string };
 type BillingState = {
   subscription: { plan_id: "lite" | "pro" | "max"; billing: "month" | "year"; status: "active" | "past_due" | "canceled";
-    period_start: string; period_end: string; cancel_at_period_end: boolean } | null;
+    period_start: string; period_end: string; cancel_at_period_end: boolean } | null;  // null: no plan in force (ADR-049)
+  scheduled_change: { plan_id: string; billing: "month" | "year"; from: string } | null;  // downgrade at renewal
   balance: Balance;          // live keys
   test_balance: Balance;     // test keys: a fixed monthly grant, no billing
   benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
