@@ -5,6 +5,7 @@
 import { type Tokens, TokenStore, envToken, needsRefresh, notSignedIn } from "./auth/tokens";
 import { type DocCache, FRESH_MS, noCache } from "./cache";
 import { CLIENT_ID, type Origins } from "./config";
+import { KeychainError } from "./auth/keychain";
 import { CliError, EXIT, fromApi } from "./errors";
 import { scrub } from "./safe";
 import { VERSION } from "./version";
@@ -114,7 +115,14 @@ export class Api {
   async open(origin: keyof Origins, path: string, o: CallOptions = {}): Promise<Response> {
     const mode = o.auth ?? "user";
     const key = mode === "key" ? this.env.SNAPFZZ_API_KEY : undefined;
-    let token = mode === "none" ? undefined : key || (await this.accessToken());
+    let token: string | undefined;
+    if (mode !== "none") {
+      try {
+        token = key || (await this.accessToken());
+      } catch (e) {
+        throw headless(e, mode === "key");
+      }
+    }
     let r = await this.request(origin, path, o, token);
     if (r.status === 401 && !key && mode !== "none" && !envToken(this.env)) {
       const peek = (await body(r.clone() as Response, true)) as ErrorBody;
@@ -177,6 +185,26 @@ export class Api {
     this.cache.put({ url, etag: r.headers.get("ETag"), fetched_at: now, body: text });
     return scrub(data as T);
   }
+}
+
+const KEY_HINT = "Set SNAPFZZ_API_KEY to an API key (create one at https://platform.snapfzz.com/app/keys)";
+
+/**
+ * Not signed in, or no credential store (a container, CI, SSH without a keyring): say which
+ * environment variable works instead. Exit 3 either way, so an agent can branch on it.
+ */
+function headless(e: unknown, keyWorks: boolean): unknown {
+  if (e instanceof KeychainError) {
+    return new CliError(`No credential store: ${e.message}`, {
+      exit: EXIT.unauthorized,
+      code: "cli.credential_store",
+      fix: keyWorks ? `${KEY_HINT}, or SNAPFZZ_TOKEN to a CLI token.` : "Set SNAPFZZ_TOKEN to a CLI token, or start a keyring (GNOME Keyring, KWallet) and run snapfzz auth login.",
+    });
+  }
+  if (keyWorks && e instanceof CliError && e.code === "cli.not_signed_in") {
+    return new CliError(e.message, { exit: EXIT.unauthorized, code: e.code, fix: `${KEY_HINT}, or run snapfzz auth login.` });
+  }
+  return e;
 }
 
 function parse(text: string): unknown {
