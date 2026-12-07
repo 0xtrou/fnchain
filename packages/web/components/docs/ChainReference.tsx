@@ -29,7 +29,7 @@ export function ChainReference({ chain }: { chain: string }) {
   return (
     <>
       <DocsHead eyebrow="API reference" title={title}>
-        {chain === "multi" ? "APIs that work across chains or need no chain." : `APIs for ${title}.`} {liveCount} live, {planned} planned.
+        {chain === "multi" ? "APIs that work across chains or need no chain." : `APIs for ${title}.`} {liveCount} live, {planned} coming soon.
       </DocsHead>
       {groups.map(({ g, apis }) => (
         <section key={g.id} className="stack" style={{ gap: 10 }}>
@@ -46,7 +46,7 @@ export function ChainReference({ chain }: { chain: string }) {
                 </span>
                 <span className="api-list-meta">
                   <span className="faint">{tierName(a.credit_tier)}</span>
-                  {live.has(a.id) ? <span className="badge ok">Live</span> : <span className="badge">Planned</span>}
+                  {live.has(a.id) ? <span className="badge ok">Live</span> : <span className="badge">Coming soon</span>}
                 </span>
               </li>
             ))}

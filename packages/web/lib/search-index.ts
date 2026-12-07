@@ -40,7 +40,7 @@ function apiDocs(): SearchDoc[] {
     });
     return {
       id: `api:${a.id}`,
-      section: `${chainName(a.chain)} API${isLiveId(a.id) ? "" : " · planned"}`,
+      section: `${chainName(a.chain)} API${isLiveId(a.id) ? "" : " · coming soon"}`,
       title: a.id,
       href: `/docs/api/${a.id}`,
       summary: a.name,

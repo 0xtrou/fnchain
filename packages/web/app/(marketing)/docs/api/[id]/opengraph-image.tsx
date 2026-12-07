@@ -15,7 +15,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const { id } = await params;
   const api = apiById(id);
   return renderOg({
-    eyebrow: isLiveId(id) ? "API reference · Live" : "API reference · Planned",
+    eyebrow: isLiveId(id) ? "API reference · Live" : "API reference · Coming soon",
     title: id,
     monoTitle: true,
     subtitle: api?.endpoint,

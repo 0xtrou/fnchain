@@ -9,8 +9,8 @@ export default function Image() {
   const s = catalogStats();
   return renderOg({
     eyebrow: "API catalog",
-    title: "Every API, live or planned",
-    subtitle: `${s.live} live and ${s.planned} planned, with the chain, tier and price of each.`,
+    title: "Every API, live or coming soon",
+    subtitle: `${s.live} live and ${s.planned} coming soon, with the chain, tier and price of each.`,
     meta: "snapfzz.com/catalog",
   });
 }
