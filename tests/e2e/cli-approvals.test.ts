@@ -5,6 +5,8 @@
 //   bun run dev:stack --detach && bun run test:e2e
 import { createHash, randomBytes } from 'node:crypto';
 import { describe, expect, test } from 'bun:test';
+/** The sign-in burst limit is per address (ADR-033): each test account signs in from its own. */
+const rip = () => `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
 
 const PORTS = { identity: 8788, billing: 8789, usage: 8790, feedback: 8791 } as const;
 type Name = keyof typeof PORTS;
@@ -55,10 +57,10 @@ const b64url = (b: Buffer) => b.toString('base64url');
 async function signIn(): Promise<string> {
   const email = `cli-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   const browser = b64url(randomBytes(32));
-  const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
+  const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   expect(link.status).toBe(200);
   const token = new URL(link.json.dev_link).searchParams.get('token');
-  const v = await http('identity', '/v1/auth/verify', { body: { token, browser } });
+  const v = await http('identity', '/v1/auth/verify', { body: { token, browser }, headers: { 'CF-Connecting-IP': rip() } });
   expect(v.status).toBe(200);
   return v.json.session_token as string;
 }

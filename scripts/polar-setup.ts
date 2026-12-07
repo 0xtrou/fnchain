@@ -386,6 +386,20 @@ else {
   log('set logo');
 }
 
+/**
+ * A plan change is a new checkout for the new plan; billing cancels the old subscription when the new
+ * one is paid (`superseded_subscription`). Polar refuses that checkout ("You already have an active
+ * subscription") unless the organization allows more than one subscription per customer. Found by the
+ * payment e2e round on the sandbox; the production organization had it off too.
+ */
+const orgSettings = (await polar<{ subscription_settings: { allow_multiple_subscriptions: boolean } }>('GET', `/organizations/${org[0].id}`)).subscription_settings;
+if (orgSettings.allow_multiple_subscriptions) log('ok multiple subscriptions allowed');
+else if (CHECK) log('would allow multiple subscriptions');
+else {
+  await polar('PATCH', `/organizations/${org[0].id}`, { subscription_settings: { ...orgSettings, allow_multiple_subscriptions: true } });
+  log('allowed multiple subscriptions');
+}
+
 const productIds = await syncProducts();
 await syncBenefits(productIds);
 const discountIds = await syncDiscounts(productIds);
