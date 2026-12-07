@@ -1,6 +1,6 @@
 # `multi.zk.prove`
 
-<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 ZK proving. Runs in the CLI, free.
 

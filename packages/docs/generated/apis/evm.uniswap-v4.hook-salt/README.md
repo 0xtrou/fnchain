@@ -1,6 +1,6 @@
 # `evm.uniswap-v4.hook-salt`
 
-<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Find a CREATE2 salt for a Uniswap v4 hook.
 
