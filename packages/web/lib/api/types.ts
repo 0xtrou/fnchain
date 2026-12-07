@@ -325,7 +325,7 @@ type Session = { session_token: string; expires_at: string; account: Account };
 /** Everything the web app calls. The real client and the mock both implement this. */
 export interface Backend {
   // auth Worker
-  magicLink(input: { email: string; next?: string; browser: string }): Promise<{ sent: boolean; dev_link?: string }>;
+  magicLink(input: { email: string; next?: string; browser: string; turnstile?: string }): Promise<{ sent: boolean; dev_link?: string }>;
   verify(input: { token: string; browser?: string }): Promise<{ session_token: string; expires_at: string; account: Account; new_account: boolean }>;
   logout(token: string): Promise<void>;
   providers(): Promise<{ providers: Record<SocialProvider, boolean> }>;

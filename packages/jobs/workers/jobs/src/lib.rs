@@ -175,6 +175,10 @@ async fn upload(req: &mut Request, env: &Env) -> Result<Response, ApiError> {
     if declared > flow::MAX_UPLOAD_BYTES {
         return Err(ApiError::of(&errors::UPLOAD_TOO_LARGE));
     }
+    let held = store::held_upload_bytes(&store::db(env)?, &account, &mode, edge::now_ms()).await?;
+    if !flow::upload_room(held, declared) {
+        return Err(ApiError::of(&errors::UPLOAD_QUOTA).with("retry_after_s", 3600));
+    }
     let id = run::new_id("upl")?;
     let key = flow::upload_key(&account, &id);
     let bucket = env

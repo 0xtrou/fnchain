@@ -46,7 +46,8 @@
         "OAUTH_ISSUER": "https://auth.snapfzz.com",
         "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
         "EMAIL_API_URL": "https://api.resend.com/emails",
-        "EMAIL_FROM": "Snapfzz <no-reply@updates.snapfzz.com>"
+        "EMAIL_FROM": "Snapfzz <no-reply@updates.snapfzz.com>",
+        "TURNSTILE_HOSTNAMES": "snapfzz.com,www.snapfzz.com,platform.snapfzz.com"
       },
       "secrets": [
         "INTERNAL_SECRET",
@@ -64,7 +65,8 @@
         "APPLE_KEY_ID",
         "APPLE_PRIVATE_KEY",
         "X_CLIENT_ID",
-        "X_CLIENT_SECRET"
+        "X_CLIENT_SECRET",
+        "TURNSTILE_SECRET_KEY"
       ]
     },
     {
@@ -307,7 +309,8 @@
       "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
       "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
       "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com",
-      "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com"
+      "SNAPFZZ_STATUS_ORIGIN": "https://status.snapfzz.com",
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGg9JQwMSB6voHy_"
     },
     "secrets": [
       "SECURITY_INGEST_SECRET",

@@ -86,6 +86,16 @@ impl Request {
             .map(|(_, v)| v.clone())
     }
 
+    /// Whether the request carries an internal signature header with a fresh timestamp. This is
+    /// not the signature check (the signature covers the body, which is read after this): it only
+    /// lets the host refuse a request with no usable header before it spends a thread reading
+    /// a body for it.
+    pub fn has_fresh_header(&self) -> bool {
+        self.header(internal::HEADER)
+            .and_then(|h| h.split_once('.').and_then(|(ts, _)| ts.parse::<i64>().ok()))
+            .is_some_and(|ts| (native::now_ms() - ts).abs() <= internal::MAX_SKEW_MS)
+    }
+
     /// Whether `signed_body` carries a valid internal signature for this request.
     pub fn signed(&self, secret: &str, signed_body: &[u8]) -> bool {
         self.header(internal::HEADER).is_some_and(|sig| {

@@ -1,0 +1,9 @@
+# Generated files are compared byte for byte (docs:check, cli docs --check); keep LF on every OS.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.mp4 binary
+*.wasm binary
+*.ttf binary
+*.woff2 binary

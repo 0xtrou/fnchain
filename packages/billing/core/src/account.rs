@@ -82,6 +82,16 @@ pub struct Reservation {
     pub expires_at: i64,
 }
 
+impl Reservation {
+    /// Hold the credits `hold_ms` from `now` (within the same bounds as a new hold). A hold is
+    /// only ever made longer: a job that starts a long run first makes sure its credits are
+    /// still held, so a queue that waited past the first hold never runs for free.
+    pub fn extend(&mut self, now: i64, hold_ms: i64) {
+        let until = now + hold_ms.clamp(RESERVATION_TTL_MS, MAX_HOLD_MS);
+        self.expires_at = self.expires_at.max(until);
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ReserveError {
     ForbiddenTier {
@@ -397,6 +407,22 @@ mod tests {
             hold_ms: None,
             no_free: false,
         }
+    }
+
+    #[test]
+    fn an_extended_hold_only_grows_and_stays_within_the_cap() {
+        let p = Pricing::get();
+        let mut a = pro(p, &[]);
+        let mut r = a
+            .reserve(p, "light", &req("req_h", "evm.abi.encode", 5), 0)
+            .unwrap();
+        assert_eq!(r.expires_at, RESERVATION_TTL_MS);
+        r.extend(1_000, 30 * 60_000);
+        assert_eq!(r.expires_at, 1_000 + 30 * 60_000);
+        r.extend(2_000, RESERVATION_TTL_MS);
+        assert_eq!(r.expires_at, 1_000 + 30 * 60_000, "never shorter");
+        r.extend(0, i64::MAX);
+        assert_eq!(r.expires_at, MAX_HOLD_MS, "capped");
     }
 
     #[test]

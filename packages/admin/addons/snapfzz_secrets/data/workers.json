@@ -26,6 +26,7 @@
         "EMAIL_API_KEY",
         "GOOGLE_CLIENT_ID",
         "GOOGLE_CLIENT_SECRET",
+        "TURNSTILE_SECRET_KEY",
         "X_CLIENT_ID",
         "X_CLIENT_SECRET"
       ]

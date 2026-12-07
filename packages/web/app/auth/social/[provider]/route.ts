@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { origin } from "@/lib/env";
 import { LINK_BROWSER_COOKIE, linkBrowserCookie, newLinkBrowser } from "@/lib/api/session";
 import { safeNext } from "@/lib/safe-next";
+import { turnstileToken } from "@/lib/turnstile";
 
 const PROVIDERS = new Set(["google", "apple", "x"]);
 
@@ -14,17 +15,34 @@ async function sha256Hex(s: string): Promise<string> {
 /**
  * Starts social sign-in from this browser (DEC-049): keeps the sign-in binding in its cookie
  * and hands only the binding's hash to the auth Worker, so the one-time link the provider's
- * answer produces works only here.
+ * answer produces works only here. The Turnstile token (single use) goes along; the Worker
+ * checks it before it stores anything.
  */
-export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
-  const { provider } = await params;
-  if (!PROVIDERS.has(provider)) return NextResponse.redirect(new URL("/signin", req.url));
-  const next = safeNext(req.nextUrl.searchParams.get("next"));
+async function start(req: NextRequest, provider: string, next: string, turnstile: string | undefined) {
+  if (!PROVIDERS.has(provider)) return NextResponse.redirect(new URL("/signin", req.url), 303);
   const browser = req.cookies.get(LINK_BROWSER_COOKIE)?.value ?? newLinkBrowser();
-  const start = new URL(`${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${provider}/start`);
-  start.searchParams.set("next", next);
-  start.searchParams.set("browser", await sha256Hex(browser));
-  const out = NextResponse.redirect(start);
+  const go = new URL(`${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${provider}/start`);
+  go.searchParams.set("next", next);
+  go.searchParams.set("browser", await sha256Hex(browser));
+  if (turnstile) go.searchParams.set("turnstile", turnstile);
+  const out = NextResponse.redirect(go, 303);
   out.cookies.set(linkBrowserCookie(browser));
   return out;
+}
+
+/** The sign-in page's buttons: a form POST with the Turnstile token. */
+export async function POST(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
+  const { provider } = await params;
+  // Only our own pages may start a sign-in this way.
+  const from = req.headers.get("origin");
+  if (from && new URL(from).host !== req.headers.get("host")) return new NextResponse("Forbidden", { status: 403 });
+  const form = await req.formData().catch(() => null);
+  const next = safeNext(String(form?.get("next") ?? req.nextUrl.searchParams.get("next") ?? ""));
+  return start(req, provider, next, form ? turnstileToken(form) : undefined);
+}
+
+/** A plain link carries no token, so the Worker sends it back to the sign-in page with a message. */
+export async function GET(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
+  const { provider } = await params;
+  return start(req, provider, safeNext(req.nextUrl.searchParams.get("next")), undefined);
 }

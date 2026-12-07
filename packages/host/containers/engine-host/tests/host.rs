@@ -382,6 +382,48 @@ fn a_job_run_needs_the_signature_and_a_whole_body() {
 }
 
 #[test]
+fn a_signed_route_without_a_fresh_header_is_refused_before_the_body_is_read() {
+    for path in ["/internal/call", JOB_RUN_PATH, "/internal/jobs/validate"] {
+        // No header, a stale one and one that is not a timestamp.
+        let stale = format!("{}.{}", now_ms() - 3_600_000, "00");
+        for headers in [
+            vec![],
+            vec![(internal::HEADER, stale)],
+            vec![(internal::HEADER, "x.y".to_string())],
+        ] {
+            let a = send(path, &headers, vec![b'{'; 2048]);
+            assert_eq!(a.status, 403, "{path}");
+            assert_eq!(json_of(&a)["error"]["code"], "internal_only");
+        }
+    }
+}
+
+#[test]
+fn upload_sizes_that_overflow_or_pass_the_cap_are_refused_before_any_allocation() {
+    for sizes in [vec![u64::MAX, 2], vec![40 << 20, 40 << 20], vec![u64::MAX]] {
+        let head = RunHead {
+            api_id: "evm.merkle.distribution".into(),
+            api_version: 1,
+            request_id: "req_big".into(),
+            input: json!({ "upload_id": "upl_x" }),
+            uploads: sizes
+                .iter()
+                .enumerate()
+                .map(|(i, bytes)| UploadRef {
+                    id: format!("upl_{i}"),
+                    bytes: *bytes,
+                })
+                .collect(),
+        };
+        let body = encode_head(&head).unwrap();
+        let sig = internal::sign(SECRET, now_ms(), "POST", JOB_RUN_PATH, "", &body[4..]);
+        let a = send(JOB_RUN_PATH, &[(internal::HEADER, sig)], body);
+        assert_eq!(a.status, 413, "{sizes:?}");
+        assert_eq!(json_of(&a)["error"]["code"], "jobs.upload_too_large");
+    }
+}
+
+#[test]
 fn a_big_job_streams_its_result_in_pieces() {
     // 20,000 recipients: the CSV upload is about 1 MB and the result file several MB.
     let mut csv = String::from("address,amount\n");

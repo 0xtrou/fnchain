@@ -36,10 +36,38 @@ pub fn wanted(id: &str, major: u32) -> bool {
     Catalog::get().host_of(id, major) == Some(Host::Vps)
 }
 
+/// The authority of an origin: what sits between the scheme and the first `/`, `?` or `#`.
+fn authority(rest: &str) -> &str {
+    rest.split(['/', '?', '#']).next().unwrap_or("")
+}
+
+/// Whether an `http://` authority is a loopback address (a port may follow). A host that only
+/// starts with one (`127.0.0.1.evil.com`) is not.
+fn loopback(authority: &str) -> bool {
+    ["127.0.0.1", "localhost", "[::1]"].iter().any(|h| {
+        authority
+            .strip_prefix(h)
+            .is_some_and(|tail| tail.is_empty() || tail.strip_prefix(':').is_some_and(port))
+    })
+}
+
+fn port(p: &str) -> bool {
+    !p.is_empty() && p.len() <= 5 && p.bytes().all(|b| b.is_ascii_digit())
+}
+
 /// `Ok` when the origin is safe to send a secret to: https, or a loopback address for local runs.
+/// An authority with credentials (`user@host`) is refused, as is a host that merely starts like
+/// a loopback address.
 pub fn check_origin(origin: &str) -> Result<(), ApiError> {
-    let local = origin.starts_with("http://127.0.0.1") || origin.starts_with("http://localhost");
-    if origin.starts_with("https://") || local {
+    let safe = if let Some(rest) = origin.strip_prefix("https://") {
+        let a = authority(rest);
+        !a.is_empty() && !a.contains('@') && !a.contains('\\')
+    } else if let Some(rest) = origin.strip_prefix("http://") {
+        loopback(authority(rest))
+    } else {
+        false
+    };
+    if safe {
         Ok(())
     } else {
         Err(ApiError::internal(format!(
@@ -206,6 +234,24 @@ mod tests {
         assert!(check_origin("https://containers.snapfzz.com/engine").is_ok());
         assert!(check_origin("http://127.0.0.1:8082").is_ok());
         assert!(check_origin("http://containers.snapfzz.com").is_err());
+        assert!(check_origin("http://localhost:8082/engine").is_ok());
+    }
+
+    #[test]
+    fn a_host_that_only_starts_like_loopback_or_hides_behind_credentials_is_refused() {
+        for bad in [
+            "http://127.0.0.1.evil.com",
+            "http://127.0.0.1.evil.com:80/engine",
+            "http://localhost.evil.com",
+            "http://127.0.0.1@evil.com",
+            "http://127.0.0.1:80@evil.com",
+            "https://containers.snapfzz.com@evil.com",
+            "https://",
+            "ftp://containers.snapfzz.com",
+            "",
+        ] {
+            assert!(check_origin(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

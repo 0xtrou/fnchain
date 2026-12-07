@@ -244,6 +244,22 @@ pub fn may_revive(current_status: &str) -> bool {
     current_status != "canceled"
 }
 
+/// The Polar subscription a new subscription order leaves running. A person who buys another
+/// plan (or the same plan again after cancelling) gets a new Polar subscription; the old one
+/// would keep charging them with nothing in return, because its renewals no longer match the
+/// account's subscription. `None` when there is nothing to stop: no earlier subscription, the
+/// same one, or a provider other than Polar.
+pub fn superseded_subscription<'a>(
+    old: Option<&'a str>,
+    new: Option<&str>,
+    provider: &str,
+) -> Option<&'a str> {
+    match (old, new) {
+        (Some(o), Some(n)) if provider == "polar" && !o.is_empty() && o != n => Some(o),
+        _ => None,
+    }
+}
+
 /// Why a paid order is not granted.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Mismatch {
@@ -348,6 +364,23 @@ pub fn check_renewal(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_new_polar_subscription_supersedes_the_old_one() {
+        assert_eq!(
+            superseded_subscription(Some("sub_old"), Some("sub_new"), "polar"),
+            Some("sub_old")
+        );
+        for (old, new, provider) in [
+            (None, Some("sub_new"), "polar"),
+            (Some("sub_old"), None, "polar"),
+            (Some("sub_a"), Some("sub_a"), "polar"),
+            (Some(""), Some("sub_new"), "polar"),
+            (Some("sub_old"), Some("sub_new"), "dev"),
+        ] {
+            assert_eq!(superseded_subscription(old, new, provider), None);
+        }
+    }
+
     use super::*;
     use serde_json::json;
 

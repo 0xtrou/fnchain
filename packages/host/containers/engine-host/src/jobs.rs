@@ -56,8 +56,12 @@ pub fn read_request(
         return Err(ApiError::of(&codes::INTERNAL_ONLY));
     }
     let head: RunHead = serde_json::from_slice(&head_bytes)?;
-    let total: u64 = head.uploads.iter().map(|u| u.bytes).sum();
-    if total > MAX_UPLOAD_BYTES {
+    // A sum that overflows is too large, not a small number.
+    let total = head
+        .uploads
+        .iter()
+        .try_fold(0u64, |sum, u| sum.checked_add(u.bytes));
+    if total.is_none_or(|t| t > MAX_UPLOAD_BYTES) {
         return Err(ApiError::of(&job_errors::UPLOAD_TOO_LARGE));
     }
     let mut uploads = BTreeMap::new();

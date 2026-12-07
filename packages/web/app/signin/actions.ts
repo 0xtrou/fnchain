@@ -6,6 +6,7 @@ import { LINK_BROWSER_COOKIE, linkBrowserCookie, newLinkBrowser, sessionCookie }
 import type { PasskeyAssertion, PasskeyLoginOptions } from "@/lib/api/types";
 import { isApiError } from "@/lib/api/errors";
 import { safeNext } from "@/lib/safe-next";
+import { turnstileToken } from "@/lib/turnstile";
 
 export type SignInState = { sent?: { email: string; devLink?: string }; error?: string };
 
@@ -17,7 +18,7 @@ export async function sendMagicLink(_prev: SignInState, form: FormData): Promise
     // Reuse this browser's binding, so an earlier link from the same browser still works.
     const jar = await cookies();
     const browser = jar.get(LINK_BROWSER_COOKIE)?.value ?? newLinkBrowser();
-    const res = await backend().magicLink({ email, next, browser });
+    const res = await backend().magicLink({ email, next, browser, turnstile: turnstileToken(form) });
     jar.set(linkBrowserCookie(browser));
     return { sent: { email, devLink: res.dev_link } };
   } catch (e) {

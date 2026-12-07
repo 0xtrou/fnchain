@@ -6,6 +6,7 @@ import { backend } from "@/lib/api";
 import { isMock } from "@/lib/env";
 import { AuthPage } from "@/components/AuthCard";
 import { safeNext } from "@/lib/safe-next";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export const metadata: Metadata = { title: "Sign in", robots: { index: false, follow: false } };
 
@@ -43,6 +44,8 @@ const SIGNIN_ERRORS: Record<string, string> = {
   unavailable: "That sign-in option is not available right now.",
   no_email: "The provider did not share a verified email address.",
   too_many: "Too many sign-in attempts. Try again in an hour.",
+  turnstile: "The security check failed. Complete it and try again.",
+  turnstile_retry: "The security check could not be verified. Try again in a moment.",
 };
 
 export default async function SignInPage({
@@ -55,7 +58,7 @@ export default async function SignInPage({
   const links = await socialLinks(next);
   return (
     <AuthPage>
-      <SignInForm next={next} links={links} initialError={sp.error ? SIGNIN_ERRORS[sp.error] : undefined} />
+      <SignInForm next={next} links={links} siteKey={turnstileSiteKey()} initialError={sp.error ? SIGNIN_ERRORS[sp.error] : undefined} />
       <p className="auth-legal">
         By continuing you agree to the <Link href="/legal/terms">Terms</Link> and <Link href="/legal/privacy">Privacy policy</Link>.
       </p>

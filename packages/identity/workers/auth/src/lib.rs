@@ -13,6 +13,7 @@ mod principal;
 mod signin;
 mod social;
 mod token;
+mod turnstile;
 
 use serde::Deserialize;
 use snapfzz_shared_core::{ApiError, codes};

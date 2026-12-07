@@ -62,7 +62,7 @@ type Account = { session: string; liveKey: string };
 async function account(plan: 'pro' | 'max'): Promise<Account> {
   const email = `jobs-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
   const browser = randomBytes(32).toString('hex');
-  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser } });
+  const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
   const verify = await http(url('identity'), '/v1/auth/verify', { body: { token, browser } });
   const session = verify.json.session_token as string;

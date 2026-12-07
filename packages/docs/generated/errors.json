@@ -661,6 +661,30 @@
       "type": "forbidden"
     },
     {
+      "code": "identity.turnstile_failed",
+      "description": "Starting a sign-in needs a Cloudflare Turnstile check. The token was missing, expired (tokens last 5 minutes), already used, issued for another site or action, or rejected by Cloudflare. A token works once.",
+      "docs": "https://snapfzz.com/docs/errors/identity.turnstile_failed",
+      "fix": "Reload the page, complete the security check and send the form again.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.0",
+      "status": 400,
+      "title": "Security check failed",
+      "type": "invalid_input"
+    },
+    {
+      "code": "identity.turnstile_unavailable",
+      "description": "Cloudflare did not answer the check in time or answered with an error. The request is refused, never let through.",
+      "docs": "https://snapfzz.com/docs/errors/identity.turnstile_unavailable",
+      "fix": "Try again in a moment with a fresh check.",
+      "owner": "identity",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 503,
+      "title": "Security check could not be verified",
+      "type": "upstream_unavailable"
+    },
+    {
       "code": "billing.unknown_plan",
       "description": "The plan id is not one of lite, pro or max.",
       "docs": "https://snapfzz.com/docs/errors/billing.unknown_plan",
@@ -1945,6 +1969,18 @@
       "type": "invalid_input"
     },
     {
+      "code": "jobs.upload_quota",
+      "description": "An account can hold at most 512 MB of uploads that have not expired. Uploads are kept for 24 hours and are free, so the total is capped.",
+      "docs": "https://snapfzz.com/docs/errors/jobs.upload_quota",
+      "fix": "Wait for older uploads to expire, or start the jobs that use them and upload the next files later.",
+      "owner": "jobs",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Too many uploaded bytes are waiting",
+      "type": "rate_limited"
+    },
+    {
       "code": "jobs.upload_length_required",
       "description": "An upload must declare its size, so that it can be refused before it is read.",
       "docs": "https://snapfzz.com/docs/errors/jobs.upload_length_required",
@@ -2002,6 +2038,18 @@
       "since": "0.1.0",
       "status": 500,
       "title": "The job did not finish after 3 attempts",
+      "type": "job_failed"
+    },
+    {
+      "code": "jobs.hold_expired",
+      "description": "The job stayed in the queue longer than its credits could be held (2 hours), so they were released and the job did not run. It cost no credits.",
+      "docs": "https://snapfzz.com/docs/errors/jobs.hold_expired",
+      "fix": "Run the job again.",
+      "owner": "jobs",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 500,
+      "title": "The job waited too long",
       "type": "job_failed"
     },
     {

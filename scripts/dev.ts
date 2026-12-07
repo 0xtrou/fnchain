@@ -93,7 +93,14 @@ function polarSandboxVars(): Record<string, string> {
 
 function writeDevVars(dir: string, secrets: Record<string, string>, extra: Record<string, string> = {}): void {
   // Dev mode is explicit and lives only in .dev.vars, which is never deployed.
-  const vars: Record<string, string> = { ...secrets, ...extra, ENVIRONMENT: 'dev', DEV_MODE: '1' };
+  // Turnstile: Cloudflare's always-pass test secret. Its replies carry hostname example.com and no
+  // action, so the hostname list adds example.com and the action check is off (empty).
+  const turnstile = {
+    TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+    TURNSTILE_HOSTNAMES: 'localhost,127.0.0.1,example.com',
+    TURNSTILE_ACTION: '',
+  };
+  const vars: Record<string, string> = { ...turnstile, ...secrets, ...extra, ENVIRONMENT: 'dev', DEV_MODE: '1' };
   const example = join(ROOT, dir, '.dev.vars.example');
   if (existsSync(example)) {
     for (const line of readFileSync(example, 'utf8').split('\n')) {
