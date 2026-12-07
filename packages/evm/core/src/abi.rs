@@ -380,9 +380,9 @@ pub fn contract_function(c: &Contract, signature: &str) -> ApiResult<Function> {
         p.internal_type = None;
         p.components.iter_mut().for_each(plain);
     }
-    let f = c.function(signature).ok_or_else(|| {
-        ApiError::internal(format!("{} has no function {signature}.", c.id))
-    })?;
+    let f = c
+        .function(signature)
+        .ok_or_else(|| ApiError::internal(format!("{} has no function {signature}.", c.id)))?;
     let mut f: Function = serde_json::from_str(f.json)
         .map_err(|e| ApiError::internal(format!("{} {signature}: {e}", c.id)))?;
     f.inputs.iter_mut().for_each(plain);

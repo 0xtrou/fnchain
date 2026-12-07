@@ -50,7 +50,10 @@ fn addresses_match_the_old_constants() {
 fn selectors_match_the_old_signatures() {
     for (c, sig) in [
         (&MULTICALL3, "aggregate3((address,bool,bytes)[])"),
-        (&MULTICALL3, "aggregate3Value((address,bool,uint256,bytes)[])"),
+        (
+            &MULTICALL3,
+            "aggregate3Value((address,bool,uint256,bytes)[])",
+        ),
         (&SAFE_MULTISEND, "multiSend(bytes)"),
         (&ENTRYPOINT_V0_6, "getNonce(address,uint192)"),
         (&ENTRYPOINT_V0_7, "getNonce(address,uint192)"),
@@ -82,12 +85,23 @@ fn selectors_match_the_old_signatures() {
 fn every_selector_and_topic_is_the_hash_of_its_signature() {
     for c in ALL {
         for f in c.functions {
-            assert_eq!(f.selector, selector(f.signature), "{} {}", c.id, f.signature);
+            assert_eq!(
+                f.selector,
+                selector(f.signature),
+                "{} {}",
+                c.id,
+                f.signature
+            );
             let parsed: alloy_json_abi::Function = serde_json::from_str(f.json).expect("fragment");
             assert_eq!(parsed.signature(), f.signature);
         }
         for e in c.events {
-            assert_eq!(e.topic, keccak256(e.signature.as_bytes()).0, "{}", e.signature);
+            assert_eq!(
+                e.topic,
+                keccak256(e.signature.as_bytes()).0,
+                "{}",
+                e.signature
+            );
         }
         for e in c.errors {
             assert_eq!(e.selector, selector(e.signature), "{}", e.signature);
@@ -178,7 +192,10 @@ fn known_signatures_keep_their_order_and_count() {
     assert_eq!(KNOWN_EVENTS.len(), 18);
     assert_eq!(KNOWN_FUNCTIONS[0].signature, "name()");
     assert_eq!(KNOWN_FUNCTIONS[52].signature, "withdraw(uint256)");
-    assert_eq!(KNOWN_EVENTS[0].signature, "Transfer(address,address,uint256)");
+    assert_eq!(
+        KNOWN_EVENTS[0].signature,
+        "Transfer(address,address,uint256)"
+    );
     assert_eq!(
         KNOWN_EVENTS[17].signature,
         "Withdraw(address,address,address,uint256,uint256)"

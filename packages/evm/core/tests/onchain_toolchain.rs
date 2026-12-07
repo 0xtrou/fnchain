@@ -35,7 +35,9 @@ fn repo() -> PathBuf {
 }
 
 fn contract(name: &str) -> String {
-    let p = repo().join("packages/contracts/evm/fixtures/contracts").join(name);
+    let p = repo()
+        .join("packages/contracts/evm/fixtures/contracts")
+        .join(name);
     std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
