@@ -175,11 +175,11 @@ pub mod codes {
         MISSING_KEY = "missing_key", Unauthorized, retryable: false, since: "0.1.0",
             title: "No API key was sent",
             description: "The request has no `Authorization: Bearer` header.",
-            fix: "Create a key in the dashboard and send it as `Authorization: Bearer snapfzz_live_...`.";
+            fix: "Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.";
         INVALID_KEY = "invalid_key", Unauthorized, retryable: false, since: "0.1.0",
             title: "API key is not valid",
             description: "The key is malformed, unknown, revoked or rolled.",
-            fix: "Check the key, or create a new one in the dashboard.";
+            fix: "Check the key, or create a new one at https://platform.snapfzz.com/app/keys.";
         INVALID_SESSION = "invalid_session", Unauthorized, retryable: false, since: "0.1.0",
             title: "Session is not valid",
             description: "The dashboard session is missing, expired or signed out.",
@@ -211,7 +211,7 @@ pub mod codes {
         ROUTE_NOT_FOUND = "route_not_found", NotFound, retryable: false, since: "0.1.0",
             title: "No API at this path",
             description: "The method and path do not match any API in the catalog.",
-            fix: "Search the catalog (GET /v1/search) or check the path in the API reference.";
+            fix: "Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key needed), or check the path at https://snapfzz.com/docs/api.";
         API_NOT_AVAILABLE = "api_not_available", NotFound, retryable: false, since: "0.1.0",
             title: "API is listed but not live yet",
             description: "The API is in the catalog but its implementation has not shipped.",
