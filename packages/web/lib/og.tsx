@@ -1,56 +1,43 @@
-// Open Graph and Twitter images, drawn with next/og (ImageResponse). 1200x630, Geist from the geist package,
-// the Snapfzz mark from the design system. The route files next to each page call renderOg at build time,
-// so a request never draws an image.
+// Share images (Open Graph and Twitter), drawn with next/og (ImageResponse). 1200x630, Geist from the geist package,
+// the Snapfzz mark from the design system. Only scripts/build-og.ts calls renderOg, at build time, and writes PNGs to
+// public/og: a Worker never draws an image (MEM-058). lib/seo/og-images.ts lists the images and their URLs.
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
 
-const FONTS = ["Geist-Regular.ttf", "Geist-Medium.ttf", "Geist-SemiBold.ttf", "GeistMono-Medium.ttf"] as const;
-const MARK = "snapfzz-api.svg";
+const web = path.join(import.meta.dirname, "..");
+const FONTS = path.join(web, "node_modules/geist/dist/fonts");
+const FILES = {
+  regular: path.join(FONTS, "geist-sans/Geist-Regular.ttf"),
+  medium: path.join(FONTS, "geist-sans/Geist-Medium.ttf"),
+  semibold: path.join(FONTS, "geist-sans/Geist-SemiBold.ttf"),
+  mono: path.join(FONTS, "geist-mono/GeistMono-Medium.ttf"),
+  mark: path.join(web, "../design-system/brand/snapfzz-api.svg"),
+};
 
 export type Assets = { regular: ArrayBuffer; medium: ArrayBuffer; semibold: ArrayBuffer; mono: ArrayBuffer; markUri: string };
 let assets: Promise<Assets> | null = null;
 
-/** The build and `next dev` read public/brand (filled by scripts/sync-brand.ts) from disk. */
-async function fromDisk(file: string): Promise<ArrayBuffer> {
-  const dir = path.join(process.cwd(), "public/brand");
-  const buf = await readFile(path.join(dir, file === MARK ? MARK : `og/${file}`));
+async function read(file: string): Promise<ArrayBuffer> {
+  const buf = await readFile(file);
   return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer;
 }
 
-/** On the Worker there is no disk: the same files come from the static assets binding. */
-async function fromAssets(file: string): Promise<ArrayBuffer> {
-  const { env } = await getCloudflareContext({ async: true });
-  const res = await env.ASSETS.fetch(new URL(`/brand/${file === MARK ? MARK : `og/${file}`}`, "https://assets.local"));
-  if (!res.ok) throw new Error(`og asset ${file}: ${res.status}`);
-  return res.arrayBuffer();
-}
-
-async function read(file: string): Promise<ArrayBuffer> {
-  try {
-    return await fromDisk(file);
-  } catch {
-    return fromAssets(file);
-  }
-}
-
-/**
- * Fonts and the mark, read on the first render. Never at import: a page's metadata imports the image
- * route for its size and alt.
- */
+/** Fonts and the mark, read from disk once per build. */
 export function loadAssets(): Promise<Assets> {
-  const loaded = assets ?? Promise.all([read(FONTS[0]), read(FONTS[1]), read(FONTS[2]), read(FONTS[3]), read(MARK)]).then(
-    ([regular, medium, semibold, mono, mark]) => ({
-      regular,
-      medium,
-      semibold,
-      mono,
-      markUri: `data:image/svg+xml;base64,${Buffer.from(mark).toString("base64")}`,
-    }),
-  );
+  const loaded =
+    assets ??
+    Promise.all([read(FILES.regular), read(FILES.medium), read(FILES.semibold), read(FILES.mono), read(FILES.mark)]).then(
+      ([regular, medium, semibold, mono, mark]) => ({
+        regular,
+        medium,
+        semibold,
+        mono,
+        markUri: `data:image/svg+xml;base64,${Buffer.from(mark).toString("base64")}`,
+      }),
+    );
   assets = loaded;
   return loaded;
 }

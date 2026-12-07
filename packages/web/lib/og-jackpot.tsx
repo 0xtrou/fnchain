@@ -13,8 +13,6 @@ export function jackpotLadder(): { credits: number; label: string; color: string
     .map((p) => ({ credits: p.credits, label: formatNumber(p.credits), color: color(p.rarity), rarity: p.rarity }));
 }
 
-export const JACKPOT_ALT = "Snapfzz free jackpot: every spin wins free credits";
-
 export async function renderJackpotOg(): Promise<ImageResponse> {
   const { regular, medium, semibold, mono, markUri } = await loadAssets();
   const ladder = jackpotLadder();

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PLATFORM_URL, SITE_URL, TWITTER_SITE } from "../site";
+import { ogImageMeta } from "./og-images";
 
 export const SITE_NAME = "Snapfzz";
 export const SITE_DESCRIPTION =
@@ -29,7 +30,7 @@ type PageMeta = {
   noindex?: boolean;
   /** Use the title as is, without the site name. */
   absoluteTitle?: boolean;
-  /** A static image for the Open Graph and Twitter cards, in place of an opengraph-image file. */
+  /** A static image of the page's own (a blog post's cover), in place of its card under /og (lib/seo/og-images.ts). */
   image?: { path: string; width: number; height: number; alt: string };
 };
 
@@ -49,13 +50,16 @@ export function privateMetadata(title: string, template?: string): Metadata {
 }
 
 /**
- * Title, description, canonical URL, Open Graph and Twitter card for one page. The images come from the
- * opengraph-image and twitter-image files next to the page, or from the nearest parent segment, or from `image`.
+ * Title, description, canonical URL, Open Graph and Twitter card for one page. The image is `image` when given,
+ * else the page's static card under /og, drawn at build time (lib/seo/og-images.ts): never drawn on request.
  */
 export function pageMetadata(m: PageMeta): Metadata {
   const origin = m.host === "platform" ? PLATFORM_URL : SITE_URL;
   const url = absoluteUrl(m.path, origin);
   const fullTitle = m.absoluteTitle ? m.title : `${m.title}${TITLE_SUFFIX}`;
+  const img = m.image
+    ? { url: absoluteUrl(m.image.path), width: m.image.width, height: m.image.height, alt: m.image.alt }
+    : ogImageMeta(m.path);
   return {
     title: m.absoluteTitle ? { absolute: m.title } : m.title,
     description: m.description,
@@ -70,11 +74,11 @@ export function pageMetadata(m: PageMeta): Metadata {
       url,
       title: fullTitle,
       description: m.description,
-      ...(m.image ? { images: [{ url: absoluteUrl(m.image.path), width: m.image.width, height: m.image.height, alt: m.image.alt }] } : {}),
+      images: [img],
       ...(m.type === "article"
         ? { publishedTime: m.publishedTime, modifiedTime: m.modifiedTime ?? m.publishedTime, section: m.section, tags: m.tags, authors: [SITE_NAME] }
         : {}),
     },
-    twitter: { card: "summary_large_image", site: TWITTER_SITE, title: fullTitle, description: m.description, ...(m.image ? { images: [{ url: absoluteUrl(m.image.path), alt: m.image.alt }] } : {}) },
+    twitter: { card: "summary_large_image", site: TWITTER_SITE, title: fullTitle, description: m.description, images: [{ url: img.url, alt: img.alt }] },
   };
 }

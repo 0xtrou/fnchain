@@ -45,7 +45,7 @@ describe("signatures", () => {
     "/", "/catalog", "/pricing", "/status", "/docs", "/docs/api", "/docs/errors", "/docs/errors/security.banned", "/blog", "/blog/key-visual",
     "/legal/terms", "/app", "/app/keys", "/app/logs/req_01", "/app/feedback?t=fbk_1", "/account/security", "/signin?next=%2Fapp",
     "/auth/callback?token=x", "/auth/social/google", "/oauth/authorize?client_id=x", "/pay/abc.def", "/mock/checkout/ord_1",
-    "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/favicon.ico", "/brand/snapfzz-api.svg", "/opengraph-image", "/environment",
+    "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/favicon.ico", "/brand/snapfzz-api.svg", "/og/home.png", "/environment",
   ];
   test.each(clean)("%s is clean", (path) => expect(id(path)).toBeNull());
   test("every API docs page is clean", () => {

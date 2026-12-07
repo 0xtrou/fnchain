@@ -1,8 +1,7 @@
-// Every marketing route has a share card: an opengraph-image next to its page (drawn by lib/og.tsx), or, for blog
-// posts, a static 1200x630 JPG named in the post's metadata. The cards say what the pages say, with numbers from the
-// catalog and the pricing config.
+// What the share cards say: the numbers come from the catalog and the pricing config, so a card never differs from
+// its page. tests/seo-og-static.test.ts checks that every page names a static PNG and that the build writes it.
 import { describe, expect, test } from "bun:test";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { catalog, jackpot, plans } from "../lib/config";
 import { errorDocs } from "../lib/errors-docs";
@@ -10,49 +9,6 @@ import { catalogStats } from "../lib/catalog-stats";
 import { jackpotLadder } from "../lib/og-jackpot";
 import { PAGE_UPDATED, PLATFORM_PATHS } from "../lib/seo/dates";
 import { apiCard, chainCard, errorCard, legalCard, ogCard } from "../lib/seo/og-cards";
-
-const marketing = path.join(import.meta.dir, "../app/(marketing)");
-
-function pagesUnder(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    const p = path.join(dir, e.name);
-    if (e.isDirectory()) return pagesUnder(p);
-    return e.name === "page.tsx" ? [dir] : [];
-  });
-}
-
-describe("every marketing route has a share card", () => {
-  const routes = pagesUnder(marketing).map((d) => path.relative(marketing, d) || ".");
-
-  test("finds the routes", () => {
-    expect(routes.length).toBeGreaterThanOrEqual(15);
-  });
-
-  for (const route of routes) {
-    const dir = path.join(marketing, route);
-    const isPost = route === "blog/[slug]";
-    test(`${route}: opengraph-image${isPost ? " or a static social image" : ""}`, () => {
-      if (isPost) {
-        // Posts keep their own 1200x630 JPGs (public/blog/covers/<slug>-social.jpg): the page passes them as `image`.
-        const src = readFileSync(path.join(dir, "page.tsx"), "utf8");
-        expect(src).toContain("socialSrc(");
-        expect(src).toContain("SOCIAL_WIDTH");
-        return;
-      }
-      const file = path.join(dir, "opengraph-image.tsx");
-      expect(existsSync(file)).toBe(true);
-      const src = readFileSync(file, "utf8");
-      expect(src).toContain("export const size = { width: 1200, height: 630 }");
-      expect(src).toContain('export const contentType = "image/png"');
-      expect(src).toMatch(/export const alt = /);
-      expect(src).toMatch(/renderOg\(|renderJackpotOg\(/);
-    });
-  }
-
-  test("the home page also has a twitter image", () => {
-    expect(existsSync(path.join(marketing, "twitter-image.tsx"))).toBe(true);
-  });
-});
 
 describe("cards", () => {
   test("every dated page has one, with an eyebrow, a title and a subtitle (the jackpot has its own)", () => {
