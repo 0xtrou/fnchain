@@ -37,7 +37,7 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`billing orders`](#snapfzz-billing-orders) | Plan and top-up orders. |
 | [`billing invoices`](#snapfzz-billing-invoices) | Invoices, newest first. |
 | [`billing quote`](#snapfzz-billing-quote) | Price a plan for this account, with any promotion. |
-| [`billing plan`](#snapfzz-billing-plan) | Change plan: approve on the website, then pay on the checkout page. |
+| [`billing plan`](#snapfzz-billing-plan) | Choose or change plan: approve on the website. A first plan is paid on the checkout page. |
 | [`billing topup`](#snapfzz-billing-topup) | Buy credits: approve on the website, then pay on the checkout page. |
 | [`billing cancel`](#snapfzz-billing-cancel) | Cancel the plan at the end of the period. Needs approval. |
 | [`perks list`](#snapfzz-perks-list) | Perks you picked and the ones you can pick. |
@@ -549,7 +549,7 @@ Usage: `snapfzz billing quote <plan> [flags]`
 
 ### `snapfzz billing plan`
 
-Change plan: approve on the website, then pay on the checkout page. Needs an approval on the website.
+Choose or change plan: approve on the website. A first plan is paid on the checkout page. Needs an approval on the website.
 
 Usage: `snapfzz billing plan <plan> [flags]`
 

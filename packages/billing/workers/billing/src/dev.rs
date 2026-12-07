@@ -83,7 +83,7 @@ pub async fn page(req: &Request, env: &Env, order_id: &str) -> ApiResult<Respons
 }
 
 /// Send one signed webhook through the real handler.
-async fn deliver(env: &Env, id: &str, body: &Value) -> ApiResult<Value> {
+pub async fn deliver(env: &Env, id: &str, body: &Value) -> ApiResult<Value> {
     let secret = edge::secret(env, "POLAR_WEBHOOK_SECRET")?;
     let ts = (edge::now_ms() / 1000).to_string();
     let raw = body.to_string();
@@ -150,8 +150,18 @@ pub async fn renew(env: &Env, account: &str) -> ApiResult<Value> {
     let s = store::subscription(&db, account)
         .await?
         .ok_or_else(|| ApiError::of(&codes::NO_SUBSCRIPTION))?;
-    let plan = Billing::parse(&s.billing)
-        .and_then(|b| renewal_floor_cents(Pricing::get(), &s.plan_id, b, s.promotion_id.as_deref()))
+    // A downgrade scheduled for this cycle is charged at its new price.
+    let next = crate::plan_change::scheduled(&db, account).await?;
+    let (plan_id, billing, promo) = match &next {
+        Some(c) => (c.to_plan.clone(), c.to_billing.clone(), None),
+        None => (
+            s.plan_id.clone(),
+            s.billing.clone(),
+            s.promotion_id.as_deref(),
+        ),
+    };
+    let plan = Billing::parse(&billing)
+        .and_then(|b| renewal_floor_cents(Pricing::get(), &plan_id, b, promo))
         .unwrap_or(0);
     let n = edge::now_ms();
     let body = json!({

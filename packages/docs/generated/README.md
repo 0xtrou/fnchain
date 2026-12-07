@@ -6,7 +6,7 @@ Everything in this folder is generated from code. The release gate runs `bun run
 
 | File | Source |
 |---|---|
-| [`errors/`](errors/README.md), `errors.json` | `errors!` registries (182 codes) |
+| [`errors/`](errors/README.md), `errors.json` | `errors!` registries (185 codes) |
 | [`apis/`](apis/README.md), `openapi.json`, `mcp.json` | each domain's API engine (34 live APIs, 34 live versions) + catalog |
 | `llms.txt`, `llms-full.txt` | engines, catalog, pricing config and error registries ([llmstxt.org](https://llmstxt.org)); the web app serves them with the pages under `apis/`, `local/` and `errors/` as `.md` |
 | `search.json` | the documents of the full-text search for MCP, `GET /v1/search` and the CLI (`snapfzz_agents_core::search`) |

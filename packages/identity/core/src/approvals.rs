@@ -68,7 +68,7 @@ impl Field {
     }
 }
 
-pub const ACTIONS: [Action; 9] = [
+pub const ACTIONS: [Action; 11] = [
     Action {
         id: "keys.create",
         owner: Owner::Identity,
@@ -111,6 +111,16 @@ pub const ACTIONS: [Action; 9] = [
     },
     Action {
         id: "billing.cancel",
+        owner: Owner::Billing,
+        fields: &[],
+    },
+    Action {
+        id: "billing.plan_change",
+        owner: Owner::Billing,
+        fields: &[Field::Plan, Field::Billing],
+    },
+    Action {
+        id: "billing.plan_change_cancel",
         owner: Owner::Billing,
         fields: &[],
     },
@@ -302,6 +312,14 @@ impl Change {
             ),
             "billing.topup" => format!("Buy {} credits.", self.text("credits")),
             "billing.cancel" => "Cancel your plan at the end of the current period.".into(),
+            "billing.plan_change" => format!(
+                "Change your plan to {}, billed every {}. An upgrade charges the difference today; a downgrade starts at renewal.",
+                self.text("plan_id").to_uppercase(),
+                self.text("billing")
+            ),
+            "billing.plan_change_cancel" => {
+                "Keep your current plan: cancel the scheduled change.".into()
+            }
             other => other.into(),
         }
     }

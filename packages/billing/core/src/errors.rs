@@ -66,6 +66,18 @@ snapfzz_shared_core::errors! {
         title: "Order cannot be paid",
         description: "The order is already paid, failed or expired.",
         fix: "Start a new checkout.";
+    HAS_SUBSCRIPTION = "billing.has_subscription", Conflict, retryable: false, since: "0.1.5",
+        title: "Change the plan you have",
+        description: "The account already has a plan, so a new checkout would start a second subscription. A plan change keeps one subscription: an upgrade applies now and charges the prorated difference, a downgrade starts at the next renewal.",
+        fix: "Use POST /v1/billing/plan-change with the same plan_id and billing. GET /v1/billing/plan-change/quote shows the price first.";
+    PLAN_CHANGE_FAILED = "billing.plan_change_failed", UpstreamUnavailable, retryable: true, since: "0.1.5",
+        title: "Plan change did not go through",
+        description: "The payment provider did not change the subscription. For an upgrade this is usually a declined card: nothing was charged and the plan stays as it was.",
+        fix: "Check the card in the billing portal and try again. If it keeps failing, contact support with the request id.";
+    NO_SCHEDULED_CHANGE = "billing.no_scheduled_change", NotFound, retryable: false, since: "0.1.5",
+        title: "No plan change is scheduled",
+        description: "There is no downgrade waiting for the next renewal, so there is nothing to cancel.",
+        fix: "Check `scheduled_change` in GET /v1/billing.";
     JACKPOT_COOLDOWN = "jackpot.cooldown", RateLimited, retryable: true, since: "0.1.4",
         title: "Too soon for another spin",
         description: "An account spins the free jackpot at most once every two hours (`cooldown_minutes` in `packages/pricing/jackpot.json`). The limit is shared by the website and the CLI. `next_spin_at` and `retry_after_s` say when the next spin is allowed.",

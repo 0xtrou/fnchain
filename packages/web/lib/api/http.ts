@@ -2,7 +2,7 @@
 import { creditString, toMc, toMcOrNull } from "../credits";
 import { errorFromResponse } from "./errors";
 import { jackpotSpinMc, jackpotStatusMc, type WireSpin, type WireStatus } from "./jackpot-wire";
-import type { Backend, Balance, BillingState, LogDetail, LogList, LogQuery, LogRow, Order, PayLink, Quote, Usage, UsageCall } from "./types";
+import type { Backend, Balance, BillingState, LogDetail, LogList, LogQuery, LogRow, Order, PayLink, PlanChangeQuote, Quote, Usage, UsageCall } from "./types";
 
 // The wire carries credit strings (ADR-029); the app holds millicredits. These convert replies.
 type Wire = string | number;
@@ -20,6 +20,7 @@ type WireState = Omit<BillingState, "balance" | "test_balance"> & { balance: Wir
 const stateMc = (s: WireState): BillingState => ({ ...s, balance: balanceMc(s.balance), test_balance: balanceMc(s.test_balance) });
 type WithCredits<T, K extends keyof T> = Omit<T, K> & { [P in K]: Wire | null };
 const quoteMc = (q: WithCredits<Quote, "credits_month">): Quote => ({ ...q, credits_month: toMc(q.credits_month ?? 0) });
+const changeQuoteMc = (q: WithCredits<PlanChangeQuote, "extra_credits">): PlanChangeQuote => ({ ...q, extra_credits: toMc(q.extra_credits ?? 0) });
 const orderMc = (o: WithCredits<Order, "credits">): Order => ({ ...o, credits: toMcOrNull(o.credits) });
 const linkMc = (l: WithCredits<PayLink, "credits">): PayLink => ({ ...l, credits: toMcOrNull(l.credits) });
 const usageMc = (u: { days: { credits: Wire }[]; by_api: { credits: Wire }[]; by_key: { credits: Wire }[]; totals: { credits: Wire } }): Usage => {
@@ -104,6 +105,9 @@ export function createHttpBackend(o: Origins): Backend {
     },
     topup: (token, { credits }) => bill("/v1/billing/topup", { method: "POST", token, body: { credits: creditString(credits) } }),
     cancel: async (token) => stateMc(await bill("/v1/billing/cancel", { method: "POST", token })),
+    planChangeQuote: async (token, q) => changeQuoteMc(await bill(`/v1/billing/plan-change/quote?plan_id=${enc(q.plan_id)}&billing=${enc(q.billing)}`, { token })),
+    changePlan: async (token, body) => stateMc(await bill("/v1/billing/plan-change", { method: "POST", token, body })),
+    cancelScheduledChange: async (token) => stateMc(await bill("/v1/billing/plan-change", { method: "DELETE", token })),
     orders: async (token) => {
       const r = await bill<{ orders: WithCredits<Order, "credits">[] }>("/v1/billing/orders", { token });
       return { orders: r.orders.map(orderMc) };

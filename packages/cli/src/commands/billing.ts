@@ -1,6 +1,8 @@
 // billing status | orders | invoices | quote | plan | topup | cancel, perks list | set, draws status |
-// pull | history. Plan changes, top-ups and cancelling need an approval on the website; payment itself
-// always happens on the checkout page in the browser.
+// pull | history. Plan changes, top-ups and cancelling need an approval on the website. A first plan
+// and top-ups are paid on the checkout page in the browser; a plan change for a subscriber changes the
+// one subscription (ADR-049): an upgrade charges the prorated difference to the saved card, a
+// downgrade starts at renewal.
 import type { App } from "../app";
 import { withApproval } from "../approvals";
 import { command } from "../builder";
@@ -15,6 +17,7 @@ type State = {
   benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
   draws: { pulls_available: number; pity: number; legendary_hard_pity: number; guarantee: string | null };
 };
+type Changed = State & { plan_change: { direction: "upgrade" | "downgrade"; charge_usd_cents: number | null; extra_credits: string | null; applies_at: string | null } };
 type Quote = { plan_id: string; billing: string; list_usd_cents: number; discount_usd_cents: number; total_usd_cents: number; credits_month: string };
 type Checkout = { checkout_url: string; order_id: string; amount_usd_cents?: number; quote?: Quote };
 type Order = { id: string; kind: string; status: string; plan_id: string | null; billing: string | null; credits: string | null; total_usd_cents: number; created_at: string };
@@ -88,11 +91,21 @@ export const quote = planFlags(command<App>("billing.quote", "1.0.0"))
   });
 
 export const plan = planFlags(command<App>("billing.plan", "1.0.0"))
-  .summary("Change plan: approve on the website, then pay on the checkout page.")
+  .summary("Choose or change plan: approve on the website. A first plan is paid on the checkout page.")
   .needsApproval()
   .example("snapfzz billing plan pro --billing year")
   .handle(async (p, app) => {
     const input = planInput(p);
+    if ((await state(app)).subscription) {
+      const s = await withApproval(app, p, "billing.plan_change", input, (headers) => app.api.send<Changed>("billing", "/v1/billing/plan-change", "POST", input, headers));
+      const pc = s.plan_change;
+      app.print(s, () =>
+        pc.direction === "upgrade"
+          ? `${app.c.ok("✓")} Upgraded to ${input.plan_id.toUpperCase()}. Charged ${usd(pc.charge_usd_cents ?? 0)} today; extra credits arrive when the payment is confirmed.`
+          : `${app.c.ok("✓")} Switches to ${input.plan_id.toUpperCase()} on ${day(pc.applies_at)}. No charge today.`,
+      );
+      return;
+    }
     const r = await withApproval(app, p, "billing.checkout", input, (headers) => app.api.send<Checkout>("billing", "/v1/billing/checkout", "POST", input, headers));
     app.print(r, () => checkoutText(app, r), () => r.checkout_url);
   });

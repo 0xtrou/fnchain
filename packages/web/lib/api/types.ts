@@ -45,6 +45,25 @@ export type Quote = {
   credits_month: Mc;
 };
 
+/** `GET /v1/billing/plan-change/quote` (ADR-049): an upgrade applies now and charges the prorated difference; a downgrade starts at renewal. */
+export type PlanChangeQuote = {
+  direction: "upgrade" | "downgrade";
+  plan_id: PlanId;
+  billing: BillingPeriod;
+  from: { plan_id: PlanId; billing: BillingPeriod };
+  /** The plan was set to end; the change keeps it running. */
+  resumes_plan: boolean;
+  applies_at: string;
+  charge_usd_cents: number;
+  /** Extra plan credits for the rest of this period. */
+  extra_credits: Mc;
+  /** Monthly to yearly starts a new period now. */
+  new_period: boolean;
+  period_end: string;
+};
+
+export type ScheduledChange = { plan_id: PlanId; billing: BillingPeriod; from: string };
+
 export type Balance = {
   monthly: Mc;
   bonus: Mc;
@@ -64,6 +83,8 @@ export type BillingState = {
     period_end: string;
     cancel_at_period_end: boolean;
   } | null;
+  /** A downgrade waiting for the next renewal. */
+  scheduled_change: ScheduledChange | null;
   balance: Balance;
   test_balance: Balance;
   benefits: { slots: number; selected: string[]; trials: { benefit: string; until: string }[]; can_change: boolean };
@@ -370,6 +391,9 @@ export interface Backend {
   checkout(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<{ checkout_url: string; order_id: string; quote: Quote }>;
   topup(token: string, input: { credits: Mc }): Promise<{ checkout_url: string; order_id: string; amount_usd_cents: number }>;
   cancel(token: string): Promise<BillingState>;
+  planChangeQuote(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<PlanChangeQuote>;
+  changePlan(token: string, input: { plan_id: string; billing: BillingPeriod }): Promise<BillingState>;
+  cancelScheduledChange(token: string): Promise<BillingState>;
   orders(token: string): Promise<{ orders: Order[] }>;
   setBenefits(token: string, input: { selected: string[] }): Promise<BillingState>;
   pull(token: string, input: { count: number }): Promise<{ pulls: Pull[]; draws: DrawState }>;
