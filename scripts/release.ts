@@ -1,6 +1,7 @@
 // Release the whole app under one version (DEC-057, ADR-039). Run on main, clean, after the release gate:
 //   bun scripts/release.ts             plan: print the next version and the changelog entry
 //   bun scripts/release.ts --apply     write the version everywhere, the CLI lock and CHANGELOG.md, commit and tag v<version>
+//   bun scripts/release.ts --apply --patch   the same, at least a patch: for a published change that landed as refactor or chore
 //   bun scripts/release.ts --publish   build, test and npm publish @snapfzz/cli at the tagged version (needs NPMJS_API_KEY)
 // The version comes from every conventional commit since the last v* tag: breaking ("!" or BREAKING CHANGE)
 // major, feat minor, fix and perf patch, one step lower while the version is 0.x, raised to what the CLI
@@ -59,11 +60,12 @@ export function entry(version: string, date: string, commits: Commit[], surface:
     ...group('Breaking changes', (c) => c.breaking),
     ...group('Features', (c) => !c.breaking && c.type === 'feat'),
     ...group('Fixes', (c) => !c.breaking && (c.type === 'fix' || c.type === 'perf')),
+    ...group('Other changes', (c) => !c.breaking && c.type === 'refactor'),
     ...(surface.length ? ['### CLI command changes', '', ...surface.map((s) => `- ${s}`), ''] : []),
   ].join('\n');
 }
 
-function plan() {
+function plan(atLeastPatch = false) {
   const version = appVersion();
   const old = released();
   if (!old) throw new Error('packages/cli/commands.lock.json is missing.');
@@ -72,7 +74,8 @@ function plan() {
   const commits = parseLog(git('log', '--no-merges', '--format=%H%n%s%n%b%x1e', ...(since ? [`${since}..HEAD`] : [])));
   const surface = packageNeed(old, current());
   const first = !since;
-  const level = first ? 'none' : higher(forZero(version, levelOf(commits)), surface.level);
+  const found = higher(forZero(version, levelOf(commits)), surface.level);
+  const level = first ? 'none' : atLeastPatch ? higher(found, 'patch') : found;
   return { version, commits, surface, next: first ? version : next(version, level), level, since };
 }
 
@@ -97,7 +100,7 @@ function publish(version: string) {
 
 if (import.meta.main) {
   const mode = process.argv[2];
-  const p = plan();
+  const p = plan(process.argv.includes('--patch'));
   const date = new Date().toISOString().slice(0, 10);
   const text = entry(p.next, date, p.commits, p.surface.why);
   if (!mode) {
@@ -118,11 +121,13 @@ if (import.meta.main) {
     writeFileSync(log, [head!.trimEnd(), '', text.trimEnd(), ...rest.map((r) => `\n${r.trimEnd()}`)].join('\n') + '\n');
     sh('bun', ['scripts/docs.ts'], CLI);
     sh('cargo', ['update', '--workspace', '--offline'], ROOT);
+    // bun.lock carries each workspace version too.
+    sh('bun', ['install', '--lockfile-only'], ROOT);
     // The generated reference carries the app version, so it is written again at the new one.
     sh('bun', ['run', 'docs:build'], ROOT);
     const bad = mismatches();
     if (bad.length) throw new Error(`Versions disagree after writing:\n${bad.join('\n')}`);
-    git('add', ...files, 'Cargo.lock', 'packages/cli/commands.lock.json', 'packages/cli/docs/reference.md', 'packages/docs', 'CHANGELOG.md');
+    git('add', ...files, 'Cargo.lock', 'bun.lock', 'packages/cli/commands.lock.json', 'packages/cli/docs/reference.md', 'packages/docs', 'CHANGELOG.md');
     git('commit', '-m', `chore(release): ${p.next}`);
     git('tag', '-a', `v${p.next}`, '-m', `Snapfzz ${p.next}`);
     console.log(`Tagged v${p.next}. Push main and the tag, then run --publish for the CLI and scripts/deploy.ts for the platform.`);
