@@ -260,5 +260,10 @@ pub async fn principal_internal(req: &Request, env: &Env) -> Result<Value, ApiEr
     // Every account is created from a verified email: a magic link sent to it, or a
     // Google, Apple or X sign-in whose provider says it is verified (signin.rs, social.rs).
     account["email_verified"] = true.into();
+    // Free test credits and the free jackpot: once per mailbox, not for a disposable address
+    // (DEC-072). Billing refuses a spin when `free_grants` is false.
+    let block = crate::free_grants::block(&crate::db(env)?, &p.account).await?;
+    account["free_grants"] = block.is_none().into();
+    account["free_grants_block"] = block.map(|b| b.as_str()).into();
     Ok(json!({ "account": account, "auth": p.auth_json() }))
 }

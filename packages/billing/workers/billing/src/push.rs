@@ -155,6 +155,9 @@ pub struct Who {
     pub cli_grant: Option<String>,
     /// Identity says the email address was verified (the free jackpot needs it).
     pub email_verified: bool,
+    /// Why identity gives this account no free grants (DEC-072): `disposable_email` or
+    /// `same_mailbox`. `None` when it gets them.
+    pub free_grants_block: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -169,6 +172,11 @@ struct AccountJson {
     email: String,
     #[serde(default)]
     email_verified: bool,
+    /// Missing (an identity Worker from before DEC-072) counts as no free grants.
+    #[serde(default)]
+    free_grants: bool,
+    #[serde(default)]
+    free_grants_block: Option<String>,
 }
 #[derive(Deserialize, Default)]
 struct AuthJson {
@@ -211,6 +219,11 @@ pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
         email: b.account.email,
         cli_grant,
         email_verified: b.account.email_verified,
+        free_grants_block: match (b.account.free_grants, b.account.free_grants_block) {
+            (true, _) => None,
+            (false, Some(why)) => Some(why),
+            (false, None) => Some("unknown".into()),
+        },
     })
 }
 

@@ -9,6 +9,7 @@ pub mod error;
 pub mod event;
 pub mod exchange;
 pub mod feedback;
+pub mod hostsig;
 pub mod ids;
 pub mod internal;
 pub mod networks;

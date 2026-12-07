@@ -10,6 +10,7 @@
 //! The result is not buffered: it is sent as the job writes it.
 
 use crate::call::{ctx, error_reply};
+use crate::limits::Deadline;
 use crate::{Body, Config, Reply, Request};
 use futures::future::LocalBoxFuture;
 use serde_json::json;
@@ -24,8 +25,8 @@ use std::io::Read;
 use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{Receiver, SyncSender, sync_channel};
-use std::time::Duration;
+use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, sync_channel};
+use std::time::{Duration, Instant};
 
 /// Frames the job may run ahead of a slow reader.
 const QUEUE: usize = 16;
@@ -52,9 +53,7 @@ pub fn read_request(
         return Err(ApiError::of(&codes::BODY_TOO_LARGE));
     }
     let head_bytes = read_exact(body, len)?;
-    if !req.signed(&cfg.secret, &head_bytes) {
-        return Err(ApiError::of(&codes::INTERNAL_ONLY));
-    }
+    req.check_signature(cfg, &head_bytes)?;
     let head: RunHead = serde_json::from_slice(&head_bytes)?;
     // A sum that overflows is too large, not a small number.
     let total = head
@@ -148,22 +147,56 @@ impl JobIo for StreamIo {
     }
 }
 
-/// Reads frames from the job thread; the end of the channel is the end of the body.
+/// Reads frames from the job thread; the end of the channel is the end of the body. At `until`
+/// the body ends with a `jobs.run_timeout` error frame, whatever the job is doing: the stream
+/// closes, so the job's next write fails and it stops (limits.rs).
 struct FrameBody {
     rx: Receiver<Vec<u8>>,
     pending: Vec<u8>,
     at: usize,
+    until: Instant,
+    ended: bool,
+    request_id: String,
+}
+
+impl FrameBody {
+    fn new(rx: Receiver<Vec<u8>>, limit: Duration, request_id: String) -> Self {
+        FrameBody {
+            rx,
+            pending: Vec::new(),
+            at: 0,
+            until: Instant::now() + limit,
+            ended: false,
+            request_id,
+        }
+    }
+
+    fn time_out(&mut self) {
+        self.ended = true;
+        crate::log("job_timeout", json!({ "request_id": self.request_id }));
+        let e = ApiError::of(&job_errors::RUN_TIMEOUT);
+        self.pending = encode_frame(&Frame::Error {
+            status: e.status(),
+            body: e.to_json(Some(&self.request_id)),
+        });
+        self.at = 0;
+    }
 }
 
 impl Read for FrameBody {
     fn read(&mut self, out: &mut [u8]) -> std::io::Result<usize> {
         while self.at >= self.pending.len() {
-            match self.rx.recv() {
+            if self.ended {
+                return Ok(0);
+            }
+            let wait = self.until.saturating_duration_since(Instant::now());
+            match self.rx.recv_timeout(wait) {
                 Ok(next) => {
                     self.pending = next;
                     self.at = 0;
                 }
-                Err(_) => return Ok(0),
+                Err(RecvTimeoutError::Timeout) => self.time_out(),
+                Err(RecvTimeoutError::Disconnected) => return Ok(0),
             }
         }
         let n = out.len().min(self.pending.len() - self.at);
@@ -177,6 +210,8 @@ impl Read for FrameBody {
 fn start(cfg: Config, head: RunHead, uploads: BTreeMap<String, Vec<u8>>, rid: String) -> Reply {
     let (tx, rx) = sync_channel::<Vec<u8>>(QUEUE);
     let request_id = rid.clone();
+    let request_id_body = rid.clone();
+    let limit = cfg.limits.job_timeout;
     let done = Arc::new(AtomicBool::new(false));
     let beat = (Sink(tx.clone()), done.clone());
     std::thread::spawn(move || {
@@ -219,11 +254,7 @@ fn start(cfg: Config, head: RunHead, uploads: BTreeMap<String, Vec<u8>>, rid: St
             ("X-Request-Id".into(), request_id),
             ("Cache-Control".into(), "no-store".into()),
         ],
-        body: Body::Stream(Box::new(FrameBody {
-            rx,
-            pending: Vec::new(),
-            at: 0,
-        })),
+        body: Body::Stream(Box::new(FrameBody::new(rx, limit, request_id_body))),
     }
 }
 
@@ -251,7 +282,9 @@ fn run_job(
 /// The whole request: read the head and uploads, then stream the job.
 pub fn handle(cfg: &Config, req: &Request, body: &mut dyn Read, rid: &str) -> Reply {
     debug_assert_eq!(req.path, JOB_RUN_PATH);
-    match read_request(cfg, req, body) {
+    // The head and the uploads must arrive within `limits.job_body`.
+    let mut body = Deadline::new(body, cfg.limits.job_body);
+    match read_request(cfg, req, &mut body) {
         Ok((head, uploads)) => start(cfg.clone(), head, uploads, rid.to_string()),
         Err(e) => error_reply(&e, rid),
     }

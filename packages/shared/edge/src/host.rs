@@ -15,7 +15,7 @@ use serde_json::Value;
 use snapfzz_shared_core::catalog::{Catalog, Host};
 use snapfzz_shared_core::enginewire::CALL_PATH;
 use snapfzz_shared_core::error::RemoteError;
-use snapfzz_shared_core::{ApiError, codes};
+use snapfzz_shared_core::{ApiError, codes, hostsig};
 use worker::{Env, Fetch, Headers, Method, Request, RequestInit, Response};
 
 /// The Worker var that holds the host origin, with an optional path prefix
@@ -143,6 +143,27 @@ fn js_sys_bytes(body: &[u8]) -> worker::wasm_bindgen::JsValue {
     worker::js_sys::Uint8Array::from(body).into()
 }
 
+/// The headers of a request to the host: `fields` and the v2 signature over them, the method,
+/// the path and the body (`snapfzz_shared_core::hostsig`, ADR-047). A fresh nonce each time, so
+/// the host can refuse the same request twice.
+pub fn signed_headers(
+    secret: &str,
+    path: &str,
+    fields: &[(&str, &str)],
+    body: &[u8],
+) -> Result<Headers, ApiError> {
+    let nonce = hostsig::nonce(crate::random::<16>()?);
+    let sig = hostsig::sign(secret, now_ms(), &nonce, "POST", path, "", fields, body);
+    let headers = Headers::new();
+    headers
+        .set(internal::HEADER, &sig)
+        .map_err(crate::internal("header"))?;
+    for (k, v) in fields {
+        headers.set(k, v).map_err(crate::internal("header"))?;
+    }
+    Ok(headers)
+}
+
 /// The API call being forwarded: which version, for which request, and the account's white label.
 pub struct Call<'a> {
     pub id: &'a str,
@@ -163,22 +184,17 @@ pub async fn forward(
         (call.id, call.major, call.request_id, call.white_label);
     check_origin(origin)?;
     let secret = crate::secret(env, "INTERNAL_SECRET")?;
-    let sig = internal::sign(&secret, now_ms(), "POST", CALL_PATH, "", &body);
-    let headers = Headers::new();
-    for (k, v) in [
-        (internal::HEADER, sig.as_str()),
+    let major = major.to_string();
+    let mut fields = vec![
         ("content-type", "application/json"),
         ("X-Snapfzz-Api-Id", id),
-        ("X-Snapfzz-Api-Version", &major.to_string()),
+        ("X-Snapfzz-Api-Version", major.as_str()),
         ("X-Request-Id", request_id),
-    ] {
-        headers.set(k, v).map_err(crate::internal("header"))?;
-    }
+    ];
     if white_label {
-        headers
-            .set(crate::serve::WHITE_LABEL, "1")
-            .map_err(crate::internal("header"))?;
+        fields.push((crate::serve::WHITE_LABEL, "1"));
     }
+    let headers = signed_headers(&secret, CALL_PATH, &fields, &body)?;
     let (status, text, version) =
         send(domain, &format!("{origin}{CALL_PATH}"), headers, body).await?;
     let (status, text) = classify(status, &text)?;
