@@ -6,6 +6,7 @@ mod account;
 mod call;
 mod jobs;
 mod keys;
+mod search;
 
 use call::{Failure, Success, Trace};
 use serde_json::{Value, json};
@@ -343,6 +344,18 @@ async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response>
         (Method::Get, "/health") => {
             let body = json!({ "ok": true, "domain": DOMAIN, "version": VERSION });
             let mut res = edge::json(200, &body, &rid)?;
+            add_cors(&mut res)?;
+            Ok(res)
+        }
+        (Method::Get, "/v1/search") => {
+            let mut res = match search::answer(&req) {
+                Ok(body) => {
+                    let mut r = edge::json(200, &body, &rid)?;
+                    r.headers_mut().set("Cache-Control", "public, max-age=60")?;
+                    r
+                }
+                Err(e) => edge::error(&e, DOMAIN, &rid)?,
+            };
             add_cors(&mut res)?;
             Ok(res)
         }

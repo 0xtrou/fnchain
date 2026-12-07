@@ -1,9 +1,10 @@
-// search | describe | call | pricing | status. Discovery reads the public documents the website serves
-// (search-index.json, openapi.json); `call` goes to the gateway with SNAPFZZ_API_KEY or the sign-in.
+// search | describe | call | pricing | status. `search` asks `GET /v1/search` (the same full-text search
+// as MCP); `describe` reads the public openapi.json; `call` goes to the gateway with SNAPFZZ_API_KEY or the sign-in.
 import { readFileSync } from "node:fs";
 import type { App } from "../app";
 import { command } from "../builder";
 import { CliError, EXIT, fromApi, usage } from "../errors";
+import { q } from "../http";
 import { batch } from "./batch";
 import { kv, table, usd } from "../output";
 import { badge } from "../tui/panel";
@@ -43,19 +44,65 @@ export function findOp(spec: OpenApi, id: string): { method: string; path: strin
 const stale = (app: App) => (ms: number) => app.err(app.c.muted(`Offline: using the API list from ${Math.round(ms / 60_000)} min ago.`));
 const openapi = (app: App) => app.api.doc<OpenApi>("site", "/openapi.json", stale(app));
 
-export const search = command<App>("search", "1.0.0")
-  .summary("Find APIs by what they do.")
-  .arg("query", "Words to look for, like 'swap quote' or 'decode tx'.", { variadic: true })
-  .flag("limit", "number", "Most results to show.", { default: 10 })
+/** One hit of `GET /v1/search` (the search MCP uses too). */
+export type SearchHit = { id: string; kind: "api" | "local"; chain: string; status: string; summary: string; docs: string; score: number; matched: string[]; endpoint?: string; command?: string; credits?: string };
+export type SearchReply = { query: string; total: number; offset: number; limit: number; next_offset: number | null; note?: string; suggestions?: string[]; hint?: string; results: SearchHit[] };
+
+/** The search on the website's index, for an API server that does not have `GET /v1/search` yet. */
+async function searchOffline(app: App, query: string, offset: number, limit: number): Promise<SearchReply> {
+  const docs = await app.api.doc<SearchDoc[]>("site", "/search-index.json", stale(app));
+  const all = rank(docs, query, Number.MAX_SAFE_INTEGER).filter((d) => !d.section.endsWith("coming soon"));
+  const page = all.slice(offset, offset + limit);
+  const end = offset + page.length;
+  return {
+    query,
+    total: all.length,
+    offset,
+    limit,
+    next_offset: end < all.length ? end : null,
+    results: page.map((d) => ({ id: d.id.slice(4), kind: "api", chain: "", status: "live", summary: d.summary, docs: new URL(d.href, app.origins.site).toString(), score: 0, matched: [] })),
+  };
+}
+
+export const search = command<App>("search", "1.1.0")
+  .summary("Find live APIs and free local tools by what they do. Full-text: ids, names, descriptions, input fields and chain names; plurals and typos are fine.")
+  .arg("query", "Words to look for, like 'swap quote' or 'decode tx'. Leave out or * to list everything.", { variadic: true, required: false })
+  .flag("limit", "number", "Most results to show, 1 to 100.", { default: 20 })
+  .flag("offset", "number", "Skip this many results (the next_offset of the previous page).", { default: 0 })
+  .flag("chain", "string", "Keep one chain: evm, solana, ton, sui, bitcoin or multi (ethereum, btc work too).")
   .example("snapfzz search decode transaction")
+  .example("snapfzz search liquidation price --json")
+  .example("snapfzz search --chain evm --limit 100")
   .handle(async (p, app) => {
-    const docs = await app.api.doc<SearchDoc[]>("site", "/search-index.json", stale(app));
-    const hits = rank(docs, (p.args.query as string[]).join(" "), Number(p.flags.limit));
-    const rows = hits.map((d) => ({ id: d.id.slice(4), summary: d.summary, section: d.section, docs: new URL(d.href, app.origins.site).toString() }));
+    const query = ((p.args.query as string[] | undefined) ?? []).join(" ");
+    const limit = Math.min(100, Math.max(1, Number(p.flags.limit)));
+    const offset = Math.max(0, Number(p.flags.offset));
+    const path = `/v1/search${q({ q: query, chain: p.flags.chain as string | undefined, offset, limit })}`;
+    let r: SearchReply;
+    try {
+      r = await app.api.get<SearchReply>("api", path, "none");
+    } catch (e) {
+      if (!(e instanceof CliError) || e.code !== "route_not_found" || p.flags.chain) throw e;
+      r = await searchOffline(app, query, offset, limit);
+    }
+    const { c } = app;
     app.print(
-      { results: rows },
-      () => table(rows, [{ head: "API", get: (r) => app.c.bold(r.id) }, { head: "What it does", get: (r) => r.summary }, { head: "Status", get: (r) => app.c.muted(r.section.split(" · ")[1] ?? "live") }], app.c),
-      () => rows.map((r) => r.id).join("\n"),
+      r,
+      () => {
+        if (r.results.length === 0) return [c.muted(r.hint ?? "Nothing matches."), ...(r.suggestions?.length ? [`Try: ${r.suggestions.join(", ")}`] : [])].join("\n");
+        const rows = table(
+          r.results,
+          [
+            { head: "API", get: (h) => c.bold(h.id) },
+            { head: "What it does", get: (h) => h.summary },
+            { head: "Use", get: (h) => c.muted(h.command ?? h.endpoint ?? "") },
+          ],
+          c,
+        );
+        const more = r.next_offset !== null ? c.muted(`${r.offset + 1} to ${r.offset + r.results.length} of ${r.total}. More: --offset ${r.next_offset}`) : c.muted(`${r.total} found.`);
+        return `${rows}\n${more}`;
+      },
+      () => r.results.map((h) => h.id).join("\n"),
     );
   });
 

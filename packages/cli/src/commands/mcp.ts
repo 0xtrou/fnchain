@@ -6,6 +6,7 @@ import { withApproval } from "../approvals";
 import { command } from "../builder";
 import { CliError, EXIT, usage } from "../errors";
 import { enc } from "../http";
+import { CLIENTS, findClient, setup } from "../mcp-clients";
 import { ago, day, table, usd } from "../output";
 
 type Connection = { id: string; client_id: string; client_name: string; scopes: string[]; daily_limit_usd_cents: number | null; spent_today_usd_cents: number; created_at: string; last_used_at: string | null; revoked_at: string | null };
@@ -33,21 +34,43 @@ export const list = command<App>("mcp.list", "1.0.0")
     );
   });
 
-export const request = command<App>("mcp.request", "1.0.0")
-  .summary("Print the MCP server URL and how an agent connects; consent always happens on the website.")
-  .arg("agent", "The agent's name, shown in the steps (for example claude, codex, cursor).", { required: false })
+export const request = command<App>("mcp.request", "1.1.0")
+  .summary("Print how to add the Snapfzz MCP server to an agent: the exact command or config for each client. Consent always happens on the website.")
+  .arg("agent", `The client: ${CLIENTS.map((x) => x.id).join(", ")}. Leave out to list them all.`, { required: false })
+  .flag("with-key", "boolean", "Use the API key in SNAPFZZ_API_KEY instead of a browser sign-in (CI and servers).")
+  .example("snapfzz mcp request claude-code")
+  .example("snapfzz mcp request codex --with-key --json")
   .handle(async (p, app) => {
-    const agent = (p.args.agent as string | undefined) ?? "your agent";
+    const url = app.origins.mcp;
+    const docs = new URL("/docs/mcp", app.origins.site).toString();
+    const withKey = Boolean(p.flags["with-key"]);
+    const name = p.args.agent as string | undefined;
     const { c } = app;
-    const steps = [
-      `Add this MCP server in ${agent}'s settings: ${app.origins.mcp}`,
-      `${agent} opens ${new URL(app.origins.web).host} to sign in; approve it there and choose a daily limit.`,
-      "It then appears in snapfzz mcp list.",
-    ];
+    const show = (s: ReturnType<typeof setup>) =>
+      [
+        c.bold(s.name),
+        ...(s.command ? [`  ${s.command}`] : []),
+        ...(s.config_file ? [`  ${c.muted(`In ${s.config_file}:`)}`, `  ${JSON.stringify(s.config)}`] : []),
+        ...(s.header ? [`  ${c.muted(`Header: ${s.header}`)}`] : []),
+        `  ${c.muted(s.then)}`,
+      ].join("\n");
+    if (name) {
+      const client = findClient(name);
+      if (!client) throw usage(`No setup for "${name}".`, `Use one of: ${CLIENTS.map((x) => x.id).join(", ")}. Any other client: add a remote MCP server (streamable HTTP) with ${url}.`);
+      const s = setup(client, url, withKey);
+      const steps = [`${client.name} lists snapfzz; the first call opens ${new URL(app.origins.web).host} to approve it and set a daily limit.`, "It then appears in snapfzz mcp list."];
+      app.print(
+        { server_url: url, transport: "streamable-http", docs, ...s, steps: withKey ? [] : steps },
+        () => [show(s), "", ...(withKey ? [] : steps.map((x, i) => `  ${c.brand(String(i + 1))}  ${x}`)), c.muted(`Server ${url} · ${docs}`)].join("\n"),
+        () => s.command ?? url,
+      );
+      return;
+    }
+    const all = CLIENTS.map((x) => setup(x, url, withKey));
     app.print(
-      { server_url: app.origins.mcp, docs: new URL("/docs/mcp", app.origins.site).toString(), steps },
-      () => [c.bold(`Connect ${agent} to Snapfzz`), "", ...steps.map((s, i) => `  ${c.brand(String(i + 1))}  ${s}`), "", c.muted(`Setup for each agent: ${new URL("/docs/mcp", app.origins.site)}`)].join("\n"),
-      () => app.origins.mcp,
+      { server_url: url, transport: "streamable-http", docs, clients: all },
+      () => [c.bold(`Snapfzz MCP server: ${url}`), c.muted("Streamable HTTP. Sign-in is OAuth in the browser; --with-key prints the API-key form."), "", ...all.map(show), "", c.muted(`Any other client: add a remote MCP server with the URL above. ${docs}`)].join("\n"),
+      () => url,
     );
   });
 

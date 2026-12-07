@@ -131,7 +131,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     if (argv[0] === "help" || (positional.length === 0 && wantsHelp)) {
       const sub = argv[0] === "help" ? argv.slice(1).filter((w) => !w.startsWith("-")) : [];
       const found = sub.length ? reg.find(sub) : null;
-      d.out(found && found.rest.length === 0 ? commandHelp(found.cmd, c) : (sub.length && group(reg, sub[0]!, c)) || overview(reg, c));
+      d.out(found && found.rest.length === 0 ? commandHelp(found.cmd, c, reg.children(found.cmd.path)) : (sub.length && group(reg, sub[0]!, c)) || overview(reg, c));
       return EXIT.ok;
     }
     const found = reg.find(positional);
@@ -147,7 +147,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     const rest = argv.slice(found.cmd.path.length);
     const parsed = parse(found.cmd, rest);
     if (parsed.flags.help) {
-      d.out(commandHelp(found.cmd, c));
+      d.out(commandHelp(found.cmd, c, reg.children(found.cmd.path)));
       return EXIT.ok;
     }
     await found.cmd.run(parsed, app);
@@ -182,7 +182,7 @@ function report(e: unknown, app: App, d: Deps): number {
     e instanceof CliError
       ? e
       : e instanceof KeychainError
-        ? new CliError(e.message, { code: "cli.credential_store", fix: "Or set SNAPFZZ_TOKEN for this shell." })
+        ? new CliError(`No credential store: ${e.message}`, { exit: EXIT.unauthorized, code: "cli.credential_store", fix: "Set SNAPFZZ_API_KEY for snapfzz call and jobs, or SNAPFZZ_TOKEN for account commands." })
         : new CliError(e instanceof Error ? e.message : String(e), { code: "cli.internal", fix: "If it keeps happening, run with SNAPFZZ_DEBUG=1 and send us the output." });
   if (d.env.SNAPFZZ_DEBUG && e instanceof Error && e.stack) d.err(e.stack);
   if (err.shown) return err.exit;

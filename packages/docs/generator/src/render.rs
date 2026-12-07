@@ -37,11 +37,19 @@ pub fn all(old_lock: &Value) -> Result<(Files, Value), String> {
     apis::pages(&mut files, &live);
     crate::local::pages(&mut files);
     files.insert("openapi.json".into(), pretty(&apis::openapi(&live)));
-    let mut llms = apis::llms(&live);
-    llms.push_str(&crate::local::llms());
-    files.insert("llms.txt".into(), llms);
+    let local = crate::local::tools();
+    let pricing_md = pricing();
+    files.insert(
+        "llms.txt".into(),
+        crate::llms::index(&live, &local, &all_errors),
+    );
+    files.insert(
+        "llms-full.txt".into(),
+        crate::llms::full(&live, &local, &all_errors, &pricing_md),
+    );
     files.insert("mcp.json".into(), pretty(&apis::mcp(&live)));
-    files.insert("pricing.md".into(), pricing());
+    files.insert("search.json".into(), pretty(&crate::search::json(&live)));
+    files.insert("pricing.md".into(), pricing_md);
     files.insert("README.md".into(), index(&live, all_errors.len()));
     Ok((files, lock))
 }
@@ -201,7 +209,7 @@ fn pricing() -> String {
 }
 
 /// Whole credits with thousands separators; fractions as they are (`0.005`).
-fn group_credits(c: Credits) -> String {
+pub fn group_credits(c: Credits) -> String {
     if c.is_whole() {
         group(c.mc() / MC_PER_CREDIT)
     } else {
@@ -223,7 +231,7 @@ fn group(n: i64) -> String {
 
 fn index(live: &[Live], errors: usize) -> String {
     format!(
-        "# Generated reference (version {VERSION})\n\n{}\nEverything in this folder is generated from code. The release gate runs `bun run docs:check` and blocks a merge into main when a file here differs from what the code produces.\n\n| File | Source |\n|---|---|\n| [`errors/`](errors/README.md), `errors.json` | `errors!` registries ({errors} codes) |\n| [`apis/`](apis/README.md), `openapi.json`, `llms.txt`, `mcp.json` | each domain's API engine ({} live APIs, {} live versions) + catalog |\n| [`local/`](local/README.md) | catalog entries that run in the CLI ({} free local tools) |
+        "# Generated reference (version {VERSION})\n\n{}\nEverything in this folder is generated from code. The release gate runs `bun run docs:check` and blocks a merge into main when a file here differs from what the code produces.\n\n| File | Source |\n|---|---|\n| [`errors/`](errors/README.md), `errors.json` | `errors!` registries ({errors} codes) |\n| [`apis/`](apis/README.md), `openapi.json`, `mcp.json` | each domain's API engine ({} live APIs, {} live versions) + catalog |\n| `llms.txt`, `llms-full.txt` | engines, catalog, pricing config and error registries ([llmstxt.org](https://llmstxt.org)); the web app serves them with the pages under `apis/`, `local/` and `errors/` as `.md` |\n| `search.json` | the documents of the full-text search for MCP, `GET /v1/search` and the CLI (`snapfzz_agents_core::search`) |\n| [`local/`](local/README.md) | catalog entries that run in the CLI ({} free local tools) |
 | [`pricing.md`](pricing.md) | `packages/pricing/*.json` |\n| `../versions.lock.json` | released schemas per major; minor and patch must stay backward compatible |\n",
         banner_md(),
         live.len(),

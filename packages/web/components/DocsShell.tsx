@@ -45,6 +45,7 @@ function nav(): Group[] {
         { href: "/docs/errors", label: "Error codes" },
         { href: "/openapi.json", label: "OpenAPI spec", external: true },
         { href: "/llms.txt", label: "llms.txt", external: true },
+        { href: "/llms-full.txt", label: "llms-full.txt", external: true },
       ],
     },
   ];

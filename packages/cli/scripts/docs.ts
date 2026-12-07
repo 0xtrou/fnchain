@@ -17,7 +17,7 @@ const flag = (f: FlagSpec) => {
 
 function section(c: Command<never>): string {
   const own = c.flags.filter((f) => !["approval", "no-wait"].includes(f.name));
-  const lines = [`### \`snapfzz ${c.path.join(" ")}\``, "", `${c.summary}${c.sensitivity === "approval" ? " Needs an approval on the website." : ""}`, "", "```", `snapfzz ${signature(c)}`, "```", ""];
+  const lines = [`### \`snapfzz ${c.path.join(" ")}\``, "", `${c.summary}${c.sensitivity === "approval" && !/needs (an )?approval/i.test(c.summary) ? " Needs an approval on the website." : ""}`, "", `Usage: \`snapfzz ${signature(c)}\``, ""];
   if (c.args.length) lines.push("| Argument | |", "|---|---|", ...c.args.map((a) => `| \`<${a.name}>\`${a.required ? "" : " (optional)"}${a.variadic ? " (one or more)" : ""} | ${cell(a.describe)} |`), "");
   if (own.length) lines.push("| Flag | |", "|---|---|", ...own.map(flag), "");
   if (c.sensitivity === "approval") lines.push("With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.", "");
@@ -65,7 +65,7 @@ export function render(): string {
     "| Variable | |",
     "|---|---|",
     "| `SNAPFZZ_TOKEN` | A CLI access token to use instead of the credential store (CI). Never refreshed or saved. |",
-    "| `SNAPFZZ_API_KEY` | An API key for `snapfzz call`; otherwise calls use your sign-in. |",
+    "| `SNAPFZZ_API_KEY` | An API key for `snapfzz call` and `snapfzz jobs`; no sign-in or credential store needed (CI, containers). Otherwise they use your sign-in. |",
     "| `SNAPFZZ_ENV=local` | Use the local development stack. |",
     "| `SNAPFZZ_*_ORIGIN`, `SNAPFZZ_MCP_URL` | Point one service elsewhere (https only; a warning is printed for hosts outside snapfzz.com). |",
     "| `SNAPFZZ_NO_BROWSER` | Never open a browser; print links instead. |",

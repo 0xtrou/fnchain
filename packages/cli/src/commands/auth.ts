@@ -3,6 +3,7 @@
 // to the OS credential store. `status` shows who is signed in, how, until when, and the plan.
 import type { App } from "../app";
 import { deviceSignIn } from "../auth/device";
+import { KeychainError } from "../auth/keychain";
 import { type Pkce, authorizeUrl, loopback, pasted, pkce } from "../auth/oauth";
 import { envToken, notSignedIn } from "../auth/tokens";
 import { command } from "../builder";
@@ -16,12 +17,26 @@ import { VERSION } from "../version";
 type Me = { account: { id: string; email: string; name: string | null; created_at: string }; auth: { via: string; connection_id?: string; scopes?: string[]; expires_at?: string } };
 type Billing = { subscription: { plan_id: string; billing: string; status: string; period_end: string; cancel_at_period_end: boolean } | null; balance: { total: string } };
 
+const NO_STORE_FIX =
+  "Start a keyring (GNOME Keyring or KWallet on Linux) and sign in again. Without one, use an API key: set SNAPFZZ_API_KEY (create one at https://platform.snapfzz.com/app/keys).";
+
 function storeOrFail(app: App) {
   if (app.store instanceof Error) {
-    throw new CliError(app.store.message, { exit: EXIT.other, code: "cli.no_credential_store", fix: "Install a credential store, or set SNAPFZZ_TOKEN for this shell." });
+    throw new CliError(app.store.message, { exit: EXIT.unauthorized, code: "cli.no_credential_store", fix: NO_STORE_FIX });
   }
   if (!app.tokens) throw notSignedIn();
   return app.tokens;
+}
+
+/** Read the store once, so a store that cannot work fails before a code is shown. */
+function probeStore(app: App) {
+  const tokens = storeOrFail(app);
+  try {
+    tokens.load(true);
+  } catch (e) {
+    if (e instanceof KeychainError) throw new CliError(`No credential store: ${e.message}`, { exit: EXIT.unauthorized, code: "cli.no_credential_store", fix: NO_STORE_FIX });
+    throw e;
+  }
 }
 
 /** The redirect flow: the website sends the answer to a one-time server on 127.0.0.1. */
@@ -72,7 +87,7 @@ async function revoke(app: App, refresh: string): Promise<boolean> {
   }
 }
 
-export const login = command<App>("auth.login", "1.1.0")
+export const login = command<App>("auth.login", "1.1.1")
   .summary("Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store.")
   .flag("no-browser", "boolean", "Print the link instead of opening a browser.")
   .flag("loopback", "boolean", "Sign in with a redirect to this machine instead of a code.")
@@ -80,7 +95,7 @@ export const login = command<App>("auth.login", "1.1.0")
   .example("snapfzz auth login --no-browser")
   .writes()
   .handle(async (p, app) => {
-    storeOrFail(app);
+    probeStore(app);
     const browser = !p.flags["no-browser"];
     await keep(app, p.flags.loopback ? await loopbackSignIn(app, pkce(), browser) : await deviceSignIn(app, browser));
     const me = await app.api.get<Me>("auth", "/v1/me");

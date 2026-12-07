@@ -58,7 +58,7 @@ Then call it locally with `wrangler dev` and confirm `X-Credits-Used` matches th
 ## 8. Errors, spec and docs (ADR-020, ADR-022)
 - Every error the API can return is a registered code: declare domain codes with `snapfzz_shared_core::errors!` in `packages/<chain>/core/src/errors.rs` (`<chain>.<name>`, title, description, fix, retryable, since). Build errors only with `ApiError::new(&errors::X, msg)`.
 - The engine is the spec: summary, description, types, errors and vectors come from the builder. List a new domain's `engine()` and error registry in `packages/docs/generator/src/registry.rs`.
-- `bun run docs:build` regenerates the error pages, OpenAPI, the API's per-version pages, `versions.lock.json`, `llms.txt` and the MCP data (`mcp.json`). The API appears in MCP as resource `<chain>.<area>`, action `<action>`. Commit the generated files: the release gate runs `docs:check`.
+- `bun run docs:build` regenerates the error pages, OpenAPI, the API's per-version pages, `versions.lock.json`, `llms.txt`, `llms-full.txt`, the MCP data (`mcp.json`) and the search documents (`search.json`, ADR-048). Write the summary and field descriptions in the words an agent would search with: `packages/agents/core/tests/search.rs` requires the API to be found by its id, its name and every word of its summary, and a short id part may need an entry in `search/vocab.rs` (`EXPANSIONS`). The API appears in MCP as resource `<chain>.<area>`, action `<action>`. Commit the generated files: the release gate runs `docs:check`.
 - No file of 1,000 lines or more, no TODO-style markers (ADR-021).
 - If you learned a library quirk or measured a cost, add a MEM note in `governance/memory/` (see `update-memory`).
 
