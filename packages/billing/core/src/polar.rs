@@ -113,6 +113,8 @@ pub struct PaidOrder {
     pub checkout_id: Option<String>,
     pub reason: Reason,
     pub subscription: Option<String>,
+    /// When Polar created the order, in ms. A plan change is prorated at this moment.
+    pub created_ms: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -134,6 +136,10 @@ pub enum PaymentEvent {
     },
     /// A payment was refunded, in part or in full.
     OrderRefunded(Box<RefundedOrder>),
+    /// A subscription changed: billing reads only its scheduled change.
+    SubscriptionUpdated(Box<SubscriptionUpdate>),
+    /// A dispute (chargeback) was opened or changed status.
+    Dispute(Box<Dispute>),
     /// An event type billing does not act on.
     Ignored(String),
 }
@@ -148,6 +154,83 @@ pub struct RefundedOrder {
     pub refunded_cents: i64,
     pub net_cents: Option<i64>,
     pub subscription: Option<String>,
+}
+
+/// A `subscription.updated` event, as far as billing needs it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SubscriptionUpdate {
+    pub subscription: String,
+    pub product_id: Option<String>,
+    /// The change Polar holds for the next cycle (`pending_update`), if any.
+    pub pending: Option<PendingUpdate>,
+}
+
+/// Polar's `pending_update`: a plan change scheduled for the next cycle.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingUpdate {
+    pub product_id: Option<String>,
+    pub applies_at: i64,
+}
+
+/// Where a dispute stands. Billing freezes the order's credits while it is open.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DisputeState {
+    /// `early_warning`, `needs_response`, `under_review`.
+    Open,
+    /// Polar refunded before it escalated; the refund event takes the credits back.
+    Prevented,
+    Won,
+    Lost,
+}
+
+/// A `dispute.created` or `dispute.updated` event.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Dispute {
+    pub id: String,
+    /// Polar's order id.
+    pub provider_order: String,
+    pub state: DisputeState,
+    /// Disputed amount before tax, in cents.
+    pub amount_cents: i64,
+    pub account_id: Option<String>,
+}
+
+/// An RFC 3339 time as Polar sends it (`Z` or `+00:00`), in ms.
+pub fn time_ms(t: &str) -> Option<i64> {
+    let t = t
+        .strip_suffix("+00:00")
+        .map_or_else(|| t.to_string(), |x| format!("{x}Z"));
+    snapfzz_shared_core::time::parse_rfc3339(&t)
+}
+
+fn pending_update(data: &Value) -> Option<PendingUpdate> {
+    let p = data.get("pending_update").filter(|v| v.is_object())?;
+    Some(PendingUpdate {
+        product_id: s(p, "/product_id"),
+        applies_at: time_ms(&s(p, "/applies_at")?)?,
+    })
+}
+
+/// Polar's `pending_update` on a subscription object (from an update reply).
+pub fn subscription_pending(sub: &Value) -> Option<PendingUpdate> {
+    pending_update(sub)
+}
+
+fn dispute(data: &Value) -> Result<Dispute, String> {
+    let state = match s(data, "/status").as_deref() {
+        Some("won") => DisputeState::Won,
+        Some("lost") => DisputeState::Lost,
+        Some("prevented") => DisputeState::Prevented,
+        Some("early_warning" | "needs_response" | "under_review") => DisputeState::Open,
+        other => return Err(format!("unknown dispute status {other:?}")),
+    };
+    Ok(Dispute {
+        id: s(data, "/id").ok_or("dispute has no id")?,
+        provider_order: s(data, "/order_id").ok_or("dispute has no order")?,
+        state,
+        amount_cents: data.get("amount").and_then(Value::as_i64).unwrap_or(0),
+        account_id: s(data, "/customer/external_id"),
+    })
 }
 
 fn s(v: &Value, ptr: &str) -> Option<String> {
@@ -198,8 +281,15 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
                 checkout_id: s(&data, "/checkout_id"),
                 reason,
                 subscription: s(&data, "/subscription_id").or_else(|| s(&data, "/subscription/id")),
+                created_ms: s(&data, "/created_at").and_then(|t| time_ms(&t)),
             }))
         }
+        "subscription.updated" => PaymentEvent::SubscriptionUpdated(Box::new(SubscriptionUpdate {
+            subscription: sub_id().ok_or("subscription has no id")?,
+            product_id: s(&data, "/product_id"),
+            pending: pending_update(&data),
+        })),
+        "dispute.created" | "dispute.updated" => PaymentEvent::Dispute(Box::new(dispute(&data)?)),
         "order.refunded" => PaymentEvent::OrderRefunded(Box::new(RefundedOrder {
             provider_order: s(&data, "/id").ok_or("order has no id")?,
             order_id: s(&data, "/metadata/order_id"),
@@ -242,22 +332,6 @@ pub fn parse_event(body: &[u8]) -> Result<PaymentEvent, String> {
 /// who buys again gets a new subscription through a new order.
 pub fn may_revive(current_status: &str) -> bool {
     current_status != "canceled"
-}
-
-/// The Polar subscription a new subscription order leaves running. A person who buys another
-/// plan (or the same plan again after cancelling) gets a new Polar subscription; the old one
-/// would keep charging them with nothing in return, because its renewals no longer match the
-/// account's subscription. `None` when there is nothing to stop: no earlier subscription, the
-/// same one, or a provider other than Polar.
-pub fn superseded_subscription<'a>(
-    old: Option<&'a str>,
-    new: Option<&str>,
-    provider: &str,
-) -> Option<&'a str> {
-    match (old, new) {
-        (Some(o), Some(n)) if provider == "polar" && !o.is_empty() && o != n => Some(o),
-        _ => None,
-    }
 }
 
 /// Why a paid order is not granted.
@@ -364,23 +438,6 @@ pub fn check_renewal(
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn a_new_polar_subscription_supersedes_the_old_one() {
-        assert_eq!(
-            superseded_subscription(Some("sub_old"), Some("sub_new"), "polar"),
-            Some("sub_old")
-        );
-        for (old, new, provider) in [
-            (None, Some("sub_new"), "polar"),
-            (Some("sub_old"), None, "polar"),
-            (Some("sub_a"), Some("sub_a"), "polar"),
-            (Some(""), Some("sub_new"), "polar"),
-            (Some("sub_old"), Some("sub_new"), "dev"),
-        ] {
-            assert_eq!(superseded_subscription(old, new, provider), None);
-        }
-    }
-
     use super::*;
     use serde_json::json;
 
@@ -664,6 +721,77 @@ mod tests {
             })))
         );
         assert!(parse_event(br#"{"type":"order.refunded","data":{"id":"po_1"}}"#).is_err());
+    }
+
+    #[test]
+    fn order_time_and_scheduled_changes_and_disputes_are_parsed() {
+        match parse_event(&order(
+            json!({ "created_at": "2026-12-07T03:14:03.407355Z" }),
+        ))
+        .unwrap()
+        {
+            PaymentEvent::OrderPaid(o) => {
+                assert_eq!(o.created_ms, time_ms("2026-12-07T03:14:03.407Z"))
+            }
+            e => panic!("{e:?}"),
+        }
+        assert_eq!(
+            time_ms("2027-01-07T03:13:55+00:00"),
+            time_ms("2027-01-07T03:13:55Z")
+        );
+        let ev = |t: &str, d: Value| {
+            parse_event(&serde_json::to_vec(&json!({ "type": t, "data": d })).unwrap())
+        };
+        let upd = ev(
+            "subscription.updated",
+            json!({ "id": "sub_1", "product_id": "prod_pro", "pending_update": {
+                "applies_at": "2027-01-07T03:13:55.317708Z", "product_id": "prod_lite" } }),
+        );
+        assert_eq!(
+            upd,
+            Ok(PaymentEvent::SubscriptionUpdated(Box::new(
+                SubscriptionUpdate {
+                    subscription: "sub_1".into(),
+                    product_id: Some("prod_pro".into()),
+                    pending: Some(PendingUpdate {
+                        product_id: Some("prod_lite".into()),
+                        applies_at: time_ms("2027-01-07T03:13:55.317Z").unwrap_or(0),
+                    }),
+                }
+            )))
+        );
+        let cleared = ev(
+            "subscription.updated",
+            json!({ "id": "sub_1", "pending_update": null }),
+        );
+        assert!(matches!(cleared, Ok(PaymentEvent::SubscriptionUpdated(u)) if u.pending.is_none()));
+        let d = |status: &str| {
+            ev(
+                "dispute.updated",
+                json!({ "id": "dp_1", "order_id": "po_1", "status": status, "amount": 2900,
+                    "customer": { "external_id": "acc_1" } }),
+            )
+        };
+        for (status, state) in [
+            ("needs_response", DisputeState::Open),
+            ("early_warning", DisputeState::Open),
+            ("under_review", DisputeState::Open),
+            ("won", DisputeState::Won),
+            ("lost", DisputeState::Lost),
+            ("prevented", DisputeState::Prevented),
+        ] {
+            match d(status) {
+                Ok(PaymentEvent::Dispute(x)) => {
+                    assert_eq!(
+                        (x.state, x.provider_order.as_str(), x.amount_cents),
+                        (state, "po_1", 2900)
+                    );
+                    assert_eq!(x.account_id.as_deref(), Some("acc_1"));
+                }
+                e => panic!("{e:?}"),
+            }
+        }
+        assert!(d("weird").is_err());
     }
 
     #[test]

@@ -96,6 +96,9 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`billing.invalid_grant`](billing.invalid_grant.md) | `invalid_input` | 400 | no | Grant is not valid |
 | [`billing.dev_payments_off`](billing.dev_payments_off.md) | `not_found` | 404 | no | Dev payments are off |
 | [`billing.order_not_payable`](billing.order_not_payable.md) | `conflict` | 409 | no | Order cannot be paid |
+| [`billing.has_subscription`](billing.has_subscription.md) | `conflict` | 409 | no | Change the plan you have |
+| [`billing.plan_change_failed`](billing.plan_change_failed.md) | `upstream_unavailable` | 503 | yes | Plan change did not go through |
+| [`billing.no_scheduled_change`](billing.no_scheduled_change.md) | `not_found` | 404 | no | No plan change is scheduled |
 | [`jackpot.cooldown`](jackpot.cooldown.md) | `rate_limited` | 429 | yes | Too soon for another spin |
 | [`jackpot.daily_limit`](jackpot.daily_limit.md) | `rate_limited` | 429 | yes | No spins left today |
 | [`jackpot.pot_empty`](jackpot.pot_empty.md) | `gone` | 410 | no | This jackpot pot is empty |

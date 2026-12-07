@@ -5,7 +5,7 @@ use crate::store::{self, OrderRow, SubRow};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::in_force;
-use snapfzz_billing_core::errors::ALREADY_SUBSCRIBED;
+use snapfzz_billing_core::errors::{ALREADY_SUBSCRIBED, HAS_SUBSCRIPTION};
 use snapfzz_billing_core::quote::{Billing, PlanQuote, QuoteContext, quote_plan, quote_topup};
 use snapfzz_shared_core::credits::{Credits, credits_str};
 use snapfzz_shared_core::pricing::Pricing;
@@ -85,6 +85,16 @@ pub async fn plan_order(
         && s.billing == input.billing.as_str()
     {
         return Err(ApiError::of(&ALREADY_SUBSCRIBED));
+    }
+    // One subscription per account (ADR-047): a plan in force changes through
+    // the provider's subscription update, never a second checkout.
+    if let Some(s) = current(&sub, now)
+        && s.status != "canceled"
+        && s.provider_ref.is_some()
+    {
+        return Err(ApiError::of(&HAS_SUBSCRIPTION)
+            .with("plan_id", s.plan_id.clone())
+            .with("billing", s.billing.clone()));
     }
     let q = quote(env, db, account, input).await?;
     let order = OrderRow {

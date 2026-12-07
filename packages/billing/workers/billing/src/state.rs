@@ -1,7 +1,7 @@
 //! `BillingState` and the signed-in settings that change it: cancel and
 //! benefit picks.
 
-use crate::{draws, odoo, provider, push, store};
+use crate::{draws, odoo, plan_change, provider, push, store};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use snapfzz_billing_core::entitlements::{effective_plan_id, in_force};
@@ -45,8 +45,17 @@ pub async fn billing_state(env: &Env, account: &str) -> ApiResult<Value> {
         .as_ref()
         .and_then(|v| p.plan(&v.plan_id))
         .and_then(|pl| pl.gacha_monthly_guarantee.clone());
+    let scheduled = if view.is_some() {
+        plan_change::scheduled_json(&db, account).await?
+    } else {
+        Value::Null
+    };
     Ok(json!({
-        "subscription": sub.as_ref().filter(|s| in_force(&s.view(), now) || s.status != "canceled").map(store::SubRow::json),
+        // The plan in force, or null for no plan: never bought, ended after a
+        // cancel, revoked, or refunded in full. Clients show "no plan" for null.
+        "subscription": sub.as_ref().filter(|s| in_force(&s.view(), now)).map(store::SubRow::json),
+        // A downgrade waiting for the next renewal (ADR-047), or null.
+        "scheduled_change": scheduled,
         "balance": live.balance(),
         "test_balance": test.balance(),
         "benefits": {
