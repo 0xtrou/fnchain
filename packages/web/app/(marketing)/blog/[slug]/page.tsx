@@ -4,10 +4,11 @@ import { notFound } from "next/navigation";
 import { Inline } from "@/components/Inline";
 import { JsonLd } from "@/components/JsonLd";
 import { PostCard } from "@/components/blog/PostCard";
-import { PostCover } from "@/components/blog/PostCover";
+import { PostBanner } from "@/components/blog/PostCover";
 import { Rail } from "@/components/blog/Rail";
 import { blocksOf, postBySlug, postDate, posts, readingMinutes, wordCount } from "@/lib/blog";
 import { cardOf } from "@/lib/blog/card";
+import { socialSrc, SOCIAL_HEIGHT, SOCIAL_WIDTH, coverAlt, hasCover } from "@/lib/blog/covers";
 import { adjacentPosts, moreInCategory, rankRelated } from "@/lib/blog/related";
 import type { Block } from "@/lib/blog";
 import { absoluteUrl, pageMetadata } from "@/lib/seo/metadata";
@@ -35,6 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
     modifiedTime: p.updated ?? p.date,
     section: p.category,
     tags: p.tags,
+    image: hasCover(p.slug) ? { path: socialSrc(p.slug), width: SOCIAL_WIDTH, height: SOCIAL_HEIGHT, alt: coverAlt(p.slug, p.title) } : undefined,
   });
 }
 
@@ -94,7 +96,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
             section: post.category,
             keywords: post.tags,
             words: wordCount(post),
-            image: absoluteUrl("/brand/snapfzz-api-512.png"),
+            image: absoluteUrl(hasCover(post.slug) ? socialSrc(post.slug) : "/brand/snapfzz-api-512.png"),
           }),
           breadcrumbs([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path }]),
         ]}
@@ -118,7 +120,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
         <p className="summary"><Inline text={post.summary} /></p>
       </header>
       <figure className="article-cover">
-        <PostCover slug={post.slug} title={post.title} category={post.category} size="hero" priority />
+        <PostBanner slug={post.slug} title={post.title} category={post.category} />
       </figure>
       <div className="article-body">
         {toc.length > 2 && (

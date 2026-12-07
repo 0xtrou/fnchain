@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { hasCover, coverSrc, COVER_HEIGHT, COVER_WIDTH } from "@/lib/blog/covers";
+import { BANNER_HEIGHT, BANNER_WIDTH, bannerSrc, coverAlt, coverSrc, COVER_HEIGHT, COVER_WIDTH, hasCover } from "@/lib/blog/covers";
 import type { PostCategory } from "@/lib/blog/types";
 
 // A post cover is its WebP thumbnail in public/blog/covers. A post without one falls back to a
@@ -28,7 +28,7 @@ export function PostCover({ slug, title, category, size = "card", priority = fal
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={coverSrc(slug)}
-          alt={title}
+          alt={coverAlt(slug, title)}
           width={COVER_WIDTH}
           height={COVER_HEIGHT}
           loading={priority ? "eager" : "lazy"}
@@ -41,11 +41,28 @@ export function PostCover({ slug, title, category, size = "card", priority = fal
   const h = hashOf(slug);
   const style = { "--cv-angle": `${(h % 8) * 45 + 20}deg`, "--cv-x": `${20 + (h % 5) * 15}%` } as CSSProperties;
   return (
-    <div className={`cover cover-${category.toLowerCase()} cover-${size}`} style={style} role="img" aria-label={title}>
+    <div className={`cover cover-${category.toLowerCase()} cover-${size}`} style={style} role="img" aria-label={coverAlt(slug, title)}>
       <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d={GLYPH[category]} />
       </svg>
       <span className="cover-tag">{category}</span>
+    </div>
+  );
+}
+
+/**
+ * The hero at the top of a post page: the wide banner, or on phones the thumbnail, which keeps its words readable.
+ * A post without images gets the generated cover.
+ */
+export function PostBanner({ slug, title, category }: { slug: string; title: string; category: PostCategory }) {
+  if (!hasCover(slug)) return <PostCover slug={slug} title={title} category={category} size="hero" priority />;
+  return (
+    <div className="cover cover-img cover-banner">
+      <picture>
+        <source media="(max-width: 640px)" srcSet={coverSrc(slug)} width={COVER_WIDTH} height={COVER_HEIGHT} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={bannerSrc(slug)} alt={coverAlt(slug, title)} width={BANNER_WIDTH} height={BANNER_HEIGHT} loading="eager" fetchPriority="high" decoding="async" />
+      </picture>
     </div>
   );
 }

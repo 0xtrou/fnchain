@@ -8,7 +8,6 @@ subject to that chain's brand guidelines. Snapfzz is not affiliated with or endo
 | File | Chain | Source |
 |---|---|---|
 | `ethereum.svg` | Ethereum | `eth-diamond-purple.svg` from the ethereum.org site repository: https://raw.githubusercontent.com/ethereum/ethereum-org-website/dev/public/images/assets/svgs/eth-diamond-purple.svg (brand assets page: https://ethereum.org/en/assets/) |
-| `base.svg` | Base | `Base_square_blue.svg` from the Base brand kit: https://github.com/base/brand-kit/blob/main/logo/TheSquare/Digital/Base_square_blue.svg (fetched through the jsDelivr mirror of that repository) |
 | `optimism.svg` | OP Mainnet | OP circle logo on the Optimism brand page: https://optimism.io/brand |
 | `arbitrum.svg` | Arbitrum One | Logo of the official Arbitrum documentation site: https://docs.arbitrum.io/img/logo.svg (brand kit page: https://arbitrum.io/brand-kit) |
 | `polygon.svg` | Polygon | Polygon mark from the official site: https://polygon.technology/favicon.svg (brand guidelines: https://polygon.technology/brand-guidelines) |
