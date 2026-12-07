@@ -1861,6 +1861,18 @@
       "type": "invalid_input"
     },
     {
+      "code": "jobs.upload_quota",
+      "description": "An account can hold at most 512 MB of uploads that have not expired. Uploads are kept for 24 hours and are free, so the total is capped.",
+      "docs": "https://snapfzz.com/docs/errors/jobs.upload_quota",
+      "fix": "Wait for older uploads to expire, or start the jobs that use them and upload the next files later.",
+      "owner": "jobs",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 429,
+      "title": "Too many uploaded bytes are waiting",
+      "type": "rate_limited"
+    },
+    {
       "code": "jobs.upload_length_required",
       "description": "An upload must declare its size, so that it can be refused before it is read.",
       "docs": "https://snapfzz.com/docs/errors/jobs.upload_length_required",
@@ -1918,6 +1930,18 @@
       "since": "0.1.0",
       "status": 500,
       "title": "The job did not finish after 3 attempts",
+      "type": "job_failed"
+    },
+    {
+      "code": "jobs.hold_expired",
+      "description": "The job stayed in the queue longer than its credits could be held (2 hours), so they were released and the job did not run. It cost no credits.",
+      "docs": "https://snapfzz.com/docs/errors/jobs.hold_expired",
+      "fix": "Run the job again.",
+      "owner": "jobs",
+      "retryable": true,
+      "since": "0.1.0",
+      "status": 500,
+      "title": "The job waited too long",
       "type": "job_failed"
     },
     {

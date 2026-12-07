@@ -176,11 +176,13 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`jobs.not_cancellable`](jobs.not_cancellable.md) | `conflict` | 409 | no | The job can no longer be cancelled |
 | [`jobs.upload_not_found`](jobs.upload_not_found.md) | `not_found` | 404 | no | Upload not found |
 | [`jobs.upload_too_large`](jobs.upload_too_large.md) | `invalid_input` | 413 | no | The upload is larger than 64 MB |
+| [`jobs.upload_quota`](jobs.upload_quota.md) | `rate_limited` | 429 | yes | Too many uploaded bytes are waiting |
 | [`jobs.upload_length_required`](jobs.upload_length_required.md) | `invalid_input` | 400 | no | The upload has no Content-Length |
 | [`jobs.invalid_idempotency_key`](jobs.invalid_idempotency_key.md) | `invalid_input` | 400 | no | The Idempotency-Key is not valid |
 | [`jobs.idempotency_conflict`](jobs.idempotency_conflict.md) | `conflict` | 409 | no | The Idempotency-Key was used for a different job |
 | [`jobs.too_many_active`](jobs.too_many_active.md) | `rate_limited` | 429 | yes | Too many jobs are waiting or running |
 | [`jobs.attempts_exhausted`](jobs.attempts_exhausted.md) | `job_failed` | 500 | yes | The job did not finish after 3 attempts |
+| [`jobs.hold_expired`](jobs.hold_expired.md) | `job_failed` | 500 | yes | The job waited too long |
 | [`jobs.queue_unavailable`](jobs.queue_unavailable.md) | `upstream_unavailable` | 503 | yes | The job could not be queued |
 | [`security.banned`](security.banned.md) | `forbidden` | 403 | no | Access blocked |
 | [`security.refused`](security.refused.md) | `forbidden` | 403 | no | Request refused |

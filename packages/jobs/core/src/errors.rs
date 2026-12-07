@@ -25,6 +25,10 @@ snapfzz_shared_core::errors! {
         title: "The upload is larger than 64 MB",
         description: "One upload holds at most 64 MB.",
         fix: "Split the list into several jobs.";
+    UPLOAD_QUOTA = "jobs.upload_quota", RateLimited, retryable: true, since: "0.1.0",
+        title: "Too many uploaded bytes are waiting",
+        description: "An account can hold at most 512 MB of uploads that have not expired. Uploads are kept for 24 hours and are free, so the total is capped.",
+        fix: "Wait for older uploads to expire, or start the jobs that use them and upload the next files later.";
     UPLOAD_LENGTH_REQUIRED = "jobs.upload_length_required", InvalidInput, retryable: false, since: "0.1.0",
         title: "The upload has no Content-Length",
         description: "An upload must declare its size, so that it can be refused before it is read.",
@@ -44,6 +48,10 @@ snapfzz_shared_core::errors! {
     ATTEMPTS_EXHAUSTED = "jobs.attempts_exhausted", JobFailed, retryable: true, since: "0.1.0",
         title: "The job did not finish after 3 attempts",
         description: "The job was interrupted three times (a node did not answer, or the Worker restarted). It cost no credits.",
+        fix: "Run the job again.";
+    HOLD_EXPIRED = "jobs.hold_expired", JobFailed, retryable: true, since: "0.1.0",
+        title: "The job waited too long",
+        description: "The job stayed in the queue longer than its credits could be held (2 hours), so they were released and the job did not run. It cost no credits.",
         fix: "Run the job again.";
     QUEUE_UNAVAILABLE = "jobs.queue_unavailable", UpstreamUnavailable, retryable: true, since: "0.1.0",
         title: "The job could not be queued",

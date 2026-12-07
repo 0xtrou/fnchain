@@ -119,6 +119,22 @@ pub async fn active_count(db: &D1Database, account: &str, mode: &str) -> Result<
     Ok(c.map_or(0, |c| c.n))
 }
 
+/// Bytes of the account's uploads that have not expired.
+pub async fn held_upload_bytes(
+    db: &D1Database,
+    account: &str,
+    mode: &str,
+    now: i64,
+) -> Result<i64, ApiError> {
+    let c = d1::first::<Count>(
+        db,
+        "SELECT COALESCE(SUM(bytes), 0) AS n FROM upload WHERE account_id = ?1 AND mode = ?2 AND expires_at > ?3",
+        &[account.into(), mode.into(), now.into()],
+    )
+    .await?;
+    Ok(c.map_or(0, |c| c.n))
+}
+
 pub async fn priority_waiting(db: &D1Database) -> Result<bool, ApiError> {
     let c = d1::first::<Count>(
         db,

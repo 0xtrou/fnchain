@@ -20,6 +20,15 @@ const MAX_BODY: usize = 1024 * 1024;
 /// Route one request. `body` is the raw request stream.
 pub fn route(cfg: &Config, req: Request, body: &mut dyn Read) -> Reply {
     let rid = request_id(&req);
+    // Every route but `/health` is signed. A request without a usable header is refused before
+    // its body is read, so an unauthenticated client cannot hold a thread with a slow upload.
+    let signed_route = matches!(
+        (req.method.as_str(), req.path.as_str()),
+        ("POST", CALL_PATH | JOB_RUN_PATH | JOB_VALIDATE_PATH)
+    );
+    if signed_route && !req.has_fresh_header() {
+        return error_reply(&ApiError::of(&codes::INTERNAL_ONLY), &rid);
+    }
     match (req.method.as_str(), req.path.as_str()) {
         ("GET", "/health") => {
             let apis: Vec<String> = crate::engines()

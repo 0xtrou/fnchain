@@ -4,6 +4,8 @@
 
 pub mod dec;
 pub mod invoice;
+#[cfg(test)]
+mod invoice_injection_test;
 pub mod layout;
 pub mod pay;
 pub mod receipt;
