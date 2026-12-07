@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { legalDocs, legalNav, type Block } from "@/lib/legal";
+import { LEGAL_UPDATED, legalDocs, legalNav, type Block } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 type Params = { doc: string };
@@ -44,10 +44,10 @@ export default async function LegalPage({ params }: { params: Promise<Params> })
       </aside>
       <article className="lg">
         <h1 style={{ fontSize: 40, lineHeight: "48px", fontWeight: 600, letterSpacing: "-0.025em" }}>{d.title}</h1>
-        <p className="muted" style={{ marginTop: 8 }}>Draft of 6 December 2026. Items in brackets are for counsel to complete.</p>
+        <p className="muted" style={{ marginTop: 8 }}>Last updated {LEGAL_UPDATED}. This is a draft: items in brackets are for counsel to complete.</p>
         {d.intro ? <p className="muted">{d.intro}</p> : null}
         {d.sections.map((s) => (
-          <section key={s.title}>
+          <section key={s.title} id={s.id}>
             <h2>{s.title}</h2>
             {s.body ? <Blocks blocks={s.body} /> : null}
             {s.placeholder ? <span className="ph">[{s.placeholder}]</span> : null}
