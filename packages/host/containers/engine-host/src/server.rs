@@ -110,26 +110,18 @@ fn serve_one(cfg: &Config, mut req: tiny_http::Request) {
     respond(req, reply);
 }
 
-/// A server on `addr` whose connections time out as `cfg.limits` says.
-fn bind(cfg: &Config, addr: &str) -> Result<Server, String> {
+/// A server on `addr`.
+fn bind(addr: &str) -> Result<Server, String> {
     let listener =
         std::net::TcpListener::bind(addr).map_err(|e| format!("listen on {addr}: {e}"))?;
-    #[cfg(unix)]
-    {
-        use std::os::fd::AsRawFd;
-        crate::limits::set_socket_timeouts(
-            listener.as_raw_fd(),
-            cfg.limits.read_idle,
-            cfg.limits.write_idle,
-        )
-        .map_err(|e| format!("socket timeouts: {e}"))?;
-    }
+    // No SO_RCVTIMEO/SO_SNDTIMEO on the listener: tiny_http's accept thread stops for good on the
+    // first accept error, and a receive timeout on a listening socket makes an idle accept fail.
     Server::from_listener(listener, None).map_err(|e| format!("listen on {addr}: {e}"))
 }
 
 /// Listen on `cfg.listen` until the process is stopped.
 pub fn serve(cfg: Config) -> Result<(), String> {
-    let server = Arc::new(bind(&cfg, &cfg.listen)?);
+    let server = Arc::new(bind(&cfg.listen)?);
     crate::log(
         "listening",
         json!({ "addr": cfg.listen, "threads": cfg.threads }),
@@ -153,7 +145,7 @@ pub fn serve(cfg: Config) -> Result<(), String> {
 
 /// Bind an ephemeral loopback port and serve in the background; for tests. Returns the base URL.
 pub fn serve_for_tests(cfg: Config) -> Result<String, String> {
-    let server = Arc::new(bind(&cfg, "127.0.0.1:0")?);
+    let server = Arc::new(bind("127.0.0.1:0")?);
     let port = server
         .server_addr()
         .to_ip()

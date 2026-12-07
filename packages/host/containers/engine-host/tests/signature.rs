@@ -50,8 +50,6 @@ fn hasty() -> &'static str {
         start(
             false,
             Limits {
-                read_idle: Duration::from_millis(500),
-                write_idle: Duration::from_secs(5),
                 call_body: Duration::from_secs(1),
                 job_body: Duration::from_secs(1),
                 call_timeout: Duration::ZERO,
@@ -194,17 +192,15 @@ fn a_call_past_its_time_limit_answers_upstream_unavailable() {
 }
 
 #[test]
-fn a_body_that_stops_arriving_is_cut_off() {
-    let (mut h, body) = api();
-    h.push((internal::HEADER, sign(CALL, &h, &body)));
+fn an_unsigned_request_is_refused_before_its_body_is_read() {
+    // The host sets no socket timeouts (see `bind`), so a stalled body is held off by refusing any
+    // request without a fresh signature before reading its body: only the Workers can upload.
     let addr = hasty().trim_start_matches("http://").to_string();
     let mut s = TcpStream::connect(&addr).unwrap();
     s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
-    let mut head = format!("POST {CALL} HTTP/1.1\r\nhost: {addr}\r\ncontent-length: 4096\r\n");
-    for (k, v) in &h {
-        head.push_str(&format!("{k}: {v}\r\n"));
-    }
-    head.push_str("\r\n{\"a\":");
+    let head = format!(
+        "POST {CALL} HTTP/1.1\r\nhost: {addr}\r\ncontent-length: 4096\r\nconnection: close\r\n\r\n{{\"a\":"
+    );
     s.write_all(head.as_bytes()).unwrap();
     let started = Instant::now();
     let mut out = String::new();
@@ -214,25 +210,25 @@ fn a_body_that_stops_arriving_is_cut_off() {
         "{:?}",
         started.elapsed()
     );
-    assert!(out.starts_with("HTTP/1.1 503"), "{out}");
-    assert!(out.contains("upstream_unavailable"), "{out}");
+    assert!(out.starts_with("HTTP/1.1 4"), "{out}");
 }
 
 #[test]
-fn a_silent_client_is_disconnected() {
-    let addr = hasty().trim_start_matches("http://").to_string();
-    let mut s = TcpStream::connect(&addr).unwrap();
-    s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
-    s.write_all(b"POST /internal/call HTTP/1.1\r\nhost: x\r\n")
-        .unwrap();
-    let started = Instant::now();
-    let mut buf = Vec::new();
-    let _ = s.read_to_end(&mut buf);
-    assert!(
-        started.elapsed() < Duration::from_secs(5),
-        "{:?}",
-        started.elapsed()
-    );
+fn the_host_keeps_accepting_after_an_idle_spell() {
+    // Regression: a receive timeout on the listening socket made tiny_http's accept fail after an
+    // idle spell, which ended its accept thread and left the host deaf (2026-12-07).
+    let base = hasty();
+    let addr = base.trim_start_matches("http://").to_string();
+    for _ in 0..2 {
+        std::thread::sleep(Duration::from_millis(1500));
+        let mut s = TcpStream::connect(&addr).unwrap();
+        s.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        s.write_all(b"GET /health HTTP/1.1\r\nhost: x\r\nconnection: close\r\n\r\n")
+            .unwrap();
+        let mut out = String::new();
+        let _ = s.read_to_string(&mut out);
+        assert!(out.starts_with("HTTP/1.1 200"), "{out}");
+    }
 }
 
 #[test]
