@@ -17,7 +17,7 @@ export function ChainsSection() {
           <span className="eyebrow">Chains</span>
           <h2 className="h2">{heading}</h2>
           <p className="lead" style={{ fontSize: 17 }}>
-            {s.live} APIs run on {liveNames} today. {s.planned} more are specified
+            {s.live} APIs run on {liveNames} today. {s.planned} more are coming soon
             {building > 0 ? `, including ${joinNames(s.buildingChains.map((c) => c.name))} and cross-chain use` : ""}, and ship as each one passes its test vectors.
           </p>
         </div>
@@ -26,7 +26,7 @@ export function ChainsSection() {
             <article key={c.id} className={`card chain-card ${c.status}`}>
               <div className="chain-top">
                 <h3 className="h3">{c.name}</h3>
-                <span className={`chain-status ${c.status}`}>{c.status === "live" ? "Live" : "Planned"}</span>
+                <span className={`chain-status ${c.status}`}>{c.status === "live" ? "Live" : "Coming soon"}</span>
               </div>
               <dl className="chain-counts">
                 <div>
@@ -34,7 +34,7 @@ export function ChainsSection() {
                   <dd className="num">{c.live}</dd>
                 </div>
                 <div>
-                  <dt>Planned</dt>
+                  <dt>Coming soon</dt>
                   <dd className="num">{c.planned}</dd>
                 </div>
               </dl>
@@ -57,12 +57,12 @@ export function ChainsSection() {
                   </ul>
                 </div>
               )}
-              {c.status === "in-progress" && <p className="muted" style={{ fontSize: 14 }}>Not live yet. {c.planned} APIs are specified.</p>}
+              {c.status === "in-progress" && <p className="muted" style={{ fontSize: 14 }}>Not live yet. {c.planned} APIs are coming soon.</p>}
             </article>
           ))}
         </div>
         <p className="muted" style={{ fontSize: 14 }}>
-          {s.multi.planned} chain-agnostic APIs, such as invoice rendering and ledger tools, are planned too.
+          {s.multi.planned} chain-agnostic APIs, such as invoice rendering and ledger tools, are coming soon too.
         </p>
       </div>
     </section>

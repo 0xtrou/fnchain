@@ -18,8 +18,8 @@ function buildIndex(docs: SearchDoc[]): MiniSearch<SearchDoc> {
       prefix: true,
       fuzzy: 0.2,
       combineWith: "AND",
-      // Live APIs and pages before planned APIs.
-      boostDocument: (_id, _term, stored) => (String(stored?.section ?? "").endsWith("planned") ? 0.6 : 1),
+      // Live APIs and pages before coming-soon APIs.
+      boostDocument: (_id, _term, stored) => (String(stored?.section ?? "").endsWith("coming soon") ? 0.6 : 1),
     },
   });
   ms.addAll(docs);
