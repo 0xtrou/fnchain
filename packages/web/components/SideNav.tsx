@@ -7,8 +7,9 @@ import { logout } from "@/app/app/actions";
 import { Menu } from "./Icons";
 import { ThemeToggle } from "./ThemeToggle";
 
-export type IconName = "overview" | "key" | "apps" | "usage" | "card" | "perks" | "draws" | "jackpot" | "book" | "user" | "shield" | "sliders" | "back" | "feedback";
-export type NavItem = { href: string; label: string; icon: IconName; exact?: boolean };
+export type IconName = "overview" | "key" | "apps" | "usage" | "card" | "perks" | "draws" | "jackpot" | "book" | "user" | "shield" | "sliders" | "back" | "feedback" | "status";
+/** `external`: another site, opened in a new tab. */
+export type NavItem = { href: string; label: string; icon: IconName; exact?: boolean; external?: boolean };
 export type NavGroup = { label?: string; items: NavItem[] };
 
 const paths: Record<IconName, string> = {
@@ -26,6 +27,7 @@ const paths: Record<IconName, string> = {
   sliders: "M4 7h10M18 7h2M4 17h2M10 17h10M14 5v4M8 15v4",
   back: "M15 5l-7 7 7 7",
   feedback: "M4 5h16v11H9l-5 4zM8 9h8M8 12h5",
+  status: "M3 12h4l3-7 4 14 3-7h4",
 };
 
 function Icon({ name }: { name: IconName }) {
@@ -64,6 +66,13 @@ export function SideNav({ title, sub, groups, signOut = true, label }: { title: 
           <div key={g.label ?? gi} className="nav-group" role="group" aria-label={g.label}>
             {g.label && <div className="nav-grp-label">{g.label}</div>}
             {g.items.map((i) => {
+              if (i.external)
+                return (
+                  <a key={i.href} href={i.href} target="_blank" rel="noopener" onClick={() => setOpen(false)}>
+                    <Icon name={i.icon} />
+                    {i.label}
+                  </a>
+                );
               const cur = i.exact ? pathname === i.href : pathname === i.href || pathname.startsWith(`${i.href}/`);
               return (
                 <Link key={i.href} href={i.href} aria-current={cur ? "page" : undefined} onClick={() => setOpen(false)}>

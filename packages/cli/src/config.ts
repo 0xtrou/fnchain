@@ -2,7 +2,7 @@
 // (the same names the web app uses, console-api.md §1), or all of them at the local stack with
 // SNAPFZZ_ENV=local.
 
-export type Origins = { site: string; web: string; auth: string; billing: string; read: string; api: string; mcp: string; status: string };
+export type Origins = { site: string; web: string; auth: string; billing: string; read: string; api: string; mcp: string };
 
 // From deploy/production.json.
 const PROD: Origins = {
@@ -13,7 +13,6 @@ const PROD: Origins = {
   read: "https://usage.snapfzz.com",
   api: "https://api.snapfzz.com",
   mcp: "https://mcp.snapfzz.com/mcp",
-  status: "https://status.snapfzz.com",
 };
 
 const LOCAL: Origins = {
@@ -24,7 +23,6 @@ const LOCAL: Origins = {
   read: "http://127.0.0.1:8790",
   api: "http://127.0.0.1:8787",
   mcp: "http://127.0.0.1:8792/mcp",
-  status: "http://127.0.0.1:8794",
 };
 
 const VARS: Record<keyof Origins, string> = {
@@ -35,7 +33,6 @@ const VARS: Record<keyof Origins, string> = {
   read: "SNAPFZZ_READ_ORIGIN",
   api: "SNAPFZZ_API_ORIGIN",
   mcp: "SNAPFZZ_MCP_URL",
-  status: "SNAPFZZ_STATUS_ORIGIN",
 };
 
 function clean(url: string, name: string): string {
@@ -76,6 +73,9 @@ export function profile(o: Origins): string {
   const host = new URL(o.auth).host.replace(/[^A-Za-z0-9.-]/g, "-");
   return `token@${host}`;
 }
+
+/** The public uptime page, run by UptimeRobot (DEC-074). Not an origin the CLI calls: it only prints it. */
+export const STATUS_PAGE = "https://stats.uptimerobot.com/xfs3ddVM46";
 
 export const CLIENT_ID = "snapfzz-cli";
 export const SCOPES = "apis usage console";

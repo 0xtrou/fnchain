@@ -16,6 +16,8 @@ pub const SITE: &str = "https://snapfzz.com";
 pub const API: &str = "https://api.snapfzz.com";
 pub const MCP: &str = "https://mcp.snapfzz.com/mcp";
 pub const PLATFORM: &str = "https://platform.snapfzz.com";
+/// Public uptime page, run by UptimeRobot (DEC-074).
+pub const STATUS: &str = "https://stats.uptimerobot.com/xfs3ddVM46";
 
 fn credits(v: &Version) -> String {
     v.credits()
@@ -118,7 +120,7 @@ fn rules(
         });
     format!(
         "\n## Rules\n\n\
-- **Errors:** every error is JSON `{{\"error\": {{\"type\", \"code\", \"message\", \"fix\", \"docs\", \"retryable\", \"request_id\"}}}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as {retry}), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: {SITE}/docs/errors and {SITE}/docs/errors.json.\n\
+- **Errors:** every error is JSON `{{\"error\": {{\"type\", \"code\", \"message\", \"fix\", \"docs\", \"retryable\", \"request_id\"}}}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as {retry}), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: {SITE}/docs/errors and {SITE}/docs/errors.json. When calls keep failing with `upstream_unavailable` or `internal`, check the status page: {STATUS}.\n\
 - **Credits:** one credit is USD 0.01. Each call costs its tier's credits: {tiers}. A failed call costs nothing. `X-Credits-Used` and `X-Credits-Remaining` show the amounts (up to three decimals). Plans: {plans}. Top-ups: USD {topup:.2} per 1,000 credits, they never expire. Details: {SITE}/docs/pricing.md.\n\
 - **Rate limits:** per account, by plan (above); test keys {test_rps} a second. Over the limit: HTTP 429 `rate_limited` with `Retry-After`. Keyless search has its own per-address limit.\n\
 - **Versions:** every API has major versions. Send `Snapfzz-Version: <major>` to pin one; without it the default answers. `X-Api-Version` names what answered (`evm.tx.decode@1.0.0`). Minor and patch releases stay backward compatible. A retiring major sends `Deprecation` and `Sunset` headers; after the sunset it returns `api_version_sunset`.\n\
@@ -152,7 +154,8 @@ fn docs_section() -> String {
 - [CLI]({SITE}/docs/cli): install, sign-in, every command.\n\
 - [API reference]({SITE}/docs/api): every API by chain, with a playground.\n\
 - [Error codes]({SITE}/docs/errors): every code, its status and what to do.\n\
-- [Pricing]({SITE}/pricing): plans, credits and top-ups.\n"
+- [Pricing]({SITE}/pricing): plans, credits and top-ups.\n\
+- [Status]({STATUS}): uptime of every service, checked every 5 minutes by UptimeRobot.\n"
     )
 }
 

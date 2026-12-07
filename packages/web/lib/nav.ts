@@ -1,5 +1,6 @@
 // Sidebar links of the console and the account pages. Account pages open from the account bar (SideNav). Shared by the layouts and their loading skeletons.
 import type { NavGroup } from "@/components/SideNav";
+import { STATUS_URL } from "@/lib/site";
 
 export const consoleGroups: NavGroup[] = [
   { items: [{ href: "/app", label: "Overview", icon: "overview", exact: true }] },
@@ -27,6 +28,7 @@ export const consoleGroups: NavGroup[] = [
     label: "Resources",
     items: [
       { href: "/docs", label: "Docs", icon: "book" },
+      { href: STATUS_URL, label: "Status", icon: "status", external: true },
     ],
   },
 ];

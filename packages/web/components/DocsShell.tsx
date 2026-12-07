@@ -3,8 +3,10 @@ import { CHAIN_ORDER, catalogStats } from "@/lib/catalog-stats";
 import { apiById, catalog } from "@/lib/config";
 import { chainName } from "@/lib/labels";
 import { DocsSearch } from "@/components/DocsSearch";
+import { STATUS_URL } from "@/lib/site";
 
-type Item = { href: string; label: string; badge?: string; count?: number; external?: boolean };
+/** `newTab`: another site, opened in a new tab. */
+type Item = { href: string; label: string; badge?: string; count?: number; external?: boolean; newTab?: boolean };
 type Group = { group: string; items: Item[] };
 
 const CHAINS = [...CHAIN_ORDER, "multi"];
@@ -46,6 +48,7 @@ function nav(): Group[] {
         { href: "/openapi.json", label: "OpenAPI spec", external: true },
         { href: "/llms.txt", label: "llms.txt", external: true },
         { href: "/llms-full.txt", label: "llms-full.txt", external: true },
+        { href: STATUS_URL, label: "Status", external: true, newTab: true },
       ],
     },
   ];
@@ -66,7 +69,7 @@ function NavLinks({ active }: { active: string }) {
           </>
         );
         return i.external ? (
-          <a key={i.href} href={i.href}>{body}</a>
+          <a key={i.href} href={i.href} {...(i.newTab ? { target: "_blank", rel: "noopener" } : {})}>{body}</a>
         ) : (
           <Link key={i.href} href={i.href} aria-current={i.href === current ? "page" : undefined}>{body}</Link>
         );

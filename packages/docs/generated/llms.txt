@@ -31,7 +31,7 @@ What Snapfzz is not: it never asks for, creates, stores or logs private keys, se
 
 ## Rules
 
-- **Errors:** every error is JSON `{"error": {"type", "code", "message", "fix", "docs", "retryable", "request_id"}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as `rate_limited`, `upstream_unavailable`, `job_failed`, `internal`), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: https://snapfzz.com/docs/errors and https://snapfzz.com/docs/errors.json.
+- **Errors:** every error is JSON `{"error": {"type", "code", "message", "fix", "docs", "retryable", "request_id"}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as `rate_limited`, `upstream_unavailable`, `job_failed`, `internal`), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: https://snapfzz.com/docs/errors and https://snapfzz.com/docs/errors.json. When calls keep failing with `upstream_unavailable` or `internal`, check the status page: https://stats.uptimerobot.com/xfs3ddVM46.
 - **Credits:** one credit is USD 0.01. Each call costs its tier's credits: instant 0.001, light 0.005, document 0.02, heavy 0.05, container 0.5, local free. A failed call costs nothing. `X-Credits-Used` and `X-Credits-Remaining` show the amounts (up to three decimals). Plans: LITE USD 29 a month, 3,000 credits, 50 requests a second; PRO USD 149 a month, 20,000 credits, 250 requests a second; MAX USD 599 a month, 100,000 credits, 1000 requests a second. Top-ups: USD 12.00 per 1,000 credits, they never expire. Details: https://snapfzz.com/docs/pricing.md.
 - **Rate limits:** per account, by plan (above); test keys 10 a second. Over the limit: HTTP 429 `rate_limited` with `Retry-After`. Keyless search has its own per-address limit.
 - **Versions:** every API has major versions. Send `Snapfzz-Version: <major>` to pin one; without it the default answers. `X-Api-Version` names what answered (`evm.tx.decode@1.0.0`). Minor and patch releases stay backward compatible. A retiring major sends `Deprecation` and `Sunset` headers; after the sunset it returns `api_version_sunset`.
@@ -48,6 +48,7 @@ What Snapfzz is not: it never asks for, creates, stores or logs private keys, se
 - [API reference](https://snapfzz.com/docs/api): every API by chain, with a playground.
 - [Error codes](https://snapfzz.com/docs/errors): every code, its status and what to do.
 - [Pricing](https://snapfzz.com/pricing): plans, credits and top-ups.
+- [Status](https://stats.uptimerobot.com/xfs3ddVM46): uptime of every service, checked every 5 minutes by UptimeRobot.
 
 ## Live APIs (34)
 

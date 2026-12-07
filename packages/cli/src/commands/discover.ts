@@ -1,5 +1,5 @@
 // search | describe | call | pricing | status. `search` asks `GET /v1/search` (the same full-text search
-// as MCP); `describe` reads the public openapi.json; `call` goes to the gateway with SNAPFZZ_API_KEY or the sign-in.
+// as MCP); `describe` reads the public openapi.json; `call` goes to the gateway with SNAPFZZ_API_KEY or the sign-in; `status` prints the public status page.
 import { readFileSync } from "node:fs";
 import type { App } from "../app";
 import { command } from "../builder";
@@ -7,7 +7,7 @@ import { CliError, EXIT, fromApi, usage } from "../errors";
 import { q } from "../http";
 import { batch } from "./batch";
 import { kv, table, usd } from "../output";
-import { badge } from "../tui/panel";
+import { STATUS_PAGE } from "../config";
 
 type SearchDoc = { id: string; section: string; title: string; href: string; summary: string; text: string };
 type Version = { major: number; version: string; status: string; credit_tier: string; credits: string | null; input_schema: Schema; output_schema: Schema };
@@ -220,19 +220,12 @@ export const pricing = command<App>("pricing", "1.0.0")
     );
   });
 
-type Status = { status: string; generated_at: string; components: { id: string; name: string; status: string; last_ms: number | null; uptime: { "24h": { pct: number | null } } }[] };
-
-export const status = command<App>("status", "1.0.0")
-  .summary("Show whether Snapfzz services are up.")
+// Uptime moved to UptimeRobot (DEC-074): the command prints the public page instead of asking a Snapfzz
+// Worker. 2.0.0 because the JSON output changed shape.
+export const status = command<App>("status", "2.0.0")
+  .summary("Show the link to the public status page.")
   .handle(async (_p, app) => {
-    const d = await app.api.get<Status>("status", "/v1/status", "none");
-    const { c } = app;
-    const tone = (s: string) => (s === "operational" ? "ok" : s === "degraded" ? "warn" : "bad");
-    app.print(
-      d,
-      () => [`${badge(c, tone(d.status), c.bold(d.status === "operational" ? "All systems operational" : d.status))}`, "", table(d.components, [{ head: "Service", get: (x) => x.name }, { head: "Status", get: (x) => badge(c, tone(x.status), x.status) }, { head: "Latency", get: (x) => (x.last_ms === null ? "" : `${x.last_ms} ms`), align: "right" }, { head: "24h uptime", get: (x) => (x.uptime["24h"].pct === null ? "" : `${x.uptime["24h"].pct.toFixed(2)}%`), align: "right" }], c)].join("\n"),
-      () => d.status,
-    );
+    app.print({ status_page: STATUS_PAGE }, () => `Uptime of every Snapfzz service, checked every 5 minutes: ${app.c.bold(STATUS_PAGE)}`, () => STATUS_PAGE);
   });
 
 export default [search, describe, call, pricing, status];

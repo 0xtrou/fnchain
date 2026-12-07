@@ -3,7 +3,6 @@ import { InstallPrompt } from "@/components/InstallPrompt";
 import { ChainsSection } from "@/components/ChainsSection";
 import { JsonLd } from "@/components/JsonLd";
 import { PlanCards } from "@/components/PlanCards";
-import { UptimeStrip } from "@/components/UptimeStrip";
 import { catalogStats, countWord, joinNames } from "@/lib/catalog-stats";
 import { formatNumber } from "@/lib/pricing";
 import { AgentDemo } from "@/components/AgentDemo";
@@ -145,7 +144,6 @@ export default async function HomePage() {
             <span className="k">MCP tools reach every API</span>
           </div>
         </div>
-        <UptimeStrip />
       </section>
 
       <section id="product" className="band-line">

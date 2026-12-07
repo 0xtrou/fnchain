@@ -126,7 +126,6 @@ const ROUTES: &[&str] = &[
     "/v1/billing/orders",
     "/v1/usage/summary",
     "/v1/logs/req_01J",
-    "/v1/status",
     "/catalog",
     "/pricing",
     "/status",

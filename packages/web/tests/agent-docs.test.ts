@@ -8,6 +8,7 @@ import { catalogStats } from "../lib/catalog-stats";
 import { catalog } from "../lib/config";
 import { errorDocs } from "../lib/errors-docs";
 import { installPrompt } from "../lib/install-prompt";
+import { STATUS_URL } from "../lib/site";
 
 const read = (f: string) => readFileSync(path.join(GENERATED, f), "utf8");
 const llms = read("llms.txt");
@@ -34,6 +35,8 @@ const OTHER: Record<string, (p: string) => boolean> = {
   "api.snapfzz.com": (p) => p === "/" || p === "/v1/search" || p.startsWith("/v1/evm/") || p.startsWith("/v1/jobs"),
   "mcp.snapfzz.com": (p) => p === "/mcp",
   "platform.snapfzz.com": (p) => page(p),
+  // The public status page, run by UptimeRobot (DEC-074): exactly the one page STATUS_URL names.
+  "stats.uptimerobot.com": (p) => p === new URL(STATUS_URL).pathname,
 };
 
 function links(text: string): string[] {

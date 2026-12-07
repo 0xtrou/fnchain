@@ -32,7 +32,7 @@ export function homeFaq(): { question: string; answer: string }[] {
     },
     {
       question: "Where do I see uptime?",
-      answer: "On the status page at /status, which shows the last 30 days for every component.",
+      answer: "On the public status page at stats.uptimerobot.com/xfs3ddVM46. UptimeRobot checks the API, sign-in, billing, usage, MCP, containers, the site and the console every 5 minutes.",
     },
   ];
 }

@@ -8,7 +8,7 @@ export const SENSITIVE_PREFIXES = ["/signin", "/auth", "/oauth", "/device", "/pa
 /** The signed-in product: no autocapture and no replay, only the explicit events. */
 export const APP_PREFIXES = ["/app", "/account"] as const;
 /** Public pages whose clicks may keep their visible text. Elsewhere autocapture keeps only the element type. */
-export const TEXT_OK_PREFIXES = ["/pricing", "/blog", "/legal", "/status", "/catalog", "/docs/mcp", "/docs/mcpfs", "/docs/cli", "/docs/http", "/docs/errors"] as const;
+export const TEXT_OK_PREFIXES = ["/pricing", "/blog", "/legal", "/catalog", "/docs/mcp", "/docs/mcpfs", "/docs/cli", "/docs/http", "/docs/errors"] as const;
 /** Public pages that are never recorded: the API playground and the reference it sits in. */
 export const NO_REPLAY_PREFIXES = ["/docs/api"] as const;
 

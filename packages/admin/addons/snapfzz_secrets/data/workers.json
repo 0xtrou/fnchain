@@ -153,13 +153,6 @@
       "provided": []
     },
     {
-      "name": "snapfzz-status-probe",
-      "platform": [
-        "INTERNAL_SECRET"
-      ],
-      "provided": []
-    },
-    {
       "name": "snapfzz-web-web",
       "platform": [
         "CLIENT_IP_SECRET",

@@ -36,8 +36,6 @@ interface WorkerCfg {
   secrets?: string[];
   provided?: string[];
   from_env?: Record<string, string>;
-  /** GET after deploy, e.g. to arm a Durable Object alarm (ADR-030). A failure only warns. */
-  warm?: string;
 }
 interface Cfg {
   d1: Record<string, string>;
@@ -267,15 +265,6 @@ function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
   }
   log(`deployed ${w.name}${w.domains.length ? ` → ${w.domains.join(', ')}` : ''}`);
   putSecrets(w, values);
-  if (w.warm) {
-    // A new custom domain can answer 502 for a few minutes (MEM-018): then run this again or open the URL.
-    try {
-      run(['curl', '-fsS', '-o', '/dev/null', '--retry', '5', '--retry-delay', '20', '--retry-all-errors', w.warm], ROOT);
-      log(`${w.name}: ${w.warm} answered`);
-    } catch {
-      log(`WARNING ${w.name}: ${w.warm} did not answer yet; open it once the domain is live`);
-    }
-  }
 }
 
 function deployWeb(values: Record<string, string>): void {
