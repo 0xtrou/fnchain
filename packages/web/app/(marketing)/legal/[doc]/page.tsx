@@ -5,6 +5,9 @@ import { LEGAL_UPDATED, legalDocs, legalNav, type Block } from "@/lib/legal";
 import { pageMetadata } from "@/lib/seo/metadata";
 
 type Params = { doc: string };
+// Only the pages built at deploy exist (MEM-059): anything else is a 404, never a render.
+export const dynamicParams = false;
+
 export function generateStaticParams(): Params[] {
   return Object.keys(legalDocs).map((doc) => ({ doc }));
 }

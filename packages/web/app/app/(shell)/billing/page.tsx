@@ -7,7 +7,7 @@ import { annual, plans, planById, topup } from "@/lib/config";
 import { formatCredits, toMc } from "@/lib/credits";
 import { benefitName } from "@/lib/labels";
 import { formatDay, formatIsoDay, formatNumber, formatUsd, planPrice } from "@/lib/pricing";
-import { currentSale } from "@/lib/sale";
+import { buildSale } from "@/lib/sale";
 
 export const metadata: Metadata = { title: "Billing" };
 
@@ -17,7 +17,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
     const [billing, orders] = await Promise.all([api.billing(t), api.orders(t)]);
     return { billing, orders };
   }, "/app/billing");
-  const { sale } = await currentSale();
+  const sale = buildSale();
   const sub = billing.subscription;
   const plan = sub ? planById(sub.plan_id) : null;
   const price = plan && sub ? planPrice(plan, sub.billing, annual, null) : null;

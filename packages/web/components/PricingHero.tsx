@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
+import type { SaleVariants } from "@/lib/sale";
+import { useSaleState } from "@/lib/use-sale";
 import { Check } from "./Icons";
 
-export type HeroPrice = { per_month_cents: number; list_cents: number; total_cents: number; percent_off: number };
 export type HeroPlan = {
   id: string;
   name: string;
@@ -12,34 +13,27 @@ export type HeroPlan = {
   color: string;
   popular: boolean;
   highlight?: string;
-  month: HeroPrice;
-  year: HeroPrice;
   credits: string;
   calls: string;
   monthItems: string[];
   yearItems: string[];
   limits: string[];
 };
-export type HeroSale = {
-  name: string;
-  yearlyPct: number;
-  monthlyPct: number;
-  monthlyMonths: number;
-  endsAt: string;
-  endLabelYear: string;
-} | null;
-
 const usd = (cents: number) =>
   (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-function Clock({ endsAt, nowMs }: { endsAt: string; nowMs: number }) {
-  const [now, setNow] = useState(nowMs);
-  useEffect(() => {
-    const start = Date.now();
-    const id = setInterval(() => setNow(nowMs + (Date.now() - start)), 1000);
-    return () => clearInterval(id);
-  }, [nowMs]);
+// One tick a second from the visitor's clock. The server render has no clock (0), so the digits show a dash
+// until the browser takes over; a prerendered page never carries a stale countdown.
+const tickSubscribe = (notify: () => void) => {
+  const id = setInterval(notify, 1000);
+  return () => clearInterval(id);
+};
+const tickNow = () => Math.floor(Date.now() / 1000) * 1000;
+
+function Clock({ endsAt }: { endsAt: string }) {
+  const now = useSyncExternalStore(tickSubscribe, tickNow, () => 0);
   const left = Math.max(0, Date.parse(endsAt) - now);
+  const ready = now > 0;
   const pad = (n: number) => String(n).padStart(2, "0");
   const parts: [number, string][] = [
     [Math.floor(left / 864e5), "days"],
@@ -51,7 +45,7 @@ function Clock({ endsAt, nowMs }: { endsAt: string; nowMs: number }) {
     <div role="timer" aria-label="Time left in the sale" className="clock">
       {parts.map(([v, l]) => (
         <span key={l}>
-          <b className="num">{pad(v)}</b>
+          <b className="num">{ready ? pad(v) : "--"}</b>
           <span>{l}</span>
         </span>
       ))}
@@ -59,9 +53,10 @@ function Clock({ endsAt, nowMs }: { endsAt: string; nowMs: number }) {
   );
 }
 
-export function PricingHero({ plans, sale, nowMs, summary }: { plans: HeroPlan[]; sale: HeroSale; nowMs: number; summary: string }) {
+export function PricingHero({ plans, variants, summary }: { plans: HeroPlan[]; variants: SaleVariants; summary: string }) {
   const [yearly, setYearly] = useState(true);
-  const standardYearPct = plans[0]?.year.percent_off ?? 0;
+  const { sale, prices } = useSaleState(variants);
+  const standardYearPct = prices[0]?.year.percent_off ?? 0;
   return (
     <section className="price-dark">
       <div className="wrap price-hero">
@@ -72,7 +67,7 @@ export function PricingHero({ plans, sale, nowMs, summary }: { plans: HeroPlan[]
           <div className="sale-box">
             <div className="stack" style={{ gap: 4 }}>
               <span className="sale-kicker">
-                {sale.name} · ends {sale.endLabelYear}
+                {sale.promo.name} · ends {sale.endLabelYear}
               </span>
               <span className="sale-title">
                 <em>{sale.yearlyPct}% off</em> yearly, <em>{sale.monthlyPct}% off</em> monthly
@@ -82,7 +77,7 @@ export function PricingHero({ plans, sale, nowMs, summary }: { plans: HeroPlan[]
               </span>
             </div>
             <div className="row" style={{ gap: 16, flexWrap: "wrap" }}>
-              <Clock endsAt={sale.endsAt} nowMs={nowMs} />
+              <Clock endsAt={sale.endsAt} />
               <button type="button" className="btn brand" onClick={() => setYearly(true)}>
                 Get {sale.yearlyPct}% off
               </button>
@@ -114,7 +109,8 @@ export function PricingHero({ plans, sale, nowMs, summary }: { plans: HeroPlan[]
 
         <div className="pc-grid">
           {plans.map((p) => {
-            const price = yearly ? p.year : p.month;
+            const own = prices.find((x) => x.id === p.id)!;
+            const price = yearly ? own.year : own.month;
             const [whole, cents] = usd(price.per_month_cents).split(".");
             const items = yearly ? p.yearItems : p.monthItems;
             const showOff = price.percent_off > 0;
@@ -145,7 +141,7 @@ export function PricingHero({ plans, sale, nowMs, summary }: { plans: HeroPlan[]
                       {yearly
                         ? `Billed $${usd(price.total_cents)} ${sale ? "for the first year" : "a year"}`
                         : sale
-                          ? `For ${sale.monthlyMonths} months, then $${usd(p.month.list_cents)} / month`
+                          ? `For ${sale.monthlyMonths} months, then $${usd(own.month.list_cents)} / month`
                           : "Billed monthly"}
                     </span>
                   </div>

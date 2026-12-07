@@ -1,7 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { forwardIngest, isIngestPath, posthogHost } from "./lib/analytics/proxy";
-import { SESSION_COOKIE } from "./lib/api/session";
+import { SESSION_COOKIE, SIGNED_IN_HINT_COOKIE, signedInHintCookie } from "./lib/api/session";
 import { env } from "./lib/env";
 import { guardRequest, type GuardDeps, type SecurityBindings } from "./lib/security/edge";
 import type { CfLike } from "./lib/security/fingerprint";
@@ -85,7 +85,13 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
     url.search = `?next=${encodeURIComponent(path + req.nextUrl.search)}`;
     return NextResponse.redirect(url);
   }
-  return NextResponse.next();
+  const res = NextResponse.next();
+  // The signed-in hint for prerendered pages (MEM-059): a readable "1" kept in step with the session cookie.
+  const hasSession = req.cookies.has(SESSION_COOKIE);
+  const hasHint = req.cookies.has(SIGNED_IN_HINT_COOKIE);
+  if (hasSession && !hasHint) res.cookies.set(signedInHintCookie());
+  else if (!hasSession && hasHint) res.cookies.delete(SIGNED_IN_HINT_COOKIE);
+  return res;
 }
 
 // Every page, so the host rules cover them all; build files, brand assets and share images (public/og, served

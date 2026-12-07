@@ -1,17 +1,16 @@
-import { cookies } from "next/headers";
 import { SaleBanner } from "@/components/SaleBanner";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
-import { SESSION_COOKIE } from "@/lib/api/session";
-import { currentSale } from "@/lib/sale";
+import { saleVariants } from "@/lib/sale";
 
-export default async function MarketingLayout({ children }: { children: React.ReactNode }) {
-  const { sale } = await currentSale();
-  const signedIn = (await cookies()).has(SESSION_COOKIE);
+// Prerendered (MEM-059): nothing here reads the request. The sale banner follows the visitor's clock and the
+// nav's "Sign in" or "Dashboard" follows a hint cookie, both in the browser after load. Never import
+// next/headers or call connection() in this layout or in a page under it: tests/static-marketing.test.ts fails on it.
+export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SaleBanner sale={sale} />
-      <SiteNav signedIn={signedIn} />
+      <SaleBanner variants={saleVariants()} />
+      <SiteNav />
       <main>{children}</main>
       <SiteFooter />
     </>

@@ -277,6 +277,9 @@ function deployWeb(values: Record<string, string>): void {
   // (the analytics key, ADR-050); the Worker reads every var again at run time.
   const publicVars = Object.fromEntries(Object.entries(web.vars).filter(([k]) => k.startsWith('NEXT_PUBLIC_')));
   run(['bunx', 'opennextjs-cloudflare', 'build'], dir, undefined, publicVars);
+  // The prerendered pages go into the Worker's static assets, where the static assets incremental cache reads them
+  // (open-next.config.ts, MEM-059). `opennextjs-cloudflare deploy` does this itself; this script runs `wrangler deploy`.
+  run(['bun', 'scripts/populate-cache.ts'], dir);
   const base = JSON.parse(
     readFileSync(join(dir, 'wrangler.jsonc'), 'utf8').replace(/^\s*\/\/.*$/gm, ''),
   ) as Record<string, unknown>;

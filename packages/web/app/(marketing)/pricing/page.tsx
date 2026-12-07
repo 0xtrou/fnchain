@@ -9,18 +9,18 @@ import { annual, catalog, legendaryHardPity, plans, rarities, rewards, tiers, cr
 import { guaranteeLabels, rarityName, rewardName, tierName } from "@/lib/labels";
 import { apisLine, decodeCalls, perkLine, planColors, planTaglines, slaLine } from "@/lib/plan-copy";
 import { formatNumber, formatUsd } from "@/lib/pricing";
-import { currentSale, planPrices } from "@/lib/sale";
+import { buildSale, saleVariants } from "@/lib/sale";
 
 export const metadata = metaFor("/pricing");
 
 const cap = (s: string) => s[0] + s.slice(1).toLowerCase();
 
-export default async function PricingPage() {
-  const { now, sale } = await currentSale();
-  const prices = planPrices(sale);
+export default function PricingPage() {
+  // Prerendered (MEM-059): the FAQ and structured data show the promotion live at build time; the visible prices
+  // and countdown follow the visitor's clock (PricingHero).
+  const sale = buildSale();
 
   const heroPlans: HeroPlan[] = plans.map((p) => {
-    const price = prices.find((x) => x.id === p.id)!;
     const m = perkLine(p, "month");
     const y = perkLine(p, "year");
     const sla = slaLine(p) ?? "Top-ups never expire";
@@ -31,8 +31,6 @@ export default async function PricingPage() {
       color: p.id === "lite" ? "#FAFAFA" : planColors[p.id]!,
       popular: Boolean(p.highlight),
       highlight: p.highlight,
-      month: price.month,
-      year: price.year,
       credits: formatNumber(p.credits_month),
       calls: decodeCalls(p),
       monthItems: [m.perks, m.draws, "Agent spend limits and payment links"],
@@ -63,17 +61,7 @@ export default async function PricingPage() {
       <PricingHero
         summary={page.summary}
         plans={heroPlans}
-        nowMs={now.getTime()}
-        sale={
-          sale && {
-            name: sale.promo.name,
-            yearlyPct: sale.yearlyPct,
-            monthlyPct: sale.monthlyPct,
-            monthlyMonths: sale.monthlyMonths,
-            endsAt: sale.endsAt,
-            endLabelYear: sale.endLabelYear,
-          }
-        }
+        variants={saleVariants()}
       />
 
       <section id="compare" className="wrap" style={{ paddingTop: 72, paddingBottom: 56, display: "flex", flexDirection: "column", gap: 24 }}>

@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { backend, sessionToken } from "@/lib/api";
 import { isApiError } from "@/lib/api/errors";
-import { SESSION_COOKIE } from "@/lib/api/session";
+import { SESSION_COOKIE, SIGNED_IN_HINT_COOKIE } from "@/lib/api/session";
 import type { Backend, BillingPeriod, BillingState, DrawState, KeyMode, PasskeyAttestation, PlanChangeQuote, Pull, Quote, TicketThread } from "@/lib/api/types";
 import { toMc } from "@/lib/credits";
 
@@ -142,7 +142,9 @@ export async function logout() {
       // the cookie is cleared either way
     }
   }
-  (await cookies()).delete(SESSION_COOKIE);
+  const jar = await cookies();
+  jar.delete(SESSION_COOKIE);
+  jar.delete(SIGNED_IN_HINT_COOKIE);
   // The analytics marker (DEC-073): the page removes it and forgets the account in this browser.
   redirect("/#signed_out");
 }
