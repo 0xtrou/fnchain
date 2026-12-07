@@ -5,6 +5,7 @@
 //! error in the FR-GW-5 shape with the status of its code.
 
 use crate::native::{HostTools, NativeRpc, now_ms};
+use crate::pool::Missed;
 use crate::{Config, Reply, Request};
 use serde_json::{Value, json};
 use snapfzz_shared_core::catalog::parse_major;
@@ -51,11 +52,13 @@ pub fn ctx(cfg: &Config, request_id: &str) -> Ctx {
     }))
 }
 
-/// Check the signature, find the API, run it.
+/// Check the signature, then run the API on the pool within the call's time limit.
 pub fn handle(cfg: &Config, req: &Request, request_id: &str) -> Reply {
     let started = now_ms();
     let api_id = req.header(API_ID);
-    let result = run(cfg, req, request_id);
+    let result = req
+        .check_signature(cfg, &req.body)
+        .and_then(|()| bounded(cfg, req, request_id));
     let (status, code) = match &result {
         Ok((status, _, _)) => (*status, None),
         Err(e) => (e.status(), Some(e.code())),
@@ -74,10 +77,34 @@ pub fn handle(cfg: &Config, req: &Request, request_id: &str) -> Reply {
     }
 }
 
-fn run(cfg: &Config, req: &Request, request_id: &str) -> Result<(u16, String, Value), ApiError> {
-    if !req.signed(&cfg.secret, &req.body) {
-        return Err(ApiError::of(&codes::INTERNAL_ONLY));
+type Answer = Result<(u16, String, Value), ApiError>;
+
+/// [`run`] on the call pool, answering `upstream_unavailable` when the pool is full or the call
+/// passes `limits.call_timeout` (ADR-047). A failed call costs no credits.
+fn bounded(cfg: &Config, req: &Request, request_id: &str) -> Answer {
+    let deadline = std::time::Instant::now() + cfg.limits.call_timeout;
+    let (c, r, id) = (cfg.clone(), req.clone(), request_id.to_string());
+    match crate::pool::shared(cfg.threads).run(deadline, move || run(&c, &r, &id)) {
+        Ok(answer) => answer,
+        Err(missed) => {
+            let why = match missed {
+                Missed::Busy => "busy",
+                Missed::TimedOut => "timeout",
+                Missed::Failed => return Err(ApiError::internal("the call panicked")),
+            };
+            crate::log(
+                "call_not_answered",
+                json!({ "api": req.header(API_ID), "reason": why, "request_id": request_id }),
+            );
+            Err(ApiError::new(
+                &codes::UPSTREAM_UNAVAILABLE,
+                "The engine host is busy or the call took too long.",
+            ))
+        }
     }
+}
+
+fn run(cfg: &Config, req: &Request, request_id: &str) -> Answer {
     let input: Value = serde_json::from_slice(&req.body)?;
     let id = req
         .header(API_ID)
@@ -113,9 +140,7 @@ pub fn validate(cfg: &Config, req: &Request, request_id: &str) -> Reply {
 }
 
 fn plan(cfg: &Config, req: &Request) -> Result<Value, ApiError> {
-    if !req.signed(&cfg.secret, &req.body) {
-        return Err(ApiError::of(&codes::INTERNAL_ONLY));
-    }
+    req.check_signature(cfg, &req.body)?;
     let input: Value = serde_json::from_slice(&req.body)?;
     let id = req
         .header(API_ID)

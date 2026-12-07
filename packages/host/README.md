@@ -5,6 +5,7 @@ The engines on the founder's VPS ([ADR-045](../../governance/adrs/ADR-045-engine
 - `containers/engine-host/` (`snapfzz-engine-host`): a Rust HTTP server on `127.0.0.1:8082`, in `packages/evm/containers/docker-compose.yml`.
   - `GET /health`.
   - `POST /internal/call`: the contract of a Worker's `/internal/call` (headers `X-Snapfzz-Api-Id` and `X-Snapfzz-Api-Version`, `X-Snapfzz-Internal` signature, `X-Api-Version` answer, FR-GW-5 errors). A chain Worker forwards the gateway's call here.
+  - Every signed route needs the v2 signature (ADR-047): it covers the method, path, body digest, a timestamp (60 s window), a nonce the host accepts once, and every header the host reads (`hostsig::SIGNED_HEADERS`). An unsigned `X-Snapfzz-*` header or a repeated one is refused. Refusals are `internal_only` and log `signature_refused` with the reason.
   - `POST /internal/jobs/run`: the compute step of a job. The jobs Worker sends the job input and the upload bytes and writes the result file the host streams back; it keeps D1, R2, credits and raw events. Wire format: `packages/shared/core/src/enginewire.rs`.
   - Nodes: `RPC_<NETWORK>` from the container environment, then the public directory with failover (ADR-042). Compilers: the toolchain container.
   - `snapfzz-engine-host bench [runs]` and `cases` time the engines; `scripts/engine-timing.ts` times them over HTTP.
@@ -21,3 +22,72 @@ Run locally: `INTERNAL_SECRET=dev LISTEN=127.0.0.1:8082 cargo run --release -p s
 The host serves the `evm`, `util` and `solana` engines. The render APIs (`multi.chart.render`, `multi.card.pnl`, `multi.flow.render`, `multi.invoice.render`, `multi.receipt.render`, `multi.statement.render`, `solana.card.launch`) are marked `"host": "vps"`: their PNG and PDF output needs far more CPU than the Workers Free plan gives. The Worker forwards the account's white label header with the call.
 
 `POST /internal/jobs/validate` answers the plan (`{units, uploads}`) of a job input. The jobs Worker uses it for a job API whose engine it does not carry (`multi.statement.render`: the util engine would bring the jobs Worker close to the 3 MB compressed limit of the Free plan), then runs the job on the host as usual. A job does not carry the white label perk.
+
+## Limits and Caddy
+
+The host enforces its own limits (`src/limits.rs`, ADR-047); Caddy in front repeats them so an oversized or slow request stops before it reaches the host.
+
+| | Host | Caddy |
+|---|---|---|
+| `POST /internal/call` body | 1 MiB | `max_size 1MiB` |
+| `POST /internal/jobs/validate` body | 2 MiB | `max_size 2MiB` |
+| `POST /internal/jobs/run` body | 1 MiB head + 64 MiB uploads | `max_size 66MiB` |
+| A read or write that stalls | 20 s read, 60 s write (socket) | `timeouts`: 20 s read, 60 s write |
+| Whole body | 30 s (call, plan), 120 s (job run) | `response_header_timeout` 30 s / 150 s |
+| Work | call 25 s then `upstream_unavailable`; job stream 15 min then `jobs.run_timeout` | `read_timeout` 60 s between frames (pings every 15 s) |
+| Idle keep-alive | closed after 20 s | `keepalive 10s`, so Caddy closes first |
+
+In `/etc/caddy/sites-enabled/containers.snapfzz.com.caddy`, replace the `handle_path /engine/*` block with this (needs Caddy 2.10 or later for `request_body max_size` and the `timeouts` directive; check with `caddy version`, then `caddy validate --config /etc/caddy/Caddyfile` before `systemctl reload caddy`):
+
+```
+handle_path /engine/* {
+	@call path /internal/call
+	@plan path /internal/jobs/validate
+	@run path /internal/jobs/run
+	@other not path /internal/call /internal/jobs/validate /internal/jobs/run
+
+	request_body @call {
+		max_size 1MiB
+	}
+	request_body @plan {
+		max_size 2MiB
+	}
+	request_body @run {
+		max_size 66MiB
+	}
+	request_body @other {
+		max_size 1KiB
+	}
+	timeouts {
+		read_timeout 20s
+		write_timeout 60s
+	}
+
+	reverse_proxy @run 127.0.0.1:8082 {
+		flush_interval -1
+		transport http {
+			dial_timeout 3s
+			response_header_timeout 150s
+			read_timeout 60s
+			write_timeout 20s
+			keepalive 10s
+		}
+	}
+	reverse_proxy 127.0.0.1:8082 {
+		transport http {
+			dial_timeout 3s
+			response_header_timeout 30s
+			read_timeout 30s
+			write_timeout 20s
+			keepalive 10s
+		}
+	}
+}
+```
+
+- `handle_path` strips `/engine`, so the host sees the path the Worker signed; the matchers inside see the stripped path.
+- A job run's answer starts only after the host has read the whole body, hence 150 s to the first byte; after that the host sends a frame at least every 15 s, so a 60 s gap means it is gone.
+- The `timeouts` directive is per route; the server-wide `servers { timeouts { ... } }` global option would also apply to the other sites on this Caddy (Odoo's websocket), so it is not used.
+- On a Caddy older than 2.10, drop the `request_body` and `timeouts` blocks: the host still refuses bodies over its limits (413) and cuts stalled reads.
+
+Rolling deploy of the v2 signature: start the host with `INTERNAL_ACCEPT_V1=1` in `packages/evm/containers/engine-host.env`, deploy the Workers, then remove the line and restart the host (`docker compose ... up -d engine-host`). `legacy_signature` lines in `docker logs` show v1 traffic still arriving.

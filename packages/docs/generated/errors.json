@@ -685,6 +685,30 @@
       "type": "upstream_unavailable"
     },
     {
+      "code": "identity.disposable_email",
+      "description": "The account's email is at a disposable email provider. It can sign in, buy a plan or top-up and use live keys, but it gets no free test credits, so it cannot create test keys.",
+      "docs": "https://snapfzz.com/docs/errors/identity.disposable_email",
+      "fix": "Create a live key, or sign in with a permanent email address.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.4",
+      "status": 403,
+      "title": "No free test credits for a disposable email address",
+      "type": "forbidden"
+    },
+    {
+      "code": "identity.same_mailbox",
+      "description": "An older account has the same mailbox: the same address with a +tag, or for Gmail with other dots. Free test credits go to one account per mailbox. This account can still buy and use live keys.",
+      "docs": "https://snapfzz.com/docs/errors/identity.same_mailbox",
+      "fix": "Create a live key, or use test keys in the first account of this mailbox.",
+      "owner": "identity",
+      "retryable": false,
+      "since": "0.1.4",
+      "status": 403,
+      "title": "Free test credits are used by another account",
+      "type": "forbidden"
+    },
+    {
       "code": "billing.unknown_plan",
       "description": "The plan id is not one of lite, pro or max.",
       "docs": "https://snapfzz.com/docs/errors/billing.unknown_plan",
@@ -958,6 +982,30 @@
       "since": "0.1.4",
       "status": 403,
       "title": "Spin from the website or the Snapfzz CLI",
+      "type": "forbidden"
+    },
+    {
+      "code": "jackpot.disposable_email",
+      "description": "The account's email is at a disposable email provider. It can sign in and buy, but it cannot spin the free jackpot.",
+      "docs": "https://snapfzz.com/docs/errors/jackpot.disposable_email",
+      "fix": "Sign in with a permanent email address to spin.",
+      "owner": "billing",
+      "retryable": false,
+      "since": "0.1.4",
+      "status": 403,
+      "title": "No free spins for a disposable email address",
+      "type": "forbidden"
+    },
+    {
+      "code": "jackpot.same_mailbox",
+      "description": "An older account has the same mailbox: the same address with a +tag, or for Gmail with other dots. The free jackpot is one account per mailbox.",
+      "docs": "https://snapfzz.com/docs/errors/jackpot.same_mailbox",
+      "fix": "Spin from the first account of this mailbox.",
+      "owner": "billing",
+      "retryable": false,
+      "since": "0.1.4",
+      "status": 403,
+      "title": "This mailbox already spins in another account",
       "type": "forbidden"
     },
     {
@@ -2050,6 +2098,18 @@
       "since": "0.1.0",
       "status": 500,
       "title": "The job waited too long",
+      "type": "job_failed"
+    },
+    {
+      "code": "jobs.run_timeout",
+      "description": "A job may compute for at most 15 minutes. This one was stopped and cost no credits.",
+      "docs": "https://snapfzz.com/docs/errors/jobs.run_timeout",
+      "fix": "Split the input into smaller jobs.",
+      "owner": "jobs",
+      "retryable": false,
+      "since": "0.1.4",
+      "status": 500,
+      "title": "The job ran too long",
       "type": "job_failed"
     },
     {
