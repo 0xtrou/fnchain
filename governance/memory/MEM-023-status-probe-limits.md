@@ -1,5 +1,6 @@
 # MEM-023 · Limits behind the status probe
 
+- Status: Superseded by MEM-056 (the probe was removed, DEC-074). The platform limits below were true on 2026-12-05.
 - Date: 2026-12-05.
 - Source: developers.cloudflare.com (D1 limits page modified 2026-11-30, D1 pricing, Workers limits, Durable Objects pricing and migrations, Workers Custom Domains); a local run of `snapfzz-status-probe` with wrangler 4.171.
 - Related: ADR-030, DEC-035, MEM-001, MEM-005, MEM-018.

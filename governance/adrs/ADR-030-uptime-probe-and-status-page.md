@@ -1,6 +1,6 @@
 # ADR-030 · Uptime probe and public status page
 
-- Status: Accepted
+- Status: Superseded by ADR-052
 - Date: 2026-12-05
 - Decided by: founder request ([DEC-044](../decisions/DEC-044-public-uptime-page.md)); design by the agent
 - Depends on: ADR-002, ADR-015, ADR-016, ADR-019, DEC-035, DEC-037

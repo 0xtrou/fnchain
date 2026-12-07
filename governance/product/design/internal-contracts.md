@@ -15,7 +15,6 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 | `snapfzz-feedback-feedback` | `packages/feedback/workers/feedback` | 8791 | `POST /v1/feedback/{token}`, dashboard reports |
 | `snapfzz-agents-mcp` | `packages/agents/workers/mcp` | 8792 | MCP server, four tools (ADR-022) |
 | `snapfzz-evm-chain` | `packages/evm/workers/chain` | 8793 | EVM engine (ADR-027) |
-| `snapfzz-status-probe` | `packages/status/workers/probe` | 8794 | uptime probe (Durable Object alarm, once a minute) and `GET /v1/status` (ADR-030) |
 | `snapfzz-security-security` | `packages/security/workers/security` | 8795 | security event ingest, bans, settings, ban snapshot, `/v1/admin/security/*` (ADR-033) |
 | `snapfzz-jobs-jobs` | `packages/jobs/workers/jobs` | 8796 | queued APIs (`queue-r2`): submit, queue consumers (standard and priority), job status and results, uploads (§8.1) |
 | `snapfzz-solana-chain` | `packages/solana/workers/chain` | 8797 | Solana engine (ADR-027) |
@@ -23,8 +22,7 @@ How the Workers talk to each other. Public and dashboard endpoints are in [`cons
 | web | `packages/web` | 3000 | site and dashboard |
 
 Shared resources (same names in every `wrangler.toml` that needs them):
-- D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499, security 0600–0699. The dev script applies all of them in number order.
-- D1 `STATUS` = database `snapfzz-status`, id `00000000-0000-0000-0000-0000000057a7`, only for `snapfzz-status-probe` (ADR-030). Migrations `0500`–`0599` in `packages/status/migrations`; `scripts/d1-databases.ts` sends them there instead of `snapfzz-core`.
+- D1 `CORE` = database `snapfzz-core`, id `00000000-0000-0000-0000-00000000c0re`. Each domain keeps its tables in its own `migrations/`, files named `NNNN_<domain>.sql` with ranges identity 0001–0099, billing 0100–0199, usage 0200–0299, feedback 0300–0399, agents 0400–0499, security 0600–0699 (0500–0599 belonged to the removed status probe; do not reuse them). The dev script applies all of them in number order.
 - KV `KEYS` (id `snapfzz-keys`): `key:<hash>` → `KeyInfo` JSON `{account_id, key_id, mode, revoked, scopes?, daily_limit_credits?}`, written by identity, read by the gateway. `scopes` and `daily_limit_credits` are set only for OAuth access tokens (`agt_…`): the scopes the person granted and the daily limit converted to millicredits through the pricing credit price (`credit_reference_usd_cents`). An API key has neither and may use everything. Entries live 300 s (DEC-040); a revoked key or token is rewritten as a tombstone (`revoked: true`, 600 s) so that no Worker keeps accepting it. An OAuth entry without `scopes` is treated as stale and looked up again.
 - KV `KEYS` also holds `security:snapshot`: the ban snapshot `{v, built_at, ips, fps, emails, email_domains, accounts, settings: {hard_ban, auto_watch}}`. Emails are stored as `hex(sha256("email:" + email))`, so the snapshot holds no address in clear. Domains are stored as they are, and a domain ban also covers its subdomains. Only `snapfzz-security-security` writes it, when an admin changes a ban or a setting. Every guarded Worker and the web app read it: cached 60 s per isolate, then served stale while one refresh runs. A cold isolate waits at most 300 ms, and any failure means no bans, so the guard fails open (ADR-033, MEM-029).
 - Queue `snapfzz-raw-events`, producer binding `EVENTS` (gateway), consumer `snapfzz-usage-indexer`.
@@ -102,6 +100,7 @@ APIs with runtime `queue-r2` and `(job)` in their endpoint are queued. D1 migrat
 - **Node access.** `evm.logs.export` reads `RPC_<NETWORK>` secrets of the jobs Worker, like a domain Worker (provider-agnostic, DEC-004).
 
 ## 9. Changes
+- 2026-12-07: `snapfzz-status-probe` (port 8794), its D1 `snapfzz-status` and the `STATUS` binding are removed; uptime is checked by UptimeRobot (DEC-074, ADR-052).
 - 2026-12-06: `snapfzz-jobs-jobs` (port 8796), queues `snapfzz-jobs` and `snapfzz-jobs-priority`, R2 `snapfzz-jobs`, migrations 0700–0799, the `JOBS` binding, `hold_ms` and `no_free` on `/reserve`, `free_ref` and `priority` in its reply (§8.1).
 - 2026-12-06: `snapfzz-security-security` (port 8795), migrations 0600–0699, KV `security:snapshot`, the `SECURITY` binding and `SECURITY_INGEST_SECRET` (ADR-033). The `[[ratelimits]]` bindings are removed.
 - 2026-12-05: `snapfzz-status-probe` (port 8794) and its own D1 `snapfzz-status` (ADR-030). It calls no other Worker: it checks the public URLs as a customer would.

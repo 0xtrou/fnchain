@@ -1,6 +1,6 @@
 # DEC-044 · A public uptime page with measured data
 
-- Status: Decided
+- Status: Superseded by DEC-074
 - Date: 2026-12-05
 - Decided by: founder ("làm cho anh 1 trang uptime luôn nhé, lấy chính xác dữ liệu luôn em nhé", "và đưa nó lên landing page luôn")
 - Supersedes: none
