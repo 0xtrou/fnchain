@@ -3,15 +3,19 @@
 //! packed format. The result is unsigned calldata; nothing is signed or sent.
 
 use crate::{abi, errors, util};
-use alloy_primitives::{Address, U256, address};
+use alloy_primitives::{Address, U256};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use snapfzz_contracts::evm;
 use snapfzz_shared_core::{ApiError, ApiResult};
 use snapfzz_shared_engine::Api;
 
-/// Multicall3 is deployed at this address on every major EVM chain.
-pub const MULTICALL3: Address = address!("cA11bde05977b3631167028862bE2a173976CA11");
+/// Multicall3 is deployed at this address on every major EVM chain (packages/contracts/evm/multicall3).
+pub const MULTICALL3: Address = match evm::MULTICALL3.everywhere {
+    Some(a) => a,
+    None => panic!("multicall3/meta.json needs a \"*\" address"),
+};
 /// Most calls in one batch.
 pub const MAX_CALLS: usize = 256;
 
@@ -132,7 +136,7 @@ fn multicall3(parsed: &[Parsed], sum: U256) -> ApiResult<(Vec<u8>, String)> {
                 .collect(),
         )
     };
-    let f = abi::function_from_signature("signature", sig)?;
+    let f = abi::contract_function(&evm::MULTICALL3, sig)?;
     let data = abi::encode_call(&f, &[Value::Array(items)], "calls")?;
     Ok((data, util::hex0x(f.selector().as_slice())))
 }
@@ -146,7 +150,7 @@ fn safe_multisend(parsed: &[Parsed]) -> ApiResult<(Vec<u8>, String)> {
         packed.extend_from_slice(&U256::from(p.data.len()).to_be_bytes::<32>());
         packed.extend_from_slice(&p.data);
     }
-    let f = abi::function_from_signature("signature", "multiSend(bytes)")?;
+    let f = abi::contract_function(&evm::SAFE_MULTISEND, "multiSend(bytes)")?;
     let data = abi::encode_call(&f, &[json!(util::hex0x(&packed))], "calls")?;
     Ok((data, util::hex0x(f.selector().as_slice())))
 }

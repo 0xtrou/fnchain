@@ -14,7 +14,8 @@
 //!
 //! Names come from, in order: the ABI you send, the signatures you send, and a
 //! small built-in table of standard ERC-20, ERC-721, ERC-1155, Ownable, proxy
-//! and similar signatures (marked `standard`: a selector match, not a proof).
+//! and similar signatures from `packages/contracts/evm/signatures.json` (marked
+//! `standard`: a selector match, not a proof).
 //! Selectors with no name stay unnamed. Parameter types, return types and
 //! function bodies are not recovered.
 
@@ -24,6 +25,7 @@ use alloy_primitives::{U256, keccak256};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
+use snapfzz_contracts::evm;
 use snapfzz_shared_core::{ApiError, ApiResult};
 use snapfzz_shared_engine::Api;
 use std::collections::{BTreeMap, BTreeSet};
@@ -107,102 +109,6 @@ pub struct DecompileOutput {
     pub summary: String,
 }
 
-const STANDARD_FUNCTIONS: &[&str] = &[
-    "name()",
-    "symbol()",
-    "decimals()",
-    "totalSupply()",
-    "balanceOf(address)",
-    "transfer(address,uint256)",
-    "transferFrom(address,address,uint256)",
-    "approve(address,uint256)",
-    "allowance(address,address)",
-    "increaseAllowance(address,uint256)",
-    "decreaseAllowance(address,uint256)",
-    "permit(address,address,uint256,uint256,uint8,bytes32,bytes32)",
-    "nonces(address)",
-    "DOMAIN_SEPARATOR()",
-    "ownerOf(uint256)",
-    "safeTransferFrom(address,address,uint256)",
-    "safeTransferFrom(address,address,uint256,bytes)",
-    "setApprovalForAll(address,bool)",
-    "getApproved(uint256)",
-    "isApprovedForAll(address,address)",
-    "tokenURI(uint256)",
-    "supportsInterface(bytes4)",
-    "balanceOfBatch(address[],uint256[])",
-    "safeBatchTransferFrom(address,address,uint256[],uint256[],bytes)",
-    "uri(uint256)",
-    "owner()",
-    "transferOwnership(address)",
-    "renounceOwnership()",
-    "paused()",
-    "pause()",
-    "unpause()",
-    "hasRole(bytes32,address)",
-    "grantRole(bytes32,address)",
-    "revokeRole(bytes32,address)",
-    "renounceRole(bytes32,address)",
-    "getRoleAdmin(bytes32)",
-    "implementation()",
-    "upgradeTo(address)",
-    "upgradeToAndCall(address,bytes)",
-    "admin()",
-    "changeAdmin(address)",
-    "proxiableUUID()",
-    "initialize()",
-    "multicall(bytes[])",
-    "asset()",
-    "totalAssets()",
-    "deposit(uint256,address)",
-    "withdraw(uint256,address,address)",
-    "redeem(uint256,address,address)",
-    "convertToShares(uint256)",
-    "convertToAssets(uint256)",
-    "deposit()",
-    "withdraw(uint256)",
-];
-
-const STANDARD_EVENTS: &[&str] = &[
-    "Transfer(address,address,uint256)",
-    "Approval(address,address,uint256)",
-    "ApprovalForAll(address,address,bool)",
-    "OwnershipTransferred(address,address)",
-    "Upgraded(address)",
-    "AdminChanged(address,address)",
-    "BeaconUpgraded(address)",
-    "Paused(address)",
-    "Unpaused(address)",
-    "RoleGranted(bytes32,address,address)",
-    "RoleRevoked(bytes32,address,address)",
-    "RoleAdminChanged(bytes32,bytes32,bytes32)",
-    "TransferSingle(address,address,address,uint256,uint256)",
-    "TransferBatch(address,address,address,uint256[],uint256[])",
-    "Deposit(address,uint256)",
-    "Withdrawal(address,uint256)",
-    "Deposit(address,address,uint256,uint256)",
-    "Withdraw(address,address,address,uint256,uint256)",
-];
-
-const PROXY_SLOTS: &[(&str, &str)] = &[
-    (
-        "eip1967.implementation",
-        "360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
-    ),
-    (
-        "eip1967.admin",
-        "b53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103",
-    ),
-    (
-        "eip1967.beacon",
-        "a3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50",
-    ),
-    (
-        "eip1822.proxiable",
-        "c5f16f0fcc639fa48a6947836d9850f504798523bf8c9a3a87d5876cf622bcf7",
-    ),
-];
-
 type Names = BTreeMap<[u8; 4], (String, &'static str)>;
 
 fn selector(sig: &str) -> [u8; 4] {
@@ -213,8 +119,8 @@ fn selector(sig: &str) -> [u8; 4] {
 /// Lowest-priority names first, so a better source overwrites a worse one.
 fn function_names(input: &DecompileInput) -> ApiResult<Names> {
     let mut names = Names::new();
-    for s in STANDARD_FUNCTIONS {
-        names.insert(selector(s), ((*s).to_string(), "standard"));
+    for k in evm::KNOWN_FUNCTIONS {
+        names.insert(selector(k.signature), (k.signature.to_string(), "standard"));
     }
     for (i, s) in input.signatures.iter().enumerate() {
         let f = abi::function_from_signature(&format!("signatures[{i}]"), s)?;
@@ -231,8 +137,8 @@ fn function_names(input: &DecompileInput) -> ApiResult<Names> {
 fn event_names(input: &DecompileInput) -> BTreeMap<U256, String> {
     let mut out = BTreeMap::new();
     let key = |sig: &str| U256::from_be_bytes(keccak256(sig.as_bytes()).0);
-    for s in STANDARD_EVENTS {
-        out.insert(key(s), (*s).to_string());
+    for k in evm::KNOWN_EVENTS {
+        out.insert(key(k.signature), k.signature.to_string());
     }
     let items: Vec<&Value> = match &input.abi {
         Some(Value::Array(a)) => a.iter().collect(),
@@ -413,10 +319,10 @@ pub fn decompile(input: DecompileInput) -> ApiResult<DecompileOutput> {
         selfdestruct: has(0xff),
         create: has(0xf0),
         create2: has(0xf5),
-        proxy_slots: PROXY_SLOTS
+        proxy_slots: evm::KNOWN_SLOTS
             .iter()
-            .filter(|(_, v)| pushed.contains(*v))
-            .map(|(n, _)| (*n).to_string())
+            .filter(|s| pushed.contains(s.slot.trim_start_matches("0x")))
+            .map(|s| s.name.to_string())
             .collect(),
     };
     let named = functions.iter().filter(|f| f.signature.is_some()).count();
@@ -531,7 +437,7 @@ mod tests {
     #[test]
     fn proxy_slot_and_selfdestruct_are_features() {
         let mut c = vec![0x7f];
-        c.extend(alloy_primitives::hex::decode(PROXY_SLOTS[0].1).unwrap());
+        c.extend(alloy_primitives::hex::decode(evm::KNOWN_SLOTS[0].slot).unwrap());
         c.extend([0x54, 0xff]);
         let o = decompile(DecompileInput {
             bytecode: util::hex0x(&c),

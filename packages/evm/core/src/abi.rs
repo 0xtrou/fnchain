@@ -13,6 +13,7 @@ use alloy_primitives::{Address, FixedBytes, I256, U256};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use snapfzz_contracts::{Contract, evm};
 use snapfzz_shared_core::{ApiError, ApiResult};
 
 /// One decoded argument.
@@ -371,15 +372,33 @@ pub fn encode_call(f: &Function, args: &[Value], field: &str) -> ApiResult<Vec<u
     })
 }
 
+/// A function of a contract in `packages/contracts` (ADR-051), by canonical
+/// signature. Internal types (`struct Multicall3.Call3[]`) are dropped, so
+/// struct parameters encode from plain JSON arrays, as with a signature.
+pub fn contract_function(c: &Contract, signature: &str) -> ApiResult<Function> {
+    fn plain(p: &mut Param) {
+        p.internal_type = None;
+        p.components.iter_mut().for_each(plain);
+    }
+    let f = c.function(signature).ok_or_else(|| {
+        ApiError::internal(format!("{} has no function {signature}.", c.id))
+    })?;
+    let mut f: Function = serde_json::from_str(f.json)
+        .map_err(|e| ApiError::internal(format!("{} {signature}: {e}", c.id)))?;
+    f.inputs.iter_mut().for_each(plain);
+    f.outputs.iter_mut().for_each(plain);
+    Ok(f)
+}
+
 /// The ERC-20 calls agents see most, used when no ABI is sent.
 pub fn erc20_functions() -> Vec<Function> {
     [
-        "function transfer(address to, uint256 value)",
-        "function approve(address spender, uint256 value)",
-        "function transferFrom(address from, address to, uint256 value)",
+        "transfer(address,uint256)",
+        "approve(address,uint256)",
+        "transferFrom(address,address,uint256)",
     ]
     .iter()
-    .filter_map(|s| Function::parse(s).ok())
+    .filter_map(|s| contract_function(&evm::ERC20, s).ok())
     .collect()
 }
 

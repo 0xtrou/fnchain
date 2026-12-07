@@ -5,17 +5,24 @@
 //! (`getNonce`), fees from the node, and gas limits from the bundler.
 
 use crate::{abi, errors, node, util};
-use alloy_primitives::{Address, B256, U256, address, keccak256};
+use alloy_primitives::{Address, B256, U256, keccak256};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
+use snapfzz_contracts::evm;
 use snapfzz_shared_core::{ApiError, ApiResult};
 use snapfzz_shared_engine::{Api, Ctx};
 
-/// EntryPoint v0.6, the same address on every chain.
-pub const ENTRY_POINT_V06: Address = address!("5FF137D4b0FDCD49DcA30c7CF57E578a026d2789");
-/// EntryPoint v0.7, the same address on every chain.
-pub const ENTRY_POINT_V07: Address = address!("0000000071727De22E5E9d8BAF0edAc6f37da032");
+/// EntryPoint v0.6, the same address on every chain (packages/contracts/evm/entrypoint-v0.6).
+pub const ENTRY_POINT_V06: Address = match evm::ENTRYPOINT_V0_6.everywhere {
+    Some(a) => a,
+    None => panic!("entrypoint-v0.6/meta.json needs a \"*\" address"),
+};
+/// EntryPoint v0.7, the same address on every chain (packages/contracts/evm/entrypoint-v0.7).
+pub const ENTRY_POINT_V07: Address = match evm::ENTRYPOINT_V0_7.everywhere {
+    Some(a) => a,
+    None => panic!("entrypoint-v0.7/meta.json needs a \"*\" address"),
+};
 
 const MAX_CALL_DATA: usize = 131_072;
 
@@ -463,7 +470,7 @@ async fn fill_nonce(
     op: &Op,
     key: U256,
 ) -> ApiResult<U256> {
-    let f = abi::function_from_signature("entry_point", "getNonce(address,uint192)")?;
+    let f = abi::contract_function(&evm::ENTRYPOINT_V0_7, "getNonce(address,uint192)")?;
     let args = [json!(abi::checksum(&op.sender)), json!(key.to_string())];
     let call = abi::encode_call(&f, &args, "args")?;
     let params =

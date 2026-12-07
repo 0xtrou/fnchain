@@ -10,6 +10,7 @@ use alloy_primitives::{Address, B256, Signature, eip191_hash_message};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use snapfzz_contracts::evm;
 use snapfzz_shared_core::{ApiError, ApiResult, networks};
 use snapfzz_shared_engine::{Api, Ctx};
 
@@ -105,7 +106,8 @@ fn check_typed_data(v: &Value) -> ApiResult<()> {
     Ok(())
 }
 
-const MAGIC_1271: [u8; 4] = [0x16, 0x26, 0xba, 0x7e];
+/// ERC-1271: a valid signature returns the `isValidSignature` selector.
+const IS_VALID_SIGNATURE: &str = "isValidSignature(bytes32,bytes)";
 
 fn digest(input: &VerifyInput) -> ApiResult<B256> {
     match input.kind {
@@ -166,7 +168,7 @@ async fn is_valid_1271(
     hash: &B256,
     sig: &[u8],
 ) -> ApiResult<bool> {
-    let f = abi::function_from_signature("signature", "isValidSignature(bytes32,bytes)")?;
+    let f = abi::contract_function(&evm::ERC1271, IS_VALID_SIGNATURE)?;
     let data = abi::encode_call(
         &f,
         &[json!(util::hex0x(hash.as_slice())), json!(util::hex0x(sig))],
@@ -181,7 +183,7 @@ async fn is_valid_1271(
         Err(e) => return Err(e),
     };
     let bytes = util::hex_bytes("result", &hex).unwrap_or_default();
-    Ok(bytes.len() >= 4 && bytes[..4] == MAGIC_1271)
+    Ok(bytes.len() >= 4 && bytes[..4] == f.selector().0)
 }
 
 pub async fn verify(input: VerifyInput, ctx: Ctx) -> ApiResult<VerifyOutput> {
