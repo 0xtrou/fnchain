@@ -35,4 +35,10 @@ describe('one version across the app', () => {
     expect(appVersion()).toMatch(/^\d+\.\d+\.\d+$/);
     expect(mismatches()).toEqual([]);
   });
+  test('refactor commits are listed under other changes', () => {
+    const log = 'abc1234\nrefactor(cli): status prints the status page link\n\x1e';
+    const text = entry('0.1.6', '2026-12-07', parseLog(log), []);
+    expect(text).toContain('### Other changes');
+    expect(text).toContain('**cli**: status prints the status page link');
+  });
 });
