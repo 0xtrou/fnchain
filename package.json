@@ -1,6 +1,6 @@
 {
   "name": "snapfzz-api-platform",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "description": "Snapfzz: governance records and the packages the platform is built from (bun workspace, ADR-018).",
   "workspaces": [

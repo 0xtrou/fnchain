@@ -1,6 +1,6 @@
 # `identity.device_code_invalid`
 
-<!-- Generated from code by snapfzz-docs 0.1.3 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.4 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **That code is not valid.**
 

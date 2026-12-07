@@ -1,5 +1,5 @@
 {
-  "package": "0.1.3",
+  "package": "0.1.4",
   "commands": {
     "account.passkeys.list": {"version":"1.0.0","sensitivity":"read","args":[],"flags":[]},
     "account.passkeys.remove": {"version":"1.0.0","sensitivity":"approval","args":[{"name":"id","required":true,"variadic":false}],"flags":[{"name":"approval","type":"string","required":false,"short":null,"values":null},{"name":"no-wait","type":"boolean","required":false,"short":null,"values":null}]},
@@ -27,6 +27,8 @@
     "feedback.list": {"version":"1.0.0","sensitivity":"read","args":[],"flags":[{"name":"limit","type":"number","required":false,"short":null,"values":null},{"name":"status","type":"string","required":false,"short":null,"values":["open","answered","closed"]}]},
     "feedback.reply": {"version":"1.0.0","sensitivity":"write","args":[{"name":"id","required":true,"variadic":false},{"name":"message","required":true,"variadic":true}],"flags":[]},
     "feedback.show": {"version":"1.0.0","sensitivity":"read","args":[{"name":"id","required":true,"variadic":false}],"flags":[]},
+    "jackpot": {"version":"1.0.0","sensitivity":"read","args":[],"flags":[]},
+    "jackpot.spin": {"version":"1.0.0","sensitivity":"write","args":[],"flags":[]},
     "jobs.cancel": {"version":"1.0.0","sensitivity":"write","args":[{"name":"id","required":true,"variadic":false}],"flags":[]},
     "jobs.list": {"version":"1.0.0","sensitivity":"read","args":[],"flags":[{"name":"limit","type":"number","required":false,"short":null,"values":null}]},
     "jobs.result": {"version":"1.0.0","sensitivity":"read","args":[{"name":"id","required":true,"variadic":false}],"flags":[{"name":"out","type":"string","required":false,"short":null,"values":null}]},
