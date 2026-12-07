@@ -795,5 +795,5 @@
       "summary": "CREATE3, same address on every chain. Free, runs in the CLI."
     }
   ],
-  "version": "0.1.4"
+  "version": "0.1.5"
 }

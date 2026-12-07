@@ -1,6 +1,6 @@
 # `identity.email_rate_limited`
 
-<!-- Generated from code by snapfzz-docs 0.1.4 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many sign-in emails.**
 

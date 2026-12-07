@@ -1,6 +1,6 @@
 {
   "name": "@snapfzz-api/pricing",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Plans, credit tiers, benefits, gacha, promotions and the free jackpot: the source of truth for every price (ADR-004, ADR-010).",
   "exports": {
