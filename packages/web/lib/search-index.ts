@@ -1,10 +1,16 @@
 // What docs search looks through (components/DocsSearch.tsx). Built at build time from the
-// catalog, the generated OpenAPI document and the generated error codes, so it follows the code.
+// catalog, the generated OpenAPI document, the generated search documents and the error codes, so it
+// follows the code.
 import { catalog } from "@/lib/config";
 import { errorDocs } from "@/lib/errors-docs";
 import { chainName, groupName } from "@/lib/labels";
 import { operationsOf } from "@/lib/openapi";
 import { isLiveId } from "@/lib/catalog-stats";
+import searchJson from "@snapfzz-api/docs/generated/search.json";
+
+// The same extra words the API search uses (chain names such as ethereum or btc, what short id parts
+// stand for, error codes), from the generated search documents (packages/docs/generated/search.json).
+const extra = new Map((searchJson.docs as { id: string; fields: { tags: string; errors: string } }[]).map((d) => [d.id, `${d.fields.tags} ${d.fields.errors}`]));
 
 export type SearchDoc = { id: string; section: string; title: string; href: string; summary: string; text: string };
 
@@ -44,7 +50,7 @@ function apiDocs(): SearchDoc[] {
       title: a.id,
       href: `/docs/api/${a.id}`,
       summary: a.name,
-      text: [a.endpoint, a.io, groupName(a.group), chainName(a.chain), ...words].join(" "),
+      text: [a.endpoint, a.io, groupName(a.group), chainName(a.chain), extra.get(a.id) ?? "", ...words].join(" "),
     };
   });
 }

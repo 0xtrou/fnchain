@@ -2,6 +2,7 @@
 // public/brand is gitignored: the design-system package stays the single source.
 import { cpSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { MARKDOWN_FILES } from "../lib/agent-docs";
 
 const src = path.join(import.meta.dir, "../../design-system/brand");
 const dest = path.join(import.meta.dir, "../public/brand");
@@ -29,8 +30,15 @@ for (const file of ["geist-sans/Geist-Regular.ttf", "geist-sans/Geist-Medium.ttf
   cpSync(path.join(fonts, file), path.join(dest, "og", path.basename(file)));
 }
 
-// Generated reference files served as-is (ADR-020): llms.txt for LLM search, openapi.json for tools.
+// Generated reference files served as-is (ADR-020): llms.txt and llms-full.txt for agents and LLM
+// search (llmstxt.org), openapi.json for tools, and every reference page as Markdown under /docs, so the
+// links in llms.txt and the relative links between the pages resolve. All of public/docs is gitignored.
 const gen = path.join(import.meta.dir, "../../docs/generated");
-for (const file of ["llms.txt", "openapi.json"]) {
-  cpSync(path.join(gen, file), path.join(import.meta.dir, "../public", file));
+const pub = path.join(import.meta.dir, "../public");
+for (const file of ["llms.txt", "llms-full.txt", "openapi.json"]) {
+  cpSync(path.join(gen, file), path.join(pub, file));
+}
+for (const { from, to } of MARKDOWN_FILES) {
+  mkdirSync(path.dirname(path.join(pub, to)), { recursive: true });
+  cpSync(path.join(gen, from), path.join(pub, to));
 }

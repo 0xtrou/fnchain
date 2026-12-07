@@ -101,10 +101,10 @@ export default function McpPage() {
       <RefTable
         head={["Tool", "What it does"]}
         rows={[
-          ["list_resources", "Finds resources by chain or topic."],
-          ["list_resource_actions", "Lists what a resource can do."],
-          ["get_resource_action_schema", "Returns the input and output schema of an action."],
-          ["invoke_resource_action", "Calls the action. Uses credits only when it succeeds."],
+          ["list_resources", "Full-text search over every live API with a query (ids, names, descriptions, input fields, chain names; plurals and typos are fine), or every resource without it. Paged, with a total."],
+          ["list_resource_actions", "Lists what a resource can do, with credits and versions."],
+          ["get_resource_action_schema", "Returns the input and output schema of an action and a tested example."],
+          ["invoke_resource_action", "Calls the action. Uses credits only when it succeeds. Errors carry the code, the field, a fix and the docs link."],
         ]}
       />
     </DocsShell>
