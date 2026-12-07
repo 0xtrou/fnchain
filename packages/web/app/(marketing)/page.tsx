@@ -15,6 +15,7 @@ import { currentSale } from "@/lib/sale";
 import { faqPage, organization, softwareApplication, webSite } from "@/lib/seo/jsonld";
 import { pageMetadata, SITE_DESCRIPTION } from "@/lib/seo/metadata";
 import { vec } from "@/lib/blog/vectors";
+import { jackpot } from "@/lib/config";
 
 export const metadata = pageMetadata({
   title: "Snapfzz: blockchain APIs for developers and agents",
@@ -25,6 +26,8 @@ export const metadata = pageMetadata({
 
 // The demo result is a golden vector of evm.tx.decode, so the values are what the API returns.
 const demo = vec("evm.tx.decode", "eip1559-erc20-transfer");
+// The free jackpot pill under the hero names the top prize from packages/pricing/jackpot.json.
+const jackpotTopPrize = Math.max(...jackpot.prizes.map((p) => p.credits));
 const demoTx = demo.output.transaction as { to: string; chain_id: string };
 const demoCall = demo.output.call as { signature: string; args: { name: string; value: string }[] };
 
@@ -88,6 +91,10 @@ export default async function HomePage() {
           <p className="hero-meta">
             {stats.live} live APIs · {liveNames} · MCP server and CLI · Failed calls are free
           </p>
+          <Link className="pill jp-pill" href="/jackpot" prefetch={false}>
+            <span className="dot-ok" />
+            Free jackpot: every spin wins, up to {formatNumber(jackpotTopPrize)} credits
+          </Link>
           <ProductHuntBadge />
         </div>
         <HeroVideo />

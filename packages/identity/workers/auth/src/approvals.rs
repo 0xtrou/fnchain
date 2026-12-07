@@ -256,5 +256,9 @@ pub async fn consume_internal(req: &mut Request, env: &Env) -> Result<Value, Api
 pub async fn principal_internal(req: &Request, env: &Env) -> Result<Value, ApiError> {
     edge::require_internal(req, env)?;
     let p = principal(req, env).await?;
-    Ok(json!({ "account": p.account.to_json(), "auth": p.auth_json() }))
+    let mut account = p.account.to_json();
+    // Every account is created from a verified email: a magic link sent to it, or a
+    // Google, Apple or X sign-in whose provider says it is verified (signin.rs, social.rs).
+    account["email_verified"] = true.into();
+    Ok(json!({ "account": account, "auth": p.auth_json() }))
 }

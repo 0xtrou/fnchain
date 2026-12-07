@@ -145,6 +145,24 @@ type Approval = { id: string; action: string; summary: string; payload: Record<s
 | `GET /v1/pricing` | `200 Pricing`: the three plans with computed prices (annual discount and any live promotion applied), credit tiers, benefits, draw odds and rewards. It is built from `packages/pricing/*.json`. The web app MAY import those JSON files at build time instead, but prices shown at checkout come from `POST /v1/billing/quote`. |
 | `GET /v1/pay/{token}` | `200 PayLink`: what a `pay_url` is for (plan upgrade or top-up), the amount and the account email with the middle hidden (`a***@b.com`). `404` if it has expired. |
 | `POST /v1/pay/{token}/checkout` | `200 { "checkout_url": "…" }` |
+| `GET /v1/jackpot` | `200 Jackpot` (DEC-070, ADR-046). Public; with a valid session or CLI token it adds `you`. API keys and bad tokens get the public view. |
+
+### 4.1b Free jackpot (DEC-070)
+| Method and path | Who | Response |
+|---|---|---|
+| `POST /v1/jackpot/spin` | A website session (human pot) or the Snapfzz CLI token (agent pot). Optional body `{ "pot": "human" \| "agent" }` must match. Optional header `Idempotency-Key` (up to 64 of `A-Za-z0-9_-`): the same key returns the same spin. | `200 { "spin": { id, pot, channel, prize, credits, rarity, created_at, expires_at, pot_remaining }, "you": { spins_left_today, next_spin_at }, "replayed": bool }`. `credits` is what was granted (less than `prize` when the pot ran low). Errors: `429 jackpot.cooldown \| jackpot.daily_limit \| jackpot.ip_limit` (`retry_after_s`, `next_spin_at`), `410 jackpot.pot_empty \| jackpot.closed`, `403 jackpot.email_not_verified \| jackpot.wrong_channel`. |
+
+```ts
+type Jackpot = { id: string; name: string; open: boolean; starts_at: string; ends_at: string | null;
+  daily_spins: number; cooldown_minutes: number; credit_expiry_hours: number;
+  total: { total: Credits; remaining: Credits };
+  pots: { id: "human" | "agent"; name: string; channel: "web" | "cli"; total: Credits; remaining: Credits; empty: boolean }[];
+  prizes: { credits: Credits; weight: number; rarity: string }[];
+  recent: { winner: string /* a•••@g••• */; credits: Credits; pot: string; created_at: string }[];
+  you: { channel: "web" | "cli"; pot: string | null; email_verified: boolean; spins_left_today: number;
+    next_spin_at: string | null; wins: { id: string; pot: string; prize: Credits; credits: Credits;
+    created_at: string; expires_at: string }[] /* credits not expired yet */ } | null };
+```
 
 ### 4.2 Signed in
 | Method and path | Body | Response |
@@ -278,5 +296,6 @@ type SecurityEventRow = { id: string; created_at: number; surface: "api" | "mcp"
 
 ## 8. Changes
 Change this contract in the same PR as the code on both sides.
+- 2026-12-06: free jackpot (DEC-070, ADR-046). `GET /v1/jackpot` (public) and `POST /v1/jackpot/spin` (§4.1b). Identity's `/internal/principal` adds `account.email_verified`.
 - 2026-12-06: Snapfzz CLI (ADR-036). `console` scope for the built-in `snapfzz-cli` client, approvals (§3.2), `auth` in `GET /v1/me`. Usage, billing and feedback accept a CLI token for reads; billing plan changes, top-ups and cancels need an approval.
 - 2026-12-06: security admin API (ADR-033). Every public route can now answer `security.banned` (403), `security.refused` (403, only with hard ban on) or `security.too_many_requests` (429, `retry_after_s`). Sign-in, OAuth, feedback and unknown-key bursts answer `security.too_many_requests` instead of `rate_limited`.

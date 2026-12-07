@@ -211,7 +211,8 @@
       },
       "secrets": [
         "INTERNAL_SECRET",
-        "SNAPFZZ_ADMIN_TOKEN"
+        "SNAPFZZ_ADMIN_TOKEN",
+        "CLIENT_IP_SECRET"
       ],
       "provided": [
         "ODOO_WEBHOOK_SECRET"
@@ -312,7 +313,8 @@
       "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGg9JQwMSB6voHy_"
     },
     "secrets": [
-      "SECURITY_INGEST_SECRET"
+      "SECURITY_INGEST_SECRET",
+      "CLIENT_IP_SECRET"
     ]
   }
 }

@@ -45,6 +45,8 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 | [`draws status`](#snapfzz-draws-status) | Draws left this month and how close the guaranteed reward is. |
 | [`draws pull`](#snapfzz-draws-pull) | Use draws. Results are rolled on the server. |
 | [`draws history`](#snapfzz-draws-history) | Past draws, newest first. |
+| [`jackpot`](#snapfzz-jackpot) | Free jackpot: what is left in each pot and when you can spin. |
+| [`jackpot spin`](#snapfzz-jackpot-spin) | Spin the free jackpot for the agent pot. Every spin wins credits. |
 | [`account show`](#snapfzz-account-show) | Your account: email, name, id and when it was created. |
 | [`account passkeys list`](#snapfzz-account-passkeys-list) | Passkeys that can sign in to the website. |
 | [`account passkeys remove`](#snapfzz-account-passkeys-remove) | Remove a passkey. Needs approval. |
@@ -703,6 +705,28 @@ snapfzz draws history
 ```
 
 <sub>draws.history · 1.0.0</sub>
+
+## jackpot
+
+### `snapfzz jackpot`
+
+Free jackpot: what is left in each pot and when you can spin.
+
+```
+snapfzz jackpot
+```
+
+<sub>jackpot · 1.0.0</sub>
+
+### `snapfzz jackpot spin`
+
+Spin the free jackpot for the agent pot. Every spin wins credits.
+
+```
+snapfzz jackpot spin
+```
+
+<sub>jackpot.spin · 1.0.0</sub>
 
 ## account
 

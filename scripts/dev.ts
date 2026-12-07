@@ -51,7 +51,15 @@ const hasConfig = (dir: string) => existsSync(join(ROOT, dir, 'wrangler.toml'));
 
 /** One generated set of dev secrets, kept between runs so sessions and keys survive a restart. */
 function loadSecrets(): Record<string, string> {
-  if (existsSync(SECRETS)) return JSON.parse(readFileSync(SECRETS, 'utf8'));
+  if (existsSync(SECRETS)) {
+    const kept: Record<string, string> = JSON.parse(readFileSync(SECRETS, 'utf8'));
+    // Secrets added after the state was first written (the jackpot's CLIENT_IP_SECRET, ADR-046).
+    if (!kept.CLIENT_IP_SECRET) {
+      kept.CLIENT_IP_SECRET = randomBytes(32).toString('hex');
+      writeFileSync(SECRETS, `${JSON.stringify(kept, null, 2)}\n`, { mode: 0o600 });
+    }
+    return kept;
+  }
   const hex = () => randomBytes(32).toString('hex');
   const s = {
     INTERNAL_SECRET: hex(),
@@ -61,6 +69,7 @@ function loadSecrets(): Record<string, string> {
     POLAR_WEBHOOK_SECRET: hex(),
     SNAPFZZ_ADMIN_TOKEN: hex(),
     SECURITY_INGEST_SECRET: hex(),
+    CLIENT_IP_SECRET: hex(),
     POLAR_ACCESS_TOKEN: 'dev-not-used',
     DEV_PAYMENTS: '1',
   };
@@ -270,6 +279,8 @@ function startWeb(): { name: string; pid: number; logFile: string } {
       SNAPFZZ_API_ORIGIN: origin(8787),
       SNAPFZZ_STATUS_ORIGIN: origin(8794),
       SNAPFZZ_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
+      // Signs the visitor address the web app forwards to billing (ADR-046).
+      CLIENT_IP_SECRET: loadSecrets().CLIENT_IP_SECRET ?? '',
     },
   });
   child.unref();

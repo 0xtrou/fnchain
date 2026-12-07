@@ -8,6 +8,7 @@ import { activePromotion, planPerks, planPrice } from "../pricing";
 import { ApiError } from "./errors";
 import { createApprovalsMock } from "./mock-approvals";
 import { createFeedbackMock } from "./mock-feedback";
+import { createJackpotMock } from "./mock-jackpot";
 import { createLogsMock } from "./mock-logs";
 import type {
   Account,
@@ -639,6 +640,10 @@ export function createMock(opts: MockOptions = {}) {
     },
     ...createFeedbackMock(clock, authed),
     ...createApprovalsMock(clock, authed),
+    ...createJackpotMock(clock, authed, (mc) => {
+      state.billing.balance.bonus += mc;
+      state.billing.balance.total += mc;
+    }, rng),
     ...createLogsMock(clock, authed, () => state.keys),
     async usageCalls(token, { limit, mode }): Promise<{ calls: UsageCall[] }> {
       authed(token);

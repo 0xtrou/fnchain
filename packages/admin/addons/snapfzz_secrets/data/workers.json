@@ -115,6 +115,7 @@
     {
       "name": "snapfzz-billing-billing",
       "platform": [
+        "CLIENT_IP_SECRET",
         "INTERNAL_SECRET",
         "SNAPFZZ_ADMIN_TOKEN"
       ],
@@ -161,6 +162,7 @@
     {
       "name": "snapfzz-web-web",
       "platform": [
+        "CLIENT_IP_SECRET",
         "SECURITY_INGEST_SECRET"
       ],
       "provided": []

@@ -29,7 +29,7 @@ function TileCard({ t, tier, name, rarityLabel, mark }: { t: TileView | undefine
   );
 }
 
-function FlipCard({ delay, children }: { delay: number; children: React.ReactNode }) {
+export function FlipCard({ delay, children }: { delay: number; children: React.ReactNode }) {
   const [up, setUp] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setUp(true), delay);
@@ -45,7 +45,7 @@ function FlipCard({ delay, children }: { delay: number; children: React.ReactNod
   );
 }
 
-function Odds({ rarities, guaranteeLabel }: { rarities: RarityView[]; guaranteeLabel: string | null }) {
+export function Odds({ rarities, guaranteeLabel }: { rarities: RarityView[]; guaranteeLabel: string | null }) {
   return (
     <section className="card panel odds" aria-label="Odds">
       <div className="odds-bar" aria-hidden="true">

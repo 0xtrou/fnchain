@@ -94,6 +94,13 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`billing.invalid_grant`](billing.invalid_grant.md) | `invalid_input` | 400 | no | Grant is not valid |
 | [`billing.dev_payments_off`](billing.dev_payments_off.md) | `not_found` | 404 | no | Dev payments are off |
 | [`billing.order_not_payable`](billing.order_not_payable.md) | `conflict` | 409 | no | Order cannot be paid |
+| [`jackpot.cooldown`](jackpot.cooldown.md) | `rate_limited` | 429 | yes | Too soon for another spin |
+| [`jackpot.daily_limit`](jackpot.daily_limit.md) | `rate_limited` | 429 | yes | No spins left today |
+| [`jackpot.pot_empty`](jackpot.pot_empty.md) | `gone` | 410 | no | This jackpot pot is empty |
+| [`jackpot.closed`](jackpot.closed.md) | `gone` | 410 | no | The jackpot is not running |
+| [`jackpot.email_not_verified`](jackpot.email_not_verified.md) | `forbidden` | 403 | no | Verify your email to spin |
+| [`jackpot.ip_limit`](jackpot.ip_limit.md) | `rate_limited` | 429 | yes | Too many spins from this network today |
+| [`jackpot.wrong_channel`](jackpot.wrong_channel.md) | `forbidden` | 403 | no | Spin from the website or the Snapfzz CLI |
 | [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |
 | [`usage.invalid_filter`](usage.invalid_filter.md) | `invalid_input` | 400 | no | Log filter is not valid |
 | [`usage.invalid_cursor`](usage.invalid_cursor.md) | `invalid_input` | 400 | no | Log cursor is not valid |

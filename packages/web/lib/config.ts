@@ -3,6 +3,7 @@ import apis from "@snapfzz-api/catalog/apis.json";
 import benefitsJson from "@snapfzz-api/pricing/benefits.json";
 import tiersJson from "@snapfzz-api/pricing/credit-tiers.json";
 import gachaJson from "@snapfzz-api/pricing/gacha.json";
+import jackpotJson from "@snapfzz-api/pricing/jackpot.json";
 import plansJson from "@snapfzz-api/pricing/plans.json";
 import promotionsJson from "@snapfzz-api/pricing/promotions.json";
 
@@ -104,6 +105,22 @@ export const topup = plansJson.topup as {
   usd_cents_per_thousand_credits: number;
 };
 export const catalogGroups = apis.groups as ApiGroup[];
+
+/** The free jackpot (DEC-070). Credits are whole credits; the service reads the same file. */
+export type JackpotConfig = {
+  id: string;
+  name: string;
+  starts_at: string;
+  ends_at: string | null;
+  pots: { id: string; name: string; channel: "web" | "cli"; credits: number }[];
+  prizes: { credits: number; weight: number; rarity: string }[];
+  daily_spins: number;
+  cooldown_minutes: number;
+  credit_expiry_hours: number;
+  ip_daily_spins: number;
+  recent_wins: number;
+};
+export const jackpot = jackpotJson as JackpotConfig;
 
 export function planById(id: string): PlanConfig {
   const p = plans.find((x) => x.id === id);

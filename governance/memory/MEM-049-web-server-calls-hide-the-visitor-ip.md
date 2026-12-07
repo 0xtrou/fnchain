@@ -1,0 +1,7 @@
+# MEM-049 · Calls from the web app's server do not carry the visitor's IP
+
+- Date: 2026-12-06. Source: Cloudflare docs, "Cloudflare HTTP headers" (`CF-Connecting-IP`): in cross-zone subrequests from a Worker, `CF-Connecting-IP` is set to the Worker client address `2a06:98c0:3600::103`. Related: ADR-046, DEC-070, ADR-033, MEM-028.
+- **Fact.** The web app (OpenNext on a Worker) calls the billing, identity and usage Workers from its server with `fetch`. Those Workers never see the visitor's address in `CF-Connecting-IP`: they see the web app's Worker address, the same for every visitor.
+- **Consequence.** Any per-address limit on a request that arrives through the web app's server counts all visitors as one address. The free jackpot's per-IP cap would have allowed four website spins a day in total.
+- **What we do.** The web app forwards the visitor's `CF-Connecting-IP` in `Snapfzz-Client-Ip` with an HMAC in `Snapfzz-Client-Ip-Sig` (secret `CLIENT_IP_SECRET`, five minutes); billing uses it only when the signature checks (`snapfzz_billing_core::jackpot::client_ip_ok`, `packages/web/lib/api/client-ip.ts`). In `wrangler dev` the header passes through unchanged, which the e2e test uses to give each run its own address.
+- **Check before relying on it elsewhere.** The edge guard and the rate limits of identity and billing see the web app's address for web-originated calls; anything that keys on the address there needs the same forwarding.

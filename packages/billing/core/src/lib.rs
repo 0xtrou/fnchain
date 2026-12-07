@@ -9,6 +9,7 @@
 //! - [`account`]: the AccountDO state machine (reserve, commit, release, grant).
 //! - [`period`]: renewal and rollover.
 //! - [`gacha`] and [`rewards`]: draws and what their rewards do.
+//! - [`jackpot`]: the free public jackpot (DEC-070): config, roll, limits.
 //! - [`selection`]: benefit picks and pay suggestions.
 //! - [`paylink`], [`polar`], [`refund`]: signed pay links, payment webhooks and refunds.
 //! - [`view`]: the console API's JSON shapes.
@@ -18,6 +19,7 @@ pub mod account;
 pub mod entitlements;
 pub mod errors;
 pub mod gacha;
+pub mod jackpot;
 pub mod paylink;
 pub mod period;
 pub mod polar;

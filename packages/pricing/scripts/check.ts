@@ -24,6 +24,13 @@ const benefits = load<{ benefits: Benefit[] }>('benefits.json').benefits;
 const gacha = load<{ rarities: Rarity[]; rewards: Reward[]; bundles?: Bundle[] }>('gacha.json');
 const topup = load<{ topup: Topup }>('plans.json').topup;
 const promotions = load<{ promotions: Promotion[] }>('promotions.json').promotions;
+interface Jackpot {
+  id: string; name: string; starts_at: string; ends_at: string | null;
+  pots: { id: string; name: string; channel: string; credits: number }[];
+  prizes: { credits: number; weight: number; rarity: string }[];
+  daily_spins: number; cooldown_minutes: number; credit_expiry_hours: number; ip_daily_spins: number; recent_wins: number;
+}
+const jackpot = load<Jackpot>('jackpot.json');
 const apis = load<{ apis: { id: string; credit_tier: string }[] }>('../catalog/apis.json').apis;
 
 const errors: string[] = [];
@@ -134,8 +141,39 @@ byStart.forEach((p, i) => {
   }
 });
 
+// Free jackpot (DEC-070): two pots, one per channel; whole-credit prizes whose weights sum to 100.
+{
+  const j = jackpot;
+  const pos = (n: unknown): boolean => Number.isInteger(n) && (n as number) > 0;
+  if (!j.id || !j.name) errors.push('jackpot: id and name are required');
+  if (Number.isNaN(Date.parse(j.starts_at))) errors.push('jackpot: invalid starts_at');
+  if (j.ends_at !== null && (Number.isNaN(Date.parse(j.ends_at)) || Date.parse(j.ends_at) <= Date.parse(j.starts_at))) errors.push('jackpot: ends_at must be null or after starts_at');
+  const channels = j.pots.map((p) => p.channel).sort().join(',');
+  if (channels !== 'cli,web') errors.push(`jackpot: expected one pot for web and one for cli, found ${channels || 'none'}`);
+  unique('jackpot pots', j.pots.map((p) => p.id));
+  for (const p of j.pots) {
+    if (!/^[a-z][a-z0-9_]*$/.test(p.id)) errors.push(`jackpot pot ${p.id}: id must be lowercase letters, digits and underscores`);
+    if (!pos(p.credits)) errors.push(`jackpot pot ${p.id}: credits must be a positive whole number of credits`);
+    if (!p.name) errors.push(`jackpot pot ${p.id}: missing name`);
+  }
+  if (j.prizes.length === 0) errors.push('jackpot: no prizes');
+  const jw = j.prizes.reduce((s, p) => s + p.weight, 0);
+  if (jw !== 100) errors.push(`jackpot: prize weights sum to ${jw}, expected 100`);
+  unique('jackpot prizes', j.prizes.map((p) => String(p.credits)));
+  for (const p of j.prizes) {
+    if (!pos(p.credits)) errors.push(`jackpot prize ${p.credits}: credits must be a positive whole number of credits`);
+    if (!pos(p.weight)) errors.push(`jackpot prize ${p.credits}: weight must be a positive whole number`);
+    if (!rarityIds.includes(p.rarity)) errors.push(`jackpot prize ${p.credits}: unknown rarity ${p.rarity}`);
+  }
+  for (const k of ['daily_spins', 'cooldown_minutes', 'credit_expiry_hours', 'ip_daily_spins', 'recent_wins'] as const) {
+    if (!pos(j[k])) errors.push(`jackpot.${k} must be a positive whole number`);
+  }
+  if (j.ip_daily_spins < j.daily_spins) errors.push('jackpot: ip_daily_spins is below daily_spins, so one account per address could not use its spins');
+  if (j.recent_wins > 50) errors.push('jackpot: recent_wins must be at most 50');
+}
+
 if (errors.length) {
   console.error(errors.join('\n'));
   process.exit(1);
 }
-console.log(`config ok: ${tiers.length} tiers, ${plans.length} plans, ${benefits.length} benefits, ${gacha.rewards.length} gacha rewards, ${promotions.length} promotions, ${apis.length} apis`);
+console.log(`config ok: ${tiers.length} tiers, ${plans.length} plans, ${benefits.length} benefits, ${gacha.rewards.length} gacha rewards, ${promotions.length} promotions, ${jackpot.prizes.length} jackpot prizes, ${apis.length} apis`);
