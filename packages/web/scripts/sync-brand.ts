@@ -15,6 +15,12 @@ for (const file of readdirSync(path.join(src, "providers")).filter((f) => f.ends
   cpSync(path.join(src, "providers", file), path.join(dest, "providers", file));
 }
 
+// Official chain marks shown on blog covers (see chains/README.md for sources).
+mkdirSync(path.join(dest, "chains"), { recursive: true });
+for (const file of readdirSync(path.join(src, "chains")).filter((f) => f.endsWith(".svg"))) {
+  cpSync(path.join(src, "chains", file), path.join(dest, "chains", file));
+}
+
 // Fonts for the Open Graph images (lib/og.tsx). A Worker has no node_modules, so a page rendered
 // there reads them from the static assets instead.
 const fonts = path.join(import.meta.dir, "../node_modules/geist/dist/fonts");
