@@ -2,6 +2,30 @@
 
 One version for the whole Snapfzz app: the Workers, the web app, the console addons and `@snapfzz/cli` (DEC-057, ADR-039). Written by `scripts/release.ts` from the conventional commits since the last `v*` tag.
 
+## 0.1.5 (2026-12-07)
+
+### Features
+
+- **contracts**: contracts, abis and idls in packages/contracts (#23) (0373c25)
+- **web**: product analytics with consent, first-party proxy and updated privacy terms (#22) (50510bb)
+- **billing**: upgrades now with proration, downgrades at the next cycle, refunds and disputes (#20) (bba3344)
+- agent-friendly docs, full-text search for agents, mcp and cli fixes (#19) (abb2c08)
+- **web**: publisher-style blog with marketing covers and related posts (#10) (92a0845)
+- **web**: arcade layout for the free jackpot and new rarity cards for draws (#12) (6564797)
+- **web**: show coming soon instead of planned (#11) (9cdc752)
+
+### Fixes
+
+- **host**: keep accepting after an idle spell (#21) (1b19919)
+- security follow-ups: free grants per mailbox, host signature v2, host limits (#18) (2b32e8d)
+- **web**: blog uses grids only and shows the whole carousel cover (#17) (e20f429)
+- **web**: clear react-hooks lint errors failing web ci (#13) (d44ca32)
+
+### CLI command changes
+
+- mcp.request: flag --with-key added
+- search: flag --chain added; flag --offset added
+
 ## 0.1.4 (2026-12-07)
 
 ### Features

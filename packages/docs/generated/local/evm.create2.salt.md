@@ -1,6 +1,6 @@
 # `evm.create2.salt`
 
-<!-- Generated from code by snapfzz-docs 0.1.4 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 CREATE2 salt (leading zeros, vanity). Runs in the CLI, free.
 

@@ -1,6 +1,6 @@
 {
   "name": "@snapfzz-api/catalog",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "The API catalog: apis.json is the source of truth; README.md is generated from it (ADR-010).",
   "exports": {

@@ -1,6 +1,6 @@
 {
   "name": "@snapfzz-api/contracts",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "private": true,
   "description": "Contract sources, ABIs, IDLs, addresses and test fixtures for every chain, in one place (ADR-051). Data only: no business logic.",
   "exports": {

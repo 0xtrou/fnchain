@@ -1,6 +1,6 @@
 # `route_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.4 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by snapfzz-docs 0.1.5 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No API at this path.**
 
