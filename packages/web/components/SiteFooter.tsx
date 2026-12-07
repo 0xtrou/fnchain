@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CookieSettingsLink } from "@/components/AnalyticsProvider";
+import { analyticsSettings } from "@/lib/analytics/settings";
 
 export function SiteFooter() {
   return (
@@ -38,6 +40,7 @@ export function SiteFooter() {
             <Link href="/legal/terms">Terms of service</Link>
             <Link href="/legal/privacy">Privacy policy</Link>
             <Link href="/legal/disclaimer">Disclaimer and permitted use</Link>
+            <CookieSettingsLink enabled={analyticsSettings() !== null} />
           </div>
         </div>
         <div className="footer-base">

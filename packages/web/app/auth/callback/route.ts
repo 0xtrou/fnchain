@@ -24,7 +24,10 @@ export async function GET(req: NextRequest) {
   try {
     const browser = req.cookies.get(LINK_BROWSER_COOKIE)?.value;
     const res = await backend().verify({ token, browser });
-    const out = NextResponse.redirect(new URL(next, base(req)));
+    const to = new URL(next, base(req));
+    // A one-off marker for analytics (DEC-073): the page removes it and records a sign-in or sign-up, nothing else.
+    to.hash = res.new_account ? "signed_up" : "signed_in";
+    const out = NextResponse.redirect(to);
     out.cookies.set(sessionCookie(res.session_token, res.expires_at));
     out.cookies.delete({ name: LINK_BROWSER_COOKIE, path: "/auth" });
     return out;

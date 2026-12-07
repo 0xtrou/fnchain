@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, useTransition, type CSSProperties } from "react";
 import { pullDraws } from "@/app/app/actions";
+import { track } from "@/lib/analytics/client";
 import type { DrawState, Pull } from "@/lib/api/types";
 import { useCountUp } from "@/lib/fx";
 import { RarityCard, fxOf, type Tone } from "./RarityCard";
@@ -92,6 +93,7 @@ export function DrawsExperience({
       const [r] = await Promise.all([pullDraws(count), new Promise((res) => setTimeout(res, 900))]);
       if (r.ok) {
         const named = r.data.pulls.map((p) => ({ ...p, rarityLabel: rarityLabel[p.rarity] ?? p.rarity, rewardName: label[p.reward.id] ?? p.reward.name }));
+        track("draw_pulled", { count, best_tier: [...r.data.pulls].sort((a, b) => rank(b.rarity) - rank(a.rarity))[0]?.rarity ?? "none" });
         setState(r.data.draws);
         setResults(named);
         setHist((h) => [...named.slice().reverse().map((p) => ({ p, fresh: true })), ...h.map((x) => ({ ...x, fresh: false }))]);

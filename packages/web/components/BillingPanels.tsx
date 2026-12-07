@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { cancelScheduledChange, cancelSubscription, changePlan, getPlanChangeQuote, getQuote, startCheckout, startTopup } from "@/app/app/actions";
 import type { BillingPeriod, PlanChangeQuote, Quote } from "@/lib/api/types";
+import { track } from "@/lib/analytics/client";
 import { formatCredits } from "@/lib/credits";
 import { formatIsoDay, formatNumber, formatUsd } from "@/lib/pricing";
 import { Sheet } from "./Sheet";
@@ -51,6 +52,7 @@ export function PlanChange({ plans, currentPlan, currentBilling, yearlyHint }: {
   }, [plan, billing, open, currentPlan, same]);
 
   function pay() {
+    track("plan_checkout_started", { plan_id: plan, billing });
     startPay(async () => {
       if (currentPlan) {
         const r = await changePlan(plan, billing);
@@ -146,6 +148,7 @@ export function TopUp({ options }: { options: number[] }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   function go() {
+    track("topup_started");
     start(async () => {
       const r = await startTopup(credits);
       if (r && !r.ok) setError(r.message);

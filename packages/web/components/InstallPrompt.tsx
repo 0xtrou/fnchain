@@ -10,7 +10,7 @@ export function InstallPrompt() {
         <span className="install-prompt-label">Paste into your agent</span>
         <span className="mono install-prompt-line">{prompt.split("\n")[0]} {prompt.split("\n")[1]?.slice(2)}</span>
       </div>
-      <CopyButton text={prompt} label="Copy prompt" className="btn sm dark" />
+      <CopyButton text={prompt} label="Copy prompt" className="btn sm dark" event="install_prompt_copied" />
     </div>
   );
 }

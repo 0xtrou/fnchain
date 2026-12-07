@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
+import { AnalyticsProvider } from "@/components/AnalyticsProvider";
+import { analyticsSettings } from "@/lib/analytics/settings";
 import { SITE_URL } from "@/lib/site";
 import { SITE_DESCRIPTION } from "@/lib/seo/metadata";
 import "./styles/base.css";
@@ -21,6 +23,7 @@ import "./styles/bleed.css";
 import "./styles/logs.css";
 import "./styles/feedback.css";
 import "./styles/auth.css";
+import "./styles/consent.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -57,7 +60,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <AnalyticsProvider settings={analyticsSettings()} />
+      </body>
     </html>
   );
 }

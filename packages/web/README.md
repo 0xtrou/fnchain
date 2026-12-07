@@ -32,6 +32,8 @@ bun run --filter @snapfzz-api/web preview     # OpenNext build, runs on workerd 
 | `SNAPFZZ_API_ORIGIN` | The public API. Docs only. |
 | `SNAPFZZ_WEB_ORIGIN` | Origin of the signed-in product (`https://platform.snapfzz.com` in production): `/app`, `/account`, sign-in, OAuth consent, payment. Also the mock `dev_link` base. |
 | `SNAPFZZ_SITE_ORIGIN` | Origin of the public site (`https://snapfzz.com` in production). With both set, middleware sends each path to its host (DEC-037). Unset in dev. |
+| `NEXT_PUBLIC_POSTHOG_KEY` | PostHog project key (`phc_…`, public). Empty: analytics is off, no script loads and no cookie notice shows. Production value in `deploy/production.json` (DEC-073). |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog ingest host behind `/ingest` (ADR-050). Default `https://us.i.posthog.com`. |
 | `SNAPFZZ_NOW` | Optional RFC 3339 time. Pretend it is that moment, to preview the year-end sale before 15 Dec. |
 
 ## How it is built
@@ -39,6 +41,7 @@ bun run --filter @snapfzz-api/web preview     # OpenNext build, runs on workerd 
 - `lib/config.ts`: imports `packages/catalog` and `packages/pricing` JSON. `lib/pricing.ts` computes annual and promotion prices in integer cents. Nothing about prices, credits or odds is hard-coded.
 - The docs reference (errors, `llms.txt`, `openapi.json`) renders from `packages/docs/generated`; `scripts/sync-brand.ts` copies the brand marks and those files into `public/` on `dev` and `build`.
 - The session token lives in the HTTP-only `snapfzz_session` cookie. `middleware.ts` gates `/app/*`.
+- Product analytics (DEC-073, ADR-050) lives in `lib/analytics/`: `events.ts` is the only event list, `sanitize.ts` the `before_send` gate, `proxy.ts` the `/ingest` forwarder that `middleware.ts` calls, `client.ts` the consent-gated PostHog client. `components/AnalyticsProvider.tsx` (root layout) sends pageviews and shows the cookie notice. Add an event to `events.ts` before calling `track`.
 - Styles are plain CSS in `app/styles/`, using the tokens from `packages/design-system/canvas/site.css`. Light and dark mode, 640 px mobile breakpoint. The draws page is dark in both themes.
 
 ## Loading states and motion

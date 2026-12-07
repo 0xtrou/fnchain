@@ -3,6 +3,7 @@
 import MiniSearch from "minisearch";
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
+import { trackDocsSearch } from "@/lib/analytics/client";
 import type { SearchDoc } from "@/lib/search-index";
 
 const MAX = 8;
@@ -63,7 +64,9 @@ export function DocsSearch() {
       if (!ms) return;
       // Every word first; if nothing has them all, any word.
       const all = ms.search(q);
-      setHits((all.length ? all : ms.search(q, { combineWith: "OR" })).slice(0, MAX) as unknown as Hit[]);
+      const found = (all.length ? all : ms.search(q, { combineWith: "OR" })).slice(0, MAX) as unknown as Hit[];
+      setHits(found);
+      trackDocsSearch(q, found.length);
     };
     if (index.current) go();
     else void load().then(go);

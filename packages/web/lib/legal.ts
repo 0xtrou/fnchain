@@ -6,7 +6,11 @@ export const INVOICE_NOTICE = "Prepared with Snapfzz from the details provided b
 export const DISCLAIMER = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
 export type Block = string | { list: string[] };
-export type Section = { title: string; body?: Block[]; placeholder?: string };
+/** `id`: an anchor other pages link to, such as the privacy policy's cookie section. */
+export type Section = { title: string; id?: string; body?: Block[]; placeholder?: string };
+
+/** The date shown on every legal page. */
+export const LEGAL_UPDATED = "7 December 2026";
 export type LegalDoc = { title: string; intro?: string; sections: Section[] };
 
 const terms: LegalDoc = {
@@ -72,6 +76,7 @@ const terms: LegalDoc = {
       body: [
         "You must have the right to send the data you send, including names, addresses and amounts that belong to other people. For personal data of other people in your requests, you decide why and how it is processed and we process it for you to run the call.",
         "Do not send secrets or data you may not share. Requests and responses are logged as described in the privacy policy.",
+        "We also collect usage data about how you use the website and the service, using analytics and product-measurement tools that include third-party service providers. We use it to run, secure and improve the service. The privacy policy says what we collect, what we leave out, which cookies we use and how to decline them.",
       ],
     },
     {
@@ -120,7 +125,7 @@ const terms: LegalDoc = {
 
 const privacy: LegalDoc = {
   title: "Privacy policy",
-  intro: "This explains what Snapfzz collects when you use the site and the APIs, why, and how long we keep it.",
+  intro: "This explains what Snapfzz collects when you use the website, the console and the APIs, why we collect it, who helps us process it, how long we keep it and the choices you have.",
   sections: [
     { title: "1. Who we are", placeholder: "Data controller and contact email, from counsel" },
     {
@@ -129,8 +134,12 @@ const privacy: LegalDoc = {
         {
           list: [
             "Account: your email address and sign-in records.",
+            "Account identifiers: the internal id of your account, your plan and the month the account was created. Analytics uses these, never your email address.",
             "API use: for each call, the API, time, status, credits used, the key or connection that made it, and the channel (HTTP, MCP or CLI).",
             "Request log: a copy of each request and response, with secrets and key-like values removed and each body cut to 32 KB. It shows you the call in your audit log. If you send names, addresses or amounts, they are in this copy; so is the start of a generated image or document.",
+            "Usage data: the pages you visit, the features you use, clicks on our public pages, the site that sent you and when, with tokens and other query strings removed from addresses.",
+            "Device and browser information: browser type and version, operating system, screen size and language.",
+            "Approximate location: where it is used, a country or region derived from an IP address. We do not store the IP address for analytics.",
             "Billing: plan, credit and payment records. Card details go to our merchant of record, not to us.",
             "Protection: network data such as IP address and a client fingerprint, used to block abuse.",
             "Support: what you send us in feedback and support messages.",
@@ -147,26 +156,91 @@ const privacy: LegalDoc = {
       ],
     },
     {
-      title: "4. How we use it",
-      body: ["To run the APIs, bill credits, show your usage and logs, keep the service secure, answer you, and fix and improve the service. We do not sell personal data."],
-      placeholder: "Purposes and legal bases per region, from counsel",
-    },
-    {
-      title: "5. Who we share it with",
+      title: "4. Analytics and product measurement",
       body: [
-        "We use processors to run the service: Cloudflare (hosting, storage and queues), our merchant of record (payments and tax), an email provider (sign-in links and notices) and, for calls that read a chain, blockchain node providers.",
-        "A call that reads a chain sends the query it needs (such as an address or a transaction hash) to a node provider: your own node URL if you set one, otherwise a public provider from our directory. Those providers may log it.",
+        "We use analytics and product-measurement tools, including third-party service providers, to understand how the website and services are used: which pages people visit, which features they use, where they get stuck and whether a change helped.",
+        "We collect only what we need for that, and we keep these out of analytics:",
+        {
+          list: [
+            "API keys, secrets, tokens and sign-in links;",
+            "wallet addresses, transaction hashes, calldata and the bodies of API requests and responses, including in the playground and the docs;",
+            "your email address and name;",
+            "the parts of web addresses that can carry tokens, such as sign-in, device and payment links.",
+          ],
+        },
+        "Until you accept analytics cookies, we only count page visits and a few product events (for example that a docs search ran, not what was searched) without storing anything in your browser and without linking them to you. After you accept, the tools may keep an identifier in your browser, link visits to your account id, record clicks on our public pages and, on those pages only, record sessions with every input field and code block hidden. Sign-in, device approval, payment and console pages are never recorded.",
       ],
-      placeholder: "Full processor list, locations and transfer terms, from counsel",
     },
     {
-      title: "6. How long we keep it",
-      body: ["Request logs and the usage index are kept for one year, then deleted. Billing records are kept as long as the law requires. Account data is kept while the account is open."],
+      title: "5. Cookies and similar technologies",
+      id: "cookies",
+      body: [
+        "Cookies and similar technologies (such as local storage) are small pieces of data a site keeps in your browser. We use two kinds:",
+        {
+          list: [
+            "Necessary: your session, the link between a sign-in email and the browser that asked for it, your theme and your cookie choice. The site does not work without them, and they are not used for analytics.",
+            "Analytics: set only after you accept. They remember an anonymous identifier so we can tell repeat visits apart and, once you sign in, link them to your account id.",
+          ],
+        },
+        "You choose when you first visit, and you can change your mind at any time with \"Cookie settings\" at the bottom of every page. Declining stops analytics and removes the analytics cookies we set. If your browser sends a Do Not Track or Global Privacy Control signal, we treat it as a decline.",
+        "We do not use advertising cookies and we do not sell or share personal data for advertising.",
+      ],
+    },
+    {
+      title: "6. How we use it",
+      body: [
+        {
+          list: [
+            "to run the APIs, the console and your account;",
+            "to bill credits and show your usage, logs and invoices;",
+            "to keep the service secure and block abuse;",
+            "to answer you and send notices about the service;",
+            "to understand how the website and services are used, and to fix and improve them;",
+            "to meet legal, tax and accounting duties.",
+          ],
+        },
+        "We do not sell personal data.",
+      ],
+    },
+    {
+      title: "7. Legal bases",
+      body: [
+        "Where the law asks for a legal basis, we rely on: the contract with you, to provide the service you signed up for; our legitimate interests, to secure and improve the service in ways you would expect; your consent, for analytics cookies and session recording, which you can withdraw at any time; and legal obligations, such as keeping billing records.",
+      ],
+      placeholder: "Region-specific bases and notices, from counsel",
+    },
+    {
+      title: "8. Who we share it with",
+      body: [
+        "We use service providers that process data for us under contract and only on our instructions. They fall into these groups: hosting, storage and network infrastructure; payments and tax (our merchant of record); email delivery; analytics and product measurement; and, for calls that read a chain, blockchain node providers.",
+        "A call that reads a chain sends the query it needs (such as an address or a transaction hash) to a node provider: your own node URL if you set one, otherwise a public provider from our directory. Those providers may log it.",
+        "We may also disclose data when the law requires it, to protect people or the service, or as part of a merger or sale of the business, under the same protections.",
+      ],
+      placeholder: "Processor details and contract terms on request, from counsel",
+    },
+    {
+      title: "9. International transfers",
+      body: [
+        "We and our service providers work in more than one country, so your data may be processed outside the country where you live, including in countries whose data protection laws differ from yours. Where the law requires it, we use recognised safeguards for these transfers, such as standard contractual clauses.",
+      ],
+    },
+    {
+      title: "10. How long we keep it",
+      body: [
+        "Request logs and the usage index are kept for one year, then deleted. Billing records are kept as long as the law requires. Account data is kept while the account is open. Analytics data is kept for a limited period set in our analytics tools, then deleted or kept only in aggregate form that does not identify you.",
+      ],
       placeholder: "Deletion on account closure, retention of billing and security records, from counsel",
     },
-    { title: "7. Your rights", placeholder: "Access, correction, deletion, objection and how to ask, from counsel" },
-    { title: "8. Security", body: ["We limit access, sign calls between our services, remove secrets from logs and rate-limit abuse. No system is perfectly safe; tell us if you find a problem."] },
-    { title: "9. Changes to this policy", placeholder: "Notice period and how we tell you, from counsel" },
+    {
+      title: "11. Your rights",
+      body: [
+        "Depending on where you live, you may have the right to access the personal data we hold about you, correct it, delete it, receive a copy in a portable form, object to or restrict some processing, and withdraw consent. Withdrawing consent does not affect processing that already happened.",
+        "To withdraw consent for analytics, use \"Cookie settings\" at the bottom of any page. For anything else, contact us at the address in section 1. You can also complain to your local data protection authority.",
+      ],
+      placeholder: "How we verify requests and response times, from counsel",
+    },
+    { title: "12. Security", body: ["We limit access, sign calls between our services, remove secrets from logs and rate-limit abuse. No system is perfectly safe; tell us if you find a problem."] },
+    { title: "13. Changes to this policy", placeholder: "Notice period and how we tell you, from counsel" },
   ],
 };
 
