@@ -2,19 +2,18 @@ import Link from "next/link";
 import { plans } from "@/lib/config";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { apisLine, decodeCalls, planColors, planTaglines, slaLine } from "@/lib/plan-copy";
-import { planPrices, type Sale } from "@/lib/sale";
+import type { SaleVariants } from "@/lib/sale";
 import { Check } from "./Icons";
+import { PlanYearNote } from "./PlanYearNote";
 
 /**
- * Compact plan cards for the home page. Prices come from config and the live promotion.
+ * Compact plan cards for the home page. Prices come from config; the yearly line follows the live promotion in the browser (MEM-059).
  * `showSla` adds the uptime line from the plan config; the home page leaves it out and the status page (STATUS_URL) carries uptime.
  */
-export function PlanCards({ sale, showSla = true }: { sale: Sale | null; showSla?: boolean }) {
-  const prices = planPrices(sale);
+export function PlanCards({ variants, showSla = true }: { variants: SaleVariants; showSla?: boolean }) {
   return (
     <div className="grid-auto" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(300px, 100%), 1fr))", alignItems: "stretch" }}>
       {plans.map((plan) => {
-        const price = prices.find((p) => p.id === plan.id)!;
         const popular = Boolean(plan.highlight);
         const slots = plan.benefit_slots;
         const items = [
@@ -25,9 +24,6 @@ export function PlanCards({ sale, showSla = true }: { sale: Sale | null; showSla
           apisLine(plan),
           showSla ? slaLine(plan) : null,
         ].filter((x): x is string => Boolean(x));
-        const yearNote = sale
-          ? `${sale.yearlyPct}% off until ${sale.endLabel}`
-          : `${price.year.percent_off}% off`;
         return (
           <div key={plan.id} className={`card plan-card${popular ? " pop" : ""}`}>
             <div className="stack" style={{ gap: 6 }}>
@@ -45,10 +41,7 @@ export function PlanCards({ sale, showSla = true }: { sale: Sale | null; showSla
                 {formatUsd(plan.price_usd_month * 100, { whole: true })}
                 <small> / month</small>
               </span>
-              <span style={{ fontSize: 13 }}>
-                <b style={{ fontWeight: 600 }}>{formatUsd(price.year.per_month_cents)} a month</b>{" "}
-                <span className="muted">billed yearly, {yearNote}</span>
-              </span>
+              <PlanYearNote planId={plan.id} variants={variants} />
             </div>
             <Link className={`btn block${popular ? " dark" : ""}`} href="/signin" prefetch={false}>
               Get {plan.name[0] + plan.name.slice(1).toLowerCase()}

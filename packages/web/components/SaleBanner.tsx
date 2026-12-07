@@ -1,7 +1,11 @@
-import Link from "next/link";
-import type { Sale } from "@/lib/sale";
+"use client";
 
-export function SaleBanner({ sale }: { sale: Sale | null }) {
+import Link from "next/link";
+import type { SaleVariants } from "@/lib/sale";
+import { useSaleState } from "@/lib/use-sale";
+
+export function SaleBanner({ variants }: { variants: SaleVariants }) {
+  const { sale } = useSaleState(variants);
   if (!sale) return null;
   return (
     <Link href="/pricing" className="sale-banner">

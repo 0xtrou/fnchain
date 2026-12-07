@@ -19,6 +19,9 @@ import { ChainReference, REFERENCE_CHAINS, chainCounts, isReferenceChain } from 
 
 type Params = { id: string };
 
+// Only the pages built at deploy exist (MEM-059): anything else is a 404, never a render.
+export const dynamicParams = false;
+
 export function generateStaticParams(): Params[] {
   return [...REFERENCE_CHAINS.filter((c) => chainCounts(c).list.length).map((id) => ({ id })), ...catalog.map((a) => ({ id: a.id }))];
 }

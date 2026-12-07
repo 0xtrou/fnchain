@@ -10,6 +10,9 @@ import { DocsShell } from "@/components/DocsShell";
 import { errorByCode, errorDocs } from "@/lib/errors-docs";
 
 type Params = { code: string };
+// Only the pages built at deploy exist (MEM-059): anything else is a 404, never a render.
+export const dynamicParams = false;
+
 export function generateStaticParams(): Params[] {
   return errorDocs.map((e) => ({ code: e.code }));
 }

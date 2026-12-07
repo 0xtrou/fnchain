@@ -10,7 +10,7 @@ import { HeroVideo } from "@/components/HeroVideo";
 import { ProductHuntBadge } from "@/components/ProductHuntBadge";
 import { callCredits, demoHeaders, errorCodeCount, fromPrice, isBeta, liveApisOnEveryPlan, MCP_TOOLS, testCredits } from "@/lib/home-copy";
 import { homeFaq } from "@/lib/home-faq";
-import { currentSale } from "@/lib/sale";
+import { saleVariants } from "@/lib/sale";
 import { faqPage, organization, softwareApplication, webPage, webSite } from "@/lib/seo/jsonld";
 import { metaFor, seoPage } from "@/lib/seo/pages";
 import { vec } from "@/lib/blog/vectors";
@@ -48,8 +48,7 @@ const pillars = [
   },
 ];
 
-export default async function HomePage() {
-  const { sale } = await currentSale();
+export default function HomePage() {
   const stats = catalogStats();
   const faq = homeFaq();
   const liveNames = joinNames(stats.liveChains.map((c) => c.name));
@@ -261,7 +260,7 @@ export default async function HomePage() {
               Compare plans
             </Link>
           </div>
-          <PlanCards sale={sale} showSla={false} />
+          <PlanCards variants={saleVariants()} showSla={false} />
         </div>
       </section>
 

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Menu } from "./Icons";
 import { Logo } from "./Logo";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
@@ -15,7 +16,8 @@ const links = [
   { href: "/blog", label: "Blog", match: (p: string) => p.startsWith("/blog") },
 ];
 
-export function SiteNav({ signedIn }: { signedIn: boolean }) {
+export function SiteNav() {
+  const signedIn = useSignedIn();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   return (
