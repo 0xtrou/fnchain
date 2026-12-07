@@ -32,7 +32,7 @@ The host enforces its own limits (`src/limits.rs`, ADR-047); Caddy in front repe
 | `POST /internal/call` body | 1 MiB | `max_size 1MiB` |
 | `POST /internal/jobs/validate` body | 2 MiB | `max_size 2MiB` |
 | `POST /internal/jobs/run` body | 1 MiB head + 64 MiB uploads | `max_size 66MiB` |
-| A read or write that stalls | 20 s read, 60 s write (socket) | `timeouts`: 20 s read, 60 s write |
+| A read or write that stalls | none: unsigned requests are refused before the body is read (a socket timeout on the listener stopped tiny_http's accept thread, 2026-12-07) | `transport` read and write timeouts |
 | Whole body | 30 s (call, plan), 120 s (job run) | `response_header_timeout` 30 s / 150 s |
 | Work | call 25 s then `upstream_unavailable`; job stream 15 min then `jobs.run_timeout` | `read_timeout` 60 s between frames (pings every 15 s) |
 | Idle keep-alive | closed after 20 s | `keepalive 10s`, so Caddy closes first |

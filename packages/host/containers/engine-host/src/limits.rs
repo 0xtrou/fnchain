@@ -17,8 +17,6 @@ use std::time::{Duration, Instant};
 
 #[derive(Debug, Clone)]
 pub struct Limits {
-    pub read_idle: Duration,
-    pub write_idle: Duration,
     pub call_body: Duration,
     pub job_body: Duration,
     pub call_timeout: Duration,
@@ -28,8 +26,6 @@ pub struct Limits {
 impl Default for Limits {
     fn default() -> Self {
         Limits {
-            read_idle: Duration::from_secs(20),
-            write_idle: Duration::from_secs(60),
             call_body: Duration::from_secs(30),
             job_body: Duration::from_secs(120),
             call_timeout: Duration::from_millis(snapfzz_shared_edge::host::TIMEOUT_MS),
@@ -38,8 +34,8 @@ impl Default for Limits {
     }
 }
 
-/// A body reader that fails once its deadline has passed. Each read is also bounded by the
-/// socket's `read_idle`, so a body takes at most the deadline plus one idle wait.
+/// A body reader that fails once its deadline has passed. A read that blocks is not cut short:
+/// the host sets no socket timeouts, and only signed requests reach a body read.
 pub struct Deadline<'a> {
     inner: &'a mut dyn Read,
     until: Instant,
@@ -66,38 +62,6 @@ impl Read for Deadline<'_> {
     }
 }
 
-/// Set `SO_RCVTIMEO` and `SO_SNDTIMEO` on a listening socket. tiny_http accepts connections
-/// itself and has no timeout setting; Linux copies these options from the listening socket to
-/// every socket `accept` returns (the test `a_silent_client_is_disconnected` checks it).
-#[cfg(unix)]
-pub fn set_socket_timeouts(
-    fd: std::os::fd::RawFd,
-    read: Duration,
-    write: Duration,
-) -> io::Result<()> {
-    for (opt, d) in [(libc::SO_RCVTIMEO, read), (libc::SO_SNDTIMEO, write)] {
-        let tv = libc::timeval {
-            tv_sec: d.as_secs() as libc::time_t,
-            tv_usec: d.subsec_micros() as libc::suseconds_t,
-        };
-        // SAFETY: `fd` is a live socket owned by the caller for the duration of the call, and
-        // `tv` is a valid `timeval` whose size is passed with it.
-        let rc = unsafe {
-            libc::setsockopt(
-                fd,
-                libc::SOL_SOCKET,
-                opt,
-                (&tv as *const libc::timeval).cast(),
-                std::mem::size_of::<libc::timeval>() as libc::socklen_t,
-            )
-        };
-        if rc != 0 {
-            return Err(io::Error::last_os_error());
-        }
-    }
-    Ok(())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -121,6 +85,6 @@ mod tests {
         let l = Limits::default();
         assert_eq!(l.call_timeout, Duration::from_secs(25));
         assert_eq!(l.job_timeout, Duration::from_secs(900));
-        assert!(l.read_idle < l.call_body && l.call_body < l.job_body);
+        assert!(l.call_body < l.job_body);
     }
 }
