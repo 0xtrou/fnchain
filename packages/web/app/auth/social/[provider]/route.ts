@@ -30,12 +30,29 @@ async function start(req: NextRequest, provider: string, next: string, turnstile
   return out;
 }
 
+/**
+ * Only our own pages may POST to start a social sign-in.
+ * `/signin` sends `Referrer-Policy: no-referrer`, so browsers send `Origin: null` with
+ * `Sec-Fetch-Site: same-origin` on same-origin form submits; accept `"null"` only with that signal,
+ * and reject malformed origins with 403 instead of throwing.
+ */
+function sameOrigin(req: NextRequest): boolean {
+  const site = req.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return false;
+  const from = req.headers.get("origin");
+  if (!from) return true;
+  if (from === "null") return site === "same-origin";
+  try {
+    return new URL(from).host === (req.headers.get("host") ?? "").toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 /** The sign-in page's buttons: a form POST with the Turnstile token. */
 export async function POST(req: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider } = await params;
-  // Only our own pages may start a sign-in this way.
-  const from = req.headers.get("origin");
-  if (from && new URL(from).host !== req.headers.get("host")) return new NextResponse("Forbidden", { status: 403 });
+  if (!sameOrigin(req)) return new NextResponse("Forbidden", { status: 403 });
   const form = await req.formData().catch(() => null);
   const next = safeNext(String(form?.get("next") ?? req.nextUrl.searchParams.get("next") ?? ""));
   return start(req, provider, next, form ? turnstileToken(form) : undefined);
