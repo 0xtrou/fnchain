@@ -106,6 +106,16 @@ export const search = command<App>("search", "1.1.0")
     );
   });
 
+/** Look up a free local CLI tool by exact id when it is not an HTTP OpenAPI operation. */
+async function findLocal(app: App, id: string): Promise<SearchHit | null> {
+  try {
+    const r = await app.api.get<SearchReply>("api", `/v1/search${q({ q: id, limit: 20 })}`, "none");
+    return r.results.find((h) => h.id === id && h.kind === "local") ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export const describe = command<App>("describe", "1.0.0")
   .summary("Show an API's route, price, input fields and an example.")
   .arg("api", "API id, like evm.tx.decode.")
@@ -113,7 +123,41 @@ export const describe = command<App>("describe", "1.0.0")
   .handle(async (p, app) => {
     const id = p.args.api as string;
     const found = findOp(await openapi(app), id);
-    if (!found) throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: `Find one with snapfzz search.` });
+    if (!found) {
+      const local = await findLocal(app, id);
+      if (local) {
+        const data = {
+          id: local.id,
+          kind: "local" as const,
+          chain: local.chain,
+          status: local.status,
+          summary: local.summary,
+          credits: "0",
+          credit_tier: "local",
+          command: local.command ?? null,
+          docs: local.docs,
+        };
+        const { c } = app;
+        app.print(data, () =>
+          [
+            `${c.bold(local.id)}  ${c.muted(local.command ?? "local CLI tool")}`,
+            local.summary,
+            "",
+            kv(
+              [
+                ["Credits", "0 (runs locally in this CLI)"],
+                ["Command", local.command],
+                ["Docs", local.docs],
+              ],
+              c,
+            ),
+            ...(local.command ? ["", c.bold("Example"), `${local.command} --help`] : []),
+          ].join("\n"),
+        );
+        return;
+      }
+      throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: `Find one with snapfzz search.` });
+    }
     const { method, path, op } = found;
     const v = op["x-versions"]?.at(-1);
     const props = v?.input_schema.properties ?? {};
@@ -171,7 +215,17 @@ export const call = command<App>("call", "1.1.0")
     const sources = ["data", "file", "batch"].filter((f) => p.flags[f] !== undefined);
     if (sources.length > 1) throw usage(`Use one of --data, --file or --batch, not ${sources.map((f) => `--${f}`).join(" and ")}.`);
     const found = findOp(await openapi(app), id);
-    if (!found) throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: "Find one with snapfzz search." });
+    if (!found) {
+      const local = await findLocal(app, id);
+      if (local) {
+        throw new CliError(`${id} runs locally in this CLI, not over HTTP.`, {
+          exit: EXIT.invalidInput,
+          code: "cli.local_tool",
+          fix: local.command ? `Run ${local.command} --help.` : `Run snapfzz describe ${id}.`,
+        });
+      }
+      throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: "Find one with snapfzz search." });
+    }
     const headers: Record<string, string> = p.flags["api-version"] ? { "Snapfzz-Version": String(p.flags["api-version"]) } : {};
     if (p.flags.batch !== undefined) return batch(app, p, found, headers);
     const input = await readInput(p, app);
