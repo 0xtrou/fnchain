@@ -232,7 +232,7 @@ impl Index {
         for t in self.df.keys() {
             let w = if t == stem || t == word {
                 EXACT
-            } else if word.len() >= 2 && (t.starts_with(word) || t.starts_with(stem)) {
+            } else if word.len() >= 3 && (t.starts_with(word) || t.starts_with(stem)) {
                 PREFIX
             } else if word.chars().count() >= 5
                 && (text::distance(t, stem, 1) <= 1 || text::distance(t, word, 1) <= 1)
