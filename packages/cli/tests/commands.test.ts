@@ -29,6 +29,13 @@ describe("basics", () => {
     const colour = await cli([], { isTTY: true, env: { COLORTERM: "truecolor", COLUMNS: "120" } });
     expect(colour.out).toContain(ESC);
     expect(colour.out).toContain("▀");
+    const broken = { name: "Secret Service", get: () => { throw new Error("no dbus"); }, set: () => {}, delete: () => false };
+    const noStore = await cli([], { store: () => broken });
+    expect(noStore.code).toBe(0);
+    expect(noStore.out).toContain("no credential store");
+    expect(noStore.out).not.toContain("Secret Service");
+    const noStoreJson = await cli(["--json"], { store: () => broken });
+    expect(JSON.parse(noStoreJson.out).credential_store).toBeNull();
   });
   test("help, group help and command help", async () => {
     expect((await cli(["--help"])).out).toContain("Commands");
@@ -164,6 +171,34 @@ describe("discovery and calls", () => {
     expect(r.out).toContain("POST /v1/evm/tx/decode");
     expect(r.out).toContain("raw");
     expect((await cli(["describe", "nope.api"], { fetch: gateway(() => json({})).fetch })).code).toBe(EXIT.invalidInput);
+  });
+  test("describe and call recognize free local tools", async () => {
+    const localHit = {
+      id: "evm.create2.salt",
+      kind: "local",
+      chain: "evm",
+      status: "local",
+      summary: "CREATE2 salt (leading zeros, vanity)",
+      docs: "https://snapfzz.com/docs/api/evm.create2.salt",
+      command: "snapfzz salt create2",
+      score: 10,
+      matched: ["evm", "create2", "salt"],
+    };
+    const s = server({
+      [`GET ${HOST.site}/openapi.json`]: () => json(OPENAPI),
+      [`GET ${HOST.api}/v1/search`]: () => json({ query: "evm.create2.salt", total: 1, offset: 0, limit: 20, next_offset: null, results: [localHit] }),
+    });
+    const r = await cli(["describe", "evm.create2.salt"], { fetch: s.fetch });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("snapfzz salt create2");
+    expect(r.out).toContain("0 (runs locally in this CLI)");
+    const j = await cli(["describe", "evm.create2.salt", "--json"], { fetch: s.fetch });
+    expect(j.code).toBe(0);
+    expect(JSON.parse(j.out)).toMatchObject({ id: "evm.create2.salt", kind: "local", command: "snapfzz salt create2", credits: "0" });
+    const c = await cli(["call", "evm.create2.salt", "--data", "{}"], { fetch: s.fetch });
+    expect(c.code).toBe(EXIT.invalidInput);
+    expect(c.err).toContain("runs locally in this CLI");
+    expect(c.err).toContain("snapfzz salt create2 --help");
   });
   test("call prints the output unchanged and the cost on stderr", async () => {
     const s = gateway(() => json({ to: "0xabc", note: "keep\u001b" }, 200, { "X-Request-Id": "req_1", "X-Credits-Used": "1" }));

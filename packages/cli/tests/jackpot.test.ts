@@ -1,5 +1,6 @@
 // snapfzz jackpot and snapfzz jackpot spin against a fake billing Worker (DEC-070).
 import { describe, expect, test } from "bun:test";
+import { KeychainError } from "../src/auth/keychain";
 import { inTime } from "../src/commands/jackpot";
 import { EXIT } from "../src/errors";
 import { HOST, apiError, cli, json, server, signedIn } from "./helpers";
@@ -35,6 +36,23 @@ describe("jackpot", () => {
     expect(r.out).toContain("44,600 of 50,000 left");
     expect(r.out).toContain("empty");
     expect(r.out).toContain("snapfzz auth login");
+    expect(s.seen[0]!.headers.get("Authorization")).toBeNull();
+  });
+
+  test("headless host without a credential store still shows the public pots", async () => {
+    const s = server({ [`GET ${HOST.billing}/v1/jackpot`]: () => json(status()) });
+    const broken = {
+      name: "Secret Service",
+      get: () => {
+        throw new KeychainError("secret-tool is not installed.");
+      },
+      set: () => {},
+      delete: () => false,
+    };
+    const r = await cli(["jackpot"], { fetch: s.fetch, store: () => broken });
+    expect(r.code).toBe(EXIT.ok);
+    expect(r.out).toContain("Humans");
+    expect(r.out).toContain("44,600 of 50,000 left");
     expect(s.seen[0]!.headers.get("Authorization")).toBeNull();
   });
 

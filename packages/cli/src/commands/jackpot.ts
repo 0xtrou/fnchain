@@ -57,7 +57,9 @@ async function load(app: App): Promise<Status> {
   try {
     return await app.api.get<Status>("billing", "/v1/jackpot");
   } catch (e) {
-    if (e instanceof CliError && e.code === "cli.not_signed_in") return app.api.get<Status>("billing", "/v1/jackpot", "none");
+    if (e instanceof CliError && (e.code === "cli.not_signed_in" || e.code === "cli.credential_store")) {
+      return app.api.get<Status>("billing", "/v1/jackpot", "none");
+    }
     throw e;
   }
 }

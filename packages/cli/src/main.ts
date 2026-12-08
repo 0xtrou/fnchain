@@ -123,8 +123,14 @@ export async function run(argv: string[], d: Deps): Promise<number> {
       return EXIT.ok;
     }
     if (positional.length === 0 && !wantsHelp) {
-      const signedIn = Boolean(envToken(d.env) || (tokens && safeLoad(tokens)));
-      const storeName = store instanceof Error ? null : store.name;
+      let storeName = store instanceof Error ? null : store.name;
+      let saved: ReturnType<TokenStore["load"]> = null;
+      try {
+        saved = tokens?.load() ?? null;
+      } catch {
+        storeName = null;
+      }
+      const signedIn = Boolean(envToken(d.env) || saved);
       app.print({ version: VERSION, signed_in: signedIn, credential_store: storeName, origins }, () => welcome(app, signedIn, storeName));
       return EXIT.ok;
     }
@@ -156,14 +162,6 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     return report(e, app, d);
   } finally {
     offSignal?.();
-  }
-}
-
-function safeLoad(t: TokenStore) {
-  try {
-    return t.load();
-  } catch {
-    return null;
   }
 }
 
