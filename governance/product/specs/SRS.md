@@ -126,7 +126,7 @@ flowchart LR
 - **FR-API-2** APIs with runtime `worker` are synchronous and return within the tier budget (NFR-PERF-1).
 - **FR-API-3** APIs marked `(job)` in their endpoint are asynchronous (section 3.5).
 - **FR-API-4** Every API ships with **golden test vectors** (known input → known output) taken from specs, reference implementations or on-chain data, stored under `packages/<chain>/vectors/` (ADR-019).
-- **FR-API-5** APIs that read chain state go through the RPC layer (FR-RPC-*) and MUST accept an optional `rpc_url` override only on PRO and MAX.
+- **FR-API-5** APIs that read chain state go through the RPC layer (FR-RPC-*). They take no customer-supplied RPC endpoint (DEC-076).
 - **FR-API-6** Responses SHOULD include a short `summary` string where it helps an agent (decoders, tx builders), alongside structured data.
 - **FR-API-7** Deterministic APIs MUST return byte-identical output for identical input (enables caching, see NFR-PERF-3).
 

@@ -1,9 +1,9 @@
 # Solana rollout plan: the 24 planned APIs
 
-Status: Draft for approval (2026-12-08). Nothing is dispatched until the founder confirms section 9.
+Status: Approved by the founder on 2026-12-08 ("đúng hết em làm đi"): the 9 interpretations of section 9 stand. Execution runs on `feat/solana-apis`.
 Base: `main` at `6dbd22c`. On that commit `bun run rpc:check` passes and `bun run gate` passed 20 of 20 steps. One gate test was not stable on the base commit: `a_call_past_its_time_limit_answers_upstream_unavailable` (`packages/host/containers/engine-host/tests/signature.rs:188-192`) failed in 2 of 30 runs of its test file on the dev host. The cause is a race in the engine-host pool (MEM-060), fixed by MEM-061 in the PR that follows this plan and merges after it. A lane has no special case for it: a failing test is a real failure. There are no repair duties inside the epic. Section 11 lists what was found on `main` and stays outside.
 
-**Summary.** 24 Solana APIs are planned and one is live. This plan builds 20 of them: 19 that run on Workers and 1 job. The other 4 need a toolchain on the VPS and are left for a second plan. The work is one serial foundation wave, then 7 lanes with exclusive file ownership, then two judge passes and remediation, then one PR into `main`. Section 10 holds the prompt of every agent. Nothing in this plan deploys, publishes or touches the VPS. Section 2 lists the 18 decisions the plan rests on; section 9 lists the 9 the founder should confirm.
+**Summary.** 24 Solana APIs are planned and one is live. This plan builds 20 of them: 19 that run on Workers and 1 job. The other 4 need a toolchain on the VPS and are left for a second plan. The work is one serial foundation wave, then 7 lanes with exclusive file ownership, then two judge passes and remediation, then one PR into `main`. Section 10 holds the prompt of every agent. Nothing in this plan deploys, publishes or touches the VPS. Section 2 lists the 18 decisions the plan rests on; section 9 lists the 9 interpretations, all confirmed by the founder.
 
 Method: Oracle planning. Ground truth is read from the code, not recalled; every factual claim names its source. Waves, lanes and the Definition of Done follow that method, adapted to this repo's rules (`CLAUDE.md`, `DEC-069`, `DEC-071`). The phases the method has for UI prototypes, mobile viewports and customer-issue comments do not apply: these APIs have no screen and no customer issue. What stays is the part that matters here: a serial foundation wave, lanes with exclusive file ownership, golden vectors written first, and two judge passes before anything merges.
 
@@ -88,7 +88,7 @@ The catalog is the source of truth (ADR-010). Each line is quoted as it stands, 
 - No file of 1,000 lines or more, and no unfinished-code markers (`scripts/check-lines.ts`, `scripts/check-comments.ts`).
 - `rpc:check` fails when `needs.json` and `apis.json` disagree, or when the Rust code calls a method that neither lists (`packages/catalog/rpc/README.md:44`).
 - A commit that changes `packages/cli/` is scoped `cli` and touches nothing else (`packages/cli/scripts/scope.ts`). `bun run docs:build` writes `packages/cli/docs/reference.md`, so that file goes in its own commit.
-- New records take the next number, counting `main` and every open PR (`CLAUDE.md` §5). On `main` today: ADR-052, DEC-074, MEM-059. The PR of this plan adds MEM-060. The PR that fixes MEM-060 adds MEM-061, and the docs PR after it adds MEM-062 and DEC-075.
+- New records take the next number, counting `main` and every open PR (`CLAUDE.md` §5). On `main` on 2026-12-08: ADR-052, DEC-076, MEM-063. The next free numbers are ADR-053, DEC-077 and MEM-064.
 
 ## 2. Pre-flight gates
 
@@ -104,7 +104,7 @@ Each gate states what the plan assumes. **I** means the action cannot be undone 
 | G6 | What the two decoders cover in v1 | `solana.tx.decode` decodes the instructions of the vendored programs and returns raw bytes with the program id for the rest. `solana.account.decode` decodes SPL Token, Token-2022 and Metaplex token metadata accounts. The catalog line names Jupiter first (`apis.json:527`): Jupiter is decoded in v1 only if Wave 0 can vendor its IDL. More programs come by adding IDL files. | A wider first release means vendoring many IDLs and checking their licences first. | R |
 | G7 | `solana:devnet` | Not opened. Every API reads `solana:mainnet`. | Opening it is one line in `networks.rs` and a change to the test that refuses it. | R |
 | G8 | Branching | One epic branch `feat/solana-apis` from `main`. Lanes are worktrees on `wt/<slug>` and open PRs into the epic branch. The epic branch reaches `main` in one PR that the founder approves, as `DEC-069` requires. | A PR per lane into `main` is allowed by `DEC-069` and ships sooner, but 7 lanes each regenerate the same files and conflict. | R |
-| G9 | Record numbers | Wave 0 reserves a block for the epic when it starts, so parallel lanes do not take the same number: 4 ADR, 2 DEC and 8 MEM numbers, from the next free number that day (ADR-053, DEC-076 and MEM-063 if nothing else lands first). | Without a reservation two lanes both write the same ADR. | R |
+| G9 | Record numbers | Wave 0 reserves a block for the epic when it starts, so parallel lanes do not take the same number: 4 ADR, 2 DEC and 8 MEM numbers, from the next free number that day (ADR-053, DEC-077 and MEM-064 if nothing else lands first). | Without a reservation two lanes both write the same ADR. | R |
 | G10 | Tiers and prices | Unchanged. Each API keeps the tier in the catalog. | A tier change is a pricing decision for the founder. | R |
 | G11 | Deploy | Nothing in this plan deploys. Merging into `main` does not deploy. | A deploy is a separate instruction from the founder (`DEC-069`: "Deploy" means deploy what is on `main`). | I |
 | G12 | Publishing | Nothing in this plan publishes `@snapfzz/cli` or changes a version. | Same as G11. | I |
@@ -246,6 +246,8 @@ Then the single PR from `feat/solana-apis` into `main`, approved by the founder.
 | A heavy API reaches production on the Workers Free plan | The workerd timing is taken after the lanes and before any deploy (G15). |
 
 ## 9. Interpretations the founder should confirm
+
+Confirmed by the founder on 2026-12-08 ("đúng hết em làm đi"). All nine stand.
 
 1. "24 APIs" means 20 now and 4 in a second plan (G1).
 2. `solana.amm.quote` v1 covers Raydium CPMM, Orca Whirlpool and pump.fun. The catalog line also names Meteora: v1 does not quote it, the line is edited, and it is a later version (G4).
@@ -401,7 +403,7 @@ You are the remediation agent of the Solana rollout, after both judges. You did 
 **Found on `main` on 2026-12-08, outside this epic:**
 
 1. **Engine-host pool race** (MEM-060). A call that expired in the pool queue could answer 500 `internal` instead of 503 `upstream_unavailable`, and failed one gate test in about 2 of 30 runs. Fixed by MEM-061, before this plan is dispatched.
-2. **`rpc_url` override (FR-API-5).** The SRS requires an optional `rpc_url` override, on PRO and MAX, for every API that reads chain state (`SRS.md:129`). `rpc_url` is in no package on `main`. This plan follows the code: the 4 RPC APIs take no override. The question is DEC-075, open: build it for every chain in its own change, or take it out of the SRS.
+2. **`rpc_url` override (FR-API-5).** The SRS asked for an optional `rpc_url` override, on PRO and MAX, for every API that reads chain state. The founder decided against it (DEC-076): no API takes a customer-supplied RPC endpoint, and FR-API-5 says so now (`SRS.md:129`).
 3. **Vector path (FR-API-4).** The SRS said vectors live under `packages/<chain>/core/tests/vectors/`. The repo and the `add-api` skill use `packages/<chain>/vectors/` (ADR-019), and FR-API-4 says so now (`SRS.md:128`).
 
 **Open questions.** Every question a lane, a judge or the remediation agent raises goes into `governance/product/design/solana-rollout/open-questions-<date>.md`, linked from the epic PR, in four groups: decisions for the founder (what ships meanwhile and what changes otherwise), engineering items, findings that were already on `main`, and resolved items with their commit. A decision for the founder is also recorded as a DEC with `Status: Open` (`.claude/skills/write-adr`) and listed in `governance/context.md`. Nothing raised anywhere is dropped.

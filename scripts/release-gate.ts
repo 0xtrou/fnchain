@@ -3,22 +3,24 @@
 // does not depend on CI. Run it by hand with `bun run gate`.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import { gitCommitRange } from './commit-range';
 
 type Step = { name: string; cmd: string[]; when?: () => boolean };
 
 const hasRust = (): boolean => existsSync('Cargo.toml');
 const hasWeb = (): boolean => existsSync('packages/web/package.json');
 const hasCli = (): boolean => existsSync('packages/cli/package.json');
-// The commits being merged: from main to the incoming head (MERGE_HEAD), or to HEAD.
-const range = (): string[] => {
-  const head = spawnSync('git', ['rev-parse', '-q', '--verify', 'MERGE_HEAD'], { encoding: 'utf8' }).stdout.trim();
-  return ['--from', 'HEAD', '--to', head || 'HEAD'];
-};
+// The commits that are checked: the ones being merged from the pre-merge-commit hook, or the
+// branch's own when the gate runs by hand.
+const commits = gitCommitRange();
 
 const steps: Step[] = [
   { name: 'file length (< 1,000 lines)', cmd: ['bun', 'scripts/check-lines.ts'] },
   { name: 'no unfinished-code markers', cmd: ['bun', 'scripts/check-comments.ts'] },
-  { name: 'commit messages', cmd: ['bunx', 'commitlint', ...range()] },
+  {
+    name: 'commit messages',
+    cmd: ['bunx', 'commitlint', '--from', commits.from, '--to', commits.to],
+  },
   { name: 'script tests (deploy guard)', cmd: ['bun', 'test', 'scripts'] },
   { name: 'one version across the app', cmd: ['bun', 'scripts/version.ts', '--check'] },
   { name: 'catalog README matches apis.json', cmd: ['bun', 'run', 'catalog:check'] },
@@ -35,7 +37,11 @@ const steps: Step[] = [
   { name: 'cli typecheck', cmd: ['bun', 'run', '--filter', '@snapfzz/cli', 'typecheck'], when: hasCli },
   { name: 'cli tests', cmd: ['bun', 'run', '--filter', '@snapfzz/cli', 'test'], when: hasCli },
   { name: 'cli commands versioned (commands.lock.json)', cmd: ['bun', 'packages/cli/scripts/lock.ts', '--check'], when: hasCli },
-  { name: 'cli commits scoped cli', cmd: ['bun', 'packages/cli/scripts/scope.ts', 'HEAD', range()[3]!], when: hasCli },
+  {
+    name: 'cli commits scoped cli',
+    cmd: ['bun', 'packages/cli/scripts/scope.ts', commits.from, commits.to],
+    when: hasCli,
+  },
 ];
 
 let failed = 0;
