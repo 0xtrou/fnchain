@@ -183,6 +183,19 @@ fn no_match_gives_suggestions_and_a_hint() {
     });
     assert_eq!(f.total, 0);
     assert!(f.hint.as_deref().unwrap_or("").contains("Nothing matches"));
+    // `"no"` is a stop word and 2-char tokens do not prefix-expand (`no*` -> node/nonce/not).
+    let f = idx().search(&Query {
+        text: "zzz_no_xyz",
+        ..Default::default()
+    });
+    assert_eq!(f.total, 0);
+    assert!(f.hint.as_deref().unwrap_or("").contains("Nothing matches"));
+    for short in ["tx", "lp", "aa", "l2", "v4"] {
+        assert!(
+            !find(short).is_empty(),
+            "exact 2-char token `{short}` should still match"
+        );
+    }
     let f = idx().search(&Query {
         text: "chrat",
         ..Default::default()

@@ -6,9 +6,9 @@
 /// The index keeps them, so a query made only of them still finds something.
 pub const STOP_WORDS: &[&str] = &[
     "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does", "for", "from", "get",
-    "give", "how", "i", "in", "into", "is", "it", "make", "me", "my", "need", "of", "on", "or",
-    "our", "please", "show", "that", "the", "this", "to", "use", "using", "want", "we", "what",
-    "which", "with", "you", "your",
+    "give", "how", "i", "in", "into", "is", "it", "make", "me", "my", "need", "no", "not", "of",
+    "on", "or", "our", "please", "show", "that", "the", "this", "to", "use", "using", "want", "we",
+    "what", "which", "with", "you", "your",
 ];
 
 pub fn is_stop(w: &str) -> bool {

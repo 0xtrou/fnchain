@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import mcp from "@snapfzz-api/docs/generated/mcp.json";
-import { EXAMPLE_API, MOUNT, mcpfsSteps } from "../lib/mcpfs";
+import { EXAMPLE_API, MCPFS_REV, MOUNT, mcpfsSteps } from "../lib/mcpfs";
 import { MCP_URL } from "../lib/site";
 
 const toolsRs = readFileSync(path.join(import.meta.dir, "../../agents/core/src/tools.rs"), "utf8");
@@ -15,6 +15,8 @@ describe("mcpfs setup", () => {
   const all = steps.map((s) => s.cmd).join("\n");
 
   test("mounts the public MCP URL and unmounts the same folder", () => {
+    expect(MCPFS_REV).toMatch(/^[0-9a-f]{40}$/);
+    expect(steps[0]!.cmd).toContain(`--rev ${MCPFS_REV}`);
     expect(all).toContain(`mcpfs-fusefs mount ${MCP_URL} ${MOUNT}`);
     expect(steps.at(-1)!.cmd).toBe(`fusermount3 -u ${MOUNT}`);
   });

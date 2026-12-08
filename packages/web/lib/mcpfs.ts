@@ -4,6 +4,8 @@
 import { MCP_URL } from "@/lib/site";
 
 export const MCPFS_REPO = "https://github.com/openai/mcpfs";
+/** Pinned openai/mcpfs main commit (ADR-034: install from mcpfs's tested commit). */
+export const MCPFS_REV = "48b359f59fb58b7d679594d42dadaa205fd2e62c";
 /** Where the examples mount the server. */
 export const MOUNT = "~/snapfzz";
 /** A live API used in the examples; the test checks it is in the generated catalog. */
@@ -13,7 +15,7 @@ export type McpfsStep = { label: string; cmd: string };
 
 export function mcpfsSteps(mcpUrl: string = MCP_URL, mount: string = MOUNT, apiId: string = EXAMPLE_API): McpfsStep[] {
   return [
-    { label: "Install", cmd: `cargo install --locked --git ${MCPFS_REPO} mcpfs-fusefs` },
+    { label: "Install", cmd: `cargo install --locked --git ${MCPFS_REPO} --rev ${MCPFS_REV} mcpfs-fusefs` },
     { label: "Set your API key", cmd: `export MCPFS_BEARER_TOKEN="$SNAPFZZ_API_KEY"` },
     { label: "Make the folder", cmd: `mkdir -p ${mount}` },
     { label: "Mount", cmd: `mcpfs-fusefs mount ${mcpUrl} ${mount}` },
