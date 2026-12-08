@@ -37,6 +37,28 @@ describe("social sign-in start", () => {
     expect(res.status).toBe(403);
   });
 
+  test("same-origin POST from a no-referrer page (Origin: null + Sec-Fetch-Site: same-origin) succeeds", async () => {
+    const res = await POST(
+      post({ next: "/app", "cf-turnstile-response": "tok" }, { origin: "null", "sec-fetch-site": "same-origin" }),
+      ctx("google"),
+    );
+    expect(res.status).toBe(303);
+    expect(new URL(res.headers.get("location") ?? "").searchParams.get("turnstile")).toBe("tok");
+  });
+
+  test("Origin: null without Sec-Fetch-Site: same-origin, cross-site fetch, or malformed Origin is refused", async () => {
+    const cases: Record<string, string>[] = [
+      { origin: "null" },
+      { origin: "null", "sec-fetch-site": "cross-site" },
+      { "sec-fetch-site": "cross-site" },
+      { origin: "not-a-url" },
+    ];
+    for (const headers of cases) {
+      const res = await POST(post({ "cf-turnstile-response": "t" }, headers), ctx("google"));
+      expect(res.status).toBe(403);
+    }
+  });
+
   test("an unknown provider goes back to the sign-in page", async () => {
     const res = await POST(post({ "cf-turnstile-response": "t" }), ctx("myspace"));
     expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/signin");
