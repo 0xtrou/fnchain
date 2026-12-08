@@ -10,7 +10,19 @@ use std::sync::mpsc::{Receiver, RecvTimeoutError, SyncSender, TrySendError, sync
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
-type Work = Box<dyn FnOnce() + Send>;
+/// What one call reports to the thread that waits for it.
+enum Reported<T> {
+    /// The call ended.
+    Done(T),
+    /// The call was not started: its deadline passed while it waited in the queue.
+    Expired,
+}
+
+/// The work of one call. The pool thread calls it with `true` to run the call, and with `false`
+/// when it drops the call because its deadline passed in the queue. A dropped call reports that
+/// itself, so the waiter never has to tell a dropped call from a panicked one by a closed
+/// channel (MEM-060).
+type Work = Box<dyn FnOnce(bool) + Send>;
 
 pub struct Pool {
     tx: SyncSender<(Instant, Work)>,
@@ -21,7 +33,7 @@ pub struct Pool {
 pub enum Missed {
     /// Every thread is busy and the queue is full.
     Busy,
-    /// The deadline passed before the answer came.
+    /// The deadline passed before the answer came, or the call expired in the queue.
     TimedOut,
     /// The call panicked.
     Failed,
@@ -44,7 +56,10 @@ impl Pool {
                     // Nobody waits for a call whose deadline passed in the queue.
                     if Instant::now() < deadline {
                         // A panic is caught here so the thread keeps serving.
-                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(work));
+                        let _ =
+                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(true)));
+                    } else {
+                        work(false);
                     }
                 }
             });
@@ -58,9 +73,13 @@ impl Pool {
         deadline: Instant,
         f: impl FnOnce() -> T + Send + 'static,
     ) -> Result<T, Missed> {
-        let (rtx, rrx) = sync_channel::<T>(1);
-        let work: Work = Box::new(move || {
-            let _ = rtx.send(f());
+        let (rtx, rrx) = sync_channel::<Reported<T>>(1);
+        let work: Work = Box::new(move |start: bool| {
+            let _ = rtx.send(if start {
+                Reported::Done(f())
+            } else {
+                Reported::Expired
+            });
         });
         match self.tx.try_send((deadline, work)) {
             Ok(()) => {}
@@ -69,10 +88,11 @@ impl Pool {
             }
         }
         let wait = deadline.saturating_duration_since(Instant::now());
-        rrx.recv_timeout(wait).map_err(|e| match e {
-            RecvTimeoutError::Timeout => Missed::TimedOut,
-            RecvTimeoutError::Disconnected => Missed::Failed,
-        })
+        match rrx.recv_timeout(wait) {
+            Ok(Reported::Done(out)) => Ok(out),
+            Ok(Reported::Expired) | Err(RecvTimeoutError::Timeout) => Err(Missed::TimedOut),
+            Err(RecvTimeoutError::Disconnected) => Err(Missed::Failed),
+        }
     }
 }
 
@@ -125,5 +145,28 @@ mod tests {
         std::thread::sleep(Duration::from_millis(50));
         assert_eq!(p.run(later, || 1), Err(Missed::Busy));
         let _ = (a.join(), b.join());
+    }
+
+    #[test]
+    fn a_call_that_expired_in_the_queue_is_a_timeout_not_a_panic() {
+        // Regression (MEM-060): a dropped call closed the channel, and a closed channel was
+        // read as a panic, so the caller got 500 "the call panicked" instead of a timeout.
+        let failed = std::thread::scope(|s| {
+            let handles: Vec<_> = (0..4)
+                .map(|_| {
+                    s.spawn(|| {
+                        let p = Pool::new(2, 8);
+                        (0..200_000)
+                            .filter(|_| p.run(Instant::now(), || 7u8) == Err(Missed::Failed))
+                            .count()
+                    })
+                })
+                .collect();
+            handles
+                .into_iter()
+                .map(|h| h.join().unwrap())
+                .sum::<usize>()
+        });
+        assert_eq!(failed, 0);
     }
 }

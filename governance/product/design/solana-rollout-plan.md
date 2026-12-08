@@ -1,7 +1,7 @@
 # Solana rollout plan: the 24 planned APIs
 
 Status: Draft for approval (2026-12-08). Nothing is dispatched until the founder confirms section 9.
-Base: `main` at `6dbd22c`. On that commit `bun run rpc:check` passes and `bun run gate` passed 20 of 20 steps. One gate test is not stable: `a_call_past_its_time_limit_answers_upstream_unavailable` (`packages/host/containers/engine-host/tests/signature.rs:188-192`) failed in 2 of 30 runs of its test file on the dev host. The cause is a race in the engine-host pool that is on `main` (MEM-060). It is outside this epic: no lane edits `packages/host`, and the fix is a separate PR for the founder to approve. Section 6, step 8 says how a lane reports it. There are no repair duties inside the epic. Section 11 lists what was found on `main` and stays outside.
+Base: `main` at `6dbd22c`. On that commit `bun run rpc:check` passes and `bun run gate` passed 20 of 20 steps. One gate test was not stable on the base commit: `a_call_past_its_time_limit_answers_upstream_unavailable` (`packages/host/containers/engine-host/tests/signature.rs:188-192`) failed in 2 of 30 runs of its test file on the dev host. The cause is a race in the engine-host pool (MEM-060), fixed by MEM-061 in the PR that follows this plan and merges after it. A lane has no special case for it: a failing test is a real failure. There are no repair duties inside the epic. Section 11 lists what was found on `main` and stays outside.
 
 **Summary.** 24 Solana APIs are planned and one is live. This plan builds 20 of them: 19 that run on Workers and 1 job. The other 4 need a toolchain on the VPS and are left for a second plan. The work is one serial foundation wave, then 7 lanes with exclusive file ownership, then two judge passes and remediation, then one PR into `main`. Section 10 holds the prompt of every agent. Nothing in this plan deploys, publishes or touches the VPS. Section 2 lists the 18 decisions the plan rests on; section 9 lists the 9 the founder should confirm.
 
@@ -88,7 +88,7 @@ The catalog is the source of truth (ADR-010). Each line is quoted as it stands, 
 - No file of 1,000 lines or more, and no unfinished-code markers (`scripts/check-lines.ts`, `scripts/check-comments.ts`).
 - `rpc:check` fails when `needs.json` and `apis.json` disagree, or when the Rust code calls a method that neither lists (`packages/catalog/rpc/README.md:44`).
 - A commit that changes `packages/cli/` is scoped `cli` and touches nothing else (`packages/cli/scripts/scope.ts`). `bun run docs:build` writes `packages/cli/docs/reference.md`, so that file goes in its own commit.
-- New records take the next number, counting `main` and every open PR (`CLAUDE.md` §5). On `main` today: ADR-052, DEC-074, MEM-059. This plan's own PR adds MEM-060.
+- New records take the next number, counting `main` and every open PR (`CLAUDE.md` §5). On `main` today: ADR-052, DEC-074, MEM-059. The PR of this plan adds MEM-060, and the PR that fixes MEM-060 adds MEM-061.
 
 ## 2. Pre-flight gates
 
@@ -104,7 +104,7 @@ Each gate states what the plan assumes. **I** means the action cannot be undone 
 | G6 | What the two decoders cover in v1 | `solana.tx.decode` decodes the instructions of the vendored programs and returns raw bytes with the program id for the rest. `solana.account.decode` decodes SPL Token, Token-2022 and Metaplex token metadata accounts. The catalog line names Jupiter first (`apis.json:527`): Jupiter is decoded in v1 only if Wave 0 can vendor its IDL. More programs come by adding IDL files. | A wider first release means vendoring many IDLs and checking their licences first. | R |
 | G7 | `solana:devnet` | Not opened. Every API reads `solana:mainnet`. | Opening it is one line in `networks.rs` and a change to the test that refuses it. | R |
 | G8 | Branching | One epic branch `feat/solana-apis` from `main`. Lanes are worktrees on `wt/<slug>` and open PRs into the epic branch. The epic branch reaches `main` in one PR that the founder approves, as `DEC-069` requires. | A PR per lane into `main` is allowed by `DEC-069` and ships sooner, but 7 lanes each regenerate the same files and conflict. | R |
-| G9 | Record numbers | Wave 0 reserves a block for the epic when it starts, so parallel lanes do not take the same number: 4 ADR, 2 DEC and 8 MEM numbers, from the next free number that day (ADR-053, DEC-075 and MEM-061 if nothing else lands first). | Without a reservation two lanes both write the same ADR. | R |
+| G9 | Record numbers | Wave 0 reserves a block for the epic when it starts, so parallel lanes do not take the same number: 4 ADR, 2 DEC and 8 MEM numbers, from the next free number that day (ADR-053, DEC-075 and MEM-062 if nothing else lands first). | Without a reservation two lanes both write the same ADR. | R |
 | G10 | Tiers and prices | Unchanged. Each API keeps the tier in the catalog. | A tier change is a pricing decision for the founder. | R |
 | G11 | Deploy | Nothing in this plan deploys. Merging into `main` does not deploy. | A deploy is a separate instruction from the founder (`DEC-069`: "Deploy" means deploy what is on `main`). | I |
 | G12 | Publishing | Nothing in this plan publishes `@snapfzz/cli` or changes a version. | Same as G11. | I |
@@ -193,7 +193,7 @@ W marks the only writer. A lane that needs a change in a file it does not own st
 | `governance/memory/`, the 8 MEM numbers of the G9 block | W the first | W the second | W the third | W the fourth | W the fifth | W the sixth | W the seventh | W the eighth |
 | `packages/catalog/README.md` | | regenerated with the catalog | | | | | | |
 | `packages/docs/generated/**`, `packages/docs/versions.lock.json`, `packages/cli/docs/reference.md` | | regenerated by each lane; conflicts are resolved by regenerating | | | | | | |
-| `packages/host/containers/engine-host/**` | | no lane writes it (MEM-060) | | | | | | |
+| `packages/host/containers/engine-host/**` | | not part of the epic | | | | | | |
 
 A lane edits an `io` line only where a gate says so: `solana.amm.quote` (G4) and `solana.idl.sdk` (G18).
 
@@ -210,7 +210,7 @@ In this order.
 5. **Registered.** The builder is in the lane's folder and returned by the folder's `apis()`, with the catalog version entry (`major: 1`, `status: beta`, `credit_tier`, `released_at`) in the same commit. `check_catalog` and the count assertion pass.
 6. **Docs regenerated.** `bun run docs:build` and `bun run catalog:build`; `bun run docs:check` passes. `packages/cli/docs/reference.md` goes in its own commit scoped `cli`. The API is found by its id, its name and every word of its summary (`packages/agents/core/tests/search.rs`).
 7. **RPC in step.** For a lane that reads chain state: every method it calls is in `needs.json`, and `bun run rpc:check` passes.
-8. **Full gate.** `bun run gate` passes on the lane's branch after its rebase. One failure is known: if the gate fails only on `a_call_past_its_time_limit_answers_upstream_unavailable`, with `(500, "internal")`, that is the race of MEM-060. Rerun `cargo test -p snapfzz-engine-host --test signature`, then the gate, and report every run with its exit code. Any other failing test is a real failure.
+8. **Full gate.** `bun run gate` passes on the lane's branch after its rebase. A failing test is a real failure: the lane reports the run with its exit code and fixes the cause.
 9. **Records.** The lane's MEM note states what it measured or learned. One line in the State section of `context.md`.
 10. **Report.** Conviction block, per-API map from output field to code and to the proving vector, commands with real exit codes including the red run, files touched, escalations, open questions.
 
@@ -239,7 +239,6 @@ Then the single PR from `feat/solana-apis` into `main`, approved by the founder.
 | A quote is right on the fixture and wrong on chain | NFR-COR-2: vectors are recorded from mainnet state and the on-chain result, to the lamport. `proptest` for the arithmetic invariants (NFR-COR-1). |
 | A lane edits `lib.rs` or `errors.rs` anyway | V2 diffs the epic against `main` and checks every file against section 5. |
 | The host runs out of memory with several cargo builds | Every heavy step goes through `heavy-gate` (3 runs at once) with `CARGO_BUILD_JOBS=8`. |
-| A lane's gate fails on the known race | Section 6, step 8 names the test and its answer. The lane reports every run. The fix is a separate PR (MEM-060). |
 | `released_at` makes an API live on the site before it is deployed | The site counts a version as live by its date (`catalog-stats.ts:18-20`). Lanes set `status: beta` and `released_at` to the merge day. The founder decides when to deploy (G11). |
 | `solana.tx.decode` is too large for one Worker | The Worker is 3.0 MB today (`ADR-043` line 21) and the limit is 64 MiB uncompressed (`MEM-001`). Vectors for unknown programs keep raw bytes, so the binary grows only with vendored IDLs. |
 | The IDL of a program is not open licence | `meta.json` records the licence. A program whose IDL cannot be redistributed is decoded by a hand-written layout in the domain, not by a copied IDL. |
@@ -321,7 +320,7 @@ You write only <OWNED FILES>. Everything else is read-only: lib.rs, errors.rs, t
 5. Registered: the builder is in your folder and returned by the folder's apis(), with the catalog version entry of each API (major 1, status beta, credit_tier of the API, released_at) in the same commit. The engine test and check_catalog pass.
 6. Docs: `bun run docs:build`, `bun run catalog:build`, `bun run docs:check`. packages/cli/docs/reference.md goes in its own commit scoped cli. Never resolve a conflict in a generated file by hand: after a rebase, rebuild. The API is found by its id, its name and every word of its summary (packages/agents/core/tests/search.rs).
 7. RPC in step, for a lane that reads chain state: every method you call is in needs.json and `bun run rpc:check` passes.
-8. Full gate: `bun run gate` passes on your branch after your rebase. One failure is known: a_call_past_its_time_limit_answers_upstream_unavailable answering (500, "internal") is the race of MEM-060. Rerun `cargo test -p snapfzz-engine-host --test signature`, then the gate, and report every run with its exit code. Any other failing test is a real failure.
+8. Full gate: `bun run gate` passes on your branch after your rebase. A failing test is a real failure: report the run with its exit code and fix the cause.
 9. Records: your MEM note (<MEM NUMBER>) states what you measured or learned, and one line is appended to the State section of governance/context.md. The form is in .claude/skills/update-memory/SKILL.md.
 10. Report: push wt/<LANE> and open a pull request into feat/solana-apis with the report below. The merge belongs to the orchestrator and the founder.
 
@@ -401,7 +400,7 @@ You are the remediation agent of the Solana rollout, after both judges. You did 
 
 **Found on `main` on 2026-12-08, outside this epic:**
 
-1. **Engine-host pool race** (MEM-060). A call that expires in the pool queue can answer 500 `internal` instead of 503 `upstream_unavailable`. It fails one gate test in about 2 of 30 runs. Fix proposed, not applied.
+1. **Engine-host pool race** (MEM-060). A call that expired in the pool queue could answer 500 `internal` instead of 503 `upstream_unavailable`, and failed one gate test in about 2 of 30 runs. Fixed by MEM-061, before this plan is dispatched.
 2. **`rpc_url` override (FR-API-5).** The SRS requires an optional `rpc_url` override, on PRO and MAX, for every API that reads chain state (`SRS.md:129`). `rpc_url` is in no package on `main`. This plan follows the code: the 4 RPC APIs take no override. Decision for the founder: build it for every chain in its own change, or change the SRS.
 3. **Vector path (FR-API-4).** The SRS says vectors live under `packages/<chain>/core/tests/vectors/` (`SRS.md:128`). The repo and the `add-api` skill use `packages/<chain>/vectors/`. This plan follows the repo.
 
