@@ -97,7 +97,7 @@ flowchart LR
 
 ### 2.5 Assumptions and dependencies
 - Paid RPC providers exist for each chain (at least two per chain for failover).
-- Card payments go through a merchant of record, Polar first ([ADR-011](../../adrs/ADR-011-payments-polar-and-stablecoins.md)); stablecoin payments (USDT/USDC) are supported from day one.
+- Payments go through MoonPay Commerce, in crypto and by card through its on-ramp ([ADR-053](../../adrs/ADR-053-payments-through-moonpay-commerce.md)); it is not a merchant of record, so Snapfzz handles tax, refunds and invoices. Direct stablecoin payments (USDT/USDC) are supported as well.
 - The salt and vanity tools run locally in the CLI and are free, so no GPU provider is integrated for them ([ADR-040](../../adrs/ADR-040-salt-and-vanity-tools-run-locally.md), DEC-059). ZK proving also runs locally and free ([ADR-041](../../adrs/ADR-041-every-gpu-tool-in-the-cli-listed-as-free.md), DEC-062).
 
 ---
@@ -213,7 +213,7 @@ Annual billing: −20%, +1 benefit slot, ×2 gacha pulls.
 - **FR-UI-6** Admin console (role-gated): accounts, manual credit grants, refunds, abuse suspensions, config preview.
 
 ### 3.10 Billing and payments
-- **FR-BL-1** Card subscriptions and top-ups through **Polar** as merchant of record, behind a Rust `PaymentProvider` trait so Dodo Payments can be added as backup ([ADR-011](../../adrs/ADR-011-payments-polar-and-stablecoins.md)). Polar webhooks drive subscription state; invoices come from the provider.
+- **FR-BL-1** Subscriptions, yearly plans and top-ups through **MoonPay Commerce**, in crypto and by card through its on-ramp, behind a Rust `PaymentProvider` trait ([ADR-053](../../adrs/ADR-053-payments-through-moonpay-commerce.md)). Signed MoonPay webhooks drive payment and subscription state; each payment grants credits once. Snapfzz issues its own invoices.
 - **FR-BL-2** Stablecoin payments (USDT on TRON/EVM/Solana/TON, USDC) for plans and top-ups, with +5% bonus credits.
 - **FR-BL-3** Failed payment: 7-day grace period, then downgrade to read-only dashboard; API calls return `insufficient_credits`.
 
