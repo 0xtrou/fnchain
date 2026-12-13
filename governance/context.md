@@ -21,7 +21,7 @@ Last updated: 2026-12-13 (the codebase became Fnchain, an open-source, source-on
 - Deploy config (ADR-054): `deploy/example.json` is the template; an operator's `deploy/local.json` is gitignored; `scripts/deploy.ts --config <path>` or `FNCHAIN_DEPLOY_CONFIG` picks another file.
 - Billing off by default (ADR-054): `billing.enabled` false → `BILLING_ENABLED=0` on every Worker (unmetered reservations; `billing.disabled` on commercial routes) and `NEXT_PUBLIC_FNCHAIN_BILLING=0` on the web (no pricing, checkout, billing pages or jackpot). Usage events are still written.
 - Analytics and status page: off unless a deployment sets `NEXT_PUBLIC_POSTHOG_KEY` or `NEXT_PUBLIC_FNCHAIN_STATUS_URL`.
-- Known leftovers: the `evm.sig.verify` golden vectors keep the message "Sign in to Snapfzz", because they carry real signatures and recorded calls made on a local anvil chain; re-signing needs that fixture chain.
+- `evm.sig.verify` golden vectors: the EIP-1271 cases sign "Sign in to Fnchain" with the public anvil dev keys; their eth_call answers follow `Wallet1271.sol`.
 - Before the change: the platform (gateway, identity, billing, usage, jobs, agents/MCP, security, feedback, engine host, web, CLI, Odoo admin) was built and deployed to the old production; the Solana rollout plan (`product/design/solana-rollout-plan.md`) was in progress. Details in the archived context.
 
 ## Architecture (ADR-014 to ADR-017, ADR-054)
