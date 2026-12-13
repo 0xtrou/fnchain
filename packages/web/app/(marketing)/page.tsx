@@ -190,7 +190,7 @@ export default function HomePage() {
             <div className="card step">
               <span className="mono faint">01</span>
               <h3 className="h3">Connect once.</h3>
-              <p className="muted">Add your deployment's MCP URL to Claude, Codex, Gemini CLI or any client with remote MCP. Sign in and set a daily limit.</p>
+              <p className="muted">Add your deployment&apos;s MCP URL to Claude, Codex, Gemini CLI or any client with remote MCP. Sign in and set a daily limit.</p>
             </div>
             <div className="card step">
               <span className="mono faint">02</span>
