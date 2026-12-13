@@ -1,5 +1,5 @@
-// The Snapfzz CLI against the running local stack (ADR-036): sign-in with the built-in
-// `snapfzz-cli` client and the `console` scope, reads with the CLI token, and sensitive
+// The Fnchain CLI against the running local stack (ADR-036): sign-in with the built-in
+// `fnchain-cli` client and the `console` scope, reads with the CLI token, and sensitive
 // changes that only go through with an approval given on the website, once.
 //
 //   bun run dev:stack --detach && bun run test:e2e
@@ -55,7 +55,7 @@ const code = (r: Reply) => r.json?.error?.code ?? r.json?.error;
 const b64url = (b: Buffer) => b.toString('base64url');
 
 async function signIn(): Promise<string> {
-  const email = `cli-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `cli-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   const browser = b64url(randomBytes(32));
   const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   expect(link.status).toBe(200);
@@ -66,7 +66,7 @@ async function signIn(): Promise<string> {
 }
 
 /** The CLI's sign-in: PKCE, consent on the website (here: the session approves), code for tokens. */
-async function cliLogin(session: string, scope = 'apis usage console', clientId = 'snapfzz-cli') {
+async function cliLogin(session: string, scope = 'apis usage console', clientId = 'fnchain-cli') {
   const verifier = b64url(randomBytes(32));
   const challenge = b64url(createHash('sha256').update(verifier).digest());
   const params = {
@@ -90,17 +90,17 @@ async function cliLogin(session: string, scope = 'apis usage console', clientId 
   return { info, access: tok.json.access_token as string, refresh: tok.json.refresh_token as string };
 }
 
-describe('Snapfzz CLI (ADR-036)', () => {
+describe('Fnchain CLI (ADR-036)', () => {
   let session = '';
   let cli = '';
 
   step('the built-in CLI client signs in with the console scope', ['identity'], async () => {
     session = await signIn();
     const r = await cliLogin(session);
-    expect(r.info.json.client_name).toBe('Snapfzz CLI');
+    expect(r.info.json.client_name).toBe('Fnchain CLI');
     expect(r.info.json.verified).toBe(true);
     expect(r.info.json.scopes.map((s: { id: string }) => s.id)).toEqual(['apis', 'usage', 'console']);
-    expect(r.access?.startsWith('snapfzzo_')).toBe(true);
+    expect(r.access?.startsWith('fnchaino_')).toBe(true);
     cli = r.access ?? '';
   });
 
@@ -144,7 +144,7 @@ describe('Snapfzz CLI (ADR-036)', () => {
     expect(a.summary).toBe('Create a test API key named "from cli".');
     expect(a.url).toContain(`/app/approvals/${a.id}`);
 
-    const early = await http('identity', '/v1/keys', { token: cli, body, headers: { 'Snapfzz-Approval': a.id } });
+    const early = await http('identity', '/v1/keys', { token: cli, body, headers: { 'Fnchain-Approval': a.id } });
     expect(code(early)).toBe('identity.approval_invalid');
 
     const self = await http('identity', `/v1/approvals/${a.id}/approve`, { token: cli, body: {} });
@@ -154,14 +154,14 @@ describe('Snapfzz CLI (ADR-036)', () => {
     expect(ok.status).toBe(200);
     expect(ok.json.approval.status).toBe('approved');
 
-    const other = await http('identity', '/v1/keys', { token: cli, body: { name: 'other', mode: 'live' }, headers: { 'Snapfzz-Approval': a.id } });
+    const other = await http('identity', '/v1/keys', { token: cli, body: { name: 'other', mode: 'live' }, headers: { 'Fnchain-Approval': a.id } });
     expect(code(other)).toBe('identity.approval_invalid');
 
-    const made = await http('identity', '/v1/keys', { token: cli, body, headers: { 'Snapfzz-Approval': a.id } });
+    const made = await http('identity', '/v1/keys', { token: cli, body, headers: { 'Fnchain-Approval': a.id } });
     expect(made.status).toBe(201);
-    expect(made.json.secret.startsWith('snapfzz_test_')).toBe(true);
+    expect(made.json.secret.startsWith('fnchain_test_')).toBe(true);
 
-    const again = await http('identity', '/v1/keys', { token: cli, body, headers: { 'Snapfzz-Approval': a.id } });
+    const again = await http('identity', '/v1/keys', { token: cli, body, headers: { 'Fnchain-Approval': a.id } });
     expect(code(again)).toBe('identity.approval_invalid');
     expect((await http('identity', `/v1/approvals/${a.id}`, { token: cli })).json.approval.status).toBe('used');
   });
@@ -173,7 +173,7 @@ describe('Snapfzz CLI (ADR-036)', () => {
     expect((await http('identity', `/v1/approvals/${denied}/approve`, { token: session, body: {} })).status).toBe(409);
     const cancelled = await file();
     expect((await http('identity', `/v1/approvals/${cancelled}`, { token: cli, method: 'DELETE' })).json.approval.status).toBe('cancelled');
-    const used = await http('identity', '/v1/keys', { token: cli, body: { name: 'x', mode: 'test' }, headers: { 'Snapfzz-Approval': cancelled } });
+    const used = await http('identity', '/v1/keys', { token: cli, body: { name: 'x', mode: 'test' }, headers: { 'Fnchain-Approval': cancelled } });
     expect(code(used)).toBe('identity.approval_invalid');
     const list = await http('identity', '/v1/approvals', { token: session });
     expect(list.json.approvals.length).toBeGreaterThanOrEqual(3);
@@ -185,11 +185,11 @@ describe('Snapfzz CLI (ADR-036)', () => {
     expect(code(bare)).toBe('identity.approval_required');
     const a = (await http('identity', '/v1/approvals', { token: cli, body: { action: 'billing.topup', payload: { credits: 1000 } } })).json.approval;
     await http('identity', `/v1/approvals/${a.id}/approve`, { token: session, body: {} });
-    const wrong = await http('billing', '/v1/billing/topup', { token: cli, body: { credits: '2000' }, headers: { 'Snapfzz-Approval': a.id } });
+    const wrong = await http('billing', '/v1/billing/topup', { token: cli, body: { credits: '2000' }, headers: { 'Fnchain-Approval': a.id } });
     expect(code(wrong)).toBe('identity.approval_invalid');
     const b = (await http('identity', '/v1/approvals', { token: cli, body: { action: 'billing.topup', payload: { credits: '1000' } } })).json.approval;
     await http('identity', `/v1/approvals/${b.id}/approve`, { token: session, body: {} });
-    const paid = await http('billing', '/v1/billing/topup', { token: cli, body: { credits: '1000' }, headers: { 'Snapfzz-Approval': b.id } });
+    const paid = await http('billing', '/v1/billing/topup', { token: cli, body: { credits: '1000' }, headers: { 'Fnchain-Approval': b.id } });
     expect(paid.status).toBe(200);
     expect(typeof paid.json.checkout_url).toBe('string');
   });

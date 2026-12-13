@@ -1,25 +1,30 @@
 {
-  "$comment": "Production resources and settings (DEC-033, DEC-034). Ids are not secrets. Secrets are set by scripts/deploy.ts and never stored here.",
+  "$comment": "Example deploy config for a self-hosted Fnchain (ADR-054). Copy it to deploy/local.json (gitignored), replace every YOUR_DOMAIN with your own domain and every <placeholder> with your Cloudflare ids, then run `bun scripts/deploy.ts`. scripts/deploy.ts refuses to run while a YOUR_DOMAIN or <placeholder> is left, or a required origin is empty. Empty optional values (ENGINE_HOST_ORIGIN, EVM_CONTAINERS_ORIGIN, the status page, analytics, Turnstile, Polar ids) are left out of the deploy. Ids are not secrets; secrets are set by scripts/deploy.ts and never stored here. See docs/self-host.md.",
   "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
+  "billing": {
+    "$comment": "Off by default: API calls are free and unmetered, and the web hides pricing, checkout and the jackpot. true turns on credits, plans, Polar checkout, benefits, draws and the jackpot (needs the POLAR_* vars and the POLAR_ACCESS_TOKEN secret).",
+    "enabled": false
+  },
+  "zone": "YOUR_DOMAIN",
   "d1": {
-    "snapfzz-core": "d12dad39-6070-4002-bd7b-3b3e6b6103cd"
+    "fnchain-core": "<d1-database-id>"
   },
   "kv": {
-    "snapfzz-keys": "9bfb34b811574635a7960c6ddf540506"
+    "fnchain-keys": "<kv-namespace-id>"
   },
   "r2_expire_prefix": {
-    "snapfzz-raw": {
+    "fnchain-raw": {
       "raw/": 400,
       "acc_": 365
     },
-    "snapfzz-jobs": {
+    "fnchain-jobs": {
       "results/": 7,
       "uploads/": 1
     }
   },
   "workers": [
     {
-      "name": "snapfzz-security-security",
+      "name": "fnchain-security-security",
       "dir": "packages/security/workers/security",
       "domains": [],
       "vars": {
@@ -30,23 +35,23 @@
         "SECURITY_INGEST_SECRET"
       ],
       "provided": [
-        "SNAPFZZ_ADMIN_TOKEN"
+        "FNCHAIN_ADMIN_TOKEN"
       ]
     },
     {
-      "name": "snapfzz-identity-auth",
+      "name": "fnchain-identity-auth",
       "dir": "packages/identity/workers/auth",
       "domains": [
-        "auth.snapfzz.com"
+        "auth.YOUR_DOMAIN"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://platform.snapfzz.com",
-        "OAUTH_ISSUER": "https://auth.snapfzz.com",
-        "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
+        "WEB_ORIGIN": "https://platform.YOUR_DOMAIN",
+        "OAUTH_ISSUER": "https://auth.YOUR_DOMAIN",
+        "MCP_RESOURCE": "https://mcp.YOUR_DOMAIN/mcp",
         "EMAIL_API_URL": "https://api.resend.com/emails",
-        "EMAIL_FROM": "Snapfzz <no-reply@updates.snapfzz.com>",
-        "TURNSTILE_HOSTNAMES": "snapfzz.com,www.snapfzz.com,platform.snapfzz.com"
+        "EMAIL_FROM": "Fnchain <no-reply@YOUR_DOMAIN>",
+        "TURNSTILE_HOSTNAMES": "YOUR_DOMAIN,platform.YOUR_DOMAIN"
       },
       "secrets": [
         "INTERNAL_SECRET",
@@ -54,7 +59,7 @@
         "KEY_PEPPER"
       ],
       "from_env": {
-        "EMAIL_API_KEY": "SNAPFZZ_RESEND_API_KEY"
+        "EMAIL_API_KEY": "FNCHAIN_RESEND_API_KEY"
       },
       "provided": [
         "GOOGLE_CLIENT_ID",
@@ -69,13 +74,13 @@
       ]
     },
     {
-      "name": "snapfzz-evm-chain",
+      "name": "fnchain-evm-chain",
       "dir": "packages/evm/workers/chain",
       "domains": [],
       "vars": {
         "ENVIRONMENT": "production",
-        "EVM_CONTAINERS_ORIGIN": "https://containers.snapfzz.com",
-        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
+        "EVM_CONTAINERS_ORIGIN": "",
+        "ENGINE_HOST_ORIGIN": ""
       },
       "secrets": [
         "INTERNAL_SECRET"
@@ -114,31 +119,31 @@
       ]
     },
     {
-      "name": "snapfzz-util-render",
+      "name": "fnchain-util-render",
       "dir": "packages/util/workers/render",
       "domains": [],
       "vars": {
         "ENVIRONMENT": "production",
-        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
+        "ENGINE_HOST_ORIGIN": ""
       },
       "secrets": [
         "INTERNAL_SECRET"
       ]
     },
     {
-      "name": "snapfzz-solana-chain",
+      "name": "fnchain-solana-chain",
       "dir": "packages/solana/workers/chain",
       "domains": [],
       "vars": {
         "ENVIRONMENT": "production",
-        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
+        "ENGINE_HOST_ORIGIN": ""
       },
       "secrets": [
         "INTERNAL_SECRET"
       ]
     },
     {
-      "name": "snapfzz-feedback-feedback",
+      "name": "fnchain-feedback-feedback",
       "dir": "packages/feedback/workers/feedback",
       "domains": [],
       "vars": {
@@ -149,11 +154,11 @@
         "FEEDBACK_SECRET"
       ],
       "provided": [
-        "SNAPFZZ_ADMIN_TOKEN"
+        "FNCHAIN_ADMIN_TOKEN"
       ]
     },
     {
-      "name": "snapfzz-usage-indexer",
+      "name": "fnchain-usage-indexer",
       "dir": "packages/usage/workers/indexer",
       "domains": [],
       "vars": {
@@ -162,10 +167,10 @@
       "secrets": []
     },
     {
-      "name": "snapfzz-usage-read",
+      "name": "fnchain-usage-read",
       "dir": "packages/usage/workers/read",
       "domains": [
-        "usage.snapfzz.com"
+        "usage.YOUR_DOMAIN"
       ],
       "vars": {
         "ENVIRONMENT": "production"
@@ -175,58 +180,58 @@
       ]
     },
     {
-      "name": "snapfzz-billing-account",
+      "name": "fnchain-billing-account",
       "dir": "packages/billing/workers/account",
       "domains": [],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://platform.snapfzz.com"
+        "WEB_ORIGIN": "https://platform.YOUR_DOMAIN"
       },
       "secrets": [
         "INTERNAL_SECRET"
       ]
     },
     {
-      "name": "snapfzz-billing-billing",
+      "name": "fnchain-billing-billing",
       "dir": "packages/billing/workers/billing",
       "domains": [
-        "billing.snapfzz.com"
+        "billing.YOUR_DOMAIN"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "WEB_ORIGIN": "https://platform.snapfzz.com",
-        "BILLING_ORIGIN": "https://billing.snapfzz.com",
+        "WEB_ORIGIN": "https://platform.YOUR_DOMAIN",
+        "BILLING_ORIGIN": "https://billing.YOUR_DOMAIN",
         "POLAR_API_BASE": "https://api.polar.sh",
-        "POLAR_PRODUCT_LITE_MONTH": "01cc683b-701f-4ac7-9caf-b150b989ac87",
-        "POLAR_PRODUCT_LITE_YEAR": "f9e441db-a7f6-4969-bb01-81d4818689c1",
-        "POLAR_PRODUCT_PRO_MONTH": "c0546bd5-b08f-4137-a759-0bee5cb1f3e9",
-        "POLAR_PRODUCT_PRO_YEAR": "fdd75903-8b2e-45b3-9e8d-0da6fbd2ee81",
-        "POLAR_PRODUCT_MAX_MONTH": "5410072c-e615-4e1a-8ecc-471ed55e6575",
-        "POLAR_PRODUCT_MAX_YEAR": "6fb128cd-fd32-42ac-88fc-ca372536c25e",
-        "POLAR_PRODUCT_TOPUP": "ec5da00c-d254-49fc-8a23-d66d1847b972",
-        "POLAR_DISCOUNT_YEAR_END_2026_YEAR": "88902862-36fa-4592-823c-4b60ad690c2a",
-        "POLAR_DISCOUNT_YEAR_END_2026_MONTH": "f29cc324-2b37-4b68-81fd-9f3bcf51e047",
-        "ODOO_WEBHOOK_URL": "https://console.snapfzz.com/snapfzz/webhook"
+        "POLAR_PRODUCT_LITE_MONTH": "",
+        "POLAR_PRODUCT_LITE_YEAR": "",
+        "POLAR_PRODUCT_PRO_MONTH": "",
+        "POLAR_PRODUCT_PRO_YEAR": "",
+        "POLAR_PRODUCT_MAX_MONTH": "",
+        "POLAR_PRODUCT_MAX_YEAR": "",
+        "POLAR_PRODUCT_TOPUP": "",
+        "POLAR_DISCOUNT_YEAR_END_2026_YEAR": "",
+        "POLAR_DISCOUNT_YEAR_END_2026_MONTH": "",
+        "ODOO_WEBHOOK_URL": ""
       },
       "secrets": [
         "INTERNAL_SECRET",
-        "SNAPFZZ_ADMIN_TOKEN",
+        "FNCHAIN_ADMIN_TOKEN",
         "CLIENT_IP_SECRET"
       ],
       "provided": [
         "ODOO_WEBHOOK_SECRET"
       ],
       "from_env": {
-        "POLAR_ACCESS_TOKEN": "SNAPFZZ_POLAR_API_KEY"
+        "POLAR_ACCESS_TOKEN": "FNCHAIN_POLAR_API_KEY"
       }
     },
     {
-      "name": "snapfzz-jobs-jobs",
+      "name": "fnchain-jobs-jobs",
       "dir": "packages/jobs/workers/jobs",
       "domains": [],
       "vars": {
         "ENVIRONMENT": "production",
-        "ENGINE_HOST_ORIGIN": "https://containers.snapfzz.com/engine"
+        "ENGINE_HOST_ORIGIN": ""
       },
       "secrets": [
         "INTERNAL_SECRET"
@@ -238,14 +243,14 @@
       ]
     },
     {
-      "name": "snapfzz-gateway-gateway",
+      "name": "fnchain-gateway-gateway",
       "dir": "packages/gateway/workers/gateway",
       "domains": [
-        "api.snapfzz.com"
+        "api.YOUR_DOMAIN"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "API_ORIGIN": "https://api.snapfzz.com",
+        "API_ORIGIN": "https://api.YOUR_DOMAIN",
         "UPSTREAM_TIMEOUT_MS": "30000"
       },
       "secrets": [
@@ -255,15 +260,15 @@
       ]
     },
     {
-      "name": "snapfzz-agents-mcp",
+      "name": "fnchain-agents-mcp",
       "dir": "packages/agents/workers/mcp",
       "domains": [
-        "mcp.snapfzz.com"
+        "mcp.YOUR_DOMAIN"
       ],
       "vars": {
         "ENVIRONMENT": "production",
-        "MCP_RESOURCE": "https://mcp.snapfzz.com/mcp",
-        "OAUTH_ISSUER": "https://auth.snapfzz.com"
+        "MCP_RESOURCE": "https://mcp.YOUR_DOMAIN/mcp",
+        "OAUTH_ISSUER": "https://auth.YOUR_DOMAIN"
       },
       "secrets": [
         "INTERNAL_SECRET",
@@ -272,24 +277,29 @@
     }
   ],
   "web": {
-    "name": "snapfzz-web-web",
+    "name": "fnchain-web-web",
     "dir": "packages/web",
     "domains": [
-      "snapfzz.com",
-      "www.snapfzz.com",
-      "platform.snapfzz.com"
+      "YOUR_DOMAIN",
+      "www.YOUR_DOMAIN",
+      "platform.YOUR_DOMAIN"
     ],
     "vars": {
-      "SNAPFZZ_MOCK": "0",
-      "SNAPFZZ_AUTH_ORIGIN": "https://auth.snapfzz.com",
-      "SNAPFZZ_BILLING_ORIGIN": "https://billing.snapfzz.com",
-      "SNAPFZZ_READ_ORIGIN": "https://usage.snapfzz.com",
-      "SNAPFZZ_API_ORIGIN": "https://api.snapfzz.com",
-      "SNAPFZZ_SITE_ORIGIN": "https://snapfzz.com",
-      "SNAPFZZ_WEB_ORIGIN": "https://platform.snapfzz.com",
-      "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "0x4AAAAAAGg9JQwMSB6voHy_",
-      "NEXT_PUBLIC_POSTHOG_KEY": "phc_qarLA7mS2V1swYcrdT57IjOK7ZZEYOlQO8mfxMreUFh",
-      "NEXT_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com"
+      "FNCHAIN_MOCK": "0",
+      "FNCHAIN_AUTH_ORIGIN": "https://auth.YOUR_DOMAIN",
+      "FNCHAIN_BILLING_ORIGIN": "https://billing.YOUR_DOMAIN",
+      "FNCHAIN_READ_ORIGIN": "https://usage.YOUR_DOMAIN",
+      "FNCHAIN_API_ORIGIN": "https://api.YOUR_DOMAIN",
+      "FNCHAIN_SITE_ORIGIN": "https://YOUR_DOMAIN",
+      "FNCHAIN_WEB_ORIGIN": "https://platform.YOUR_DOMAIN",
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "",
+      "NEXT_PUBLIC_POSTHOG_KEY": "",
+      "NEXT_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
+      "NEXT_PUBLIC_FNCHAIN_SITE_URL": "https://YOUR_DOMAIN",
+      "NEXT_PUBLIC_FNCHAIN_PLATFORM_URL": "https://platform.YOUR_DOMAIN",
+      "NEXT_PUBLIC_FNCHAIN_API_URL": "https://api.YOUR_DOMAIN",
+      "NEXT_PUBLIC_FNCHAIN_MCP_URL": "https://mcp.YOUR_DOMAIN/mcp",
+      "NEXT_PUBLIC_FNCHAIN_STATUS_URL": ""
     },
     "secrets": [
       "SECURITY_INGEST_SECRET",

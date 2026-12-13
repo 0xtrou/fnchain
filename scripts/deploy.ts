@@ -1,30 +1,33 @@
 /**
- * Production deploy (DEC-034). Usage:
+ * Deploy a Fnchain instance to your own Cloudflare account (DEC-034, ADR-054). Usage:
  *   bun scripts/deploy.ts            build, migrate, set missing secrets, deploy every Worker and the web app
  *   bun scripts/deploy.ts migrate    only apply D1 migrations
  *   bun scripts/deploy.ts storage    only apply R2 lifecycle rules (r2_expire_days, r2_expire_prefix; DEC-040, DEC-066)
  *   bun scripts/deploy.ts secrets    only set missing secrets on every Worker
  *   bun scripts/deploy.ts rotate NAME  new value for one platform secret, set on every Worker that uses it
- *   bun scripts/deploy.ts <name>...  only these Workers (e.g. snapfzz-gateway-gateway)
+ *   bun scripts/deploy.ts <name>...  only these Workers (e.g. fnchain-gateway-gateway)
+ *   --config <path>                  any of the above with another deploy config
  *
- * Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Settings and resource ids come from
- * deploy/production.json. Generated configs go to .deploy/ (gitignored).
+ * Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. Settings and resource ids come from the deploy
+ * config: deploy/local.json by default (gitignored; start from deploy/example.json), or --config <path>,
+ * or FNCHAIN_DEPLOY_CONFIG. `billing.enabled` (default false) sets BILLING_ENABLED on every Worker and
+ * NEXT_PUBLIC_FNCHAIN_BILLING on the web app. Generated configs go to .deploy/ (gitignored). See docs/self-host.md.
  *
  * Secrets: a platform secret (INTERNAL_SECRET, SESSION_SECRET, KEY_PEPPER, FEEDBACK_SECRET,
- * SNAPFZZ_ADMIN_TOKEN, SECURITY_INGEST_SECRET) is set on a Worker only when that Worker does not have it yet. Values are
- * generated once into .deploy/secrets.json; keep a copy in the password manager. A value is
+ * FNCHAIN_ADMIN_TOKEN, SECURITY_INGEST_SECRET) is set on a Worker only when that Worker does not have it yet. Values are
+ * generated once into .deploy/secrets.json; keep a copy in a password manager. A value is
  * generated only while no Worker has that secret: if the file is lost, it is never refilled with
- * values that differ from production (restore it, or `rotate` the secret). KEY_PEPPER cannot be
+ * values that differ from the deployed ones (restore it, or `rotate` the secret). KEY_PEPPER cannot be
  * rotated, because every API key hash depends on it.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { basename, join } from 'node:path';
 import { databaseOf } from './d1-databases';
+import { ROOT, configPath, configProblems, deployedVars, readDeployConfig, withoutConfigFlag } from './deploy-config';
 import { assertProduction } from './deploy-guard';
 
-const ROOT = resolve(import.meta.dir, '..');
 const OUT = join(ROOT, '.deploy');
 const SECRETS_FILE = join(OUT, 'secrets.json');
 
@@ -38,6 +41,8 @@ interface WorkerCfg {
   from_env?: Record<string, string>;
 }
 interface Cfg {
+  /** Billing, plans, checkout and the jackpot (ADR-054). Off when missing. */
+  billing?: { enabled?: boolean };
   d1: Record<string, string>;
   kv: Record<string, string>;
   r2_expire_days?: Record<string, number>;
@@ -48,7 +53,26 @@ interface Cfg {
   web: { name: string; dir: string; domains: string[]; vars: Record<string, string>; secrets?: string[] };
 }
 
-const cfg: Cfg = JSON.parse(readFileSync(join(ROOT, 'deploy/production.json'), 'utf8'));
+const CONFIG = configPath();
+const CONFIG_NAME = basename(CONFIG);
+const cfg: Cfg = readDeployConfig<Cfg>(CONFIG);
+
+/** `billing.enabled` reaches every Worker as BILLING_ENABLED and the web build as NEXT_PUBLIC_FNCHAIN_BILLING. */
+function applyBilling(c: Cfg): void {
+  const on = c.billing?.enabled === true ? '1' : '0';
+  for (const w of c.workers) w.vars.BILLING_ENABLED = on;
+  c.web.vars.NEXT_PUBLIC_FNCHAIN_BILLING = on;
+}
+
+/** Nothing is built or deployed while the config still holds YOUR_DOMAIN, a <placeholder> or an empty required origin. */
+function assertReady(c: Cfg): void {
+  const problems = configProblems(c);
+  if (problems.length) {
+    throw new Error(`${CONFIG_NAME} is not ready to deploy (docs/self-host.md):\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+  }
+  for (const w of [...c.workers, c.web]) w.vars = deployedVars(w.vars);
+}
+applyBilling(cfg);
 const log = (m: string) => console.log(`[deploy] ${m}`);
 
 function run(cmd: string[], cwd: string, input?: string, extraEnv: Record<string, string> = {}): string {
@@ -112,14 +136,14 @@ function productionToml(w: WorkerCfg): string {
 /** The production id of a D1 database. A database without one has not been created yet. */
 function d1Id(name: string): string {
   const id = cfg.d1[name];
-  if (!id) throw new Error(`D1 ${name} has no id in deploy/production.json: create it with \`bunx wrangler d1 create ${name}\` and add the id`);
+  if (!id || id.startsWith('<')) throw new Error(`D1 ${name} has no id in ${CONFIG_NAME}: create it with \`bunx wrangler d1 create ${name}\` and add the id`);
   return id;
 }
 
 /** D1 databases the Worker binds that have no production id yet. */
 function missingDatabases(w: WorkerCfg): string[] {
   const toml = readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8');
-  return [...toml.matchAll(/^\s*database_name\s*=\s*"([^"]+)"/gm)].map((m) => m[1]).filter((db) => !cfg.d1[db]);
+  return [...toml.matchAll(/^\s*database_name\s*=\s*"([^"]+)"/gm)].map((m) => m[1]).filter((db) => !cfg.d1[db] || cfg.d1[db].startsWith('<'));
 }
 
 /** Each database gets the migrations of the domains it holds (scripts/d1-databases.ts), in number order. */
@@ -137,15 +161,15 @@ function migrate(): void {
     }
   }
   for (const [db, files] of byDb) {
-    if (!cfg.d1[db]) {
-      log(`WARNING ${db}: no id in deploy/production.json, migrations skipped (create it with \`bunx wrangler d1 create ${db}\`)`);
+    if (!cfg.d1[db] || cfg.d1[db].startsWith('<')) {
+      log(`WARNING ${db}: no id in ${CONFIG_NAME}, migrations skipped (create it with \`bunx wrangler d1 create ${db}\`)`);
       continue;
     }
     files.sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
     const conf = join(OUT, `d1-${db}.toml`);
     writeFileSync(
       conf,
-      `name = "snapfzz-deploy-d1"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${db}"\ndatabase_id = "${d1Id(db)}"\n`,
+      `name = "fnchain-deploy-d1"\n[[d1_databases]]\nbinding = "DB"\ndatabase_name = "${db}"\ndatabase_id = "${d1Id(db)}"\n`,
     );
     const exec = (extra: string[]) => wrangler(['d1', 'execute', db, '--remote', '-c', conf, '--yes', ...extra]);
     exec(['--command', 'CREATE TABLE IF NOT EXISTS _deploy_migrations (name TEXT PRIMARY KEY, applied_at TEXT NOT NULL)']);
@@ -171,7 +195,7 @@ function existingSecrets(name: string): Set<string> {
   }
 }
 
-const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'SNAPFZZ_ADMIN_TOKEN', 'KEY_PEPPER', 'SECURITY_INGEST_SECRET', 'CLIENT_IP_SECRET'];
+const PLATFORM_SECRETS = ['INTERNAL_SECRET', 'SESSION_SECRET', 'FEEDBACK_SECRET', 'FNCHAIN_ADMIN_TOKEN', 'KEY_PEPPER', 'SECURITY_INGEST_SECRET', 'CLIENT_IP_SECRET'];
 const gen = () => randomBytes(32).toString('base64url');
 
 /** Platform secrets that at least one deployed Worker already has. */
@@ -218,7 +242,7 @@ function putWebSecrets(values: Record<string, string>): void {
     if (/^DEV_/.test(k)) throw new Error(`${web.name}: ${k} is a dev-only setting and cannot be deployed`);
     if (have.has(k)) continue;
     const v = values[k];
-    if (!v) throw new Error(`${k} is not in .deploy/secrets.json and ${web.name} does not have it; restore it from the password manager`);
+    if (!v) throw new Error(`${k} is not in .deploy/secrets.json and ${web.name} does not have it; restore it from your password manager`);
     wrangler(['secret', 'put', k, '--name', web.name], ROOT, v);
     log(`${web.name}: set ${k}`);
   }
@@ -235,7 +259,7 @@ function putSecrets(w: WorkerCfg, values: Record<string, string>): void {
   for (const k of w.secrets ?? []) {
     if (have.has(k)) continue;
     const v = values[k];
-    if (!v) throw new Error(`${k} is not in .deploy/secrets.json and ${w.name} does not have it; restore it from the password manager`);
+    if (!v) throw new Error(`${k} is not in .deploy/secrets.json and ${w.name} does not have it; restore it from your password manager`);
     wrangler(['secret', 'put', k, '--name', w.name], ROOT, v);
     log(`${w.name}: set ${k}`);
   }
@@ -246,7 +270,7 @@ function putSecrets(w: WorkerCfg, values: Record<string, string>): void {
       log(`${w.name}: set ${k} from ${envName}`);
     } else if (!have.has(k)) log(`${w.name}: ${k} missing (set ${envName} and redeploy)`);
   }
-  for (const k of w.provided ?? []) if (!have.has(k)) log(`${w.name}: ${k} not set yet (founder provides it)`);
+  for (const k of w.provided ?? []) if (!have.has(k)) log(`${w.name}: ${k} not set yet (optional; set it with wrangler secret put)`);
 }
 
 function deployWorker(w: WorkerCfg, values: Record<string, string>): void {
@@ -324,8 +348,9 @@ function main(): void {
   for (const k of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID']) {
     if (!process.env[k]) throw new Error(`${k} is not set`);
   }
+  assertReady(cfg);
   mkdirSync(OUT, { recursive: true });
-  const args = process.argv.slice(2);
+  const args = withoutConfigFlag(process.argv.slice(2));
   if (args[0] === 'migrate') return migrate();
   if (args[0] === 'storage') return storage();
   if (args[0] === 'rotate') return rotate(args[1] ?? '');
@@ -344,7 +369,7 @@ function main(): void {
     if (only.size > 0 && !only.has(w.name)) continue;
     const missing = missingDatabases(w);
     if (missing.length > 0) {
-      log(`WARNING ${w.name} skipped: D1 ${missing.join(', ')} has no id in deploy/production.json yet`);
+      log(`WARNING ${w.name} skipped: D1 ${missing.join(', ')} has no id in ${CONFIG_NAME} yet`);
       continue;
     }
     deployWorker(w, values);

@@ -1,6 +1,6 @@
 /**
  * Polar sandbox helpers for the payment e2e test: pay a hosted checkout with Stripe's test
- * card, and read a checkout's amounts. Sandbox only: the token is SNAPFZZ_POLAR_SANDBOX_API_KEY.
+ * card, and read a checkout's amounts. Sandbox only: the token is FNCHAIN_POLAR_SANDBOX_API_KEY.
  */
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,8 +9,8 @@ import { chromium } from 'playwright';
 const API = 'https://sandbox-api.polar.sh/v1';
 
 export async function polarApi<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = process.env.SNAPFZZ_POLAR_SANDBOX_API_KEY;
-  if (!token) throw new Error('SNAPFZZ_POLAR_SANDBOX_API_KEY is not set');
+  const token = process.env.FNCHAIN_POLAR_SANDBOX_API_KEY;
+  if (!token) throw new Error('FNCHAIN_POLAR_SANDBOX_API_KEY is not set');
   let res = await fetch(`${API}${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } });
   // The sandbox throttles refunds after a few runs: wait and try again.
   for (let attempt = 1; res.status === 429 && attempt <= 6; attempt++) {
@@ -75,7 +75,7 @@ export async function payCheckout(url: string, card = '4242424242424242'): Promi
     }
     throw new Error('checkout did not succeed after two presses');
   } catch (e) {
-    const shot = join(tmpdir(), `snapfzz-checkout-${Date.now()}.png`);
+    const shot = join(tmpdir(), `fnchain-checkout-${Date.now()}.png`);
     await browser.contexts()[0]?.pages()[0]?.screenshot({ path: shot, fullPage: true }).catch(() => undefined);
     throw new Error(`${e instanceof Error ? e.message : String(e)} (screenshot: ${shot})`);
   } finally {

@@ -16,8 +16,12 @@ export interface CopyPlan {
   draws: number;
 }
 
-const PLATFORM = 'https://platform.snapfzz.com/app';
-const DOCS = 'https://snapfzz.com/docs';
+/** The deployment's own hosts, from its deploy config (ADR-054): the console and the public site. */
+export interface Hosts {
+  platform: string;
+  site: string;
+}
+const host = (origin: string) => origin.replace(/^https?:\/\//, '');
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export function planDescription(p: CopyPlan, yearly: { percentOff: number } | null): string {
@@ -30,36 +34,36 @@ export function planDescription(p: CopyPlan, yearly: { percentOff: number } | nu
 }
 
 export function topupDescription(perThousand: string): string {
-  return `Prepaid Snapfzz credits, ${perThousand} per 1,000. They do not expire, and only successful calls use them.`;
+  return `Prepaid Fnchain credits, ${perThousand} per 1,000. They do not expire, and only successful calls use them.`;
 }
 
 /** Polar limits a benefit description to 42 characters. */
-export const THANKS_TITLE = 'A note from the Snapfzz team';
+export const THANKS_TITLE = 'A note from the Fnchain team';
 
 const SIGN_OFF = [
   'If anything is unclear or falls short, the feedback link in each API response comes straight to us. We read every message, and we are always glad to hear from you.',
   '',
   'With thanks,  ',
-  'The Snapfzz team',
+  'The Fnchain team',
 ];
 
-export function planNote(): string {
+export function planNote(h: Hosts): string {
   return [
-    'Thank you for choosing Snapfzz.',
+    'Thank you for choosing Fnchain.',
     '',
     'There are many ways to build, and we are grateful you chose to build with us. Your plan is ready whenever you are.',
     '',
-    `When you have a moment, you can create an API key or connect your agent at [platform.snapfzz.com](${PLATFORM}). Every API is described, with examples, at [snapfzz.com/docs](${DOCS}).`,
+    `When you have a moment, you can create an API key or connect your agent at [${host(h.platform)}](${h.platform}/app). Every API is described, with examples, at [${host(h.site)}/docs](${h.site}/docs).`,
     '',
     ...SIGN_OFF,
   ].join('\n');
 }
 
-export function topupNote(): string {
+export function topupNote(h: Hosts): string {
   return [
     'Thank you for your top-up.',
     '',
-    `Your credits are on your account now, ready whenever you need them. You can see your balance at [platform.snapfzz.com](${PLATFORM}).`,
+    `Your credits are on your account now, ready whenever you need them. You can see your balance at [${host(h.platform)}](${h.platform}/app).`,
     '',
     ...SIGN_OFF,
   ].join('\n');

@@ -30,7 +30,7 @@ async function status(token?: string): Promise<any> {
   return res.json();
 }
 async function signIn(): Promise<string> {
-  const email = `limits-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `limits-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   const browser = randomBytes(32).toString('hex');
   const link = await post(ID, '/v1/auth/magic-link', { body: { email, next: '/jackpot', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
@@ -42,7 +42,7 @@ const spin = (token: string, address: string, body: unknown = {}) => post(BILL, 
 
 /** Run SQL on the local dev D1 (the Workers keep their data in .dev-state/persist). */
 function sql(statement: string): void {
-  const r = spawnSync('bunx', ['wrangler', 'd1', 'execute', 'snapfzz-core', '--local', '--persist-to', join(ROOT, '.dev-state/persist'), '--command', statement], {
+  const r = spawnSync('bunx', ['wrangler', 'd1', 'execute', 'fnchain-core', '--local', '--persist-to', join(ROOT, '.dev-state/persist'), '--command', statement], {
     cwd: join(ROOT, 'packages/billing/workers/billing'),
     encoding: 'utf8',
     env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
@@ -51,7 +51,7 @@ function sql(statement: string): void {
 }
 /** An account's spin limits live in its AccountDO (DEC-070), a SQLite file under .dev-state: move one spin back in time. */
 function ageSpin(spinId: string, ms: number): void {
-  const dir = join(ROOT, '.dev-state/persist/v3/do/snapfzz-billing-account-AccountDO');
+  const dir = join(ROOT, '.dev-state/persist/v3/do/fnchain-billing-account-AccountDO');
   let moved = 0;
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.sqlite') && x !== 'metadata.sqlite')) {
     const db = new Database(join(dir, f));

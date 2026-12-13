@@ -2,7 +2,7 @@
 //   bun scripts/release.ts             plan: print the next version and the changelog entry
 //   bun scripts/release.ts --apply     write the version everywhere, the CLI lock and CHANGELOG.md, commit and tag v<version>
 //   bun scripts/release.ts --apply --patch   the same, at least a patch: for a published change that landed as refactor or chore
-//   bun scripts/release.ts --publish   build, test and npm publish @snapfzz/cli at the tagged version (needs NPMJS_API_KEY)
+//   bun scripts/release.ts --publish   build, test and npm publish @fnchain/cli at the tagged version (needs NPMJS_API_KEY)
 // The version comes from every conventional commit since the last v* tag: breaking ("!" or BREAKING CHANGE)
 // major, feat minor, fix and perf patch, one step lower while the version is 0.x, raised to what the CLI
 // command surface needs (packages/cli/commands.lock.json). Deploying stays `bun scripts/deploy.ts`.
@@ -87,7 +87,7 @@ function publish(version: string) {
   sh('bun', ['run', 'test'], CLI);
   sh('bun', ['scripts/build.ts'], CLI);
   // The token goes to npm through a temporary config file, never on a command line.
-  const dir = mkdtempSync(join(tmpdir(), 'snapfzz-npm-'));
+  const dir = mkdtempSync(join(tmpdir(), 'fnchain-npm-'));
   const npmrc = join(dir, '.npmrc');
   writeFileSync(npmrc, '//registry.npmjs.org/:_authToken=${NPMJS_API_KEY}\n', { mode: 0o600 });
   try {
@@ -95,7 +95,7 @@ function publish(version: string) {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
-  console.log(`Published @snapfzz/cli ${version}.`);
+  console.log(`Published @fnchain/cli ${version}.`);
 }
 
 if (import.meta.main) {
@@ -129,7 +129,7 @@ if (import.meta.main) {
     if (bad.length) throw new Error(`Versions disagree after writing:\n${bad.join('\n')}`);
     git('add', ...files, 'Cargo.lock', 'bun.lock', 'packages/cli/commands.lock.json', 'packages/cli/docs/reference.md', 'packages/docs', 'CHANGELOG.md');
     git('commit', '-m', `chore(release): ${p.next}`);
-    git('tag', '-a', `v${p.next}`, '-m', `Snapfzz ${p.next}`);
+    git('tag', '-a', `v${p.next}`, '-m', `Fnchain ${p.next}`);
     console.log(`Tagged v${p.next}. Push main and the tag, then run --publish for the CLI and scripts/deploy.ts for the platform.`);
   } else if (mode === '--publish') {
     publish(p.version);

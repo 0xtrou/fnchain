@@ -37,3 +37,6 @@ build/
 .dev-state/
 .claude/worktrees/
 .deploy/
+# Self-hosted deploy config and Polar sandbox ids (ADR-054): never committed
+deploy/local.json
+deploy/*.local.json

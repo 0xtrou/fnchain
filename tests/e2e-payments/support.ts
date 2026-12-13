@@ -50,7 +50,7 @@ export async function until<T>(what: string, check: () => Promise<T | undefined>
 export type Account = { email: string; session: string; key: string };
 /** Polar refuses addresses on domains without mail, so accounts use a disposable inbox domain. */
 export async function newAccount(): Promise<Account> {
-  const email = `snapfzz-e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mailinator.com`;
+  const email = `fnchain-e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mailinator.com`;
   const browser = randomBytes(32).toString('hex');
   const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');

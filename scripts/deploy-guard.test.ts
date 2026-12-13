@@ -29,8 +29,8 @@ describe('deploy guard (M1)', () => {
     expect(p.join()).toContain('ENVIRONMENT = dev');
   });
 
-  test('deploy/production.json is production-safe and no worker toml defaults to dev', () => {
-    const cfg = JSON.parse(readFileSync(join(ROOT, 'deploy/production.json'), 'utf8'));
+  test('deploy/example.json is production-safe and no worker toml defaults to dev', () => {
+    const cfg = JSON.parse(readFileSync(join(ROOT, 'deploy/example.json'), 'utf8'));
     for (const w of cfg.workers) {
       const toml = readFileSync(join(ROOT, w.dir, 'wrangler.toml'), 'utf8');
       expect(productionProblems(w.name, w.vars, w.secrets ?? [], toml)).toEqual([]);

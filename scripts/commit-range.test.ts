@@ -24,7 +24,7 @@ describe('the commits the release gate checks', () => {
         '-c',
         'user.name=t',
         '-c',
-        'user.email=t@example.com',
+        'user.email=t@mail.localhost',
         'commit',
         '-q',
         '--allow-empty',

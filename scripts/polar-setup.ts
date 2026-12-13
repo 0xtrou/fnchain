@@ -4,7 +4,7 @@
  *   bun scripts/polar-setup.ts --check    only show what would change
  *   bun scripts/polar-setup.ts --sandbox  the same in the Polar sandbox, for the payment e2e test
  *
- * Needs SNAPFZZ_POLAR_API_KEY (an organization access token for the Snapfzz org), plus
+ * Needs FNCHAIN_POLAR_API_KEY (an organization access token for the Fnchain org), plus
  * CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to store the webhook secret on the billing Worker.
  *
  * Everything is built from packages/pricing, so prices are never typed twice (ADR-010):
@@ -13,24 +13,35 @@
  * - one discount per promotion offer (POLAR_DISCOUNT_{PROMOTION}_{MONTH|YEAR});
  * - one custom benefit per plan and one for top-ups, whose note thanks the customer in Polar's
  *   purchase email (words in scripts/polar-copy.ts).
- * Each object carries metadata.snapfzz_key, so a second run finds and updates it instead of
- * creating another. The ids go into deploy/production.json as billing Worker vars; they are not secrets.
+ * Each object carries metadata.fnchain_key, so a second run finds and updates it instead of
+ * creating another. The ids go into the deploy config (deploy/local.json, ADR-054) as billing Worker vars; they are not secrets.
  * The webhook signing secret goes straight to the Worker and is never printed or written to disk.
  *
- * --sandbox uses SNAPFZZ_POLAR_SANDBOX_API_KEY against sandbox-api.polar.sh, writes the ids to
- * deploy/sandbox.json and creates no webhook endpoint: the e2e test receives sandbox events with
+ * --sandbox uses FNCHAIN_POLAR_SANDBOX_API_KEY against sandbox-api.polar.sh, writes the ids to
+ * deploy/sandbox.local.json (gitignored) and creates no webhook endpoint: the e2e test receives sandbox events with
  * `polar webhook listen`, which forwards them to the local billing Worker.
  */
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { planDescription, planNote, THANKS_TITLE, topupDescription, topupNote, type CopyPlan } from './polar-copy';
+import { configPath, readDeployConfig } from './deploy-config';
 
 const ROOT = resolve(import.meta.dir, '..');
 const SANDBOX = process.argv.includes('--sandbox');
 const API = SANDBOX ? 'https://sandbox-api.polar.sh/v1' : 'https://api.polar.sh/v1';
-const BILLING_WORKER = 'snapfzz-billing-billing';
-const WEBHOOK_URL = 'https://billing.snapfzz.com/v1/webhooks/polar';
+const BILLING_WORKER = 'fnchain-billing-billing';
+// Hosts come from the deploy config (ADR-054): the billing Worker's BILLING_ORIGIN and the web's FNCHAIN_SITE_ORIGIN.
+type DeployCfg = { workers: { name: string; vars: Record<string, string> }[]; web: { vars: Record<string, string> } };
+const deployCfg = readDeployConfig<DeployCfg>(configPath(), true);
+const configured = (v: string | undefined, name: string): string => {
+  if (!v || v.includes('YOUR_DOMAIN')) throw new Error(`${name} is not set in the deploy config (docs/self-host.md)`);
+  return v;
+};
+const BILLING_ORIGIN = configured(deployCfg.workers.find((w) => w.name === BILLING_WORKER)?.vars.BILLING_ORIGIN, 'BILLING_ORIGIN');
+const SITE_ORIGIN = configured(deployCfg.web.vars.FNCHAIN_SITE_ORIGIN, 'FNCHAIN_SITE_ORIGIN');
+const PLATFORM_ORIGIN = configured(deployCfg.web.vars.FNCHAIN_WEB_ORIGIN, 'FNCHAIN_WEB_ORIGIN');
+const WEBHOOK_URL = `${BILLING_ORIGIN}/v1/webhooks/polar`;
 const WEBHOOK_EVENTS = [
   'order.paid',
   'subscription.active',
@@ -44,7 +55,7 @@ const WEBHOOK_EVENTS = [
   'dispute.updated',
 ];
 const CHECK = process.argv.includes('--check');
-const TOKEN_ENV = SANDBOX ? 'SNAPFZZ_POLAR_SANDBOX_API_KEY' : 'SNAPFZZ_POLAR_API_KEY';
+const TOKEN_ENV = SANDBOX ? 'FNCHAIN_POLAR_SANDBOX_API_KEY' : 'FNCHAIN_POLAR_API_KEY';
 const TOKEN = process.env[TOKEN_ENV];
 if (!TOKEN) throw new Error(`Set ${TOKEN_ENV}`);
 
@@ -100,7 +111,7 @@ async function listAll<T extends Keyed>(path: string): Promise<T[]> {
     if (page >= r.pagination.max_page) return out;
   }
 }
-const byKey = <T extends Keyed>(items: T[], key: string) => items.find((i) => i.metadata?.snapfzz_key === key);
+const byKey = <T extends Keyed>(items: T[], key: string) => items.find((i) => i.metadata?.fnchain_key === key);
 
 const envKey = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, '_');
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
@@ -119,7 +130,7 @@ interface WantProduct {
   description: string;
   interval: 'month' | 'year' | null;
   price: Price & { price_currency: 'usd' };
-  /** snapfzz_key of the thank-you benefit attached to the product. */
+  /** fnchain_key of the thank-you benefit attached to the product. */
   thanks: string;
 }
 
@@ -135,7 +146,7 @@ function wantedProducts(): WantProduct[] {
     out.push({
       key: `plan.${p.id}.month`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_MONTH`,
-      name: `Snapfzz ${p.name} · monthly`,
+      name: `Fnchain ${p.name} · monthly`,
       description: planDescription(copyPlan(p), null),
       interval: 'month',
       price: { amount_type: 'fixed', price_amount: month, price_currency: 'usd' },
@@ -144,7 +155,7 @@ function wantedProducts(): WantProduct[] {
     out.push({
       key: `plan.${p.id}.year`,
       envVar: `POLAR_PRODUCT_${envKey(p.id)}_YEAR`,
-      name: `Snapfzz ${p.name} · yearly`,
+      name: `Fnchain ${p.name} · yearly`,
       description: planDescription(copyPlan(p), { percentOff: annualPct }),
       interval: 'year',
       price: { amount_type: 'fixed', price_amount: year, price_currency: 'usd' },
@@ -155,7 +166,7 @@ function wantedProducts(): WantProduct[] {
   out.push({
     key: 'topup',
     envVar: 'POLAR_PRODUCT_TOPUP',
-    name: 'Snapfzz credits',
+    name: 'Fnchain credits',
     description: topupDescription(usd(perK)),
     interval: null,
     thanks: 'thanks.topup',
@@ -190,7 +201,7 @@ async function syncProducts(): Promise<Record<string, string>> {
         description: w.description,
         recurring_interval: w.interval,
         prices: [w.price],
-        metadata: { snapfzz_key: w.key },
+        metadata: { fnchain_key: w.key },
       });
       ids[w.envVar] = p.id;
       log(`created ${label} → ${p.id}`);
@@ -225,7 +236,7 @@ async function syncProducts(): Promise<Record<string, string>> {
 type Benefit = Keyed & { type: string; description: string; properties?: { note?: string | null } };
 
 function wantedBenefits(): { key: string; note: string }[] {
-  return [...plans.map((p) => ({ key: `thanks.plan.${p.id}`, note: planNote() })), { key: 'thanks.topup', note: topupNote() }];
+  return [...plans.map((p) => ({ key: `thanks.plan.${p.id}`, note: planNote({ platform: PLATFORM_ORIGIN, site: SITE_ORIGIN }) })), { key: 'thanks.topup', note: topupNote({ platform: PLATFORM_ORIGIN, site: SITE_ORIGIN }) }];
 }
 
 /** Creates or updates each thank-you benefit, then makes sure every product carries its own. */
@@ -250,7 +261,7 @@ async function syncBenefits(productIds: Record<string, string>): Promise<void> {
       ids[w.key] = found.id;
       log(`updated benefit ${w.key}`);
     } else {
-      const b = await polar<Benefit>('POST', '/benefits/', { ...body, visibility: 'public', metadata: { snapfzz_key: w.key } });
+      const b = await polar<Benefit>('POST', '/benefits/', { ...body, visibility: 'public', metadata: { fnchain_key: w.key } });
       ids[w.key] = b.id;
       log(`created benefit ${w.key} → ${b.id}`);
     }
@@ -307,7 +318,7 @@ async function syncDiscounts(productIds: Record<string, string>): Promise<Record
         starts_at: pr.starts_at,
         ends_at: pr.ends_at,
         products,
-        metadata: { snapfzz_key: key },
+        metadata: { fnchain_key: key },
       };
       const found = byKey(have, key);
       const same =
@@ -377,11 +388,12 @@ async function syncWebhook(): Promise<void> {
 
 const org = (await polar<{ items: { id: string; name: string; slug: string; avatar_url: string | null }[] }>('GET', '/organizations/')).items;
 if (org.length !== 1) throw new Error(`the token must belong to one organization (got ${org.map((o) => o.slug).join(', ')})`);
-if (!SANDBOX && org[0].slug !== 'snapfzz') throw new Error(`the production token must belong to the snapfzz organization (got ${org[0].slug})`);
+const ORG = process.env.FNCHAIN_POLAR_ORG;
+if (!SANDBOX && ORG && org[0].slug !== ORG) throw new Error(`the token must belong to the ${ORG} organization (got ${org[0].slug})`);
 log(`organization ${org[0].name}${SANDBOX ? ' (sandbox)' : ''}`);
 
 /** The logo Polar shows at the top of its emails, on checkout and in the portal. */
-const LOGO = 'https://snapfzz.com/brand/snapfzz-api-512.png';
+const LOGO = `${SITE_ORIGIN}/brand/fnchain-512.png`;
 if (org[0].avatar_url === LOGO) log('ok logo');
 else if (CHECK) log('would set logo');
 else {
@@ -414,7 +426,7 @@ const discountIds = await syncDiscounts(productIds);
 if (!SANDBOX) await syncWebhook();
 
 if (!CHECK && SANDBOX) {
-  const path = join(ROOT, 'deploy/sandbox.json');
+  const path = join(ROOT, 'deploy/sandbox.local.json');
   const out = {
     $comment: 'Polar sandbox ids for the payment e2e test (scripts/polar-setup.ts --sandbox). Not secrets.',
     POLAR_API_BASE: 'https://sandbox-api.polar.sh',
@@ -422,12 +434,12 @@ if (!CHECK && SANDBOX) {
     ...discountIds,
   };
   writeFileSync(path, `${JSON.stringify(out, null, 2)}\n`);
-  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to deploy/sandbox.json`);
+  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to deploy/sandbox.local.json`);
 } else if (!CHECK) {
-  const path = join(ROOT, 'deploy/production.json');
-  const cfg = JSON.parse(readFileSync(path, 'utf8'));
+  const path = configPath();
+  const cfg = readDeployConfig<{ workers: { name: string; vars: Record<string, string> }[] }>(path);
   const billing = cfg.workers.find((w: { name: string }) => w.name === BILLING_WORKER);
   billing.vars = { ...billing.vars, ...productIds, ...discountIds };
   writeFileSync(path, `${JSON.stringify(cfg, null, 2)}\n`);
-  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to deploy/production.json; run bun scripts/deploy.ts ${BILLING_WORKER}`);
+  log(`wrote ${Object.keys(productIds).length + Object.keys(discountIds).length} ids to ${path}; run bun scripts/deploy.ts ${BILLING_WORKER}`);
 }

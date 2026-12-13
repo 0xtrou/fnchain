@@ -88,7 +88,7 @@ type Account = { email: string; session: string; testKey: string; liveKey: strin
 
 /** Sign in with a fresh email (dev returns the link) and create a test key and a live key. */
 async function newAccount(): Promise<Account> {
-  const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   // DEC-049: the link only works in the browser that asked for it.
   const browser = randomBytes(32).toString('hex');
   const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
@@ -138,11 +138,11 @@ describe('EVM chain Worker, called directly (ADR-027)', () => {
   const internal = async (id: string, major: string, body: unknown, signed = true) => {
     const path = '/internal/call';
     const ts = Date.now();
-    // Same message as snapfzz_shared_core::internal: ts, method, path, query, sha256(body).
+    // Same message as fnchain_shared_core::internal: ts, method, path, query, sha256(body).
     const bodyHash = createHash('sha256').update(JSON.stringify(body)).digest('hex');
     const mac = createHmac('sha256', secrets.INTERNAL_SECRET ?? '').update(`${ts}\nPOST\n${path}\n\n${bodyHash}`).digest('hex');
-    const headers: Record<string, string> = { 'X-Snapfzz-Api-Id': id, 'X-Snapfzz-Api-Version': major };
-    if (signed) headers['X-Snapfzz-Internal'] = `${ts}.${mac}`;
+    const headers: Record<string, string> = { 'X-Fnchain-Api-Id': id, 'X-Fnchain-Api-Version': major };
+    if (signed) headers['X-Fnchain-Internal'] = `${ts}.${mac}`;
     return http(url('evm'), path, { body, headers });
   };
 
@@ -214,7 +214,7 @@ describe('business flow', () => {
 
   // 1 ------------------------------------------------------------------------------------------
   step('1. magic link, verify, session', ['identity'], async () => {
-    const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+    const email = `e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
     const browser = randomBytes(32).toString('hex');
     const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
     expect(link.status).toBe(200);
@@ -242,7 +242,7 @@ describe('business flow', () => {
     for (const mode of ['test', 'live'] as const) {
       const r = await http(url('identity'), '/v1/keys', { token: acct.session, body: { name: `e2e ${mode}`, mode } });
       expect(r.status).toBe(201);
-      expect(r.json.secret.startsWith(`snapfzz_${mode}_`)).toBe(true);
+      expect(r.json.secret.startsWith(`fnchain_${mode}_`)).toBe(true);
       expect(r.json.key.mode).toBe(mode);
       expect(r.json.key.prefix.length).toBeGreaterThan(4);
       if (mode === 'test') acct.testKey = r.json.secret;
@@ -337,22 +337,22 @@ describe('business flow', () => {
   });
 
   // 7 ------------------------------------------------------------------------------------------
-  step('7. Snapfzz-Version pins a version; an unknown one is api_version_not_found', ['identity', 'billing', 'gateway', 'evm'], async () => {
-    const pinned = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': '1' });
+  step('7. Fnchain-Version pins a version; an unknown one is api_version_not_found', ['identity', 'billing', 'gateway', 'evm'], async () => {
+    const pinned = await callApi(acct.liveKey, { tx: TX }, { 'Fnchain-Version': '1' });
     okCalls += 1;
     expect(pinned.status).toBe(200);
     expect(pinned.headers.get('x-api-version')).toBe('evm.tx.decode@1.0.0');
-    const full = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': '1.0.0' });
+    const full = await callApi(acct.liveKey, { tx: TX }, { 'Fnchain-Version': '1.0.0' });
     okCalls += 1;
     expect(full.status).toBe(200);
     const before = (await balance(acct)).balance.total;
-    const missing = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': '9' });
+    const missing = await callApi(acct.liveKey, { tx: TX }, { 'Fnchain-Version': '9' });
     failedCalls += 1;
     expect(missing.status).toBe(404);
     expect(errorOf(missing).code).toBe('api_version_not_found');
     expect(missing.headers.get('x-credits-used')).toBe('0');
     expect((await balance(acct)).balance.total).toBe(before);
-    const junk = await callApi(acct.liveKey, { tx: TX }, { 'Snapfzz-Version': 'latest' });
+    const junk = await callApi(acct.liveKey, { tx: TX }, { 'Fnchain-Version': 'latest' });
     failedCalls += 1;
     expect(errorOf(junk).code).toBe('invalid_version');
   });

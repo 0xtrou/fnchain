@@ -36,7 +36,7 @@ async function http(base: string, path: string, o: { method?: string; token?: st
 const code = (r: Reply) => r.json?.error?.code;
 
 async function account(plan: 'lite' | 'pro' | 'max' = 'pro') {
-  const email = `product-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `product-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   const browser = randomBytes(32).toString('hex');
   const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
@@ -57,7 +57,7 @@ describe.skipIf(!ready)('product flow', () => {
 
   test('setup: a PRO account with a live key', async () => {
     a = await account('pro');
-    expect(a.key.startsWith('snapfzz_live_')).toBe(true);
+    expect(a.key.startsWith('fnchain_live_')).toBe(true);
   }, 60_000);
 
   test('keys: roll gives a new secret and ends the old one; revoke ends the key', async () => {
@@ -67,7 +67,7 @@ describe.skipIf(!ready)('product flow', () => {
     const rolled = await http(url('identity'), `/v1/keys/${made.key.id}/roll`, { token: a.session, body: {} });
     expect(rolled.status, rolled.text).toBe(200);
     expect(rolled.json.secret).not.toBe(made.secret);
-    expect(rolled.json.secret.startsWith('snapfzz_live_')).toBe(true);
+    expect(rolled.json.secret.startsWith('fnchain_live_')).toBe(true);
     expect((await call(rolled.json.secret, '/v1/evm/tx/decode', tx)).status).toBe(200);
     // A roll ends the old secret at once and issues a new key id.
     const old = await call(made.secret, '/v1/evm/tx/decode', tx);
@@ -78,7 +78,7 @@ describe.skipIf(!ready)('product flow', () => {
     const after = await call(rolled.json.secret, '/v1/evm/tx/decode', tx);
     expect(after.status).toBe(401);
     expect(code(after)).toBe('invalid_key');
-    expect((await call('snapfzz_live_notarealkey', '/v1/evm/tx/decode', tx)).status).toBe(401);
+    expect((await call('fnchain_live_notarealkey', '/v1/evm/tx/decode', tx)).status).toBe(401);
     expect((await http(url('gateway'), '/v1/evm/tx/decode', { body: tx })).status).toBe(401);
   }, 60_000);
 
@@ -135,7 +135,7 @@ describe.skipIf(!ready)('product flow', () => {
     const invoice = vectors('multi.invoice.render.v1.json')[0]!;
     const r4 = await call(a.key, '/v1/invoice/render', invoice.input);
     expect(r4.status, r4.text).toBe(200);
-    expect(r4.json.file.disclaimer).toContain('Prepared with Snapfzz');
+    expect(r4.json.file.disclaimer).toContain('Prepared with Fnchain');
     // An invalid render input is refused and free.
     const bad = vectors('multi.chart.render.v1.json').find((v) => v.name === 'one-candle');
     expect(bad).toBeTruthy();
@@ -173,7 +173,7 @@ describe.skipIf(!ready)('product flow', () => {
   test('rate limit: a burst of sign-in requests from one address gets 429 with Retry-After; another address is fine', async () => {
     const same = { 'CF-Connecting-IP': rip() };
     const send = (headers: Record<string, string>) =>
-      http(url('identity'), '/v1/auth/magic-link', { body: { email: `burst-${randomBytes(4).toString('hex')}@example.test`, next: '/app', browser: randomBytes(32).toString('hex'), turnstile: 'dev' }, headers });
+      http(url('identity'), '/v1/auth/magic-link', { body: { email: `burst-${randomBytes(4).toString('hex')}@mail.localhost`, next: '/app', browser: randomBytes(32).toString('hex'), turnstile: 'dev' }, headers });
     const replies: Reply[] = [];
     for (let i = 0; i < 30; i++) replies.push(await send(same));
     const limited = replies.filter((r) => r.status === 429);

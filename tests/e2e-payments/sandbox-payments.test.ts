@@ -15,7 +15,7 @@ import { describe, expect, test } from 'bun:test';
 import { checkoutOf, payCheckout } from './polar';
 
 const ROOT = resolve(import.meta.dir, '../..');
-const ON = process.env.SNAPFZZ_PAYMENTS_E2E === '1';
+const ON = process.env.FNCHAIN_PAYMENTS_E2E === '1';
 const PORTS = { gateway: 8787, identity: 8788, billing: 8789 } as const;
 const url = (n: keyof typeof PORTS) => `http://127.0.0.1:${PORTS[n]}`;
 const plans = JSON.parse(readFileSync(join(ROOT, 'packages/pricing/plans.json'), 'utf8')).plans as { id: string; credits_month: number }[];
@@ -63,7 +63,7 @@ async function until<T>(what: string, check: () => Promise<T | undefined>, ms = 
 type Account = { session: string; key: string };
 /** Polar refuses addresses on domains without mail, so accounts use a disposable inbox domain. */
 async function newAccount(): Promise<Account> {
-  const email = `snapfzz-e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mailinator.com`;
+  const email = `fnchain-e2e-${Date.now()}-${randomBytes(3).toString('hex')}@mailinator.com`;
   const browser = randomBytes(32).toString('hex');
   const ip = `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}`;
   const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': ip } });

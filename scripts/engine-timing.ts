@@ -1,6 +1,6 @@
 // Time every synchronous engine API over HTTP: golden vectors and inputs near the limits.
 //
-//   cargo run -q --release -p snapfzz-engine-host -- cases > cases.json
+//   cargo run -q --release -p fnchain-engine-host -- cases > cases.json
 //   bun scripts/engine-timing.ts cases.json http://127.0.0.1:8791 <INTERNAL_SECRET> [runs] [--host]
 //
 // `--host` signs like a Worker calling the engine host (ADR-047: v2, headers and a nonce);
@@ -8,7 +8,7 @@
 //
 // Run it against `bunx wrangler dev` in packages/evm/workers/chain (workerd, the number that
 // matters on the Workers Free plan, about 10 ms of CPU per call) and against the engine host
-// (`snapfzz-engine-host serve`). workerd does not advance its clock while it computes, so the
+// (`fnchain-engine-host serve`). workerd does not advance its clock while it computes, so the
 // time is measured from outside (`worst_case_median` is the slowest input's median; `max` is one noisy run); `overhead` is the median of the cheapest API and is subtracted.
 // Jobs (`job: true`) are skipped: they run through `bench` on the host and the jobs Worker.
 import { createHash, createHmac, randomBytes } from 'node:crypto';
@@ -26,8 +26,8 @@ if (!file || !base || !secret) {
 const runs = Number(runsArg ?? 5);
 const entries: Entry[] = JSON.parse(readFileSync(file, 'utf8'));
 
-/** Headers the host signature covers, in order (snapfzz_shared_core::hostsig::SIGNED_HEADERS). */
-const SIGNED_HEADERS = ['x-snapfzz-api-id', 'x-snapfzz-api-version', 'x-snapfzz-white-label', 'x-request-id'];
+/** Headers the host signature covers, in order (fnchain_shared_core::hostsig::SIGNED_HEADERS). */
+const SIGNED_HEADERS = ['x-fnchain-api-id', 'x-fnchain-api-version', 'x-fnchain-white-label', 'x-request-id'];
 
 function signV1(key: string, ts: number, body: string): string {
   const message = `${ts}\nPOST\n/internal/call\n\n${createHash('sha256').update(body).digest('hex')}`;
@@ -37,7 +37,7 @@ function signV1(key: string, ts: number, body: string): string {
 /** The v2 value (hostsig.rs `known_answer` builds the same message). */
 function signV2(key: string, ts: number, nonce: string, headers: Record<string, string>, body: string): string {
   const digest = createHash('sha256').update(body).digest('hex');
-  let message = `snapfzz-host-v2\n${ts}\n${nonce}\nPOST\n/internal/call\n\n${digest}\n`;
+  let message = `fnchain-host-v2\n${ts}\n${nonce}\nPOST\n/internal/call\n\n${digest}\n`;
   for (const name of SIGNED_HEADERS) message += name in headers ? `${name}=${headers[name]!.trim()}\n` : `${name}\n`;
   return `v2.${ts}.${nonce}.${createHmac('sha256', key).update(message).digest('hex')}`;
 }
@@ -49,10 +49,10 @@ function sign(body: string, headers: Record<string, string>): string {
 async function once(e: Entry, input: unknown): Promise<number> {
   const body = JSON.stringify(input);
   const started = performance.now();
-  const api = { 'x-snapfzz-api-id': e.id, 'x-snapfzz-api-version': String(e.major) };
+  const api = { 'x-fnchain-api-id': e.id, 'x-fnchain-api-version': String(e.major) };
   const res = await fetch(`${base}/internal/call`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'x-snapfzz-internal': sign(body, api), ...api },
+    headers: { 'content-type': 'application/json', 'x-fnchain-internal': sign(body, api), ...api },
     body,
   });
   await res.arrayBuffer();

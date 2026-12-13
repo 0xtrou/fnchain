@@ -1,5 +1,5 @@
 // End to end: CLI device sign-in (ADR-038) against the dev stack, with the real CLI process.
-// `snapfzz auth login` shows a code, the signed-in website allows it, the CLI gets its token. The
+// `fnchain auth login` shows a code, the signed-in website allows it, the CLI gets its token. The
 // grant is also driven over HTTP: pending, deny, a wrong code, and a token that reads the console.
 import { spawn } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -31,12 +31,12 @@ async function call(path: string, o: { token?: string; json?: unknown; form?: Re
 }
 async function signIn(): Promise<string> {
   const browser = randomBytes(32).toString('hex');
-  const link = await call('/v1/auth/magic-link', { json: { email: `device-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`, next: '/app', browser, turnstile: 'dev' } });
+  const link = await call('/v1/auth/magic-link', { json: { email: `device-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`, next: '/app', browser, turnstile: 'dev' } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
   return (await call('/v1/auth/verify', { json: { token, browser } })).json.session_token as string;
 }
-const start = async () => (await call('/oauth/device_authorization', { form: { client_id: 'snapfzz-cli', scope: 'apis usage console' } })).json;
-const poll = (device_code: string) => call('/oauth/token', { form: { grant_type: DEVICE, device_code, client_id: 'snapfzz-cli' } });
+const start = async () => (await call('/oauth/device_authorization', { form: { client_id: 'fnchain-cli', scope: 'apis usage console' } })).json;
+const poll = (device_code: string) => call('/oauth/token', { form: { grant_type: DEVICE, device_code, client_id: 'fnchain-cli' } });
 
 describe.skipIf(!up)('CLI device sign-in', () => {
   test('the grant: pending, a wrong code, allow, one token, and the token reads the console', async () => {
@@ -68,9 +68,9 @@ describe.skipIf(!up)('CLI device sign-in', () => {
 
   test('the real CLI shows a code, waits, and signs in when the website allows it', async () => {
     const session = await signIn();
-    const home = mkdtempSync(join(tmpdir(), 'snapfzz-cli-home-'));
+    const home = mkdtempSync(join(tmpdir(), 'fnchain-cli-home-'));
     const child = spawn('bun', [join(ROOT, 'packages/cli/src/bin.ts'), 'auth', 'login'], {
-      env: { ...process.env, SNAPFZZ_ENV: 'local', SNAPFZZ_NO_BROWSER: '1', HOME: home, XDG_CACHE_HOME: join(home, 'cache'), XDG_RUNTIME_DIR: '', NO_COLOR: '1' },
+      env: { ...process.env, FNCHAIN_ENV: 'local', FNCHAIN_NO_BROWSER: '1', HOME: home, XDG_CACHE_HOME: join(home, 'cache'), XDG_RUNTIME_DIR: '', NO_COLOR: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let out = '';
@@ -98,7 +98,7 @@ describe.skipIf(!up)('CLI device sign-in', () => {
     });
     // The CLI polled and got its token. Where the machine has no keyring (secret-tool), saving it is the
     // one step that can fail, and it says so; any other failure is a bug.
-    expect(exit === 0 || /secret-tool|Secret Service|credential store|SNAPFZZ_TOKEN/i.test(out), out).toBe(true);
+    expect(exit === 0 || /secret-tool|Secret Service|credential store|FNCHAIN_TOKEN/i.test(out), out).toBe(true);
     expect(out).not.toMatch(/declined|expired/i);
   }, 120_000);
 });

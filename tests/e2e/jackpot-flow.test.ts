@@ -39,7 +39,7 @@ const code = (r: Reply) => r.json?.error?.code;
 const b64url = (b: Buffer) => b.toString('base64url');
 
 async function signIn(): Promise<string> {
-  const email = `jackpot-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `jackpot-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   const browser = b64url(randomBytes(32));
   const link = await http('identity', '/v1/auth/magic-link', { body: { email, next: '/jackpot', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');
@@ -50,12 +50,12 @@ async function signIn(): Promise<string> {
 async function cliToken(session: string): Promise<string> {
   const verifier = b64url(randomBytes(32));
   const params = {
-    client_id: 'snapfzz-cli', redirect_uri: 'http://127.0.0.1:53682/callback', scope: 'apis usage console', state: 'st',
+    client_id: 'fnchain-cli', redirect_uri: 'http://127.0.0.1:53682/callback', scope: 'apis usage console', state: 'st',
     code_challenge: b64url(createHash('sha256').update(verifier).digest()), code_challenge_method: 'S256', response_type: 'code',
   };
   const allow = await http('identity', '/v1/oauth/authorize', { token: session, body: { ...params, decision: 'allow' } });
   const c = new URL(allow.json.redirect_url).searchParams.get('code') ?? '';
-  const tok = await http('identity', '/oauth/token', { form: { grant_type: 'authorization_code', code: c, redirect_uri: params.redirect_uri, client_id: 'snapfzz-cli', code_verifier: verifier } });
+  const tok = await http('identity', '/oauth/token', { form: { grant_type: 'authorization_code', code: c, redirect_uri: params.redirect_uri, client_id: 'fnchain-cli', code_verifier: verifier } });
   return tok.json.access_token as string;
 }
 
@@ -117,7 +117,7 @@ describe.skipIf(!ready)('free jackpot (DEC-070)', () => {
     expect(r.json.spin).toMatchObject({ pot: 'agent', channel: 'cli' });
     // The limit is per account: the website now waits too.
     expect(code(await spinAs(session))).toBe('jackpot.cooldown');
-    const key = await spinAs('snapfzz_live_notarealkey');
+    const key = await spinAs('fnchain_live_notarealkey');
     expect(code(key)).toBe('jackpot.wrong_channel');
   });
 });

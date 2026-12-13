@@ -4,13 +4,13 @@
  * upgrade and downgrade are real sandbox updates, so the prorated orders are real. Webhooks are
  * delivered by hand, signed with the dev secret, from the objects read back from the sandbox API
  * (see webhook-replay.test.ts). Disputes are real too: Stripe's test card 4000000000000259 opens one.
- * The renewal is real with SNAPFZZ_PAYMENTS_REAL_CYCLE=1 (the test moves the period end a minute
+ * The renewal is real with FNCHAIN_PAYMENTS_REAL_CYCLE=1 (the test moves the period end a minute
  * ahead and waits for Polar's scheduler, about 15 minutes); otherwise the cycle order is
  * synthesized from the subscription's last real order. A won dispute is always synthesized.
  *
- *   SNAPFZZ_POLAR_SANDBOX_API_KEY=... SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET=<any dev secret> \
+ *   FNCHAIN_POLAR_SANDBOX_API_KEY=... FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET=<any dev secret> \
  *     bun scripts/dev.ts --detach --no-web --polar-sandbox
- *   SNAPFZZ_PAYMENTS_REPLAY=1 SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET=<same> bun test tests/e2e-payments/plan-change
+ *   FNCHAIN_PAYMENTS_REPLAY=1 FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET=<same> bun test tests/e2e-payments/plan-change
  */
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
@@ -18,11 +18,11 @@ import { join } from 'node:path';
 import { type Account, billing, deliver, http, mc, newAccount, pricing, ROOT, until, url } from './support';
 import { payCheckout, polarApi } from './polar';
 
-const ON = process.env.SNAPFZZ_PAYMENTS_REPLAY === '1';
-const SECRET = process.env.SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET ?? '';
+const ON = process.env.FNCHAIN_PAYMENTS_REPLAY === '1';
+const SECRET = process.env.FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET ?? '';
 /** Wait for Polar to renew for real (about 15 minutes) instead of synthesizing the cycle order. */
-const REAL_CYCLE = process.env.SNAPFZZ_PAYMENTS_REAL_CYCLE === '1';
-const ids: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.json'), 'utf8'));
+const REAL_CYCLE = process.env.FNCHAIN_PAYMENTS_REAL_CYCLE === '1';
+const ids: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.local.json'), 'utf8'));
 const plans = pricing('plans.json').plans as { id: string; credits_month: number; price_usd_month: number }[];
 const credits = (id: string) => mc(plans.find((p) => p.id === id)?.credits_month ?? 0);
 
