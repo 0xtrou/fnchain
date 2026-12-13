@@ -7,7 +7,8 @@ import { rarityName } from "@/lib/labels";
 import { jackpotFaq } from "@/lib/seo/faq";
 import { breadcrumbs, faqPage, webPage } from "@/lib/seo/jsonld";
 import { metaFor, seoPage } from "@/lib/seo/pages";
-import { PLATFORM_URL, SITE_URL } from "@/lib/site";
+import { BILLING_ENABLED,PLATFORM_URL, SITE_URL } from "@/lib/site";
+import { notFound } from "next/navigation";
 
 export const metadata = metaFor("/jackpot");
 
@@ -16,6 +17,8 @@ export const dynamic = "force-dynamic";
 // Public: signed out it shows the pots and recent wins; signed in it adds your spins and the Spin button.
 // It is served on the product host with the session cookie (middleware APP_PREFIXES).
 export default async function JackpotPage() {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   const token = await sessionToken();
   const status = await backend().jackpot(token);
   // A server component renders once per request, so reading the clock here is the request time
@@ -29,9 +32,9 @@ export default async function JackpotPage() {
     <>
       <JsonLd
         data={[
-          webPage({ path: page.path, name: "Snapfzz free jackpot", description: page.description, modified: page.updated, origin: PLATFORM_URL }),
+          webPage({ path: page.path, name: "Fnchain free jackpot", description: page.description, modified: page.updated, origin: PLATFORM_URL }),
           faqPage(faq),
-          breadcrumbs([{ name: "Snapfzz", path: SITE_URL }, { name: "Free jackpot", path: page.path }], PLATFORM_URL),
+          breadcrumbs([{ name: "Fnchain", path: SITE_URL }, { name: "Free jackpot", path: page.path }], PLATFORM_URL),
         ]}
       />
       <section className="wrap jackpot-wrap">

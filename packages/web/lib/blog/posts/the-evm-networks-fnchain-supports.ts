@@ -4,11 +4,11 @@ import { evmMainnets, evmNetworks, evmTestnets, networkKey } from "../../network
 import { catalogStats } from "../../catalog-stats";
 
 export const post: Post = {
-  slug: "the-evm-networks-snapfzz-supports",
-  title: "The EVM networks Snapfzz supports",
-  description: "The EVM networks Snapfzz accepts, with chain ids, and which APIs need a node. Most live APIs do their work on the data you send. Chain ids included.",
+  slug: "the-evm-networks-fnchain-supports",
+  title: "The EVM networks Fnchain supports",
+  description: "The EVM networks Fnchain accepts, with chain ids, and which APIs need a node. Most live APIs do their work on the data you send. Chain ids included.",
   summary:
-    "Snapfzz accepts twelve EVM mainnets and three test networks, written as evm:<chain id>. Only evm.sig.verify needs a node, and only for EIP-1271 checks on contract wallets. Decoding, encoding and math APIs work on the data you send, on any chain.",
+    "Fnchain accepts twelve EVM mainnets and three test networks, written as evm:<chain id>. Only evm.sig.verify needs a node, and only for EIP-1271 checks on contract wallets. Decoding, encoding and math APIs work on the data you send, on any chain.",
   date: "2026-11-29",
   category: "Guides",
   tags: ["networks", "chain ids", "EVM", "evm.sig.verify"],
@@ -17,12 +17,12 @@ export const post: Post = {
     { title: "EIP-155: chain id and replay protection", url: "https://eips.ethereum.org/EIPS/eip-155" },
     { title: "Ethereum Lists: chains registry", url: "https://github.com/ethereum-lists/chains" },
     { title: "Chainlist", url: "https://chainlist.org/" },
-    { title: "Snapfzz API reference: evm.sig.verify", url: "/docs/api/evm.sig.verify" },
+    { title: "Fnchain API reference: evm.sig.verify", url: "/docs/api/evm.sig.verify" },
   ],
   body: () => {
     const live = catalogStats().liveIds;
     return [
-      h2("Which EVM networks does Snapfzz support?"),
+      h2("Which EVM networks does Fnchain support?"),
       p(`${evmMainnets.length} mainnets and ${evmTestnets.length} test networks. A network is written as \`evm:\` followed by its chain id, for example \`evm:8453\` for Base. The chain id is the number defined for replay protection in [EIP-155](https://eips.ethereum.org/EIPS/eip-155).`),
       table(["Network", "Chain id", "Value of `network`", "Type"], ...evmNetworks.map((n) => [n.name, String(n.id), `\`${networkKey(n)}\``, n.testnet ? "Test network" : "Mainnet"])),
       p("The list is kept in one place in the code and a test checks that the site and the Worker agree. The chain ids come from the public [chain registry](https://github.com/ethereum-lists/chains)."),
@@ -53,7 +53,7 @@ export const post: Post = {
       h2("What do the other chains look like?"),
       p("Solana, TON, Sui and Bitcoin are being added as separate chain modules. Their networks will be listed when their APIs are live. The home page shows the current count."),
       h2("Do test keys use test networks?"),
-      p("No, the two are separate. A test API key (`snapfzz_test_`) has its own monthly balance and calls the same APIs. The `network` value says which chain a node call goes to. See [what a call costs](/blog/what-a-call-costs)."),
+      p("No, the two are separate. A test API key (`fnchain_test_`) has its own monthly balance and calls the same APIs. The `network` value says which chain a node call goes to. See [what a call costs](/blog/what-a-call-costs)."),
       h2("What is a chain id?"),
       p("A chain id is a number that identifies one network. Transactions can include it so that a signature made for one network is not valid on another. That is the replay protection in EIP-155. The `chain_id` field in the output of `evm.tx.decode` is this number, read from the signed transaction."),
       h2("How does a chain id relate to the network value?"),

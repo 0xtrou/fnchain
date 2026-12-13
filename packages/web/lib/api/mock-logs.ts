@@ -60,7 +60,7 @@ function entry(i: number, now: number, keys: ApiKey[], r: () => number): Entry {
     },
     request: {
       method, path,
-      headers: { "content-type": "application/json", "user-agent": channel === "mcp" ? "snapfzz-mcp/0.1" : "agent/2.1", accept: "application/json", "snapfzz-version": "2026-12-01" },
+      headers: { "content-type": "application/json", "user-agent": channel === "mcp" ? "fnchain-mcp/0.1" : "agent/2.1", accept: "application/json", "fnchain-version": "2026-12-01" },
       body: requestBody,
     },
     response: {

@@ -3,7 +3,7 @@
   --bg: #ffffff; --bg2: #fafafa; --bg3: #f2f2f2; --card: #ffffff;
   --line: #eaeaea; --line2: #d4d4d4;
   --ink: #0a0a0a; --on-ink: #ffffff; --muted: #5c5c5c; --faint: #6b6b6b;
-  --brand: #ff9900;
+  --brand: #2bc4a8;
   /* Status palette. Text tones meet WCAG AA (4.5:1) on --bg and --bg3; fills are for dots, bars and keys.
      ok: success, up, paid. warn: degraded, failed check, pending. bad: down, error, revoked.
      info: maintenance, in progress. none: no data. */
@@ -77,12 +77,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 22px; background: var(--code);
   color: #e5e5e5; border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; white-space: pre-wrap; word-break: break-word;
 }
-.code .c { color: #8f8f8f; } .code .k { color: #ff9900; }
+.code .c { color: #8f8f8f; } .code .k { color: #2bc4a8; }
 .pill {
   display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--line);
   border-radius: 999px; font-size: 12px; font-weight: 500; color: var(--muted); background: var(--bg);
 }
-.mark { width: 28px; height: 28px; background: url("/brand/snapfzz-api.svg") center/100% no-repeat; display: inline-block; flex: none; }
+.mark { width: 28px; height: 28px; background: url("/brand/fnchain.svg") center/100% no-repeat; display: inline-block; flex: none; }
 
 .tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl th {

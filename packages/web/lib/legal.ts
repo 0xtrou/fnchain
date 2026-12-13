@@ -2,7 +2,7 @@
 // and document the visual APIs make; tests/disclaimer.test.ts keeps it equal to packages/shared/render/src/brand.rs.
 // Items that depend on the legal entity, a number or a jurisdiction are placeholders for counsel.
 
-export const INVOICE_NOTICE = "Prepared with Snapfzz from the details provided by the issuer.";
+export const INVOICE_NOTICE = "Prepared with Fnchain from the details provided by the issuer.";
 export const DISCLAIMER = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
 export type Block = string | { list: string[] };
@@ -15,13 +15,13 @@ export type LegalDoc = { title: string; intro?: string; sections: Section[] };
 
 const terms: LegalDoc = {
   title: "Terms of service",
-  intro: "These terms apply to your use of the Snapfzz website, APIs, MCP server and command line tool. By creating an account, creating a key or calling an API you accept them.",
+  intro: "These terms apply to your use of the Fnchain website, APIs, MCP server and command line tool. By creating an account, creating a key or calling an API you accept them.",
   sections: [
     { title: "1. Who we are", placeholder: "Legal entity, registered address and contact email, from counsel" },
     {
       title: "2. The service",
       body: [
-        "Snapfzz offers small functional APIs: you send an input and get an output. Examples are decoding a transaction, quoting a swap, drawing a chart or building a PDF.",
+        "Fnchain offers small functional APIs: you send an input and get an output. Examples are decoding a transaction, quoting a swap, drawing a chart or building a PDF.",
         "We do not hold funds, we do not execute trades and we do not decide anything for you. The result of a call is only as good as the input you send and the data sources it relies on.",
       ],
     },
@@ -63,8 +63,8 @@ const terms: LegalDoc = {
         {
           list: [
             "they are not legal records and not evidence. Do not use them as a legal, tax, accounting, regulatory, audit or compliance document, as proof of payment, ownership, balance, identity or income, or in a court, a dispute, a filing, a loan or an insurance claim;",
-            "an invoice, receipt or statement made with the service is a layout of the numbers you sent. We do not check them against any chain, bank or ledger, and they are not issued by us. The issuer named on an invoice is you: you are responsible for its content and for any tax or legal rules that apply to it. An invoice carries a short line saying it was prepared with Snapfzz instead of the longer notice;",
-            "you will not remove, hide, crop or change the notice. Accounts with the white-label benefit may remove the Snapfzz mark and add their own footer text; the notice stays;",
+            "an invoice, receipt or statement made with the service is a layout of the numbers you sent. We do not check them against any chain, bank or ledger, and they are not issued by us. The issuer named on an invoice is you: you are responsible for its content and for any tax or legal rules that apply to it. An invoice carries a short line saying it was prepared with Fnchain instead of the longer notice;",
+            "you will not remove, hide, crop or change the notice. Accounts with the white-label benefit may remove the Fnchain mark and add their own footer text; the notice stays;",
             "you remain responsible for any use of what you generate, for its accuracy and for telling the people who see it what it is;",
             "charts, diagrams and cards use our own design. They are not affiliated with, endorsed by or produced by any exchange, data provider, analytics company or blockchain, and their names and marks belong to their owners.",
           ],
@@ -125,7 +125,7 @@ const terms: LegalDoc = {
 
 const privacy: LegalDoc = {
   title: "Privacy policy",
-  intro: "This explains what Snapfzz collects when you use the website, the console and the APIs, why we collect it, who helps us process it, how long we keep it and the choices you have.",
+  intro: "This explains what Fnchain collects when you use the website, the console and the APIs, why we collect it, who helps us process it, how long we keep it and the choices you have.",
   sections: [
     { title: "1. Who we are", placeholder: "Data controller and contact email, from counsel" },
     {
@@ -246,12 +246,12 @@ const privacy: LegalDoc = {
 
 const disclaimer: LegalDoc = {
   title: "Disclaimer and permitted use",
-  intro: "The short version of what the images and documents from Snapfzz are, and are not.",
+  intro: "The short version of what the images and documents from Fnchain are, and are not.",
   sections: [
     {
       title: "Permitted use",
       body: [
-        "PnL cards, charts, money-flow diagrams, token launch cards, invoices, receipts, statements and the PDFs, PNGs and SVGs of the visual APIs are for analytics, research and education. This notice is printed on every one of them, except that an invoice carries the shorter line \"Prepared with Snapfzz from the details provided by the issuer.\":",
+        "PnL cards, charts, money-flow diagrams, token launch cards, invoices, receipts, statements and the PDFs, PNGs and SVGs of the visual APIs are for analytics, research and education. This notice is printed on every one of them, except that an invoice carries the shorter line \"Prepared with Fnchain from the details provided by the issuer.\":",
         DISCLAIMER,
       ],
     },
@@ -259,7 +259,7 @@ const disclaimer: LegalDoc = {
       title: "Not for legal use",
       body: [
         "They are not legal records and not evidence. Do not use them as a legal, tax, accounting, regulatory, audit or compliance document, as proof of payment, ownership, balance, identity or income, or in a court, a dispute, a filing, a loan or an insurance claim.",
-        "They show the numbers you sent, laid out. We do not check them against a chain, a bank or a ledger. A receipt or statement made with Snapfzz is not issued by Snapfzz or by anyone named on it. An invoice is issued by the issuer you name on it, not by Snapfzz, and you are responsible for it.",
+        "They show the numbers you sent, laid out. We do not check them against a chain, a bank or a ledger. A receipt or statement made with Fnchain is not issued by Fnchain or by anyone named on it. An invoice is issued by the issuer you name on it, not by Fnchain, and you are responsible for it.",
       ],
     },
     {
@@ -268,7 +268,7 @@ const disclaimer: LegalDoc = {
     },
     {
       title: "Keep the notice",
-      body: ["Do not remove, hide, crop or change the notice. The white-label benefit removes the Snapfzz mark and lets you add your own footer text; the notice stays."],
+      body: ["Do not remove, hide, crop or change the notice. The white-label benefit removes the Fnchain mark and lets you add your own footer text; the notice stays."],
     },
     {
       title: "Names and marks",

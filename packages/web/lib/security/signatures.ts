@@ -42,7 +42,7 @@ export const SEVERE_SIGNATURES: readonly SevereSignature[] = [
       /(?:^|\/)(?:\.npmrc|\.pypirc|\.htpasswd|\.htaccess|\.netrc|\.bash_history|\.git-credentials|credentials\.json|secrets?\.(?:json|ya?ml)|docker-compose\.ya?ml|config\.(?:json|ya?ml|inc|bak))$/.test(p),
   },
   { id: "private-key", label: "Private key file probe", test: (p) => /(?:^|\/)id_(?:rsa|dsa|ecdsa|ed25519)(?:\.pub)?$/.test(p) || /[^/]\.(?:pem|key|p12|pfx|jks|keystore)$/.test(p) },
-  { id: "php", label: "PHP endpoint probe (no Snapfzz host runs PHP)", test: (p) => /[^/]\.php[0-9]?(?:\/|$)/.test(p) || /[^/]\.phtml(?:\/|$)/.test(p) },
+  { id: "php", label: "PHP endpoint probe (no Fnchain host runs PHP)", test: (p) => /[^/]\.php[0-9]?(?:\/|$)/.test(p) || /[^/]\.phtml(?:\/|$)/.test(p) },
   { id: "wordpress", label: "WordPress probe", test: (p) => /(?:^|\/)(?:wp-(?:admin|login|content|includes|json|config|cron|trackback|signup)|wordpress|xmlrpc)(?:[./]|$)/.test(p) },
   { id: "db-admin", label: "Database admin tool probe", test: (p) => seg("(?:phpmyadmin|pma|myadmin|adminer|dbadmin|mysqladmin|sqlmanager)").test(p) },
   { id: "cgi", label: "CGI probe", test: (p) => seg("cgi-bin").test(p) || /[^/]\.cgi(?:\/|$)/.test(p) },

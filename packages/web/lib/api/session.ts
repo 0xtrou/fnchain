@@ -1,11 +1,11 @@
-export const SESSION_COOKIE = "snapfzz_session";
+export const SESSION_COOKIE = "fnchain_session";
 
 /**
  * A readable mirror of the session cookie, so a prerendered page can switch "Sign in" to "Dashboard" in the
  * browser (MEM-059). It holds no token: "1" means "a session cookie was here", nothing more. The middleware keeps it
  * in step with the real cookie on every request, and logout clears both.
  */
-export const SIGNED_IN_HINT_COOKIE = "snapfzz_signed_in";
+export const SIGNED_IN_HINT_COOKIE = "fnchain_signed_in";
 
 export function signedInHintCookie() {
   return {
@@ -21,7 +21,7 @@ export function signedInHintCookie() {
 }
 
 /** Ties a sign-in link to the browser that asked for it (DEC-049). Read only on /auth. */
-export const LINK_BROWSER_COOKIE = "snapfzz_link_browser";
+export const LINK_BROWSER_COOKIE = "fnchain_link_browser";
 
 /** A fresh browser binding: 32 random bytes, base64url. */
 export function newLinkBrowser(): string {

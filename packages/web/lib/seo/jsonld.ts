@@ -5,7 +5,7 @@ import { SITE_DESCRIPTION, SITE_NAME, absoluteUrl } from "./metadata";
 
 export type Json = Record<string, unknown>;
 
-const LOGO = absoluteUrl("/brand/snapfzz-api-512.png");
+const LOGO = absoluteUrl("/brand/fnchain-512.png");
 
 const organizationRef = { "@type": "Organization", "@id": `${SITE_URL}/#organization` };
 
@@ -130,7 +130,7 @@ export type TechArticleInput = {
   type?: "TechArticle" | "APIReference";
 };
 
-/** A documentation page. Documentation is written by Snapfzz and kept current, so author and publisher are the organization. */
+/** A documentation page. Documentation is written by Fnchain and kept current, so author and publisher are the organization. */
 export function techArticle(a: TechArticleInput): Json {
   const url = absoluteUrl(a.path);
   return {
@@ -195,7 +195,7 @@ export function blogIndex(posts: { path: string; title: string; description: str
     "@id": `${SITE_URL}/blog#blog`,
     name: `${SITE_NAME} blog`,
     url: absoluteUrl("/blog"),
-    description: "Product news, engineering notes and guides to the Snapfzz APIs.",
+    description: "Product news, engineering notes and guides to the Fnchain APIs.",
     inLanguage: "en",
     publisher: organizationRef,
     blogPost: posts.map((p) => ({

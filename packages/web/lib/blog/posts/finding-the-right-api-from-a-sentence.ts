@@ -5,17 +5,17 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "finding-the-right-api-from-a-sentence",
   title: "Finding the right API from a sentence",
-  description: "How the Snapfzz MCP server ranks resources for a query: plain keyword scoring over ids, names and summaries, with no model in the loop. It also runs over HTTP.",
+  description: "How the Fnchain MCP server ranks resources for a query: plain keyword scoring over ids, names and summaries, with no model in the loop. It also runs over HTTP.",
   summary:
     "list_resources accepts a query in plain words and ranks resources by keyword matches in API ids, names, summaries and descriptions. It is simple on purpose: no embeddings and no model call. The scoring rules are small enough to predict.",
   date: "2026-12-01",
   category: "Engineering",
   tags: ["MCP", "search", "agents"],
-  related: ["introducing-the-snapfzz-mcp-server", "connect-claude-code-codex-chatgpt-and-other-mcp-clients", "errors-your-agent-can-act-on"],
+  related: ["introducing-the-fnchain-mcp-server", "connect-claude-code-codex-chatgpt-and-other-mcp-clients", "errors-your-agent-can-act-on"],
   sources: [
     { title: "Model Context Protocol specification", url: "https://modelcontextprotocol.io/specification/2025-11-25" },
     { title: "Seitrace MCP server (the four-tool design we followed)", url: "https://github.com/Seitrace/seitrace-mcp" },
-    { title: "Snapfzz API catalog", url: "/catalog" },
+    { title: "Fnchain API catalog", url: "/catalog" },
   ],
   body: () => {
     const s = catalogStats();

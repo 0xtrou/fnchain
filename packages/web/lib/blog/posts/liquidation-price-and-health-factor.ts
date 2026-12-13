@@ -18,7 +18,7 @@ export const post: Post = {
   related: ["quote-a-swap-constant-product", "what-a-call-costs"],
   sources: [
     { title: "Aave: health factor and liquidations", url: "https://aave.com/help/borrowing/liquidations" },
-    { title: "Snapfzz API reference: evm.liquidation.price", url: "/docs/api/evm.liquidation.price" },
+    { title: "Fnchain API reference: evm.liquidation.price", url: "/docs/api/evm.liquidation.price" },
   ],
   body: [
     h2("What is a health factor?"),

@@ -53,7 +53,7 @@ export function SideNav({ title, sub, groups, signOut = true, label }: { title: 
       <div className="app-side-top">
         <Link href="/" className="logo" style={{ padding: "4px 10px 12px" }}>
           <span className="mark" aria-hidden="true" />
-          Snapfzz
+          Fnchain
         </Link>
         <span style={{ flex: 1 }} className="m-only" />
         <ThemeToggle />

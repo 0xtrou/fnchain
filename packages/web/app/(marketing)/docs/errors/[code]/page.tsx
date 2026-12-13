@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const e = errorByCode(code);
   return pageMetadata({
     title: e?.code ?? "Error",
-    description: e ? errorDescription(e) : "Snapfzz error code.",
+    description: e ? errorDescription(e) : "Fnchain error code.",
     path: `/docs/errors/${code}`,
     noindex: !e,
   });

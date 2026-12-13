@@ -1,6 +1,6 @@
 import { blockWords } from "./build";
 import type { Block, Post } from "./types";
-import { post as introducing } from "./posts/introducing-the-snapfzz-mcp-server";
+import { post as introducing } from "./posts/introducing-the-fnchain-mcp-server";
 import { post as unsigned } from "./posts/why-every-api-returns-unsigned-transactions";
 import { post as search } from "./posts/finding-the-right-api-from-a-sentence";
 import { post as errors } from "./posts/errors-your-agent-can-act-on";
@@ -18,7 +18,7 @@ import { post as batch } from "./posts/batch-calls-multicall3-and-safe-multisend
 import { post as quote } from "./posts/quote-a-swap-constant-product";
 import { post as liquidation } from "./posts/liquidation-price-and-health-factor";
 import { post as hook } from "./posts/find-a-salt-for-a-uniswap-v4-hook-address";
-import { post as networks } from "./posts/the-evm-networks-snapfzz-supports";
+import { post as networks } from "./posts/the-evm-networks-fnchain-supports";
 import { post as cost } from "./posts/what-a-call-costs";
 
 export type { Block, Post } from "./types";

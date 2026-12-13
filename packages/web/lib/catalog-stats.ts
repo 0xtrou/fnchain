@@ -1,7 +1,7 @@
 // What is live and what is planned, derived from packages/catalog/apis.json (ADR-010, ADR-025).
 // An API is live when one of its versions has been released and is not sunset. Every other entry is planned.
 // Public copy takes its numbers from here, never from the size of the catalog.
-import apisJson from "@snapfzz-api/catalog/apis.json";
+import apisJson from "@fnchain/catalog/apis.json";
 import { chainLabels } from "./labels";
 import { evmMainnets, evmTestnets, type EvmNetwork } from "./networks";
 

@@ -9,7 +9,7 @@ import { configureAnalytics, pageview, resetIdentity, setConsent, track, type An
 import { consentCookie, effectiveConsent, parseConsent, privacySignal } from "@/lib/analytics/consent";
 
 /** The page that opens the cookie choice again (the footer link) sends this event. */
-export const OPEN_COOKIE_SETTINGS = "snapfzz:cookie-settings";
+export const OPEN_COOKIE_SETTINGS = "fnchain:cookie-settings";
 
 /** One-off markers the server adds after sign-in and sign-out. They carry no data and are removed at once. */
 const AUTH_MARKERS = { "#signed_in": "sign_in", "#signed_up": "sign_up", "#signed_out": "sign_out" } as const;

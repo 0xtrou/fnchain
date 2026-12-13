@@ -22,11 +22,11 @@ describe("cards", () => {
     expect(() => ogCard("/nope")).toThrow();
   });
 
-  test("the home card shows the live API count and the lowest plan price from the config", () => {
+  test("the home card shows the live API count and the licence", () => {
     const c = ogCard("/");
     const s = catalogStats();
     expect(c.stats?.[0]).toEqual({ value: String(s.live), label: "live APIs" });
-    expect(c.stats?.[2]?.value).toBe(`$${Math.min(...plans.map((p) => p.price_usd_month))}`);
+    expect(c.stats?.[2]).toEqual({ value: "MIT", label: "licence" });
   });
 
   test("the pricing card shows every plan with its price and credits", () => {

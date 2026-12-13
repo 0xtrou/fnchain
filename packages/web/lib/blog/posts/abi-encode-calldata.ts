@@ -20,7 +20,7 @@ export const post: Post = {
     { title: "Solidity contract ABI specification", url: "https://docs.soliditylang.org/en/latest/abi-spec.html" },
     { title: "ERC-20 token standard", url: "https://eips.ethereum.org/EIPS/eip-20" },
     { title: "Uniswap v2 router source: UniswapV2Router02.sol", url: "https://github.com/Uniswap/v2-periphery/blob/master/contracts/UniswapV2Router02.sol" },
-    { title: "Snapfzz API reference: evm.calldata.encode", url: "/docs/api/evm.calldata.encode" },
+    { title: "Fnchain API reference: evm.calldata.encode", url: "/docs/api/evm.calldata.encode" },
   ],
   body: [
     h2("What is calldata?"),
@@ -55,7 +55,7 @@ export const post: Post = {
       "Or pass it to [`evm.tx.batch`](/blog/batch-calls-multicall3-and-safe-multisend) as the `data` of one call in a batch.",
       "Or run it back through [`evm.tx.decode`](/blog/decode-an-evm-transaction) to check what you built.",
     ),
-    p("The result is unsigned data. Snapfzz never signs or sends it."),
+    p("The result is unsigned data. Fnchain never signs or sends it."),
     h2("What does each 32-byte word hold?"),
     p("Take the `transfer` call. The first four bytes are the selector `a9059cbb`. The next 32 bytes hold the address, left-padded with twelve zero bytes, so the 20-byte address ends the word. The last 32 bytes hold the amount as a big-endian integer: 1000 is `0x3e8`, so the word ends in `03e8`. That makes 4 + 32 + 32 = 68 bytes, the length in the response summary."),
     h2("What happens with dynamic types?"),

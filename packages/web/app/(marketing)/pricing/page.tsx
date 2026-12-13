@@ -10,12 +10,16 @@ import { guaranteeLabels, rarityName, rewardName, tierName } from "@/lib/labels"
 import { apisLine, decodeCalls, perkLine, planColors, planTaglines, slaLine } from "@/lib/plan-copy";
 import { formatNumber, formatUsd } from "@/lib/pricing";
 import { buildSale, saleVariants } from "@/lib/sale";
+import { notFound } from "next/navigation";
+import { BILLING_ENABLED } from "@/lib/site";
 
 export const metadata = metaFor("/pricing");
 
 const cap = (s: string) => s[0] + s.slice(1).toLowerCase();
 
 export default function PricingPage() {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   // Prerendered (MEM-059): the FAQ and structured data show the promotion live at build time; the visible prices
   // and countdown follow the visitor's clock (PricingHero).
   const sale = buildSale();

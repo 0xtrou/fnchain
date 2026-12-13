@@ -4,7 +4,7 @@
 //   severe signature, cross-site or hard ban off                     -> 404 + watch event
 //   severe signature, hard ban on, same-site                         -> 403 + watch event
 //   anything else                                                    -> pass, untouched, never recorded
-// The web has no burst rules: its sensitive calls go to auth.snapfzz.com, where the Worker guard counts them.
+// The web has no burst rules: its sensitive calls go to the sign-in host, where the Worker guard counts them.
 // The guard never writes a ban: bans are the owner's manual action from the admin.
 import { fingerprint, networkOf, type CfLike } from "./fingerprint";
 import { matchSevereSignature, splitUrl } from "./signatures";
@@ -86,7 +86,7 @@ export interface GuardInput {
 /** Headers kept in an event: the client's profile only, never cookies, credentials or addresses. */
 const KEPT_HEADERS = ["user-agent", "accept", "accept-language", "accept-encoding", "content-type", "content-length", "origin", "host", "sec-ch-ua", "sec-ch-ua-mobile", "sec-ch-ua-platform", "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest"];
 const SECRET_NAME = /private|keystore|xpriv|xprv|secret|seed|mnemonic|passphrase|password|apikey|api_key|authorization|keypair|recovery|signing|token|bearer|session|^(?:code|state|nonce|code_verifier|sig|signature|key|otp|pk|sk|wif)$/i;
-const SECRET_VALUE = /^(?:snapfzz|[A-Za-z0-9_\-+/=]{40,}$)/;
+const SECRET_VALUE = /^(?:fnchain|[A-Za-z0-9_\-+/=]{40,}$)/;
 
 export const redactedPath = (rawUrl: string): string => {
   const parts = splitUrl(rawUrl);

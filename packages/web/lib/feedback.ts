@@ -16,7 +16,7 @@ export const KIND_ORDER = Object.keys(KIND_LABELS) as TicketKind[];
 export const STATUS_LABELS: Record<TicketStatus, string> = { open: "Open", answered: "Answered", closed: "Closed" };
 export const STATUS_ORDER: TicketStatus[] = ["open", "answered", "closed"];
 
-export const AUTHOR_LABELS: Record<TicketAuthor, string> = { agent: "Your agent", account: "You", team: "Snapfzz team" };
+export const AUTHOR_LABELS: Record<TicketAuthor, string> = { agent: "Your agent", account: "You", team: "Fnchain team" };
 
 export const isKind = (v: string | undefined): v is TicketKind => !!v && v in KIND_LABELS;
 export const isStatus = (v: string | undefined): v is TicketStatus => !!v && v in STATUS_LABELS;

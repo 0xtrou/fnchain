@@ -1,4 +1,4 @@
-// SNAPFZZ_MOCK=1: feedback tickets (ADR-032). The same rules as the feedback Worker: a reply from the
+// FNCHAIN_MOCK=1: feedback tickets (ADR-032). The same rules as the feedback Worker: a reply from the
 // account opens the ticket, the list is newest conversation first, counts leave their own facet out.
 import { ApiError } from "./errors";
 import type { Backend, Ticket, TicketAuthor, TicketKind, TicketList, TicketMessage, TicketStatus, TicketThread } from "./types";
@@ -73,7 +73,7 @@ const text = (field: string, raw: string): string => {
   if (!t) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", field, message: `\`${field}\` is required.` });
   if (t.length > MAX_TEXT) throw new ApiError(400, { type: "invalid_input", code: "invalid_input", field, message: `\`${field}\` is at most ${MAX_TEXT} characters.` });
   // The Worker rejects key-like text. The mock rejects the two shapes people paste most.
-  if (/snapfzz_(live|test)_[A-Za-z0-9]{16,}|(?:seed|mnemonic|private key)\s*[:=]/i.test(t))
+  if (/fnchain_(live|test)_[A-Za-z0-9]{16,}|(?:seed|mnemonic|private key)\s*[:=]/i.test(t))
     throw new ApiError(400, { type: "invalid_input", code: "feedback.secret_detected", field, message: `\`${field}\` looks like it holds a secret. Nothing was saved.` });
   return t;
 };

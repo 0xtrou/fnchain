@@ -230,7 +230,7 @@ export type Connection = {
   revoked_at: string | null;
 };
 
-/** A sensitive change the Snapfzz CLI asked for; the person approves it here (ADR-036). */
+/** A sensitive change the Fnchain CLI asked for; the person approves it here (ADR-036). */
 export type ApprovalStatus = "pending" | "approved" | "denied" | "used" | "cancelled" | "expired";
 export type Approval = {
   id: string;
@@ -378,7 +378,7 @@ export interface Backend {
   listConnections(token: string): Promise<{ connections: Connection[] }>;
   updateConnection(token: string, id: string, input: { daily_limit_usd_cents: number | null }): Promise<{ connection: Connection }>;
   revokeConnection(token: string, id: string): Promise<{ connection: Connection }>;
-  // auth Worker: approvals for the Snapfzz CLI
+  // auth Worker: approvals for the Fnchain CLI
   listApprovals(token: string): Promise<{ approvals: Approval[] }>;
   getApproval(token: string, id: string): Promise<{ approval: Approval }>;
   decideApproval(token: string, id: string, decision: "approve" | "deny"): Promise<{ approval: Approval }>;

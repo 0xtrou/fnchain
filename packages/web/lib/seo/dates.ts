@@ -3,7 +3,7 @@
 export const LAUNCH_DATE = "2026-12-05";
 /** Last change to each fixed public page, as an ISO day. Update the entry when the page changes in substance. */
 export const PAGE_UPDATED: Record<string, string> = {
-  "/": "2026-12-07",
+  "/": "2026-12-13",
   "/pricing": "2026-12-07",
   "/catalog": "2026-12-07",
   "/docs": "2026-12-07",
@@ -11,6 +11,7 @@ export const PAGE_UPDATED: Record<string, string> = {
   "/docs/mcpfs": "2026-12-07",
   "/docs/http": "2026-12-07",
   "/docs/cli": "2026-12-07",
+  "/docs/self-host": "2026-12-13",
   "/docs/api": "2026-12-07",
   "/docs/errors": "2026-12-07",
   "/blog": "2026-12-05",

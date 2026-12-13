@@ -2,13 +2,13 @@
 // and the signed report. Ported from th.legal's guard tests; the fingerprint
 // and signature goldens are shared with packages/security/core.
 import { beforeEach, describe, expect, test } from "bun:test";
-import catalog from "@snapfzz-api/catalog/apis.json";
+import catalog from "@fnchain/catalog/apis.json";
 import { createSnapshot, guardRequest, report, signInternal, SNAPSHOT_TTL_MS, type SecurityBindings } from "../lib/security/edge";
 import { fingerprint, isBrowserLike } from "../lib/security/fingerprint";
 import { decide, DEFAULT_SETTINGS, lookupOf, parseBanList, redactedPath, resetGuardState, type Lookup, type SecurityEvent } from "../lib/security/guard";
 import { matchSevereSignature, normalizePath } from "../lib/security/signatures";
 
-const H = "https://snapfzz.com";
+const H = "http://localhost:3000";
 const IP = "198.51.100.7";
 const T0 = 1_800_000_000_000;
 const BROWSER = { "user-agent": "Mozilla/5.0 Chrome/126", "sec-fetch-mode": "navigate", "sec-ch-ua": '"Chrome"' };
@@ -45,7 +45,7 @@ describe("signatures", () => {
     "/", "/catalog", "/pricing", "/status", "/docs", "/docs/api", "/docs/errors", "/docs/errors/security.banned", "/blog", "/blog/key-visual",
     "/legal/terms", "/app", "/app/keys", "/app/logs/req_01", "/app/feedback?t=fbk_1", "/account/security", "/signin?next=%2Fapp",
     "/auth/callback?token=x", "/auth/social/google", "/oauth/authorize?client_id=x", "/pay/abc.def", "/mock/checkout/ord_1",
-    "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/favicon.ico", "/brand/snapfzz-api.svg", "/og/home.png", "/environment",
+    "/robots.txt", "/sitemap.xml", "/manifest.webmanifest", "/favicon.ico", "/brand/fnchain.svg", "/og/home.png", "/environment",
   ];
   test.each(clean)("%s is clean", (path) => expect(id(path)).toBeNull());
   test("every API docs page is clean", () => {
@@ -108,9 +108,9 @@ describe("decision table", () => {
     expect(await run(new Request(`${H}/.env`))).toEqual({ action: "refuse404" });
   });
   test("events hold no credentials", async () => {
-    const v = await run(req("/.env?token=abc&x=1&k=snapfzz_live_x", { authorization: "Bearer snapfzz_live_x", cookie: "s=1" }));
+    const v = await run(req("/.env?token=abc&x=1&k=fnchain_live_x", { authorization: "Bearer fnchain_live_x", cookie: "s=1" }));
     const text = JSON.stringify(v.event);
-    expect(text).not.toContain("snapfzz_live_x");
+    expect(text).not.toContain("fnchain_live_x");
     expect(text).not.toContain("s=1");
     expect(redactedPath(`${H}/x?code=1&next=/app`)).toBe("/x?code=[redacted]&next=/app");
   });
@@ -151,7 +151,7 @@ describe("snapshot and guardRequest", () => {
     expect(res?.headers.get("x-frame-options")).toBe("DENY");
     expect(res?.headers.get("cache-control")).toBe("no-store");
   });
-  test("the report is signed like snapfzz_shared_core::internal::sign", async () => {
+  test("the report is signed like fnchain_shared_core::internal::sign", async () => {
     expect(await signInternal("secret", 1_700_000_000_000, "POST", "/internal/security/events", "", '{"events":[]}')).toBe(
       "1700000000000.2b17c0eab89b8b0945c4f4dcb967d130ca62967cd413d3fa1c271d5ef80f5bea",
     );
@@ -159,7 +159,7 @@ describe("snapshot and guardRequest", () => {
     const env: SecurityBindings = { SECURITY: { fetch: async (url, init) => (seen.push({ url, init }), new Response("{}")) }, SECURITY_INGEST_SECRET: "s" };
     await report(env, [{ id: "sev_1" } as SecurityEvent]);
     expect(seen[0]?.url).toBe("https://security.internal/internal/security/events");
-    expect(new Headers(seen[0]?.init?.headers).get("X-Snapfzz-Internal")).toMatch(/^\d+\.[0-9a-f]{64}$/);
+    expect(new Headers(seen[0]?.init?.headers).get("X-Fnchain-Internal")).toMatch(/^\d+\.[0-9a-f]{64}$/);
     await report({}, [{ id: "sev_1" } as SecurityEvent]);
   });
 });

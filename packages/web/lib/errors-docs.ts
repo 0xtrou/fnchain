@@ -1,4 +1,4 @@
-import errorsJson from "@snapfzz-api/docs/errors.json";
+import errorsJson from "@fnchain/docs/errors.json";
 
 export type ErrorDoc = {
   code: string;

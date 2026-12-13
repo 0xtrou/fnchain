@@ -28,31 +28,31 @@ export default function CliPage() {
 
       <SetupFacts
         items={[
-          ["Package", "@snapfzz/cli, Node 20.3 or later"],
+          ["Package", "@fnchain/cli, Node 20.3 or later"],
           ["Sign-in", "A one-time code you enter on the website, kept in your system's credential store"],
           ["Output", "Text, or JSON with --json"],
-          ["Status", "On npm: @snapfzz/cli 0.1.0"],
+          ["Status", "On npm: @fnchain/cli 0.1.0"],
         ]}
       />
 
       <Step n={1} id="install" title="Install and sign in" purpose="Sign in once per machine. You approve the CLI on the website, like any connected app.">
-        <CodeBlock code={"npm install -g @snapfzz/cli\nsnapfzz auth login"} />
+        <CodeBlock code={"npm install -g @fnchain/cli\nfnchain auth login"} />
         <p className="muted">
-          <code>snapfzz auth login</code> shows a one-time code. Enter it at <code>snapfzz.com/device</code> on any device where you are signed in, check that it
+          <code>fnchain auth login</code> shows a one-time code. Enter it at <code>/device</code> on your site on any device where you are signed in, check that it
           matches, and allow it. Nothing listens on your machine, so it works over SSH and in containers. The sign-in is stored in macOS Keychain, Windows
-          Credential Manager or the Secret Service on Linux (GNOME Keyring, KWallet), never in a file. In CI, set <code>SNAPFZZ_TOKEN</code> instead.
+          Credential Manager or the Secret Service on Linux (GNOME Keyring, KWallet), never in a file. In CI, set <code>FNCHAIN_TOKEN</code> instead.
         </p>
       </Step>
 
       <Step n={2} id="call" title="Find and call APIs" purpose="Search the catalog, read an API's input and price, then call it.">
-        <CodeBlock code={"snapfzz search decode transaction\nsnapfzz describe evm.amm.quote\nsnapfzz call evm.amm.quote --data '{\"model\":\"constant_product\",\"amount_in\":\"1000\",\"reserve_in\":\"10000\",\"reserve_out\":\"10000\"}'"} />
+        <CodeBlock code={"fnchain search decode transaction\nfnchain describe evm.amm.quote\nfnchain call evm.amm.quote --data '{\"model\":\"constant_product\",\"amount_in\":\"1000\",\"reserve_in\":\"10000\",\"reserve_out\":\"10000\"}'"} />
         <p className="muted">
-          Calls use your sign-in, or an API key from <code>SNAPFZZ_API_KEY</code>. The request id and credits used go to stderr, so the output stays clean for pipes.
+          Calls use your sign-in, or an API key from <code>FNCHAIN_API_KEY</code>. The request id and credits used go to stderr, so the output stays clean for pipes.
         </p>
       </Step>
 
       <Step n={3} id="approvals" title="Changes need your approval" purpose="The CLI can read everything. It cannot change keys, connected apps, passkeys or billing on its own.">
-        <CodeBlock code={"snapfzz keys create 'prod bot' --mode live"} />
+        <CodeBlock code={"fnchain keys create 'prod bot' --mode live"} />
         <p className="muted">
           The CLI files a request and opens <Link href="/app/approvals" style={link}>Approvals</Link>. When you approve it on the website, the change goes through once,
           exactly as asked. In a script, add <code>--no-wait</code> to get the link and exit, then run the same command with <code>--approval &lt;id&gt;</code>.
@@ -60,7 +60,7 @@ export default function CliPage() {
       </Step>
 
       <Step n={4} id="scripts" title="Scripts and streaming" purpose="Long results print as they arrive, one JSON object per line with --json.">
-        <CodeBlock code={"snapfzz call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson\nsnapfzz logs tail --status 5xx\nsnapfzz logs list --all --json | jq -c 'select(.status >= 400)'"} />
+        <CodeBlock code={"fnchain call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson\nfnchain logs tail --status 5xx\nfnchain logs list --all --json | jq -c 'select(.status >= 400)'"} />
         <p className="muted">
           <code>--batch</code> reads one input per line and keeps a few calls in flight. It waits out rate limits and stops early only when no later line can succeed,
           for example when credits run out.
@@ -71,16 +71,16 @@ export default function CliPage() {
       <RefTable
         head={["Command", "What it is for"]}
         rows={[
-          ["snapfzz auth login | logout | status", "Sign in, sign out, see who is signed in and the plan."],
-          ["snapfzz search | describe | call", "Find an API, see its input and price, call it."],
-          ["snapfzz keys list | create | roll | revoke", "API keys. Changes need approval."],
-          ["snapfzz mcp list | request | limit | remove", "Connected agents and apps. Changes need approval."],
-          ["snapfzz usage | usage calls", "Calls and credits per day, per API and per key."],
-          ["snapfzz logs list | tail | show", "Search and follow the audit log of requests."],
-          ["snapfzz billing status | orders | invoices | quote | plan | topup | cancel", "Plan, credits and payments. Payments need approval."],
-          ["snapfzz perks | draws", "Plan perks and monthly draws."],
-          ["snapfzz account | feedback | approvals", "Account and passkeys, tickets from your agents, pending approvals."],
-          ["snapfzz pricing | status | completion", "Public prices, service status, shell completion."],
+          ["fnchain auth login | logout | status", "Sign in, sign out, see who is signed in and the plan."],
+          ["fnchain search | describe | call", "Find an API, see its input and price, call it."],
+          ["fnchain keys list | create | roll | revoke", "API keys. Changes need approval."],
+          ["fnchain mcp list | request | limit | remove", "Connected agents and apps. Changes need approval."],
+          ["fnchain usage | usage calls", "Calls and credits per day, per API and per key."],
+          ["fnchain logs list | tail | show", "Search and follow the audit log of requests."],
+          ["fnchain billing status | orders | invoices | quote | plan | topup | cancel", "Plan, credits and payments. Payments need approval."],
+          ["fnchain perks | draws", "Plan perks and monthly draws."],
+          ["fnchain account | feedback | approvals", "Account and passkeys, tickets from your agents, pending approvals."],
+          ["fnchain pricing | status | completion", "Public prices, service status, shell completion."],
         ]}
       />
 

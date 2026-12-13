@@ -35,18 +35,19 @@ export type OgImage = {
 
 /** Alt text of the fixed pages, which say what the card shows. */
 const FIXED_ALT: Record<string, string> = {
-  "/": "Snapfzz: functional blockchain APIs for developers and agents",
-  "/pricing": "Snapfzz pricing: three plans and credits per call",
-  "/catalog": "Snapfzz API catalog: every API, live or planned",
-  "/docs": "Snapfzz documentation: connect an agent",
-  "/docs/mcp": "Connect Snapfzz with MCP",
-  "/docs/http": "Call Snapfzz over HTTP with curl",
-  "/docs/mcpfs": "Mount Snapfzz as a folder with mcpfs",
-  "/docs/cli": "The Snapfzz command-line tool",
-  "/docs/api": "Snapfzz API reference by chain",
-  "/docs/errors": "Snapfzz error codes",
-  "/blog": "Snapfzz blog: notes on building blockchain APIs",
-  "/jackpot": "Snapfzz free jackpot: every spin wins free credits",
+  "/": "Fnchain: open-source functional blockchain APIs you host yourself",
+  "/pricing": "Fnchain pricing: three plans and credits per call",
+  "/catalog": "Fnchain API catalog: every API, live or planned",
+  "/docs": "Fnchain documentation: connect an agent",
+  "/docs/mcp": "Connect Fnchain with MCP",
+  "/docs/http": "Call Fnchain over HTTP with curl",
+  "/docs/mcpfs": "Mount Fnchain as a folder with mcpfs",
+  "/docs/cli": "The Fnchain command-line tool",
+  "/docs/self-host": "Run Fnchain on your own Cloudflare account",
+  "/docs/api": "Fnchain API reference by chain",
+  "/docs/errors": "Fnchain error codes",
+  "/blog": "Fnchain blog: notes on building blockchain APIs",
+  "/jackpot": "Fnchain free jackpot: every spin wins free credits",
 };
 
 /** "/" is home.png; every other page keeps its path: /docs/api/evm.tx.decode is /og/docs/api/evm.tx.decode.png. */
@@ -63,7 +64,7 @@ const image = (page: string, alt: string, draw: OgDraw): OgImage => ({
 /** The image of one page with its own card, or undefined. Builds only that card, so a page pays for one. */
 function own(page: string): OgImage | undefined {
   if (page in PAGE_UPDATED) {
-    const alt = FIXED_ALT[page] ?? "Snapfzz";
+    const alt = FIXED_ALT[page] ?? "Fnchain";
     return image(page, alt, page === "/jackpot" ? { kind: "jackpot" } : { kind: "card", card: ogCard(page) });
   }
   const [, section, sub, id, ...rest] = page.split("/");
@@ -72,14 +73,14 @@ function own(page: string): OgImage | undefined {
     if (isReferenceChain(id)) {
       if (!pagedChains().includes(id)) return undefined;
       const card = chainCard(id);
-      return image(page, `${card.title} in the Snapfzz API reference`, { kind: "card", card });
+      return image(page, `${card.title} in the Fnchain API reference`, { kind: "card", card });
     }
     const api = apiById(id);
-    return api ? image(page, `${api.id}: Snapfzz API reference`, { kind: "card", card: apiCard(api, api.id) }) : undefined;
+    return api ? image(page, `${api.id}: Fnchain API reference`, { kind: "card", card: apiCard(api, api.id) }) : undefined;
   }
   if (section === "docs" && sub === "errors") {
     const e = errorByCode(id);
-    return e ? image(page, `Snapfzz error code ${e.code}`, { kind: "card", card: errorCard(e) }) : undefined;
+    return e ? image(page, `Fnchain error code ${e.code}`, { kind: "card", card: errorCard(e) }) : undefined;
   }
   return undefined;
 }
@@ -88,7 +89,7 @@ function legal(page: string): OgImage | undefined {
   const m = /^\/legal\/([^/]+)$/.exec(page);
   const doc = m?.[1];
   const entry = doc ? legalDocs[doc] : undefined;
-  return doc && entry ? image(page, `Snapfzz ${entry.title.toLowerCase()}`, { kind: "card", card: legalCard(doc) }) : undefined;
+  return doc && entry ? image(page, `Fnchain ${entry.title.toLowerCase()}`, { kind: "card", card: legalCard(doc) }) : undefined;
 }
 
 /** Every page with its own image: the files the build writes. */

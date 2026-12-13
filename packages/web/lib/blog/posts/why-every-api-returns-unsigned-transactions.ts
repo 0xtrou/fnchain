@@ -8,9 +8,9 @@ const secret = failing("evm.calldata.encode", "private-key-as-address");
 export const post: Post = {
   slug: "why-every-api-returns-unsigned-transactions",
   title: "Why every API returns unsigned transactions",
-  description: "Snapfzz never accepts, stores or logs private keys. APIs that build transactions return calldata and you sign it yourself. Here is how that works.",
+  description: "Fnchain never accepts, stores or logs private keys. APIs that build transactions return calldata and you sign it yourself. Here is how that works.",
   summary:
-    "No Snapfzz endpoint accepts, generates, stores or logs a private key, seed phrase or mnemonic. Builders return unsigned calldata, and the request check refuses key-shaped input with the error evm.forbidden_secret. The platform does not broadcast transactions either.",
+    "No Fnchain endpoint accepts, generates, stores or logs a private key, seed phrase or mnemonic. Builders return unsigned calldata, and the request check refuses key-shaped input with the error evm.forbidden_secret. The platform does not broadcast transactions either.",
   date: "2026-11-18",
   category: "Engineering",
   tags: ["security", "non-custodial", "transactions"],
@@ -19,11 +19,11 @@ export const post: Post = {
     { title: "EIP-2718: typed transaction envelope", url: "https://eips.ethereum.org/EIPS/eip-2718" },
     { title: "Multicall3", url: "https://www.multicall3.com/" },
     { title: "ethereum.org: transactions", url: "https://ethereum.org/developers/docs/transactions/" },
-    { title: "Snapfzz error: evm.forbidden_secret", url: "/docs/errors/evm.forbidden_secret" },
-    { title: "Snapfzz API reference: evm.tx.batch", url: "/docs/api/evm.tx.batch" },
+    { title: "Fnchain error: evm.forbidden_secret", url: "/docs/errors/evm.forbidden_secret" },
+    { title: "Fnchain API reference: evm.tx.batch", url: "/docs/api/evm.tx.batch" },
   ],
   body: [
-    h2("Does Snapfzz ever see a private key?"),
+    h2("Does Fnchain ever see a private key?"),
     p("No, and the system is built so that it cannot. No endpoint accepts, generates, stores or logs a private key, a seed phrase or a mnemonic. An API that builds a transaction returns it unsigned. Signing happens on your side, with your wallet."),
     p("Holding keys or funds would turn a small API business into a custody business, with licensing duties and a much larger blast radius when something goes wrong. We chose to stay out of it."),
     h2("What does an unsigned transaction look like?"),
@@ -49,7 +49,7 @@ export const post: Post = {
     json({ error: { code: secret.error, type: "forbidden", message: "Input looks like a private key or recovery phrase", retryable: false } }, "Response (shortened)"),
     p("The check is a safety net, not a way to inspect data. It cannot tell a real key from 32 random bytes, so it refuses both. The [error page](/docs/errors/evm.forbidden_secret) says to move the funds if a real key was exposed."),
     h2("What does this cost us in features?"),
-    p("Some convenience is out of scope: managed signing, relaying and broadcasting. If you want one call that builds and sends, Snapfzz is not it. If you want an agent that can prepare exactly the transaction you intend, and show it to you before anything is signed, this design helps. The agent only ever holds data that is safe to leak."),
+    p("Some convenience is out of scope: managed signing, relaying and broadcasting. If you want one call that builds and sends, Fnchain is not it. If you want an agent that can prepare exactly the transaction you intend, and show it to you before anything is signed, this design helps. The agent only ever holds data that is safe to leak."),
     h2("What should an agent do with the result?"),
     ol(
       "Decode the unsigned transaction and check it says what the user asked for. `evm.tx.decode` does this for signed transactions and calldata.",

@@ -5,7 +5,7 @@ import { vectorApis, vectors, vec } from "../vectors";
 export const post: Post = {
   slug: "how-we-test-every-api-with-golden-vectors",
   title: "How we test every API against golden vectors",
-  description: "Every live Snapfzz API ships with golden vectors: known inputs with known outputs from specs. The release gate runs them, and the docs show the same ones.",
+  description: "Every live Fnchain API ships with golden vectors: known inputs with known outputs from specs. The release gate runs them, and the docs show the same ones.",
   summary:
     "A golden vector is an input paired with the exact output it must produce, with a note of where the expected value came from. Each API must have vectors, the release gate runs them, and the examples in the reference docs are the same vectors.",
   date: "2026-11-19",
@@ -17,7 +17,7 @@ export const post: Post = {
     { title: "EIP-712: typed structured data hashing and signing", url: "https://eips.ethereum.org/EIPS/eip-712" },
     { title: "Solidity ABI specification", url: "https://docs.soliditylang.org/en/latest/abi-spec.html" },
     { title: "Uniswap v2 periphery: UniswapV2Library.sol", url: "https://github.com/Uniswap/v2-periphery/blob/master/contracts/libraries/UniswapV2Library.sol" },
-    { title: "Snapfzz API reference", url: "/docs/api" },
+    { title: "Fnchain API reference", url: "/docs/api" },
   ],
   body: () => {
     const apis = vectorApis;

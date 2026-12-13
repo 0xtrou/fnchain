@@ -17,7 +17,7 @@
 }
 
 /* Agent demo (components/AgentDemo.tsx): an agent TUI where a question is typed, the agent calls
-   Snapfzz through MCP and answers, then the screen clears and it plays again. Every message keeps
+   Fnchain through MCP and answers, then the screen clears and it plays again. Every message keeps
    its space from the first frame (hidden, not removed), so nothing below moves while it plays.
    The server renders the finished state. */
 .term { border: 1px solid var(--line); border-radius: 12px; background: var(--code); color: #e5e5e5; overflow: hidden; }
@@ -28,9 +28,9 @@
 .term-replay:hover, .term-replay:focus-visible { background: rgba(255, 255, 255, 0.08); color: #fafafa; }
 .term-body { padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 20px; transition: opacity 300ms var(--ease); }
 .term-body.clearing { opacity: 0; }
-.term-body .k { color: #ff9900; }
+.term-body .k { color: #2bc4a8; }
 .tui-dim { color: #8f8f8f; }
-.tui-welcome { border: 1px solid rgba(255, 153, 0, 0.55); border-radius: 8px; padding: 8px 12px; color: #fafafa; }
+.tui-welcome { border: 1px solid rgba(43, 196, 168, 0.55); border-radius: 8px; padding: 8px 12px; color: #fafafa; }
 .tui-welcome .tui-dim { padding-left: 18px; }
 
 .tui-msg { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 4px; overflow-wrap: anywhere; visibility: hidden; opacity: 0; transform: translateY(4px); transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
@@ -38,7 +38,7 @@
 .tui-msg.user { color: #a3a3a3; background: rgba(255, 255, 255, 0.05); border-radius: 6px; padding: 2px 8px 2px 0; }
 .tui-gt { color: #8f8f8f; text-align: center; }
 .tui-dot { color: #8f8f8f; line-height: 20px; font-size: 11px; text-align: center; }
-.tui-msg.tool.on:not(.done) .tui-dot { color: #ff9900; animation: tui-blink 0.8s steps(1) infinite; }
+.tui-msg.tool.on:not(.done) .tui-dot { color: #2bc4a8; animation: tui-blink 0.8s steps(1) infinite; }
 .tui-msg.tool.done .tui-dot { color: #22c55e; }
 .tui-msg.tool b { font-weight: 600; color: #fafafa; }
 .tui-out { grid-column: 2; display: grid; grid-template-columns: 22px minmax(0, 1fr); color: #8f8f8f; }
@@ -47,7 +47,7 @@
 .tui-reply { display: grid; color: #e5e5e5; }
 .tui-reply > * { grid-area: 1 / 1; }
 .tui-reply .ghost { visibility: hidden; }
-.tui-status { min-height: 20px; color: #ff9900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tui-status { min-height: 20px; color: #2bc4a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tui-verb { color: #fafafa; }
 .tui-input { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 4px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 6px 10px 6px 4px; color: #fafafa; min-height: 34px; transition: border-color var(--t-base) var(--ease); }
 .tui-input.on { border-color: rgba(255, 255, 255, 0.4); }
@@ -61,7 +61,7 @@
 @keyframes check-pop { from { transform: scale(0.3); } to { transform: none; } }
 
 .agent-demo .demo-result { opacity: 0.35; transform: translateY(6px) scale(0.985); transition: opacity 360ms var(--ease), transform 360ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 360ms var(--ease); }
-.agent-demo .demo-result.on { opacity: 1; transform: none; box-shadow: 0 12px 32px -18px rgba(255, 153, 0, 0.55); }
+.agent-demo .demo-result.on { opacity: 1; transform: none; box-shadow: 0 12px 32px -18px rgba(43, 196, 168, 0.55); }
 .agent-demo .demo-result.on .credit-pill { animation: check-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1); border-color: var(--brand); }
 .agent-demo .hdr { opacity: 0.25; transition: opacity var(--t-base) var(--ease); }
 .agent-demo .hdr.on { opacity: 1; }

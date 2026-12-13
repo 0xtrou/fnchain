@@ -24,7 +24,7 @@ export default async function ApprovalPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <div className="page-head">
-        <div><h1>{actionLabel(a)}</h1><p>From {a.connection.name ?? "the Snapfzz CLI"} · {formatIsoDay(a.created_at)}</p></div>
+        <div><h1>{actionLabel(a)}</h1><p>From {a.connection.name ?? "the Fnchain CLI"} · {formatIsoDay(a.created_at)}</p></div>
         <Link className="btn sm" href="/app/approvals">All requests</Link>
       </div>
       <section className="card auth-card appr-card">

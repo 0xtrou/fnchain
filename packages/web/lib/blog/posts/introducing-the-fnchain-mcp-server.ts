@@ -7,11 +7,11 @@ import { vec } from "../vectors";
 const decode = vec("evm.tx.decode", "eip1559-erc20-transfer");
 
 export const post: Post = {
-  slug: "introducing-the-snapfzz-mcp-server",
-  title: "Introducing the Snapfzz MCP server",
-  description: "One URL gives an AI agent four tools to find and call Snapfzz blockchain APIs. Sign-in, daily spend limits and free failed calls are built in.",
+  slug: "introducing-the-fnchain-mcp-server",
+  title: "Introducing the Fnchain MCP server",
+  description: "One URL gives an AI agent four tools to find and call Fnchain blockchain APIs. Sign-in, daily spend limits and free failed calls are built in.",
   summary:
-    "The Snapfzz MCP server exposes four tools that let an agent discover APIs, read their schemas and call them. The tool list stays the same size however many APIs exist. Calls go through the same gateway as the HTTP API, so keys, limits and billing behave identically.",
+    "The Fnchain MCP server exposes four tools that let an agent discover APIs, read their schemas and call them. The tool list stays the same size however many APIs exist. Calls go through the same gateway as the HTTP API, so keys, limits and billing behave identically.",
   date: "2026-12-05",
   category: "Product",
   tags: ["MCP", "agents", "launch"],
@@ -20,13 +20,13 @@ export const post: Post = {
     { title: "Model Context Protocol specification", url: "https://modelcontextprotocol.io/specification/2025-11-25" },
     { title: "Model Context Protocol: authorization", url: "https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization" },
     { title: "Seitrace MCP server", url: "https://github.com/Seitrace/seitrace-mcp" },
-    { title: "Snapfzz docs: connect an agent", url: "/docs" },
+    { title: "Fnchain docs: connect an agent", url: "/docs" },
   ],
   body: () => {
     const s = catalogStats();
     return [
-      h2("What is the Snapfzz MCP server?"),
-      p(`It is a server for the [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-11-25) that lets an agent use Snapfzz. You add one URL, \`${MCP_URL}\`, to Claude, Claude Code, ChatGPT, Codex or any other MCP client. The agent signs in once, then finds and calls the APIs it needs. Today that is ${s.live} APIs on ${joinNames(s.liveChains.map((c) => c.name))}.`),
+      h2("What is the Fnchain MCP server?"),
+      p(`It is a server for the [Model Context Protocol](https://modelcontextprotocol.io/specification/2025-11-25) that lets an agent use Fnchain. You add one URL, \`${MCP_URL}\`, to Claude, Claude Code, ChatGPT, Codex or any other MCP client. The agent signs in once, then finds and calls the APIs it needs. Today that is ${s.live} APIs on ${joinNames(s.liveChains.map((c) => c.name))}.`),
       h2("Which tools does it have?"),
       p("Four, in the order an agent uses them. The design follows the Seitrace MCP server, which showed that a few fixed tools can cover any number of endpoints."),
       ol(
@@ -57,7 +57,7 @@ export const post: Post = {
         "Only EVM APIs are live. The other chains are being added.",
         "No payment without an account. Credits come from a plan or a top-up.",
       ),
-      code(`claude mcp add --transport http snapfzz ${MCP_URL}`, { lang: "bash", title: "Try it" }),
+      code(`claude mcp add --transport http fnchain ${MCP_URL}`, { lang: "bash", title: "Try it" }),
       p("[Connect Claude Code, Codex, ChatGPT and other MCP clients](/blog/connect-claude-code-codex-chatgpt-and-other-mcp-clients) lists the commands for each."),
       h2("Does the agent hold my keys?"),
       p("No. The server never accepts a private key, a seed phrase or a mnemonic, and an API that builds a transaction returns it unsigned. The agent prepares the data and a person signs it with their own wallet. [Why every API returns unsigned transactions](/blog/why-every-api-returns-unsigned-transactions) explains the checks behind that."),

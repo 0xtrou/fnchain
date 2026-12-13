@@ -26,7 +26,7 @@ const WIDE = "(min-width: 861px)";
 function Head() {
   return (
     <div className="page-head">
-      <div><h1>Feedback</h1><p>What your agents reported, and the answers from the Snapfzz team.</p></div>
+      <div><h1>Feedback</h1><p>What your agents reported, and the answers from the Fnchain team.</p></div>
     </div>
   );
 }

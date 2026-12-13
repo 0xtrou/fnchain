@@ -30,9 +30,9 @@ describe("headers on signed-in and sign-in pages", () => {
 });
 
 describe("redirects", () => {
-  test("/status goes to the UptimeRobot page for good", async () => {
+  test("/status goes to the deployment's status page only when one is configured", async () => {
     const rules = (await config.redirects?.()) ?? [];
-    expect(rules).toContainEqual({ source: "/status", destination: STATUS_URL, permanent: true });
-    expect(STATUS_URL).toBe("https://stats.uptimerobot.com/xfs3ddVM46");
+    if (STATUS_URL) expect(rules).toContainEqual({ source: "/status", destination: STATUS_URL, permanent: false });
+    else expect(rules.some((r) => r.source === "/status")).toBe(false);
   });
 });

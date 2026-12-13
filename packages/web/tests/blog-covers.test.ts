@@ -84,7 +84,7 @@ describe("cover copy", () => {
     }
   });
   test("numbers in the copy match the config", () => {
-    const networks = COVER_COPY["the-evm-networks-snapfzz-supports"]!;
+    const networks = COVER_COPY["the-evm-networks-fnchain-supports"]!;
     expect(networks.headline).toContain(`${evmMainnets.length + evmTestnets.length} EVM networks`);
     expect(networks.subline).toBe(`${evmMainnets.length} mainnets and ${evmTestnets.length} test networks.`);
     expect(COVER_COPY["batch-calls-multicall3-and-safe-multisend"]!.headline).toContain("256");
@@ -113,10 +113,10 @@ describe("chain marks on covers", () => {
   });
   test("only the networks post has several marks, and generic posts have none", () => {
     for (const [slug, c] of Object.entries(COVER_COPY)) {
-      if (slug !== "the-evm-networks-snapfzz-supports") expect(c.chains.length).toBeLessThanOrEqual(1);
+      if (slug !== "the-evm-networks-fnchain-supports") expect(c.chains.length).toBeLessThanOrEqual(1);
       expect(c.chains.length).toBeLessThanOrEqual(5);
     }
-    for (const slug of ["what-a-call-costs", "introducing-the-snapfzz-mcp-server", "errors-your-agent-can-act-on", "every-major-version-of-an-api-is-a-product"]) {
+    for (const slug of ["what-a-call-costs", "introducing-the-fnchain-mcp-server", "errors-your-agent-can-act-on", "every-major-version-of-an-api-is-a-product"]) {
       expect(COVER_COPY[slug]!.chains).toEqual([]);
     }
   });

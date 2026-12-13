@@ -14,23 +14,27 @@ const page = seoPage("/docs/mcp");
 
 const u = MCP_URL;
 const tabs: AgentTab[] = [
-  { name: "Claude Code", cmd: `claude mcp add --transport http snapfzz ${u}`, note: "Then run /mcp to sign in." },
-  { name: "Codex", cmd: `codex mcp add snapfzz --url ${u}\ncodex mcp login snapfzz`, note: "Works in the Codex CLI and IDE extension." },
-  { name: "Gemini CLI", cmd: `gemini mcp add --transport http snapfzz ${u}`, note: "Then run /mcp auth snapfzz." },
-  { name: "opencode", cmd: `opencode mcp add snapfzz --url ${u}`, note: "Sign-in opens on first use." },
-  { name: "Droid", cmd: `droid mcp add snapfzz ${u} --type http\ndroid mcp auth snapfzz`, note: "Factory Droid CLI." },
-  { name: "Amp", cmd: `amp mcp add snapfzz ${u}`, note: "Sign-in opens on first use." },
-  { name: "Cline", cmd: `cline mcp add snapfzz ${u} --transport http`, note: "Then choose Authorize in the MCP panel." },
+  { name: "Claude Code", cmd: `claude mcp add --transport http fnchain ${u}`, note: "Then run /mcp to sign in." },
+  { name: "Codex", cmd: `codex mcp add fnchain --url ${u}\ncodex mcp login fnchain`, note: "Works in the Codex CLI and IDE extension." },
+  { name: "Gemini CLI", cmd: `gemini mcp add --transport http fnchain ${u}`, note: "Then run /mcp auth fnchain." },
+  { name: "opencode", cmd: `opencode mcp add fnchain --url ${u}`, note: "Sign-in opens on first use." },
+  { name: "Droid", cmd: `droid mcp add fnchain ${u} --type http\ndroid mcp auth fnchain`, note: "Factory Droid CLI." },
+  { name: "Amp", cmd: `amp mcp add fnchain ${u}`, note: "Sign-in opens on first use." },
+  { name: "Cline", cmd: `cline mcp add fnchain ${u} --transport http`, note: "Then choose Authorize in the MCP panel." },
 ];
 
+// One-click installs, built from the deployment's MCP URL (ADR-054).
+const enc = encodeURIComponent;
+const cursorConfig = Buffer.from(JSON.stringify({ url: u })).toString("base64");
+const vscodeConfig = enc(`vscode:mcp/install?${enc(JSON.stringify({ name: "fnchain", type: "http", url: u }))}`);
 const oneClick = [
-  { label: "Claude", logo: "claude", note: "Web, desktop and mobile", href: "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Snapfzz&connectorUrl=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp" },
-  { label: "Grok Build", logo: "grok", note: "Formerly Cursor", href: "cursor://anysphere.cursor-deeplink/mcp/install?name=snapfzz&config=eyJ1cmwiOiJodHRwczovL21jcC5zbmFwZnp6LmNvbS9tY3AifQ%3D%3D" },
-  { label: "VS Code", logo: "vscode", note: "GitHub Copilot", href: "https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522snapfzz%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.snapfzz.com%252Fmcp%2522%257D" },
-  { label: "Goose", logo: "goose", note: "Desktop", href: "goose://extension?url=https%3A%2F%2Fmcp.snapfzz.com%2Fmcp&type=streamable_http&id=snapfzz&name=Snapfzz" },
+  { label: "Claude", logo: "claude", note: "Web, desktop and mobile", href: `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=Fnchain&connectorUrl=${enc(u)}` },
+  { label: "Grok Build", logo: "grok", note: "Formerly Cursor", href: `cursor://anysphere.cursor-deeplink/mcp/install?name=fnchain&config=${enc(cursorConfig)}` },
+  { label: "VS Code", logo: "vscode", note: "GitHub Copilot", href: `https://vscode.dev/redirect?url=${vscodeConfig}` },
+  { label: "Goose", logo: "goose", note: "Desktop", href: `goose://extension?url=${enc(u)}&type=streamable_http&id=fnchain&name=Fnchain` },
 ];
 
-const keyCmd = `claude mcp add --transport http snapfzz \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY"`;
+const keyCmd = `claude mcp add --transport http fnchain \\\n  ${MCP_URL} \\\n  -H "Authorization: Bearer $FNCHAIN_API_KEY"`;
 
 export default function McpPage() {
   return (
@@ -76,14 +80,14 @@ export default function McpPage() {
           <CodeBlock code={MCP_URL} />
         </Step>
 
-        <Step n={2} id="sign-in" title="Sign in and set a limit" purpose="The first call opens Snapfzz in your browser. Approve the agent and set a daily credit limit for it. You can change the limit or remove the agent later.">
+        <Step n={2} id="sign-in" title="Sign in and set a limit" purpose="The first call opens Fnchain in your browser. Approve the agent and set a daily credit limit for it. You can change the limit or remove the agent later.">
           <p className="muted">
             Connected agents are listed under <Link href="/app/connections" style={{ textDecoration: "underline" }}>Connections</Link>.
           </p>
         </Step>
 
         <Step n={3} id="check" title="Check the connection" purpose="Ask the agent to list what it can do. A list of chains and topics means the connection works.">
-          <CodeBlock code="List the Snapfzz resources you can use." />
+          <CodeBlock code="List the Fnchain resources you can use." />
         </Step>
       </div>
 

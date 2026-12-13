@@ -7,7 +7,7 @@ import { safeNext } from "@/lib/safe-next";
 /** Redirects go to the configured web origin when there is one: behind a proxy, or in `next dev`
  * bound to another host name, `req.url` is not the address the person's cookie belongs to. */
 function base(req: NextRequest): string {
-  return process.env.SNAPFZZ_WEB_ORIGIN?.replace(/\/$/, "") || req.url;
+  return process.env.FNCHAIN_WEB_ORIGIN?.replace(/\/$/, "") || req.url;
 }
 
 export async function GET(req: NextRequest) {

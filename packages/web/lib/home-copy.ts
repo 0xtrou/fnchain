@@ -1,6 +1,6 @@
 // Numbers and names the landing page quotes. Each one is read from config, the catalog or generated docs,
 // so copy never drifts from the product (ADR-010, ADR-020). Credit amounts stay strings (ADR-029).
-import apisJson from "@snapfzz-api/catalog/apis.json";
+import apisJson from "@fnchain/catalog/apis.json";
 import { catalog, plans, testMode, tierById } from "./config";
 import { errorDocs } from "./errors-docs";
 import { catalogStats } from "./catalog-stats";

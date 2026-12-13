@@ -1,4 +1,4 @@
-// SNAPFZZ_MOCK=1: approval requests from the Snapfzz CLI (ADR-036). Same rules as the auth Worker:
+// FNCHAIN_MOCK=1: approval requests from the Fnchain CLI (ADR-036). Same rules as the auth Worker:
 // only a pending request inside its 10 minutes can be decided; an approval then lasts 10 minutes.
 import { ApiError } from "./errors";
 import type { Approval, Backend } from "./types";
@@ -20,7 +20,7 @@ export function createApprovalsMock(clock: () => Date, authed: (token: string) =
     const created = t0 - s.agoMin * MIN;
     return {
       id: s.id, action: s.action, summary: s.summary, payload: s.payload, stored: s.status,
-      connection: { id: "agt_cli01", name: "Snapfzz CLI" },
+      connection: { id: "agt_cli01", name: "Fnchain CLI" },
       created_at: new Date(created).toISOString(),
       expiresMs: created + TTL,
       expires_at: new Date(created + TTL).toISOString(),

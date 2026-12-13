@@ -16,7 +16,7 @@ export default function McpfsPage() {
       active="/docs/mcpfs"
       toc={[
         { id: "install", label: "1. Install mcpfs" },
-        { id: "mount", label: "2. Mount Snapfzz" },
+        { id: "mount", label: "2. Mount Fnchain" },
         { id: "explore", label: "3. Find and read APIs" },
         { id: "unmount", label: "4. Unmount" },
         { id: "limits", label: "Limits" },

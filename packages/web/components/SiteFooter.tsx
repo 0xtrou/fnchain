@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CookieSettingsLink } from "@/components/AnalyticsProvider";
 import { analyticsSettings } from "@/lib/analytics/settings";
-import { STATUS_URL } from "@/lib/site";
+import { BILLING_ENABLED, GITHUB_URL, STATUS_URL } from "@/lib/site";
 
 export function SiteFooter() {
   return (
@@ -11,29 +11,30 @@ export function SiteFooter() {
           <div className="m-span stack" style={{ gap: 12 }}>
             <span className="logo">
               <span className="mark" aria-hidden="true" />
-              Snapfzz
+              Fnchain
             </span>
             <span className="muted" style={{ fontSize: 14, maxWidth: 240 }}>
-              Blockchain APIs for developers and agents.
+              Open-source functional blockchain APIs you host yourself. MIT licensed.
             </span>
           </div>
           <div className="fcol">
             <b>Product</b>
             <Link href="/catalog">APIs</Link>
             <Link href="/docs">MCP server</Link>
-            <Link href="/pricing">Pricing</Link>
+            {BILLING_ENABLED && <Link href="/pricing">Pricing</Link>}
           </div>
           <div className="fcol">
             <b>Developers</b>
             <Link href="/docs">Docs</Link>
+            <Link href="/docs/self-host">Self-host</Link>
             <Link href="/docs/api">API reference</Link>
             <Link href="/docs/http">HTTP</Link>
           </div>
           <div className="fcol">
-            <b>Company</b>
+            <b>Project</b>
+            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
             <Link href="/blog">Blog</Link>
-            <a href={STATUS_URL} target="_blank" rel="noopener">Status</a>
-            <a href="https://x.com/_solo_engineer" target="_blank" rel="noopener noreferrer">X (@_solo_engineer)</a>
+            {STATUS_URL && <a href={STATUS_URL} target="_blank" rel="noopener">Status</a>}
             <Link href="/signin" prefetch={false}>Sign in</Link>
           </div>
           <div className="fcol">
@@ -45,7 +46,7 @@ export function SiteFooter() {
           </div>
         </div>
         <div className="footer-base">
-          <span>© 2026 Snapfzz</span>
+          <span>© 2026 Fnchain contributors · MIT licence</span>
         </div>
       </div>
     </footer>

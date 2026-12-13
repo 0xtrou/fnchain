@@ -1,8 +1,8 @@
 // Numbers for the pricing post, read from packages/pricing and the catalog when the page renders.
 // Nothing here is typed in by hand, so a change to credits or plans changes the post.
-import apisJson from "@snapfzz-api/catalog/apis.json";
-import tiersJson from "@snapfzz-api/pricing/credit-tiers.json";
-import plansJson from "@snapfzz-api/pricing/plans.json";
+import apisJson from "@fnchain/catalog/apis.json";
+import tiersJson from "@fnchain/pricing/credit-tiers.json";
+import plansJson from "@fnchain/pricing/plans.json";
 import { isLive } from "../catalog-stats";
 
 type Tier = { id: string; label: string; credits: string | number | null; quoted?: boolean };

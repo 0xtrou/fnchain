@@ -21,7 +21,7 @@ export const post: Post = {
   sources: [
     { title: "ethereum.org: recursive-length prefix (RLP)", url: "https://ethereum.org/developers/docs/data-structures-and-encoding/rlp/" },
     { title: "Ethereum yellow paper, appendix B", url: "https://ethereum.github.io/yellowpaper/paper.pdf" },
-    { title: "Snapfzz API reference: evm.codec.rlp-ssz", url: "/docs/api/evm.codec.rlp-ssz" },
+    { title: "Fnchain API reference: evm.codec.rlp-ssz", url: "/docs/api/evm.codec.rlp-ssz" },
   ],
   body: [
     h2("What is RLP?"),

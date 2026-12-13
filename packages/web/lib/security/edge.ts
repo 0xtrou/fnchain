@@ -1,7 +1,7 @@
 // Edge glue of the web guard (ADR-033): the per-isolate ban snapshot read
 // from KV `KEYS` (`security:snapshot`, written by the security Worker), and
 // watch events sent to the security Worker through the `SECURITY` service
-// binding, signed with SECURITY_INGEST_SECRET (the X-Snapfzz-Internal scheme;
+// binding, signed with SECURITY_INGEST_SECRET (the X-Fnchain-Internal scheme;
 // that secret lets the web report events and nothing else).
 //
 // Stale-while-revalidate like packages/security/core/src/snapshot.rs: a fresh
@@ -17,7 +17,7 @@ export const SNAPSHOT_TTL_MS = 60_000;
 export const SNAPSHOT_COLD_DEADLINE_MS = 300;
 export const SNAPSHOT_RETRY_MS = 5_000;
 export const EVENTS_PATH = "/internal/security/events";
-export const SIGNATURE_HEADER = "X-Snapfzz-Internal";
+export const SIGNATURE_HEADER = "X-Fnchain-Internal";
 
 export interface Snapshot {
   ensure(waitUntil?: (p: Promise<unknown>) => void): Promise<Lookup>;
@@ -63,7 +63,7 @@ export const createSnapshot = (load: () => Promise<string | null>, clock: () => 
 
 const hex = (b: ArrayBuffer): string => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
 
-/** `<ms>.<hex HMAC-SHA256(secret, "ms\nPOST\npath\n\nhex(sha256(body))")>`, as snapfzz_shared_core::internal::sign. */
+/** `<ms>.<hex HMAC-SHA256(secret, "ms\nPOST\npath\n\nhex(sha256(body))")>`, as fnchain_shared_core::internal::sign. */
 export const signInternal = async (secret: string, nowMs: number, method: string, path: string, query: string, body: string): Promise<string> => {
   const bodyHash = hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)));
   const message = `${nowMs}\n${method.toUpperCase()}\n${path}\n${query}\n${bodyHash}`;

@@ -7,7 +7,7 @@ import { MARKDOWN_FILES } from "../lib/agent-docs";
 const src = path.join(import.meta.dir, "../../design-system/brand");
 const dest = path.join(import.meta.dir, "../public/brand");
 mkdirSync(dest, { recursive: true });
-for (const file of ["snapfzz-api.svg", "snapfzz-api-32.png", "snapfzz-api-180.png", "snapfzz-api-192.png", "snapfzz-api-512.png"]) {
+for (const file of ["fnchain.svg", "fnchain-32.png", "fnchain-180.png", "fnchain-192.png", "fnchain-512.png"]) {
   cpSync(path.join(src, file), path.join(dest, file));
 }
 // Official sign-in and app marks (see providers/README.md for sources).

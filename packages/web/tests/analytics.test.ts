@@ -14,14 +14,14 @@ const ev = (event: string, url: string, extra: Record<string, unknown> = {}): Ca
 
 describe("URL sanitiser", () => {
   test("drops token-bearing query params everywhere and keeps campaign params", () => {
-    const u = sanitizeUrl("https://snapfzz.com/pricing?token=abc&key=sk_live_1&code=xyz&next=%2Fapp&state=s&utm_source=x&ref=hn#plans");
-    expect(u).toBe("https://snapfzz.com/pricing?utm_source=x&ref=hn#plans");
+    const u = sanitizeUrl("https://fn.localhost/pricing?token=abc&key=sk_live_1&code=xyz&next=%2Fapp&state=s&utm_source=x&ref=hn#plans");
+    expect(u).toBe("https://fn.localhost/pricing?utm_source=x&ref=hn#plans");
   });
   test("strips query and hash on sensitive routes", () => {
-    expect(sanitizeUrl("https://platform.snapfzz.com/auth/callback?token=magic123&next=/app")).toBe("https://platform.snapfzz.com/auth/callback");
-    expect(sanitizeUrl("https://platform.snapfzz.com/signin?next=%2Fapp%2Fkeys&utm_source=x#x")).toBe("https://platform.snapfzz.com/signin");
-    expect(sanitizeUrl("https://platform.snapfzz.com/device?user_code=ABCD-EFGH")).toBe("https://platform.snapfzz.com/device");
-    expect(sanitizeUrl("https://platform.snapfzz.com/oauth/authorize?client_id=c&code_challenge=x&state=y")).toBe("https://platform.snapfzz.com/oauth/authorize");
+    expect(sanitizeUrl("https://app.fn.localhost/auth/callback?token=magic123&next=/app")).toBe("https://app.fn.localhost/auth/callback");
+    expect(sanitizeUrl("https://app.fn.localhost/signin?next=%2Fapp%2Fkeys&utm_source=x#x")).toBe("https://app.fn.localhost/signin");
+    expect(sanitizeUrl("https://app.fn.localhost/device?user_code=ABCD-EFGH")).toBe("https://app.fn.localhost/device");
+    expect(sanitizeUrl("https://app.fn.localhost/oauth/authorize?client_id=c&code_challenge=x&state=y")).toBe("https://app.fn.localhost/oauth/authorize");
   });
   test("replaces tokens, ids, addresses and hashes in paths", () => {
     expect(sanitizePath("/pay/pl_8f7a6b5c4d3e2f1a")).toBe("/pay/[token]");
@@ -44,33 +44,33 @@ describe("URL sanitiser", () => {
 
 describe("before_send", () => {
   test("declined sends nothing at all", () => {
-    expect(sanitizeEvent(ev("$pageview", "https://snapfzz.com/"), "declined")).toBeNull();
-    expect(sanitizeEvent(ev("sign_in", "https://snapfzz.com/app"), "declined")).toBeNull();
+    expect(sanitizeEvent(ev("$pageview", "https://fn.localhost/"), "declined")).toBeNull();
+    expect(sanitizeEvent(ev("sign_in", "https://fn.localhost/app"), "declined")).toBeNull();
   });
   test("sensitive routes keep a bare pageview only", () => {
-    const pv = sanitizeEvent(ev("$pageview", "https://platform.snapfzz.com/auth/callback?token=t"), "accepted");
-    expect(pv?.properties.$current_url).toBe("https://platform.snapfzz.com/auth/callback");
+    const pv = sanitizeEvent(ev("$pageview", "https://app.fn.localhost/auth/callback?token=t"), "accepted");
+    expect(pv?.properties.$current_url).toBe("https://app.fn.localhost/auth/callback");
     for (const name of ["$autocapture", "$snapshot", "sign_in", "$identify"]) {
-      expect(sanitizeEvent(ev(name, "https://platform.snapfzz.com/signin?next=/app"), "accepted")).toBeNull();
-      expect(sanitizeEvent(ev(name, "https://platform.snapfzz.com/device"), "accepted")).toBeNull();
-      expect(sanitizeEvent(ev(name, "https://platform.snapfzz.com/app/approvals/apr_1"), "accepted")).toBeNull();
+      expect(sanitizeEvent(ev(name, "https://app.fn.localhost/signin?next=/app"), "accepted")).toBeNull();
+      expect(sanitizeEvent(ev(name, "https://app.fn.localhost/device"), "accepted")).toBeNull();
+      expect(sanitizeEvent(ev(name, "https://app.fn.localhost/app/approvals/apr_1"), "accepted")).toBeNull();
     }
   });
   test("app routes send no autocapture or replay, even after consent", () => {
-    expect(sanitizeEvent(ev("$autocapture", "https://platform.snapfzz.com/app/keys", { $el_text: "sk_live_x" }), "accepted")).toBeNull();
-    expect(sanitizeEvent(ev("$snapshot", "https://platform.snapfzz.com/app"), "accepted")).toBeNull();
-    expect(sanitizeEvent(ev("api_key_created", "https://platform.snapfzz.com/app/keys", { mode: "live" }), "accepted")?.properties.mode).toBe("live");
+    expect(sanitizeEvent(ev("$autocapture", "https://app.fn.localhost/app/keys", { $el_text: "sk_live_x" }), "accepted")).toBeNull();
+    expect(sanitizeEvent(ev("$snapshot", "https://app.fn.localhost/app"), "accepted")).toBeNull();
+    expect(sanitizeEvent(ev("api_key_created", "https://app.fn.localhost/app/keys", { mode: "live" }), "accepted")?.properties.mode).toBe("live");
   });
   test("before a choice: pageviews and product events, no autocapture, no identify", () => {
-    expect(sanitizeEvent(ev("$pageview", "https://snapfzz.com/"), "unset")).not.toBeNull();
-    expect(sanitizeEvent(ev("install_prompt_copied", "https://snapfzz.com/"), "unset")).not.toBeNull();
-    expect(sanitizeEvent(ev("$autocapture", "https://snapfzz.com/"), "unset")).toBeNull();
-    expect(sanitizeEvent(ev("$identify", "https://snapfzz.com/app"), "unset")).toBeNull();
+    expect(sanitizeEvent(ev("$pageview", "https://fn.localhost/"), "unset")).not.toBeNull();
+    expect(sanitizeEvent(ev("install_prompt_copied", "https://fn.localhost/"), "unset")).not.toBeNull();
+    expect(sanitizeEvent(ev("$autocapture", "https://fn.localhost/"), "unset")).toBeNull();
+    expect(sanitizeEvent(ev("$identify", "https://fn.localhost/app"), "unset")).toBeNull();
   });
   test("unknown events and undeclared properties are dropped; emails are redacted", () => {
-    expect(sanitizeEvent(ev("api_called", "https://snapfzz.com/"), "accepted")).toBeNull();
-    expect(sanitizeEvent(ev("$exception", "https://snapfzz.com/"), "accepted")).toBeNull();
-    const out = sanitizeEvent(ev("jackpot_spin", "https://snapfzz.com/jackpot", { prize_tier: "rare", email: "a@b.co", address: "0xabc", $title: "Hi a@b.co" }), "unset");
+    expect(sanitizeEvent(ev("api_called", "https://fn.localhost/"), "accepted")).toBeNull();
+    expect(sanitizeEvent(ev("$exception", "https://fn.localhost/"), "accepted")).toBeNull();
+    const out = sanitizeEvent(ev("jackpot_spin", "https://fn.localhost/jackpot", { prize_tier: "rare", email: "a@b.co", address: "0xabc", $title: "Hi a@b.co" }), "unset");
     expect(out?.properties.prize_tier).toBe("rare");
     expect(out?.properties.email).toBeUndefined();
     expect(out?.properties.address).toBeUndefined();
@@ -78,14 +78,14 @@ describe("before_send", () => {
     expect(out?.properties.$geoip_disable).toBe(true);
   });
   test("person properties and referrers are cleaned too", () => {
-    const e = { ...ev("$pageview", "https://snapfzz.com/"), $set_once: { $initial_current_url: "https://platform.snapfzz.com/auth/callback?token=t", $initial_referrer: "https://x.com/?token=1" } };
-    const out = sanitizeEvent({ ...e, properties: { ...e.properties, $referrer: "https://platform.snapfzz.com/signin?next=/app/keys" } }, "accepted");
-    expect(out?.properties.$referrer).toBe("https://platform.snapfzz.com/signin");
-    expect(out?.$set_once?.$initial_current_url).toBe("https://platform.snapfzz.com/auth/callback");
+    const e = { ...ev("$pageview", "https://fn.localhost/"), $set_once: { $initial_current_url: "https://app.fn.localhost/auth/callback?token=t", $initial_referrer: "https://x.com/?token=1" } };
+    const out = sanitizeEvent({ ...e, properties: { ...e.properties, $referrer: "https://app.fn.localhost/signin?next=/app/keys" } }, "accepted");
+    expect(out?.properties.$referrer).toBe("https://app.fn.localhost/signin");
+    expect(out?.$set_once?.$initial_current_url).toBe("https://app.fn.localhost/auth/callback");
     expect(out?.$set_once?.$initial_referrer).toBe("https://x.com/");
   });
   test("autocapture on a playground page keeps no text", () => {
-    const out = sanitizeEvent(ev("$autocapture", "https://snapfzz.com/docs/api/evm.tx.decode", { $el_text: "0xdeadbeef", $elements_chain: 'pre:text="0xdead"' }), "accepted");
+    const out = sanitizeEvent(ev("$autocapture", "https://fn.localhost/docs/api/evm.tx.decode", { $el_text: "0xdeadbeef", $elements_chain: 'pre:text="0xdead"' }), "accepted");
     expect(out?.properties.$el_text).toBeUndefined();
     expect(String(out?.properties.$elements_chain)).not.toContain("0xdead");
   });
@@ -135,14 +135,15 @@ describe("routes", () => {
 
 describe("consent", () => {
   test("stored choice, privacy signals and the shared cookie", () => {
-    expect(parseConsent("a=1; snapfzz_consent=accepted")).toBe("accepted");
-    expect(parseConsent("snapfzz_consent=maybe")).toBe("unset");
+    expect(parseConsent("a=1; fnchain_consent=accepted")).toBe("accepted");
+    expect(parseConsent("fnchain_consent=maybe")).toBe("unset");
     expect(privacySignal({ doNotTrack: "1" })).toBe(true);
     expect(privacySignal({ globalPrivacyControl: true })).toBe(true);
     expect(privacySignal({ doNotTrack: null })).toBe(false);
     expect(effectiveConsent("unset", true)).toBe("declined");
     expect(effectiveConsent("accepted", true)).toBe("accepted");
-    expect(consentCookie("accepted", "platform.snapfzz.com", true)).toContain("Domain=snapfzz.com");
+    expect(consentCookie("accepted", "app.fn.localhost", true, { site: "fn.localhost", platform: "app.fn.localhost" })).toContain("Domain=fn.localhost");
+    expect(consentCookie("accepted", "other.localhost", true, { site: "fn.localhost", platform: "app.fn.localhost" })).not.toContain("Domain");
     expect(consentCookie("declined", "localhost", false)).not.toContain("Domain");
   });
 });
@@ -177,8 +178,8 @@ describe("reverse proxy", () => {
     expect(posthogHost("http://evil.test")).toBe("https://us.i.posthog.com");
     expect(assetsHost("https://us.i.posthog.com")).toBe("https://us-assets.i.posthog.com");
     expect(uiHost("https://eu.i.posthog.com")).toBe("https://eu.posthog.com");
-    expect(upstreamUrl(new URL("https://snapfzz.com/ingest/e/?compression=gzip-js"), "https://us.i.posthog.com")).toBe("https://us.i.posthog.com/e/?compression=gzip-js");
-    expect(upstreamUrl(new URL("https://snapfzz.com/ingest/static/recorder.js?v=1"), "https://us.i.posthog.com")).toBe("https://us-assets.i.posthog.com/static/recorder.js?v=1");
+    expect(upstreamUrl(new URL("https://fn.localhost/ingest/e/?compression=gzip-js"), "https://us.i.posthog.com")).toBe("https://us.i.posthog.com/e/?compression=gzip-js");
+    expect(upstreamUrl(new URL("https://fn.localhost/ingest/static/recorder.js?v=1"), "https://us.i.posthog.com")).toBe("https://us-assets.i.posthog.com/static/recorder.js?v=1");
   });
   test("forwards the body but never cookies, auth or the visitor IP", async () => {
     let seen: { url: string; headers: Headers; body: string } | null = null;
@@ -186,10 +187,10 @@ describe("reverse proxy", () => {
       seen = { url, headers: new Headers(init.headers), body: new TextDecoder().decode(init.body as ArrayBuffer) };
       return new Response("{}", { status: 200, headers: { "content-type": "application/json", "set-cookie": "x=1" } });
     }) as unknown as typeof fetch;
-    const req = new Request("https://platform.snapfzz.com/ingest/e/", {
+    const req = new Request("https://app.fn.localhost/ingest/e/", {
       method: "POST",
       body: "data",
-      headers: { cookie: "snapfzz_session=secret", authorization: "Bearer x", "cf-connecting-ip": "203.0.113.9", "content-type": "text/plain" },
+      headers: { cookie: "fnchain_session=secret", authorization: "Bearer x", "cf-connecting-ip": "203.0.113.9", "content-type": "text/plain" },
     });
     const res = await forwardIngest(req, "https://us.i.posthog.com", fake);
     expect(res.status).toBe(200);
@@ -204,7 +205,7 @@ describe("reverse proxy", () => {
     expect(s.headers.get("content-type")).toBe("text/plain");
   });
   test("refuses other methods", async () => {
-    const res = await forwardIngest(new Request("https://snapfzz.com/ingest/e/", { method: "DELETE" }), "https://us.i.posthog.com");
+    const res = await forwardIngest(new Request("https://fn.localhost/ingest/e/", { method: "DELETE" }), "https://us.i.posthog.com");
     expect(res.status).toBe(405);
   });
 });

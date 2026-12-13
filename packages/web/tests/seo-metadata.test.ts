@@ -9,7 +9,7 @@ import { errorDocs } from "../lib/errors-docs";
 import { PAGE_UPDATED, PLATFORM_PATHS } from "../lib/seo/dates";
 import { MAX_DESCRIPTION, MAX_TITLE, MIN_DESCRIPTION, TITLE_SUFFIX, privateMetadata } from "../lib/seo/metadata";
 import { apiDescription, chainDescription, errorDescription, metaFor, seoPage, seoPages } from "../lib/seo/pages";
-import { PLATFORM_URL, SITE_URL, TWITTER_SITE } from "../lib/site";
+import { PLATFORM_URL, SITE_URL } from "../lib/site";
 
 // The same list the blog test uses, plus the markers the release gate rejects.
 const BANNED = [/crypto/i, /mining/i, /airdrop/i, /\bunlock/i, /seamless/i, /supercharge/i, /revolution/i, /in today/i, /placeholder/i, /\bTO[D]O\b/, /\bFIX[M]E\b/, /coming soon/i, /for\s+now/i, /x402/i, /—/, /!/, /game.?chang/i, /next.?gen/i];
@@ -39,9 +39,9 @@ describe("fixed pages", () => {
     expect(new Set(pages.map((p) => p.description)).size).toBe(pages.length);
   });
 
-  test("every page has a short summary that names Snapfzz and follows the copy rules", () => {
+  test("every page has a short summary that names Fnchain and follows the copy rules", () => {
     for (const p of pages) {
-      expect(p.summary).toContain("Snapfzz");
+      expect(p.summary).toContain("Fnchain");
       expect(p.summary.length).toBeLessThanOrEqual(330);
       clean(p.summary);
       clean(p.description);
@@ -56,10 +56,10 @@ describe("fixed pages", () => {
       expect(m.alternates?.canonical).toBe(url);
       expect(m.robots).toBeUndefined();
       const og = m.openGraph as { type: string; url: string; siteName: string; locale: string; title: string; description: string };
-      expect({ type: og.type, url: og.url, siteName: og.siteName, locale: og.locale }).toEqual({ type: "website", url, siteName: "Snapfzz", locale: "en_US" });
+      expect({ type: og.type, url: og.url, siteName: og.siteName, locale: og.locale }).toEqual({ type: "website", url, siteName: "Fnchain", locale: "en_US" });
       expect(og.description).toBe(p.description);
-      const tw = m.twitter as { card: string; site: string; title: string };
-      expect({ card: tw.card, site: tw.site }).toEqual({ card: "summary_large_image", site: TWITTER_SITE });
+      const tw = m.twitter as { card: string; site?: string; title: string };
+      expect({ card: tw.card, site: tw.site }).toEqual({ card: "summary_large_image", site: undefined });
       expect(tw.title).toBe(og.title);
     }
   });

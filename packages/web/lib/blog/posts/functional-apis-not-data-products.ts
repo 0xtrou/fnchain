@@ -5,16 +5,16 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "functional-apis-not-data-products",
   title: "Functional APIs, not data products",
-  description: "Snapfzz sells functions: an input goes in, an output comes out. Here is what that rules out, what it allows, and why we chose it. No private keys, ever.",
+  description: "Fnchain sells functions: an input goes in, an output comes out. Here is what that rules out, what it allows, and why we chose it. No private keys, ever.",
   summary:
-    "Every Snapfzz API is a stateless function with a clear input and output. We do not sell labels, risk scores or detection verdicts. That keeps every API testable with fixed vectors and makes its price depend on compute, not on a dataset.",
+    "Every Fnchain API is a stateless function with a clear input and output. We do not sell labels, risk scores or detection verdicts. That keeps every API testable with fixed vectors and makes its price depend on compute, not on a dataset.",
   date: "2026-11-17",
   category: "Product",
   tags: ["product", "functional APIs", "design"],
   related: ["how-we-test-every-api-with-golden-vectors", "why-every-api-returns-unsigned-transactions"],
   sources: [
-    { title: "Snapfzz API catalog", url: "/catalog" },
-    { title: "Snapfzz API reference", url: "/docs/api" },
+    { title: "Fnchain API catalog", url: "/catalog" },
+    { title: "Fnchain API reference", url: "/docs/api" },
     { title: "Solidity ABI specification", url: "https://docs.soliditylang.org/en/latest/abi-spec.html" },
   ],
   body: () => {
@@ -23,7 +23,7 @@ export const post: Post = {
       h2("What is a functional API?"),
       p("A functional API takes an input and returns an output. Nothing else changes. Send the same bytes to `evm.calldata.encode` twice and you get the same calldata twice, because the function is the [Solidity ABI encoding](https://docs.soliditylang.org/en/latest/abi-spec.html) and nothing more."),
       p("The shape is the same as converting a PDF to an image: you know what goes in, you know what comes out, and the work scales with compute and logic. That is the whole product idea."),
-      h2("What does Snapfzz not sell?"),
+      h2("What does Fnchain not sell?"),
       p("Early plans for the catalog included products that look useful: flagging poisoned addresses, labelling wallets, scoring tokens for risk, listing known drainers. We dropped all of them. They depend on years of collected labels and constant curation, and their output is an opinion, not a function of the input."),
       ul(
         "No detection or labelling: no address labels, clusters or drainer lists.",

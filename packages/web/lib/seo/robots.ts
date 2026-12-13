@@ -1,9 +1,9 @@
-// robots.txt and the sitemap differ by host (DEC-037): snapfzz.com is the public site and platform.snapfzz.com
+// robots.txt and the sitemap differ by host (DEC-037): the site host is the public site and the console host
 // is the signed-in product, where only /jackpot is public. The site's files are static metadata routes
 // (app/robots.ts, app/sitemap.ts); the platform host gets its own through the middleware (app/platform-files).
 // Pure functions, so tests cover both hosts.
 import type { MetadataRoute } from "next";
-import { PLATFORM_URL, SITE_URL } from "../site";
+import { BILLING_ENABLED, PLATFORM_URL, SITE_URL } from "../site";
 import { PAGE_UPDATED, PLATFORM_PATHS } from "./dates";
 
 /** Search engines and AI answer engines read the same pages: every public page, nothing signed-in. */
@@ -43,7 +43,8 @@ export function robotsFor(kind: "site" | "platform"): MetadataRoute.Robots {
 
 /** The public pages of the platform host. */
 export function platformSitemap(): MetadataRoute.Sitemap {
-  return PLATFORM_PATHS.map((path) => ({
+  // The platform host's only public page is /jackpot, which answers 404 while billing is off (ADR-054).
+  return (BILLING_ENABLED ? PLATFORM_PATHS : []).map((path) => ({
     url: `${PLATFORM_URL}${path}`,
     lastModified: PAGE_UPDATED[path],
     changeFrequency: "daily" as const,

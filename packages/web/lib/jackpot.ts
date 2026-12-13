@@ -32,7 +32,7 @@ export function ago(iso: string, now: number): string {
 export const potLabel = (pots: { id: string; name: string }[], id: string): string => pots.find((p) => p.id === id)?.name ?? id;
 
 /** The agents' one-liner shown on the page. */
-export const AGENT_COMMAND = "npm i -g @snapfzz/cli && snapfzz auth login && snapfzz jackpot spin";
+export const AGENT_COMMAND = "npm i -g @fnchain/cli && fnchain auth login && fnchain jackpot spin";
 
 /** The fan's order: smaller prizes on the left and right, the biggest in the centre. */
 export function fanOrder<T extends { credits: number }>(prizes: T[]): T[] {

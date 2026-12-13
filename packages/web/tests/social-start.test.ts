@@ -19,7 +19,7 @@ describe("social sign-in start", () => {
     expect(to.searchParams.get("turnstile")).toBe("tok123");
     expect(to.searchParams.get("next")).toBe("/app/keys");
     expect(to.searchParams.get("browser")).toMatch(/^[0-9a-f]{64}$/);
-    expect(res.headers.get("set-cookie")).toContain("snapfzz_link_browser=");
+    expect(res.headers.get("set-cookie")).toContain("fnchain_link_browser=");
   });
 
   test("a form without a token still goes to the Worker, which refuses it", async () => {
@@ -33,7 +33,7 @@ describe("social sign-in start", () => {
   });
 
   test("a form posted from another site is refused", async () => {
-    const res = await POST(post({ "cf-turnstile-response": "t" }, { origin: "https://evil.example" }), ctx("google"));
+    const res = await POST(post({ "cf-turnstile-response": "t" }, { origin: "https://evil.invalid" }), ctx("google"));
     expect(res.status).toBe(403);
   });
 
@@ -65,7 +65,7 @@ describe("social sign-in start", () => {
   });
 
   test("a next path outside the site is replaced", async () => {
-    const res = await POST(post({ next: "//evil.example", "cf-turnstile-response": "t" }), ctx("google"));
+    const res = await POST(post({ next: "//evil.invalid", "cf-turnstile-response": "t" }), ctx("google"));
     expect(new URL(res.headers.get("location") ?? "").searchParams.get("next")).toBe("/app");
   });
 });
