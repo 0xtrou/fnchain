@@ -76,7 +76,7 @@ The cron is the single task registry in `packages/billing/core/src/tasks.rs` (DE
 | `feedback` | forever | none, low volume | documented |
 | AccountDO `usage_hour` | 48 h after flush (existing); `grant_ref` grows one row per grant | none for `grant_ref`, which is tiny | documented |
 
-Production: the `*/15 * * * *` trigger on `snapfzz-billing-billing` is live (checked through the Cloudflare API on 2026-12-05, after `gumpbox-console` freed its slots, DEC-035). The daily cleanups run once the Worker with these tasks is deployed.
+Production: the `*/15 * * * *` trigger on `fnchain-billing-billing` is live (checked through the Cloudflare API on 2026-12-05, after `gumpbox-console` freed its slots, DEC-035). The daily cleanups run once the Worker with these tasks is deployed.
 
 ## 4. Hot path of one API call
 
@@ -120,7 +120,7 @@ Severity: High = wrong result or outage risk; Medium = cost or latency that grow
 | F-P9 | Low | `run_periods` handles up to 200 subscriptions, at about 8 queries each: over the Free 50-query limit when many are due. | recommended: batch of 5 on Free, or a `lapsed_at` column so finished rows leave the index |
 | F-P10 | Low | Each queue batch is one D1 batch of up to about 300 statements. Multi-row `INSERT ... VALUES` (8 rows per statement stays under 100 bound parameters) would cut it about 8 times. | recommended |
 | F-P11 | Low | `odoo::flush` sends up to 20 events one after another, after every billing request when Odoo is configured, with no timeout on `edge::https`. | recommended: send only when this request queued an event; add a fetch timeout |
-| F-P12 | Low | `engine()` is rebuilt on each request in `snapfzz-evm-chain`. It is string checks and boxes, tens of microseconds; schemas are lazy. The AccountDO parses the whole catalog once per DO isolate to look up a tier. | recommended: cache in a `thread_local`; look the tier up from a small map |
+| F-P12 | Low | `engine()` is rebuilt on each request in `fnchain-evm-chain`. It is string checks and boxes, tens of microseconds; schemas are lazy. The AccountDO parses the whole catalog once per DO isolate to look up a tier. | recommended: cache in a `thread_local`; look the tier up from a small map |
 | F-P13 | Low | `connections.rs` used `LIKE 'agt\_%' ESCAPE` without `mode`, which cannot use an index range. | fixed: `mode = 'live'` and a key range |
 | F-P14 | Low | The delete of expired `social_state` and `passkey_challenge` rows at each sign-in start was unbounded. | fixed: 100 rows per call |
 
@@ -128,12 +128,12 @@ Severity: High = wrong result or outage risk; Medium = cost or latency that grow
 
 | ID | Severity | Finding | Status |
 |---|---|---|---|
-| F-A1 | High | AccountDO is exported by the billing Worker (`script_name = snapfzz-billing-billing`), so a bad billing deploy or a billing outage takes down every API call (reserve fails). Webhooks, checkout, Odoo and cron share the Worker with the lease. | accepted, ADR-028 |
+| F-A1 | High | AccountDO is exported by the billing Worker (`script_name = fnchain-billing-billing`), so a bad billing deploy or a billing outage takes down every API call (reserve fails). Webhooks, checkout, Odoo and cron share the Worker with the lease. | accepted, ADR-028 |
 | F-A2 | — | Withdrawn: the billing cron is registered in production (DEC-035). MEM-018 records the earlier state. | resolved |
 | F-A3 | Medium | The usage queue consumer has `max_retries = 5` and no dead letter queue. A batch that fails five times is dropped, and those calls are never counted. The raw events are in R2 only if `archive` ran before the failure (it runs first, so usually yes). | recommended: add `dead_letter_queue` and a replay path from R2 |
 | F-A4 | Medium | Polar webhook handling checks `seen_event`, processes, then `record_event`. Two concurrent deliveries of one id both process. The effects are idempotent (ledger `ref`, `once` guards, `INSERT OR IGNORE`), so the result is right, but the guard is not atomic. | recommended (billing webhooks are being edited by another agent): claim the id first with `INSERT OR IGNORE` and release it on failure |
 | F-A5 | Medium | Outbound `edge::https` (nodes, Polar, Resend, JWKS, Odoo) has no timeout. The gateway caps a domain Worker call at 30 s (`UPSTREAM_TIMEOUT_MS`), and a failed call releases its reservation, but other callers can hang. | recommended: timeout inside `edge::https` |
-| F-A6 | Medium | One D1 database (`snapfzz-core`) serves every domain; D1 runs one query at a time per database. The indexer's large batches and key lookups share that queue. Free also caps the database at 500 MB (Paid 10 GB). | recommended: watch `usage_call` size (7 days of rows); split usage into its own database when write volume grows. ADR-016 accepts the single database for now. |
+| F-A6 | Medium | One D1 database (`fnchain-core`) serves every domain; D1 runs one query at a time per database. The indexer's large batches and key lookups share that queue. Free also caps the database at 500 MB (Paid 10 GB). | recommended: watch `usage_call` size (7 days of rows); split usage into its own database when write volume grows. ADR-016 accepts the single database for now. |
 | F-A7 | Low | Domain boundaries: no domain writes another's tables. Two cross-domain reads: billing reads `api_key` (`store.rs`, dashboard state) and identity reads `usage_minute` (`connections.rs`, daily limit). Both are SELECTs; neither blocks a deploy. | documented; replace with an internal call if a table moves |
 | F-A8 | Low | ADR-027: every API is built with `Api::builder` and served through `serve`; only `evm` has a domain Worker so far. No hand-written dispatch found. ADR-020: no new error code was needed, the new route uses `INTERNAL_ONLY`. | checked |
 | F-A9 | Low | Resilience if a Worker is down: auth down, cached keys work for up to 5 minutes, then calls fail; D1 down, calls with a cached key and a lease still work and credit flush retries by alarm; queue down, events are logged as `event_lost` and the call is under-charged (FR-CR-2); a domain Worker down, the call fails and costs nothing; indexer down, the queue keeps messages 14 days. | documented |

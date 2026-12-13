@@ -10,15 +10,15 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 
 | Worker | Env var in `packages/web` | Local dev | Production |
 |---|---|---|---|
-| `snapfzz-identity-auth` | `SNAPFZZ_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
-| `snapfzz-billing-billing` | `SNAPFZZ_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
-| `snapfzz-usage-read` | `SNAPFZZ_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
-| `snapfzz-gateway-gateway` (public API) | `SNAPFZZ_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
+| `fnchain-identity-auth` | `FNCHAIN_AUTH_ORIGIN` | `http://127.0.0.1:8788` | `https://auth.<domain>` |
+| `fnchain-billing-billing` | `FNCHAIN_BILLING_ORIGIN` | `http://127.0.0.1:8789` | `https://billing.<domain>` |
+| `fnchain-usage-read` | `FNCHAIN_READ_ORIGIN` | `http://127.0.0.1:8790` | `https://app.<domain>/api` |
+| `fnchain-gateway-gateway` (public API) | `FNCHAIN_API_ORIGIN` | `http://127.0.0.1:8787` | `https://api.<domain>` |
 
 - The web app calls these from **server code only** (route handlers, server actions, server components).
 - Signed-in calls send `Authorization: Bearer <session_token>`.
-- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `snapfzz_session`. The browser never sees the token in JavaScript.
-- `SNAPFZZ_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
+- The web app stores the session token in an HTTP-only, `Secure`, `SameSite=Lax` cookie named `fnchain_session`. The browser never sees the token in JavaScript.
+- `FNCHAIN_MOCK=1` makes the web app answer from typed fixtures instead of calling the Workers, so every screen works before the backend is running.
 
 ## 2. Conventions
 
@@ -45,7 +45,7 @@ The web app is for people to **watch and pay** (ADR-012). Every screen in the da
 | `PATCH /v1/me` | `{ "name": "Linh" }` or `{ "name": null }` | `200 { "account": Account }`. Added for the account page (`/app/account`). Name is at most 80 characters. |
 | `GET /v1/me` | — | `200 { "account": Account }` |
 | `GET /v1/keys` | — | `200 { "keys": [ApiKey] }` (newest first, revoked included) |
-| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "snapfzz_live_…" }`. `secret` is shown once. |
+| `POST /v1/keys` | `{ "name": "Prod bot", "mode": "live" \| "test" }` | `201 { "key": ApiKey, "secret": "fnchain_live_…" }`. `secret` is shown once. |
 | `POST /v1/keys/{id}/roll` | — | `200 { "key": ApiKey, "secret": "…" }`. The old key stops working at once. |
 | `DELETE /v1/keys/{id}` | — | `200 { "key": ApiKey }` (with `revoked_at` set) |
 
@@ -74,7 +74,7 @@ Sign-in with a discoverable passkey (no email needed), and passkey management fo
 |---|---|---|
 | `POST /v1/auth/passkey/options` | `{}` | `200 { "challenge", "rp_id", "timeout_ms": 60000, "user_verification": "preferred" }`. No `allowCredentials`: the browser picks a discoverable credential. |
 | `POST /v1/auth/passkey/verify` | `{ "id", "raw_id", "type": "public-key", "response": { "client_data_json", "authenticator_data", "signature", "user_handle" } }` | `200` the same as `POST /v1/auth/verify` (`new_account` is always `false`). `401 identity.passkey_invalid` for every failed check, so clients learn nothing about which one. |
-| `POST /v1/passkeys/options` | `{}` (session) | `200 { "challenge", "rp_id", "rp_name": "Snapfzz", "timeout_ms", "user_verification", "user": { "id", "name", "display_name" }, "exclude_credentials": ["<credential id>"] }` |
+| `POST /v1/passkeys/options` | `{}` (session) | `200 { "challenge", "rp_id", "rp_name": "Fnchain", "timeout_ms", "user_verification", "user": { "id", "name", "display_name" }, "exclude_credentials": ["<credential id>"] }` |
 | `POST /v1/passkeys` | `{ "name"?, "id", "raw_id", "type": "public-key", "response": { "client_data_json", "attestation_object", "transports"? } }` (session) | `201 { "passkey": Passkey }`. `400 identity.passkey_registration_invalid`, `409 identity.passkey_already_registered`, `409 identity.too_many_passkeys` (20 per account). `name` defaults to `Passkey`, at most 60 characters. |
 | `GET /v1/passkeys` | — (session) | `200 { "passkeys": [Passkey] }` (newest first) |
 | `DELETE /v1/passkeys/{id}` | — (session) | `200 { "deleted": true }`, or `404 identity.passkey_not_found` |
@@ -104,7 +104,7 @@ type Connection = { id: string; client_id: string; client_name: string; scopes: 
   daily_limit_usd_cents: number | null; spent_today_usd_cents: number;
   created_at: string; last_used_at: string | null; revoked_at: string | null };
 ```
-Scopes: `apis` (search and call APIs), `usage` (read usage and balance), `pay_links` (create payment links), `console` (manage the account from the Snapfzz CLI; only the built-in client `snapfzz-cli` may ask for it, ADR-036). The daily limit is checked by the gateway before each call and returns `insufficient_credits`-class errors with a `pay_url` when reached (DEC-013).
+Scopes: `apis` (search and call APIs), `usage` (read usage and balance), `pay_links` (create payment links), `console` (manage the account from the Fnchain CLI; only the built-in client `fnchain-cli` may ask for it, ADR-036). The daily limit is checked by the gateway before each call and returns `insufficient_credits`-class errors with a `pay_url` when reached (DEC-013).
 
 The magic link points to the web app: `{WEB_ORIGIN}/auth/callback?token=…&next=/app`. That page calls `POST /v1/auth/verify`, sets the cookie and redirects to `next`.
 
@@ -114,10 +114,10 @@ type ApiKey = { id: string; name: string; prefix: string; mode: "live" | "test";
   created_at: string; last_used_at: string | null; revoked_at: string | null };
 ```
 
-### 3.2 The Snapfzz CLI and approvals (ADR-036)
-The CLI signs in through the OAuth flow above as the built-in client `snapfzz-cli` (redirect `http://127.0.0.1:<any port>/callback`, PKCE) with scopes `apis usage console`. Consent stays on the website. With the `console` scope its access token (`snapfzzo_…`) is accepted wherever a session is, with two limits:
+### 3.2 The Fnchain CLI and approvals (ADR-036)
+The CLI signs in through the OAuth flow above as the built-in client `fnchain-cli` (redirect `http://127.0.0.1:<any port>/callback`, PKCE) with scopes `apis usage console`. Consent stays on the website. With the `console` scope its access token (`fnchaino_…`) is accepted wherever a session is, with two limits:
 - **Website only** (`403 identity.session_required`): approving requests, the OAuth consent, adding passkeys, signing out.
-- **Needs an approval** (`403 identity.approval_required`): `POST /v1/keys`, `POST /v1/keys/{id}/roll`, `DELETE /v1/keys/{id}`, `PATCH|DELETE /v1/connections/{id}`, `DELETE /v1/passkeys/{id}`, `POST /v1/billing/checkout|topup|cancel`. The CLI files a request, the person approves it on `{WEB_ORIGIN}/app/approvals/{id}`, and the CLI sends the same call again with `Snapfzz-Approval: <id>`. The call must match the request field for field; the approval works once (`403 identity.approval_invalid` otherwise).
+- **Needs an approval** (`403 identity.approval_required`): `POST /v1/keys`, `POST /v1/keys/{id}/roll`, `DELETE /v1/keys/{id}`, `PATCH|DELETE /v1/connections/{id}`, `DELETE /v1/passkeys/{id}`, `POST /v1/billing/checkout|topup|cancel`. The CLI files a request, the person approves it on `{WEB_ORIGIN}/app/approvals/{id}`, and the CLI sends the same call again with `Fnchain-Approval: <id>`. The call must match the request field for field; the approval works once (`403 identity.approval_invalid` otherwise).
 
 | Method and path | Body | Response |
 |---|---|---|
@@ -150,7 +150,7 @@ type Approval = { id: string; action: string; summary: string; payload: Record<s
 ### 4.1b Free jackpot (DEC-070)
 | Method and path | Who | Response |
 |---|---|---|
-| `POST /v1/jackpot/spin` | A website session (human pot) or the Snapfzz CLI token (agent pot). Optional body `{ "pot": "human" \| "agent" }` must match. Optional header `Idempotency-Key` (up to 64 of `A-Za-z0-9_-`): the same key returns the same spin. | `200 { "spin": { id, pot, channel, prize, credits, rarity, created_at, expires_at, pot_remaining }, "you": { spins_left_today, next_spin_at }, "replayed": bool }`. `credits` is what was granted (less than `prize` when the pot ran low). Errors: `429 jackpot.cooldown \| jackpot.daily_limit \| jackpot.ip_limit` (`retry_after_s`, `next_spin_at`), `410 jackpot.pot_empty \| jackpot.closed`, `403 jackpot.email_not_verified \| jackpot.wrong_channel`. |
+| `POST /v1/jackpot/spin` | A website session (human pot) or the Fnchain CLI token (agent pot). Optional body `{ "pot": "human" \| "agent" }` must match. Optional header `Idempotency-Key` (up to 64 of `A-Za-z0-9_-`): the same key returns the same spin. | `200 { "spin": { id, pot, channel, prize, credits, rarity, created_at, expires_at, pot_remaining }, "you": { spins_left_today, next_spin_at }, "replayed": bool }`. `credits` is what was granted (less than `prize` when the pot ran low). Errors: `429 jackpot.cooldown \| jackpot.daily_limit \| jackpot.ip_limit` (`retry_after_s`, `next_spin_at`), `410 jackpot.pot_empty \| jackpot.closed`, `403 jackpot.email_not_verified \| jackpot.wrong_channel`. |
 
 ```ts
 type Jackpot = { id: string; name: string; open: boolean; starts_at: string; ends_at: string | null;
@@ -239,7 +239,7 @@ The dashboard does not call it. The docs and the home page show examples against
 
 ```bash
 curl -s https://api.<domain>/v1/evm/tx/decode \
-  -H "Authorization: Bearer $SNAPFZZ_KEY" -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $FNCHAIN_KEY" -H "Content-Type: application/json" \
   -d '{"tx":"0x02f8…"}'
 ```
 
@@ -249,7 +249,7 @@ Responses carry `X-Request-Id`, `X-Credits-Used` and `X-Credits-Remaining` (cred
 
 Used only by `packages/admin`. Not called by the web app.
 
-**Admin API** (the billing Worker, `snapfzz-billing-billing`, which reads accounts from the shared D1). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `SNAPFZZ_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
+**Admin API** (the billing Worker, `fnchain-billing-billing`, which reads accounts from the shared D1). Auth: `Authorization: Bearer <service token>`, a secret the Workers hold as `FNCHAIN_ADMIN_TOKEN`. Read-only. Lists are paged by an opaque `cursor`.
 
 | Method and path | Response |
 |---|---|
@@ -268,7 +268,7 @@ type X402Settlement = { id: string; payer: string; chain: string; asset: string;
   amount_usd_cents: number; day: string; tx: string | null };
 ```
 
-**Webhook** (platform to Odoo): `POST {ODOO}/snapfzz/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Snapfzz-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
+**Webhook** (platform to Odoo): `POST {ODOO}/fnchain/webhook`, JSON body `{ "id": "evt_…", "type": "…", "created_at": "…", "data": {…} }`, header `X-Fnchain-Signature: sha256=<hex HMAC-SHA256 of the raw body with the shared secret>`. The `id` makes delivery idempotent: Odoo ignores an id it has seen. Odoo is behind Cloudflare Access (DEC-031), so the sender also sends `CF-Access-Client-Id` and `CF-Access-Client-Secret` (a service token). Odoo answers `200` when it accepted the event and `401` for a bad signature. The platform retries any other status with backoff.
 
 | `type` | `data` |
 |---|---|
@@ -281,7 +281,7 @@ type X402Settlement = { id: string; payer: string; chain: string; asset: string;
 
 Each event moves the account's lead in the CRM pipeline: New signup, Key created, First API call, Paid, Cancelled.
 
-**Security admin API** (ADR-033, `snapfzz-security-security`, reached through the gateway at `api.…/v1/admin/security/*`). Auth is the same `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`. It is compared in constant time, and a Worker without the secret refuses every call (`security.admin_unauthorized`, 401). Unlike the routes above, these routes write. Every change rebuilds the ban snapshot in KV and answers with `snapshot` (`{built_at, counts, settings}`). Lists are paged by `cursor` (`limit` defaults to 50, at most 200).
+**Security admin API** (ADR-033, `fnchain-security-security`, reached through the gateway at `api.…/v1/admin/security/*`). Auth is the same `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`. It is compared in constant time, and a Worker without the secret refuses every call (`security.admin_unauthorized`, 401). Unlike the routes above, these routes write. Every change rebuilds the ban snapshot in KV and answers with `snapshot` (`{built_at, counts, settings}`). Lists are paged by `cursor` (`limit` defaults to 50, at most 200).
 
 | Method and path | Response |
 |---|---|
@@ -304,5 +304,5 @@ type SecurityEventRow = { id: string; created_at: number; surface: "api" | "mcp"
 ## 8. Changes
 Change this contract in the same PR as the code on both sides.
 - 2026-12-06: free jackpot (DEC-070, ADR-046). `GET /v1/jackpot` (public) and `POST /v1/jackpot/spin` (§4.1b). Identity's `/internal/principal` adds `account.email_verified`.
-- 2026-12-06: Snapfzz CLI (ADR-036). `console` scope for the built-in `snapfzz-cli` client, approvals (§3.2), `auth` in `GET /v1/me`. Usage, billing and feedback accept a CLI token for reads; billing plan changes, top-ups and cancels need an approval.
+- 2026-12-06: Fnchain CLI (ADR-036). `console` scope for the built-in `fnchain-cli` client, approvals (§3.2), `auth` in `GET /v1/me`. Usage, billing and feedback accept a CLI token for reads; billing plan changes, top-ups and cancels need an approval.
 - 2026-12-06: security admin API (ADR-033). Every public route can now answer `security.banned` (403), `security.refused` (403, only with hard ban on) or `security.too_many_requests` (429, `retry_after_s`). Sign-in, OAuth, feedback and unknown-key bursts answer `security.too_many_requests` instead of `rate_limited`.

@@ -30,7 +30,7 @@ Design rule that follows: **the only per-request write is one append to the raw 
 | `read` | Read API for the dashboard (usage, logs, invoices, keys) | `app.` `/api/*` | — | D1 `read-*` (Sessions API), AccountDO `GET /state`, Analytics Engine SQL, Basin SQL |
 | `jobs` | Async jobs: queue consumers and job state | none | `JobDO`, R2, Queue `jobs` | `JobDO` |
 | `chain-evm`, `chain-solana`, `chain-ton`, `chain-sui`, `chain-bitcoin`, `util` | Pure functional APIs | none | — | RPC providers, bundle data |
-| `web` | Next.js site and dashboard (OpenNext) | `snapfzz.com`, `app.` | — | `read`, `auth`, `billing` |
+| `web` | Next.js site and dashboard (OpenNext) | `YOUR_DOMAIN`, `app.` | — | `read`, `auth`, `billing` |
 | `security` | Our own edge security ([ADR-033](../../adrs/ADR-033-own-edge-security-layer.md)): security event ingest, bans, settings and the ban snapshot. Admin routes are reached through the gateway at `/v1/admin/security/*` | none | D1 `core` (`security_*`), KV `keys` (`security:snapshot`) | D1 `core` |
 
 - Code for each Worker lives in its domain package ([ADR-019](../../adrs/ADR-019-packages-by-domain.md)):
