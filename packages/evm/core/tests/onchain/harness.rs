@@ -2,9 +2,9 @@
 //! answers from that chain while recording every call (the `rpc` list of a
 //! golden vector).
 
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_engine::Rpc;
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_engine::Rpc;
 use std::cell::RefCell;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -13,12 +13,12 @@ use std::process::{Child, Command, Stdio};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-/// A tool of the Foundry toolchain on PATH, or in `SNAPFZZ_FOUNDRY_BIN`.
+/// A tool of the Foundry toolchain on PATH, or in `FNCHAIN_FOUNDRY_BIN`.
 pub fn find_tool(name: &str) -> Option<PathBuf> {
     let mut dirs: Vec<PathBuf> = std::env::var_os("PATH")
         .map(|p| std::env::split_paths(&p).collect())
         .unwrap_or_default();
-    if let Some(d) = std::env::var_os("SNAPFZZ_FOUNDRY_BIN") {
+    if let Some(d) = std::env::var_os("FNCHAIN_FOUNDRY_BIN") {
         dirs.push(PathBuf::from(d));
     }
     dirs.into_iter().map(|d| d.join(name)).find(|p| p.is_file())

@@ -1,0 +1,16 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fnchain_account_user,fnchain.account user,model_fnchain_account,base.group_user,1,0,0,0
+access_fnchain_account_manager,fnchain.account manager,model_fnchain_account,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_order_user,fnchain.order user,model_fnchain_order,base.group_user,1,0,0,0
+access_fnchain_order_manager,fnchain.order manager,model_fnchain_order,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_event_manager,fnchain.event manager,model_fnchain_event,sales_team.group_sale_manager,1,0,0,0
+access_fnchain_settlement_user,fnchain.x402.settlement user,model_fnchain_x402_settlement,base.group_user,1,0,0,0
+access_fnchain_settlement_manager,fnchain.x402.settlement manager,model_fnchain_x402_settlement,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_feedback_ticket_user,fnchain.feedback.ticket user,model_fnchain_feedback_ticket,base.group_user,1,0,0,0
+access_fnchain_feedback_ticket_manager,fnchain.feedback.ticket manager,model_fnchain_feedback_ticket,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_feedback_message_user,fnchain.feedback.message user,model_fnchain_feedback_message,base.group_user,1,0,0,0
+access_fnchain_feedback_message_manager,fnchain.feedback.message manager,model_fnchain_feedback_message,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_feedback_reply_manager,fnchain.feedback.reply manager,model_fnchain_feedback_reply,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_security_ban_manager,fnchain.security.ban manager,model_fnchain_security_ban,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_security_event_manager,fnchain.security.event manager,model_fnchain_security_event,sales_team.group_sale_manager,1,0,1,0
+access_fnchain_security_settings_manager,fnchain.security.settings manager,model_fnchain_security_settings,sales_team.group_sale_manager,1,1,1,1

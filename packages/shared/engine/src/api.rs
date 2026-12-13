@@ -11,13 +11,13 @@
 
 use crate::ctx::Ctx;
 use crate::job::{JobHooks, JobIo, JobPlan, MemIo};
+use fnchain_shared_core::spec::{ApiSpec, Example, parse_semver, schema_of};
+use fnchain_shared_core::{ApiError, ErrorDef, codes};
 use futures::future::LocalBoxFuture;
 use schemars::JsonSchema;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use snapfzz_shared_core::spec::{ApiSpec, Example, parse_semver, schema_of};
-use snapfzz_shared_core::{ApiError, ErrorDef, codes};
 use std::future::Future;
 use std::marker::PhantomData;
 use std::rc::Rc;

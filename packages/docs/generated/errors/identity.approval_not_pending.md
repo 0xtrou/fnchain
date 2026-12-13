@@ -1,6 +1,6 @@
 # `identity.approval_not_pending`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Approval request is already settled.**
 
@@ -27,7 +27,7 @@ File a new request if you still want the change.
 {
   "error": {
     "code": "identity.approval_not_pending",
-    "docs": "https://snapfzz.com/docs/errors/identity.approval_not_pending",
+    "docs": "/docs/errors/identity.approval_not_pending",
     "fix": "File a new request if you still want the change.",
     "message": "Approval request is already settled",
     "request_id": "req_0190…",

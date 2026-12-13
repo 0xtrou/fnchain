@@ -1,6 +1,6 @@
 # `identity.oauth_authorization_pending`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Waiting for the person to enter the code.**
 
@@ -27,7 +27,7 @@ Poll the token endpoint again after `interval` seconds.
 {
   "error": {
     "code": "identity.oauth_authorization_pending",
-    "docs": "https://snapfzz.com/docs/errors/identity.oauth_authorization_pending",
+    "docs": "/docs/errors/identity.oauth_authorization_pending",
     "fix": "Poll the token endpoint again after `interval` seconds.",
     "message": "Waiting for the person to enter the code",
     "request_id": "req_0190…",

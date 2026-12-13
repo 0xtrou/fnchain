@@ -8,7 +8,7 @@
 //! Response shape (FR-GW-5, ADR-020):
 //! ```json
 //! { "error": { "type": "invalid_input", "code": "evm.invalid_hex", "message": "…",
-//!   "field": "tx", "fix": "…", "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
+//!   "field": "tx", "fix": "…", "docs": "/docs/errors/evm.invalid_hex",
 //!   "retryable": false, "request_id": "req_…" } }
 //! ```
 //! `type` is the broad class and sets the HTTP status. `code` is the exact,
@@ -17,8 +17,9 @@
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-/// Base URL of the generated error knowledge base.
-pub const ERROR_DOCS_BASE: &str = "https://snapfzz.com/docs/errors/";
+/// Path of the generated error knowledge base on the deployment's own site. Relative: Fnchain is
+/// self-hosted, so the host is whatever the operator serves the web app on (ADR-054).
+pub const ERROR_DOCS_BASE: &str = "/docs/errors/";
 
 /// Broad error class. Sets the HTTP status.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -127,7 +128,7 @@ impl ErrorDef {
 /// Declare error codes and a registry `ALL` of them.
 ///
 /// ```ignore
-/// snapfzz_shared_core::errors! {
+/// fnchain_shared_core::errors! {
 ///     /// Domain: evm
 ///     INVALID_HEX = "evm.invalid_hex", InvalidInput, retryable: false, since: "0.1.0",
 ///         title: "Input is not valid hex",
@@ -175,11 +176,11 @@ pub mod codes {
         MISSING_KEY = "missing_key", Unauthorized, retryable: false, since: "0.1.0",
             title: "No API key was sent",
             description: "The request has no `Authorization: Bearer` header.",
-            fix: "Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.";
+            fix: "Send `Authorization: Bearer fnchain_live_...`. Create a key on the `/app/keys` page of the deployment's console; MCP clients can sign in with OAuth instead, and the CLI with `fnchain auth login`.";
         INVALID_KEY = "invalid_key", Unauthorized, retryable: false, since: "0.1.0",
             title: "API key is not valid",
             description: "The key is malformed, unknown, revoked or rolled.",
-            fix: "Check the key, or create a new one at https://platform.snapfzz.com/app/keys.";
+            fix: "Check the key, or create a new one on the `/app/keys` page of the deployment's console.";
         INVALID_SESSION = "invalid_session", Unauthorized, retryable: false, since: "0.1.0",
             title: "Session is not valid",
             description: "The dashboard session is missing, expired or signed out.",
@@ -206,23 +207,23 @@ pub mod codes {
             fix: "Disconnect the app and connect it again, approving the scope.";
         INTERNAL_ONLY = "internal_only", Forbidden, retryable: false, since: "0.1.0",
             title: "Internal endpoint",
-            description: "This endpoint only answers other Snapfzz Workers (signed internal header).",
+            description: "This endpoint only answers other Fnchain Workers (signed internal header).",
             fix: "Call the public API instead.";
         ROUTE_NOT_FOUND = "route_not_found", NotFound, retryable: false, since: "0.1.0",
             title: "No API at this path",
             description: "The method and path do not match any API in the catalog.",
-            fix: "Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key needed), or check the path at https://snapfzz.com/docs/api.";
+            fix: "Find the API with `GET /v1/search?q=<words>` on the API host (no key needed), or check the path on the site's `/docs/api` page.";
         API_NOT_AVAILABLE = "api_not_available", NotFound, retryable: false, since: "0.1.0",
             title: "API is listed but not live yet",
             description: "The API is in the catalog but its implementation has not shipped.",
             fix: "Check the catalog for live APIs. No credits were charged.";
         LOCAL_TOOL = "local_tool", NotFound, retryable: false, since: "0.1.0",
             title: "This tool runs in the CLI",
-            description: "The API is a local tool: it runs on your own machine through the Snapfzz CLI and is free. It is not served over HTTP.",
-            fix: "Install the CLI and run the command named in the API reference, for example `snapfzz salt create2`. No credits were used.";
+            description: "The API is a local tool: it runs on your own machine through the Fnchain CLI and is free. It is not served over HTTP.",
+            fix: "Install the CLI and run the command named in the API reference, for example `fnchain salt create2`. No credits were used.";
         API_VERSION_NOT_FOUND = "api_version_not_found", NotFound, retryable: false, since: "0.1.0",
             title: "No such version of this API",
-            description: "The `Snapfzz-Version` header (or MCP `version`) names a major version this API does not have.",
+            description: "The `Fnchain-Version` header (or MCP `version`) names a major version this API does not have.",
             fix: "Remove the header to get the default version, or pick a live major from the API reference.";
         API_VERSION_SUNSET = "api_version_sunset", Gone, retryable: false, since: "0.1.0",
             title: "This version of the API has been retired",
@@ -230,7 +231,7 @@ pub mod codes {
             fix: "Move to a live major version. The API reference lists each version's changes.";
         INVALID_VERSION = "invalid_version", InvalidInput, retryable: false, since: "0.1.0",
             title: "Version header is not valid",
-            description: "`Snapfzz-Version` must be a major version number such as `2` or `2.0.0`.",
+            description: "`Fnchain-Version` must be a major version number such as `2` or `2.0.0`.",
             fix: "Send a whole number, or leave the header out.";
         NOT_FOUND = "not_found", NotFound, retryable: false, since: "0.1.0",
             title: "Resource not found",
@@ -472,10 +473,7 @@ mod tests {
         assert_eq!(j["error"]["field"], "tx");
         assert_eq!(j["error"]["request_id"], "req_1");
         assert_eq!(j["error"]["credits_required"], 5);
-        assert_eq!(
-            j["error"]["docs"],
-            "https://snapfzz.com/docs/errors/invalid_input"
-        );
+        assert_eq!(j["error"]["docs"], "/docs/errors/invalid_input");
         let back = RemoteError::parse(400, j).unwrap();
         assert_eq!(back.kind, ErrorType::InvalidInput);
         assert_eq!(back.code, "invalid_input");

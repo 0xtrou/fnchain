@@ -1,6 +1,6 @@
 # `evm.invalid_bls_point`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **BLS key or signature is not a valid point.**
 
@@ -27,7 +27,7 @@ Send the compressed encoding exactly as Ethereum clients produce it: 48-byte pub
 {
   "error": {
     "code": "evm.invalid_bls_point",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_bls_point",
+    "docs": "/docs/errors/evm.invalid_bls_point",
     "fix": "Send the compressed encoding exactly as Ethereum clients produce it: 48-byte public keys and 96-byte signatures as 0x hex, with the compression flag set.",
     "message": "BLS key or signature is not a valid point",
     "request_id": "req_0190…",

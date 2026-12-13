@@ -1,6 +1,6 @@
 # `identity.approval_invalid`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Approval cannot be used.**
 
@@ -27,7 +27,7 @@ File a new request for exactly this change and approve it.
 {
   "error": {
     "code": "identity.approval_invalid",
-    "docs": "https://snapfzz.com/docs/errors/identity.approval_invalid",
+    "docs": "/docs/errors/identity.approval_invalid",
     "fix": "File a new request for exactly this change and approve it.",
     "message": "Approval cannot be used",
     "request_id": "req_0190…",

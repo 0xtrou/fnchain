@@ -465,7 +465,7 @@ mod tests {
 
     #[test]
     fn platform_keys_are_replaced_anywhere() {
-        let key = format!("snapfzz_live_{}", "A1".repeat(22));
+        let key = format!("fnchain_live_{}", "A1".repeat(22));
         let b = Body::from_bytes(
             json!({ "msg": format!("used {key}") })
                 .to_string()
@@ -499,7 +499,7 @@ mod tests {
 
     #[test]
     fn feedback_urls_never_reach_the_record() {
-        let url = "https://api.snapfzz.com/v1/feedback/abc.def";
+        let url = "http://127.0.0.1:8787/v1/feedback/abc.def";
         let body = json!({ "error": { "code": "evm.invalid_hex", "feedback_url": url, "request_id": "req_1" },
             "other": format!("see {url}") });
         let b = Body::from_response(&body);
@@ -510,7 +510,7 @@ mod tests {
     #[test]
     fn headers_drop_credentials_and_noise() {
         let h = headers([
-            ("Authorization", "Bearer snapfzz_live_x"),
+            ("Authorization", "Bearer fnchain_live_x"),
             ("Cookie", "a=b"),
             ("X-Api-Key", "k"),
             ("X-Feedback-Url", "https://x/v1/feedback/t"),
@@ -527,7 +527,7 @@ mod tests {
 
     #[test]
     fn header_values_with_secrets_are_replaced_and_long_ones_cut() {
-        let key = format!("snapfzz_live_{}", "A1".repeat(22));
+        let key = format!("fnchain_live_{}", "A1".repeat(22));
         let h = headers([
             ("X-Note", format!("use {key}")),
             ("X-Long", "a".repeat(2_000)),
@@ -612,7 +612,7 @@ mod tests {
 
     #[test]
     fn echoed_feedback_urls_are_not_stored_anywhere() {
-        let url = "https://api.snapfzz.com/v1/feedback/fb.AAAA.BBBB";
+        let url = "http://127.0.0.1:8787/v1/feedback/fb.AAAA.BBBB";
         let b = Body::from_bytes(format!("see {url} and {url}!").as_bytes());
         assert!(!b.text.contains("fb.AAAA") && b.redacted, "{}", b.text);
         let b = Body::from_bytes(json!({ "u": url }).to_string().as_bytes());

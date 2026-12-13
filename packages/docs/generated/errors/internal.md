@@ -1,6 +1,6 @@
 # `internal`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Internal error.**
 
@@ -27,7 +27,7 @@ Retry. If it keeps failing, contact support with the request id.
 {
   "error": {
     "code": "internal",
-    "docs": "https://snapfzz.com/docs/errors/internal",
+    "docs": "/docs/errors/internal",
     "fix": "Retry. If it keeps failing, contact support with the request id.",
     "message": "Something went wrong on our side. Retry, and quote the request id if it keeps failing.",
     "request_id": "req_0190…",

@@ -29,7 +29,7 @@ const REQUIRED: [&str; 10] = [
 
 fn main() {
     if let Err(e) = run() {
-        eprintln!("snapfzz-contracts: {e}");
+        eprintln!("fnchain-contracts: {e}");
         std::process::exit(1);
     }
 }

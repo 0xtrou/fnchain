@@ -1,8 +1,8 @@
-//! Device authorization grant (RFC 8628) for `snapfzz auth login`: the CLI shows
+//! Device authorization grant (RFC 8628) for `fnchain auth login`: the CLI shows
 //! a short code, the person enters it on the website while signed in, and the
 //! CLI polls the token endpoint until the person allows or denies it (ADR-038).
 
-use snapfzz_shared_core::ids;
+use fnchain_shared_core::ids;
 
 /// RFC 8628 `grant_type` for polling the token endpoint.
 pub const GRANT_TYPE: &str = "urn:ietf:params:oauth:grant-type:device_code";
@@ -152,8 +152,8 @@ mod tests {
     #[test]
     fn complete_uri_carries_the_code() {
         assert_eq!(
-            verification_uri_complete("https://snapfzz.com/", "BCDF-GHJK"),
-            "https://snapfzz.com/device?code=BCDF-GHJK"
+            verification_uri_complete("http://localhost:3000/", "BCDF-GHJK"),
+            "http://localhost:3000/device?code=BCDF-GHJK"
         );
     }
 }

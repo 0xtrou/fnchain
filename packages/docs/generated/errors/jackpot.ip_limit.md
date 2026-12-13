@@ -1,6 +1,6 @@
 # `jackpot.ip_limit`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many spins from this network today.**
 
@@ -27,7 +27,7 @@ Spin again after 00:00 UTC (see `retry_after_s`), or from your own network.
 {
   "error": {
     "code": "jackpot.ip_limit",
-    "docs": "https://snapfzz.com/docs/errors/jackpot.ip_limit",
+    "docs": "/docs/errors/jackpot.ip_limit",
     "fix": "Spin again after 00:00 UTC (see `retry_after_s`), or from your own network.",
     "message": "Too many spins from this network today",
     "request_id": "req_0190…",

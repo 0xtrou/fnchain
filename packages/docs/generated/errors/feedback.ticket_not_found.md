@@ -1,6 +1,6 @@
 # `feedback.ticket_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Feedback ticket not found.**
 
@@ -27,7 +27,7 @@ Pick a ticket from the list in Feedback.
 {
   "error": {
     "code": "feedback.ticket_not_found",
-    "docs": "https://snapfzz.com/docs/errors/feedback.ticket_not_found",
+    "docs": "/docs/errors/feedback.ticket_not_found",
     "fix": "Pick a ticket from the list in Feedback.",
     "message": "Feedback ticket not found",
     "request_id": "req_0190…",

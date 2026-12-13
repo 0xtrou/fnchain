@@ -1,5 +1,5 @@
 //! The HTTP side. The host listens on the VPS loopback behind Caddy; every route except
-//! `GET /health` needs the `X-Snapfzz-Internal` signature a Worker adds.
+//! `GET /health` needs the `X-Fnchain-Internal` signature a Worker adds.
 //!
 //! A fixed set of threads takes requests and a pool of the same size runs calls (`pool.rs`), so
 //! the node health memory of each pool thread (ADR-042) lives as long as the process, and a
@@ -9,10 +9,10 @@
 use crate::call::{self, error_reply};
 use crate::limits::Deadline;
 use crate::{Config, Reply, Request, jobs, request_id};
+use fnchain_shared_core::enginewire::{CALL_PATH, JOB_RUN_PATH, JOB_VALIDATE_PATH};
+use fnchain_shared_core::internal::split_query;
+use fnchain_shared_core::{ApiError, codes};
 use serde_json::json;
-use snapfzz_shared_core::enginewire::{CALL_PATH, JOB_RUN_PATH, JOB_VALIDATE_PATH};
-use snapfzz_shared_core::internal::split_query;
-use snapfzz_shared_core::{ApiError, codes};
 use std::io::Read;
 use std::sync::Arc;
 use tiny_http::{Header, Response, Server, StatusCode};
@@ -56,7 +56,7 @@ pub fn route(cfg: &Config, req: Request, body: &mut dyn Read) -> Reply {
                 .iter()
                 .flat_map(|e| e.apis().map(|a| a.tag()).collect::<Vec<_>>())
                 .collect();
-            let body = json!({ "ok": true, "domain": "host", "version": snapfzz_shared_core::VERSION, "apis": apis });
+            let body = json!({ "ok": true, "domain": "host", "version": fnchain_shared_core::VERSION, "apis": apis });
             Reply::json(200, call::json_headers(&rid), &body)
         }
         ("POST", CALL_PATH) => match read_body(cfg, body, MAX_BODY) {

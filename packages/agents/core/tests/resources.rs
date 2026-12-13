@@ -1,9 +1,9 @@
-//! Resources, the `snapfzz` skill and tool results as mcpfs reads them (ADR-034).
+//! Resources, the `fnchain` skill and tool results as mcpfs reads them (ADR-034).
 
+use fnchain_agents_core::tools::{self, GatewayReply};
+use fnchain_agents_core::{McpData, Step, dispatch, resources, skills};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use snapfzz_agents_core::tools::{self, GatewayReply};
-use snapfzz_agents_core::{McpData, Step, dispatch, resources, skills};
 
 fn data() -> McpData {
     McpData::parse(include_str!("fixture.json")).unwrap()
@@ -110,10 +110,10 @@ fn read_an_api_page() {
     let r = rpc(
         &d,
         "resources/read",
-        json!({ "uri": "snapfzz://api/evm.tx.decode" }),
+        json!({ "uri": "fnchain://api/evm.tx.decode" }),
     );
     let c = &r["result"]["contents"][0];
-    assert_eq!(c["uri"], "snapfzz://api/evm.tx.decode");
+    assert_eq!(c["uri"], "fnchain://api/evm.tx.decode");
     let text = c["text"].as_str().unwrap();
     assert!(text.starts_with("# evm.tx.decode\n"));
     assert!(text.contains("- Endpoint: `POST /v1/evm/tx/decode`"));
@@ -127,25 +127,25 @@ fn the_real_catalog_pages_carry_credits_and_examples() {
     let Some(a) = d.resources.iter().flat_map(|r| &r.actions).next() else {
         return;
     };
-    let page = resources::read(d, &format!("snapfzz://api/{}", a.api_id)).unwrap();
+    let page = resources::read(d, &format!("fnchain://api/{}", a.api_id)).unwrap();
     let text = page["contents"][0]["text"].as_str().unwrap();
     assert!(text.contains("credits per call") || text.contains("quoted per call"));
     assert!(text.contains("## Example"));
-    let catalog = resources::read(d, "snapfzz://catalog").unwrap();
+    let catalog = resources::read(d, "fnchain://catalog").unwrap();
     assert!(
         catalog["contents"][0]["text"]
             .as_str()
             .unwrap()
             .contains(&a.api_id)
     );
-    let errors = resources::read(d, "snapfzz://errors").unwrap();
+    let errors = resources::read(d, "fnchain://errors").unwrap();
     assert!(
         errors["contents"][0]["text"]
             .as_str()
             .unwrap()
             .contains("`agents.unknown_uri`")
     );
-    let pricing = resources::read(d, "snapfzz://pricing").unwrap();
+    let pricing = resources::read(d, "fnchain://pricing").unwrap();
     assert!(
         pricing["contents"][0]["text"]
             .as_str()
@@ -158,9 +158,9 @@ fn the_real_catalog_pages_carry_credits_and_examples() {
 fn unknown_uri_is_a_registered_error() {
     let d = data();
     for uri in [
-        "snapfzz://api/evm.nope",
-        "snapfzz://other",
-        "skill://snapfzz/missing.md",
+        "fnchain://api/evm.nope",
+        "fnchain://other",
+        "skill://fnchain/missing.md",
     ] {
         let r = rpc(&d, "resources/read", json!({ "uri": uri }));
         assert_eq!(r["error"]["code"], -32002);
@@ -177,7 +177,7 @@ fn templates_list_the_api_pages() {
     let r = rpc(&data(), "resources/templates/list", json!({}));
     assert_eq!(
         r["result"]["resourceTemplates"][0]["uriTemplate"],
-        "snapfzz://api/{api_id}"
+        "fnchain://api/{api_id}"
     );
 }
 
@@ -189,14 +189,14 @@ fn skill_digests_and_sizes_match_the_bytes() {
     assert_eq!(skills_arr.len(), 1);
     assert!(list["result"].get("nextCursor").is_none());
     let s = &skills_arr[0];
-    assert_eq!(s["uri"], "skill://snapfzz/SKILL.md");
-    assert_eq!(s["frontmatter"]["name"], "snapfzz");
+    assert_eq!(s["uri"], "skill://fnchain/SKILL.md");
+    assert_eq!(s["frontmatter"]["name"], "fnchain");
     assert!(s["frontmatter"]["description"].as_str().unwrap().len() > 20);
     let files = s["resources"].as_array().unwrap();
     assert!(files.iter().any(|f| f["uri"] == s["uri"]));
     for f in files {
         let uri = f["uri"].as_str().unwrap();
-        assert!(uri.starts_with("skill://snapfzz/"));
+        assert!(uri.starts_with("skill://fnchain/"));
         let read = rpc(&d, "resources/read", json!({ "uri": uri }));
         let bytes = read["result"]["contents"][0]["text"]
             .as_str()
@@ -216,7 +216,7 @@ fn skill_digests_and_sizes_match_the_bytes() {
     let get = rpc(
         &d,
         "skills/get",
-        json!({ "uri": "skill://snapfzz/SKILL.md" }),
+        json!({ "uri": "skill://fnchain/SKILL.md" }),
     );
     assert_eq!(get["result"]["skill"], *s);
     let miss = rpc(&d, "skills/get", json!({ "uri": "skill://other/SKILL.md" }));

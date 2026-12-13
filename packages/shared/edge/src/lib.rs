@@ -1,11 +1,11 @@
 //! Helpers every Worker uses at its edge. Business logic stays in the domain
 //! `core` crates; this crate only turns it into HTTP.
 
+use fnchain_shared_core::{ApiError, VERSION, codes, ids, internal, ratelimit, runtime};
 use futures::StreamExt;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, VERSION, codes, ids, internal, ratelimit, runtime};
 use worker::{Env, Fetch, Headers, Method, Request, RequestInit, Response, Url};
 
 /// Largest JSON body the gateway and the chain Workers accept (FR-GW-9).
@@ -48,7 +48,7 @@ pub fn json<T: Serialize>(status: u16, body: &T, request_id: &str) -> worker::Re
     let mut res = Response::from_json(body)?.with_status(status);
     let h = res.headers_mut();
     h.set("X-Request-Id", request_id)?;
-    h.set("X-Snapfzz-Version", VERSION)?;
+    h.set("X-Fnchain-Version", VERSION)?;
     h.set("Cache-Control", "no-store")?;
     Ok(res)
 }
@@ -533,8 +533,8 @@ pub mod rpc;
 pub mod serve;
 
 pub mod d1 {
+    use fnchain_shared_core::ApiError;
     use serde::de::DeserializeOwned;
-    use snapfzz_shared_core::ApiError;
     use worker::wasm_bindgen::JsValue;
     use worker::{D1Database, D1PreparedStatement};
 

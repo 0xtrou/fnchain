@@ -1,6 +1,6 @@
 # `identity.oauth_slow_down`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Polling too fast.**
 
@@ -27,7 +27,7 @@ Add 5 seconds to the interval and poll again.
 {
   "error": {
     "code": "identity.oauth_slow_down",
-    "docs": "https://snapfzz.com/docs/errors/identity.oauth_slow_down",
+    "docs": "/docs/errors/identity.oauth_slow_down",
     "fix": "Add 5 seconds to the interval and poll again.",
     "message": "Polling too fast",
     "request_id": "req_0190…",

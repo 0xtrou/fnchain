@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_fnchain_secrets" name="Secrets" parent="fnchain_admin.menu_fnchain_root" sequence="80" groups="base.group_system"/>
+  <menuitem id="menu_fnchain_secret_workers" name="Workers" parent="menu_fnchain_secrets" action="action_fnchain_secret_worker" sequence="10"/>
+  <menuitem id="menu_fnchain_secret_bindings" name="Secrets" parent="menu_fnchain_secrets" action="action_fnchain_secret_binding" sequence="20"/>
+  <menuitem id="menu_fnchain_secret_log" name="Change log" parent="menu_fnchain_secrets" action="action_fnchain_secret_log" sequence="30"/>
+</odoo>

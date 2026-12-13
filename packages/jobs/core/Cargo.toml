@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-jobs-core"
+name = "fnchain-jobs-core"
 description = "Jobs logic: job states, the wire between gateway and jobs Worker, keys, limits, perks. Pure."
 edition.workspace = true
 version.workspace = true
@@ -8,7 +8,7 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-snapfzz-shared-core.workspace = true
-snapfzz-gateway-core.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-gateway-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true

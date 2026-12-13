@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.20;
 
-/// Test contract for evm.vm.execute (written for Snapfzz, not a third-party
+/// Test contract for evm.vm.execute (written for Fnchain, not a third-party
 /// contract). Storage layout is fixed so vectors can preset it:
 /// slot 0 count, slot 1 owner, slot 2 cap, slot 3 bumps mapping.
 contract VmCounter {

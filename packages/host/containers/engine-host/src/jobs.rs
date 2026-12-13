@@ -1,7 +1,7 @@
 //! `POST /internal/jobs/run`: the compute step of a job, for the jobs Worker (ADR-045).
 //!
 //! The request body is the head (job, input, upload sizes) and then the bytes of each upload; the
-//! signature covers the head. The answer is a stream of frames (`snapfzz_shared_core::enginewire`):
+//! signature covers the head. The answer is a stream of frames (`fnchain_shared_core::enginewire`):
 //! the result file as the job writes it, then the summary or the error. The host keeps no state and
 //! holds no R2, D1 or billing credentials.
 //!
@@ -12,14 +12,14 @@
 use crate::call::{ctx, error_reply};
 use crate::limits::Deadline;
 use crate::{Body, Config, Reply, Request};
-use futures::future::LocalBoxFuture;
-use serde_json::json;
-use snapfzz_jobs_core::{errors as job_errors, flow::MAX_UPLOAD_BYTES};
-use snapfzz_shared_core::enginewire::{
+use fnchain_jobs_core::{errors as job_errors, flow::MAX_UPLOAD_BYTES};
+use fnchain_shared_core::enginewire::{
     DATA_CHUNK, Frame, JOB_RUN_PATH, MAX_HEAD, PING_SECS, RunHead, STREAM_TYPE, encode_frame,
 };
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_engine::{Chunks, JobIo, Output};
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_engine::{Chunks, JobIo, Output};
+use futures::future::LocalBoxFuture;
+use serde_json::json;
 use std::collections::BTreeMap;
 use std::io::Read;
 use std::rc::Rc;

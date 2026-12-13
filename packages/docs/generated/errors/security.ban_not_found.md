@@ -1,6 +1,6 @@
 # `security.ban_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Ban not found.**
 
@@ -27,7 +27,7 @@ List the bans and pick an id from the list.
 {
   "error": {
     "code": "security.ban_not_found",
-    "docs": "https://snapfzz.com/docs/errors/security.ban_not_found",
+    "docs": "/docs/errors/security.ban_not_found",
     "fix": "List the bans and pick an id from the list.",
     "message": "Ban not found",
     "request_id": "req_0190…",

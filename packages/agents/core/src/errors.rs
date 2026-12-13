@@ -1,7 +1,7 @@
 //! Agents error codes (ADR-020). These come back as MCP tool errors
 //! (`isError: true`); JSON-RPC protocol errors use the standard numeric codes.
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     UNKNOWN_RESOURCE = "agents.unknown_resource", NotFound, retryable: false, since: "0.1.0",
         title: "No such resource",
         description: "The `resource` is not one of the live resources, such as `evm.tx`.",
@@ -21,7 +21,7 @@ snapfzz_shared_core::errors! {
     UNKNOWN_URI = "agents.unknown_uri", NotFound, retryable: false, since: "0.1.0",
         title: "No resource at this URI",
         description: "`resources/read` or `skills/get` named a URI this server does not serve. Comes back as a JSON-RPC error with this object in `data.error`.",
-        fix: "Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`.";
+        fix: "Call resources/list (or skills/list) and use one of the listed URIs, such as `fnchain://catalog`.";
     INVALID_CURSOR = "agents.invalid_cursor", InvalidInput, retryable: false, since: "0.1.0",
         title: "Pagination cursor is not valid",
         description: "The `cursor` of a list request is not one this server returned. Comes back as a JSON-RPC error with this object in `data.error`.",

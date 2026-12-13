@@ -1,6 +1,6 @@
 # `evm.invalid_range`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The price range is not valid.**
 
@@ -27,7 +27,7 @@ Send a positive `lower` and an `upper` above it, in the same price unit as the s
 {
   "error": {
     "code": "evm.invalid_range",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_range",
+    "docs": "/docs/errors/evm.invalid_range",
     "fix": "Send a positive `lower` and an `upper` above it, in the same price unit as the series.",
     "message": "The price range is not valid",
     "request_id": "req_0190…",

@@ -132,7 +132,7 @@ impl Dec {
 
     /// `text` with a comma between thousands.
     pub fn grouped(self) -> String {
-        snapfzz_shared_render::fmt::group(&self.text())
+        fnchain_shared_render::fmt::group(&self.text())
     }
 }
 

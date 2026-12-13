@@ -17,10 +17,10 @@
 //! `+ - * /` and `sqrt` (exactly rounded), so results do not depend on the platform.
 
 use crate::errors;
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use std::rc::Rc;
 
 /// Most price points in one series.

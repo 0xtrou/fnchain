@@ -1,6 +1,6 @@
 # `usage.invalid_filter`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Log filter is not valid.**
 
@@ -27,7 +27,7 @@ Use the values the field allows: `status` as 2xx, 4xx, 5xx or a code from 100 to
 {
   "error": {
     "code": "usage.invalid_filter",
-    "docs": "https://snapfzz.com/docs/errors/usage.invalid_filter",
+    "docs": "/docs/errors/usage.invalid_filter",
     "fix": "Use the values the field allows: `status` as 2xx, 4xx, 5xx or a code from 100 to 599, `channel` as http, mcp or x402, `mode` as live or test, `sort` from the documented list, `from` and `to` as Unix milliseconds or RFC 3339.",
     "message": "Log filter is not valid",
     "request_id": "req_0190…",

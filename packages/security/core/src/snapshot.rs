@@ -13,7 +13,7 @@ use sha2::{Digest, Sha256};
 use std::collections::HashSet;
 use std::rc::Rc;
 
-/// KV key of the snapshot in the `snapfzz-keys` namespace. Only the security
+/// KV key of the snapshot in the `fnchain-keys` namespace. Only the security
 /// Worker writes it.
 pub const KV_KEY: &str = "security:snapshot";
 pub const TTL_MS: i64 = 60_000;
@@ -187,7 +187,7 @@ mod tests {
             v: 1,
             ips: vec!["198.51.100.7".into()],
             fps: vec!["ab".repeat(16)],
-            emails: vec![email_hash("Bad@Example.com")],
+            emails: vec![email_hash("Bad@Mail.localhost")],
             email_domains: vec!["spam.test".into()],
             accounts: vec!["acc_1".into()],
             ..BanList::default()
@@ -199,8 +199,8 @@ mod tests {
         let l = Lookup::new(list());
         assert!(l.has_ip("198.51.100.7") && !l.has_ip("198.51.100.8"));
         assert!(l.any_fp() && l.has_fp(&"ab".repeat(16)));
-        assert!(l.has_email(" bad@example.COM "));
-        assert!(!l.has_email("good@example.com"));
+        assert!(l.has_email(" bad@mail.LOCALHOST "));
+        assert!(!l.has_email("good@mail.localhost"));
         assert!(l.has_email("x@spam.test"));
         assert!(
             l.has_email("x@mail.spam.test"),

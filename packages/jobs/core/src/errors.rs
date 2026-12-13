@@ -1,6 +1,6 @@
 //! Jobs error codes (ADR-020).
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     NOT_FOUND = "jobs.not_found", NotFound, retryable: false, since: "0.1.0",
         title: "Job not found",
         description: "No job with this id belongs to the account of the key. A job of another account looks the same.",

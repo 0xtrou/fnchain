@@ -3,8 +3,8 @@
 
 use crate::{EP06, EP07, Lab, WALLET, contract_abi};
 use alloy_primitives::U256;
+use fnchain_evm_core::util;
 use serde_json::{Value, json};
-use snapfzz_evm_core::util;
 
 const EP_SRC: &str = "EntryPointV06.sol / EntryPointV07.sol (packages/evm/testdata/contracts) on a local anvil chain with chain id 1, placed at the canonical EntryPoint addresses; userOpHash and getNonce answered by the contract, which implements the ERC-4337 hash rules independently of the Rust code. Gas prices recorded from the node. The bundler reply comes from a stand-in in the test harness.";
 
@@ -342,7 +342,7 @@ fn openapi_cases(lab: &Lab) {
           "inputs": [{ "name": "from", "type": "address", "indexed": true }, { "name": "to", "type": "address", "indexed": true }, { "name": "value", "type": "uint256", "indexed": false }] },
         { "type": "constructor", "inputs": [] }
     ]);
-    let o = lab.ok("evm.abi.openapi", "gen-overloads-payable-arrays-tuples-and-events", json!({ "abi": hand, "server_url": "https://api.example.com/token", "version": "2.1.0" }), "Hand-written ABI covering overloads, payable, arrays, fixed arrays, tuple arrays and events; the document structure follows OpenAPI 3.1.");
+    let o = lab.ok("evm.abi.openapi", "gen-overloads-payable-arrays-tuples-and-events", json!({ "abi": hand, "server_url": "http://127.0.0.1:8787/token", "version": "2.1.0" }), "Hand-written ABI covering overloads, payable, arrays, fixed arrays, tuple arrays and events; the document structure follows OpenAPI 3.1.");
     let ids: Vec<&str> = o["endpoints"]
         .as_array()
         .expect("endpoints")

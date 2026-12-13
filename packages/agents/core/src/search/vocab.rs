@@ -1,5 +1,5 @@
 //! Words people use for a chain or an id part that the API text may not
-//! contain. `snapfzz-docs` writes them into each document's `tags` field, and
+//! contain. `fnchain-docs` writes them into each document's `tags` field, and
 //! the chain filter accepts the aliases.
 
 /// Chain id and the names people use for it.

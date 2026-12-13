@@ -22,7 +22,7 @@ services:
       PASSWORD: ${ODOO_DB_PASSWORD:?set ODOO_DB_PASSWORD in .env}
       ODOO_MASTER_PASSWORD: ${ODOO_MASTER_PASSWORD:?set ODOO_MASTER_PASSWORD in .env}
     # Odoo 19 reads the master password only from its config file, so the config is written at start.
-    # list_db = False hides the database manager; the one database, snapfzz, is created from the command line.
+    # list_db = False hides the database manager; the one database, fnchain, is created from the command line.
     entrypoint:
       - /bin/bash
       - -c
@@ -32,7 +32,7 @@ services:
         exec /entrypoint.sh "$$@"
       - entrypoint
     # proxy-mode: Odoo sits behind the Cloudflare Tunnel and must trust the forwarded host and scheme.
-    command: ["odoo", "--proxy-mode", "--db-filter=^snapfzz$$"]
+    command: ["odoo", "--proxy-mode", "--db-filter=^fnchain$$"]
     volumes:
       - odoo-data:/var/lib/odoo
       - ./addons:/mnt/extra-addons:ro

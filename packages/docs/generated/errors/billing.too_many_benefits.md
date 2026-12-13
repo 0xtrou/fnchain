@@ -1,6 +1,6 @@
 # `billing.too_many_benefits`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **More benefits than slots.**
 
@@ -27,7 +27,7 @@ Pick fewer benefits, or upgrade for more slots.
 {
   "error": {
     "code": "billing.too_many_benefits",
-    "docs": "https://snapfzz.com/docs/errors/billing.too_many_benefits",
+    "docs": "/docs/errors/billing.too_many_benefits",
     "fix": "Pick fewer benefits, or upgrade for more slots.",
     "message": "More benefits than slots",
     "request_id": "req_0190…",

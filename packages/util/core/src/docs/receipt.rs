@@ -5,13 +5,13 @@ use super::layout::{self, Cell, Col, Doc, INK, MUTED, MX};
 use super::{Dec, PdfFile, dec, invalid, opt_text, pdf_file, right_edge, text};
 use crate::num::Num;
 use crate::time;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx};
+use fnchain_shared_render::brand;
+use fnchain_shared_render::fmt::short;
+use fnchain_shared_render::svg::Text;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::brand;
-use snapfzz_shared_render::fmt::short;
-use snapfzz_shared_render::svg::Text;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]

@@ -4,8 +4,8 @@
 
 use crate::{errors, util};
 use alloy_primitives::U256;
+use fnchain_shared_core::{ApiError, ApiResult, networks};
 use serde_json::Value;
-use snapfzz_shared_core::{ApiError, ApiResult, networks};
 
 /// A network must be one of the listed networks before it can name a secret.
 pub fn check_network(field: &str, network: &str) -> ApiResult<()> {

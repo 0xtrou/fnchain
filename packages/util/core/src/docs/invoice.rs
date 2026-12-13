@@ -7,12 +7,12 @@ use super::{
 };
 use crate::num::Num;
 use crate::time;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx};
+use fnchain_shared_render::brand;
+use fnchain_shared_render::svg::{Paint, Text};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::brand;
-use snapfzz_shared_render::svg::{Paint, Text};
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
@@ -384,7 +384,7 @@ pub fn render_v1() -> Api {
         .description(
             "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. \
              Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. \
-             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Snapfzz from the details you sent.",
+             The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Fnchain from the details you sent.",
         )
         .errors(&[
             &crate::errors::INVALID_DOCUMENT,

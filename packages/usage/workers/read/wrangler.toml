@@ -1,4 +1,4 @@
-name = "snapfzz-usage-read"
+name = "fnchain-usage-read"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -10,7 +10,7 @@ command = "worker-build --release"
 
 [[d1_databases]]
 binding = "CORE"
-database_name = "snapfzz-core"
+database_name = "fnchain-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
@@ -19,27 +19,27 @@ migrations_dir = "../../migrations"
 # `GET /v1/logs/export` under the account's folder.
 [[r2_buckets]]
 binding = "RAW"
-bucket_name = "snapfzz-raw"
+bucket_name = "fnchain-raw"
 
 # Sessions and CLI tokens are checked by the auth Worker (POST /internal/principal).
 [[services]]
 binding = "AUTH"
-service = "snapfzz-identity-auth"
+service = "fnchain-identity-auth"
 
 # The account's perks (`GET /internal/perks/{account}`): the export needs the benefit `logs_export`.
 [[services]]
 binding = "BILLING"
-service = "snapfzz-billing-billing"
+service = "fnchain-billing-billing"
 
 # The ban snapshot `security:snapshot`, read by the edge guard (ADR-033).
 [[kv_namespaces]]
 binding = "KEYS"
-id = "snapfzz-keys"
+id = "fnchain-keys"
 
 # Watch events from the edge guard (ADR-033).
 [[services]]
 binding = "SECURITY"
-service = "snapfzz-security-security"
+service = "fnchain-security-security"
 
 [observability]
 enabled = true

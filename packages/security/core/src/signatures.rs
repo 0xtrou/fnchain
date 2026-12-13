@@ -1,11 +1,11 @@
 //! Severe-attack signatures: a request that matches one is an unambiguous
-//! probe. No browser, customer, agent or search engine asks a Snapfzz host for
+//! probe. No browser, customer, agent or search engine asks a Fnchain host for
 //! these. Matching runs on the normalised path ([`crate::normalise`]).
 //! `/.well-known/*` is exempt from every signature except traversal.
 //!
 //! False positives are refused real people: every pattern is anchored to a
 //! path segment or an extension, and the tests check every route of every
-//! Snapfzz surface and every catalog endpoint. Add a pattern only with a test.
+//! Fnchain surface and every catalog endpoint. Add a pattern only with a test.
 //! Ported from th.legal `runtime/security/signatures.ts` without regular
 //! expressions, to keep the Workers small.
 
@@ -255,7 +255,7 @@ pub const SEVERE: [Signature; 13] = [
     },
     Signature {
         id: "php",
-        label: "PHP endpoint probe (no Snapfzz host runs PHP)",
+        label: "PHP endpoint probe (no Fnchain host runs PHP)",
         test: php,
     },
     Signature {

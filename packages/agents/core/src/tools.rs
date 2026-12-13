@@ -3,10 +3,10 @@
 use crate::data::{Action, McpData, Resource, Ver};
 use crate::errors;
 use crate::search::{Query, vocab};
+use fnchain_shared_core::catalog::{CHAINS, parse_major};
+use fnchain_shared_core::credits::Credits;
+use fnchain_shared_core::{ApiError, ErrorDef};
 use serde_json::{Map, Value, json};
-use snapfzz_shared_core::catalog::{CHAINS, parse_major};
-use snapfzz_shared_core::credits::Credits;
-use snapfzz_shared_core::{ApiError, ErrorDef};
 
 pub const LIST_RESOURCES: &str = "list_resources";
 pub const LIST_ACTIONS: &str = "list_resource_actions";
@@ -17,12 +17,12 @@ pub const INVOKE: &str = "invoke_resource_action";
 pub fn definitions() -> Value {
     let res = json!({ "type": "string", "description": "Resource name from list_resources: the API id without its last part.", "examples": ["evm.tx", "multi.chart"] });
     let act = json!({ "type": "string", "description": "Action name, the last part of the API id: `decode` in `evm.tx.decode`.", "examples": ["decode", "render"] });
-    let ver = json!({ "type": ["integer", "string"], "description": "Major version to use, such as 1 (the Snapfzz-Version header). Leave out for the default version.", "examples": [1] });
+    let ver = json!({ "type": ["integer", "string"], "description": "Major version to use, such as 1 (the Fnchain-Version header). Leave out for the default version.", "examples": [1] });
     json!([
         {
             "name": LIST_RESOURCES,
             "title": "List resources",
-            "description": "Start here. Searches every live Snapfzz API: functional blockchain APIs that decode, build, quote, verify and render (EVM, Solana, TON, Sui, Bitcoin). Nothing here holds keys or signs; transaction APIs return unsigned transactions. Pass `query` in plain words, such as \"decode a transaction\" or \"liquidation price\", to get the resources whose actions match, best first, each with its matching actions. Full-text: ids, names, descriptions, input fields, error codes and chain names (ethereum, btc) all match, with plurals and one typo allowed. Leave `query` out, or send `*`, to list every resource. Results are paged: `total` counts every match and `next_offset` is set when there is more. `local_tools` are free CLI tools, not callable here. Next: get_resource_action_schema for the action you want.",
+            "description": "Start here. Searches every live Fnchain API: functional blockchain APIs that decode, build, quote, verify and render (EVM, Solana, TON, Sui, Bitcoin). Nothing here holds keys or signs; transaction APIs return unsigned transactions. Pass `query` in plain words, such as \"decode a transaction\" or \"liquidation price\", to get the resources whose actions match, best first, each with its matching actions. Full-text: ids, names, descriptions, input fields, error codes and chain names (ethereum, btc) all match, with plurals and one typo allowed. Leave `query` out, or send `*`, to list every resource. Results are paged: `total` counts every match and `next_offset` is set when there is more. `local_tools` are free CLI tools, not callable here. Next: get_resource_action_schema for the action you want.",
             "inputSchema": { "type": "object", "properties": {
                 "query": { "type": "string", "description": "What you want to do, in plain words. Leave out or `*` to list everything.", "examples": ["decode a transaction", "render a candlestick chart"] },
                 "chain": { "type": "string", "description": "Keep one chain: evm, solana, ton, sui, bitcoin or multi. Names such as ethereum or btc work too.", "examples": ["evm"] },
@@ -312,7 +312,7 @@ pub fn list_resources(data: &McpData, args: &Map<String, Value>) -> Result<Value
     if !local.is_empty() {
         out["local_tools"] = json!(local);
         out["local_tools_note"] = json!(
-            "Local tools run free in the Snapfzz CLI (npm i -g @snapfzz/cli), not through invoke_resource_action."
+            "Local tools run free in the Fnchain CLI (npm i -g @fnchain/cli), not through invoke_resource_action."
         );
     }
     if total == 0 && local.is_empty() {
@@ -420,7 +420,7 @@ pub struct InvokePlan {
     pub method: String,
     /// Path and query, for example `/v1/evm/tx/decode`.
     pub path: String,
-    /// Value of `Snapfzz-Version` (the major), when the caller asked for one.
+    /// Value of `Fnchain-Version` (the major), when the caller asked for one.
     pub version: Option<String>,
     pub body: Option<Value>,
 }

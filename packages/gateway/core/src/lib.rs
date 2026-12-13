@@ -16,7 +16,7 @@ pub use auth::{KeyInfo, NegativeCache};
 pub use meta::ResponseMeta;
 pub use plan::{CallPlan, JOB_HOLD_MS, JOBS_BINDING};
 
-/// Domain name used in logs and the Worker name (`snapfzz-gateway-gateway`).
+/// Domain name used in logs and the Worker name (`fnchain-gateway-gateway`).
 pub const DOMAIN: &str = "gateway";
 
 /// How long a domain Worker may take before the call counts as failed.

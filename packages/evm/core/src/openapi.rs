@@ -4,11 +4,11 @@
 
 use crate::{abi, errors, node, util};
 use alloy_json_abi::{Event, Function, Param, StateMutability};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx};
 use std::collections::BTreeMap;
 
 const MAX_FUNCTIONS: usize = 500;

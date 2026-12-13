@@ -6,24 +6,24 @@
 //! It needs two things that CI and a bare checkout may not have, and prints a
 //! `SKIPPED` line instead of failing when one is missing:
 //! - `anvil` (Foundry) on PATH;
-//! - the pinned compilers: `cargo run -p snapfzz-evm-toolchain -- install <dir>`,
+//! - the pinned compilers: `cargo run -p fnchain-evm-toolchain -- install <dir>`,
 //!   then `COMPILERS_DIR=<dir>` (default `/opt/compilers`, where the image has them).
 //!
-//! The compilers run through the same `snapfzz-evm-toolchain` code the container
+//! The compilers run through the same `fnchain-evm-toolchain` code the container
 //! runs, so no Docker is needed. `docker_image_answers_like_native` additionally
 //! builds the image and runs it, and is skipped when Docker is not available.
 //!
-//! Run: `cargo test -p snapfzz-evm-core --test onchain_toolchain -- --nocapture`
+//! Run: `cargo test -p fnchain-evm-core --test onchain_toolchain -- --nocapture`
 //! Re-record the golden vectors from the live run:
-//! `SNAPFZZ_RECORD_VECTORS=1 cargo test -p snapfzz-evm-core --test onchain_toolchain -- --nocapture`
+//! `FNCHAIN_RECORD_VECTORS=1 cargo test -p fnchain-evm-core --test onchain_toolchain -- --nocapture`
 //! Without the variable the live results must equal the committed vectors.
 
+use fnchain_evm_core::engine;
+use fnchain_evm_toolchain::run::compile as run_compiler;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Ctx, Rpc, Tools};
 use futures::future::LocalBoxFuture;
 use serde_json::{Value, json};
-use snapfzz_evm_core::engine;
-use snapfzz_evm_toolchain::run::compile as run_compiler;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Ctx, Rpc, Tools};
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -65,7 +65,7 @@ fn prerequisites() -> Option<PathBuf> {
     let dir = compilers_dir();
     if !dir.join("solidity-0.8.28").is_file() {
         eprintln!(
-            "SKIPPED: no pinned compilers in {}. Run `cargo run -p snapfzz-evm-toolchain -- install <dir>` and set COMPILERS_DIR=<dir>.",
+            "SKIPPED: no pinned compilers in {}. Run `cargo run -p fnchain-evm-toolchain -- install <dir>` and set COMPILERS_DIR=<dir>.",
             dir.display()
         );
         return None;
@@ -316,7 +316,7 @@ fn vector_path(api: &str) -> PathBuf {
 
 /// Record the vectors, or check the live results against the committed ones.
 fn finish(all: Vec<Recorded>) {
-    let record = std::env::var("SNAPFZZ_RECORD_VECTORS").is_ok_and(|v| v == "1");
+    let record = std::env::var("FNCHAIN_RECORD_VECTORS").is_ok_and(|v| v == "1");
     let mut apis: Vec<&str> = all.iter().map(|r| r.api).collect();
     apis.dedup();
     apis.sort_unstable();
@@ -779,14 +779,14 @@ fn docker_image_answers_like_native() {
             "-f",
             "packages/evm/containers/toolchain/Dockerfile",
             "-t",
-            "snapfzz-evm-toolchain:test",
+            "fnchain-evm-toolchain:test",
             ".",
         ])
         .current_dir(&root)
         .status()
         .expect("docker build");
     assert!(build.success(), "docker build failed");
-    let name = format!("snapfzz-toolchain-test-{}", std::process::id());
+    let name = format!("fnchain-toolchain-test-{}", std::process::id());
     let run = Command::new("docker")
         .args([
             "run",
@@ -798,7 +798,7 @@ fn docker_image_answers_like_native() {
             "INTERNAL_SECRET=docker-test-secret",
             "-p",
             "127.0.0.1:18080:8080",
-            "snapfzz-evm-toolchain:test",
+            "fnchain-evm-toolchain:test",
         ])
         .status()
         .expect("docker run");
@@ -818,7 +818,7 @@ fn docker_image_answers_like_native() {
         let now = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |d| d.as_millis() as i64);
-        let sig = snapfzz_shared_core::internal::sign(
+        let sig = fnchain_shared_core::internal::sign(
             "docker-test-secret",
             now,
             "POST",
@@ -827,7 +827,7 @@ fn docker_image_answers_like_native() {
             body.to_string().as_bytes(),
         );
         let post = ureq::post("http://127.0.0.1:18080/compile")
-            .set(snapfzz_shared_core::internal::HEADER, &sig)
+            .set(fnchain_shared_core::internal::HEADER, &sig)
             .set("content-type", "application/json");
         if let Ok(r) = post.send_string(&body.to_string())
             && let Ok(v) = r.into_json::<Value>()

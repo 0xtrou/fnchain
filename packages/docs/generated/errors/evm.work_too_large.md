@@ -1,6 +1,6 @@
 # `evm.work_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The job would simulate too much.**
 
@@ -27,7 +27,7 @@ Lower the number of paths, periods or candidate ranges.
 {
   "error": {
     "code": "evm.work_too_large",
-    "docs": "https://snapfzz.com/docs/errors/evm.work_too_large",
+    "docs": "/docs/errors/evm.work_too_large",
     "fix": "Lower the number of paths, periods or candidate ranges.",
     "message": "The job would simulate too much",
     "request_id": "req_0190…",

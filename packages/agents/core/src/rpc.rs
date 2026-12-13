@@ -8,8 +8,8 @@
 use crate::data::McpData;
 use crate::tools::{self, InvokePlan};
 use crate::{resources, skills};
+use fnchain_shared_core::ApiError;
 use serde_json::{Map, Value, json};
-use snapfzz_shared_core::ApiError;
 
 /// Newest first.
 pub const PROTOCOL_VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
@@ -47,7 +47,7 @@ fn result(id: Value, r: Value) -> Value {
     json!({ "jsonrpc": "2.0", "id": id, "result": r })
 }
 
-const INSTRUCTIONS: &str = "Snapfzz: small functional blockchain APIs (input to output). Call list_resources first (pass `query` to search), then list_resource_actions, then get_resource_action_schema, then invoke_resource_action. Calls use credits; failed calls cost nothing. Nothing here signs: transaction APIs return unsigned transactions. Read-only resources: snapfzz://catalog, snapfzz://api/<api-id>, snapfzz://pricing, snapfzz://errors. Workflow skill: skill://snapfzz/SKILL.md.";
+const INSTRUCTIONS: &str = "Fnchain: small functional blockchain APIs (input to output). Call list_resources first (pass `query` to search), then list_resource_actions, then get_resource_action_schema, then invoke_resource_action. Calls use credits; failed calls cost nothing. Nothing here signs: transaction APIs return unsigned transactions. Read-only resources: fnchain://catalog, fnchain://api/<api-id>, fnchain://pricing, fnchain://errors. Workflow skill: skill://fnchain/SKILL.md.";
 
 fn initialize(params: &Map<String, Value>) -> Value {
     let wanted = params
@@ -65,7 +65,7 @@ fn initialize(params: &Map<String, Value>) -> Value {
             "resources": { "subscribe": false, "listChanged": false },
             "extensions": { skills::EXTENSION: skills::settings() },
         },
-        "serverInfo": { "name": "snapfzz", "title": "Snapfzz", "version": snapfzz_shared_core::VERSION },
+        "serverInfo": { "name": "fnchain", "title": "Fnchain", "version": fnchain_shared_core::VERSION },
         "instructions": INSTRUCTIONS,
     })
 }
@@ -168,7 +168,7 @@ fn call(data: &McpData, id: Value, params: &Map<String, Value>) -> Step {
         }
     };
     let run =
-        |f: fn(&McpData, &Map<String, Value>) -> Result<Value, snapfzz_shared_core::ApiError>| {
+        |f: fn(&McpData, &Map<String, Value>) -> Result<Value, fnchain_shared_core::ApiError>| {
             let r = match f(data, args) {
                 Ok(v) => tools::ok_result(v, None),
                 Err(e) => tools::error_result(&e),
@@ -206,6 +206,6 @@ pub fn finish(id: Value, plan: &InvokePlan, reply: &tools::GatewayReply) -> Valu
 }
 
 /// The answer to a call that could not reach the gateway.
-pub fn finish_error(id: Value, e: &snapfzz_shared_core::ApiError) -> Value {
+pub fn finish_error(id: Value, e: &fnchain_shared_core::ApiError) -> Value {
     result(id, tools::error_result(e))
 }

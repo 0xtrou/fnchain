@@ -12,12 +12,12 @@ pub mod errors;
 pub mod export;
 pub mod logs;
 
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::event::{Channel, Mode, RawEvent};
+use fnchain_shared_core::{ApiError, time};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::event::{Channel, Mode, RawEvent};
-use snapfzz_shared_core::{ApiError, time};
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 pub const MINUTE_MS: i64 = 60_000;
@@ -357,7 +357,7 @@ pub fn recent(rows: &[RecentRow]) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use snapfzz_shared_core::event::Channel;
+    use fnchain_shared_core::event::Channel;
 
     fn ev(id: &str, acc: &str, ts: i64, status: u16, credits: i64) -> RawEvent {
         RawEvent {

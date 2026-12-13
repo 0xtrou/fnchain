@@ -1,6 +1,6 @@
 [package]
-name = "snapfzz-solana-chain"
-description = "Worker snapfzz-solana-chain: runs the Solana engine (ADR-027) behind the gateway. Signed internal calls only."
+name = "fnchain-solana-chain"
+description = "Worker fnchain-solana-chain: runs the Solana engine (ADR-027) behind the gateway. Signed internal calls only."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
@@ -11,6 +11,6 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-snapfzz-shared-edge.workspace = true
-snapfzz-solana-core.workspace = true
+fnchain-shared-edge.workspace = true
+fnchain-solana-core.workspace = true
 worker.workspace = true

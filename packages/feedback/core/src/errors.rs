@@ -1,6 +1,6 @@
 //! Feedback error codes (ADR-020, ADR-026).
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     INVALID_TOKEN = "feedback.invalid_token", Unauthorized, retryable: false, since: "0.1.0",
         title: "Feedback link is not valid",
         description: "The token in the feedback URL is malformed, was not issued by us, or was altered.",
@@ -27,6 +27,6 @@ snapfzz_shared_core::errors! {
         fix: "Send a new report through the feedback URL of a later response.";
     ADMIN_UNAUTHORIZED = "feedback.admin_unauthorized", Unauthorized, retryable: false, since: "0.1.0",
         title: "Admin token is not valid",
-        description: "The team endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
+        description: "The team endpoints need `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`.",
         fix: "Use the service token configured for the admin app.";
 }

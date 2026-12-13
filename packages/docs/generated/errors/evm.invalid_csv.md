@@ -1,6 +1,6 @@
 # `evm.invalid_csv`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The uploaded CSV is not valid.**
 
@@ -27,7 +27,7 @@ Fix the named line. Addresses are 0x hex, amounts are non-negative integers in t
 {
   "error": {
     "code": "evm.invalid_csv",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_csv",
+    "docs": "/docs/errors/evm.invalid_csv",
     "fix": "Fix the named line. Addresses are 0x hex, amounts are non-negative integers in the smallest unit.",
     "message": "The uploaded CSV is not valid",
     "request_id": "req_0190…",

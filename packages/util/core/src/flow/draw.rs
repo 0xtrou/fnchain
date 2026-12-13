@@ -2,10 +2,10 @@
 //! two-line label next to each bar, one line of summary on top. Dark, or light.
 
 use super::graph::Graph;
-use snapfzz_shared_render::brand;
-use snapfzz_shared_render::fmt::{fixed, fixed_grouped, group, short};
-use snapfzz_shared_render::raster::text_width;
-use snapfzz_shared_render::svg::{Paint, Svg, Text, esc, n};
+use fnchain_shared_render::brand;
+use fnchain_shared_render::fmt::{fixed, fixed_grouped, group, short};
+use fnchain_shared_render::raster::text_width;
+use fnchain_shared_render::svg::{Paint, Svg, Text, esc, n};
 
 pub struct Cfg {
     pub title: String,
@@ -176,7 +176,7 @@ pub fn draw(g: &Graph, cfg: &Cfg) -> (String, u32, u32, String) {
     }
 
     // Header: title, one line of facts, three tiles.
-    svg.rect(m, 44.0, 5.0, 58.0, 2.5, Paint::fill(brand::ORANGE));
+    svg.rect(m, 44.0, 5.0, 58.0, 2.5, Paint::fill(brand::ACCENT));
     svg.text(m + 22.0, 70.0, &cfg.title, Text::new(30.0, 700, p.ink));
     let transfers = g.edges.len() + g.skipped;
     let total = g.total();

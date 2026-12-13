@@ -1,6 +1,6 @@
 # `identity.session_required`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Sign in on the website for this.**
 
@@ -27,7 +27,7 @@ Open the console in your browser and do it there.
 {
   "error": {
     "code": "identity.session_required",
-    "docs": "https://snapfzz.com/docs/errors/identity.session_required",
+    "docs": "/docs/errors/identity.session_required",
     "fix": "Open the console in your browser and do it there.",
     "message": "Sign in on the website for this",
     "request_id": "req_0190…",

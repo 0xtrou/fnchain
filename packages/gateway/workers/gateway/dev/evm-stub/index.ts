@@ -1,5 +1,5 @@
-// Dev only. Stands in for snapfzz-evm-chain: `POST /internal/call` with the gateway's
-// signature, like every domain Worker (snapfzz_shared_edge::serve). The body picks
+// Dev only. Stands in for fnchain-evm-chain: `POST /internal/call` with the gateway's
+// signature, like every domain Worker (fnchain_shared_edge::serve). The body picks
 // what happens, so the gateway's failure paths can be exercised:
 //   {"fail": "server"}  → 500 internal, must be released
 //   {"fail": "input"}   → 400 evm.invalid_hex, must be released
@@ -32,9 +32,9 @@ async function sha256Hex(data: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Same check as snapfzz_shared_core::internal::verify: ts, METHOD, path, query, sha256(body). */
+/** Same check as fnchain_shared_core::internal::verify: ts, METHOD, path, query, sha256(body). */
 async function signedByGateway(req: Request, env: Env): Promise<boolean> {
-  const header = req.headers.get("x-snapfzz-internal") ?? "";
+  const header = req.headers.get("x-fnchain-internal") ?? "";
   const [ts, sig] = header.split(".");
   if (!ts || !sig || !env.INTERNAL_SECRET) return false;
   if (Math.abs(Date.now() - Number(ts)) > MAX_SKEW_MS) return false;
@@ -55,8 +55,8 @@ export default {
     if (req.method !== "POST" || url.pathname !== "/internal/call") return error(404, "not_found", "route_not_found", "No such route.");
     if (!(await signedByGateway(req, env))) return error(403, "forbidden", "internal_only", "Internal endpoint.");
 
-    const apiId = req.headers.get("x-snapfzz-api-id") ?? "";
-    const major = req.headers.get("x-snapfzz-api-version") ?? "";
+    const apiId = req.headers.get("x-fnchain-api-id") ?? "";
+    const major = req.headers.get("x-fnchain-api-version") ?? "";
     const input = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     console.log(JSON.stringify({ domain: "evm-stub", event: "call", api: apiId, major, request_id: req.headers.get("x-request-id") }));
 

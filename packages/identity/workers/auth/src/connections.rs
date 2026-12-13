@@ -5,12 +5,12 @@ use crate::db;
 use crate::oauth::check_limit;
 use crate::principal::{authorize_change, principal};
 use crate::token::{cache_revoked, recache_grant};
+use fnchain_identity_core::approvals::change;
+use fnchain_identity_core::oauth as o;
+use fnchain_shared_core::{ApiError, codes, time};
+use fnchain_shared_edge as edge;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_identity_core::approvals::change;
-use snapfzz_identity_core::oauth as o;
-use snapfzz_shared_core::{ApiError, codes, time};
-use snapfzz_shared_edge as edge;
 use std::collections::HashMap;
 use worker::{Env, Request};
 

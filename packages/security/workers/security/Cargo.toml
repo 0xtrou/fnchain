@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-security-security"
+name = "fnchain-security-security"
 description = "Security Worker (ADR-033): watch-event ingest, owner-managed bans and settings, the ban snapshot in KV."
 edition.workspace = true
 version.workspace = true
@@ -11,9 +11,9 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-snapfzz-shared-core.workspace = true
-snapfzz-shared-edge.workspace = true
-snapfzz-security-core.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-shared-edge.workspace = true
+fnchain-security-core.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true

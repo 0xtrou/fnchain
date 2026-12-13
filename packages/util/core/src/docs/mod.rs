@@ -13,12 +13,12 @@ pub mod statement;
 
 use crate::errors::{INVALID_DOCUMENT, RENDER_FAILED};
 use base64::Engine as _;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_render::svg::Text;
 use layout::{Doc, INK, MUTED, MX};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_render::svg::Text;
 
 pub use dec::Dec;
 
@@ -57,7 +57,7 @@ pub struct PdfFile {
 
 /// The PDF bytes of finished pages.
 pub fn pdf_bytes(pages: &[String], title: &str) -> Result<Vec<u8>, ApiError> {
-    snapfzz_shared_render::pdf::from_svgs(pages, title)
+    fnchain_shared_render::pdf::from_svgs(pages, title)
         .map_err(|e| ApiError::new(&RENDER_FAILED, e.to_string()))
 }
 

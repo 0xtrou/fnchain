@@ -1,10 +1,10 @@
-//! `snapfzz-jobs-jobs`: queued APIs (`queue-r2`, ADR-007, ADR-014).
+//! `fnchain-jobs-jobs`: queued APIs (`queue-r2`, ADR-007, ADR-014).
 //!
 //! - `POST /internal/jobs/submit`: validate, reserve a place, queue (`submit.rs`).
 //! - `POST /internal/jobs/{get,list,cancel,result}` and `PUT /internal/uploads`:
 //!   what the gateway forwards from `/v1/jobs/*` and `/v1/uploads` after it has
 //!   checked the key. The account comes in the signed body (or query).
-//! - the queue consumers of `snapfzz-jobs` and `snapfzz-jobs-priority` run the job (`run.rs`).
+//! - the queue consumers of `fnchain-jobs` and `fnchain-jobs-priority` run the job (`run.rs`).
 
 mod billing;
 mod host;
@@ -13,14 +13,14 @@ mod run;
 mod store;
 mod submit;
 
+use fnchain_jobs_core::model::{self, Status};
+use fnchain_jobs_core::{DOMAIN, errors, flow};
+use fnchain_shared_core::time::rfc3339;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
+use fnchain_shared_engine::Engine;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use snapfzz_jobs_core::model::{self, Status};
-use snapfzz_jobs_core::{DOMAIN, errors, flow};
-use snapfzz_shared_core::time::rfc3339;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
-use snapfzz_shared_engine::Engine;
 use worker::{
     Context, Env, MessageBatch, MessageExt, Method, QueueRetryOptionsBuilder, Request, Response,
     event,
@@ -29,7 +29,7 @@ use worker::{
 /// The engines that have job APIs. A domain Worker serves its engine for synchronous calls;
 /// the jobs Worker runs the job APIs of every domain.
 pub(crate) fn engines() -> Vec<Engine> {
-    vec![snapfzz_evm_core::engine()]
+    vec![fnchain_evm_core::engine()]
 }
 
 #[derive(Serialize, Deserialize)]
@@ -220,7 +220,7 @@ async fn route(req: &mut Request, env: &Env, rid: &str) -> Result<Response, ApiE
     match (req.method(), path.as_str()) {
         (Method::Get, "/health") => {
             let body =
-                json!({ "ok": true, "domain": DOMAIN, "version": snapfzz_shared_core::VERSION });
+                json!({ "ok": true, "domain": DOMAIN, "version": fnchain_shared_core::VERSION });
             edge::json(200, &body, rid).map_err(edge::internal("response"))
         }
         (Method::Post, "/internal/jobs/submit") => submit::handle(req, env, rid).await,

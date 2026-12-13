@@ -126,7 +126,7 @@ fn build_event(
         network: req.network.clone(),
         ban_candidate: !fp.browser_like && !cross_site,
         cross_site,
-        method: snapfzz_shared_core::exchange::method(&req.method),
+        method: fnchain_shared_core::exchange::method(&req.method),
         path: redacted_path(&path, query.as_deref()),
         headers: redacted_headers(&req.headers),
         status,

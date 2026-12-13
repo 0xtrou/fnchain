@@ -1,14 +1,14 @@
 //! `search.json`: the documents of the full-text search shared by MCP,
-//! `GET /v1/search` and the CLI (`snapfzz_agents_core::search`). One document
+//! `GET /v1/search` and the CLI (`fnchain_agents_core::search`). One document
 //! per live API and per local tool, with every piece of text an agent may
 //! search by.
 
 use crate::live::Live;
+use fnchain_agents_core::search::build::{SITE, example_text, schema_text};
+use fnchain_agents_core::search::{Doc, Fields, vocab};
+use fnchain_shared_core::VERSION;
+use fnchain_shared_core::catalog::{ApiEntry, Catalog};
 use serde_json::{Value, json};
-use snapfzz_agents_core::search::build::{SITE, example_text, schema_text};
-use snapfzz_agents_core::search::{Doc, Fields, vocab};
-use snapfzz_shared_core::VERSION;
-use snapfzz_shared_core::catalog::{ApiEntry, Catalog};
 
 fn tags(entry: &ApiEntry) -> String {
     let group = Catalog::get()
@@ -104,7 +104,7 @@ fn local_doc(e: &ApiEntry) -> Option<Doc> {
             name: format!("{} {}", e.name, l.command),
             summary: e.name.clone(),
             description: format!(
-                "{} {}. Runs in the Snapfzz CLI on your machine, free, no key.",
+                "{} {}. Runs in the Fnchain CLI on your machine, free, no key.",
                 e.io, l.output
             ),
             tags: format!("{} local cli free offline", tags(e)),

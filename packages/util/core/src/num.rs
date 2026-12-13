@@ -2,10 +2,10 @@
 //! (CLAUDE.md rule 6). Floats exist only inside a renderer, for layout.
 
 use crate::errors::INVALID_DECIMAL;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_render::fmt::is_decimal;
 use schemars::JsonSchema;
 use serde::Deserialize;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_render::fmt::is_decimal;
 
 /// A decimal string such as `"142.30"`, or a JSON number.
 #[derive(Debug, Clone, Deserialize, JsonSchema)]

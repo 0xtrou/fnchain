@@ -1,15 +1,15 @@
 //! The engine host answers what the golden vectors say, over real HTTP, for every API the
 //! catalog puts on the host (`"host": "vps"`, ADR-045), and refuses what is not signed.
 
-use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
-use snapfzz_engine_host::native::now_ms;
-use snapfzz_engine_host::{Config, engines, server};
-use snapfzz_shared_core::catalog::{Catalog, Host};
-use snapfzz_shared_core::enginewire::{
+use fnchain_engine_host::native::now_ms;
+use fnchain_engine_host::{Config, engines, server};
+use fnchain_shared_core::catalog::{Catalog, Host};
+use fnchain_shared_core::enginewire::{
     Frame, FrameReader, JOB_RUN_PATH, RunHead, STREAM_TYPE, UploadRef, encode_head,
 };
-use snapfzz_shared_core::{hostsig, internal};
+use fnchain_shared_core::{hostsig, internal};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
 use std::io::Read;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -86,12 +86,12 @@ fn call(id: &str, major: u32, signed: bool, body: &[u8]) -> Answer {
 /// A call as the gateway sends it for an account with the `white_label` perk when `white_label`.
 fn call_as(id: &str, major: u32, signed: bool, white_label: bool, body: &[u8]) -> Answer {
     let mut headers = vec![
-        ("X-Snapfzz-Api-Id", id.to_string()),
-        ("X-Snapfzz-Api-Version", major.to_string()),
+        ("X-Fnchain-Api-Id", id.to_string()),
+        ("X-Fnchain-Api-Version", major.to_string()),
         ("content-type", "application/json".to_string()),
     ];
     if white_label {
-        headers.push(("X-Snapfzz-White-Label", "1".to_string()));
+        headers.push(("X-Fnchain-White-Label", "1".to_string()));
     }
     if signed {
         let sig = sign(SECRET, "/internal/call", &headers, body);
@@ -172,7 +172,7 @@ fn call_answers_equal_the_golden_vectors() {
             let mut got = json_of(&a);
             if a.status == 200 {
                 // Image and file fields are pinned by their SHA-256 (`output_digest`).
-                snapfzz_shared_engine::strip_digests(v, &mut got)
+                fnchain_shared_engine::strip_digests(v, &mut got)
                     .unwrap_or_else(|e| panic!("{tag} {name}: {e}"));
             }
             match (v.get("output"), v.get("error").and_then(Value::as_str)) {
@@ -202,8 +202,8 @@ fn unsigned_and_tampered_calls_are_refused() {
     assert_eq!(json_of(&unsigned)["error"]["code"], "internal_only");
     let api = || {
         vec![
-            ("X-Snapfzz-Api-Id", "evm.bls.aggregate".to_string()),
-            ("X-Snapfzz-Api-Version", "1".to_string()),
+            ("X-Fnchain-Api-Id", "evm.bls.aggregate".to_string()),
+            ("X-Fnchain-Api-Version", "1".to_string()),
         ]
     };
     // Signed for another body.

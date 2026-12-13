@@ -1,6 +1,6 @@
 # `billing.pay_link_invalid`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Payment link is not valid.**
 
@@ -27,7 +27,7 @@ Ask the agent or the sender for a new payment link.
 {
   "error": {
     "code": "billing.pay_link_invalid",
-    "docs": "https://snapfzz.com/docs/errors/billing.pay_link_invalid",
+    "docs": "/docs/errors/billing.pay_link_invalid",
     "fix": "Ask the agent or the sender for a new payment link.",
     "message": "Payment link is not valid",
     "request_id": "req_0190…",

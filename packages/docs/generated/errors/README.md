@@ -1,6 +1,6 @@
 # Error codes
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Every error has a broad `type`, which sets the HTTP status, and an exact `code`. Branch on `code`. Failed calls use no credits (FR-CR-2).
 
@@ -8,7 +8,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 {
   "error": {
     "code": "invalid_input",
-    "docs": "https://snapfzz.com/docs/errors/invalid_input",
+    "docs": "/docs/errors/invalid_input",
     "field": "tx",
     "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
     "message": "Field tx must be 0x-prefixed hex.",
@@ -84,6 +84,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`billing.topup_out_of_range`](billing.topup_out_of_range.md) | `invalid_input` | 400 | no | Top-up amount is not allowed |
 | [`billing.already_subscribed`](billing.already_subscribed.md) | `conflict` | 409 | no | Already on this plan |
 | [`billing.checkout_unavailable`](billing.checkout_unavailable.md) | `upstream_unavailable` | 503 | yes | Checkout is not available |
+| [`billing.disabled`](billing.disabled.md) | `forbidden` | 403 | no | Billing is off on this deployment |
 | [`billing.daily_limit_reached`](billing.daily_limit_reached.md) | `rate_limited` | 429 | yes | Connection reached its daily limit |
 | [`billing.webhook_signature_invalid`](billing.webhook_signature_invalid.md) | `unauthorized` | 401 | no | Webhook signature is not valid |
 | [`billing.webhook_payload_invalid`](billing.webhook_payload_invalid.md) | `invalid_input` | 400 | no | Webhook payload is not understood |
@@ -105,7 +106,7 @@ Every error has a broad `type`, which sets the HTTP status, and an exact `code`.
 | [`jackpot.closed`](jackpot.closed.md) | `gone` | 410 | no | The jackpot is not running |
 | [`jackpot.email_not_verified`](jackpot.email_not_verified.md) | `forbidden` | 403 | no | Verify your email to spin |
 | [`jackpot.ip_limit`](jackpot.ip_limit.md) | `rate_limited` | 429 | yes | Too many spins from this network today |
-| [`jackpot.wrong_channel`](jackpot.wrong_channel.md) | `forbidden` | 403 | no | Spin from the website or the Snapfzz CLI |
+| [`jackpot.wrong_channel`](jackpot.wrong_channel.md) | `forbidden` | 403 | no | Spin from the website or the Fnchain CLI |
 | [`jackpot.disposable_email`](jackpot.disposable_email.md) | `forbidden` | 403 | no | No free spins for a disposable email address |
 | [`jackpot.same_mailbox`](jackpot.same_mailbox.md) | `forbidden` | 403 | no | This mailbox already spins in another account |
 | [`usage.invalid_range`](usage.invalid_range.md) | `invalid_input` | 400 | no | Usage range is not valid |

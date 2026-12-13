@@ -2,11 +2,11 @@
 //! checklist and stats on the right.
 
 use super::Card;
-use snapfzz_shared_render::brand::{self, backdrop};
-use snapfzz_shared_render::fmt::{group, short};
-use snapfzz_shared_render::raster::text_width;
-use snapfzz_shared_render::svg::{Paint, Svg, Text, n};
-use snapfzz_shared_render::time;
+use fnchain_shared_render::brand::{self, backdrop};
+use fnchain_shared_render::fmt::{group, short};
+use fnchain_shared_render::raster::text_width;
+use fnchain_shared_render::svg::{Paint, Svg, Text, n};
+use fnchain_shared_render::time;
 
 pub const W: u32 = 1200;
 pub const H: u32 = 630;
@@ -31,7 +31,7 @@ fn abbrev(text: &str) -> String {
         13.. => cut(d - 12, "T"),
         10..=12 => cut(d - 9, "B"),
         7..=9 => cut(d - 6, "M"),
-        _ => group(&snapfzz_shared_render::fmt::truncate_frac(text, 2)),
+        _ => group(&fnchain_shared_render::fmt::truncate_frac(text, 2)),
     }
 }
 
@@ -54,7 +54,7 @@ fn check(svg: &mut Svg, cx: f64, cy: f64, ok: bool) {
 pub fn draw(c: &Card) -> (String, String) {
     let (w, h) = (f64::from(W), f64::from(H));
     let mut svg = Svg::new(W, H);
-    backdrop(&mut svg, w, h, brand::ORANGE, (250.0, 260.0), true);
+    backdrop(&mut svg, w, h, brand::ACCENT, (250.0, 260.0), true);
 
     // Header.
     svg.rect(
@@ -67,7 +67,7 @@ pub fn draw(c: &Card) -> (String, String) {
     );
     svg.raw(&format!(
         "<path d=\"M72 79l8-8l5 5l9-10M89 66h6v6\" fill=\"none\" stroke=\"{}\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
-        brand::ORANGE
+        brand::ACCENT
     ));
     svg.text(114.0, 77.0, "Launch alert", Text::new(22.0, 600, INK));
     let venue = c
@@ -82,7 +82,7 @@ pub fn draw(c: &Card) -> (String, String) {
         vw,
         32.0,
         16.0,
-        Paint::both(brand::ORANGE, brand::ORANGE, 1.0).opacity(0.12),
+        Paint::both(brand::ACCENT, brand::ACCENT, 1.0).opacity(0.12),
     );
     svg.rect(
         1136.0 - vw,
@@ -90,14 +90,14 @@ pub fn draw(c: &Card) -> (String, String) {
         vw,
         32.0,
         16.0,
-        Paint::stroke(brand::ORANGE, 1.0).opacity(0.4),
+        Paint::stroke(brand::ACCENT, 1.0).opacity(0.4),
     );
-    svg.circle(1136.0 - vw + 18.0, 70.0, 3.5, Paint::fill(brand::ORANGE));
+    svg.circle(1136.0 - vw + 18.0, 70.0, 3.5, Paint::fill(brand::ACCENT));
     svg.text(
         1136.0 - vw + 30.0,
         75.0,
         &venue,
-        Text::new(12.0, 700, brand::ORANGE).spacing(1.2),
+        Text::new(12.0, 700, brand::ACCENT).spacing(1.2),
     );
     svg.line(64.0, 108.0, 1136.0, 108.0, LINE, 1.0);
 
@@ -133,7 +133,7 @@ pub fn draw(c: &Card) -> (String, String) {
     );
     svg.def(&format!(
         "<linearGradient id=\"ring\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"{}\"/><stop offset=\"1\" stop-color=\"{SOLANA}\"/></linearGradient>",
-        brand::ORANGE
+        brand::ACCENT
     ));
     let (ax, ay) = (px + 28.0 + 44.0, py + 124.0);
     svg.circle(ax, ay, 46.0, Paint::stroke("url(#ring)", 4.0));
@@ -160,7 +160,7 @@ pub fn draw(c: &Card) -> (String, String) {
         tw,
         34.0,
         10.0,
-        Paint::both(brand::ORANGE, brand::ORANGE, 1.0).opacity(0.12),
+        Paint::both(brand::ACCENT, brand::ACCENT, 1.0).opacity(0.12),
     );
     svg.rect(
         px + 28.0,
@@ -168,13 +168,13 @@ pub fn draw(c: &Card) -> (String, String) {
         tw,
         34.0,
         10.0,
-        Paint::stroke(brand::ORANGE, 1.0).opacity(0.4),
+        Paint::stroke(brand::ACCENT, 1.0).opacity(0.4),
     );
     svg.text(
         px + 28.0 + tw / 2.0,
         py + 277.0,
         &tick,
-        Text::new(16.0, 500, brand::ORANGE).mono().middle(),
+        Text::new(16.0, 500, brand::ACCENT).mono().middle(),
     );
     if let Some(d) = &c.description {
         svg.text(px + 28.0, py + 322.0, d, Text::new(16.0, 400, MUTED));

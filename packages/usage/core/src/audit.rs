@@ -2,10 +2,10 @@
 //! the call's metadata and its redacted request and response. D1 `usage_call`
 //! only keeps the slim index row; the exchange is read from here by id.
 
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::event::RawEvent;
+use fnchain_shared_core::time;
 use serde_json::{Value, json};
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::event::RawEvent;
-use snapfzz_shared_core::time;
 
 /// A request id is ours (`req_` and a short random string). Anything else is
 /// refused before it is used as a key or in a query.
@@ -90,8 +90,8 @@ pub fn public(mut object: Value) -> Value {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use snapfzz_shared_core::event::{Channel, Mode};
-    use snapfzz_shared_core::exchange::{Body, Exchange, Message};
+    use fnchain_shared_core::event::{Channel, Mode};
+    use fnchain_shared_core::exchange::{Body, Exchange, Message};
 
     fn event() -> RawEvent {
         RawEvent {

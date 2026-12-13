@@ -1,6 +1,6 @@
 # `jobs.upload_quota`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many uploaded bytes are waiting.**
 
@@ -27,7 +27,7 @@ Wait for older uploads to expire, or start the jobs that use them and upload the
 {
   "error": {
     "code": "jobs.upload_quota",
-    "docs": "https://snapfzz.com/docs/errors/jobs.upload_quota",
+    "docs": "/docs/errors/jobs.upload_quota",
     "fix": "Wait for older uploads to expire, or start the jobs that use them and upload the next files later.",
     "message": "Too many uploaded bytes are waiting",
     "request_id": "req_0190…",

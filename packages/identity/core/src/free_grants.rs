@@ -134,7 +134,7 @@ mod tests {
             "proton.me",
             "icloud.com",
             "privaterelay.appleid.com",
-            "snapfzz.com",
+            "localhost.localdomain",
         ] {
             assert!(!is_disposable(&format!("a@{real}")), "{real}");
         }
@@ -145,7 +145,7 @@ mod tests {
         assert!(is_disposable("x@mailinator.com"));
         assert!(is_disposable("x@eu.mailinator.com"));
         assert!(is_disposable("x@a.b.mailinator.com"));
-        assert!(!is_disposable("x@mailinator.com.example.org"));
+        assert!(!is_disposable("x@mailinator.com.mail.localhost"));
         assert!(!is_disposable("x@com"));
         assert!(!is_disposable("no-at-sign"));
     }

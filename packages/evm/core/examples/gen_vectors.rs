@@ -1,10 +1,10 @@
+use fnchain_shared_engine::Ctx;
 use serde_json::Value;
-use snapfzz_shared_engine::Ctx;
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let (id, cases, out) = (&args[1], &args[2], &args[3]);
-    let engine = snapfzz_evm_core::engine();
+    let engine = fnchain_evm_core::engine();
     let api = engine.get(id, 1).expect("api");
     let list: Vec<Value> = serde_json::from_str(&std::fs::read_to_string(cases).unwrap()).unwrap();
     let mut res = Vec::new();

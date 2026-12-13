@@ -1,6 +1,6 @@
 # `evm.vm_invalid_transaction`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **EVM call cannot start.**
 
@@ -27,7 +27,7 @@ Raise `gas_limit`, give the caller (`from`) a balance in `state`, or shorten the
 {
   "error": {
     "code": "evm.vm_invalid_transaction",
-    "docs": "https://snapfzz.com/docs/errors/evm.vm_invalid_transaction",
+    "docs": "/docs/errors/evm.vm_invalid_transaction",
     "fix": "Raise `gas_limit`, give the caller (`from`) a balance in `state`, or shorten the code and calldata. The message says which rule failed.",
     "message": "EVM call cannot start",
     "request_id": "req_0190…",

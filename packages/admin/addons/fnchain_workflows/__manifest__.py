@@ -1,0 +1,22 @@
+{
+    "name": "Fnchain Workflows",
+    "version": "19.0.1.0.0",
+    "category": "Sales/CRM",
+    "summary": "Auditable rules that agents and schedules run on accounts and leads",
+    "description": "Workflow definitions, a run log with one line per record touched, an engine for mail, activity, stage and tag actions, and seed rules for stuck signups, dunning, churn and low credits.",
+    "author": "Fnchain",
+    "license": "LGPL-3",
+    "depends": ["fnchain_admin", "crm", "mail"],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+        "data/config_parameters.xml",
+        "data/mail_templates.xml",
+        "data/workflows.xml",
+        "data/ir_cron.xml",
+        "views/fnchain_workflow_views.xml",
+        "views/fnchain_workflow_run_views.xml",
+        "views/menu.xml",
+    ],
+    "installable": True,
+}

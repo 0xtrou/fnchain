@@ -1,6 +1,6 @@
 # `jobs.not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Job not found.**
 
@@ -27,7 +27,7 @@ Use the `job_id` from the 202 answer of the call that started the job.
 {
   "error": {
     "code": "jobs.not_found",
-    "docs": "https://snapfzz.com/docs/errors/jobs.not_found",
+    "docs": "/docs/errors/jobs.not_found",
     "fix": "Use the `job_id` from the 202 answer of the call that started the job.",
     "message": "Job not found",
     "request_id": "req_0190…",

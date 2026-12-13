@@ -1,10 +1,10 @@
 //! The job record, its states and what the API shows of it.
 
+use fnchain_gateway_core::{ReserveReply, ReserveRequest};
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::time::rfc3339;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_gateway_core::{ReserveReply, ReserveRequest};
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::time::rfc3339;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Status {

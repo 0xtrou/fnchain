@@ -4,11 +4,11 @@ Every API response carries a one-time feedback URL (ADR-026). This domain stores
 
 | | |
 |---|---|
-| Worker | `snapfzz-feedback-feedback` (`workers/feedback`), port 8791; the gateway forwards `/v1/feedback/*` to it |
+| Worker | `fnchain-feedback-feedback` (`workers/feedback`), port 8791; the gateway forwards `/v1/feedback/*` to it |
 | Stores | D1 `core` tables `feedback` (`migrations/0300_feedback.sql`, `request_id` unique; ticket columns from `0302_tickets.sql`) and `feedback_messages` |
-| Core | `snapfzz-feedback-core`: token check, body validation, secret detection, ticket queries and JSON (`tickets.rs`). Pure |
+| Core | `fnchain-feedback-core`: token check, body validation, secret detection, ticket queries and JSON (`tickets.rs`). Pure |
 | Errors | `feedback.invalid_token` 401, `feedback.expired` 410, `feedback.already_submitted` 409, `feedback.secret_detected` 400, `feedback.ticket_not_found` 404, `feedback.ticket_full` 409, `feedback.admin_unauthorized` 401 |
-| Secrets | `FEEDBACK_SECRET` (same as the gateway), `INTERNAL_SECRET`, `SNAPFZZ_ADMIN_TOKEN` (team endpoints) |
+| Secrets | `FEEDBACK_SECRET` (same as the gateway), `INTERNAL_SECRET`, `FNCHAIN_ADMIN_TOKEN` (team endpoints) |
 
 ## Endpoints
 - `POST /v1/feedback/{token}` `{kind, message, expected?, agent?}` → `201 {id}`. No key: the token is the credential. `kind` is `bug`, `wrong_result`, `docs`, `error_message`, `feature`, `idea` or `other`. `message` and `expected` are at most 4,000 characters, `agent` 100.
@@ -25,7 +25,7 @@ Account endpoints (dashboard session or CLI token, own tickets only; the gateway
 - `POST /v1/feedback/tickets/{id}/status` `{status: open|closed}`.
 - `POST /v1/feedback/tickets/{id}/read`.
 
-Team endpoints (`Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`, forwarded by the gateway; Odoo calls them):
+Team endpoints (`Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`, forwarded by the gateway; Odoo calls them):
 - `GET /v1/admin/feedback/tickets?updated_since=&account_id=&status=&kind=&cursor=&limit=` → oldest change first.
 - `GET /v1/admin/feedback/tickets/{id}`.
 - `POST /v1/admin/feedback/tickets/{id}/messages` `{body, author?}`.

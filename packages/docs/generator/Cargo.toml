@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-docs"
+name = "fnchain-docs"
 description = "Generates the error knowledge base, OpenAPI, API reference, llms.txt and pricing tables from code (ADR-020)."
 edition.workspace = true
 version.workspace = true
@@ -8,20 +8,20 @@ publish.workspace = true
 rust-version.workspace = true
 
 [[bin]]
-name = "snapfzz-docs"
+name = "fnchain-docs"
 path = "src/main.rs"
 
 [dependencies]
-snapfzz-shared-core.workspace = true
-snapfzz-identity-core.workspace = true
-snapfzz-billing-core.workspace = true
-snapfzz-usage-core.workspace = true
-snapfzz-agents-core.workspace = true
-snapfzz-evm-core.workspace = true
-snapfzz-util-core.workspace = true
-snapfzz-solana-core.workspace = true
-snapfzz-feedback-core.workspace = true
-snapfzz-jobs-core.workspace = true
-snapfzz-security-core.workspace = true
-snapfzz-shared-engine.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-identity-core.workspace = true
+fnchain-billing-core.workspace = true
+fnchain-usage-core.workspace = true
+fnchain-agents-core.workspace = true
+fnchain-evm-core.workspace = true
+fnchain-util-core.workspace = true
+fnchain-solana-core.workspace = true
+fnchain-feedback-core.workspace = true
+fnchain-jobs-core.workspace = true
+fnchain-security-core.workspace = true
+fnchain-shared-engine.workspace = true
 serde_json.workspace = true

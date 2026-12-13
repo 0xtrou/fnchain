@@ -42,7 +42,7 @@ pub struct ApiEntry {
 /// How a local tool is used from the CLI. These tools are free and not hosted.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LocalTool {
-    /// CLI command, for example `snapfzz salt create2`.
+    /// CLI command, for example `fnchain salt create2`.
     pub command: String,
     pub input: String,
     pub output: String,
@@ -63,7 +63,7 @@ pub enum VersionStatus {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Host {
-    /// The engine host on the founder's VPS: the Worker forwards the call, signed.
+    /// The engine host on the operator's VPS: the Worker forwards the call, signed.
     Vps,
 }
 
@@ -151,7 +151,7 @@ pub struct Catalog {
 }
 
 impl ApiEntry {
-    /// Pick the version to serve. `requested` is the `Snapfzz-Version` header
+    /// Pick the version to serve. `requested` is the `Fnchain-Version` header
     /// (`2` or `2.0.0`); `None` gives the default: highest stable, else highest beta.
     pub fn resolve_version(
         &self,
@@ -423,7 +423,7 @@ mod tests {
         assert!(!c.api("evm.tx.decode").unwrap().is_job());
         let salt = c.api("evm.create2.salt").unwrap();
         assert!(salt.is_local() && !salt.is_job() && !salt.is_quoted());
-        assert_eq!(salt.local.as_ref().unwrap().command, "snapfzz salt create2");
+        assert_eq!(salt.local.as_ref().unwrap().command, "fnchain salt create2");
     }
 
     #[test]

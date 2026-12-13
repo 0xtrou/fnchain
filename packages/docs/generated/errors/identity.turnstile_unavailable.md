@@ -1,6 +1,6 @@
 # `identity.turnstile_unavailable`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Security check could not be verified.**
 
@@ -27,7 +27,7 @@ Try again in a moment with a fresh check.
 {
   "error": {
     "code": "identity.turnstile_unavailable",
-    "docs": "https://snapfzz.com/docs/errors/identity.turnstile_unavailable",
+    "docs": "/docs/errors/identity.turnstile_unavailable",
     "fix": "Try again in a moment with a fresh check.",
     "message": "Security check could not be verified",
     "request_id": "req_0190…",

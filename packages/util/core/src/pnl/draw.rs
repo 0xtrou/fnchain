@@ -2,10 +2,10 @@
 
 use super::{Card, Side};
 use crate::time;
-use snapfzz_shared_render::brand::{self, backdrop};
-use snapfzz_shared_render::fmt::{fixed_grouped, group};
-use snapfzz_shared_render::raster::text_width;
-use snapfzz_shared_render::svg::{Paint, Svg, Text};
+use fnchain_shared_render::brand::{self, backdrop};
+use fnchain_shared_render::fmt::{fixed_grouped, group};
+use fnchain_shared_render::raster::text_width;
+use fnchain_shared_render::svg::{Paint, Svg, Text};
 
 pub const W: u32 = 1200;
 pub const H: u32 = 630;
@@ -238,8 +238,8 @@ pub fn draw(card: &Card) -> (String, String) {
         d.push(if i == 0 { 'M' } else { 'L' });
         d.push_str(&format!(
             "{} {}",
-            snapfzz_shared_render::svg::n(xs(i)),
-            snapfzz_shared_render::svg::n(ypos(*v))
+            fnchain_shared_render::svg::n(xs(i)),
+            fnchain_shared_render::svg::n(ypos(*v))
         ));
     }
     svg.def(&format!(
@@ -247,10 +247,10 @@ pub fn draw(card: &Card) -> (String, String) {
     ));
     let area = format!(
         "{d}L{} {}L{} {}Z",
-        snapfzz_shared_render::svg::n(cx1),
-        snapfzz_shared_render::svg::n(cy1),
-        snapfzz_shared_render::svg::n(cx0),
-        snapfzz_shared_render::svg::n(cy1)
+        fnchain_shared_render::svg::n(cx1),
+        fnchain_shared_render::svg::n(cy1),
+        fnchain_shared_render::svg::n(cx0),
+        fnchain_shared_render::svg::n(cy1)
     );
     svg.path(&area, Paint::fill("url(#area)"));
     svg.raw(&format!("<path d=\"{d}\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>"));

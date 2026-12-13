@@ -1,6 +1,6 @@
 # `identity.oauth_expired_token`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Device code expired.**
 
@@ -27,7 +27,7 @@ Start the sign-in again to get a new code.
 {
   "error": {
     "code": "identity.oauth_expired_token",
-    "docs": "https://snapfzz.com/docs/errors/identity.oauth_expired_token",
+    "docs": "/docs/errors/identity.oauth_expired_token",
     "fix": "Start the sign-in again to get a new code.",
     "message": "Device code expired",
     "request_id": "req_0190…",

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <!-- The Zero Trust team domain (e.g. fnchain.cloudflareaccess.com) and the Application Audience (AUD)
+       tag of the console Access app. Both empty means Access sign-in is off. -->
+  <record id="param_access_team_domain" model="ir.config_parameter">
+    <field name="key">fnchain.access_team_domain</field>
+    <field name="value"></field>
+  </record>
+  <record id="param_access_aud" model="ir.config_parameter">
+    <field name="key">fnchain.access_aud</field>
+    <field name="value"></field>
+  </record>
+</odoo>

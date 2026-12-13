@@ -1,4 +1,4 @@
-//! `snapfzz-security-security` (ADR-033): stores the watch events the edge
+//! `fnchain-security-security` (ADR-033): stores the watch events the edge
 //! guards report, keeps the owner's bans and settings, and writes the ban
 //! snapshot to KV `KEYS` after every change. No public route of its own: the
 //! gateway forwards `/v1/admin/security/*`, and the Workers report through the
@@ -6,13 +6,13 @@
 
 mod admin;
 
+use fnchain_security_core::DOMAIN;
+use fnchain_security_core::event::{MAX_BATCH, SecurityEvent};
+use fnchain_shared_core::{ApiError, codes, internal};
+use fnchain_shared_edge::d1::{self, P};
+use fnchain_shared_edge::{self as edge};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_security_core::DOMAIN;
-use snapfzz_security_core::event::{MAX_BATCH, SecurityEvent};
-use snapfzz_shared_core::{ApiError, codes, internal};
-use snapfzz_shared_edge::d1::{self, P};
-use snapfzz_shared_edge::{self as edge};
 use worker::{Context, D1Database, Env, Method, Request, Response, event};
 
 /// Watch events are kept this long.
@@ -198,7 +198,7 @@ async fn route(
         }
         (Method::Get, ["health"]) => out(
             200,
-            json!({ "ok": true, "domain": DOMAIN, "version": snapfzz_shared_core::VERSION }),
+            json!({ "ok": true, "domain": DOMAIN, "version": fnchain_shared_core::VERSION }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }

@@ -6,15 +6,15 @@ use alloy_consensus::{Signed, TxEip7702, TxEnvelope};
 use alloy_eips::eip2718::Encodable2718;
 use alloy_eips::eip7702::Authorization;
 use alloy_primitives::{Address, Signature, U256};
+use fnchain_shared_engine::Ctx;
 use serde_json::{Value, json};
-use snapfzz_shared_engine::Ctx;
 
 fn call(id: &str, input: Value) -> Result<Value, String> {
     let id = id.to_string();
     std::thread::Builder::new()
         .stack_size(1 << 20)
         .spawn(move || {
-            futures::executor::block_on(snapfzz_evm_core::engine().dispatch(
+            futures::executor::block_on(fnchain_evm_core::engine().dispatch(
                 &id,
                 1,
                 input,
@@ -54,7 +54,7 @@ fn tx7702(n: usize) -> String {
 
 #[test]
 fn authorization_lists_are_capped() {
-    let max = snapfzz_evm_core::tx::MAX_AUTHORIZATIONS;
+    let max = fnchain_evm_core::tx::MAX_AUTHORIZATIONS;
     assert!(call("evm.tx.decode", json!({ "tx": tx7702(max) })).is_ok());
     assert_eq!(
         call("evm.tx.decode", json!({ "tx": tx7702(max + 1) })).unwrap_err(),
@@ -70,9 +70,9 @@ fn authorization_lists_are_capped() {
 fn deep_abi(depth: usize) -> (Value, String) {
     let ty = format!("uint8{}", "[]".repeat(depth));
     let abi = json!([{ "type": "function", "name": "g", "inputs": [{ "name": "a", "type": ty }], "outputs": [] }]);
-    let f = snapfzz_evm_core::abi::functions_from_abi("abi", &abi);
+    let f = fnchain_evm_core::abi::functions_from_abi("abi", &abi);
     let sel = match f {
-        Ok(mut f) => snapfzz_evm_core::util::hex0x(f.remove(0).selector().as_slice()),
+        Ok(mut f) => fnchain_evm_core::util::hex0x(f.remove(0).selector().as_slice()),
         Err(_) => "0x12345678".into(),
     };
     (abi, sel)

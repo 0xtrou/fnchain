@@ -3,15 +3,15 @@
 //! documents), and the consent endpoints the web app calls.
 
 use crate::{db, session_account};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_identity_core::errors::{
+use fnchain_identity_core::errors::{
     AUTH_CODE_TTL_MS, MAX_DAILY_LIMIT_USD_CENTS, OAUTH_CLIENT_UNREACHABLE, OAUTH_INVALID_CLIENT,
 };
-use snapfzz_identity_core::oauth as o;
-use snapfzz_identity_core::token_hash;
-use snapfzz_shared_core::{ApiError, codes, ids};
-use snapfzz_shared_edge::{self as edge, d1::P};
+use fnchain_identity_core::oauth as o;
+use fnchain_identity_core::token_hash;
+use fnchain_shared_core::{ApiError, codes, ids};
+use fnchain_shared_edge::{self as edge, d1::P};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{Env, Request};
 
 /// How long a fetched client metadata document is trusted.
@@ -52,7 +52,7 @@ pub fn metadata(env: &Env) -> Value {
         "device_authorization_endpoint": format!("{iss}/oauth/device_authorization"),
         "revocation_endpoint": format!("{iss}/oauth/revoke"),
         "response_types_supported": ["code"],
-        "grant_types_supported": ["authorization_code", "refresh_token", snapfzz_identity_core::device::GRANT_TYPE],
+        "grant_types_supported": ["authorization_code", "refresh_token", fnchain_identity_core::device::GRANT_TYPE],
         "code_challenge_methods_supported": ["S256"],
         "token_endpoint_auth_methods_supported": ["none"],
         "revocation_endpoint_auth_methods_supported": ["none"],
@@ -71,7 +71,7 @@ pub struct Client {
     /// That says where the app is hosted, not who runs it: consent shows the
     /// host, and a self-registered (`dcr`) app is shown as unverified.
     pub verified: bool,
-    /// `dcr`, `cimd` or `first_party` (the Snapfzz CLI).
+    /// `dcr`, `cimd` or `first_party` (the Fnchain CLI).
     pub kind: String,
 }
 
@@ -313,14 +313,14 @@ async fn check(env: &Env, p: &AuthParams) -> Result<Checked, ApiError> {
     if p.resource.as_deref().is_some_and(|r| r != resource(env)) {
         return Err(ApiError::invalid(
             "resource",
-            "Tokens are only issued for the Snapfzz MCP server.",
+            "Tokens are only issued for the Fnchain MCP server.",
         ));
     }
     let scopes = o::parse_scopes(&p.scope)?;
     if !o::scopes_allowed(&scopes, &client.id) {
         return Err(ApiError::new(
-            &snapfzz_identity_core::errors::OAUTH_INVALID_SCOPE,
-            "Only the Snapfzz CLI can ask for the console scope.",
+            &fnchain_identity_core::errors::OAUTH_INVALID_SCOPE,
+            "Only the Fnchain CLI can ask for the console scope.",
         )
         .with_field("scope"));
     }
@@ -347,7 +347,7 @@ pub async fn authorize_info(req: &Request, env: &Env) -> Result<Value, ApiError>
         None
     } else {
         Some(
-            "This app registered itself. Snapfzz has not checked who runs it. Continue only if you started this connection.",
+            "This app registered itself. Fnchain has not checked who runs it. Continue only if you started this connection.",
         )
     };
     Ok(json!({

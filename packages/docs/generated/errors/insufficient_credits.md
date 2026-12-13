@@ -1,6 +1,6 @@
 # `insufficient_credits`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Not enough credits.**
 
@@ -27,7 +27,7 @@ Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next 
 {
   "error": {
     "code": "insufficient_credits",
-    "docs": "https://snapfzz.com/docs/errors/insufficient_credits",
+    "docs": "/docs/errors/insufficient_credits",
     "fix": "Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done.",
     "message": "Not enough credits",
     "request_id": "req_0190…",

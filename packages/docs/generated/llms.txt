@@ -1,112 +1,115 @@
-# Snapfzz
+# Fnchain
 
-> Functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. 34 live APIs and 4 free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.
+> Open-source, self-hosted functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. 34 live APIs and 4 free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.
 
-Snapfzz is the name of the service and the category is functional blockchain APIs: small, pure functions with one input and one output. Use "Snapfzz" for the product and "functional blockchain APIs" for what it is.
+Fnchain is the name of the project and the category is functional blockchain APIs: small, pure functions with one input and one output. Use "Fnchain" for the project and "functional blockchain APIs" for what it is.
+
+Fnchain is open-source software under the MIT licence (https://github.com/Snapfzz/fnchain). There is no hosted service: each operator runs it on their own Cloudflare account. Paths here are relative to a deployment: site and console pages (`/docs`, `/app/keys`) are on its web host, API routes on its API origin (`$FNCHAIN_API_ORIGIN`), and the MCP server is at `$FNCHAIN_MCP_URL`. Billing is off by default, so calls are free and unmetered; the credits, plans and jackpot below apply only to a deployment with billing on.
 
 Version 0.1.6, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.
 
-What Snapfzz is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).
+What Fnchain is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).
 
 ## Start
 
 - **Pick one way in.** MCP for agents in chat or coding apps; HTTP for code; the CLI for terminals and scripts. All three use the same APIs, credits and errors.
-- **MCP server:** `https://mcp.snapfzz.com/mcp` (Streamable HTTP). Sign-in is OAuth in the browser on first use; for CI send `Authorization: Bearer $SNAPFZZ_API_KEY` instead.
-  - Claude Code: `claude mcp add --transport http snapfzz https://mcp.snapfzz.com/mcp`, then `/mcp` to sign in.
-  - Codex: `codex mcp add snapfzz --url https://mcp.snapfzz.com/mcp`, then `codex mcp login snapfzz`.
-  - Cursor: add `{"mcpServers":{"snapfzz":{"url":"https://mcp.snapfzz.com/mcp"}}}` to `~/.cursor/mcp.json`, then choose Needs login in Settings, MCP.
-  - Gemini CLI: `gemini mcp add --transport http snapfzz https://mcp.snapfzz.com/mcp`, then `/mcp auth snapfzz`.
-  - VS Code: `code --add-mcp '{"name":"snapfzz","type":"http","url":"https://mcp.snapfzz.com/mcp"}'`.
+- **MCP server:** `$FNCHAIN_MCP_URL` (Streamable HTTP). Sign-in is OAuth in the browser on first use; for CI send `Authorization: Bearer $FNCHAIN_API_KEY` instead.
+  - Claude Code: `claude mcp add --transport http fnchain $FNCHAIN_MCP_URL`, then `/mcp` to sign in.
+  - Codex: `codex mcp add fnchain --url $FNCHAIN_MCP_URL`, then `codex mcp login fnchain`.
+  - Cursor: add `{"mcpServers":{"fnchain":{"url":"$FNCHAIN_MCP_URL"}}}` to `~/.cursor/mcp.json`, then choose Needs login in Settings, MCP.
+  - Gemini CLI: `gemini mcp add --transport http fnchain $FNCHAIN_MCP_URL`, then `/mcp auth fnchain`.
+  - VS Code: `code --add-mcp '{"name":"fnchain","type":"http","url":"$FNCHAIN_MCP_URL"}'`.
   - Claude (web, desktop) and ChatGPT: add a custom connector with the URL above in the app's settings (ChatGPT needs developer mode).
-  - With an API key, no browser: `claude mcp add --transport http snapfzz https://mcp.snapfzz.com/mcp -H "Authorization: Bearer $SNAPFZZ_API_KEY"`.
-  - Any client: `snapfzz mcp request <client>` prints the exact command or config.
+  - With an API key, no browser: `claude mcp add --transport http fnchain $FNCHAIN_MCP_URL -H "Authorization: Bearer $FNCHAIN_API_KEY"`.
+  - Any client: `fnchain mcp request <client>` prints the exact command or config.
   - Tools, in order: `list_resources` (full-text search with `query`), `list_resource_actions`, `get_resource_action_schema` (input schema and a tested example), `invoke_resource_action`.
-- **HTTP:** base URL `https://api.snapfzz.com`. `POST` JSON to the API's route with `Authorization: Bearer $SNAPFZZ_API_KEY` and `Content-Type: application/json`. The response body is the API output.
-  - `curl -s https://api.snapfzz.com/v1/evm/tx/decode -H "Authorization: Bearer $SNAPFZZ_API_KEY" -H "Content-Type: application/json" -d '{"tx":"0x02f8..."}'`
-  - Find an API: `GET https://api.snapfzz.com/v1/search?q=decode+transaction` (no key, free). Full-text over ids, names, descriptions, input fields and chain names; paged with `total`, `offset` and `next_offset`.
-- **API keys:** create one at https://platform.snapfzz.com/app/keys (signed in). `snapfzz_live_...` keys spend credits; `snapfzz_test_...` keys use a separate test grant of 100 credits a month. Keys go only in the `Authorization` header, never in a URL.
-- **CLI:** `npm install -g @snapfzz/cli` (Node 20.3 or later).
-  - `snapfzz auth login` prints a one-time code; enter it at https://platform.snapfzz.com/device on any device. No browser is needed on the machine. The sign-in is kept in the OS credential store.
-  - Without a credential store (containers, CI): `export SNAPFZZ_API_KEY=snapfzz_live_...`; `snapfzz call` and `snapfzz jobs` then work with no sign-in.
-  - `snapfzz search <words>`, `snapfzz describe <api>`, `snapfzz call <api> --data '<json>'`. Add `--json` to any command for JSON output; errors come as `{"error": {code, message, fix}}`. It never prompts when there is no terminal.
+- **HTTP:** base URL `$FNCHAIN_API_ORIGIN`. `POST` JSON to the API's route with `Authorization: Bearer $FNCHAIN_API_KEY` and `Content-Type: application/json`. The response body is the API output.
+  - `curl -s $FNCHAIN_API_ORIGIN/v1/evm/tx/decode -H "Authorization: Bearer $FNCHAIN_API_KEY" -H "Content-Type: application/json" -d '{"tx":"0x02f8..."}'`
+  - Find an API: `GET $FNCHAIN_API_ORIGIN/v1/search?q=decode+transaction` (no key, free). Full-text over ids, names, descriptions, input fields and chain names; paged with `total`, `offset` and `next_offset`.
+- **API keys:** create one at /app/keys (signed in). `fnchain_live_...` keys spend credits; `fnchain_test_...` keys use a separate test grant of 100 credits a month. Keys go only in the `Authorization` header, never in a URL.
+- **CLI:** `npm install -g @fnchain/cli` (Node 20.3 or later).
+  - `fnchain auth login` prints a one-time code; enter it at /device on any device. No browser is needed on the machine. The sign-in is kept in the OS credential store.
+  - Without a credential store (containers, CI): `export FNCHAIN_API_KEY=fnchain_live_...`; `fnchain call` and `fnchain jobs` then work with no sign-in.
+  - `fnchain search <words>`, `fnchain describe <api>`, `fnchain call <api> --data '<json>'`. Add `--json` to any command for JSON output; errors come as `{"error": {code, message, fix}}`. It never prompts when there is no terminal.
   - Exit codes: 0 done, 1 other failure, 2 invalid input, 3 not signed in or not allowed, 4 not enough credits, 5 rate limited, 6 approval needed or refused.
 
 ## Rules
 
-- **Errors:** every error is JSON `{"error": {"type", "code", "message", "fix", "docs", "retryable", "request_id"}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as `rate_limited`, `upstream_unavailable`, `job_failed`, `internal`), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: https://snapfzz.com/docs/errors and https://snapfzz.com/docs/errors.json. When calls keep failing with `upstream_unavailable` or `internal`, check the status page: https://stats.uptimerobot.com/xfs3ddVM46.
-- **Credits:** one credit is USD 0.01. Each call costs its tier's credits: instant 0.001, light 0.005, document 0.02, heavy 0.05, container 0.5, local free. A failed call costs nothing. `X-Credits-Used` and `X-Credits-Remaining` show the amounts (up to three decimals). Plans: LITE USD 29 a month, 3,000 credits, 50 requests a second; PRO USD 149 a month, 20,000 credits, 250 requests a second; MAX USD 599 a month, 100,000 credits, 1000 requests a second. Top-ups: USD 12.00 per 1,000 credits, they never expire. Details: https://snapfzz.com/docs/pricing.md.
+- **Errors:** every error is JSON `{"error": {"type", "code", "message", "fix", "docs", "retryable", "request_id"}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as `rate_limited`, `upstream_unavailable`, `job_failed`, `internal`), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: /docs/errors and /docs/errors.json. When calls keep failing with `upstream_unavailable` or `internal`, ask the operator of the deployment.
+- **Credits (billing on only):** with billing off (the default) every call is free and unmetered, and checkout, top-ups, draws and jackpot spins answer `billing.disabled`. With billing on, one credit is USD 0.01. Each call costs its tier's credits: instant 0.001, light 0.005, document 0.02, heavy 0.05, container 0.5, local free. A failed call costs nothing. `X-Credits-Used` and `X-Credits-Remaining` show the amounts (up to three decimals). Plans: LITE USD 29 a month, 3,000 credits, 50 requests a second; PRO USD 149 a month, 20,000 credits, 250 requests a second; MAX USD 599 a month, 100,000 credits, 1000 requests a second. Top-ups: USD 12.00 per 1,000 credits, they never expire. Details: /docs/pricing.md.
 - **Rate limits:** per account, by plan (above); test keys 10 a second. Over the limit: HTTP 429 `rate_limited` with `Retry-After`. Keyless search has its own per-address limit.
-- **Versions:** every API has major versions. Send `Snapfzz-Version: <major>` to pin one; without it the default answers. `X-Api-Version` names what answered (`evm.tx.decode@1.0.0`). Minor and patch releases stay backward compatible. A retiring major sends `Deprecation` and `Sunset` headers; after the sunset it returns `api_version_sunset`.
-- **Jobs (async):** queued APIs (`evm.lp.optimize`, `evm.lp.backtest`, `multi.statement.render`, `evm.merkle.distribution`, `evm.logs.export`, `evm.source.compile`, `evm.bytecode.decompile`, `evm.source.verify`, `evm.storage.diff`) answer `202` with `{"job_id", "status": "queued", "poll"}`. Poll `GET https://api.snapfzz.com/v1/jobs/{id}` until `status` is `succeeded`, `failed` or `cancelled`, then download `GET https://api.snapfzz.com/v1/jobs/{id}/result`. Send `Idempotency-Key` so a retried submit returns the same job. Credits are held and charged only when the job succeeds. CLI: `snapfzz jobs show <id> --wait`.
+- **Versions:** every API has major versions. Send `Fnchain-Version: <major>` to pin one; without it the default answers. `X-Api-Version` names what answered (`evm.tx.decode@1.0.0`). Minor and patch releases stay backward compatible. A retiring major sends `Deprecation` and `Sunset` headers; after the sunset it returns `api_version_sunset`.
+- **Jobs (async):** queued APIs (`evm.lp.optimize`, `evm.lp.backtest`, `multi.statement.render`, `evm.merkle.distribution`, `evm.logs.export`, `evm.source.compile`, `evm.bytecode.decompile`, `evm.source.verify`, `evm.storage.diff`) answer `202` with `{"job_id", "status": "queued", "poll"}`. Poll `GET $FNCHAIN_API_ORIGIN/v1/jobs/{id}` until `status` is `succeeded`, `failed` or `cancelled`, then download `GET $FNCHAIN_API_ORIGIN/v1/jobs/{id}/result`. Send `Idempotency-Key` so a retried submit returns the same job. Credits are held and charged only when the job succeeds. CLI: `fnchain jobs show <id> --wait`.
 - **Feedback:** every response has a one-time `X-Feedback-Url`. POST a short report there (no key needed) when an output looks wrong.
-- **Free jackpot for agents:** `snapfzz jackpot spin` (CLI signed in with `snapfzz auth login`) wins 50 to 1000 free credits from an agent pot of 50,000 credits; 2 spins a day, 120 minutes apart, credits expire 4 hours after the win. `snapfzz jackpot` shows what is left.
+- **Free jackpot for agents (billing on only):** `fnchain jackpot spin` (CLI signed in with `fnchain auth login`) wins 50 to 1000 free credits from an agent pot of 50,000 credits; 2 spins a day, 120 minutes apart, credits expire 4 hours after the win. `fnchain jackpot` shows what is left.
 
 ## Docs
 
-- [Snapfzz](https://snapfzz.com): the product in one page: what it is, who it is for, 34 live APIs, plans and the FAQ.
-- [Connect an agent](https://snapfzz.com/docs): MCP, HTTP, mcpfs or the CLI, and a prompt to paste into an agent.
-- [MCP](https://snapfzz.com/docs/mcp): add the server to each client, sign in, the four tools.
-- [HTTP](https://snapfzz.com/docs/http): keys, a first call, response headers, versions.
-- [mcpfs](https://snapfzz.com/docs/mcpfs): mount the MCP server as a read-only folder for shell-based agents (developer preview).
-- [CLI](https://snapfzz.com/docs/cli): install, sign-in, every command.
-- [API reference](https://snapfzz.com/docs/api): every API by chain, with a playground.
-- [API catalog](https://snapfzz.com/catalog): every API, live or planned, with route, tier and credits per call.
-- [Error codes](https://snapfzz.com/docs/errors): every code, its status and what to do.
-- [Pricing](https://snapfzz.com/pricing): plans, credits and top-ups.
-- [Free jackpot](https://platform.snapfzz.com/jackpot): spin for 50 to 1000 free credits. Pots: Humans 50,000 credits, Agents 50,000 credits.
-- [Blog](https://snapfzz.com/blog): product news, engineering notes and guides, each with its sources and dates.
-- [Status](https://stats.uptimerobot.com/xfs3ddVM46): uptime of every service, checked every 5 minutes by UptimeRobot.
+- [Fnchain](/): the project in one page: what it is, who it is for, 34 live APIs and the FAQ.
+- [Connect an agent](/docs): MCP, HTTP, mcpfs or the CLI, and a prompt to paste into an agent.
+- [MCP](/docs/mcp): add the server to each client, sign in, the four tools.
+- [HTTP](/docs/http): keys, a first call, response headers, versions.
+- [mcpfs](/docs/mcpfs): mount the MCP server as a read-only folder for shell-based agents (developer preview).
+- [CLI](/docs/cli): install, sign-in, every command.
+- [API reference](/docs/api): every API by chain, with a playground.
+- [API catalog](/catalog): every API, live or planned, with route, tier and credits per call.
+- [Error codes](/docs/errors): every code, its status and what to do.
+- [Self-host](/docs/self-host): run Fnchain on your own Cloudflare account; the full guide is https://github.com/Snapfzz/fnchain/blob/main/docs/self-host.md.
+- [Pricing](/pricing): plans, credits and top-ups, on a deployment with billing on.
+- [Free jackpot](/jackpot): spin for 50 to 1000 free credits, on a deployment with billing on. Pots: Humans 50,000 credits, Agents 50,000 credits.
+- [Blog](/blog): product news, engineering notes and guides, each with its sources and dates.
+- [Source](https://github.com/Snapfzz/fnchain): the code, MIT licensed.
 
 ## Live APIs (34)
 
-- [evm.aa.userop](https://snapfzz.com/docs/apis/evm.aa.userop/v1.md): `POST /v1/evm/aa/userop`. Pack an ERC-4337 UserOperation and compute its hash. 0.001 credits a call. Versions: v1 stable.
-- [evm.tx.batch](https://snapfzz.com/docs/apis/evm.tx.batch/v1.md): `POST /v1/evm/tx/batch`. Batch calls into one transaction. 0.001 credits a call. Versions: v1 stable.
-- [evm.fee.l2](https://snapfzz.com/docs/apis/evm.fee.l2/v1.md): `POST /v1/evm/fee/l2`. Estimate an L2 transaction fee. 0.001 credits a call. Versions: v1 stable.
-- [evm.tx.decode](https://snapfzz.com/docs/apis/evm.tx.decode/v1.md): `POST /v1/evm/tx/decode`. Decode a raw transaction or calldata. 0.001 credits a call. Versions: v1 stable.
-- [evm.calldata.encode](https://snapfzz.com/docs/apis/evm.calldata.encode/v1.md): `POST /v1/evm/calldata/encode`. Encode a function call from JSON. 0.001 credits a call. Versions: v1 stable.
-- [evm.codec.rlp-ssz](https://snapfzz.com/docs/apis/evm.codec.rlp-ssz/v1.md): `POST /v1/evm/codec/rlp, /v1/evm/codec/ssz`. RLP encode and decode. 0.001 credits a call. Versions: v1 stable.
-- [evm.sig.verify](https://snapfzz.com/docs/apis/evm.sig.verify/v1.md): `POST /v1/evm/sig/verify`. Verify an EVM signature. 0.001 credits a call. Versions: v1 stable.
-- [evm.bls.aggregate](https://snapfzz.com/docs/apis/evm.bls.aggregate/v1.md): `POST /v1/evm/bls/aggregate`. Aggregate BLS12-381 signatures and verify them. 0.005 credits a call. Versions: v1 stable.
-- [evm.proof.verify](https://snapfzz.com/docs/apis/evm.proof.verify/v1.md): `POST /v1/evm/proof/verify`. Verify a Merkle-Patricia proof. 0.005 credits a call. Versions: v1 stable.
-- [evm.amm.quote](https://snapfzz.com/docs/apis/evm.amm.quote/v1.md): `POST /v1/evm/amm/quote`. Quote a constant-product swap. 0.001 credits a call. Versions: v1 beta.
-- [evm.route.split](https://snapfzz.com/docs/apis/evm.route.split/v1.md): `POST /v1/evm/route/split`. Split an order across constant-product pools. 0.005 credits a call. Versions: v1 stable.
-- [evm.liquidation.price](https://snapfzz.com/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. 0.001 credits a call. Versions: v1 beta.
-- [evm.lp.optimize](https://snapfzz.com/docs/apis/evm.lp.optimize/v1.md): `POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. 0.05 credits a call. Versions: v1 beta.
-- [evm.lp.backtest](https://snapfzz.com/docs/apis/evm.lp.backtest/v1.md): `POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. 0.05 credits a call. Versions: v1 beta.
-- [multi.invoice.render](https://snapfzz.com/docs/apis/multi.invoice.render/v1.md): `POST /v1/invoice/render`. Invoice details to a PDF with payment links and QR codes. 0.02 credits a call. Versions: v1 stable.
-- [multi.statement.render](https://snapfzz.com/docs/apis/multi.statement.render/v1.md): `POST /v1/statement/render`. Assets and transactions to a monthly statement PDF. 0.02 credits a call. Versions: v1 stable.
-- [multi.receipt.render](https://snapfzz.com/docs/apis/multi.receipt.render/v1.md): `POST /v1/receipt/render`. Transaction data to a PDF receipt and a journal entry. 0.02 credits a call. Versions: v1 stable.
-- [multi.card.pnl](https://snapfzz.com/docs/apis/multi.card.pnl/v1.md): `POST /v1/render/pnl-card`. Trade data to a PnL share card. 0.005 credits a call. Versions: v1 stable.
-- [multi.chart.render](https://snapfzz.com/docs/apis/multi.chart.render/v1.md): `POST /v1/render/chart`. OHLCV candles to a candlestick chart image. 0.005 credits a call. Versions: v1 stable.
-- [solana.card.launch](https://snapfzz.com/docs/apis/solana.card.launch/v1.md): `POST /v1/render/launch-card`. New token details to a launch card image. 0.005 credits a call. Versions: v1 stable.
-- [multi.flow.render](https://snapfzz.com/docs/apis/multi.flow.render/v1.md): `POST /v1/render/flow`. Transfer list to a money-flow diagram. 0.005 credits a call. Versions: v1 stable.
-- [evm.contract.diagram](https://snapfzz.com/docs/apis/evm.contract.diagram/v1.md): `POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. 0.005 credits a call. Versions: v1 stable.
-- [evm.merkle.distribution](https://snapfzz.com/docs/apis/evm.merkle.distribution/v1.md): `POST /v1/evm/merkle/distribution`. Build a Merkle distribution with a proof for every wallet. 0.05 credits a call. Versions: v1 beta.
-- [evm.logs.export](https://snapfzz.com/docs/apis/evm.logs.export/v1.md): `POST /v1/evm/logs/export`. Export the decoded logs of an event to a dataset. 0.05 credits a call. Versions: v1 beta.
-- [evm.abi.sdk](https://snapfzz.com/docs/apis/evm.abi.sdk/v1.md): `POST /v1/evm/abi/sdk`. Turn an ABI into a typed TypeScript client. 0.005 credits a call. Versions: v1 stable.
-- [evm.abi.openapi](https://snapfzz.com/docs/apis/evm.abi.openapi/v1.md): `POST /v1/evm/abi/openapi`. Turn a contract ABI into an OpenAPI document. 0.001 credits a call. Versions: v1 stable.
-- [evm.natspec.docs](https://snapfzz.com/docs/apis/evm.natspec.docs/v1.md): `POST /v1/evm/natspec/docs`. Turn NatSpec into Markdown docs. 0.001 credits a call. Versions: v1 stable.
-- [evm.source.compile](https://snapfzz.com/docs/apis/evm.source.compile/v1.md): `POST /v1/evm/source/compile`. Compile Solidity or Vyper. 0.02 credits a call. Versions: v1 stable.
-- [evm.bytecode.decompile](https://snapfzz.com/docs/apis/evm.bytecode.decompile/v1.md): `POST /v1/evm/bytecode/decompile`. Decompile runtime bytecode to a function outline. 0.02 credits a call. Versions: v1 stable.
-- [evm.source.verify](https://snapfzz.com/docs/apis/evm.source.verify/v1.md): `POST /v1/evm/source/verify`. Verify source code against deployed bytecode. 0.02 credits a call. Versions: v1 stable.
-- [evm.storage.diff](https://snapfzz.com/docs/apis/evm.storage.diff/v1.md): `POST /v1/evm/storage/diff`. Compare two storage layouts. 0.005 credits a call. Versions: v1 stable.
-- [evm.storage.slot](https://snapfzz.com/docs/apis/evm.storage.slot/v1.md): `POST /v1/evm/storage/slot`. Compute a Solidity storage slot. 0.001 credits a call. Versions: v1 stable.
-- [evm.vm.execute](https://snapfzz.com/docs/apis/evm.vm.execute/v1.md): `POST /v1/evm/vm/execute`. Run EVM bytecode against a state you supply. 0.005 credits a call. Versions: v1 stable.
-- [evm.uniswap-v4.hook-salt](https://snapfzz.com/docs/apis/evm.uniswap-v4.hook-salt/v1.md): `POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. 0.005 credits a call. Versions: v1 stable.
+- [evm.aa.userop](/docs/apis/evm.aa.userop/v1.md): `POST /v1/evm/aa/userop`. Pack an ERC-4337 UserOperation and compute its hash. 0.001 credits a call. Versions: v1 stable.
+- [evm.tx.batch](/docs/apis/evm.tx.batch/v1.md): `POST /v1/evm/tx/batch`. Batch calls into one transaction. 0.001 credits a call. Versions: v1 stable.
+- [evm.fee.l2](/docs/apis/evm.fee.l2/v1.md): `POST /v1/evm/fee/l2`. Estimate an L2 transaction fee. 0.001 credits a call. Versions: v1 stable.
+- [evm.tx.decode](/docs/apis/evm.tx.decode/v1.md): `POST /v1/evm/tx/decode`. Decode a raw transaction or calldata. 0.001 credits a call. Versions: v1 stable.
+- [evm.calldata.encode](/docs/apis/evm.calldata.encode/v1.md): `POST /v1/evm/calldata/encode`. Encode a function call from JSON. 0.001 credits a call. Versions: v1 stable.
+- [evm.codec.rlp-ssz](/docs/apis/evm.codec.rlp-ssz/v1.md): `POST /v1/evm/codec/rlp, /v1/evm/codec/ssz`. RLP encode and decode. 0.001 credits a call. Versions: v1 stable.
+- [evm.sig.verify](/docs/apis/evm.sig.verify/v1.md): `POST /v1/evm/sig/verify`. Verify an EVM signature. 0.001 credits a call. Versions: v1 stable.
+- [evm.bls.aggregate](/docs/apis/evm.bls.aggregate/v1.md): `POST /v1/evm/bls/aggregate`. Aggregate BLS12-381 signatures and verify them. 0.005 credits a call. Versions: v1 stable.
+- [evm.proof.verify](/docs/apis/evm.proof.verify/v1.md): `POST /v1/evm/proof/verify`. Verify a Merkle-Patricia proof. 0.005 credits a call. Versions: v1 stable.
+- [evm.amm.quote](/docs/apis/evm.amm.quote/v1.md): `POST /v1/evm/amm/quote`. Quote a constant-product swap. 0.001 credits a call. Versions: v1 beta.
+- [evm.route.split](/docs/apis/evm.route.split/v1.md): `POST /v1/evm/route/split`. Split an order across constant-product pools. 0.005 credits a call. Versions: v1 stable.
+- [evm.liquidation.price](/docs/apis/evm.liquidation.price/v1.md): `POST /v1/evm/liquidation/price`. Liquidation price of a lending position. 0.001 credits a call. Versions: v1 beta.
+- [evm.lp.optimize](/docs/apis/evm.lp.optimize/v1.md): `POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. 0.05 credits a call. Versions: v1 beta.
+- [evm.lp.backtest](/docs/apis/evm.lp.backtest/v1.md): `POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. 0.05 credits a call. Versions: v1 beta.
+- [multi.invoice.render](/docs/apis/multi.invoice.render/v1.md): `POST /v1/invoice/render`. Invoice details to a PDF with payment links and QR codes. 0.02 credits a call. Versions: v1 stable.
+- [multi.statement.render](/docs/apis/multi.statement.render/v1.md): `POST /v1/statement/render`. Assets and transactions to a monthly statement PDF. 0.02 credits a call. Versions: v1 stable.
+- [multi.receipt.render](/docs/apis/multi.receipt.render/v1.md): `POST /v1/receipt/render`. Transaction data to a PDF receipt and a journal entry. 0.02 credits a call. Versions: v1 stable.
+- [multi.card.pnl](/docs/apis/multi.card.pnl/v1.md): `POST /v1/render/pnl-card`. Trade data to a PnL share card. 0.005 credits a call. Versions: v1 stable.
+- [multi.chart.render](/docs/apis/multi.chart.render/v1.md): `POST /v1/render/chart`. OHLCV candles to a candlestick chart image. 0.005 credits a call. Versions: v1 stable.
+- [solana.card.launch](/docs/apis/solana.card.launch/v1.md): `POST /v1/render/launch-card`. New token details to a launch card image. 0.005 credits a call. Versions: v1 stable.
+- [multi.flow.render](/docs/apis/multi.flow.render/v1.md): `POST /v1/render/flow`. Transfer list to a money-flow diagram. 0.005 credits a call. Versions: v1 stable.
+- [evm.contract.diagram](/docs/apis/evm.contract.diagram/v1.md): `POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. 0.005 credits a call. Versions: v1 stable.
+- [evm.merkle.distribution](/docs/apis/evm.merkle.distribution/v1.md): `POST /v1/evm/merkle/distribution`. Build a Merkle distribution with a proof for every wallet. 0.05 credits a call. Versions: v1 beta.
+- [evm.logs.export](/docs/apis/evm.logs.export/v1.md): `POST /v1/evm/logs/export`. Export the decoded logs of an event to a dataset. 0.05 credits a call. Versions: v1 beta.
+- [evm.abi.sdk](/docs/apis/evm.abi.sdk/v1.md): `POST /v1/evm/abi/sdk`. Turn an ABI into a typed TypeScript client. 0.005 credits a call. Versions: v1 stable.
+- [evm.abi.openapi](/docs/apis/evm.abi.openapi/v1.md): `POST /v1/evm/abi/openapi`. Turn a contract ABI into an OpenAPI document. 0.001 credits a call. Versions: v1 stable.
+- [evm.natspec.docs](/docs/apis/evm.natspec.docs/v1.md): `POST /v1/evm/natspec/docs`. Turn NatSpec into Markdown docs. 0.001 credits a call. Versions: v1 stable.
+- [evm.source.compile](/docs/apis/evm.source.compile/v1.md): `POST /v1/evm/source/compile`. Compile Solidity or Vyper. 0.02 credits a call. Versions: v1 stable.
+- [evm.bytecode.decompile](/docs/apis/evm.bytecode.decompile/v1.md): `POST /v1/evm/bytecode/decompile`. Decompile runtime bytecode to a function outline. 0.02 credits a call. Versions: v1 stable.
+- [evm.source.verify](/docs/apis/evm.source.verify/v1.md): `POST /v1/evm/source/verify`. Verify source code against deployed bytecode. 0.02 credits a call. Versions: v1 stable.
+- [evm.storage.diff](/docs/apis/evm.storage.diff/v1.md): `POST /v1/evm/storage/diff`. Compare two storage layouts. 0.005 credits a call. Versions: v1 stable.
+- [evm.storage.slot](/docs/apis/evm.storage.slot/v1.md): `POST /v1/evm/storage/slot`. Compute a Solidity storage slot. 0.001 credits a call. Versions: v1 stable.
+- [evm.vm.execute](/docs/apis/evm.vm.execute/v1.md): `POST /v1/evm/vm/execute`. Run EVM bytecode against a state you supply. 0.005 credits a call. Versions: v1 stable.
+- [evm.uniswap-v4.hook-salt](/docs/apis/evm.uniswap-v4.hook-salt/v1.md): `POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. 0.005 credits a call. Versions: v1 stable.
 
 ## Local tools (4, free, run in the CLI)
 
-- [multi.zk.prove](https://snapfzz.com/docs/local/multi.zk.prove.md): `snapfzz zk prove`. ZK proving. Free, runs on your machine, no key.
-- [multi.vanity.address](https://snapfzz.com/docs/local/multi.vanity.address.md): `snapfzz vanity`. Vanity address (split-key). Free, runs on your machine, no key.
-- [evm.create2.salt](https://snapfzz.com/docs/local/evm.create2.salt.md): `snapfzz salt create2`. CREATE2 salt (leading zeros, vanity). Free, runs on your machine, no key.
-- [evm.create3.salt](https://snapfzz.com/docs/local/evm.create3.salt.md): `snapfzz salt create3`. CREATE3, same address on every chain. Free, runs on your machine, no key.
+- [multi.zk.prove](/docs/local/multi.zk.prove.md): `fnchain zk prove`. ZK proving. Free, runs on your machine, no key.
+- [multi.vanity.address](/docs/local/multi.vanity.address.md): `fnchain vanity`. Vanity address (split-key). Free, runs on your machine, no key.
+- [evm.create2.salt](/docs/local/evm.create2.salt.md): `fnchain salt create2`. CREATE2 salt (leading zeros, vanity). Free, runs on your machine, no key.
+- [evm.create3.salt](/docs/local/evm.create3.salt.md): `fnchain salt create3`. CREATE3, same address on every chain. Free, runs on your machine, no key.
 
 ## Optional
 
-- [llms-full.txt](https://snapfzz.com/llms-full.txt): this file plus every API's input fields, example, errors, the pricing tables and every error code.
-- [OpenAPI](https://snapfzz.com/openapi.json): OpenAPI 3.1 for every live API, with `x-versions`.
-- [Error codes as JSON](https://snapfzz.com/docs/errors.json): every code with status, fix and retry rule.
-- [Pricing reference](https://snapfzz.com/docs/pricing.md): plans, tiers, benefits and draws.
-- [Sitemap](https://snapfzz.com/sitemap.xml): every public page of the site with its last change.
-- [Search API](https://api.snapfzz.com/v1/search?q=): the same full-text search as MCP, as JSON.
-- MCP resources: `snapfzz://catalog`, `snapfzz://api/<api-id>`, `snapfzz://pricing`, `snapfzz://errors`; workflow skill `skill://snapfzz/SKILL.md`.
+- [llms-full.txt](/llms-full.txt): this file plus every API's input fields, example, errors, the pricing tables and every error code.
+- [OpenAPI](/openapi.json): OpenAPI 3.1 for every live API, with `x-versions`.
+- [Error codes as JSON](/docs/errors.json): every code with status, fix and retry rule.
+- [Pricing reference](/docs/pricing.md): plans, tiers, benefits and draws.
+- [Sitemap](/sitemap.xml): every public page of the site with its last change.
+- Search API: `GET $FNCHAIN_API_ORIGIN/v1/search?q=`, the same full-text search as MCP, as JSON.
+- MCP resources: `fnchain://catalog`, `fnchain://api/<api-id>`, `fnchain://pricing`, `fnchain://errors`; workflow skill `skill://fnchain/SKILL.md`.

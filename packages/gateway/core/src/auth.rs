@@ -1,8 +1,8 @@
 //! API key parsing and the key record the gateway reads from KV.
 
+use fnchain_shared_core::event::Mode;
+use fnchain_shared_core::{ApiError, codes};
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::event::Mode;
-use snapfzz_shared_core::{ApiError, codes};
 
 /// KV `KEYS` value at `key:<hash>`, written by identity.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -21,19 +21,19 @@ pub struct KeyInfo {
     pub daily_limit_credits: Option<i64>,
 }
 
-/// A well-formed key: `snapfzz_live_` or `snapfzz_test_` plus 43 base62 characters.
+/// A well-formed key: `fnchain_live_` or `fnchain_test_` plus 43 base62 characters.
 pub fn key_mode(key: &str) -> Option<Mode> {
-    let (mode, rest) = match key.strip_prefix("snapfzz_live_") {
+    let (mode, rest) = match key.strip_prefix("fnchain_live_") {
         Some(r) => (Mode::Live, r),
-        None => (Mode::Test, key.strip_prefix("snapfzz_test_")?),
+        None => (Mode::Test, key.strip_prefix("fnchain_test_")?),
     };
     (rest.len() == 43 && rest.bytes().all(|b| b.is_ascii_alphanumeric())).then_some(mode)
 }
 
-/// A well-formed OAuth access token: `snapfzzo_` plus 43 base62 characters.
+/// A well-formed OAuth access token: `fnchaino_` plus 43 base62 characters.
 pub fn is_access_token(token: &str) -> bool {
     token
-        .strip_prefix("snapfzzo_")
+        .strip_prefix("fnchaino_")
         .is_some_and(|r| r.len() == 43 && r.bytes().all(|b| b.is_ascii_alphanumeric()))
 }
 
@@ -52,10 +52,10 @@ pub fn parse_authorization(header: Option<&str>) -> Result<(String, Mode), ApiEr
         .ok_or_else(|| {
             ApiError::new(
                 &codes::MISSING_KEY,
-                "Send the key as `Authorization: Bearer snapfzz_live_...`.",
+                "Send the key as `Authorization: Bearer fnchain_live_...`.",
             )
         })?;
-    // OAuth access tokens (`snapfzzo_`, issued for MCP apps) are always live; identity
+    // OAuth access tokens (`fnchaino_`, issued for MCP apps) are always live; identity
     // resolves them like keys. The mode check in `accept` still applies.
     let mode = if is_access_token(token) {
         Mode::Live
@@ -166,15 +166,15 @@ mod tests {
     #[test]
     fn parses_keys() {
         let (k, m) =
-            parse_authorization(Some(&format!("Bearer {}", key("snapfzz_live_")))).unwrap();
+            parse_authorization(Some(&format!("Bearer {}", key("fnchain_live_")))).unwrap();
         assert_eq!(m, Mode::Live);
-        assert_eq!(k, key("snapfzz_live_"));
+        assert_eq!(k, key("fnchain_live_"));
         let (_, m) =
-            parse_authorization(Some(&format!("bearer {}", key("snapfzz_test_")))).unwrap();
+            parse_authorization(Some(&format!("bearer {}", key("fnchain_test_")))).unwrap();
         assert_eq!(m, Mode::Test);
-        let (t, m) = parse_authorization(Some(&format!("Bearer {}", key("snapfzzo_")))).unwrap();
-        assert_eq!((t, m), (key("snapfzzo_"), Mode::Live));
-        assert!(parse_authorization(Some("Bearer snapfzzo_short")).is_err());
+        let (t, m) = parse_authorization(Some(&format!("Bearer {}", key("fnchaino_")))).unwrap();
+        assert_eq!((t, m), (key("fnchaino_"), Mode::Live));
+        assert!(parse_authorization(Some("Bearer fnchaino_short")).is_err());
     }
 
     #[test]
@@ -187,10 +187,10 @@ mod tests {
             "missing_key"
         );
         for bad in [
-            "Bearer snapfzz_live_short".to_string(),
+            "Bearer fnchain_live_short".to_string(),
             "Bearer sk_live_x".to_string(),
-            format!("Bearer {}!", key("snapfzz_live_")),
-            format!("Bearer {}", key("snapfzz_prod_")),
+            format!("Bearer {}!", key("fnchain_live_")),
+            format!("Bearer {}", key("fnchain_prod_")),
         ] {
             assert_eq!(
                 parse_authorization(Some(&bad)).unwrap_err().code(),
@@ -265,9 +265,9 @@ mod tests {
             scopes: None,
             daily_limit_credits: None,
         };
-        let tok = key("snapfzzo_");
+        let tok = key("fnchaino_");
         assert!(info.is_stale_for(&tok));
-        assert!(!info.is_stale_for(&key("snapfzz_live_")));
+        assert!(!info.is_stale_for(&key("fnchain_live_")));
         let old: KeyInfo = serde_json::from_str(
             r#"{"account_id":"a","key_id":"k","mode":"live","revoked":false}"#,
         )

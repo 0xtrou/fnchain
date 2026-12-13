@@ -3,13 +3,13 @@
 //! request reaches the host some other way, or Caddy's config drifts.
 //!
 //! - **Body size:** 1 MiB for a call (`MAX_BODY`), 2 MiB for a job plan, the 1 MiB head and
-//!   64 MiB of uploads for a job run (`snapfzz_jobs_core::flow::MAX_UPLOAD_BYTES`).
+//!   64 MiB of uploads for a job run (`fnchain_jobs_core::flow::MAX_UPLOAD_BYTES`).
 //! - **Slow clients:** every socket read and write waits at most `read_idle` / `write_idle`
 //!   (`SO_RCVTIMEO`, `SO_SNDTIMEO` on the listening socket; Linux copies them to each accepted
 //!   connection, see [`set_socket_timeouts`]), and a whole body must arrive within
 //!   `call_body` or `job_body` ([`Deadline`]). A connection that stays silent is closed.
 //! - **Work:** a call answers `upstream_unavailable` after `call_timeout` (the Worker gives up
-//!   at 25 s, `snapfzz_shared_edge::host::TIMEOUT_MS`); a job stream ends with `jobs.run_timeout`
+//!   at 25 s, `fnchain_shared_edge::host::TIMEOUT_MS`); a job stream ends with `jobs.run_timeout`
 //!   after `job_timeout` (a queue consumer runs at most 15 minutes, MEM-024).
 
 use std::io::{self, Read};
@@ -28,7 +28,7 @@ impl Default for Limits {
         Limits {
             call_body: Duration::from_secs(30),
             job_body: Duration::from_secs(120),
-            call_timeout: Duration::from_millis(snapfzz_shared_edge::host::TIMEOUT_MS),
+            call_timeout: Duration::from_millis(fnchain_shared_edge::host::TIMEOUT_MS),
             job_timeout: Duration::from_secs(15 * 60),
         }
     }

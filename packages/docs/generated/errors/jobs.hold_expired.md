@@ -1,6 +1,6 @@
 # `jobs.hold_expired`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The job waited too long.**
 
@@ -27,7 +27,7 @@ Run the job again.
 {
   "error": {
     "code": "jobs.hold_expired",
-    "docs": "https://snapfzz.com/docs/errors/jobs.hold_expired",
+    "docs": "/docs/errors/jobs.hold_expired",
     "fix": "Run the job again.",
     "message": "The job waited too long",
     "request_id": "req_0190…",

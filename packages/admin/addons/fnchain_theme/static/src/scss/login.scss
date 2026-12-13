@@ -1,0 +1,90 @@
+// Sign-in page: centered card on #FAFAFA, like packages/design-system/canvas/SignIn.dc.html.
+// Pure CSS on the stock web.login_layout markup, so nothing in core is patched.
+
+$fnchain-ink: #0A0A0A;
+$fnchain-lime: #C8F031;
+$fnchain-bg2: #FAFAFA;
+$fnchain-line: #EAEAEA;
+$fnchain-line2: #D4D4D4;
+
+html,
+body:has(.oe_login_form) {
+    background: $fnchain-bg2 !important;
+    font-family: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+
+.o_database_list.card,
+.card:has(.oe_login_form) {
+    max-width: 400px !important;
+    background: #FFFFFF !important;
+    border: 1px solid $fnchain-line !important;
+    border-radius: 12px;
+    box-shadow: none;
+}
+
+.card:has(.oe_login_form) .card-body {
+    padding: 32px;
+}
+
+// Fnchain logo instead of the company logo
+.card:has(.oe_login_form) img[src*="company_logo"] {
+    content: url("/fnchain_theme/static/src/img/fnchain-lockup-light.svg?v=2");
+    height: 36px;
+    width: auto;
+    max-width: 100%;
+}
+
+// Heading
+.oe_login_form::before {
+    content: "Sign in";
+    display: block;
+    margin-bottom: 20px;
+    font-size: 24px;
+    line-height: 32px;
+    font-weight: 600;
+    text-align: center;
+    color: $fnchain-ink;
+}
+
+.oe_login_form {
+    .form-label,
+    label {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .form-control {
+        height: 40px;
+        border: 1px solid $fnchain-line2;
+        border-radius: 8px;
+        font-size: 14px;
+
+        &:focus {
+            border-color: $fnchain-ink;
+            box-shadow: 0 0 0 3px rgba($fnchain-lime, 0.55);
+        }
+    }
+
+    .btn-primary {
+        width: 100%;
+        height: 40px;
+        background: $fnchain-ink;
+        border-color: $fnchain-ink;
+        border-radius: 8px;
+        color: #FFFFFF;
+        font-weight: 500;
+
+        &:hover,
+        &:focus {
+            background: $fnchain-ink;
+            border-color: $fnchain-ink;
+            opacity: 0.85;
+        }
+    }
+}
+
+// No Odoo branding in the footer
+.card:has(.oe_login_form) a[href*="odoo.com"] {
+    display: none !important;
+}

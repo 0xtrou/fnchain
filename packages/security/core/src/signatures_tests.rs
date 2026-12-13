@@ -1,6 +1,6 @@
 use super::*;
 
-const H: &str = "https://api.snapfzz.com";
+const H: &str = "http://127.0.0.1:8787";
 
 fn id(path: &str) -> Option<&'static str> {
     match_severe(&format!("{H}{path}")).map(|s| s.id)
@@ -93,7 +93,7 @@ fn malformed_input() {
     assert_eq!(id(""), None);
 }
 
-/// Every route a Snapfzz host serves (Workers and the web app).
+/// Every route a Fnchain host serves (Workers and the web app).
 const ROUTES: &[&str] = &[
     "/",
     "/health",
@@ -145,14 +145,14 @@ const ROUTES: &[&str] = &[
     "/sitemap.xml",
     "/manifest.webmanifest",
     "/favicon.ico",
-    "/brand/snapfzz-api.svg",
+    "/brand/fnchain.svg",
     "/_next/static/chunks/main-abc123.js",
     "/environment",
     "/docs/api/evm.tx.decode",
 ];
 
 #[test]
-fn snapfzz_routes_are_clean() {
+fn fnchain_routes_are_clean() {
     for path in ROUTES {
         assert_eq!(id(path), None, "{path}");
     }
@@ -172,7 +172,7 @@ fn catalog_endpoints_and_docs_pages_are_clean() {
         let docs = format!("/docs/api/{}", api["id"].as_str().expect("id"));
         assert_eq!(id(&docs), None, "{docs}");
     }
-    for def in snapfzz_shared_core::codes::ALL
+    for def in fnchain_shared_core::codes::ALL
         .iter()
         .chain(crate::errors::ALL)
     {

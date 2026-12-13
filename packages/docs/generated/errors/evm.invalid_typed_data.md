@@ -1,6 +1,6 @@
 # `evm.invalid_typed_data`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **EIP-712 typed data is not valid.**
 
@@ -27,7 +27,7 @@ Send the same JSON object you passed to eth_signTypedData_v4.
 {
   "error": {
     "code": "evm.invalid_typed_data",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_typed_data",
+    "docs": "/docs/errors/evm.invalid_typed_data",
     "fix": "Send the same JSON object you passed to eth_signTypedData_v4.",
     "message": "EIP-712 typed data is not valid",
     "request_id": "req_0190…",

@@ -1,23 +1,23 @@
 # host
 
-The engines on the founder's VPS ([ADR-045](../../governance/adrs/ADR-045-engine-host-on-the-vps-for-heavy-compute.md), [DEC-068](../../governance/decisions/DEC-068-heavy-compute-on-the-vps-while-on-workers-free.md)). While the account is on the Workers Free plan (about 10 ms of CPU per invocation), the APIs and jobs whose catalog version says `"host": "vps"` run here, natively, with no CPU limit. Which ones, and why, is in [MEM-046](../../governance/memory/MEM-046-engine-cpu-measured-in-workerd.md).
+The engines on an operator's VPS ([ADR-045](../../governance/adrs/ADR-045-engine-host-on-the-vps-for-heavy-compute.md), [DEC-068](../../governance/decisions/DEC-068-heavy-compute-on-the-vps-while-on-workers-free.md)). While a Cloudflare account is on the Workers Free plan (about 10 ms of CPU per invocation), the APIs and jobs whose catalog version says `"host": "vps"` run here, natively, with no CPU limit. Which ones, and why, is in [MEM-046](../../governance/memory/MEM-046-engine-cpu-measured-in-workerd.md).
 
-- `containers/engine-host/` (`snapfzz-engine-host`): a Rust HTTP server on `127.0.0.1:8082`, in `packages/evm/containers/docker-compose.yml`.
+- `containers/engine-host/` (`fnchain-engine-host`): a Rust HTTP server on `127.0.0.1:8082`, in `packages/evm/containers/docker-compose.yml`.
   - `GET /health`.
-  - `POST /internal/call`: the contract of a Worker's `/internal/call` (headers `X-Snapfzz-Api-Id` and `X-Snapfzz-Api-Version`, `X-Snapfzz-Internal` signature, `X-Api-Version` answer, FR-GW-5 errors). A chain Worker forwards the gateway's call here.
-  - Every signed route needs the v2 signature (ADR-047): it covers the method, path, body digest, a timestamp (60 s window), a nonce the host accepts once, and every header the host reads (`hostsig::SIGNED_HEADERS`). An unsigned `X-Snapfzz-*` header or a repeated one is refused. Refusals are `internal_only` and log `signature_refused` with the reason.
+  - `POST /internal/call`: the contract of a Worker's `/internal/call` (headers `X-Fnchain-Api-Id` and `X-Fnchain-Api-Version`, `X-Fnchain-Internal` signature, `X-Api-Version` answer, FR-GW-5 errors). A chain Worker forwards the gateway's call here.
+  - Every signed route needs the v2 signature (ADR-047): it covers the method, path, body digest, a timestamp (60 s window), a nonce the host accepts once, and every header the host reads (`hostsig::SIGNED_HEADERS`). An unsigned `X-Fnchain-*` header or a repeated one is refused. Refusals are `internal_only` and log `signature_refused` with the reason.
   - `POST /internal/jobs/run`: the compute step of a job. The jobs Worker sends the job input and the upload bytes and writes the result file the host streams back; it keeps D1, R2, credits and raw events. Wire format: `packages/shared/core/src/enginewire.rs`.
   - Nodes: `RPC_<NETWORK>` from the container environment, then the public directory with failover (ADR-042). Compilers: the toolchain container.
-  - `snapfzz-engine-host bench [runs]` and `cases` time the engines; `scripts/engine-timing.ts` times them over HTTP.
+  - `fnchain-engine-host bench [runs]` and `cases` time the engines; `scripts/engine-timing.ts` times them over HTTP.
 - `engines()` in `containers/engine-host/src/lib.rs` is the one list of domains. Add a domain: one line there, and its error registry to `registries()` in `packages/jobs/workers/jobs/src/host.rs`.
 
-Marking an API: set `"host": "vps"` on its version in `packages/catalog/apis.json` (runtime `worker` or `queue-r2`), run `bun run catalog:build`. The Worker needs `ENGINE_HOST_ORIGIN` (`deploy/production.json`); without it the Worker runs the API itself.
+Marking an API: set `"host": "vps"` on its version in `packages/catalog/apis.json` (runtime `worker` or `queue-r2`), run `bun run catalog:build`. The Worker needs `ENGINE_HOST_ORIGIN` (in the deploy config, `deploy/local.json`); without it the Worker runs the API itself.
 
-Tests: `cargo test -p snapfzz-engine-host` starts the host on a loopback port and checks every delegated API against its golden vectors over HTTP, the job streams (with an upload and a 20,000-row job), and the signature checks.
+Tests: `cargo test -p fnchain-engine-host` starts the host on a loopback port and checks every delegated API against its golden vectors over HTTP, the job streams (with an upload and a 20,000-row job), and the signature checks.
 
-Build on the VPS: the source archive holds the root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` and every package except `web`, `cli`, `sdk-ts`, `design-system` and `admin`. It must include `packages/contracts`: `snapfzz-contracts` reads its ABIs and addresses at build time ([ADR-051](../../governance/adrs/ADR-051-contracts-abis-and-idls-in-packages-contracts.md)), and the build fails without it.
+Build on the VPS: the source archive holds the root `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` and every package except `web`, `cli`, `sdk-ts`, `design-system` and `admin`. It must include `packages/contracts`: `fnchain-contracts` reads its ABIs and addresses at build time ([ADR-051](../../governance/adrs/ADR-051-contracts-abis-and-idls-in-packages-contracts.md)), and the build fails without it.
 
-Run locally: `INTERNAL_SECRET=dev LISTEN=127.0.0.1:8082 cargo run --release -p snapfzz-engine-host`, then `ENGINE_HOST_ORIGIN=http://127.0.0.1:8082` (a loopback `http` origin is allowed) in the Worker's `.dev.vars`.
+Run locally: `INTERNAL_SECRET=dev LISTEN=127.0.0.1:8082 cargo run --release -p fnchain-engine-host`, then `ENGINE_HOST_ORIGIN=http://127.0.0.1:8082` (a loopback `http` origin is allowed) in the Worker's `.dev.vars`.
 
 ## Engines and job checks
 
@@ -39,7 +39,7 @@ The host enforces its own limits (`src/limits.rs`, ADR-047); Caddy in front repe
 | Work | call 25 s then `upstream_unavailable`; job stream 15 min then `jobs.run_timeout` | `read_timeout` 60 s between frames (pings every 15 s) |
 | Idle keep-alive | closed after 20 s | `keepalive 10s`, so Caddy closes first |
 
-In `/etc/caddy/sites-enabled/containers.snapfzz.com.caddy`, replace the `handle_path /engine/*` block with this (needs Caddy 2.10 or later for `request_body max_size` and the `timeouts` directive; check with `caddy version`, then `caddy validate --config /etc/caddy/Caddyfile` before `systemctl reload caddy`):
+In `/etc/caddy/sites-enabled/containers.YOUR_DOMAIN.caddy`, replace the `handle_path /engine/*` block with this (needs Caddy 2.10 or later for `request_body max_size` and the `timeouts` directive; check with `caddy version`, then `caddy validate --config /etc/caddy/Caddyfile` before `systemctl reload caddy`):
 
 ```
 handle_path /engine/* {

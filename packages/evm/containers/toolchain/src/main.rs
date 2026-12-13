@@ -1,6 +1,6 @@
-//! `snapfzz-evm-toolchain serve | health | install <dir> | verify <dir>`.
+//! `fnchain-evm-toolchain serve | health | install <dir> | verify <dir>`.
 
-use snapfzz_evm_toolchain::{install, server};
+use fnchain_evm_toolchain::{install, server};
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::Path;

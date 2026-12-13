@@ -483,9 +483,9 @@ mod tests {
     use p256::pkcs8::{EncodePrivateKey, LineEnding};
 
     // A throwaway 2048-bit test key signed the token below (no private key is
-    // kept). kid k1, aud cid, nonce n0nce, email A@Example.com, exp year 2100.
-    const TEST_N: &str = "yOuuz_Z_Pne_lu9VRXA_2Ai3uaz0-jzxHT3BmrkGVN_kkPFNN6TNNaAhwiL6wRU6b2wkhLT1ZfVMbxidVlkUmpkmebb_F6y1CJrvcAzd8QPNGC3KxTrMICM2GURP1-VHtkyk3aT9OKozWVTydl2CcU6cgh2-0PAuhs09getz_ruqg5a4SMkbca8rJs9WcMVhPaPobXra6_buul0mQahsgQ5hvaBBnDRB8IFZ0wyBqE_pDxKDQDZM07O7TEAQydpod30bWVv8xhq3uRdZ2kHzTv_8CofSMKr8yIS0wMQXgx_2-e20BNfiuZiJZPxnd8FAlRouiniS-kEeftMNsppeGQ";
-    const TEST_JWT: &str = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJjaWQiLCJzdWIiOiIxMjMiLCJleHAiOjQxMDI0NDQ4MDAsIm5vbmNlIjoibjBuY2UiLCJlbWFpbCI6IkFARXhhbXBsZS5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZX0.lymRs3Ad5QooHlTLK7tfy7Io_fe8kwpFu0i368KLsVGn8CWM2wmLobeB8oSczfpNCY6K_4V9FPxOuGqcnvh5bbcspJqGzt3FYETTvrYQI_njuBy5Xxy-9xLKxf3JjAj_1u99hzYLtf3trU-Pp_aY7-GKYz8-5KGY5eZZt0zZwYoJtzYW5sW1O5DMTsLfZTSym9ltg4OHjd4ETqIlEHlMLJLQLimIKgAqtB4IiPbKwG21B4WYOluH9_FWUhdwJOIgpmNPGqagj-nu1VjrZLL2FA1e3Xu93B5WxOE-2kP1dTXtObUPrGnxtOI-zlmTTQjHDxBb4UAD1m69dbwl-bxy1w";
+    // kept). kid k1, aud cid, nonce n0nce, email A@Mail.Localhost, exp year 2100.
+    const TEST_N: &str = "kQ7XmVj1Cs9JCoZrmqwlmxhvWynVrZ9b_73CJTPq8CWeY1VpZHlyeLOMuwepQ4gl-m1wMGpwpCBRLSyd9DV61Dboer0KECoa5yDgusA5oWlCuhXf9w54MaOj_c4CugikcOCm0VAuqF26iGmS-3RPWScyRZo37xKMvUJfvP0IhrwjEKXy8cNbM6my7kn2ys1ZMOzBnV7WoZlpeMh8jxEDQUTdyHF9al2B7D84j69TkrETWomy2Yu_OCeMgncgQxh06vCMa0rKSn-uzgPNfiYmusrb__pIwoJAPd2GqC4GQUdsmNulhCJKahvD1OKshOE5shbSfcrzueJSWZSULGKVsw";
+    const TEST_JWT: &str = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImsxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJodHRwczovL2FjY291bnRzLmdvb2dsZS5jb20iLCJhdWQiOiJjaWQiLCJzdWIiOiIxMjMiLCJleHAiOjQxMDI0NDQ4MDAsIm5vbmNlIjoibjBuY2UiLCJlbWFpbCI6IkFATWFpbC5Mb2NhbGhvc3QiLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZX0.IjxNS8fS14aNnLH0VRn3uKdac3hkovLTjjop4imJ23L7vMk8xvBHf7SZa7thNk1QuVKyBuc5BX6N3_iW3srgW-AQc3nCseD0gGozd2I9bx6z9lYWr5nqSGAuZryRRW83derXV61bfR7zpNS0_sDV0nrh_eskp27beqh_11GMYGIjbUjPjv1SIj9R4xBSq0MJbZKu7pzsloLB5wuQvTN4JvQfalrz-0Zj6LkSFwfuEUrktA886kCsCwaKM7kl5IiiNfsdgXGZ5Mvrqnrgp2qKzeDbhoBjNp3pDzbrXOMI3rm2zLLAZw6CqWLQxHtOKYZ7WPBns5VGrfcynOP8xzgE9g";
     const NOW: i64 = 1_800_000_000;
 
     fn keys() -> Vec<Jwk> {
@@ -500,7 +500,7 @@ mod tests {
     fn claims() -> Value {
         json!({
             "iss": "https://accounts.google.com", "aud": "cid", "sub": "123",
-            "exp": NOW + 60, "nonce": "n0nce", "email": "A@Example.com", "email_verified": true,
+            "exp": NOW + 60, "nonce": "n0nce", "email": "A@Mail.Localhost", "email_verified": true,
         })
     }
 
@@ -512,7 +512,7 @@ mod tests {
     fn authorize_urls() {
         let a = AuthorizeParams {
             client_id: "cid",
-            redirect_uri: "https://auth.example.com/v1/auth/social/google/callback",
+            redirect_uri: "https://auth.localhost/v1/auth/social/google/callback",
             state: "st",
             nonce: "no",
             code_challenge: "ch",
@@ -522,7 +522,7 @@ mod tests {
             "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id=cid"
         ));
         assert!(g.contains(
-            "redirect_uri=https%3A%2F%2Fauth.example.com%2Fv1%2Fauth%2Fsocial%2Fgoogle%2Fcallback"
+            "redirect_uri=https%3A%2F%2Fauth.localhost%2Fv1%2Fauth%2Fsocial%2Fgoogle%2Fcallback"
         ));
         assert!(g.contains("scope=openid%20email"));
         assert!(
@@ -568,7 +568,7 @@ mod tests {
     fn good_claims() {
         let id = check(&claims()).unwrap();
         assert_eq!(id.subject, "123");
-        assert_eq!(id.email, "a@example.com");
+        assert_eq!(id.email, "a@mail.localhost");
         let mut c = claims();
         c["iss"] = "accounts.google.com".into();
         c["aud"] = json!(["other", "cid"]);
@@ -579,7 +579,7 @@ mod tests {
     #[test]
     fn bad_claims() {
         let cases: [(&str, Value); 6] = [
-            ("iss", "https://evil.example".into()),
+            ("iss", "https://evil.invalid".into()),
             ("aud", "other".into()),
             ("exp", json!(NOW)),
             ("nonce", "other".into()),
@@ -600,28 +600,28 @@ mod tests {
     #[test]
     fn apple_claims() {
         let c = json!({
-            "iss": "https://appleid.apple.com", "aud": "com.example.web", "sub": "001.x",
+            "iss": "https://appleid.apple.com", "aud": "com.fnchain.web", "sub": "001.x",
             "exp": NOW + 60, "nonce": "n", "email": "p@privaterelay.appleid.com", "email_verified": "true",
         });
-        let id = validate_claims(Provider::Apple, &c, "com.example.web", "n", NOW).unwrap();
+        let id = validate_claims(Provider::Apple, &c, "com.fnchain.web", "n", NOW).unwrap();
         assert_eq!(id.email, "p@privaterelay.appleid.com");
         let mut bad = c.clone();
         bad["iss"] = "https://accounts.google.com".into();
-        assert!(validate_claims(Provider::Apple, &bad, "com.example.web", "n", NOW).is_err());
+        assert!(validate_claims(Provider::Apple, &bad, "com.fnchain.web", "n", NOW).is_err());
         let mut unflagged = c.clone();
         unflagged.as_object_mut().unwrap().remove("email_verified");
-        assert!(validate_claims(Provider::Apple, &unflagged, "com.example.web", "n", NOW).is_err());
+        assert!(validate_claims(Provider::Apple, &unflagged, "com.fnchain.web", "n", NOW).is_err());
         unflagged["email_verified"] = false.into();
-        assert!(validate_claims(Provider::Apple, &unflagged, "com.example.web", "n", NOW).is_err());
+        assert!(validate_claims(Provider::Apple, &unflagged, "com.fnchain.web", "n", NOW).is_err());
         let mut no_email = c;
         no_email.as_object_mut().unwrap().remove("email");
-        assert!(validate_claims(Provider::Apple, &no_email, "com.example.web", "n", NOW).is_err());
+        assert!(validate_claims(Provider::Apple, &no_email, "com.fnchain.web", "n", NOW).is_err());
     }
 
     #[test]
     fn signature() {
         let id = verify_id_token(Provider::Google, TEST_JWT, &keys(), "cid", "n0nce", NOW).unwrap();
-        assert_eq!(id.email, "a@example.com");
+        assert_eq!(id.email, "a@mail.localhost");
         // Payload changed, signature kept.
         let mut parts: Vec<&str> = TEST_JWT.split('.').collect();
         let forged = B64.encode(claims().to_string());
@@ -682,7 +682,7 @@ mod tests {
         let sk = SigningKey::from_slice(&[7u8; 32]).unwrap();
         let pem = sk.to_pkcs8_pem(LineEnding::LF).unwrap();
         let escaped = pem.replace('\n', "\\n");
-        let jwt = apple_client_secret("TEAM123456", "KEY1234567", "com.example.web", &escaped, NOW)
+        let jwt = apple_client_secret("TEAM123456", "KEY1234567", "com.fnchain.web", &escaped, NOW)
             .unwrap();
         let parts: Vec<&str> = jwt.split('.').collect();
         assert_eq!(parts.len(), 3);
@@ -693,7 +693,7 @@ mod tests {
             json!({ "alg": "ES256", "kid": "KEY1234567", "typ": "JWT" })
         );
         assert_eq!(c["iss"], "TEAM123456");
-        assert_eq!(c["sub"], "com.example.web");
+        assert_eq!(c["sub"], "com.fnchain.web");
         assert_eq!(c["aud"], "https://appleid.apple.com");
         assert_eq!(c["exp"], NOW + APPLE_SECRET_TTL_S);
         let raw = B64.decode(parts[2]).unwrap();

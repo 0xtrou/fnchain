@@ -1,21 +1,21 @@
-//! Device sign-in (RFC 8628, ADR-038) for the Snapfzz CLI: the CLI asks for a
+//! Device sign-in (RFC 8628, ADR-038) for the Fnchain CLI: the CLI asks for a
 //! code pair, the person enters the short code on the website while signed in,
 //! and the CLI polls `/oauth/token` until it is allowed or denied.
 
 use crate::oauth::{Checked, check_limit, cli_client, upsert_grant, web_origin};
 use crate::token::{form, grant_err, grant_state, issue, need};
 use crate::{db, session_account};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_identity_core::device::{self as d, Poll};
-use snapfzz_identity_core::errors::{
+use fnchain_identity_core::device::{self as d, Poll};
+use fnchain_identity_core::errors::{
     DEVICE_CODE_INVALID, OAUTH_ACCESS_DENIED, OAUTH_AUTHORIZATION_PENDING, OAUTH_EXPIRED_TOKEN,
     OAUTH_INVALID_CLIENT, OAUTH_INVALID_SCOPE, OAUTH_SLOW_DOWN,
 };
-use snapfzz_identity_core::oauth as o;
-use snapfzz_identity_core::token_hash;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
+use fnchain_identity_core::oauth as o;
+use fnchain_identity_core::token_hash;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
+use serde::Deserialize;
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use worker::{Env, Request};
 
@@ -27,7 +27,7 @@ fn cli_only(client_id: &str) -> Result<(), ApiError> {
     } else {
         Err(ApiError::new(
             &OAUTH_INVALID_CLIENT,
-            "Device sign-in is only for the Snapfzz CLI.",
+            "Device sign-in is only for the Fnchain CLI.",
         ))
     }
 }

@@ -4,20 +4,20 @@ The public API (`/v1/...`): one door for every functional API.
 
 | | |
 |---|---|
-| Worker | `snapfzz-gateway-gateway` (`workers/gateway`), port 8787, public at `api.<domain>` |
+| Worker | `fnchain-gateway-gateway` (`workers/gateway`), port 8787, public at `api.<domain>` |
 | Stores | none of its own. Reads KV `KEYS`; calls the AccountDO (billing) and domain Workers; writes one raw event per request to Queue `EVENTS` |
-| Core | `snapfzz-gateway-core`: key parsing, route → plan (version, price, binding), AccountDO protocol types, response headers, raw event, CORS. Pure |
+| Core | `fnchain-gateway-core`: key parsing, route → plan (version, price, binding), AccountDO protocol types, response headers, raw event, CORS. Pure |
 | Errors | platform codes only (`missing_key`, `invalid_key`, `route_not_found`, …); domain and billing errors pass through as sent |
 | Contract | [`internal-contracts.md`](../../governance/product/design/internal-contracts.md) §3 to §6 |
 
 ## Lifecycle (one request)
 1. CORS preflight, fresh request id (also the raw event id), `Content-Length` ≤ 1 MB.
 2. Route with `Catalog::get().route` (unknown → `route_not_found`).
-3. Key: `Authorization: Bearer snapfzz_live_|snapfzz_test_…` → `HMAC(KEY_PEPPER, key)` → KV `key:<hash>`, on a miss identity `POST /internal/keys/lookup`. Missing → `missing_key`; unknown, revoked, or mode not matching the prefix → `invalid_key`.
-4. Version: `Snapfzz-Version` (or the default major) with today's date; deprecated majors add `Deprecation` and `Sunset`. Price = the version's `credit_tier` from `packages/pricing`.
+3. Key: `Authorization: Bearer fnchain_live_|fnchain_test_…` → `HMAC(KEY_PEPPER, key)` → KV `key:<hash>`, on a miss identity `POST /internal/keys/lookup`. Missing → `missing_key`; unknown, revoked, or mode not matching the prefix → `invalid_key`.
+4. Version: `Fnchain-Version` (or the default major) with today's date; deprecated majors add `Deprecation` and `Sunset`. Price = the version's `credit_tier` from `packages/pricing`.
 5. Body: JSON (POST) or the query string (GET).
 6. `POST /reserve` on AccountDO `{account_id}:{mode}`.
-7. `POST /internal/call` on the domain binding (`CHAIN_EVM`, …, `UTIL`), signed, with `X-Snapfzz-Api-Id` and `X-Snapfzz-Api-Version`. A Worker that does not answer in `UPSTREAM_TIMEOUT_MS` (30 s) counts as failed.
+7. `POST /internal/call` on the domain binding (`CHAIN_EVM`, …, `UTIL`), signed, with `X-Fnchain-Api-Id` and `X-Fnchain-Api-Version`. A Worker that does not answer in `UPSTREAM_TIMEOUT_MS` (30 s) counts as failed.
 8. After the response (`ctx.wait_until`): `/commit` on 2xx, `/release` otherwise, then one `RawEvent` to `EVENTS`. A failed call never costs credits.
 
 Every response has `X-Request-Id`, `X-Credits-Used`, `X-Feedback-Url`; success adds `X-Api-Version`; once the account has been reached, `X-Credits-Remaining`. Error bodies carry `error.request_id` and `error.feedback_url`.
@@ -25,10 +25,10 @@ Every response has `X-Request-Id`, `X-Credits-Used`, `X-Feedback-Url`; success a
 `/v1/feedback/*` is forwarded as is to the `FEEDBACK` binding. `GET /health`.
 
 ## Raw events
-One event for every request that carried a valid key, whether it succeeded or not (status, `error_code`, `credits_list`, lease id). Requests that fail before the account is known (no key, bad key, unknown route) have no account to bill and send none. `channel` is `mcp` or `x402` only when `X-Snapfzz-Channel` arrives with a valid internal signature.
+One event for every request that carried a valid key, whether it succeeded or not (status, `error_code`, `credits_list`, lease id). Requests that fail before the account is known (no key, bad key, unknown route) have no account to bill and send none. `channel` is `mcp` or `x402` only when `X-Fnchain-Channel` arrives with a valid internal signature.
 
 ## Local stack and proof
-The stubs in `workers/gateway/dev/` are for development only and are never deployed: an account stub (`snapfzz-billing-account`, an AccountDO that follows contract §3 and collects the raw events) and an EVM stub (`snapfzz-evm-chain`, with switches for failure paths). Identity and feedback run for real.
+The stubs in `workers/gateway/dev/` are for development only and are never deployed: an account stub (`fnchain-billing-account`, an AccountDO that follows contract §3 and collects the raw events) and an EVM stub (`fnchain-evm-chain`, with switches for failure paths). Identity and feedback run for real.
 
 ```bash
 cd packages/gateway/workers/gateway

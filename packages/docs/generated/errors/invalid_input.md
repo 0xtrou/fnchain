@@ -1,6 +1,6 @@
 # `invalid_input`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Input is not valid.**
 
@@ -27,7 +27,7 @@ Fix the named field and send the request again. Failed calls cost no credits.
 {
   "error": {
     "code": "invalid_input",
-    "docs": "https://snapfzz.com/docs/errors/invalid_input",
+    "docs": "/docs/errors/invalid_input",
     "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
     "message": "Input is not valid",
     "request_id": "req_0190…",

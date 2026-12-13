@@ -1,6 +1,6 @@
 # `identity.passkey_already_registered`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Passkey is already registered.**
 
@@ -27,7 +27,7 @@ Use a different authenticator, or remove the old passkey first.
 {
   "error": {
     "code": "identity.passkey_already_registered",
-    "docs": "https://snapfzz.com/docs/errors/identity.passkey_already_registered",
+    "docs": "/docs/errors/identity.passkey_already_registered",
     "fix": "Use a different authenticator, or remove the old passkey first.",
     "message": "Passkey is already registered",
     "request_id": "req_0190…",

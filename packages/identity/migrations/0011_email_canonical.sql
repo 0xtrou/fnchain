@@ -1,6 +1,6 @@
 -- One mailbox, one set of free grants (DEC-072). `email_canonical` is the address with the
 -- `+tag` dropped and, for gmail.com and googlemail.com, the dots of the local part dropped
--- (snapfzz_identity_core::free_grants::canonical_email; vectors/canonical-email.json holds the
+-- (fnchain_identity_core::free_grants::canonical_email; vectors/canonical-email.json holds the
 -- cases both agree on). The auth Worker writes it for new accounts; this backfills the rest.
 -- A stored email has exactly one @ (normalize_email).
 ALTER TABLE account ADD COLUMN email_canonical TEXT;

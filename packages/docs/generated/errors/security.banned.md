@@ -1,14 +1,14 @@
 # `security.banned`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Access blocked.**
 
-The address, client, email or account is blocked by the Snapfzz team. Requests are refused until the block is lifted.
+The address, client, email or account is blocked by the Fnchain team. Requests are refused until the block is lifted.
 
 ## What to do
 
-If you think this is a mistake, write to the Snapfzz team from another channel and include the request id.
+If you think this is a mistake, write to the Fnchain team from another channel and include the request id.
 
 ## Details
 
@@ -27,8 +27,8 @@ If you think this is a mistake, write to the Snapfzz team from another channel a
 {
   "error": {
     "code": "security.banned",
-    "docs": "https://snapfzz.com/docs/errors/security.banned",
-    "fix": "If you think this is a mistake, write to the Snapfzz team from another channel and include the request id.",
+    "docs": "/docs/errors/security.banned",
+    "fix": "If you think this is a mistake, write to the Fnchain team from another channel and include the request id.",
     "message": "Access blocked",
     "request_id": "req_0190…",
     "retryable": false,

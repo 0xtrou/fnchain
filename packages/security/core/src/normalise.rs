@@ -95,7 +95,7 @@ mod tests {
     #[test]
     fn splits_without_parsing() {
         assert_eq!(
-            split_url("https://api.snapfzz.com/a/../b?x=1#f"),
+            split_url("http://127.0.0.1:8787/a/../b?x=1#f"),
             Some(("/a/../b?x=1", "/a/../b"))
         );
         assert_eq!(split_url("https://h"), Some(("", "")));

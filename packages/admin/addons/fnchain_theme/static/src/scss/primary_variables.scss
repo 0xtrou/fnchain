@@ -1,0 +1,42 @@
+// Fnchain tokens. Values come from packages/design-system/canvas/site.css.
+// This file only declares variables; it is loaded before Odoo's own defaults.
+
+$fnchain-ink: #0A0A0A;
+$fnchain-lime: #C8F031;
+$fnchain-bg: #FFFFFF;
+$fnchain-bg2: #FAFAFA;
+$fnchain-bg3: #F2F2F2;
+$fnchain-line: #EAEAEA;
+$fnchain-line2: #D4D4D4;
+$fnchain-muted: #5C5C5C;
+$fnchain-faint: #8F8F8F;
+$fnchain-ok: #15803D;
+$fnchain-bad: #B91C1C;
+$fnchain-warn: #A16207;
+
+// Brand
+$o-community-color: $fnchain-ink;
+$o-brand-odoo: $fnchain-ink;
+$o-brand-primary: $fnchain-ink;
+$o-brand-secondary: $fnchain-muted;
+
+// Status colors
+$o-success: $fnchain-ok;
+$o-danger: $fnchain-bad;
+$o-warning: $fnchain-warn;
+
+// Neutral greys
+$o-gray-100: $fnchain-bg2;
+$o-gray-200: $fnchain-bg3;
+$o-gray-300: $fnchain-line;
+$o-gray-400: $fnchain-line2;
+$o-gray-500: $fnchain-faint;
+$o-gray-600: $fnchain-muted;
+$o-gray-900: $fnchain-ink;
+
+// Shape and type (Bootstrap variables, used by Odoo)
+$border-radius: 8px;
+$border-radius-lg: 12px;
+$border-color: $fnchain-line;
+$font-family-sans-serif: Geist, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+$font-family-monospace: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;

@@ -16,7 +16,7 @@ const BROWSER: &[(&str, &str)] = &[
 fn req(method: &str, path: &str, headers: &[(&str, &str)]) -> Inbound {
     Inbound {
         method: method.into(),
-        url: format!("https://api.snapfzz.com{path}"),
+        url: format!("http://127.0.0.1:8787{path}"),
         ip: Some(IP.into()),
         headers: headers
             .iter()
@@ -271,13 +271,13 @@ fn events_never_hold_credentials() {
     let r = get(
         "/.env?token=abc&x=1",
         &[
-            ("authorization", "Bearer snapfzz_live_abc"),
+            ("authorization", "Bearer fnchain_live_abc"),
             ("cookie", "s=1"),
         ],
     );
     let e = Run::new().api(&r, &none()).event.expect("event");
     let text = serde_json::to_string(&e).expect("json");
-    assert!(!text.contains("snapfzz_live_abc") && !text.contains("s=1") && !text.contains("abc&"));
+    assert!(!text.contains("fnchain_live_abc") && !text.contains("s=1") && !text.contains("abc&"));
     assert!(e.path.starts_with("/.env?token=[redacted]"));
 }
 

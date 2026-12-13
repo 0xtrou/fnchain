@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-contracts"
+name = "fnchain-contracts"
 description = "Contract data from packages/contracts (ADR-051): addresses, ABI fragments and selectors as typed constants, generated at build time. No business logic."
 edition.workspace = true
 version.workspace = true

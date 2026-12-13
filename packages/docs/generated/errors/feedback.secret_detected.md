@@ -1,6 +1,6 @@
 # `feedback.secret_detected`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Report contains something that looks like a secret.**
 
@@ -27,7 +27,7 @@ Remove the secret from `message`, `expected` or `body`, then send it again. Desc
 {
   "error": {
     "code": "feedback.secret_detected",
-    "docs": "https://snapfzz.com/docs/errors/feedback.secret_detected",
+    "docs": "/docs/errors/feedback.secret_detected",
     "fix": "Remove the secret from `message`, `expected` or `body`, then send it again. Describe the problem without credentials.",
     "message": "Report contains something that looks like a secret",
     "request_id": "req_0190…",

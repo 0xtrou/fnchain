@@ -1,6 +1,6 @@
 # `conflict`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Conflicts with the current state.**
 
@@ -27,7 +27,7 @@ Read the current state and try a different change.
 {
   "error": {
     "code": "conflict",
-    "docs": "https://snapfzz.com/docs/errors/conflict",
+    "docs": "/docs/errors/conflict",
     "fix": "Read the current state and try a different change.",
     "message": "Conflicts with the current state",
     "request_id": "req_0190…",

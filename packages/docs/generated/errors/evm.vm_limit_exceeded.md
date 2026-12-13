@@ -1,6 +1,6 @@
 # `evm.vm_limit_exceeded`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **EVM call is over a limit.**
 
@@ -27,7 +27,7 @@ Send less state: only the accounts and slots the call reads, and a lower gas lim
 {
   "error": {
     "code": "evm.vm_limit_exceeded",
-    "docs": "https://snapfzz.com/docs/errors/evm.vm_limit_exceeded",
+    "docs": "/docs/errors/evm.vm_limit_exceeded",
     "fix": "Send less state: only the accounts and slots the call reads, and a lower gas limit. The `field` property names the limit.",
     "message": "EVM call is over a limit",
     "request_id": "req_0190…",

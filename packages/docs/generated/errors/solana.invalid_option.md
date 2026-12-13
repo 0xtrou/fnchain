@@ -1,6 +1,6 @@
 # `solana.invalid_option`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **A render option is out of range.**
 
@@ -27,7 +27,7 @@ Use scale 1 or 2, percentages from 0 to 100 and short text. The `field` property
 {
   "error": {
     "code": "solana.invalid_option",
-    "docs": "https://snapfzz.com/docs/errors/solana.invalid_option",
+    "docs": "/docs/errors/solana.invalid_option",
     "fix": "Use scale 1 or 2, percentages from 0 to 100 and short text. The `field` property names the option.",
     "message": "A render option is out of range",
     "request_id": "req_0190…",

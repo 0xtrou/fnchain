@@ -1,6 +1,6 @@
 # `evm.invalid_series`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The price series is not valid.**
 
@@ -27,7 +27,7 @@ Send prices and volumes as decimal strings, one point per period, oldest first.
 {
   "error": {
     "code": "evm.invalid_series",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_series",
+    "docs": "/docs/errors/evm.invalid_series",
     "fix": "Send prices and volumes as decimal strings, one point per period, oldest first.",
     "message": "The price series is not valid",
     "request_id": "req_0190…",

@@ -1,6 +1,6 @@
 # `jobs.too_many_active`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many jobs are waiting or running.**
 
@@ -27,7 +27,7 @@ Wait for some jobs to finish, then submit again. The call cost no credits.
 {
   "error": {
     "code": "jobs.too_many_active",
-    "docs": "https://snapfzz.com/docs/errors/jobs.too_many_active",
+    "docs": "/docs/errors/jobs.too_many_active",
     "fix": "Wait for some jobs to finish, then submit again. The call cost no credits.",
     "message": "Too many jobs are waiting or running",
     "request_id": "req_0190…",

@@ -15,7 +15,7 @@ exclude = ["packages/shared/render/vendor/*"]
 [workspace.package]
 edition = "2024"
 version = "0.1.6"
-license = "UNLICENSED"
+license = "MIT"
 publish = false
 rust-version = "1.91"
 
@@ -32,19 +32,19 @@ wasm-bindgen = "0.2"
 worker = { version = "0.9", features = ["d1", "queue"] }
 getrandom = { version = "0.3", features = ["wasm_js"] }
 futures = "0.3"
-snapfzz-shared-core = { path = "packages/shared/core" }
-snapfzz-shared-edge = { path = "packages/shared/edge" }
-snapfzz-shared-engine = { path = "packages/shared/engine" }
-snapfzz-identity-core = { path = "packages/identity/core" }
-snapfzz-billing-core = { path = "packages/billing/core" }
-snapfzz-usage-core = { path = "packages/usage/core" }
-snapfzz-agents-core = { path = "packages/agents/core" }
-snapfzz-gateway-core = { path = "packages/gateway/core" }
-snapfzz-feedback-core = { path = "packages/feedback/core" }
-snapfzz-jobs-core = { path = "packages/jobs/core" }
-snapfzz-evm-core = { path = "packages/evm/core" }
-snapfzz-security-core = { path = "packages/security/core" }
-snapfzz-security-edge = { path = "packages/security/edge" }
+fnchain-shared-core = { path = "packages/shared/core" }
+fnchain-shared-edge = { path = "packages/shared/edge" }
+fnchain-shared-engine = { path = "packages/shared/engine" }
+fnchain-identity-core = { path = "packages/identity/core" }
+fnchain-billing-core = { path = "packages/billing/core" }
+fnchain-usage-core = { path = "packages/usage/core" }
+fnchain-agents-core = { path = "packages/agents/core" }
+fnchain-gateway-core = { path = "packages/gateway/core" }
+fnchain-feedback-core = { path = "packages/feedback/core" }
+fnchain-jobs-core = { path = "packages/jobs/core" }
+fnchain-evm-core = { path = "packages/evm/core" }
+fnchain-security-core = { path = "packages/security/core" }
+fnchain-security-edge = { path = "packages/security/edge" }
 alloy-primitives = { version = "1.7", default-features = false, features = ["std", "k256"] }
 alloy-rlp = { version = "0.3", default-features = false, features = ["std"] }
 alloy-dyn-abi = { version = "1.7", default-features = false, features = ["std", "eip712"] }
@@ -58,10 +58,10 @@ getrandom-02 = { package = "getrandom", version = "0.2", features = ["custom"] }
 resvg = { version = "0.50", default-features = false, features = ["text"] }
 svg2pdf = { path = "packages/shared/render/vendor/svg2pdf", default-features = false, features = ["text"] }
 pdf-writer = "0.12"
-snapfzz-shared-render = { path = "packages/shared/render" }
-snapfzz-util-core = { path = "packages/util/core" }
-snapfzz-solana-core = { path = "packages/solana/core" }
-snapfzz-contracts = { path = "packages/contracts/core" }
+fnchain-shared-render = { path = "packages/shared/render" }
+fnchain-util-core = { path = "packages/util/core" }
+fnchain-solana-core = { path = "packages/solana/core" }
+fnchain-contracts = { path = "packages/contracts/core" }
 
 [profile.release]
 lto = true

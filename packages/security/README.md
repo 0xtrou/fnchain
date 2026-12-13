@@ -3,7 +3,7 @@
 Our own edge security layer, used in place of the Cloudflare WAF ([ADR-033](../../governance/adrs/ADR-033-own-edge-security-layer.md), [DEC-052](../../governance/decisions/DEC-052-own-edge-security-no-cloudflare-waf.md)). The guard is ported from th.legal (bagaofficial) and the ban list from seitrace-workspace.
 
 ## Packages
-- `core/` (`snapfzz-security-core`): pure Rust, unit-tested. It holds:
+- `core/` (`fnchain-security-core`): pure Rust, unit-tested. It holds:
   - path normalising;
   - the severe probe signatures, tested against every route and catalog endpoint;
   - the client fingerprint (identical in Rust and TypeScript, with a golden value);
@@ -13,16 +13,16 @@ Our own edge security layer, used in place of the Cloudflare WAF ([ADR-033](../.
   - the guard decision;
   - admin input checks;
   - the `errors!` registry: `security.banned`, `security.refused`, `security.too_many_requests`, `security.admin_unauthorized`, `security.ban_not_found`.
-- `edge/` (`snapfzz-security-edge`): the glue for workers-rs that each Worker calls.
+- `edge/` (`fnchain-security-edge`): the glue for workers-rs that each Worker calls.
   - `guard(req, env, ctx, surface)` runs first in `fetch`.
   - `key_miss` limits identity lookups for unknown keys.
   - `refuse_account` and `refuse_email` enforce account and email bans.
   - It reads KV `security:snapshot` (60 s cache, stale-while-revalidate, at most 300 ms cold) and reports events to `SECURITY`.
-- `workers/security` (`snapfzz-security-security`, no public route, port 8795 in the dev stack):
+- `workers/security` (`fnchain-security-security`, no public route, port 8795 in the dev stack):
   - `POST /internal/security/events` (signed with `INTERNAL_SECRET`, or `SECURITY_INGEST_SECRET` from the web app);
-  - the admin routes `/v1/admin/security/{bans,events,settings,snapshot}` (`SNAPFZZ_ADMIN_TOKEN`), forwarded by the gateway;
+  - the admin routes `/v1/admin/security/{bans,events,settings,snapshot}` (`FNCHAIN_ADMIN_TOKEN`), forwarded by the gateway;
   - `GET /health`.
-- `migrations/0600_security.sql`: `security_bans`, `security_events` (kept 90 days) and `security_settings` in D1 `snapfzz-core`.
+- `migrations/0600_security.sql`: `security_bans`, `security_events` (kept 90 days) and `security_settings` in D1 `fnchain-core`.
 
 The web app has a TypeScript port in `packages/web/lib/security/`, run from `middleware.ts`.
 

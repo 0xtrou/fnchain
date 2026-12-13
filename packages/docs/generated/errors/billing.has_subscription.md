@@ -1,6 +1,6 @@
 # `billing.has_subscription`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Change the plan you have.**
 
@@ -27,7 +27,7 @@ Use POST /v1/billing/plan-change with the same plan_id and billing. GET /v1/bill
 {
   "error": {
     "code": "billing.has_subscription",
-    "docs": "https://snapfzz.com/docs/errors/billing.has_subscription",
+    "docs": "/docs/errors/billing.has_subscription",
     "fix": "Use POST /v1/billing/plan-change with the same plan_id and billing. GET /v1/billing/plan-change/quote shows the price first.",
     "message": "Change the plan you have",
     "request_id": "req_0190…",

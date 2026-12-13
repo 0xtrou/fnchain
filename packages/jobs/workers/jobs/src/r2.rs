@@ -2,12 +2,12 @@
 //! multipart object (a result may be much larger than the Worker's memory).
 
 use crate::store;
+use fnchain_jobs_core::flow;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
+use fnchain_shared_engine::{Chunks, JobIo, Output};
 use futures::StreamExt;
 use futures::future::LocalBoxFuture;
-use snapfzz_jobs_core::flow;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
-use snapfzz_shared_engine::{Chunks, JobIo, Output};
 use std::cell::RefCell;
 use std::rc::Rc;
 use worker::{Bucket, D1Database, HttpMetadata, MultipartUpload, UploadedPart};
@@ -160,7 +160,7 @@ impl R2Io {
         Box::pin(async move {
             let missing = || {
                 ApiError::new(
-                    &snapfzz_jobs_core::errors::UPLOAD_NOT_FOUND,
+                    &fnchain_jobs_core::errors::UPLOAD_NOT_FOUND,
                     "Upload not found.",
                 )
                 .with_field("upload_id")
@@ -282,7 +282,7 @@ pub async fn store_stream(
             if let Some(u) = out.upload.as_ref() {
                 let _ = u.abort().await;
             }
-            return Err(ApiError::of(&snapfzz_jobs_core::errors::UPLOAD_TOO_LARGE));
+            return Err(ApiError::of(&fnchain_jobs_core::errors::UPLOAD_TOO_LARGE));
         }
         count.feed(&chunk);
         out.write_all(&chunk).await?;

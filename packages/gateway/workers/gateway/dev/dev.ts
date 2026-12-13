@@ -13,23 +13,23 @@ export const SECRETS = {
 };
 
 // Well-formed keys: prefix + 43 base62 characters.
-export const TEST_KEY = `snapfzz_test_${"T".repeat(43)}`;
-export const LIVE_KEY = `snapfzz_live_${"L".repeat(43)}`;
-export const REVOKED_KEY = `snapfzz_test_${"R".repeat(43)}`;
+export const TEST_KEY = `fnchain_test_${"T".repeat(43)}`;
+export const LIVE_KEY = `fnchain_live_${"L".repeat(43)}`;
+export const REVOKED_KEY = `fnchain_test_${"R".repeat(43)}`;
 
 export const ACCOUNT_ID = "acc_dev";
 export const SESSION_ID = "ses_dev";
 
-/** snapfzz_identity_core::key_hash */
+/** fnchain_identity_core::key_hash */
 export function keyHash(key: string): string {
   return createHmac("sha256", SECRETS.KEY_PEPPER).update(key).digest("hex");
 }
 
-/** snapfzz_identity_core::sign_session */
+/** fnchain_identity_core::sign_session */
 export function sessionToken(exp: number): string {
   const payload = Buffer.from(JSON.stringify({ sid: SESSION_ID, account_id: ACCOUNT_ID, exp })).toString("base64url");
   const sig = createHmac("sha256", SECRETS.SESSION_SECRET).update(payload).digest("hex");
-  return `snapfzzs.${payload}.${sig}`;
+  return `fnchains.${payload}.${sig}`;
 }
 
 export const SESSION_EXP = Date.UTC(2099, 0, 1);

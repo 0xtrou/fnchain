@@ -1,0 +1,38 @@
+# Fnchain admin (Odoo 19 in /opt/fnchain-admin) on your console host, only through Cloudflare Access (DEC-053).
+# Caddy reads the host from the CONSOLE_HOST environment variable (for example in the systemd unit).
+# Install as /etc/caddy/sites-enabled/console.caddy (owner root:caddy, mode 640) with ORIGIN_SECRET
+# replaced by the value of the zone's Transform Rule header. The value is never committed.
+# TLS between Cloudflare and Caddy uses Caddy's internal CA (zone SSL mode "full").
+{$CONSOLE_HOST} {
+	tls internal
+
+	# Only Cloudflare may connect.
+	@direct not remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32
+	respond @direct 403
+	# Cloudflare adds X-Fnchain-Origin (Transform Rule) and overwrites any value a client sends.
+	@noaccess {
+		not header X-Fnchain-Origin ORIGIN_SECRET
+	}
+	# Access adds its JWT only after the person signed in. The billing webhook is the one
+	# exception: an Access bypass app covers that path, and Odoo checks its HMAC signature.
+	@nojwt {
+		not header Cf-Access-Jwt-Assertion *
+		not path /fnchain/webhook
+	}
+	respond @nojwt 403
+	respond @noaccess 403
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+	request_body {
+		max_size 64MB
+	}
+	reverse_proxy 127.0.0.1:8069 {
+		header_up X-Forwarded-Proto https
+		header_up X-Real-IP {http.request.header.CF-Connecting-IP}
+	}
+}

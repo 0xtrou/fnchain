@@ -1,6 +1,6 @@
 [package]
-name = "snapfzz-shared-render"
-description = "Image rendering for the visual APIs: SVG builder, Snapfzz brand, embedded Geist fonts, SVG to PNG with resvg. No business logic."
+name = "fnchain-shared-render"
+description = "Image rendering for the visual APIs: SVG builder, Fnchain brand, embedded Geist fonts, SVG to PNG with resvg. No business logic."
 edition.workspace = true
 version.workspace = true
 license.workspace = true

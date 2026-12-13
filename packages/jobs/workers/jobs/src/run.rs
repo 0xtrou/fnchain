@@ -4,12 +4,12 @@
 
 use crate::r2::{R2Io, Stored};
 use crate::{billing, engines, store};
+use fnchain_jobs_core::{DOMAIN, errors, flow, model::Row};
+use fnchain_shared_core::{ApiError, ids};
+use fnchain_shared_edge as edge;
+use fnchain_shared_edge::serve::EdgeRpc;
+use fnchain_shared_engine::Ctx;
 use serde_json::Value;
-use snapfzz_jobs_core::{DOMAIN, errors, flow, model::Row};
-use snapfzz_shared_core::{ApiError, ids};
-use snapfzz_shared_edge as edge;
-use snapfzz_shared_edge::serve::EdgeRpc;
-use snapfzz_shared_engine::Ctx;
 use std::cell::RefCell;
 use std::rc::Rc;
 use worker::Env;
@@ -107,7 +107,7 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
             env,
             &db,
             &row,
-            &ApiError::of(&snapfzz_shared_core::codes::API_NOT_AVAILABLE),
+            &ApiError::of(&fnchain_shared_core::codes::API_NOT_AVAILABLE),
         )
         .await?;
         return Ok(Next::Ack);
@@ -144,7 +144,7 @@ async fn consume_inner(env: &Env, job_id: &str) -> Result<Next, ApiError> {
             crate::host::run(env, &job, input, &io).await
         }
         (None, Some(api)) => api.job_run(input, ctx, io).await,
-        (None, None) => Err(ApiError::of(&snapfzz_shared_core::codes::API_NOT_AVAILABLE)),
+        (None, None) => Err(ApiError::of(&fnchain_shared_core::codes::API_NOT_AVAILABLE)),
     };
     match outcome {
         Ok(summary) => {

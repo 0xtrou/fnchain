@@ -1,6 +1,6 @@
 # `evm.merkle.distribution`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 Build a Merkle distribution with a proof for every wallet.
 
@@ -12,7 +12,7 @@ Build a Merkle distribution with a proof for every wallet.
 
 ## Versions
 
-Each major version is its own product, with its own price, docs and support dates. Pin one with the `Snapfzz-Version` header; without it you get the default.
+Each major version is its own product, with its own price, docs and support dates. Pin one with the `Fnchain-Version` header; without it you get the default.
 
 | Version | Status | Tier | Credits | Released | Deprecated | Sunset |
 |---|---|---|---|---|---|---|

@@ -2,7 +2,7 @@
 //! live API and local tool, natural requests, typos and plurals, paging and
 //! the answer when nothing matches.
 
-use snapfzz_agents_core::search::{Index, Query, text};
+use fnchain_agents_core::search::{Index, Query, text};
 
 fn idx() -> &'static Index {
     Index::get()

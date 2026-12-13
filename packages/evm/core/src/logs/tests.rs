@@ -1,6 +1,6 @@
 use super::*;
+use fnchain_shared_engine::{MemIo, Rpc};
 use futures::future::LocalBoxFuture;
-use snapfzz_shared_engine::{MemIo, Rpc};
 use std::cell::RefCell;
 
 /// A node with a fixed set of logs that refuses ranges wider than `max_span`.

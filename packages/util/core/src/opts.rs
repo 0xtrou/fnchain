@@ -1,8 +1,8 @@
 //! Options every visual API shares, and the mapping from render errors to API errors.
 
 use crate::errors::{INVALID_OPTION, RENDER_FAILED};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_render::{Format, ImageOut, Opts, RenderError, image};
+use fnchain_shared_core::ApiError;
+use fnchain_shared_render::{Format, ImageOut, Opts, RenderError, image};
 
 pub fn invalid(field: &str, msg: impl Into<String>) -> ApiError {
     ApiError::new(&INVALID_OPTION, msg).with_field(field)

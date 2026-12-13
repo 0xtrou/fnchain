@@ -13,8 +13,8 @@ fn owned(h: &[(&str, &str)]) -> Vec<(String, String)> {
 fn base() -> Vec<(&'static str, &'static str)> {
     vec![
         ("content-type", "application/json"),
-        ("X-Snapfzz-Api-Id", "multi.invoice.render"),
-        ("X-Snapfzz-Api-Version", "1"),
+        ("X-Fnchain-Api-Id", "multi.invoice.render"),
+        ("X-Fnchain-Api-Version", "1"),
         ("X-Request-Id", "req_abc"),
     ]
 }
@@ -40,7 +40,7 @@ fn signed(extra: &[(&str, &str)], body: &[u8]) -> Vec<(String, String)> {
 
 #[test]
 fn a_signed_request_verifies_and_gives_its_nonce() {
-    let h = signed(&[("X-Snapfzz-White-Label", "1")], b"{}");
+    let h = signed(&[("X-Fnchain-White-Label", "1")], b"{}");
     let req = Incoming {
         method: "POST",
         path: P,
@@ -57,16 +57,16 @@ fn every_behaviour_header_is_covered() {
     assert_eq!(check(&h, "POST", b"{}", 1_000), Ok(()));
     // Adding the white label to a request signed without it.
     let mut added = h.clone();
-    added.push(("X-Snapfzz-White-Label".into(), "1".into()));
+    added.push(("X-Fnchain-White-Label".into(), "1".into()));
     assert_eq!(
         check(&added, "POST", b"{}", 1_000),
         Err(Refused::BadSignature)
     );
     // Dropping it from a request signed with it.
-    let with = signed(&[("X-Snapfzz-White-Label", "1")], b"{}");
+    let with = signed(&[("X-Fnchain-White-Label", "1")], b"{}");
     let dropped: Vec<_> = with
         .iter()
-        .filter(|(k, _)| k != "X-Snapfzz-White-Label")
+        .filter(|(k, _)| k != "X-Fnchain-White-Label")
         .cloned()
         .collect();
     assert_eq!(
@@ -75,8 +75,8 @@ fn every_behaviour_header_is_covered() {
     );
     // Changing the API, the version or the request id.
     for (name, value) in [
-        ("X-Snapfzz-Api-Id", "evm.vm.execute"),
-        ("X-Snapfzz-Api-Version", "2"),
+        ("X-Fnchain-Api-Id", "evm.vm.execute"),
+        ("X-Fnchain-Api-Version", "2"),
         ("X-Request-Id", "req_other"),
     ] {
         let changed: Vec<_> = h
@@ -116,16 +116,16 @@ fn header_names_match_in_any_case_and_values_are_trimmed() {
 #[test]
 fn unsigned_platform_headers_and_duplicates_are_refused() {
     let mut h = signed(&[], b"{}");
-    h.push(("X-Snapfzz-Priority".into(), "1".into()));
+    h.push(("X-Fnchain-Priority".into(), "1".into()));
     assert_eq!(
         check(&h, "POST", b"{}", 1_000),
-        Err(Refused::Unsigned("x-snapfzz-priority".into()))
+        Err(Refused::Unsigned("x-fnchain-priority".into()))
     );
     let mut h = signed(&[], b"{}");
-    h.push(("x-snapfzz-api-id".into(), "evm.vm.execute".into()));
+    h.push(("x-fnchain-api-id".into(), "evm.vm.execute".into()));
     assert_eq!(
         check(&h, "POST", b"{}", 1_000),
-        Err(Refused::Duplicate("x-snapfzz-api-id".into()))
+        Err(Refused::Duplicate("x-fnchain-api-id".into()))
     );
     let mut h = signed(&[], b"{}");
     let sig = h.last().unwrap().clone();
@@ -198,15 +198,15 @@ fn known_answer() {
         "/internal/call",
         "",
         &[
-            ("x-snapfzz-api-id", "evm.vm.execute"),
-            ("x-snapfzz-api-version", "1"),
+            ("x-fnchain-api-id", "evm.vm.execute"),
+            ("x-fnchain-api-version", "1"),
         ],
         b"{}",
     );
     let body = hex::encode(Sha256::digest(b"{}"));
     let msg = format!(
-        "snapfzz-host-v2\n1700000000000\n{N}\nPOST\n/internal/call\n\n{body}\n\
-         x-snapfzz-api-id=evm.vm.execute\nx-snapfzz-api-version=1\nx-snapfzz-white-label\nx-request-id\n"
+        "fnchain-host-v2\n1700000000000\n{N}\nPOST\n/internal/call\n\n{body}\n\
+         x-fnchain-api-id=evm.vm.execute\nx-fnchain-api-version=1\nx-fnchain-white-label\nx-request-id\n"
     );
     assert_eq!(
         v,

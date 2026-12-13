@@ -1,6 +1,6 @@
 # `identity.invalid_token`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Access token is not valid.**
 
@@ -27,7 +27,7 @@ Refresh the token, or connect the app again.
 {
   "error": {
     "code": "identity.invalid_token",
-    "docs": "https://snapfzz.com/docs/errors/identity.invalid_token",
+    "docs": "/docs/errors/identity.invalid_token",
     "fix": "Refresh the token, or connect the app again.",
     "message": "Access token is not valid",
     "request_id": "req_0190…",

@@ -5,10 +5,10 @@
 
 use crate::{errors, units, util};
 use alloy_primitives::U256;
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::Api;
 
 /// Decimals of every price this API returns.
 pub const PRICE_DECIMALS: usize = 18;

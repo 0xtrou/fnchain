@@ -1,13 +1,13 @@
 //! Watch events: the only traffic the guard ever records (ADR-033). Built by
 //! the guard on the edge, sent to the security Worker, stored in D1
 //! `security_events`. Secrets never enter them: headers and the query string go
-//! through the audit-log redaction (`snapfzz_shared_core::exchange`), bodies
+//! through the audit-log redaction (`fnchain_shared_core::exchange`), bodies
 //! are never read, and the fingerprint holds profile headers only.
 
 use crate::fingerprint::{Network, is_fp};
 use crate::{Surface, burst, signatures};
+use fnchain_shared_core::exchange;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::exchange;
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -111,7 +111,7 @@ fn short(s: &str, max: usize) -> bool {
 
 impl SecurityEvent {
     /// Checks an event that arrives at the ingest. A sender that is not a
-    /// Snapfzz Worker cannot reach it, but the shape is still checked so a bug
+    /// Fnchain Worker cannot reach it, but the shape is still checked so a bug
     /// cannot fill D1 with oversized rows.
     pub fn check(&self) -> Result<(), &'static str> {
         let id_ok = self.id.starts_with("sev_")
@@ -179,7 +179,7 @@ mod tests {
         let p = redacted_path("/x", Some("private_key=0xabc"));
         assert!(!p.contains("0xabc"));
         let h = redacted_headers(&[
-            ("Authorization".into(), "Bearer snapfzz_live_x".into()),
+            ("Authorization".into(), "Bearer fnchain_live_x".into()),
             ("Cookie".into(), "sid=1".into()),
             ("CF-Connecting-IP".into(), "1.2.3.4".into()),
             ("User-Agent".into(), "curl/8".into()),

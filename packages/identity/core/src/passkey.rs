@@ -69,7 +69,7 @@ pub struct Rp<'a> {
     pub origin: &'a str,
 }
 
-/// `https://platform.snapfzz.com` -> `platform.snapfzz.com`;
+/// `https://platform.localhost` -> `platform.localhost`;
 /// `http://localhost:3000` -> `localhost`.
 pub fn rp_id_from_origin(origin: &str) -> Option<String> {
     let rest = origin.split_once("://")?.1;
@@ -249,8 +249,8 @@ mod tests {
     use p256::ecdsa::SigningKey;
     use p256::ecdsa::signature::Signer;
 
-    const ORIGIN: &str = "https://platform.snapfzz.com";
-    const RP_ID: &str = "platform.snapfzz.com";
+    const ORIGIN: &str = "https://platform.localhost";
+    const RP_ID: &str = "platform.localhost";
     const CHALLENGE: &str = "Y2hhbGxlbmdlLWNoYWxsZW5nZS1jaGFsbGVuZ2UtMTI";
 
     fn rp() -> Rp<'static> {
@@ -316,7 +316,7 @@ mod tests {
 
     #[test]
     fn assertion_wrong_origin() {
-        let cd = client_data("webauthn.get", CHALLENGE, "https://evil.example");
+        let cd = client_data("webauthn.get", CHALLENGE, "https://evil.invalid");
         let ad = auth_data(RP_ID, 1, 1);
         assert_eq!(
             check(&cd, &ad, &sign(&ad, &cd), 0),
@@ -549,8 +549,8 @@ mod tests {
     #[test]
     fn rp_ids() {
         assert_eq!(
-            rp_id_from_origin("https://platform.snapfzz.com").as_deref(),
-            Some("platform.snapfzz.com")
+            rp_id_from_origin("https://platform.localhost").as_deref(),
+            Some("platform.localhost")
         );
         assert_eq!(
             rp_id_from_origin("http://localhost:3000").as_deref(),

@@ -4,17 +4,17 @@
 
 use crate::account::{self, Reserved};
 use crate::keys;
-use futures::future::{Either, select};
-use serde_json::{Map, Value};
-use snapfzz_gateway_core::{
+use fnchain_gateway_core::{
     CallPlan, JOB_HOLD_MS, KeyInfo, ReserveReply, ReserveRequest, meta, plan,
 };
-use snapfzz_jobs_core::model::Submit;
-use snapfzz_shared_core::catalog::Catalog;
-use snapfzz_shared_core::error::RemoteError;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, codes, time};
-use snapfzz_shared_edge::{self as edge, InternalCall};
+use fnchain_jobs_core::model::Submit;
+use fnchain_shared_core::catalog::Catalog;
+use fnchain_shared_core::error::RemoteError;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, codes, time};
+use fnchain_shared_edge::{self as edge, InternalCall};
+use futures::future::{Either, select};
+use serde_json::{Map, Value};
 use std::time::Duration;
 use worker::{Delay, Env, Method, Request};
 
@@ -32,7 +32,7 @@ pub struct Trace {
     /// Status of the domain Worker's answer; `None` when it never answered.
     pub upstream_status: Option<u16>,
     /// The request carried a valid internal signature, which covers its body.
-    /// Only then is `X-Snapfzz-Channel` believed (the MCP Worker sets it).
+    /// Only then is `X-Fnchain-Channel` believed (the MCP Worker sets it).
     pub internal_signed: bool,
     /// The request body as it came in, for the audit record (ADR-031). Empty
     /// when the request failed before its body was read.
@@ -116,9 +116,9 @@ pub fn well_formed(status: u16, body: &Value) -> Option<Value> {
     let mut out = body.clone();
     if remote.code == codes::INTERNAL.code || remote.code == codes::UPSTREAM_UNAVAILABLE.code {
         let generic = if remote.code == codes::INTERNAL.code {
-            snapfzz_shared_core::error::PUBLIC_INTERNAL
+            fnchain_shared_core::error::PUBLIC_INTERNAL
         } else {
-            snapfzz_shared_core::error::PUBLIC_UPSTREAM
+            fnchain_shared_core::error::PUBLIC_UPSTREAM
         };
         out.get_mut("error")?
             .as_object_mut()?
@@ -176,12 +176,12 @@ async fn forward(
     white_label: bool,
 ) -> Result<edge::InternalReply, ApiError> {
     let mut headers = vec![
-        ("X-Snapfzz-Api-Id", plan.api.id.clone()),
-        ("X-Snapfzz-Api-Version", plan.version.major.to_string()),
+        ("X-Fnchain-Api-Id", plan.api.id.clone()),
+        ("X-Fnchain-Api-Version", plan.version.major.to_string()),
         ("X-Request-Id", rid.to_string()),
     ];
     if white_label {
-        headers.push(("X-Snapfzz-White-Label", "1".to_string()));
+        headers.push(("X-Fnchain-White-Label", "1".to_string()));
     }
     let call = edge::call(
         env,
@@ -200,7 +200,7 @@ async fn forward(
     );
     let limit_ms = edge::var(env, "UPSTREAM_TIMEOUT_MS")
         .and_then(|v| v.parse::<u64>().ok())
-        .unwrap_or(snapfzz_gateway_core::UPSTREAM_TIMEOUT_MS);
+        .unwrap_or(fnchain_gateway_core::UPSTREAM_TIMEOUT_MS);
     let timeout = Delay::from(Duration::from_millis(limit_ms));
     futures::pin_mut!(call, timeout);
     match select(call, timeout).await {
@@ -232,7 +232,7 @@ pub async fn run(
     who.require_scope("apis")?;
 
     let today = time::date(edge::now_ms());
-    let wanted = header(req, "Snapfzz-Version");
+    let wanted = header(req, "Fnchain-Version");
     let plan = plan::plan(matched, Pricing::get(), wanted.as_deref(), &today)?;
     t.api_version = plan.version.major;
     t.tier = plan.tier.to_string();
@@ -274,8 +274,8 @@ pub async fn run(
 
     let body = match (&t.reservation, plan.queued) {
         (Some(reservation), true) => {
-            let channel = snapfzz_gateway_core::event::channel(
-                header(req, "X-Snapfzz-Channel").as_deref(),
+            let channel = fnchain_gateway_core::event::channel(
+                header(req, "X-Fnchain-Channel").as_deref(),
                 t.internal_signed,
             );
             let submit = Submit {
@@ -310,7 +310,7 @@ pub async fn run(
             t.deferred = true;
             // The jobs Worker says what the job holds, which differs from the first
             // reservation when a free call did not cover it.
-            let held_mc = header_of(&reply.headers, "X-Snapfzz-Credits-Mc")
+            let held_mc = header_of(&reply.headers, "X-Fnchain-Credits-Mc")
                 .and_then(|v| v.parse::<i64>().ok());
             if let (Some(mc), Some(r)) = (held_mc, t.reservation.as_mut()) {
                 r.credits = mc;

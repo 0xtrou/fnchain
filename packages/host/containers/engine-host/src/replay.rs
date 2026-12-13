@@ -7,7 +7,7 @@
 //! with what an attacker sends. It is capped; when full of live nonces the host refuses new
 //! requests (they are retryable on the Worker side) rather than forget one early.
 
-use snapfzz_shared_core::internal::MAX_SKEW_MS;
+use fnchain_shared_core::internal::MAX_SKEW_MS;
 use std::collections::HashMap;
 use std::sync::{Mutex, OnceLock};
 

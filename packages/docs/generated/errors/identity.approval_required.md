@@ -1,10 +1,10 @@
 # `identity.approval_required`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Approval required.**
 
-This change came from the Snapfzz CLI and needs your approval on the website first. The CLI files the request and waits for you.
+This change came from the Fnchain CLI and needs your approval on the website first. The CLI files the request and waits for you.
 
 ## What to do
 
@@ -27,7 +27,7 @@ Run the command again and approve the request on the page it opens, or approve i
 {
   "error": {
     "code": "identity.approval_required",
-    "docs": "https://snapfzz.com/docs/errors/identity.approval_required",
+    "docs": "/docs/errors/identity.approval_required",
     "fix": "Run the command again and approve the request on the page it opens, or approve it under Approvals in the console.",
     "message": "Approval required",
     "request_id": "req_0190…",

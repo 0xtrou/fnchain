@@ -1,6 +1,7 @@
 {
-  "name": "@snapfzz-api/catalog",
+  "name": "@fnchain/catalog",
   "version": "0.1.6",
+  "license": "MIT",
   "private": true,
   "description": "The API catalog: apis.json is the source of truth; README.md is generated from it (ADR-010).",
   "exports": {

@@ -1,6 +1,6 @@
 # `evm.compilation_failed`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The compiler reported errors in the sources.**
 
@@ -27,7 +27,7 @@ Fix the errors listed in `errors`, include every imported file in `sources`, and
 {
   "error": {
     "code": "evm.compilation_failed",
-    "docs": "https://snapfzz.com/docs/errors/evm.compilation_failed",
+    "docs": "/docs/errors/evm.compilation_failed",
     "fix": "Fix the errors listed in `errors`, include every imported file in `sources`, and pick the compiler version the sources were written for.",
     "message": "The compiler reported errors in the sources",
     "request_id": "req_0190…",

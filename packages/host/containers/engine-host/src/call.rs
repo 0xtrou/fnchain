@@ -1,20 +1,20 @@
 //! `POST /internal/call`: the contract of a Worker's `/internal/call` (ADR-027), answered natively.
 //!
-//! The gateway (through a chain Worker) sends the signed JSON input with `X-Snapfzz-Api-Id` and
-//! `X-Snapfzz-Api-Version`; the answer is the output with `X-Api-Version: <id>@<semver>`, or an
+//! The gateway (through a chain Worker) sends the signed JSON input with `X-Fnchain-Api-Id` and
+//! `X-Fnchain-Api-Version`; the answer is the output with `X-Api-Version: <id>@<semver>`, or an
 //! error in the FR-GW-5 shape with the status of its code.
 
 use crate::native::{HostTools, NativeRpc, now_ms};
 use crate::pool::Missed;
 use crate::{Config, Reply, Request};
+use fnchain_shared_core::catalog::parse_major;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_engine::Ctx;
 use serde_json::{Value, json};
-use snapfzz_shared_core::catalog::parse_major;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_engine::Ctx;
 use std::rc::Rc;
 
-pub const API_ID: &str = "X-Snapfzz-Api-Id";
-pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
+pub const API_ID: &str = "X-Fnchain-Api-Id";
+pub const API_MAJOR: &str = "X-Fnchain-Api-Version";
 
 /// The platform headers every JSON answer carries.
 pub fn json_headers(request_id: &str) -> Vec<(String, String)> {
@@ -22,8 +22,8 @@ pub fn json_headers(request_id: &str) -> Vec<(String, String)> {
         ("content-type".into(), "application/json".into()),
         ("X-Request-Id".into(), request_id.into()),
         (
-            "X-Snapfzz-Version".into(),
-            snapfzz_shared_core::VERSION.into(),
+            "X-Fnchain-Version".into(),
+            fnchain_shared_core::VERSION.into(),
         ),
         ("Cache-Control".into(), "no-store".into()),
     ]
@@ -126,7 +126,7 @@ fn run(cfg: &Config, req: &Request, request_id: &str) -> Answer {
         .or_else(|| engines.first())
         .ok_or_else(|| ApiError::of(&codes::API_NOT_AVAILABLE))?;
     let ctx = ctx(cfg, request_id)
-        .with_white_label(req.header("X-Snapfzz-White-Label").as_deref() == Some("1"));
+        .with_white_label(req.header("X-Fnchain-White-Label").as_deref() == Some("1"));
     let (out, api) = futures::executor::block_on(engine.dispatch(&id, major, input, ctx))?;
     Ok((200, api.tag(), out))
 }

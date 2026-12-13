@@ -1,6 +1,6 @@
-//! `snapfzz-engine-host bench [runs]`: wall time of every golden vector, per API.
+//! `fnchain-engine-host bench [runs]`: wall time of every golden vector, per API.
 
-use snapfzz_shared_engine::time_vectors;
+use fnchain_shared_engine::time_vectors;
 
 /// `api, vectors, median_ms, max_ms` for every API of every engine, slowest first.
 pub fn run(runs: usize) -> String {

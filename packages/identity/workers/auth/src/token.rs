@@ -5,17 +5,17 @@ use crate::connections::revoke_family;
 use crate::db;
 use crate::keys::{KEY_CACHE_TTL_S, KeyInfo, TOMBSTONE_TTL_S, cache};
 use crate::oauth::{known_client, resource};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_identity_core::errors::{
+use fnchain_identity_core::errors::{
     ACCESS_TOKEN_TTL_MS, INVALID_TOKEN, OAUTH_INVALID_GRANT, OAUTH_INVALID_REQUEST,
     OAUTH_UNSUPPORTED_GRANT_TYPE, REFRESH_TOKEN_TTL_MS,
 };
-use snapfzz_identity_core::oauth as o;
-use snapfzz_identity_core::{key_hash, token_hash};
-use snapfzz_shared_core::event::Mode;
-use snapfzz_shared_core::{ApiError, ids};
-use snapfzz_shared_edge as edge;
+use fnchain_identity_core::oauth as o;
+use fnchain_identity_core::{key_hash, token_hash};
+use fnchain_shared_core::event::Mode;
+use fnchain_shared_core::{ApiError, ids};
+use fnchain_shared_edge as edge;
+use serde::Deserialize;
+use serde_json::{Value, json};
 use std::collections::HashMap;
 use worker::{Env, Request};
 
@@ -111,7 +111,7 @@ pub async fn token(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     {
         return Err(ApiError::new(
             &OAUTH_INVALID_REQUEST,
-            "Tokens are only issued for the Snapfzz MCP server.",
+            "Tokens are only issued for the Fnchain MCP server.",
         ));
     }
     // Public clients only: the client must exist, but it holds no secret. This
@@ -121,7 +121,7 @@ pub async fn token(req: &mut Request, env: &Env) -> Result<Value, ApiError> {
     match need(&f, "grant_type")? {
         "authorization_code" => exchange_code(env, &f).await,
         "refresh_token" => refresh(env, &f).await,
-        snapfzz_identity_core::device::GRANT_TYPE => crate::device::exchange(env, &f).await,
+        fnchain_identity_core::device::GRANT_TYPE => crate::device::exchange(env, &f).await,
         _ => Err(ApiError::of(&OAUTH_UNSUPPORTED_GRANT_TYPE)),
     }
 }
@@ -270,7 +270,7 @@ async fn refresh(env: &Env, f: &HashMap<String, String>) -> Result<Value, ApiErr
             let have = o::split_scopes(&held);
             if want.iter().any(|w| !have.iter().any(|h| h == w)) {
                 return Err(ApiError::of(
-                    &snapfzz_identity_core::errors::OAUTH_INVALID_SCOPE,
+                    &fnchain_identity_core::errors::OAUTH_INVALID_SCOPE,
                 ));
             }
             want.join(" ")

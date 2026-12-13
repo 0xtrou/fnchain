@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-security-core"
+name = "fnchain-security-core"
 description = "Edge security logic (ADR-033): severe path signatures, client fingerprint, burst rules, the guard's decision table, ban snapshot and watch events. Pure."
 edition.workspace = true
 version.workspace = true
@@ -8,7 +8,7 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-snapfzz-shared-core.workspace = true
+fnchain-shared-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

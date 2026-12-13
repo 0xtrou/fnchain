@@ -47,7 +47,7 @@ pub const SEARCH: Rule = Rule {
     window_ms: 60_000,
 };
 /// Counted by the gateway and the MCP Worker after the key cache missed, not
-/// from the path: see `snapfzz-security-edge`.
+/// from the path: see `fnchain-security-edge`.
 pub const KEY_MISS: Rule = Rule {
     id: "burst-key-miss",
     label: "Burst of lookups for keys the cache does not know",

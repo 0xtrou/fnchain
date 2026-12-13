@@ -1,6 +1,6 @@
-//! `snapfzz-engine-host serve | health | bench [runs] | cases`.
+//! `fnchain-engine-host serve | health | bench [runs] | cases`.
 
-use snapfzz_engine_host::{Config, bench, server};
+use fnchain_engine_host::{Config, bench, server};
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::process::ExitCode;

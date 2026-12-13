@@ -1,10 +1,10 @@
 # `feedback.admin_unauthorized`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Admin token is not valid.**
 
-The team endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.
+The team endpoints need `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`.
 
 ## What to do
 
@@ -27,7 +27,7 @@ Use the service token configured for the admin app.
 {
   "error": {
     "code": "feedback.admin_unauthorized",
-    "docs": "https://snapfzz.com/docs/errors/feedback.admin_unauthorized",
+    "docs": "/docs/errors/feedback.admin_unauthorized",
     "fix": "Use the service token configured for the admin app.",
     "message": "Admin token is not valid",
     "request_id": "req_0190…",

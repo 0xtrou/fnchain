@@ -10,11 +10,11 @@ use crate::{errors, util};
 use alloy_dyn_abi::{DynSolType, DynSolValue, JsonAbiExt, Specifier};
 use alloy_json_abi::{Function, Param};
 use alloy_primitives::{Address, FixedBytes, I256, U256};
+use fnchain_contracts::{Contract, evm};
+use fnchain_shared_core::{ApiError, ApiResult};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use snapfzz_contracts::{Contract, evm};
-use snapfzz_shared_core::{ApiError, ApiResult};
 
 /// One decoded argument.
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]

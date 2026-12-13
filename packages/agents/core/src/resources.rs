@@ -1,15 +1,15 @@
 //! MCP resources (ADR-034): read-only documents from data compiled into the
 //! Worker. Nothing here calls out, so every read answers in well under a second.
 //!
-//! - `snapfzz://catalog`, `snapfzz://pricing`, `snapfzz://errors`;
-//! - `snapfzz://api/<api-id>` for each live API;
-//! - `skill://snapfzz/...`, the files of the `snapfzz` skill.
+//! - `fnchain://catalog`, `fnchain://pricing`, `fnchain://errors`;
+//! - `fnchain://api/<api-id>` for each live API;
+//! - `skill://fnchain/...`, the files of the `fnchain` skill.
 
 use crate::data::McpData;
 use crate::errors;
 use crate::{pages, skills};
+use fnchain_shared_core::ApiError;
 use serde_json::{Value, json};
-use snapfzz_shared_core::ApiError;
 
 /// Entries per `resources/list` page.
 pub const PAGE_SIZE: usize = 50;
@@ -20,7 +20,7 @@ pub const TTL_MS: u64 = 300_000;
 pub const MAX_BYTES: usize = 64 * 1024;
 
 pub const MARKDOWN: &str = "text/markdown";
-const API_PREFIX: &str = "snapfzz://api/";
+const API_PREFIX: &str = "fnchain://api/";
 
 /// One resource with its content.
 #[derive(Debug, Clone, PartialEq)]
@@ -56,21 +56,21 @@ fn doc(uri: String, name: &str, title: &str, description: &str, text: String) ->
 pub fn all(data: &McpData) -> Vec<Doc> {
     let mut out = vec![
         doc(
-            "snapfzz://catalog".into(),
+            "fnchain://catalog".into(),
             "catalog",
             "Catalog",
             "Every live API with its endpoint and credits per call.",
             pages::catalog(data),
         ),
         doc(
-            "snapfzz://pricing".into(),
+            "fnchain://pricing".into(),
             "pricing",
             "Pricing",
             "Plans, credits per call by tier, benefits and draw odds.",
             pages::PRICING_MD.to_string(),
         ),
         doc(
-            "snapfzz://errors".into(),
+            "fnchain://errors".into(),
             "errors",
             "Error codes",
             "Every error code with its HTTP status, retry rule and fix.",
@@ -91,12 +91,12 @@ pub fn all(data: &McpData) -> Vec<Doc> {
     for (path, text) in skills::FILES {
         let (title, description) = if path == "SKILL.md" {
             (
-                "Snapfzz skill",
-                "How an agent finds, calls and reports on Snapfzz APIs.",
+                "Fnchain skill",
+                "How an agent finds, calls and reports on Fnchain APIs.",
             )
         } else {
             (
-                "Snapfzz skill reference",
+                "Fnchain skill reference",
                 "Tools, resources, names, versions and the error object.",
             )
         };
@@ -174,7 +174,7 @@ pub fn read(data: &McpData, uri: &str) -> Result<Value, ApiError> {
 /// `resources/templates/list`: one template, the API pages.
 pub fn templates() -> Value {
     json!({ "resourceTemplates": [{
-        "uriTemplate": "snapfzz://api/{api_id}",
+        "uriTemplate": "fnchain://api/{api_id}",
         "name": "api",
         "title": "API reference",
         "description": "One API by id, such as evm.tx.decode: endpoint, credits, schemas, example and errors.",

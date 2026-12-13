@@ -1,6 +1,6 @@
 # `evm.unsupported_compiler`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Compiler version is not available.**
 
@@ -27,7 +27,7 @@ Send `compiler_version` as one of the versions in the `supported` property, for 
 {
   "error": {
     "code": "evm.unsupported_compiler",
-    "docs": "https://snapfzz.com/docs/errors/evm.unsupported_compiler",
+    "docs": "/docs/errors/evm.unsupported_compiler",
     "fix": "Send `compiler_version` as one of the versions in the `supported` property, for example \"0.8.28\".",
     "message": "Compiler version is not available",
     "request_id": "req_0190…",

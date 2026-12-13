@@ -1,6 +1,6 @@
 # `identity.email_rate_limited`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many sign-in emails.**
 
@@ -27,7 +27,7 @@ Use the latest link in your inbox, or wait and try again.
 {
   "error": {
     "code": "identity.email_rate_limited",
-    "docs": "https://snapfzz.com/docs/errors/identity.email_rate_limited",
+    "docs": "/docs/errors/identity.email_rate_limited",
     "fix": "Use the latest link in your inbox, or wait and try again.",
     "message": "Too many sign-in emails",
     "request_id": "req_0190…",

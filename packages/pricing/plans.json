@@ -73,7 +73,7 @@
     "usd_cents_per_thousand_credits": 1200
   },
   "logs": {
-    "$comment": "How long every account's requests are kept, in the Logs page index (D1) and in R2 under the account's folder (DEC-066). The benefit `logs_export` (effect logs_export) lets the account download the whole year as NDJSON. The same number is the lifecycle rule in deploy/production.json (r2_expire_prefix); usage CALL_RETENTION_MS is 365 days too.",
+    "$comment": "How long every account's requests are kept, in the Logs page index (D1) and in R2 under the account's folder (DEC-066). The benefit `logs_export` (effect logs_export) lets the account download the whole year as NDJSON. The same number is the lifecycle rule in the deploy config (deploy/example.json) (r2_expire_prefix); usage CALL_RETENTION_MS is 365 days too.",
     "retention_days": 365
   },
   "x402": {
@@ -81,7 +81,7 @@
     "markup_multiplier": 10
   },
   "test_mode": {
-    "$comment": "Test keys (snapfzz_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
+    "$comment": "Test keys (fnchain_test_) call the same APIs against a separate balance that is refilled every month. No billing.",
     "credits_month": 100,
     "rate_limit_rps": 10,
     "tiers_allowed": [

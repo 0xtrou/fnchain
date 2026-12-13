@@ -2,13 +2,13 @@
 //! Pure: the Worker supplies the secret, the clock and the database.
 
 pub mod errors;
-pub use snapfzz_shared_core::secrets;
+pub use fnchain_shared_core::secrets;
 pub mod tickets;
 
+use fnchain_shared_core::feedback::{self, Claims, TokenError};
+use fnchain_shared_core::{ApiError, time};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_shared_core::feedback::{self, Claims, TokenError};
-use snapfzz_shared_core::{ApiError, time};
 
 pub const DOMAIN: &str = "feedback";
 
@@ -231,7 +231,7 @@ mod tests {
 
     #[test]
     fn registry_is_valid() {
-        snapfzz_shared_core::error::check_registry(errors::ALL).unwrap();
+        fnchain_shared_core::error::check_registry(errors::ALL).unwrap();
         assert!(errors::ALL.iter().all(|e| e.code.starts_with("feedback.")));
     }
 
@@ -289,7 +289,7 @@ mod tests {
     #[test]
     fn secrets_are_rejected_in_every_text_field() {
         let t = feedback::sign("s", &claims());
-        let key = format!("snapfzz_live_{}", "Zz9".repeat(10));
+        let key = format!("fnchain_live_{}", "Zz9".repeat(10));
         let e = prepare("s", &t, &body("bug", &format!("my key is {key}")), 1).unwrap_err();
         assert_eq!(e.code(), "feedback.secret_detected");
         assert_eq!(e.status(), 400);

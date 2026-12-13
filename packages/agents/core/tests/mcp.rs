@@ -1,8 +1,8 @@
 //! The MCP logic against a fixture shaped like the generated `mcp.json`.
 
+use fnchain_agents_core::tools::{self, GatewayReply};
+use fnchain_agents_core::{McpData, Step, dispatch};
 use serde_json::{Value, json};
-use snapfzz_agents_core::tools::{self, GatewayReply};
-use snapfzz_agents_core::{McpData, Step, dispatch};
 
 fn data() -> McpData {
     McpData::parse(include_str!("fixture.json")).unwrap()
@@ -39,7 +39,7 @@ fn initialize_negotiates_the_protocol_version() {
     assert_eq!(init(json!("2025-06-18"))["protocolVersion"], "2025-06-18");
     assert_eq!(init(json!("1999-01-01"))["protocolVersion"], "2025-11-25");
     let r = init(json!("2025-03-26"));
-    assert_eq!(r["serverInfo"]["name"], "snapfzz");
+    assert_eq!(r["serverInfo"]["name"], "fnchain");
     assert_eq!(r["capabilities"]["tools"]["listChanged"], false);
 }
 

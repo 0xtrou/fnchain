@@ -4,21 +4,21 @@
 //! credits of an accepted job: they stay held until the job ends (`run.rs`).
 
 use crate::{QueueMsg, billing, engines, run, store};
+use fnchain_gateway_core::ReserveReply;
+use fnchain_jobs_core::model::{Submit, accepted};
+use fnchain_jobs_core::{DOMAIN, errors, flow};
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use snapfzz_gateway_core::ReserveReply;
-use snapfzz_jobs_core::model::{Submit, accepted};
-use snapfzz_jobs_core::{DOMAIN, errors, flow};
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
 use worker::{Env, MessageBuilder, Request, Response};
 
 /// A 202 with the credits this job holds, in millicredits, for the gateway's headers.
 fn answer(body: &Value, credits: i64, rid: &str) -> Result<Response, ApiError> {
     let res = edge::json(202, body, rid).map_err(edge::internal("response"))?;
     res.headers()
-        .set("X-Snapfzz-Credits-Mc", &credits.to_string())
+        .set("X-Fnchain-Credits-Mc", &credits.to_string())
         .map_err(edge::internal("header"))?;
     Ok(res)
 }

@@ -1,6 +1,6 @@
 # `evm.invalid_number`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Input is not a valid integer.**
 
@@ -27,7 +27,7 @@ Send the integer in the smallest unit (wei) as a decimal string, for example "10
 {
   "error": {
     "code": "evm.invalid_number",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_number",
+    "docs": "/docs/errors/evm.invalid_number",
     "fix": "Send the integer in the smallest unit (wei) as a decimal string, for example \"1000000000000000000\".",
     "message": "Input is not a valid integer",
     "request_id": "req_0190…",

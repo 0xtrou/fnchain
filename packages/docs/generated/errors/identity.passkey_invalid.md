@@ -1,6 +1,6 @@
 # `identity.passkey_invalid`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Passkey sign-in failed.**
 
@@ -27,7 +27,7 @@ Try again, or sign in with another method.
 {
   "error": {
     "code": "identity.passkey_invalid",
-    "docs": "https://snapfzz.com/docs/errors/identity.passkey_invalid",
+    "docs": "/docs/errors/identity.passkey_invalid",
     "fix": "Try again, or sign in with another method.",
     "message": "Passkey sign-in failed",
     "request_id": "req_0190…",

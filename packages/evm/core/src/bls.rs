@@ -9,11 +9,11 @@ use bls12_381::hash_to_curve::{ExpandMsgXmd, HashToCurve};
 use bls12_381::{
     G1Affine, G1Projective, G2Affine, G2Prepared, G2Projective, Gt, multi_miller_loop,
 };
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::Api;
 
 /// Domain separation tag of Ethereum's BLS signatures.
 pub const ETH_DST: &str = "BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_";

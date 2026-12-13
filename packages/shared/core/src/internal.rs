@@ -8,7 +8,7 @@
 use hmac::{Hmac, Mac};
 use sha2::{Digest, Sha256};
 
-pub const HEADER: &str = "X-Snapfzz-Internal";
+pub const HEADER: &str = "X-Fnchain-Internal";
 /// A signature older than this is rejected.
 pub const MAX_SKEW_MS: i64 = 60_000;
 

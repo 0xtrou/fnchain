@@ -6,9 +6,9 @@
 //! index, and a pass repeats while a statement still finds a full batch.
 //! The statements are literal so `scripts/check-sql-plans.ts` checks each one.
 
+use fnchain_shared_core::ApiError;
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_edge as edge;
 use worker::{D1Database, Env};
 
 const DAY_MS: i64 = 86_400_000;

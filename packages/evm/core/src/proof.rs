@@ -10,11 +10,11 @@
 use crate::mpt::{self, Lookup};
 use crate::{errors, node, util};
 use alloy_primitives::{B256, U256, keccak256};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx};
 
 /// Proof types this API verifies.
 pub const SUPPORTED: [&str; 3] = ["account", "storage", "trie"];

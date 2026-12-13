@@ -12,9 +12,9 @@
 //! The directory is embedded at build time (`build.rs` compacts `packages/catalog/rpc/*.json`), so a missing
 //! secret never breaks an API. An endpoint without measured flags serves nothing: run `bun run rpc:test`.
 
+use fnchain_shared_core::{ApiError, networks::BUNDLER_PREFIX};
 use futures::future::LocalBoxFuture;
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, networks::BUNDLER_PREFIX};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;

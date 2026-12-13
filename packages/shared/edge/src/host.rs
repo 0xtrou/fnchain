@@ -10,16 +10,16 @@
 //! with `upstream_unavailable`, which is retryable; a failed call costs no credits (FR-CR-2).
 
 use crate::{internal, now_ms};
+use fnchain_shared_core::catalog::{Catalog, Host};
+use fnchain_shared_core::enginewire::CALL_PATH;
+use fnchain_shared_core::error::RemoteError;
+use fnchain_shared_core::{ApiError, codes, hostsig};
 use futures::future::{Either, select};
 use serde_json::Value;
-use snapfzz_shared_core::catalog::{Catalog, Host};
-use snapfzz_shared_core::enginewire::CALL_PATH;
-use snapfzz_shared_core::error::RemoteError;
-use snapfzz_shared_core::{ApiError, codes, hostsig};
 use worker::{Env, Fetch, Headers, Method, Request, RequestInit, Response};
 
 /// The Worker var that holds the host origin, with an optional path prefix
-/// (`https://containers.snapfzz.com/engine`).
+/// (for example `https://<your engine host>/engine`).
 pub const ORIGIN_VAR: &str = "ENGINE_HOST_ORIGIN";
 /// How long the host gets to answer one call. The gateway waits 30 s for the Worker.
 pub const TIMEOUT_MS: u64 = 25_000;
@@ -144,7 +144,7 @@ fn js_sys_bytes(body: &[u8]) -> worker::wasm_bindgen::JsValue {
 }
 
 /// The headers of a request to the host: `fields` and the v2 signature over them, the method,
-/// the path and the body (`snapfzz_shared_core::hostsig`, ADR-047). A fresh nonce each time, so
+/// the path and the body (`fnchain_shared_core::hostsig`, ADR-047). A fresh nonce each time, so
 /// the host can refuse the same request twice.
 pub fn signed_headers(
     secret: &str,
@@ -187,8 +187,8 @@ pub async fn forward(
     let major = major.to_string();
     let mut fields = vec![
         ("content-type", "application/json"),
-        ("X-Snapfzz-Api-Id", id),
-        ("X-Snapfzz-Api-Version", major.as_str()),
+        ("X-Fnchain-Api-Id", id),
+        ("X-Fnchain-Api-Version", major.as_str()),
         ("X-Request-Id", request_id),
     ];
     if white_label {
@@ -205,7 +205,7 @@ pub async fn forward(
     for (k, v) in [
         ("content-type", "application/json"),
         ("X-Request-Id", request_id),
-        ("X-Snapfzz-Version", snapfzz_shared_core::VERSION),
+        ("X-Fnchain-Version", fnchain_shared_core::VERSION),
         ("Cache-Control", "no-store"),
     ] {
         h.set(k, v).map_err(crate::internal("header"))?;
@@ -247,9 +247,9 @@ mod tests {
 
     #[test]
     fn the_origin_must_be_https_or_loopback() {
-        assert!(check_origin("https://containers.snapfzz.com/engine").is_ok());
+        assert!(check_origin("https://engine.host.test/engine").is_ok());
         assert!(check_origin("http://127.0.0.1:8082").is_ok());
-        assert!(check_origin("http://containers.snapfzz.com").is_err());
+        assert!(check_origin("http://engine.host.test").is_err());
         assert!(check_origin("http://localhost:8082/engine").is_ok());
     }
 
@@ -261,9 +261,9 @@ mod tests {
             "http://localhost.evil.com",
             "http://127.0.0.1@evil.com",
             "http://127.0.0.1:80@evil.com",
-            "https://containers.snapfzz.com@evil.com",
+            "https://engine.host.test@evil.com",
             "https://",
-            "ftp://containers.snapfzz.com",
+            "ftp://engine.host.test",
             "",
         ] {
             assert!(check_origin(bad).is_err(), "{bad}");

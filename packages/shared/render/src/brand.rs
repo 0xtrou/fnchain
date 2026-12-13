@@ -1,4 +1,4 @@
-//! Snapfzz brand for images: ink, orange #FF9900, Geist (design-system).
+//! Fnchain brand for images: ink, teal #2BC4A8, Geist (design-system).
 
 use crate::svg::{Paint, Svg, Text};
 
@@ -6,7 +6,7 @@ pub const INK: &str = "#0A0A0A";
 pub const INK_2: &str = "#111111";
 pub const INK_3: &str = "#1C1C1C";
 pub const LINE_DARK: &str = "#262626";
-pub const ORANGE: &str = "#FF9900";
+pub const ACCENT: &str = "#2BC4A8";
 pub const WHITE: &str = "#FFFFFF";
 pub const LINE_LIGHT: &str = "#EAEAEA";
 pub const MUTED: &str = "#5C5C5C";
@@ -14,20 +14,62 @@ pub const FAINT: &str = "#8F8F8F";
 pub const MUTED_DARK: &str = "#A1A1A1";
 pub const GREEN: &str = "#22C55E";
 pub const RED: &str = "#EF4444";
-pub const BRAND_URL: &str = "snapfzz.com";
+/// Right side of the image footer. Fnchain is self-hosted, so there is no public site to print.
+pub const BRAND_URL: &str = "open source \u{b7} self-hosted";
 
-/// The lightning mark, in a 512 box (packages/design-system/brand/snapfzz-api.svg).
-const BOLT: &str = "M290 110L150 270L250 270L210 430L370 230L260 230Z";
+/// Mark colours (packages/design-system/brand/fnchain.svg): slate tile, light link, teal link.
+pub const TILE: &str = "#0F1B1E";
+pub const MIST: &str = "#E8F3F0";
 
-/// The orange bolt with its top-left at (x, y), `size` pixels high.
-pub fn bolt(svg: &mut Svg, x: f64, y: f64, size: f64) {
-    let k = size / 320.0;
-    // The bolt spans x 150..370, y 110..430 in the 512 box.
-    let m = format!(
-        "<path d=\"{BOLT}\" fill=\"{ORANGE}\" transform=\"translate({} {}) scale({})\"/>",
-        crate::svg::n(x - 150.0 * k),
-        crate::svg::n(y - 110.0 * k),
+/// One link of the mark: a 208 by 104 pill, centred at (cx, cy) in the 512 box, turned 45 degrees.
+fn link(cx: f64, cy: f64, stroke: &str, width: f64) -> String {
+    format!(
+        "<rect x=\"-104\" y=\"-52\" width=\"208\" height=\"104\" rx=\"52\" fill=\"none\" stroke=\"{stroke}\" stroke-width=\"{width}\" transform=\"translate({cx} {cy}) rotate(-45)\"/>"
+    )
+}
+
+const LOW: (f64, f64) = (200.85, 311.15);
+const HIGH: (f64, f64) = (311.15, 200.85);
+
+/// The Fnchain mark (two interlocked links on a slate tile) with its top-left at (x, y), `size` pixels square.
+/// The light link passes under the teal one at the upper crossing and over it at the lower one.
+pub fn mark(svg: &mut Svg, x: f64, y: f64, size: f64) {
+    let k = size / 512.0;
+    let mut m = format!(
+        "<g transform=\"translate({} {}) scale({})\"><defs><clipPath id=\"fnc-gap\"><path d=\"M512 0V512H0Z\"/></clipPath><clipPath id=\"fnc-over\"><path d=\"M500 0H512V512H0V500Z\"/></clipPath></defs>",
+        crate::svg::n(x),
+        crate::svg::n(y),
         crate::svg::n(k)
+    );
+    m.push_str(&format!(
+        "<rect x=\"32\" y=\"32\" width=\"448\" height=\"448\" rx=\"112\" fill=\"{TILE}\"/>"
+    ));
+    m.push_str(&link(LOW.0, LOW.1, MIST, 36.0));
+    m.push_str(&link(HIGH.0, HIGH.1, TILE, 60.0));
+    m.push_str(&link(HIGH.0, HIGH.1, ACCENT, 36.0));
+    m.push_str(&format!(
+        "<g clip-path=\"url(#fnc-gap)\">{}</g>",
+        link(LOW.0, LOW.1, TILE, 60.0)
+    ));
+    m.push_str(&format!(
+        "<g clip-path=\"url(#fnc-over)\">{}</g>",
+        link(LOW.0, LOW.1, MIST, 36.0)
+    ));
+    m.push_str("</g>");
+    svg.raw(&m);
+}
+
+/// The two links alone, in one colour and without the tile, with their top-left at (x, y), `size`
+/// pixels square: the chart watermark.
+pub fn links(svg: &mut Svg, x: f64, y: f64, size: f64, colour: &str) {
+    let k = size / 512.0;
+    let m = format!(
+        "<g transform=\"translate({} {}) scale({})\">{}{}</g>",
+        crate::svg::n(x),
+        crate::svg::n(y),
+        crate::svg::n(k),
+        link(LOW.0, LOW.1, colour, 36.0),
+        link(HIGH.0, HIGH.1, colour, 36.0)
     );
     svg.raw(&m);
 }
@@ -40,8 +82,8 @@ pub struct Footer<'a> {
     pub dark: bool,
 }
 
-/// Footer on one baseline: bolt and name on the left, the site on the right.
-/// With `white_label` the bolt, name and site are replaced by `brand`, or left
+/// Footer on one baseline: mark and name on the left, the site on the right.
+/// With `white_label` the mark, name and site are replaced by `brand`, or left
 /// out when there is none.
 pub fn footer(
     svg: &mut Svg,
@@ -59,8 +101,8 @@ pub fn footer(
         }
         return;
     }
-    bolt(svg, left, y - 20.0, 26.0);
-    svg.text(left + 36.0, y, "snapfzz", Text::new(18.0, 700, ink));
+    mark(svg, left - 3.0, y - 23.0, 32.0);
+    svg.text(left + 36.0, y, "fnchain", Text::new(18.0, 700, ink));
     svg.text(right, y, BRAND_URL, Text::new(15.0, 400, faint).end());
 }
 
@@ -163,7 +205,7 @@ pub fn badge(svg: &mut Svg, cx: f64, cy: f64, r: f64, letter: &str, color: &str)
 pub const DISCLAIMER: &str = "For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.";
 
 /// The lighter note on an invoice: who prepared the page, and from what.
-pub const INVOICE_NOTICE: &str = "Prepared with Snapfzz from the details provided by the issuer.";
+pub const INVOICE_NOTICE: &str = "Prepared with Fnchain from the details provided by the issuer.";
 
 /// The disclaimer split into lines that fit `width` at `size`.
 pub fn disclaimer_lines(width: f64, size: f64) -> Vec<String> {

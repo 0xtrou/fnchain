@@ -7,12 +7,12 @@
 use crate::{abi, errors, util};
 use alloy_dyn_abi::eip712::TypedData;
 use alloy_primitives::{Address, B256, Signature, eip191_hash_message};
+use fnchain_contracts::evm;
+use fnchain_shared_core::{ApiError, ApiResult, networks};
+use fnchain_shared_engine::{Api, Ctx};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_contracts::evm;
-use snapfzz_shared_core::{ApiError, ApiResult, networks};
-use snapfzz_shared_engine::{Api, Ctx};
 
 /// What was signed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]

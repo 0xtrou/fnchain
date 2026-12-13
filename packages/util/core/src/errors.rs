@@ -1,7 +1,7 @@
 //! Util domain error codes (ADR-020). Every client-visible error of the chain-agnostic
-//! APIs is one of these or a platform code from `snapfzz_shared_core::codes`.
+//! APIs is one of these or a platform code from `fnchain_shared_core::codes`.
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     /// Domain: util
     INVALID_CANDLES = "util.invalid_candles", InvalidInput, retryable: false, since: "0.1.0",
         title: "Candles are not valid",
