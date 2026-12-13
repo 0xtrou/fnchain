@@ -1,5 +1,5 @@
-/* Snapfzz site — shared styles for every artboard */
-.site{--bg:#FFFFFF;--bg2:#FAFAFA;--bg3:#F2F2F2;--card:#FFFFFF;--line:#EAEAEA;--line2:#D4D4D4;--ink:#0A0A0A;--on-ink:#FFFFFF;--muted:#5C5C5C;--faint:#8F8F8F;--brand:#FF9900;--ok:#166534;--ok-fill:#22C55E;--warn:#854D0E;--warn-fill:#F59E0B;--bad:#B91C1C;--bad-fill:#EF4444;--info:#1D4ED8;--info-fill:#3B82F6;--none-fill:#E5E5E5;--band:#0A0A0A;--code:#0A0A0A;color-scheme:light}
+/* Fnchain site — shared styles for every artboard */
+.site{--bg:#FFFFFF;--bg2:#FAFAFA;--bg3:#F2F2F2;--card:#FFFFFF;--line:#EAEAEA;--line2:#D4D4D4;--ink:#0A0A0A;--on-ink:#FFFFFF;--muted:#5C5C5C;--faint:#8F8F8F;--brand:#2BC4A8;--ok:#166534;--ok-fill:#22C55E;--warn:#854D0E;--warn-fill:#F59E0B;--bad:#B91C1C;--bad-fill:#EF4444;--info:#1D4ED8;--info-fill:#3B82F6;--none-fill:#E5E5E5;--band:#0A0A0A;--code:#0A0A0A;color-scheme:light}
 .site[data-theme="dark"]{--bg:#0A0A0A;--bg2:#111111;--bg3:#1C1C1C;--card:#111111;--line:#232323;--line2:#363636;--ink:#EDEDED;--on-ink:#0A0A0A;--muted:#A1A1A1;--faint:#737373;--ok:#4ADE80;--ok-fill:#22C55E;--warn:#FBBF24;--warn-fill:#F59E0B;--bad:#F87171;--bad-fill:#EF4444;--info:#60A5FA;--info-fill:#3B82F6;--none-fill:#2A2A2A;--band:#161616;--code:#161616;color-scheme:dark}
 .site{background:var(--bg);color:var(--ink);font-family:Geist,ui-sans-serif,system-ui,sans-serif;font-size:15px;line-height:24px;-webkit-font-smoothing:antialiased}
 .site a{color:var(--ink);text-decoration:none}
@@ -18,9 +18,9 @@
 .h3{margin:0;font-size:18px;line-height:26px;font-weight:600}
 .lead{margin:0;font-size:18px;line-height:30px;color:var(--muted)}
 .code{margin:0;font-family:"Geist Mono",ui-monospace,monospace;font-size:13px;line-height:22px;background:var(--code);color:#E5E5E5;border:1px solid var(--line);border-radius:10px;padding:16px 18px;white-space:pre-wrap;word-break:break-word}
-.code .c{color:#8F8F8F}.code .k{color:#ff9900}
+.code .c{color:#8F8F8F}.code .k{color:#2bc4a8}
 .pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border:1px solid var(--line);border-radius:999px;font-size:12px;font-weight:500;color:var(--muted);background:var(--bg)}
-.mark{width:28px;height:28px;background:url("snapfzz-api.svg") center/100% no-repeat;display:inline-block;flex:none}
+.mark{width:28px;height:28px;background:url("fnchain.svg") center/100% no-repeat;display:inline-block;flex:none}
 .side a{display:block;padding:6px 10px;border-radius:6px;color:var(--muted);font-size:14px;line-height:20px}
 .side a:hover{color:var(--ink);background:var(--bg2)}
 .side a[aria-current]{color:var(--ink);background:var(--bg3);font-weight:500}

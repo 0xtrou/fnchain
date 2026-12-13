@@ -28,7 +28,7 @@ body{margin:0}
 <div class="m-2col" style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px">
 <div class="m-span" style="grid-column:span 3;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:8px 8px 8px 4px">
 <span class="mark" style="width:32px;height:32px;border-radius:9px"></span>
-<h1 class="dh" style="margin:0;font-size:64px;line-height:64px;font-weight:800;letter-spacing:-0.04em">December<br><span style="color:#ff9900">draws</span></h1>
+<h1 class="dh" style="margin:0;font-size:64px;line-height:64px;font-weight:800;letter-spacing:-0.04em">December<br><span style="color:#2bc4a8">draws</span></h1>
 <span style="color:#A3A3A3;font-size:15px">Extra credits, free jobs and perk trials. Rewards apply to your account right away.</span>
 </div>
 <sc-for list="{{ tiles }}" as="t" hint-placeholder-count="11">
@@ -44,7 +44,7 @@ body{margin:0}
 <div style="position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center;padding:0 24px">
 <div class="bar">
 <span style="display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;font-size:15px"><b class="num" style="font-size:20px">{{ left }}</b>draws left</span>
-<a href="Pricing.dc.html" class="db" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #ff9900;color:#ff9900;height:44px;font-size:14px">+ Get more draws</a>
+<a href="Pricing.dc.html" class="db" style="display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid #2bc4a8;color:#2bc4a8;height:44px;font-size:14px">+ Get more draws</a>
 <span style="color:#737373;font-size:13px;padding:0 8px">Legendary within {{ pity }}</span>
 <button type="button" class="db" onClick="{{ drawOne }}" disabled="{{ noneLeft }}" style="{{ oneStyle }}">Draw ×1</button>
 <button type="button" class="db" disabled="{{ noTen }}" style="background:#262626;color:#737373;cursor:not-allowed">Draw ×10</button>
@@ -58,7 +58,7 @@ body{margin:0}
 <div style="width:120px;height:120px;border-radius:28px;background:linear-gradient(135deg,#4f9bff,#1f4fd0);display:flex;align-items:center;justify-content:center;box-shadow:0 0 50px rgba(79,155,255,.8)"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></div>
 <b style="font-size:24px;line-height:30px;font-weight:700">+1 perk this month</b>
 <span style="color:#A3A3A3;font-size:14px">Added to your perks. Pick it in Billing.</span>
-<button type="button" class="db" onClick="{{ close }}" style="background:#ff9900;color:#0A0A0A;width:100%">Pick a perk</button>
+<button type="button" class="db" onClick="{{ close }}" style="background:#2bc4a8;color:#0A0A0A;width:100%">Pick a perk</button>
 </div>
 </div>
 </sc-if>
@@ -90,7 +90,7 @@ class Component extends DCLogic {
     return {
       tiles: T.map(([name, r, ic, span]) => { const c = C[r]; return { name, rk: c[3], d: I[ic], style: 'grid-column:span ' + span + ';background:linear-gradient(140deg,' + c[0] + ',' + c[1] + ');box-shadow:0 0 34px ' + c[2] + ', inset 0 1px 0 rgba(255,255,255,.25)' }; }),
       left, pity: '31 draws', noneLeft: left < 1, noTen: left < 10,
-      oneStyle: left < 1 ? 'background:#262626;color:#737373;cursor:not-allowed' : 'background:#ff9900;color:#0A0A0A',
+      oneStyle: left < 1 ? 'background:#262626;color:#737373;cursor:not-allowed' : 'background:#2bc4a8;color:#0A0A0A',
       drawOne: () => { if (this.state.left > 0) this.setState({ left: this.state.left - 1, revealed: true }); },
       close: () => this.setState({ revealed: false }),
       revealed: this.state.revealed, showOdds: this.state.odds,
