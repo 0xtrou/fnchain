@@ -14564,36 +14564,36 @@
                   "value": {
                     "address": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
                     "kind": "personal_message",
-                    "message": "Sign in to Snapfzz",
+                    "message": "Sign in to Fnchain",
                     "network": "evm:1",
-                    "signature": "0x3bfee4bd27e1c650f0215b9c6e92c8447ebc720c01caca44321fc879d7c1d2ba1ee2b2e791594046fb0e5058cf5838ba64f0aa827506d90028e4674a4f5e87921c"
+                    "signature": "0xb70d1f3e5d8a95274ed59fbf4d4d6c5ac2c1fb10ab3a98ba7b358f04f868cbb00b7a5dff7acd4ffa331dc76ab12fc0c7c84f8077ca76573e05bbdf3bb57d21b81b"
                   }
                 },
                 "chain-1271-wallet-accepts-its-owner": {
                   "value": {
                     "address": "0x0000000000000000000000000000000000001271",
                     "kind": "personal_message",
-                    "message": "Sign in to Snapfzz",
+                    "message": "Sign in to Fnchain",
                     "network": "evm:1",
-                    "signature": "0x3bfee4bd27e1c650f0215b9c6e92c8447ebc720c01caca44321fc879d7c1d2ba1ee2b2e791594046fb0e5058cf5838ba64f0aa827506d90028e4674a4f5e87921c"
+                    "signature": "0xb70d1f3e5d8a95274ed59fbf4d4d6c5ac2c1fb10ab3a98ba7b358f04f868cbb00b7a5dff7acd4ffa331dc76ab12fc0c7c84f8077ca76573e05bbdf3bb57d21b81b"
                   }
                 },
                 "chain-1271-wallet-rejects-another-signer": {
                   "value": {
                     "address": "0x0000000000000000000000000000000000001271",
                     "kind": "personal_message",
-                    "message": "Sign in to Snapfzz",
+                    "message": "Sign in to Fnchain",
                     "network": "evm:1",
-                    "signature": "0xb259f35d77424bbc0f378b4ba419c492a94f3fed63436ce7f2fd9bd7c7db78893d8ee80f1b0380139fb6ba9bf554b74ca59dcdef5bff5d44f6f6bbd08b77ccf31b"
+                    "signature": "0xd07607183472169fa1b871c66164100e8e55109d40cd5a9a35a6a533b03d57296983e2c28cba7dcfcc9fe659c3f4085687a06296a97faf1c5a8168c95a738d551b"
                   }
                 },
                 "chain-1271-wallet-reverts-on-a-compact-signature": {
                   "value": {
                     "address": "0x0000000000000000000000000000000000001271",
                     "kind": "personal_message",
-                    "message": "Sign in to Snapfzz",
+                    "message": "Sign in to Fnchain",
                     "network": "evm:1",
-                    "signature": "0x3bfee4bd27e1c650f0215b9c6e92c8447ebc720c01caca44321fc879d7c1d2ba9ee2b2e791594046fb0e5058cf5838ba64f0aa827506d90028e4674a4f5e8792"
+                    "signature": "0xb70d1f3e5d8a95274ed59fbf4d4d6c5ac2c1fb10ab3a98ba7b358f04f868cbb00b7a5dff7acd4ffa331dc76ab12fc0c7c84f8077ca76573e05bbdf3bb57d21b8"
                   }
                 },
                 "eip712-mail-example": {
@@ -14795,7 +14795,7 @@
                 "examples": {
                   "chain-1271-ecrecover-mismatch-asks-the-account": {
                     "value": {
-                      "hash": "0x118316278c552d17d6cc6f8d764502001e6ea2b80608ecefda8b187ee8cec03a",
+                      "hash": "0x8a17f90c9d12cbf41e0aaa1d036c69084f0b7c0ebdab4f494098f018a0296f0f",
                       "scheme": "eip1271",
                       "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
                       "summary": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8 did not accept the signature (EIP-1271).",
@@ -14804,7 +14804,7 @@
                   },
                   "chain-1271-wallet-accepts-its-owner": {
                     "value": {
-                      "hash": "0x118316278c552d17d6cc6f8d764502001e6ea2b80608ecefda8b187ee8cec03a",
+                      "hash": "0x8a17f90c9d12cbf41e0aaa1d036c69084f0b7c0ebdab4f494098f018a0296f0f",
                       "scheme": "eip1271",
                       "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
                       "summary": "0x0000000000000000000000000000000000001271 accepted the signature (EIP-1271).",
@@ -14813,7 +14813,7 @@
                   },
                   "chain-1271-wallet-rejects-another-signer": {
                     "value": {
-                      "hash": "0x118316278c552d17d6cc6f8d764502001e6ea2b80608ecefda8b187ee8cec03a",
+                      "hash": "0x8a17f90c9d12cbf41e0aaa1d036c69084f0b7c0ebdab4f494098f018a0296f0f",
                       "scheme": "eip1271",
                       "signer": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
                       "summary": "0x0000000000000000000000000000000000001271 did not accept the signature (EIP-1271).",
@@ -14822,7 +14822,7 @@
                   },
                   "chain-1271-wallet-reverts-on-a-compact-signature": {
                     "value": {
-                      "hash": "0x118316278c552d17d6cc6f8d764502001e6ea2b80608ecefda8b187ee8cec03a",
+                      "hash": "0x8a17f90c9d12cbf41e0aaa1d036c69084f0b7c0ebdab4f494098f018a0296f0f",
                       "scheme": "eip1271",
                       "signer": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
                       "summary": "0x0000000000000000000000000000000000001271 did not accept the signature (EIP-1271).",
