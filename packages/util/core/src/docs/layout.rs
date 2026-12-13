@@ -2,9 +2,9 @@
 //! word wrapping with measured text, tables that repeat their header across pages, and a footer
 //! with page numbers. Everything is deterministic, so a document's PDF bytes are too.
 
-use snapfzz_shared_render::brand;
-use snapfzz_shared_render::raster::text_width;
-use snapfzz_shared_render::svg::{Paint, Svg, Text, n};
+use fnchain_shared_render::brand;
+use fnchain_shared_render::raster::text_width;
+use fnchain_shared_render::svg::{Paint, Svg, Text, n};
 use std::collections::HashMap;
 
 pub const W: f64 = 595.0;
@@ -161,10 +161,10 @@ impl Doc {
         self.cur.line(MX, y, W - MX, y, color, width);
     }
 
-    /// The orange bar and a title at the top of the first page.
+    /// The accent bar and a title at the top of the first page.
     pub fn title(&mut self, title: &str) {
         self.cur
-            .rect(MX, 48.0, 36.0, 4.0, 2.0, Paint::fill(brand::ORANGE));
+            .rect(MX, 48.0, 36.0, 4.0, 2.0, Paint::fill(brand::ACCENT));
         self.cur.text(MX, 90.0, title, Text::new(28.0, 700, INK));
     }
 
@@ -181,16 +181,12 @@ impl Doc {
                 let left = if wl {
                     brand_text.clone().unwrap_or_default()
                 } else {
-                    "Made with Snapfzz".to_string()
+                    "Made with Fnchain".to_string()
                 };
                 if !left.is_empty() {
                     p.text(MX, H - 44.0, &left, Text::new(8.0, 400, FAINT));
                 }
-                let right = if wl {
-                    format!("Page {} of {total}", i + 1)
-                } else {
-                    format!("snapfzz.com  \u{b7}  Page {} of {total}", i + 1)
-                };
+                let right = format!("Page {} of {total}", i + 1);
                 p.text(W - MX, H - 44.0, &right, Text::new(8.0, 400, FAINT).end());
                 brand::notice(&mut p, notice, W / 2.0, H - 27.0, W - 2.0 * MX, 7.8, MUTED);
                 p.finish()

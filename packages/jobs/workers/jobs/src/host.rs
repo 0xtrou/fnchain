@@ -7,16 +7,16 @@
 //! `ENGINE_HOST_ORIGIN` is set; otherwise it runs in the Worker.
 
 use crate::{DOMAIN, r2::R2Io};
-use futures::StreamExt;
-use futures::stream::{self, LocalBoxStream};
-use serde_json::Value;
-use snapfzz_shared_core::enginewire::{
+use fnchain_shared_core::enginewire::{
     Frame, FrameReader, JOB_RUN_PATH, JOB_VALIDATE_PATH, RunHead, STREAM_TYPE, UploadRef,
     encode_head,
 };
-use snapfzz_shared_core::{ApiError, ErrorDef, codes};
-use snapfzz_shared_edge::{self as edge, host};
-use snapfzz_shared_engine::{Api, JobIo, JobPlan, Output};
+use fnchain_shared_core::{ApiError, ErrorDef, codes};
+use fnchain_shared_edge::{self as edge, host};
+use fnchain_shared_engine::{Api, JobIo, JobPlan, Output};
+use futures::StreamExt;
+use futures::stream::{self, LocalBoxStream};
+use serde_json::Value;
 use worker::{Env, Fetch, Method, Request, RequestInit, Response};
 
 type Bytes = Result<Vec<u8>, worker::Error>;
@@ -25,9 +25,9 @@ type Bytes = Result<Vec<u8>, worker::Error>;
 fn registries() -> Vec<&'static [&'static ErrorDef]> {
     vec![
         codes::ALL,
-        snapfzz_jobs_core::errors::ALL,
-        snapfzz_evm_core::errors::ALL,
-        snapfzz_util_core::errors::ALL,
+        fnchain_jobs_core::errors::ALL,
+        fnchain_evm_core::errors::ALL,
+        fnchain_util_core::errors::ALL,
     ]
 }
 
@@ -184,8 +184,8 @@ pub async fn validate(
         JOB_VALIDATE_PATH,
         &[
             ("content-type", "application/json"),
-            ("X-Snapfzz-Api-Id", api_id),
-            ("X-Snapfzz-Api-Version", major.as_str()),
+            ("X-Fnchain-Api-Id", api_id),
+            ("X-Fnchain-Api-Version", major.as_str()),
             ("X-Request-Id", request_id),
         ],
         &body,

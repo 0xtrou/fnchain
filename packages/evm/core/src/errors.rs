@@ -1,7 +1,7 @@
 //! EVM domain error codes (ADR-020). Every client-visible EVM error is one of
-//! these or a platform code from `snapfzz_shared_core::codes`.
+//! these or a platform code from `fnchain_shared_core::codes`.
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     /// Domain: evm
     INVALID_HEX = "evm.invalid_hex", InvalidInput, retryable: false, since: "0.1.0",
         title: "Input is not valid hex",
@@ -17,7 +17,7 @@ snapfzz_shared_core::errors! {
         fix: "Send the integer in the smallest unit (wei) as a decimal string, for example \"1000000000000000000\".";
     FORBIDDEN_SECRET = "evm.forbidden_secret", Forbidden, retryable: false, since: "0.1.0",
         title: "Input looks like a private key or recovery phrase",
-        description: "Snapfzz never accepts private keys, seeds or mnemonics (ADR-006). A field meant for an address, signature or public data held a 32-byte secret-shaped value or a word list shaped like a recovery phrase. Nothing was stored or logged.",
+        description: "Fnchain never accepts private keys, seeds or mnemonics (ADR-006). A field meant for an address, signature or public data held a 32-byte secret-shaped value or a word list shaped like a recovery phrase. Nothing was stored or logged.",
         fix: "Remove the secret from the request and move the funds if the key was exposed. Send only public data: addresses, signatures, unsigned transactions.";
     INVALID_ABI = "evm.invalid_abi", InvalidInput, retryable: false, since: "0.1.0",
         title: "ABI or function signature is not valid",
@@ -204,7 +204,7 @@ snapfzz_shared_core::errors! {
 mod tests {
     #[test]
     fn registry_is_valid() {
-        snapfzz_shared_core::error::check_registry(super::ALL).unwrap();
+        fnchain_shared_core::error::check_registry(super::ALL).unwrap();
         assert!(super::ALL.iter().all(|d| d.code.starts_with("evm.")));
     }
 }

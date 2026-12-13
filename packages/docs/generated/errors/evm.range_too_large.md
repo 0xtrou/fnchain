@@ -1,6 +1,6 @@
 # `evm.range_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The block range is too large for one job.**
 
@@ -27,7 +27,7 @@ Export the range in several jobs, or narrow it with the contract address.
 {
   "error": {
     "code": "evm.range_too_large",
-    "docs": "https://snapfzz.com/docs/errors/evm.range_too_large",
+    "docs": "/docs/errors/evm.range_too_large",
     "fix": "Export the range in several jobs, or narrow it with the contract address.",
     "message": "The block range is too large for one job",
     "request_id": "req_0190…",

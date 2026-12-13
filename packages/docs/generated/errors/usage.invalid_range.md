@@ -1,6 +1,6 @@
 # `usage.invalid_range`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Usage range is not valid.**
 
@@ -27,7 +27,7 @@ Send a value inside the range.
 {
   "error": {
     "code": "usage.invalid_range",
-    "docs": "https://snapfzz.com/docs/errors/usage.invalid_range",
+    "docs": "/docs/errors/usage.invalid_range",
     "fix": "Send a value inside the range.",
     "message": "Usage range is not valid",
     "request_id": "req_0190…",

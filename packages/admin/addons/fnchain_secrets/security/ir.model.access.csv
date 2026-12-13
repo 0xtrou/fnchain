@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fnchain_secret_worker_system,fnchain.secret.worker system,model_fnchain_secret_worker,base.group_system,1,0,0,0
+access_fnchain_secret_binding_system,fnchain.secret.binding system,model_fnchain_secret_binding,base.group_system,1,0,0,0
+access_fnchain_secret_log_system,fnchain.secret.log system,model_fnchain_secret_log,base.group_system,1,0,0,0
+access_fnchain_secret_set_wizard_system,fnchain.secret.set.wizard system,model_fnchain_secret_set_wizard,base.group_system,1,1,1,0

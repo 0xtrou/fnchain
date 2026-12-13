@@ -53,7 +53,7 @@ const outDir = resolve(process.argv[3] ?? join(web, "public/blog/covers"));
 const only = process.argv.slice(4);
 mkdirSync(outDir, { recursive: true });
 
-const AMBER = "#ff9900";
+const ACCENT = "#2bc4a8";
 const FONT = "Geist";
 const M = 64; // safe margin on every side
 
@@ -158,17 +158,17 @@ async function compose(kind: Kind, slug: string, copy: CoverCopy): Promise<Img> 
   const logoY = s.h - M - icon;
 
   const text = [
-    `<text x="${M}" y="${s.eyebrowY}" font-family="${FONT}" font-weight="700" font-size="${s.eyebrow}" letter-spacing="3.5" fill="${AMBER}">${esc(copy.eyebrow)}</text>`,
+    `<text x="${M}" y="${s.eyebrowY}" font-family="${FONT}" font-weight="700" font-size="${s.eyebrow}" letter-spacing="3.5" fill="${ACCENT}">${esc(copy.eyebrow)}</text>`,
     ...head.lines.map((l, i) => `<text x="${M}" y="${firstBase + i * lh}" font-family="${FONT}" font-weight="700" font-size="${head.size}" letter-spacing="-1.2" fill="#ffffff">${esc(l)}</text>`),
     ...subLines.map((l, i) => `<text x="${M}" y="${subBase + i * subLh}" font-family="${FONT}" font-weight="500" font-size="${s.sub}" fill="#a1a1a1">${esc(l)}</text>`),
-    `<text x="${M + icon + 12}" y="${logoY + 29}" font-family="${FONT}" font-weight="700" font-size="25" letter-spacing="-0.4" fill="#ededed">Snapfzz</text>`,
+    `<text x="${M + icon + 12}" y="${logoY + 29}" font-family="${FONT}" font-weight="700" font-size="25" letter-spacing="-0.4"><tspan fill="${ACCENT}">fn</tspan><tspan fill="#ededed">chain</tspan></text>`,
   ].join("");
   const dots = `<pattern id="d" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#fff" fill-opacity="0.075"/></pattern>`;
   const base = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}"><defs>${dots}</defs><rect width="${s.w}" height="${s.h}" fill="#0a0a0a"/><rect width="${s.w}" height="${s.h}" fill="url(#d)"/>${text}</svg>`);
   const glow = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}"><defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="${s.artX}" cy="${s.artY}" r="${Math.round(s.art * 0.62)}"><stop offset="0" stop-color="${AMBER}" stop-opacity="0.26"/><stop offset="1" stop-color="${AMBER}" stop-opacity="0"/></radialGradient></defs><rect width="${s.w}" height="${s.h}" fill="url(#g)"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}"><defs><radialGradient id="g" gradientUnits="userSpaceOnUse" cx="${s.artX}" cy="${s.artY}" r="${Math.round(s.art * 0.62)}"><stop offset="0" stop-color="${ACCENT}" stop-opacity="0.26"/><stop offset="1" stop-color="${ACCENT}" stop-opacity="0"/></radialGradient></defs><rect width="${s.w}" height="${s.h}" fill="url(#g)"/></svg>`,
   );
-  const logo = await sharp(join(brand, "snapfzz-api.svg"), { density: 300 }).resize(icon, icon).png().toBuffer();
+  const logo = await sharp(join(brand, "fnchain.svg"), { density: 300 }).resize(icon, icon).png().toBuffer();
   const art = await feathered(join(rawDir, `${slug}.png`), s.art);
 
   const layers: Layer[] = [

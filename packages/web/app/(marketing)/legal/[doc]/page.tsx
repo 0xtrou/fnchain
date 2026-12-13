@@ -14,7 +14,7 @@ export function generateStaticParams(): Params[] {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { doc } = await params;
   // The legal text is not final, so these pages stay out of search results and the sitemap.
-  return pageMetadata({ title: legalDocs[doc]?.title ?? "Legal", description: "Snapfzz legal documents.", path: `/legal/${doc}`, noindex: true });
+  return pageMetadata({ title: legalDocs[doc]?.title ?? "Legal", description: "Fnchain legal documents.", path: `/legal/${doc}`, noindex: true });
 }
 
 function Blocks({ blocks }: { blocks: Block[] }) {

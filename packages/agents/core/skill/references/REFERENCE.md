@@ -1,4 +1,4 @@
-# Snapfzz reference
+# Fnchain reference
 
 ## Tools
 
@@ -13,10 +13,10 @@
 
 | URI | Content |
 |---|---|
-| `snapfzz://catalog` | Every live API with its endpoint and credits. |
-| `snapfzz://api/<api-id>` | One API: what it does, endpoint, credits, schemas, example, errors. |
-| `snapfzz://pricing` | Plans, credits per tier, benefits and draw odds. |
-| `snapfzz://errors` | Every error code with its status, retry rule and fix. |
+| `fnchain://catalog` | Every live API with its endpoint and credits. |
+| `fnchain://api/<api-id>` | One API: what it does, endpoint, credits, schemas, example, errors. |
+| `fnchain://pricing` | Plans, credits per tier, benefits and draw odds. |
+| `fnchain://errors` | Every error code with its status, retry rule and fix. |
 
 ## Names
 
@@ -31,7 +31,7 @@ Each major is a separate product. Minor and patch releases stay backward compati
 
 ```json
 { "type": "invalid_input", "code": "evm.invalid_hex", "message": "Field tx must be 0x-prefixed hex.",
-  "field": "tx", "fix": "Send 0x-prefixed hex.", "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
+  "field": "tx", "fix": "Send 0x-prefixed hex.", "docs": "/docs/errors/evm.invalid_hex",
   "retryable": false }
 ```
 
@@ -39,4 +39,4 @@ Each major is a separate product. Minor and patch releases stay backward compati
 
 ## HTTP
 
-The same APIs answer at `https://api.snapfzz.com` with `Authorization: Bearer <API key>`. Pin a major with the `Snapfzz-Version` header. Responses carry `X-Credits-Used`, `X-Credits-Remaining` and `X-Feedback-Url`.
+The same APIs answer on the deployment's API origin (`$FNCHAIN_API_ORIGIN`) with `Authorization: Bearer <API key>`. Pin a major with the `Fnchain-Version` header. Responses carry `X-Credits-Used`, `X-Credits-Remaining` and `X-Feedback-Url`.

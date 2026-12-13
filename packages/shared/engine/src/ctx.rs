@@ -2,9 +2,9 @@
 //! out is the `Rpc` port, which the Worker fills with a real node client and
 //! the golden-vector runner fills with recorded answers.
 
+use fnchain_shared_core::{ApiError, codes};
 use futures::future::LocalBoxFuture;
 use serde_json::Value;
-use snapfzz_shared_core::{ApiError, codes};
 use std::rc::Rc;
 
 /// JSON-RPC to a chain node. `network` is the catalog chain or a named network
@@ -29,7 +29,7 @@ pub trait Tools {
 pub struct Ctx {
     pub request_id: String,
     /// The account has the `white_label_cards` perk: rendered images carry no
-    /// Snapfzz branding. Set by the gateway; false everywhere else.
+    /// Fnchain branding. Set by the gateway; false everywhere else.
     pub white_label: bool,
     rpc: Rc<dyn Rpc>,
     tools: Rc<dyn Tools>,

@@ -1,11 +1,11 @@
-//! Runs the periodic tasks of `snapfzz_billing_core::tasks` (DEC-035): from the
+//! Runs the periodic tasks of `fnchain_billing_core::tasks` (DEC-035): from the
 //! single cron trigger, and by id from the signed `POST /internal/tasks/{task_id}`.
 
 use crate::{DOMAIN, fulfil, odoo, push, store};
+use fnchain_billing_core::tasks::{self, TaskSpec};
+use fnchain_shared_core::{ApiError, ApiResult, codes};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_billing_core::tasks::{self, TaskSpec};
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
-use snapfzz_shared_edge as edge;
 use worker::{Env, Method};
 
 /// Run one task by id at `now` (ms). The answer is the task's own summary.

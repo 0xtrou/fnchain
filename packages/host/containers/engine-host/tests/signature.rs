@@ -2,14 +2,14 @@
 //! cannot be altered or sent again, the old signature only works while the rolling-deploy switch
 //! is on, and slow or long requests end on time.
 
-use serde_json::{Value, json};
-use snapfzz_engine_host::limits::Limits;
-use snapfzz_engine_host::native::now_ms;
-use snapfzz_engine_host::{Config, server};
-use snapfzz_shared_core::enginewire::{
+use fnchain_engine_host::limits::Limits;
+use fnchain_engine_host::native::now_ms;
+use fnchain_engine_host::{Config, server};
+use fnchain_shared_core::enginewire::{
     Frame, FrameReader, JOB_RUN_PATH, RunHead, UploadRef, encode_head,
 };
-use snapfzz_shared_core::{hostsig, internal};
+use fnchain_shared_core::{hostsig, internal};
+use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::sync::OnceLock;
@@ -96,7 +96,7 @@ fn code(body: &[u8]) -> String {
 
 /// A pure API on the host (`"host": "vps"`): `multi.chart.render` with its first golden input.
 fn api() -> (Vec<(&'static str, String)>, Vec<u8>) {
-    let engine = snapfzz_util_core::engine();
+    let engine = fnchain_util_core::engine();
     let a = engine
         .apis()
         .find(|a| a.tag().starts_with("multi.chart.render@"))
@@ -107,8 +107,8 @@ fn api() -> (Vec<(&'static str, String)>, Vec<u8>) {
         .find_map(|v| v.get("output").and(v.get("input").cloned()))
         .expect("a golden vector");
     let headers = vec![
-        ("X-Snapfzz-Api-Id", "multi.chart.render".to_string()),
-        ("X-Snapfzz-Api-Version", "1".to_string()),
+        ("X-Fnchain-Api-Id", "multi.chart.render".to_string()),
+        ("X-Fnchain-Api-Version", "1".to_string()),
         ("X-Request-Id", "req_signature_test".to_string()),
     ];
     (headers, input.to_string().into_bytes())
@@ -137,7 +137,7 @@ fn a_signed_call_works_once() {
 fn a_tampered_header_is_refused() {
     let tamper: [(&str, Tamper); 6] = [
         ("white label added", |h| {
-            h.push(("X-Snapfzz-White-Label", "1".into()))
+            h.push(("X-Fnchain-White-Label", "1".into()))
         }),
         ("api changed", |h| h[0].1 = "multi.card.pnl".into()),
         ("version changed", |h| h[1].1 = "2".into()),
@@ -145,10 +145,10 @@ fn a_tampered_header_is_refused() {
             h.retain(|(k, _)| *k != "X-Request-Id")
         }),
         ("unsigned platform header", |h| {
-            h.push(("X-Snapfzz-Priority", "1".into()))
+            h.push(("X-Fnchain-Priority", "1".into()))
         }),
         ("api sent twice", |h| {
-            h.push(("x-snapfzz-api-id", "multi.chart.render".into()))
+            h.push(("x-fnchain-api-id", "multi.chart.render".into()))
         }),
     ];
     for (what, change) in tamper {
@@ -163,7 +163,7 @@ fn a_tampered_header_is_refused() {
     }
     // A white label that was signed is honoured.
     let (mut h, body) = api();
-    h.push(("X-Snapfzz-White-Label", "1".into()));
+    h.push(("X-Fnchain-White-Label", "1".into()));
     let sig = sign(CALL, &h, &body);
     h.push((internal::HEADER, sig));
     assert_eq!(post(strict(), CALL, &h, &body).0, 200);
@@ -180,7 +180,7 @@ fn the_old_signature_works_only_with_the_rolling_deploy_switch() {
     assert_eq!(post(legacy(), CALL, &h, &body).0, 200);
     // The switch does not weaken v2: a tampered v2 request is still refused.
     let (mut h, body) = signed_call();
-    h.push(("X-Snapfzz-White-Label", "1".into()));
+    h.push(("X-Fnchain-White-Label", "1".into()));
     assert_eq!(post(legacy(), CALL, &h, &body).0, 403);
 }
 

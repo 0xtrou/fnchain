@@ -1,5 +1,5 @@
-// Information screens: the Snapfzz mark beside a block of facts, in a rounded frame. Used by bare
-// `snapfzz`, `snapfzz auth status` and `snapfzz --version`. Without colour or on a narrow terminal the
+// Information screens: the Fnchain mark beside a block of facts, in a rounded frame. Used by bare
+// `fnchain`, `fnchain auth status` and `fnchain --version`. Without colour or on a narrow terminal the
 // mark is left out and the facts stay readable.
 import { type Depth, type Paint, padEnd, paint, width } from "./color";
 import { SIZE, logo } from "./logo";
@@ -36,7 +36,7 @@ function frame(lines: string[], c: Paint): string[] {
 
 export function panel(o: PanelOptions, depth: Depth): string {
   const c = paint(depth);
-  const head = [`${c.bold(c.brand("Snapfzz"))} ${c.bold(o.title)}`, ...(o.subtitle ? [c.muted(o.subtitle)] : []), ""];
+  const head = [`${c.bold(c.brand("Fnchain"))} ${c.bold(o.title)}`, ...(o.subtitle ? [c.muted(o.subtitle)] : []), ""];
   const right = [...head, ...factLines(o.facts, c)];
   const cols = o.columns ?? process.stdout.columns ?? (Number(process.env.COLUMNS) || 100);
   const rightWidth = Math.max(...right.map(width));

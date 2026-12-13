@@ -1,6 +1,6 @@
 //! Solana domain error codes (ADR-020).
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     /// Domain: solana
     INVALID_MINT = "solana.invalid_mint", InvalidInput, retryable: false, since: "0.1.0",
         title: "Mint address is not valid",

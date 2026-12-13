@@ -1,4 +1,4 @@
-// Dev only. Stands in for snapfzz-gateway-gateway so the MCP server's `invoke` can be
+// Dev only. Stands in for fnchain-gateway-gateway so the MCP server's `invoke` can be
 // proven without the whole billing stack. It checks the internal signature like
 // the real gateway (the channel header only counts when signed) and answers with
 // the headers a real call carries. Payload switches:
@@ -20,9 +20,9 @@ async function sha256Hex(data: string): Promise<string> {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** Same string as snapfzz_shared_core::internal: ts, METHOD, path, query, sha256(body). */
+/** Same string as fnchain_shared_core::internal: ts, METHOD, path, query, sha256(body). */
 async function signed(req: Request, env: Env): Promise<boolean> {
-  const [ts, sig] = (req.headers.get("x-snapfzz-internal") ?? "").split(".");
+  const [ts, sig] = (req.headers.get("x-fnchain-internal") ?? "").split(".");
   if (!ts || !sig || Math.abs(Date.now() - Number(ts)) > 60_000) return false;
   const url = new URL(req.url);
   const body = await req.clone().text();
@@ -57,9 +57,9 @@ export default {
         seen: {
           method: req.method,
           path: url.pathname,
-          channel: (await signed(req, env)) ? req.headers.get("x-snapfzz-channel") : null,
+          channel: (await signed(req, env)) ? req.headers.get("x-fnchain-channel") : null,
           signed: await signed(req, env),
-          version: req.headers.get("snapfzz-version"),
+          version: req.headers.get("fnchain-version"),
           credential: bearer.slice(0, 5),
           payload: body,
         },

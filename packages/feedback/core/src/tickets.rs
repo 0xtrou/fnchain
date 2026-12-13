@@ -2,9 +2,9 @@
 //! this builds the SQL and the JSON, and the Worker runs them.
 
 use crate::{Kind, MAX_TEXT, errors, text};
+use fnchain_shared_core::{ApiError, time};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, time};
 
 pub const STATUSES: [&str; 3] = ["open", "answered", "closed"];
 /// Messages after the report, per ticket.
@@ -561,7 +561,7 @@ mod tests {
         assert_eq!(e.field.as_deref(), Some("body"));
         let e = account_message(&"a ".repeat(MAX_TEXT)).unwrap_err();
         assert_eq!(e.code(), "invalid_input");
-        let key = format!("snapfzz_live_{}", "Zz9".repeat(10));
+        let key = format!("fnchain_live_{}", "Zz9".repeat(10));
         let e = account_message(&format!("my key {key}")).unwrap_err();
         assert_eq!(
             (e.code(), e.field.as_deref(), e.status()),

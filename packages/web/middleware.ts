@@ -7,11 +7,11 @@ import { guardRequest, type GuardDeps, type SecurityBindings } from "./lib/secur
 import type { CfLike } from "./lib/security/fingerprint";
 
 // Two hosts, one app (DEC-037):
-// - SNAPFZZ_SITE_ORIGIN (https://snapfzz.com) serves the public site: landing, pricing, catalog, docs, blog;
-// - SNAPFZZ_WEB_ORIGIN (https://platform.snapfzz.com) serves the signed-in product and everything around
+// - FNCHAIN_SITE_ORIGIN (the deployment's site host) serves the public site: landing, pricing, catalog, docs, blog;
+// - FNCHAIN_WEB_ORIGIN (the deployment's console host) serves the signed-in product and everything around
 //   sign-in and payment.
 // A page asked for on the wrong host gets a 301 to the same path on the right one, and www goes to the site.
-// Dev leaves SNAPFZZ_SITE_ORIGIN unset, so one host serves everything.
+// Dev leaves FNCHAIN_SITE_ORIGIN unset, so one host serves everything.
 // Env is read per request: on Cloudflare, process.env is filled in when a request arrives.
 
 // /jackpot is public but spins with the session cookie, so it lives on the product host.
@@ -65,8 +65,8 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
     return NextResponse.redirect(url, 308);
   }
   const host = (req.headers.get("host") ?? "").toLowerCase();
-  const site = process.env.SNAPFZZ_SITE_ORIGIN;
-  const web = process.env.SNAPFZZ_WEB_ORIGIN;
+  const site = process.env.FNCHAIN_SITE_ORIGIN;
+  const web = process.env.FNCHAIN_WEB_ORIGIN;
   const siteHost = hostOf(site);
   const webHost = hostOf(web);
   if (site && web && siteHost && webHost) {

@@ -1,6 +1,6 @@
 # `usage.log_expired`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Stored request and response are gone.**
 
@@ -27,7 +27,7 @@ Wait a few seconds if the call is new. Otherwise the record is not available.
 {
   "error": {
     "code": "usage.log_expired",
-    "docs": "https://snapfzz.com/docs/errors/usage.log_expired",
+    "docs": "/docs/errors/usage.log_expired",
     "fix": "Wait a few seconds if the call is new. Otherwise the record is not available.",
     "message": "Stored request and response are gone",
     "request_id": "req_0190…",

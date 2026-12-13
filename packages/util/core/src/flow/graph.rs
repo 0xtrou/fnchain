@@ -2,7 +2,7 @@
 //! order of nodes inside each layer. Amounts are summed exactly as scaled integers.
 
 use crate::errors::INVALID_TRANSFERS;
-use snapfzz_shared_core::ApiError;
+use fnchain_shared_core::ApiError;
 use std::collections::BTreeMap;
 
 pub const MAX_TRANSFERS: usize = 200;

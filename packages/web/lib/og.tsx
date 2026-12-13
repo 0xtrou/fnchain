@@ -1,5 +1,5 @@
 // Share images (Open Graph and Twitter), drawn with next/og (ImageResponse). 1200x630, Geist from the geist package,
-// the Snapfzz mark from the design system. Only scripts/build-og.ts calls renderOg, at build time, and writes PNGs to
+// the Fnchain mark from the design system. Only scripts/build-og.ts calls renderOg, at build time, and writes PNGs to
 // public/og: a Worker never draws an image (MEM-058). lib/seo/og-images.ts lists the images and their URLs.
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
@@ -14,7 +14,7 @@ const FILES = {
   medium: path.join(FONTS, "geist-sans/Geist-Medium.ttf"),
   semibold: path.join(FONTS, "geist-sans/Geist-SemiBold.ttf"),
   mono: path.join(FONTS, "geist-mono/GeistMono-Medium.ttf"),
-  mark: path.join(web, "../design-system/brand/snapfzz-api.svg"),
+  mark: path.join(web, "../design-system/brand/fnchain-512.png"),
 };
 
 export type Assets = { regular: ArrayBuffer; medium: ArrayBuffer; semibold: ArrayBuffer; mono: ArrayBuffer; markUri: string };
@@ -35,7 +35,7 @@ export function loadAssets(): Promise<Assets> {
         medium,
         semibold,
         mono,
-        markUri: `data:image/svg+xml;base64,${Buffer.from(mark).toString("base64")}`,
+        markUri: `data:image/png;base64,${Buffer.from(mark).toString("base64")}`,
       }),
     );
   assets = loaded;
@@ -82,7 +82,7 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
           justifyContent: "space-between",
           padding: "56px 72px",
           background: "#0a0a0a",
-          backgroundImage: "radial-gradient(circle at 92% -8%, rgba(255, 153, 0, 0.22) 0%, rgba(255, 153, 0, 0) 46%)",
+          backgroundImage: "radial-gradient(circle at 92% -8%, rgba(43, 196, 168, 0.22) 0%, rgba(43, 196, 168, 0) 46%)",
           color: "#fafafa",
           fontFamily: "Geist",
         }}
@@ -90,12 +90,12 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain elements, not Next images */}
           <img src={markUri} width={56} height={56} alt="" />
-          <div style={{ display: "flex", fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em" }}>Snapfzz</div>
+          <div style={{ display: "flex", fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em" }}>Fnchain</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
           {card.eyebrow && (
-            <div style={{ display: "flex", fontSize: 24, fontWeight: 500, color: "#ff9900", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+            <div style={{ display: "flex", fontSize: 24, fontWeight: 500, color: "#2bc4a8", letterSpacing: "0.04em", textTransform: "uppercase" }}>
               {card.eyebrow}
             </div>
           )}
@@ -120,7 +120,7 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
             <div style={{ display: "flex", gap: 40, marginTop: 10 }}>
               {card.stats.slice(0, 4).map((st) => (
                 <div key={st.label} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                  <div style={{ display: "flex", fontSize: 52, fontWeight: 600, letterSpacing: "-0.03em", color: "#ff9900" }}>{st.value}</div>
+                  <div style={{ display: "flex", fontSize: 52, fontWeight: 600, letterSpacing: "-0.03em", color: "#2bc4a8" }}>{st.value}</div>
                   <div style={{ display: "flex", fontSize: 22, color: "#a1a1a1" }}>{st.label}</div>
                 </div>
               ))}
@@ -160,7 +160,7 @@ export async function renderOg(card: OgCard): Promise<ImageResponse> {
             color: "#8f8f8f",
           }}
         >
-          <div style={{ display: "flex" }}>snapfzz.com</div>
+          <div style={{ display: "flex" }}>Fnchain · open source</div>
           <div style={{ display: "flex" }}>{card.meta ?? ""}</div>
         </div>
       </div>

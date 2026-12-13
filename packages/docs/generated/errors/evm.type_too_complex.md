@@ -1,6 +1,6 @@
 # `evm.type_too_complex`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **ABI or typed-data type is nested too deeply or is too large.**
 
@@ -27,7 +27,7 @@ Flatten the type, or send the part of the ABI or typed data that the call needs.
 {
   "error": {
     "code": "evm.type_too_complex",
-    "docs": "https://snapfzz.com/docs/errors/evm.type_too_complex",
+    "docs": "/docs/errors/evm.type_too_complex",
     "fix": "Flatten the type, or send the part of the ABI or typed data that the call needs.",
     "message": "ABI or typed-data type is nested too deeply or is too large",
     "request_id": "req_0190…",

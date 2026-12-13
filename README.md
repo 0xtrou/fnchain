@@ -1,12 +1,13 @@
 <div align="center">
 
-# Snapfzz
+<img alt="Fnchain" src="packages/design-system/brand/fnchain-lockup-light.svg" width="360">
 
-### Crypto APIs that work like functions.
-**Input in, output out.** Decode, build, quote, verify and render across five chains, from one API.
+### Open-source blockchain APIs that work like functions.
+**Input in, output out.** Decode, build, quote, verify and render across five chains. You host it yourself.
 
 <p>
-  <img alt="Status" src="https://img.shields.io/badge/status-design%20complete-ff7a1a?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-2bc4a8?style=flat-square">
+  <img alt="Self-hosted" src="https://img.shields.io/badge/hosting-self--hosted-0f1b1e?style=flat-square">
   <img alt="Backend" src="https://img.shields.io/badge/backend-Rust-b7410e?style=flat-square&logo=rust&logoColor=white">
   <img alt="Frontend" src="https://img.shields.io/badge/frontend-Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white">
   <img alt="Runtime" src="https://img.shields.io/badge/runs%20on-Cloudflare%20Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white">
@@ -22,7 +23,7 @@
   <img alt="Multi-chain" src="https://img.shields.io/badge/multi--chain-22-10223a?style=flat-square">
 </p>
 
-[Context](governance/context.md) · [Catalog](packages/catalog/README.md) · [SRS](governance/product/specs/SRS.md) · [ADRs](governance/adrs/README.md) · [Pricing config](packages/pricing) · [Rules for agents](CLAUDE.md)
+[Self-host guide](docs/self-host.md) · [Context](governance/context.md) · [Catalog](packages/catalog/README.md) · [SRS](governance/product/specs/SRS.md) · [ADRs](governance/adrs/README.md) · [Pricing config](packages/pricing) · [Rules for agents](CLAUDE.md)
 
 </div>
 
@@ -32,7 +33,7 @@
 
 Every crypto team rewrites the same plumbing: decoding Borsh accounts, squeezing Solana transactions under 1232 bytes, computing TON forward fees, matching a CLMM quote to the last lamport, rendering a PnL card for Telegram. It's slow, it's easy to get wrong, and it's not their product.
 
-Snapfzz turns each of those jobs into **one HTTP call**:
+Fnchain turns each of those jobs into **one HTTP call** on a deployment you run:
 
 ```http
 POST /v1/solana/tx/decode
@@ -46,11 +47,24 @@ POST /v1/solana/tx/decode
 }
 ```
 
-No datasets, no black-box scores, no keys. **Pure functions**: the same input always gives the same output, and you never hand us a private key.
+No datasets, no black-box scores, no keys. **Pure functions**: the same input always gives the same output, and no private key ever goes in.
+
+## Open source, source-only
+
+Fnchain is released under the [MIT licence](LICENSE) as **source-only** software: there is no hosted service, no sales and no support promise. You run it on your own Cloudflare account (Workers Free works) and, for the heavier engines, your own VPS. Billing is **off by default**, so every call on your deployment is free and unmetered.
+
+```bash
+git clone https://github.com/Snapfzz/fnchain && cd fnchain
+bun install
+cp deploy/example.json deploy/local.json   # your hosts and Cloudflare ids
+bun scripts/deploy.ts                      # build, migrate and deploy every Worker
+```
+
+**[Read the self-host guide](docs/self-host.md)** for prerequisites, Cloudflare setup, the deploy config, secrets, the optional VPS engine host and running everything locally with `scripts/dev.ts`.
 
 ## What's inside
 
-| Group | Examples | Why teams pay |
+| Group | Examples | Used for |
 |---|---|---|
 | 🧾 **Transactions that land** | intent → unsigned tx on 5 chains, Solana v0 optimizer (ALT + CU + priority fee), TON payouts, Sui PTB | A failed tx is a lost customer |
 | 📈 **Trading math** | AMM quotes for Uniswap, Curve, Raydium, Orca, Meteora DLMM, pump.fun, STON.fi, Cetus; split routing | Bots and agents call it before every trade |
@@ -65,37 +79,9 @@ No datasets, no black-box scores, no keys. **Pure functions**: the same input al
 
 **23 "gold mine" APIs** (high demand, under 100 ms) ship first. Full list with endpoints, tiers and runtimes: **[packages/catalog](packages/catalog/README.md)**. Interactive explorer: open [`packages/catalog/explorer.html`](packages/catalog/explorer.html) in a browser.
 
-## Pricing
+## Billing (off by default)
 
-One currency (**credits**) and three plans. Every plan includes **benefits you pick** and **gacha pulls** each month.
-
-<table>
-<tr>
-<th></th><th>LITE</th><th>PRO ⭐</th><th>MAX</th>
-</tr>
-<tr><td>Price / month</td><td><b>$29</b></td><td><b>$149</b></td><td><b>$599</b></td></tr>
-<tr><td>Credits / month</td><td>3 M</td><td>20 M</td><td>100 M</td></tr>
-<tr><td>Benefits you choose</td><td>1</td><td>3</td><td>5</td></tr>
-<tr><td>Gacha pulls / month</td><td>1</td><td>3</td><td>10</td></tr>
-<tr><td>Guaranteed drop</td><td>—</td><td>≥ 1 Rare</td><td>≥ 1 Epic</td></tr>
-<tr><td>Rate limit</td><td>50 rps</td><td>250 rps</td><td>1,000 rps</td></tr>
-<tr><td>Async & GPU jobs</td><td>—</td><td>✓</td><td>✓ priority queue</td></tr>
-</table>
-
-Annual billing: **−20%**, **+1 benefit slot**, **×2 pulls**.
-
-| Compute tier | Credits / call | Examples |
-|---|---|---|
-| ⚡ Instant | 1 | decode, convert, verify, quote |
-| 🔸 Light | 5 | PnL card, Solana tx optimize, TON trace |
-| 📄 Document | 20 | PDF invoice, statement |
-| 🔶 Heavy | 50 | Merkle tree, CSV → ledger |
-| 🔥 Container | 500 | zkLogin proof, program build, NFT render |
-| 💎 GPU | quoted | vanity, CREATE2, ZK proving |
-
-Gacha odds: Common 62% · Rare 28% · Epic 8% · Legendary 2%, with a legendary guaranteed by pull 50. Rewards range from bonus credits to a free Launch Pack. All numbers live in [`packages/pricing/`](packages/pricing).
-
-AI agents can skip the account and **pay per call with x402**, or plug in through **MCP**.
+The commercial code stays in the repository so it can be revived: credits, three plans (LITE, PRO, MAX) with benefits and gacha pulls, Polar checkout, top-ups and a free jackpot. It is off unless the deploy config sets `"billing": { "enabled": true }` ([ADR-054](governance/adrs/ADR-054-self-hosted-deploy-config-and-billing-off.md)). The numbers live in [`packages/pricing/`](packages/pricing).
 
 ## Architecture
 
@@ -120,7 +106,7 @@ flowchart LR
 ```
 
 - **One Worker per module**, written in Rust (`workers-rs`). Chain Workers are stateless.
-- **Billing:** the gateway admits requests from credit leases. Each request writes one raw event. The indexer aggregates the events every minute and settles idempotently. A failed call costs nothing.
+- **Metering:** each request writes one raw event, which the indexer aggregates every minute. With billing on, the gateway admits requests from credit leases and a failed call costs nothing; with billing off (the default) calls are free and unmetered.
 - **Data:** D1 is the record for users, keys, invoices and the credit ledger. The AccountDO is a cache that can be rebuilt. Chain data is stored on R2 as Parquet.
 - **Runtimes:** revm in Workers. LiteSVM, solc and the TON emulator in Containers. No self-hosted nodes at launch.
 
@@ -131,27 +117,22 @@ Details: [architecture](governance/product/design/architecture.md) · [SRS](gove
 - **Functions, not datasets.** No labels, no detection scores. ([ADR-001](governance/adrs/ADR-001-functional-apis-only.md))
 - **Never your keys.** Unsigned transactions out, split-key vanity, nothing secret in. ([ADR-006](governance/adrs/ADR-006-non-custodial-no-private-keys.md))
 - **Exact to the last unit.** Golden vectors for every API; quotes match on-chain to the wei and lamport.
-- **Pay only for success.** Failed calls and jobs cost nothing.
+- **Yours to run.** MIT licensed, self-hosted, no lock-in.
 
-## Roadmap
+## Status
 
-- [x] Product design: 99-API catalog, pricing, plans, benefits, gacha
-- [x] SRS, ADRs, memory and agent playbooks
-- [x] Architecture: Workers per module, raw-event billing, D1 ledger, chain runtimes (ADR-014 to ADR-017)
-- [ ] **Phase 0** — monorepo, gateway Worker, auth, credits ledger, Next.js shell
-- [ ] **Phase 1** — 16 MVP APIs, billing (Polar + stablecoins), benefits, gacha, TS SDK
-- [ ] **Phase 2** — async jobs, webhooks, PDFs, containers
-- [ ] **Phase 3** — MCP server and x402
-- [ ] **Phase 4** — GPU jobs and ZK (vanity, CREATE2/3, zkLogin, proving)
-- [ ] **Phase 5** — the rest of the catalog
+The platform and the live EVM, Solana and multi-chain APIs are built; the rest of the catalog is planned. Commercial launch was dropped ([DEC-079](governance/decisions/DEC-079-fnchain-open-source-source-only-mit.md)); the project continues as open source.
 
 ## Repository
 
 Same layout as Gumpbox/gumpbox-hq ([ADR-018](governance/adrs/ADR-018-repo-layout-mirrors-gumpbox-hq.md)).
 
 ```text
-snapfzz-api-platform/
+fnchain/
 ├── CLAUDE.md · AGENTS.md         rules every agent loads (AGENTS.md points to CLAUDE.md)
+├── LICENSE · CONTRIBUTING.md · SECURITY.md
+├── docs/self-host.md             run Fnchain on your own Cloudflare account
+├── deploy/                       example.json (template), zone.json; your deploy/local.json is gitignored
 ├── package.json · bun.lock       bun workspace root
 ├── commitlint.config.ts          Conventional Commits, checked in CI
 ├── .claude/skills/               playbooks: add-api, add-chain, catalog-update, pricing-config, write-adr, update-memory
@@ -165,13 +146,13 @@ snapfzz-api-platform/
 │   ├── product/design/           architecture, Phase 0 design, agent connect, UI
 │   └── archive/
 └── packages/                      one package per business domain (ADR-019)
-    ├── catalog/                  @snapfzz-api/catalog: apis.json, generated table, explorer
-    ├── pricing/                  @snapfzz-api/pricing: plans, tiers, benefits, gacha, promotions
-    ├── contracts/                @snapfzz-api/contracts: ABIs, IDLs, addresses, test contracts (ADR-051)
-    └── design-system/            @snapfzz-api/design-system: brand marks
+    ├── catalog/                  @fnchain/catalog: apis.json, generated table, explorer
+    ├── pricing/                  @fnchain/pricing: plans, tiers, benefits, gacha, promotions
+    ├── contracts/                @fnchain/contracts: ABIs, IDLs, addresses, test contracts (ADR-051)
+    └── design-system/            @fnchain/design-system: brand marks
 ```
 
-Phase 0 adds the platform domains: `gateway`, `identity`, `billing`, `usage`, `agents`, `web`. API domains come next: `evm`, `solana`, `ton`, `sui`, `bitcoin`, `util`.
+Platform domains: `gateway`, `identity`, `billing`, `usage`, `jobs`, `agents`, `security`, `feedback`, `host`, `web`, `cli`. API domains: `evm`, `solana`, `ton`, `sui`, `bitcoin`, `util`.
 
 Each domain package holds its own pure Rust `core/`, its `workers/`, its `containers/`, its `migrations/` and its golden `vectors/`. One folder per domain keeps debugging in one place.
 
@@ -209,16 +190,12 @@ bun run contracts:check # fail if the contracts index is stale
 | Old path | New path |
 |---|---|
 | `packages/evm/testdata/` | `packages/contracts/evm/fixtures/` |
-| addresses, ABI fragments, hook flags and well-known signatures in `packages/evm/core/src/{batch,userop,fee,sig,abi,hook,decompile}.rs` | `packages/contracts/evm/<id>/meta.json`, `abi.json`, `evm/signatures.json`, read through the `snapfzz-contracts` crate |
+| addresses, ABI fragments, hook flags and well-known signatures in `packages/evm/core/src/{batch,userop,fee,sig,abi,hook,decompile}.rs` | `packages/contracts/evm/<id>/meta.json`, `abi.json`, `evm/signatures.json`, read through the `fnchain-contracts` crate |
 
 ## Contributing
 
-Start with [CLAUDE.md](CLAUDE.md) and [governance/context.md](governance/context.md). Every API begins as an entry in [`apis.json`](packages/catalog/apis.json) and ships with golden test vectors. Decisions go in [`governance/adrs/`](governance/adrs/README.md) and [`governance/decisions/`](governance/decisions).
+See [CONTRIBUTING.md](CONTRIBUTING.md); report security problems privately as described in [SECURITY.md](SECURITY.md). Start with [CLAUDE.md](CLAUDE.md) and [governance/context.md](governance/context.md). Every API begins as an entry in [`apis.json`](packages/catalog/apis.json) and ships with golden test vectors. Decisions go in [`governance/adrs/`](governance/adrs/README.md) and [`governance/decisions/`](governance/decisions).
 
 ## License
 
-TBD.
-
-<div align="center">
-<sub>Built by Snapfzz</sub>
-</div>
+[MIT](LICENSE) © 2026 Fnchain contributors.

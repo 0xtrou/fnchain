@@ -7,25 +7,25 @@
 //! and secret `INTERNAL_SECRET` (reports watch events). Without them the guard
 //! fails open: no bans, nothing recorded, severe signatures still refused.
 
+use fnchain_security_core::burst::Rule;
+use fnchain_security_core::event::SecurityEvent;
+use fnchain_security_core::fingerprint::{Network, Tls};
+use fnchain_security_core::guard::{self, Action, Ctx, Inbound, State, Verdict};
+use fnchain_security_core::snapshot::{self, BanList, Cache, Lookup, Plan};
+use fnchain_security_core::{DOMAIN, errors};
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
 use futures::FutureExt;
 use futures::future::{Either, select};
 use serde_json::json;
-use snapfzz_security_core::burst::Rule;
-use snapfzz_security_core::event::SecurityEvent;
-use snapfzz_security_core::fingerprint::{Network, Tls};
-use snapfzz_security_core::guard::{self, Action, Ctx, Inbound, State, Verdict};
-use snapfzz_security_core::snapshot::{self, BanList, Cache, Lookup, Plan};
-use snapfzz_security_core::{DOMAIN, errors};
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
 use std::cell::RefCell;
 use std::rc::Rc;
 use worker::js_sys::Reflect;
 use worker::wasm_bindgen::JsValue;
 use worker::{Context, Env, Method, Request, Response};
 
-pub use snapfzz_security_core::Surface;
-pub use snapfzz_security_core::burst::KEY_MISS;
+pub use fnchain_security_core::Surface;
+pub use fnchain_security_core::burst::KEY_MISS;
 
 /// Path of the ingest on the security Worker.
 pub const EVENTS_PATH: &str = "/internal/security/events";

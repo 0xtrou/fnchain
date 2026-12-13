@@ -14,11 +14,11 @@
 
 use crate::{errors, util};
 use alloy_primitives::{Address, B256, U256, keccak256};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Chunks, Ctx, JobIo, JobPlan};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Chunks, Ctx, JobIo, JobPlan};
 use std::rc::Rc;
 
 /// Most rows one job takes: the tree is `2n - 1` nodes of 32 bytes, next to the

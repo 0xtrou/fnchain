@@ -1,21 +1,21 @@
 # Dev only: the primary Worker of the local MCP stack. See ../README.md.
-name = "snapfzz-dev-front"
+name = "fnchain-dev-front"
 main = "index.ts"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 [[services]]
 binding = "AUTH"
-service = "snapfzz-identity-auth"
+service = "fnchain-identity-auth"
 
 [[services]]
 binding = "MCP"
-service = "snapfzz-agents-mcp"
+service = "fnchain-agents-mcp"
 
 [[services]]
 binding = "READ"
-service = "snapfzz-usage-read"
+service = "fnchain-usage-read"
 
 [[queues.producers]]
 binding = "EVENTS"
-queue = "snapfzz-raw-events"
+queue = "fnchain-raw-events"

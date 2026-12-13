@@ -6,11 +6,11 @@ use crate::chart::Theme;
 use crate::errors::{INVALID_DECIMAL, INVALID_OPTION};
 use crate::num::{Num, percent_2dp, scaled};
 use crate::opts;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx};
+use fnchain_shared_render::{Format, ImageOut};
 use schemars::JsonSchema;
 use serde::Deserialize;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::{Format, ImageOut};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, JsonSchema)]
 #[serde(rename_all = "lowercase")]
@@ -184,7 +184,7 @@ pub fn card_v1() -> Api {
         .summary("Trade data to a PnL share card")
         .description(
             "Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. \
-             The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Snapfzz branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use.",
+             The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Fnchain branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use.",
         )
         .errors(&[
             &crate::errors::INVALID_DECIMAL,

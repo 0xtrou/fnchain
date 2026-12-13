@@ -1,11 +1,11 @@
 //! Limits, keys and the decisions the jobs Worker makes. Pure, so they are tested here.
 
-use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
+use fnchain_shared_core::pricing::{BenefitEffect, Pricing};
 
 pub const RESULT_TTL_MS: i64 = 7 * 86_400_000;
 pub const UPLOAD_TTL_MS: i64 = 86_400_000;
 /// A reservation is held this long for a job (the DO alarm frees it after that).
-pub const HOLD_MS: i64 = snapfzz_gateway_core::JOB_HOLD_MS;
+pub const HOLD_MS: i64 = fnchain_gateway_core::JOB_HOLD_MS;
 /// A `running` job not touched for this long is taken over by a redelivery.
 pub const STALE_RUNNING_MS: i64 = 20 * 60_000;
 /// Before an attempt runs, its credits are held for this long (more than a queue consumer's wall time).
@@ -28,8 +28,8 @@ pub const STANDARD_DELAY_S: u32 = 3;
 /// A standard job gives way to waiting priority jobs for this long, and tries again.
 pub const YIELD_DELAY_S: u32 = 10;
 
-pub const QUEUE_STANDARD: &str = "snapfzz-jobs";
-pub const QUEUE_PRIORITY: &str = "snapfzz-jobs-priority";
+pub const QUEUE_STANDARD: &str = "fnchain-jobs";
+pub const QUEUE_PRIORITY: &str = "fnchain-jobs-priority";
 
 /// `Idempotency-Key`: 1 to 64 of letters, digits, `-`, `_`, `.`.
 pub fn idempotency_key_valid(k: &str) -> bool {

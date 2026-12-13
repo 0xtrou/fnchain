@@ -8,10 +8,13 @@ import { formatCredits } from "@/lib/credits";
 import { formatUsd } from "@/lib/pricing";
 import { safeNext } from "@/lib/safe-next";
 import { payMockOrder } from "./actions";
+import { BILLING_ENABLED } from "@/lib/site";
 
 export const metadata: Metadata = privateMetadata("Mock checkout");
 
 export default async function MockCheckout({ params, searchParams }: { params: Promise<{ order: string }>; searchParams: Promise<{ return?: string }> }) {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   if (!isMock()) notFound();
   const { order: id } = await params;
   const { return: ret } = await searchParams;

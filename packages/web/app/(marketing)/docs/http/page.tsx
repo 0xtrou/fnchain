@@ -9,14 +9,14 @@ export const metadata = metaFor("/docs/http");
 
 const page = seoPage("/docs/http");
 
-const keyEnv = `export SNAPFZZ_API_KEY="snapfzz_live_…"`;
+const keyEnv = `export FNCHAIN_API_KEY="fnchain_live_…"`;
 const curl = `curl -s ${API_URL}/v1/evm/tx/decode \\
-  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\
+  -H "Authorization: Bearer $FNCHAIN_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"tx":"0x02f8…"}'`;
 const versioned = `curl -s ${API_URL}/v1/evm/tx/decode \\
-  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\
-  -H "Snapfzz-Version: 1" \\
+  -H "Authorization: Bearer $FNCHAIN_API_KEY" \\
+  -H "Fnchain-Version: 1" \\
   -H "Content-Type: application/json" \\
   -d '{"tx":"0x02f8…"}'`;
 const flat = (s: string) => s.replace(/\\\n\s+/g, " ");

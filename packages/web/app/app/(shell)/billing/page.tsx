@@ -8,10 +8,14 @@ import { formatCredits, toMc } from "@/lib/credits";
 import { benefitName } from "@/lib/labels";
 import { formatDay, formatIsoDay, formatNumber, formatUsd, planPrice } from "@/lib/pricing";
 import { buildSale } from "@/lib/sale";
+import { notFound } from "next/navigation";
+import { BILLING_ENABLED } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Billing" };
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ order?: string }> }) {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   const sp = await searchParams;
   const { billing, orders } = await withSession(async (api, t) => {
     const [billing, orders] = await Promise.all([api.billing(t), api.orders(t)]);

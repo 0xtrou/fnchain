@@ -9,14 +9,14 @@
 use crate::oauth::web_origin;
 use crate::principal::{Via, consume, principal};
 use crate::{db, session_account};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_identity_core::approvals::{self as ap, Owner};
-use snapfzz_identity_core::errors::{
+use fnchain_identity_core::approvals::{self as ap, Owner};
+use fnchain_identity_core::errors::{
     APPROVAL_NOT_FOUND, APPROVAL_NOT_PENDING, APPROVAL_REQUIRED, TOO_MANY_APPROVALS,
 };
-use snapfzz_shared_core::{ApiError, codes, ids, time};
-use snapfzz_shared_edge as edge;
+use fnchain_shared_core::{ApiError, codes, ids, time};
+use fnchain_shared_edge as edge;
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{Env, Request};
 
 #[derive(Deserialize)]

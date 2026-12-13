@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="crm_lead_view_form_gx" model="ir.ui.view">
+    <field name="name">crm.lead.form.fnchain.sales.ux</field>
+    <field name="model">crm.lead</field>
+    <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+    <field name="arch" type="xml">
+      <!-- Path bar: the stage statusbar stays clickable. All stages that are not folded are shown. -->
+      <xpath expr="//header/field[@name='stage_id']" position="attributes">
+        <attribute name="options">{'clickable': '1', 'fold_field': 'fold'}</attribute>
+      </xpath>
+      <!-- Mark as won next to the path bar. The stock Won button is replaced; the stock Lost button keeps the lost-reason step. -->
+      <xpath expr="//header/button[@name='action_set_won_rainbowman']" position="attributes">
+        <attribute name="invisible">1</attribute>
+      </xpath>
+      <xpath expr="//header" position="inside">
+        <button name="action_fnchain_mark_won" string="Mark as won" type="object" class="btn-success"
+                invisible="type == 'lead' or not active or won_status == 'won'"/>
+      </xpath>
+      <!-- Highlights panel -->
+      <xpath expr="//div[@name='button_box']" position="after">
+        <div class="d-flex flex-wrap gap-4 py-3 mb-3 border-bottom" name="fnchain_highlights"
+             invisible="not fnchain_account_id">
+          <div>
+            <span class="text-muted small d-block">Account email</span>
+            <field name="fnchain_email"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Plan</span>
+            <field name="fnchain_plan" widget="badge"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Status</span>
+            <field name="fnchain_status" widget="badge"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Credits left</span>
+            <field name="fnchain_credits_left"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Revenue (USD)</span>
+            <field name="fnchain_revenue"/>
+          </div>
+          <div>
+            <span class="text-muted small d-block">Days in stage</span>
+            <field name="days_in_stage"/>
+          </div>
+        </div>
+      </xpath>
+      <!-- Tabs: Details, Orders, Usage, then the stock notes tab renamed to Notes -->
+      <xpath expr="//notebook/page[1]" position="before">
+        <page string="Details" name="fnchain_details">
+          <group>
+            <group>
+              <field name="fnchain_account_id"/>
+              <field name="fnchain_email"/>
+              <field name="fnchain_plan"/>
+              <field name="fnchain_status"/>
+            </group>
+            <group>
+              <field name="source_id"/>
+              <field name="medium_id"/>
+              <field name="campaign_id"/>
+              <field name="date_last_stage_update"/>
+            </group>
+          </group>
+        </page>
+        <page string="Orders" name="fnchain_orders">
+          <field name="fnchain_order_ids" readonly="1">
+            <list>
+              <field name="external_id"/>
+              <field name="kind"/>
+              <field name="plan"/>
+              <field name="credits"/>
+              <field name="amount"/>
+              <field name="status"/>
+              <field name="ordered_at"/>
+            </list>
+          </field>
+        </page>
+        <page string="Usage" name="fnchain_usage">
+          <group>
+            <group>
+              <field name="fnchain_active_keys"/>
+              <field name="fnchain_last_call_at"/>
+            </group>
+            <group>
+              <field name="fnchain_credits_left"/>
+            </group>
+          </group>
+        </page>
+      </xpath>
+      <xpath expr="//notebook/page[@name='internal_notes']" position="attributes">
+        <attribute name="string">Notes</attribute>
+      </xpath>
+    </field>
+  </record>
+</odoo>

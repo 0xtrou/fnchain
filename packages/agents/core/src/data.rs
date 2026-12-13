@@ -1,11 +1,11 @@
 //! The generated `mcp.json` (ADR-020, ADR-022 §4). Search is in [`crate::search`].
 
 use crate::search::Index;
+use fnchain_shared_core::credits::Credits;
 use serde::Deserialize;
 use serde_json::Value;
-use snapfzz_shared_core::credits::Credits;
 
-/// Compiled in: `snapfzz-docs` writes it, `docs:check` keeps it equal to the code.
+/// Compiled in: `fnchain-docs` writes it, `docs:check` keeps it equal to the code.
 #[cfg(not(feature = "dev-fixture"))]
 const MCP_JSON: &str = include_str!("../../../docs/generated/mcp.json");
 /// Local stack only (`packages/agents/dev`): a small catalog for trying the

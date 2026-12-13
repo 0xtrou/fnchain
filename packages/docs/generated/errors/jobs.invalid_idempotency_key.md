@@ -1,6 +1,6 @@
 # `jobs.invalid_idempotency_key`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The Idempotency-Key is not valid.**
 
@@ -27,7 +27,7 @@ Send a shorter key made of those characters, for example a UUID.
 {
   "error": {
     "code": "jobs.invalid_idempotency_key",
-    "docs": "https://snapfzz.com/docs/errors/jobs.invalid_idempotency_key",
+    "docs": "/docs/errors/jobs.invalid_idempotency_key",
     "fix": "Send a shorter key made of those characters, for example a UUID.",
     "message": "The Idempotency-Key is not valid",
     "request_id": "req_0190…",

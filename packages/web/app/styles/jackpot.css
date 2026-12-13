@@ -100,8 +100,8 @@
 .jp-empty { margin: 0; padding: 18px; border: 1px dashed var(--line2); border-radius: 14px; font-size: 14px; color: var(--muted); text-align: center; }
 
 /* CLI band */
-.jp-cli { display: flex; align-items: center; gap: 22px; padding: 24px 28px; border-radius: 18px; color: #fff; background: radial-gradient(500px 200px at 15% 0%, rgba(255, 153, 0, 0.12), transparent 70%), #111318; border: 1px solid #22252c; }
-:root[data-theme="dark"] .jp-cli { background: radial-gradient(500px 200px at 15% 0%, rgba(255, 153, 0, 0.1), transparent 70%), var(--band); border-color: var(--line2); }
+.jp-cli { display: flex; align-items: center; gap: 22px; padding: 24px 28px; border-radius: 18px; color: #fff; background: radial-gradient(500px 200px at 15% 0%, rgba(43, 196, 168, 0.12), transparent 70%), #111318; border: 1px solid #22252c; }
+:root[data-theme="dark"] .jp-cli { background: radial-gradient(500px 200px at 15% 0%, rgba(43, 196, 168, 0.1), transparent 70%), var(--band); border-color: var(--line2); }
 .jp-cli-icon { width: 60px; height: 60px; flex: none; display: grid; place-items: center; border-radius: 14px; background: #2a2d34; }
 .jp-cli-icon svg { width: 30px; height: 30px; stroke-width: 2.2; }
 .jp-cli-text { flex: 0 1 auto; min-width: 0; padding-right: 22px; border-right: 1px solid #33363d; }

@@ -1,6 +1,6 @@
 # `identity.too_many_approvals`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many pending approval requests.**
 
@@ -27,7 +27,7 @@ Approve, deny or cancel the pending requests, or wait 10 minutes for them to exp
 {
   "error": {
     "code": "identity.too_many_approvals",
-    "docs": "https://snapfzz.com/docs/errors/identity.too_many_approvals",
+    "docs": "/docs/errors/identity.too_many_approvals",
     "fix": "Approve, deny or cancel the pending requests, or wait 10 minutes for them to expire.",
     "message": "Too many pending approval requests",
     "request_id": "req_0190…",

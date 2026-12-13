@@ -1,6 +1,6 @@
 # `evm.export_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The export has too many logs.**
 
@@ -27,7 +27,7 @@ Export a shorter block range.
 {
   "error": {
     "code": "evm.export_too_large",
-    "docs": "https://snapfzz.com/docs/errors/evm.export_too_large",
+    "docs": "/docs/errors/evm.export_too_large",
     "fix": "Export a shorter block range.",
     "message": "The export has too many logs",
     "request_id": "req_0190…",

@@ -1,21 +1,21 @@
 # Dev only: the real usage indexer inside the local stack. No [build]: run
 # `worker-build --release` in packages/usage/workers/indexer first.
-name = "snapfzz-usage-indexer"
+name = "fnchain-usage-indexer"
 main = "../../../usage/workers/indexer/build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
 
 [[d1_databases]]
 binding = "CORE"
-database_name = "snapfzz-core"
+database_name = "fnchain-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 
 [[r2_buckets]]
 binding = "RAW"
-bucket_name = "snapfzz-raw"
+bucket_name = "fnchain-raw"
 
 [[queues.consumers]]
-queue = "snapfzz-raw-events"
+queue = "fnchain-raw-events"
 max_batch_size = 100
 max_batch_timeout = 2
 max_retries = 3

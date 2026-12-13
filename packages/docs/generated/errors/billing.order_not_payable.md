@@ -1,6 +1,6 @@
 # `billing.order_not_payable`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Order cannot be paid.**
 
@@ -27,7 +27,7 @@ Start a new checkout.
 {
   "error": {
     "code": "billing.order_not_payable",
-    "docs": "https://snapfzz.com/docs/errors/billing.order_not_payable",
+    "docs": "/docs/errors/billing.order_not_payable",
     "fix": "Start a new checkout.",
     "message": "Order cannot be paid",
     "request_id": "req_0190…",

@@ -3,7 +3,7 @@ import { PageHeadSkeleton, PanelSkeleton, SkInk, Skeleton, SkText, SkeletonRoot 
 export default function SecurityLoading() {
   return (
     <SkeletonRoot>
-      <PageHeadSkeleton title="Security" sub="How you sign in to Snapfzz." />
+      <PageHeadSkeleton title="Security" sub="How you sign in to Fnchain." />
       <PanelSkeleton pad maxWidth={720}>
         <h2 style={{ fontSize: 16 }}>Sign-in</h2>
         <dl className="spec"><div><dt>Email</dt><dd><SkText w={190} /></dd></div></dl>

@@ -141,7 +141,7 @@ export function KeysManager({ keys }: { keys: ApiKey[] }) {
         open={sheet}
         onClose={closeSheet}
         title={secret ? `Key ${secret.verb}` : "Create key"}
-        description={secret ? "Copy it now. It is shown once. Store it as SNAPFZZ_API_KEY." : "The key is shown once. Test keys use a separate monthly grant."}
+        description={secret ? "Copy it now. It is shown once. Store it as FNCHAIN_API_KEY." : "The key is shown once. Test keys use a separate monthly grant."}
         onSubmit={secret ? undefined : create}
         footer={
           secret ? (

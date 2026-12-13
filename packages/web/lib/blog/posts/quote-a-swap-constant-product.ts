@@ -21,7 +21,7 @@ export const post: Post = {
     { title: "Uniswap v2 whitepaper", url: "https://uniswap.org/whitepaper.pdf" },
     { title: "Uniswap v2 periphery: UniswapV2Library.sol", url: "https://github.com/Uniswap/v2-periphery/blob/master/contracts/libraries/UniswapV2Library.sol" },
     { title: "Uniswap v3 whitepaper (not covered by this API)", url: "https://uniswap.org/whitepaper-v3.pdf" },
-    { title: "Snapfzz API reference: evm.amm.quote", url: "/docs/api/evm.amm.quote" },
+    { title: "Fnchain API reference: evm.amm.quote", url: "/docs/api/evm.amm.quote" },
   ],
   body: [
     h2("What does evm.amm.quote do?"),

@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fnchain_workflow_user,fnchain.workflow user,model_fnchain_workflow,base.group_user,1,0,0,0
+access_fnchain_workflow_agent,fnchain.workflow agent,model_fnchain_workflow,group_fnchain_agent,1,1,1,0
+access_fnchain_workflow_manager,fnchain.workflow manager,model_fnchain_workflow,sales_team.group_sale_manager,1,1,1,1
+access_fnchain_workflow_run_user,fnchain.workflow.run user,model_fnchain_workflow_run,base.group_user,1,0,0,0
+access_fnchain_workflow_run_agent,fnchain.workflow.run agent,model_fnchain_workflow_run,group_fnchain_agent,1,1,1,0
+access_fnchain_workflow_run_manager,fnchain.workflow.run manager,model_fnchain_workflow_run,sales_team.group_sale_manager,1,1,1,0
+access_fnchain_workflow_run_line_user,fnchain.workflow.run.line user,model_fnchain_workflow_run_line,base.group_user,1,0,0,0
+access_fnchain_workflow_run_line_agent,fnchain.workflow.run.line agent,model_fnchain_workflow_run_line,group_fnchain_agent,1,1,1,0
+access_fnchain_workflow_run_line_manager,fnchain.workflow.run.line manager,model_fnchain_workflow_run_line,sales_team.group_sale_manager,1,1,1,0
+access_fnchain_agent_account,fnchain.account agent,fnchain_admin.model_fnchain_account,group_fnchain_agent,1,0,0,0
+access_fnchain_agent_order,fnchain.order agent,fnchain_admin.model_fnchain_order,group_fnchain_agent,1,0,0,0
+access_fnchain_agent_lead,crm.lead agent,crm.model_crm_lead,group_fnchain_agent,1,0,0,0
+access_fnchain_agent_stage,crm.stage agent,crm.model_crm_stage,group_fnchain_agent,1,0,0,0
+access_fnchain_agent_tag,crm.tag agent,sales_team.model_crm_tag,group_fnchain_agent,1,0,0,0
+access_fnchain_agent_template,mail.template agent,mail.model_mail_template,group_fnchain_agent,1,0,0,0
+access_fnchain_agent_activity,mail.activity agent,mail.model_mail_activity,group_fnchain_agent,1,1,1,0

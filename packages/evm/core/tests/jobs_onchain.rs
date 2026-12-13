@@ -9,17 +9,17 @@
 //!
 //! The tests are skipped, with a message, when `anvil` (Foundry) is not installed:
 //! `curl -L https://foundry.paradigm.xyz | bash && foundryup`, or set `ANVIL_BIN`.
-//! Set `SNAPFZZ_RECORD_VECTORS=1` to rewrite `vectors/evm.logs.export.v1.json` from
+//! Set `FNCHAIN_RECORD_VECTORS=1` to rewrite `vectors/evm.logs.export.v1.json` from
 //! the node answers of the run. The gate replays that file offline.
 //!
-//! Run: `cargo test -p snapfzz-evm-core --test jobs_onchain -- --nocapture`
+//! Run: `cargo test -p fnchain-evm-core --test jobs_onchain -- --nocapture`
 
 use alloy_dyn_abi::DynSolValue;
 use alloy_primitives::{Address, U256, hex, keccak256};
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Ctx, MemIo, Rpc};
 use futures::future::LocalBoxFuture;
 use serde_json::{Value, json};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Ctx, MemIo, Rpc};
 use std::cell::RefCell;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
@@ -273,7 +273,7 @@ impl Rpc for NodeRpc {
 }
 
 fn run_job(api: &str, input: Value, ctx: Ctx) -> (Result<Value, ApiError>, MemIo) {
-    let engine = snapfzz_evm_core::engine();
+    let engine = fnchain_evm_core::engine();
     let io = MemIo::new();
     let api = engine.get(api, 1).expect("api");
     let out = futures::executor::block_on(api.job_run(input, ctx, Rc::new(io.clone())));
@@ -368,7 +368,7 @@ fn logs_export_returns_exactly_what_the_contract_emitted() {
         )
         .unwrap();
     let to_block = chain.block();
-    let record = std::env::var("SNAPFZZ_RECORD_VECTORS").is_ok();
+    let record = std::env::var("FNCHAIN_RECORD_VECTORS").is_ok();
     let mut vectors: Vec<Value> = Vec::new();
     let source = "Recorded from a local anvil chain (chain id 31337, shown as evm:1): LogsEmitter.sol deployed and called by the test, with the node answers unchanged. The test checks the decoded dataset against what it sent.";
 

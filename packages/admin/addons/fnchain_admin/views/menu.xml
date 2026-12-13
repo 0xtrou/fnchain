@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_fnchain_root" name="Fnchain" sequence="5" web_icon="fnchain_admin,static/description/icon.png"/>
+  <menuitem id="menu_fnchain_leads" name="Lead pipeline" parent="menu_fnchain_root" action="crm.crm_lead_action_pipeline" sequence="10"/>
+  <menuitem id="menu_fnchain_accounts" name="Accounts" parent="menu_fnchain_root" action="action_fnchain_account" sequence="20"/>
+  <menuitem id="menu_fnchain_orders" name="Orders" parent="menu_fnchain_root" action="action_fnchain_order" sequence="30"/>
+  <menuitem id="menu_fnchain_x402" name="x402 payments" parent="menu_fnchain_root" action="action_fnchain_settlement" sequence="40"/>
+  <menuitem id="menu_fnchain_feedback" name="Feedback tickets" parent="menu_fnchain_root" action="action_fnchain_feedback_ticket" sequence="50"/>
+  <menuitem id="menu_fnchain_security" name="Security" parent="menu_fnchain_root" sequence="60" groups="sales_team.group_sale_manager"/>
+  <menuitem id="menu_fnchain_security_events" name="Watch events" parent="menu_fnchain_security" action="action_fnchain_security_event" sequence="10"/>
+  <menuitem id="menu_fnchain_security_bans" name="Bans" parent="menu_fnchain_security" action="action_fnchain_security_ban" sequence="20"/>
+  <menuitem id="menu_fnchain_security_settings" name="Settings" parent="menu_fnchain_security" action="action_fnchain_security_settings" sequence="30"/>
+  <menuitem id="menu_fnchain_events" name="Webhook events" parent="menu_fnchain_root" action="action_fnchain_event" sequence="90" groups="sales_team.group_sale_manager"/>
+</odoo>

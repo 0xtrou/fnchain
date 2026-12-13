@@ -1,11 +1,11 @@
 //! Calls to the AccountDO (internal-contracts §3).
 
+use fnchain_gateway_core::account::object_name;
+use fnchain_gateway_core::{CommitRequest, KeyInfo, ReleaseRequest, ReserveReply, ReserveRequest};
+use fnchain_shared_core::{ApiError, internal};
+use fnchain_shared_edge as edge;
 use serde::Serialize;
 use serde_json::Value;
-use snapfzz_gateway_core::account::object_name;
-use snapfzz_gateway_core::{CommitRequest, KeyInfo, ReleaseRequest, ReserveReply, ReserveRequest};
-use snapfzz_shared_core::{ApiError, internal};
-use snapfzz_shared_edge as edge;
 use worker::{Env, Headers, Method, Request, RequestInit};
 
 /// One JSON call on the account's Durable Object: status and body.

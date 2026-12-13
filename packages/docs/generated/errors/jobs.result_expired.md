@@ -1,6 +1,6 @@
 # `jobs.result_expired`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The result was deleted.**
 
@@ -27,7 +27,7 @@ Run the job again.
 {
   "error": {
     "code": "jobs.result_expired",
-    "docs": "https://snapfzz.com/docs/errors/jobs.result_expired",
+    "docs": "/docs/errors/jobs.result_expired",
     "fix": "Run the job again.",
     "message": "The result was deleted",
     "request_id": "req_0190…",

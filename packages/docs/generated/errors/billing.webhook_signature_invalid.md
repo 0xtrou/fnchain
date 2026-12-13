@@ -1,6 +1,6 @@
 # `billing.webhook_signature_invalid`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Webhook signature is not valid.**
 
@@ -27,7 +27,7 @@ Check the webhook secret on the provider and on the Worker.
 {
   "error": {
     "code": "billing.webhook_signature_invalid",
-    "docs": "https://snapfzz.com/docs/errors/billing.webhook_signature_invalid",
+    "docs": "/docs/errors/billing.webhook_signature_invalid",
     "fix": "Check the webhook secret on the provider and on the Worker.",
     "message": "Webhook signature is not valid",
     "request_id": "req_0190…",

@@ -1,6 +1,6 @@
 # `jobs.idempotency_conflict`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The Idempotency-Key was used for a different job.**
 
@@ -27,7 +27,7 @@ Use a new key for a new job, or send the same input again to get the same job ba
 {
   "error": {
     "code": "jobs.idempotency_conflict",
-    "docs": "https://snapfzz.com/docs/errors/jobs.idempotency_conflict",
+    "docs": "/docs/errors/jobs.idempotency_conflict",
     "fix": "Use a new key for a new job, or send the same input again to get the same job back.",
     "message": "The Idempotency-Key was used for a different job",
     "request_id": "req_0190…",

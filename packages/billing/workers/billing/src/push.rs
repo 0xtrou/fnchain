@@ -2,13 +2,13 @@
 //! balance reads, and dashboard sessions.
 
 use crate::store;
+use fnchain_billing_core::entitlements::build_settings;
+use fnchain_billing_core::view::StateView;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, ApiResult, codes};
+use fnchain_shared_edge::{self as edge, InternalCall};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_billing_core::entitlements::build_settings;
-use snapfzz_billing_core::view::StateView;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
-use snapfzz_shared_edge::{self as edge, InternalCall};
 use worker::{D1Database, Env, Headers, Method, Request, RequestInit};
 
 pub fn db(env: &Env) -> ApiResult<D1Database> {
@@ -36,7 +36,7 @@ pub async fn do_call(
         .set("Content-Type", "application/json")
         .map_err(edge::internal("header"))?;
     headers
-        .set("X-Snapfzz-Account", &name)
+        .set("X-Fnchain-Account", &name)
         .map_err(edge::internal("header"))?;
     let mut init = RequestInit::new();
     init.with_method(method).with_headers(headers);
@@ -67,7 +67,7 @@ fn do_error(status: u16, v: &Value) -> ApiError {
         .and_then(Value::as_str)
         .unwrap_or("");
     let base = edge::remote_error(status, v);
-    match snapfzz_billing_core::errors::ALL
+    match fnchain_billing_core::errors::ALL
         .iter()
         .find(|d| d.code == code)
     {
@@ -151,7 +151,7 @@ pub async fn push_settings(env: &Env, account: &str) -> ApiResult<()> {
 pub struct Who {
     pub id: String,
     pub email: String,
-    /// The CLI connection, when the request came from the Snapfzz CLI (ADR-036).
+    /// The CLI connection, when the request came from the Fnchain CLI (ADR-036).
     pub cli_grant: Option<String>,
     /// Identity says the email address was verified (the free jackpot needs it).
     pub email_verified: bool,
@@ -199,7 +199,7 @@ pub async fn session_account(req: &Request, env: &Env) -> ApiResult<Who> {
         },
     )
     .await?;
-    if let Some(e) = snapfzz_security_core::errors::forwarded(&reply.body) {
+    if let Some(e) = fnchain_security_core::errors::forwarded(&reply.body) {
         return Err(e);
     }
     let v = reply.into_result()?;
@@ -241,7 +241,7 @@ pub async fn approved(
     };
     let approval_id = req
         .headers()
-        .get("Snapfzz-Approval")
+        .get("Fnchain-Approval")
         .ok()
         .flatten()
         .unwrap_or_default();
@@ -273,7 +273,7 @@ pub async fn approved(
         .pointer("/error/message")
         .and_then(Value::as_str)
         .unwrap_or("");
-    match snapfzz_identity_core::errors::ALL
+    match fnchain_identity_core::errors::ALL
         .iter()
         .find(|d| d.code == code)
     {

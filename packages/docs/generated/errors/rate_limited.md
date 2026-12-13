@@ -1,6 +1,6 @@
 # `rate_limited`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many requests.**
 
@@ -27,7 +27,7 @@ Wait for `Retry-After` seconds, then retry. The rate_x2 benefit doubles the limi
 {
   "error": {
     "code": "rate_limited",
-    "docs": "https://snapfzz.com/docs/errors/rate_limited",
+    "docs": "/docs/errors/rate_limited",
     "fix": "Wait for `Retry-After` seconds, then retry. The rate_x2 benefit doubles the limit.",
     "message": "Too many requests",
     "request_id": "req_0190…",

@@ -1,6 +1,6 @@
 # `billing.dev_payments_off`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Dev payments are off.**
 
@@ -27,7 +27,7 @@ Use the real checkout URL.
 {
   "error": {
     "code": "billing.dev_payments_off",
-    "docs": "https://snapfzz.com/docs/errors/billing.dev_payments_off",
+    "docs": "/docs/errors/billing.dev_payments_off",
     "fix": "Use the real checkout URL.",
     "message": "Dev payments are off",
     "request_id": "req_0190…",

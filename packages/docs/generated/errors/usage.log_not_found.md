@@ -1,6 +1,6 @@
 # `usage.log_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Request not found in the log.**
 
@@ -27,7 +27,7 @@ Check the request id (`X-Request-Id` of the response) and open it within a year.
 {
   "error": {
     "code": "usage.log_not_found",
-    "docs": "https://snapfzz.com/docs/errors/usage.log_not_found",
+    "docs": "/docs/errors/usage.log_not_found",
     "fix": "Check the request id (`X-Request-Id` of the response) and open it within a year.",
     "message": "Request not found in the log",
     "request_id": "req_0190…",

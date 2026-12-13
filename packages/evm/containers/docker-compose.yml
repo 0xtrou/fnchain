@@ -6,7 +6,7 @@
 # root-only env file next to this one (`--env-file`), never in git.
 services:
   toolchain:
-    image: snapfzz-evm-toolchain:latest
+    image: fnchain-evm-toolchain:latest
     build:
       context: ../../..
       dockerfile: packages/evm/containers/toolchain/Dockerfile
@@ -27,17 +27,17 @@ services:
     mem_limit: 2g
     pids_limit: 256
     healthcheck:
-      test: ["CMD", "/usr/local/bin/snapfzz-evm-toolchain", "health"]
+      test: ["CMD", "/usr/local/bin/fnchain-evm-toolchain", "health"]
       interval: 30s
       timeout: 5s
       retries: 3
 
   # Engine host (ADR-045): the heavy APIs and jobs of every domain, run natively. A Worker forwards
-  # the call over HTTPS (Caddy: /engine/* on containers.snapfzz.com), signed with INTERNAL_SECRET.
+  # the call over HTTPS (Caddy: /engine/* on containers.YOUR_DOMAIN), signed with INTERNAL_SECRET.
   # Optional node secrets (RPC_EVM_1, ...) go in engine-host.env next to this file, root-only.
   # It lives in this file so it reaches the toolchain by name on the same Docker network.
   engine-host:
-    image: snapfzz-engine-host:latest
+    image: fnchain-engine-host:latest
     build:
       context: ../../..
       dockerfile: packages/host/containers/engine-host/Dockerfile
@@ -62,7 +62,7 @@ services:
     cpus: 2.0
     pids_limit: 256
     healthcheck:
-      test: ["CMD", "/usr/local/bin/snapfzz-engine-host", "health"]
+      test: ["CMD", "/usr/local/bin/fnchain-engine-host", "health"]
       interval: 30s
       timeout: 5s
       retries: 3

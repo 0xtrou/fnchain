@@ -1,8 +1,8 @@
 //! AccountDO protocol (internal-contracts §3). Types only: the Durable Object
 //! lives in `packages/billing`.
 
+use fnchain_shared_core::event::Mode;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::event::Mode;
 
 /// Object name: `{account_id}:{mode}`. Test keys have their own balance.
 pub fn object_name(account_id: &str, mode: Mode) -> String {
@@ -46,7 +46,7 @@ pub struct ReserveReply {
     /// The account has the priority queue perk (picked, or won as a trial) now.
     #[serde(default)]
     pub priority: bool,
-    /// The account has an active `white_label` benefit (no Snapfzz branding on images).
+    /// The account has an active `white_label` benefit (no Fnchain branding on images).
     #[serde(default)]
     pub white_label: bool,
 }

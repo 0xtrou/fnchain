@@ -1,4 +1,4 @@
-name = "snapfzz-agents-mcp"
+name = "fnchain-agents-mcp"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -15,20 +15,20 @@ OAUTH_ISSUER = "http://127.0.0.1:8788"
 # also holds the ban snapshot `security:snapshot` (ADR-033).
 [[kv_namespaces]]
 binding = "KEYS"
-id = "snapfzz-keys"
+id = "fnchain-keys"
 
 [[services]]
 binding = "AUTH"
-service = "snapfzz-identity-auth"
+service = "fnchain-identity-auth"
 
 [[services]]
 binding = "GATEWAY"
-service = "snapfzz-gateway-gateway"
+service = "fnchain-gateway-gateway"
 
 # Watch events from the edge guard (ADR-033).
 [[services]]
 binding = "SECURITY"
-service = "snapfzz-security-security"
+service = "fnchain-security-security"
 
 [observability]
 enabled = true

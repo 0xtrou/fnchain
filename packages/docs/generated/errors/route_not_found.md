@@ -1,6 +1,6 @@
 # `route_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No API at this path.**
 
@@ -8,7 +8,7 @@ The method and path do not match any API in the catalog.
 
 ## What to do
 
-Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key needed), or check the path at https://snapfzz.com/docs/api.
+Find the API with `GET /v1/search?q=<words>` on the API host (no key needed), or check the path on the site's `/docs/api` page.
 
 ## Details
 
@@ -27,8 +27,8 @@ Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key need
 {
   "error": {
     "code": "route_not_found",
-    "docs": "https://snapfzz.com/docs/errors/route_not_found",
-    "fix": "Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key needed), or check the path at https://snapfzz.com/docs/api.",
+    "docs": "/docs/errors/route_not_found",
+    "fix": "Find the API with `GET /v1/search?q=<words>` on the API host (no key needed), or check the path on the site's `/docs/api` page.",
     "message": "No API at this path",
     "request_id": "req_0190…",
     "retryable": false,

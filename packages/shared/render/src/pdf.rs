@@ -70,7 +70,7 @@ pub fn from_svgs(pages: &[String], title: &str) -> Result<Vec<u8>, RenderError> 
         .kids(kids.iter().copied())
         .count(kids.len() as i32);
     let mut info = pdf.document_info(info_id);
-    info.title(TextStr(title)).producer(TextStr("Snapfzz"));
+    info.title(TextStr(title)).producer(TextStr("Fnchain"));
     info.finish();
     Ok(pdf.finish())
 }

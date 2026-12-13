@@ -6,8 +6,7 @@ import { PlanCards } from "@/components/PlanCards";
 import { catalogStats, countWord, joinNames } from "@/lib/catalog-stats";
 import { formatNumber } from "@/lib/pricing";
 import { AgentDemo } from "@/components/AgentDemo";
-import { HeroVideo } from "@/components/HeroVideo";
-import { ProductHuntBadge } from "@/components/ProductHuntBadge";
+import { SelfHostCard } from "@/components/SelfHostCard";
 import { callCredits, demoHeaders, errorCodeCount, fromPrice, isBeta, liveApisOnEveryPlan, MCP_TOOLS, testCredits } from "@/lib/home-copy";
 import { homeFaq } from "@/lib/home-faq";
 import { saleVariants } from "@/lib/sale";
@@ -15,6 +14,7 @@ import { faqPage, organization, softwareApplication, webPage, webSite } from "@/
 import { metaFor, seoPage } from "@/lib/seo/pages";
 import { vec } from "@/lib/blog/vectors";
 import { jackpot } from "@/lib/config";
+import { BILLING_ENABLED, GITHUB_URL } from "@/lib/site";
 
 export const metadata = metaFor("/", { absoluteTitle: true });
 
@@ -80,30 +80,31 @@ export default function HomePage() {
           <h1 className="h1">On-chain work in one call.</h1>
           <p className="lead">{seoPage("/").summary}</p>
           <div className="cta-row">
-            <Link className="btn dark" href="/signin" prefetch={false}>
-              Start building
-            </Link>
-            <Link className="btn" href="/docs">
-              Connect an agent
+            <a className="btn dark" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+              View on GitHub
+            </a>
+            <Link className="btn" href="/docs/self-host">
+              Self-host
             </Link>
           </div>
           <p className="hero-meta">
-            {stats.live} live APIs · {liveNames} · MCP server and CLI · Failed calls are free
+            {stats.live} live APIs · {liveNames} · MCP server and CLI · MIT licensed
           </p>
-          <Link className="pill jp-pill" href="/jackpot" prefetch={false}>
-            <span className="dot-ok" />
-            Free jackpot: every spin wins, up to {formatNumber(jackpotTopPrize)} credits
-          </Link>
-          <ProductHuntBadge />
+          {BILLING_ENABLED && (
+            <Link className="pill jp-pill" href="/jackpot" prefetch={false}>
+              <span className="dot-ok" />
+              Free jackpot: every spin wins, up to {formatNumber(jackpotTopPrize)} credits
+            </Link>
+          )}
         </div>
-        <HeroVideo />
+        <SelfHostCard />
       </section>
 
       <section className="wrap hero-demo-band">
         <div className="hero-demo">
           <AgentDemo
             prompt="What does this USDC transaction do? 0x02f8b0…"
-            server="snapfzz"
+            server="fnchain"
             toolCalls={[
               { name: "list_resources", args: 'query: "decode a transaction"', result: "evm.tx (top match)" },
               { name: "invoke_resource_action", args: 'resource: "evm.tx", action: "decode", payload: {…}', result: `200 · ${decodeCredits} credits` },
@@ -189,7 +190,7 @@ export default function HomePage() {
             <div className="card step">
               <span className="mono faint">01</span>
               <h3 className="h3">Connect once.</h3>
-              <p className="muted">Add one MCP URL to Claude, Codex, Gemini CLI or any client with remote MCP. Sign in and set a daily spend limit.</p>
+              <p className="muted">Add your deployment&apos;s MCP URL to Claude, Codex, Gemini CLI or any client with remote MCP. Sign in and set a daily limit.</p>
             </div>
             <div className="card step">
               <span className="mono faint">02</span>
@@ -199,7 +200,7 @@ export default function HomePage() {
             <div className="card step">
               <span className="mono faint">03</span>
               <h3 className="h3">You see every call.</h3>
-              <p className="muted">Each response reports the credits it used. When credits run low, the agent hands you a payment link.</p>
+              <p className="muted">Each call is logged with its status, latency and request id, so you can see what your agents did.</p>
             </div>
           </div>
         </div>
@@ -223,8 +224,8 @@ export default function HomePage() {
             <p className="muted">We never accept, store or log keys or seed phrases. APIs return unsigned transactions.</p>
           </div>
           <div>
-            <h3 className="h3">Pay for results.</h3>
-            <p className="muted">Credits leave your balance only when a call succeeds. Failed calls are free, whatever the cause.</p>
+            <h3 className="h3">Open source, MIT.</h3>
+            <p className="muted">Read every line, run it on your own Cloudflare account and change what you need. No hosted service, no lock-in.</p>
           </div>
           <div>
             <h3 className="h3">Errors your agent can act on.</h3>
@@ -232,7 +233,7 @@ export default function HomePage() {
           </div>
           <div>
             <h3 className="h3">Versions you can pin.</h3>
-            <p className="muted">Send <span className="mono">Snapfzz-Version</span> to stay on a major. Minor and patch releases never break your input.</p>
+            <p className="muted">Send <span className="mono">Fnchain-Version</span> to stay on a major. Minor and patch releases never break your input.</p>
           </div>
           <div>
             <h3 className="h3">A spend limit per agent.</h3>
@@ -240,29 +241,48 @@ export default function HomePage() {
           </div>
           <div>
             <h3 className="h3">Feedback on every response.</h3>
-            <p className="muted">Each response carries a one-time link. Your agent posts what went wrong and we read it.</p>
+            <p className="muted">Each response carries a one-time link. Your agent posts what went wrong and the operator reads it.</p>
           </div>
         </div>
       </section>
 
-      <section className="band-line">
-        <div className="wrap section" style={{ gap: 40 }}>
-          <div className="sec-head">
-            <div>
-              <span className="eyebrow">Pricing</span>
-              <h2 className="h2">Three plans. Credits only for calls that work.</h2>
-              <p className="lead" style={{ maxWidth: 560 }}>
-                Plans start at {fromPrice()} a month.{liveApisOnEveryPlan() ? " Every live API is on every plan." : ""} Test keys are free and get{" "}
-                {formatNumber(testCredits())} test credits a month.
-              </p>
+      {BILLING_ENABLED ? (
+        <section className="band-line">
+          <div className="wrap section" style={{ gap: 40 }}>
+            <div className="sec-head">
+              <div>
+                <span className="eyebrow">Pricing</span>
+                <h2 className="h2">Three plans. Credits only for calls that work.</h2>
+                <p className="lead" style={{ maxWidth: 560 }}>
+                  Plans start at {fromPrice()} a month.{liveApisOnEveryPlan() ? " Every live API is on every plan." : ""} Test keys are free and get{" "}
+                  {formatNumber(testCredits())} test credits a month.
+                </p>
+              </div>
+              <Link className="btn" href="/pricing">
+                Compare plans
+              </Link>
             </div>
-            <Link className="btn" href="/pricing">
-              Compare plans
-            </Link>
+            <PlanCards variants={saleVariants()} showSla={false} />
           </div>
-          <PlanCards variants={saleVariants()} showSla={false} />
-        </div>
-      </section>
+        </section>
+      ) : (
+        <section className="band-line">
+          <div className="wrap section" style={{ gap: 24 }}>
+            <div className="sec-head">
+              <div>
+                <span className="eyebrow">Self-host</span>
+                <h2 className="h2">Run it on your own Cloudflare account.</h2>
+                <p className="lead" style={{ maxWidth: 560 }}>
+                  Workers Free is enough to start. Calls are free and unmetered, and an optional VPS runs the heavier engines.
+                </p>
+              </div>
+              <Link className="btn" href="/docs/self-host">
+                Read the guide
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <section id="faq" className="wrap section" style={{ gap: 32 }}>
         <div className="stack" style={{ gap: 12 }}>
@@ -282,16 +302,16 @@ export default function HomePage() {
       <section className="wrap" style={{ paddingBottom: 96 }}>
         <div className="cta-band m-pad">
           <div className="stack" style={{ gap: 8 }}>
-            <h2 className="h2">Connect your agent and make the first call.</h2>
-            <p style={{ color: "#A3A3A3", fontSize: 16 }}>One URL for agents. One key for everything else.</p>
+            <h2 className="h2">Host your own functional blockchain APIs.</h2>
+            <p style={{ color: "#A3A3A3", fontSize: 16 }}>Open source, MIT licensed. One URL for agents, one key for everything else.</p>
           </div>
           <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
             <Link className="btn" href="/docs" style={{ background: "#FFFFFF", color: "#0A0A0A", borderColor: "#FFFFFF" }}>
               Read the docs
             </Link>
-            <Link className="btn brand" href="/signin" prefetch={false}>
-              Start building
-            </Link>
+            <a className="btn brand" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+              View on GitHub
+            </a>
           </div>
         </div>
       </section>

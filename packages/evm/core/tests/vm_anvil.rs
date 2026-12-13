@@ -3,11 +3,11 @@
 //! calldata; status, gas used, logs, return data and changed storage must match.
 //! The test is skipped with a message when `anvil` is not installed.
 //!
-//! Run: `cargo test -p snapfzz-evm-core --test vm_anvil -- --nocapture`
+//! Run: `cargo test -p fnchain-evm-core --test vm_anvil -- --nocapture`
 //! Install anvil: `curl -L https://foundry.paradigm.xyz | bash && foundryup`.
 
+use fnchain_shared_engine::Ctx;
 use serde_json::{Value, json};
-use snapfzz_shared_engine::Ctx;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::process::{Child, Command, Stdio};
@@ -151,7 +151,7 @@ fn load_state(a: &Anvil, input: &Value) {
 }
 
 fn vm_call(input: &Value) -> Value {
-    futures::executor::block_on(snapfzz_evm_core::engine().dispatch(
+    futures::executor::block_on(fnchain_evm_core::engine().dispatch(
         "evm.vm.execute",
         1,
         input.clone(),

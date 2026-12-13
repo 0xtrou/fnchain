@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo noupdate="1">
-  <!-- Monthly credits per plan. These mirror packages/pricing/plans.json (credits_month) and must be updated with it. -->
-  <record id="param_plan_credits" model="ir.config_parameter">
-    <field name="key">snapfzz.plan_credits</field>
-    <field name="value">{"lite": 3000, "pro": 20000, "max": 100000}</field>
-  </record>
-</odoo>

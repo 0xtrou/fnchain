@@ -1,12 +1,12 @@
 /* Scalar playground (components/ApiPlayground.tsx) drawn with the site's design tokens.
    Scalar sets its variables on .light-mode / .dark-mode; these selectors win inside the wrapper,
    and the site tokens already switch with :root[data-theme]. */
-.snapfzz-scalar,
-.snapfzz-scalar .light-mode,
-.snapfzz-scalar .dark-mode,
-.snapfzz-scalar .scalar-app,
-.light-mode .snapfzz-scalar .scalar-app,
-.dark-mode .snapfzz-scalar .scalar-app {
+.fnchain-scalar,
+.fnchain-scalar .light-mode,
+.fnchain-scalar .dark-mode,
+.fnchain-scalar .scalar-app,
+.light-mode .fnchain-scalar .scalar-app,
+.dark-mode .fnchain-scalar .scalar-app {
   --scalar-font: var(--font-sans);
   --scalar-font-code: var(--font-mono);
   --scalar-background-1: var(--bg);
@@ -45,26 +45,26 @@
   --scalar-shadow-1: 0 1px 2px rgb(0 0 0 / 6%);
   --scalar-shadow-2: 0 4px 16px rgb(0 0 0 / 10%);
 }
-.snapfzz-scalar { margin: 0; }
-.snapfzz-scalar .section { padding-left: 0; padding-right: 0; border-top: 0; }
-.snapfzz-scalar .references-container > div, .snapfzz-scalar .section-container { border: 0; padding-left: 0; padding-right: 0; }
-.snapfzz-scalar .scalar-app { background: transparent; }
+.fnchain-scalar { margin: 0; }
+.fnchain-scalar .section { padding-left: 0; padding-right: 0; border-top: 0; }
+.fnchain-scalar .references-container > div, .fnchain-scalar .section-container { border: 0; padding-left: 0; padding-right: 0; }
+.fnchain-scalar .scalar-app { background: transparent; }
 .playground-loading { padding: 32px 24px; font-size: 14px; }
-@media (max-width: 760px) { .snapfzz-scalar { margin: 8px 0 0; } }
+@media (max-width: 760px) { .fnchain-scalar { margin: 8px 0 0; } }
 /* Our page header already names the API: drop Scalar's title block, tag block and client picker. */
-.snapfzz-scalar .introduction-section > .section-content > .flex:first-child,
-.snapfzz-scalar .introduction-section .section-header-wrapper,
-.snapfzz-scalar .introduction-section .section-columns > .section-column:first-child,
-.snapfzz-scalar .scalar-reference-intro-clients,
-.snapfzz-scalar .tag-section-container > section.section,
-.snapfzz-scalar .section-flare,
-.snapfzz-scalar .t-doc__header { display: none; }
-.snapfzz-scalar .introduction-section { padding-top: 24px; padding-bottom: 0; }
-.snapfzz-scalar .introduction-section .section-columns { display: block; }
-.snapfzz-scalar .introduction-card { max-width: none; }
+.fnchain-scalar .introduction-section > .section-content > .flex:first-child,
+.fnchain-scalar .introduction-section .section-header-wrapper,
+.fnchain-scalar .introduction-section .section-columns > .section-column:first-child,
+.fnchain-scalar .scalar-reference-intro-clients,
+.fnchain-scalar .tag-section-container > section.section,
+.fnchain-scalar .section-flare,
+.fnchain-scalar .t-doc__header { display: none; }
+.fnchain-scalar .introduction-section { padding-top: 24px; padding-bottom: 0; }
+.fnchain-scalar .introduction-section .section-columns { display: block; }
+.fnchain-scalar .introduction-card { max-width: none; }
 
 /* No sticky panels: the request and response examples scroll with the page. */
-.snapfzz-scalar .sticky-cards,
-.snapfzz-scalar .examples,
-.snapfzz-scalar .endpoints-card,
-.snapfzz-scalar .t-doc__header { position: static !important; top: auto !important; }
+.fnchain-scalar .sticky-cards,
+.fnchain-scalar .examples,
+.fnchain-scalar .endpoints-card,
+.fnchain-scalar .t-doc__header { position: static !important; top: auto !important; }

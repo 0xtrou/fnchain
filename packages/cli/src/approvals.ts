@@ -1,5 +1,5 @@
 // Sensitive changes from the CLI (ADR-036, console-api.md §3.2): file a request, let the person approve
-// it on the website, then make the same call once with `Snapfzz-Approval`. `--no-wait` prints the link
+// it on the website, then make the same call once with `Fnchain-Approval`. `--no-wait` prints the link
 // and stops; the same command with `--approval <id>` finishes it later.
 import type { App } from "./app";
 import type { Parsed } from "./builder";
@@ -20,7 +20,7 @@ export type Approval = {
   url: string;
 };
 
-export const HEADER = "Snapfzz-Approval";
+export const HEADER = "Fnchain-Approval";
 const POLL_MS = 2_000;
 
 export const approvalError = (message: string, a: Approval | null, fix?: string) =>
@@ -52,7 +52,7 @@ export async function waitFor(app: App, id: string, expiresAt?: string): Promise
     }
     if (approval && approval.status !== "pending") return approval;
     if (app.now() > deadline) {
-      if (!approval) throw new CliError("The request could not be checked before it expired.", { code: "cli.network", fix: `See it with snapfzz approvals list.` });
+      if (!approval) throw new CliError("The request could not be checked before it expired.", { code: "cli.network", fix: `See it with fnchain approvals list.` });
       return { ...approval, status: "expired" };
     }
     await app.sleep(delay);

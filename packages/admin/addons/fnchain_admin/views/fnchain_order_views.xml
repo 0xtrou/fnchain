@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_fnchain_order_list" model="ir.ui.view">
+    <field name="name">fnchain.order.list</field>
+    <field name="model">fnchain.order</field>
+    <field name="arch" type="xml">
+      <list>
+        <field name="ordered_at"/>
+        <field name="external_id"/>
+        <field name="account_id"/>
+        <field name="kind"/>
+        <field name="plan"/>
+        <field name="billing"/>
+        <field name="credits"/>
+        <field name="amount"/>
+        <field name="status" widget="badge"/>
+        <field name="sale_order_id"/>
+        <field name="invoice_id"/>
+        <field name="sale_error"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="view_fnchain_order_search" model="ir.ui.view">
+    <field name="name">fnchain.order.search</field>
+    <field name="model">fnchain.order</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="external_id"/>
+        <field name="account_id"/>
+        <filter name="paid" string="Paid" domain="[('status', '=', 'paid')]"/>
+        <filter name="pending" string="Pending" domain="[('status', '=', 'pending')]"/>
+        <filter name="errors" string="Booking errors" domain="[('sale_error', '!=', False)]"/>
+        <separator/>
+        <filter name="by_kind" string="Kind" context="{'group_by': 'kind'}"/>
+        <filter name="by_month" string="Month" context="{'group_by': 'ordered_at:month'}"/>
+      </search>
+    </field>
+  </record>
+
+  <record id="action_fnchain_order" model="ir.actions.act_window">
+    <field name="name">Orders</field>
+    <field name="res_model">fnchain.order</field>
+    <field name="view_mode">list,form</field>
+  </record>
+
+  <record id="view_fnchain_event_list" model="ir.ui.view">
+    <field name="name">fnchain.event.list</field>
+    <field name="model">fnchain.event</field>
+    <field name="arch" type="xml">
+      <list create="false" edit="false">
+        <field name="received_at"/>
+        <field name="event_id"/>
+        <field name="type"/>
+      </list>
+    </field>
+  </record>
+
+  <record id="action_fnchain_event" model="ir.actions.act_window">
+    <field name="name">Webhook events</field>
+    <field name="res_model">fnchain.event</field>
+    <field name="view_mode">list</field>
+  </record>
+</odoo>

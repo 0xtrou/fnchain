@@ -1,6 +1,6 @@
 # `security.too_many_requests`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many requests from this address.**
 
@@ -27,7 +27,7 @@ Wait for `retry_after_s` seconds, then try again. Send a valid key: valid keys a
 {
   "error": {
     "code": "security.too_many_requests",
-    "docs": "https://snapfzz.com/docs/errors/security.too_many_requests",
+    "docs": "/docs/errors/security.too_many_requests",
     "fix": "Wait for `retry_after_s` seconds, then try again. Send a valid key: valid keys are never counted.",
     "message": "Too many requests from this address",
     "request_id": "req_0190…",

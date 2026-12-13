@@ -15,7 +15,8 @@ Same chains as Gumpbox/gumpbox-hq ([ADR-018](../../../governance/adrs/ADR-018-re
 ## Number
 Next number = highest existing + 1, counting `main` and every open PR:
 ```bash
-gh api repos/Gumpbox/gumpbox-api-platform/pulls --jq '.[].number'   # then check each PR's files
+repo=$(git remote get-url origin | sed -E 's#.*github.com[:/]##; s#\.git$##')
+gh api "repos/$repo/pulls?state=open" --jq '.[].number'   # then check each PR's files
 ```
 
 ## ADR: `governance/adrs/ADR-###-short-kebab-title.md`

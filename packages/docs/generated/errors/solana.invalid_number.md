@@ -1,6 +1,6 @@
 # `solana.invalid_number`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Number is not a plain decimal.**
 
@@ -27,7 +27,7 @@ Send the number as a plain decimal string. The `field` property names the field.
 {
   "error": {
     "code": "solana.invalid_number",
-    "docs": "https://snapfzz.com/docs/errors/solana.invalid_number",
+    "docs": "/docs/errors/solana.invalid_number",
     "fix": "Send the number as a plain decimal string. The `field` property names the field.",
     "message": "Number is not a plain decimal",
     "request_id": "req_0190…",

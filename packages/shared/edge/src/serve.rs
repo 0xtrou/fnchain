@@ -3,32 +3,32 @@
 //! ```ignore
 //! #[event(fetch)]
 //! async fn fetch(req: Request, env: Env, _: Context) -> worker::Result<Response> {
-//!     snapfzz_shared_edge::serve::serve(&snapfzz_evm_core::engine(), req, env).await
+//!     fnchain_shared_edge::serve::serve(&fnchain_evm_core::engine(), req, env).await
 //! }
 //! ```
 //!
 //! The gateway has already checked the key, resolved the version and taken the
-//! lease; it calls `POST /internal/call` with `X-Snapfzz-Api-Id` and
-//! `X-Snapfzz-Api-Version` (the major). The Worker answers with the output and
+//! lease; it calls `POST /internal/call` with `X-Fnchain-Api-Id` and
+//! `X-Fnchain-Api-Version` (the major). The Worker answers with the output and
 //! `X-Api-Version: <id>@<semver>`.
 
 use crate::host;
 use crate::rpc::Resolver;
 use crate::{internal, log, now_ms, request_id};
+use fnchain_shared_core::catalog::parse_major;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_engine::{Ctx, Engine, Rpc, Tools};
 use futures::future::LocalBoxFuture;
 use serde_json::{Value, json};
-use snapfzz_shared_core::catalog::parse_major;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_engine::{Ctx, Engine, Rpc, Tools};
 use std::rc::Rc;
 use worker::{Env, Method, Request, Response};
 
 /// The Worker var that holds the origin of the VPS containers.
 pub const TOOLS_ORIGIN_VAR: &str = "EVM_CONTAINERS_ORIGIN";
-pub const API_ID: &str = "X-Snapfzz-Api-Id";
-pub const API_MAJOR: &str = "X-Snapfzz-Api-Version";
+pub const API_ID: &str = "X-Fnchain-Api-Id";
+pub const API_MAJOR: &str = "X-Fnchain-Api-Version";
 /// Set to `1` by the gateway when the account has the `white_label` perk.
-pub const WHITE_LABEL: &str = "X-Snapfzz-White-Label";
+pub const WHITE_LABEL: &str = "X-Fnchain-White-Label";
 
 /// Node access from a Worker. `RPC_<NETWORK>` holds the node URL, with the network upper-cased and `:` as
 /// `_` (`evm:1` is `RPC_EVM_1`); `bundler:evm:1` reads `BUNDLER_EVM_1` the same way. A network without a
@@ -44,7 +44,7 @@ impl EdgeRpc {
     }
 }
 
-pub use snapfzz_shared_core::networks::{port_var, rpc_var};
+pub use fnchain_shared_core::networks::{port_var, rpc_var};
 
 impl Rpc for EdgeRpc {
     fn call(
@@ -139,7 +139,7 @@ async fn route(
     match (req.method(), path.as_str()) {
         (Method::Get, "/health") => {
             let apis: Vec<String> = engine.apis().map(|a| a.tag()).collect();
-            let body = json!({ "ok": true, "domain": engine.domain, "version": snapfzz_shared_core::VERSION, "apis": apis });
+            let body = json!({ "ok": true, "domain": engine.domain, "version": fnchain_shared_core::VERSION, "apis": apis });
             crate::json(200, &body, rid).map_err(internal("response"))
         }
         (Method::Post, "/internal/call") => {

@@ -20,7 +20,7 @@ export const post: Post = {
   sources: [
     { title: "Solidity docs: layout of state variables in storage", url: "https://docs.soliditylang.org/en/latest/internals/layout_in_storage.html" },
     { title: "Ethereum JSON-RPC: eth_getStorageAt", url: "https://ethereum.org/developers/docs/apis/json-rpc/#eth_getstorageat" },
-    { title: "Snapfzz API reference: evm.storage.slot", url: "/docs/api/evm.storage.slot" },
+    { title: "Fnchain API reference: evm.storage.slot", url: "/docs/api/evm.storage.slot" },
   ],
   body: [
     h2("Why compute a storage slot?"),
@@ -39,7 +39,7 @@ export const post: Post = {
     p("A token with `mapping(address => uint256) balances` declared at slot 0 keeps the balance of an address at this slot:"),
     json(bal.input, "POST /v1/evm/storage/slot"),
     json(bal.output, "Response"),
-    p("Then you read it from a node. This call is yours, not Snapfzz's: the API only computes the slot."),
+    p("Then you read it from a node. This call is yours, not Fnchain's: the API only computes the slot."),
     code(`eth_getStorageAt(<token address>, "${String(bal.output.slot)}", "latest")`, { lang: "text" }),
     h2("What about nested mappings?"),
     p("An allowance table, `mapping(address => mapping(address => uint256))` at slot 1, takes two mapping steps. The response lists the slot after every step, which helps when you debug a layout:"),

@@ -38,6 +38,7 @@ function nav(): Group[] {
         { href: "/docs/http", label: "HTTP" },
         { href: "/docs/mcpfs", label: "mcpfs", badge: "Preview" },
         { href: "/docs/cli", label: "CLI" },
+        { href: "/docs/self-host", label: "Self-host" },
       ],
     },
     { group: "API reference", items: [{ href: "/docs/api", label: "All APIs" }, ...apiChains()] },
@@ -48,7 +49,7 @@ function nav(): Group[] {
         { href: "/openapi.json", label: "OpenAPI spec", external: true },
         { href: "/llms.txt", label: "llms.txt", external: true },
         { href: "/llms-full.txt", label: "llms-full.txt", external: true },
-        { href: STATUS_URL, label: "Status", external: true, newTab: true },
+        ...(STATUS_URL ? [{ href: STATUS_URL, label: "Status", external: true, newTab: true }] : []),
       ],
     },
   ];

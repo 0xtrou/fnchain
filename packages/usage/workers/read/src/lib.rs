@@ -1,13 +1,13 @@
-//! `snapfzz-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
+//! `fnchain-usage-read`: dashboard usage for the signed-in account (console-api.md §5).
 //! The session or CLI token is resolved by the auth Worker (`POST /internal/principal`);
 //! the account id always comes from that answer, never from the request.
 
 mod export;
 
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge::{self as edge, InternalCall};
+use fnchain_usage_core as usage;
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge::{self as edge, InternalCall};
-use snapfzz_usage_core as usage;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "usage";
@@ -27,7 +27,7 @@ async fn account_id(req: &Request, env: &Env) -> Result<String, ApiError> {
         },
     )
     .await?;
-    if let Some(e) = snapfzz_security_core::errors::forwarded(&reply.body) {
+    if let Some(e) = fnchain_security_core::errors::forwarded(&reply.body) {
         return Err(e);
     }
     let reply = reply.into_result()?;
@@ -201,7 +201,7 @@ async fn log_detail(req: &Request, env: &Env, request_id: &str) -> Result<Value,
 async fn fetch(req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
     // First: the edge guard (ADR-033).
     if let Some(res) =
-        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Usage).await
+        fnchain_security_edge::guard(&req, &env, &ctx, fnchain_security_edge::Surface::Usage).await
     {
         return Ok(res);
     }
@@ -239,7 +239,7 @@ async fn route(req: &Request, env: &Env, path: &str, rid: &str) -> Result<Respon
             out(log_detail(req, env, &p["/v1/logs/".len()..]).await?)
         }
         (Method::Get, "/health") => {
-            out(json!({ "ok": true, "version": snapfzz_shared_core::VERSION }))
+            out(json!({ "ok": true, "version": fnchain_shared_core::VERSION }))
         }
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }

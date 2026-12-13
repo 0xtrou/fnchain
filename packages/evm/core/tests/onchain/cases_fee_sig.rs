@@ -2,8 +2,8 @@
 
 use crate::{Lab, WALLET, call_data};
 use alloy_primitives::{U256, eip191_hash_message};
+use fnchain_evm_core::{abi, util};
 use serde_json::{Value, json};
-use snapfzz_evm_core::{abi, util};
 
 const MAGIC: &str = "0x1626ba7e00000000000000000000000000000000000000000000000000000000";
 const WALLET_SRC: &str = "Wallet1271.sol (packages/evm/testdata/contracts) on a local anvil chain, owner = anvil dev account 0; signatures made with the node's personal_sign. The recorded eth_call answers are the node's.";
@@ -35,7 +35,7 @@ pub fn run(lab: &Lab) {
 }
 
 fn sig_cases(lab: &Lab) {
-    let msg = "Sign in to Snapfzz";
+    let msg = "Sign in to Fnchain";
     let digest = util::hex0x(eip191_hash_message(msg.as_bytes()).as_slice());
     let owner_sig = sign(lab, msg, &lab.accounts[0]);
     let other_sig = sign(lab, msg, &lab.accounts[1]);

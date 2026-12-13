@@ -8,9 +8,9 @@ pub mod flow;
 pub mod num;
 pub mod opts;
 pub mod pnl;
-pub use snapfzz_shared_render::time;
+pub use fnchain_shared_render::time;
 
-use snapfzz_shared_engine::Engine;
+use fnchain_shared_engine::Engine;
 
 /// Every util API version this domain serves.
 pub fn engine() -> Engine {
@@ -26,7 +26,7 @@ pub fn engine() -> Engine {
 
 #[cfg(test)]
 mod tests {
-    use snapfzz_shared_engine::verify_vectors;
+    use fnchain_shared_engine::verify_vectors;
 
     #[test]
     fn engine_builds_and_vectors_hold() {
@@ -46,7 +46,7 @@ mod tests {
 
     #[test]
     fn engine_matches_the_catalog() {
-        let problems = super::engine().check_catalog(snapfzz_shared_core::catalog::Catalog::get());
+        let problems = super::engine().check_catalog(fnchain_shared_core::catalog::Catalog::get());
         assert!(problems.is_empty(), "{problems:?}");
     }
 }

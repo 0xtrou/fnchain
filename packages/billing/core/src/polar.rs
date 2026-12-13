@@ -200,7 +200,7 @@ pub fn time_ms(t: &str) -> Option<i64> {
     let t = t
         .strip_suffix("+00:00")
         .map_or_else(|| t.to_string(), |x| format!("{x}Z"));
-    snapfzz_shared_core::time::parse_rfc3339(&t)
+    fnchain_shared_core::time::parse_rfc3339(&t)
 }
 
 fn pending_update(data: &Value) -> Option<PendingUpdate> {

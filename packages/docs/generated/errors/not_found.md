@@ -1,6 +1,6 @@
 # `not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Resource not found.**
 
@@ -27,7 +27,7 @@ Check the id.
 {
   "error": {
     "code": "not_found",
-    "docs": "https://snapfzz.com/docs/errors/not_found",
+    "docs": "/docs/errors/not_found",
     "fix": "Check the id.",
     "message": "Resource not found",
     "request_id": "req_0190…",

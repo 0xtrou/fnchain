@@ -10,7 +10,7 @@ export function ShellSkeleton({ groups, children }: { groups: NavGroup[]; childr
         <div className="app-side-top">
           <span className="logo" style={{ padding: "4px 10px 12px" }}>
             <span className="mark" />
-            Snapfzz
+            Fnchain
           </span>
           <span style={{ flex: 1 }} className="m-only" />
           <span className="theme-toggle"><Skeleton w={14} h={14} r={4} /></span>

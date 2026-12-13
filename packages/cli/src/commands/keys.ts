@@ -14,7 +14,7 @@ function secretBlock(app: App, key: Key, secret: string): string {
     "",
     `  ${c.bold(secret)}`,
     "",
-    c.warn("  Shown once. Store it in your secret manager now; Snapfzz keeps only a hash."),
+    c.warn("  Shown once. Store it in your secret manager now; Fnchain keeps only a hash."),
   ].join("\n");
 }
 
@@ -37,7 +37,7 @@ export const create = command<App>("keys.create", "1.0.0")
   .arg("name", "A name you will recognise, like 'prod bot'.")
   .flag("mode", "string", "live spends credits; test answers from test credits.", { values: ["live", "test"], default: "test" })
   .needsApproval()
-  .example("snapfzz keys create 'prod bot' --mode live")
+  .example("fnchain keys create 'prod bot' --mode live")
   .handle(async (p, app) => {
     const payload = { name: (p.args.name as string).trim(), mode: p.flags.mode as string };
     const r = await withApproval(app, p, "keys.create", payload, (headers) => app.api.send<{ key: Key; secret: string }>("auth", "/v1/keys", "POST", payload, headers));
@@ -46,7 +46,7 @@ export const create = command<App>("keys.create", "1.0.0")
 
 export const roll = command<App>("keys.roll", "1.0.0")
   .summary("Replace a key's secret. The old secret stops working at once. Needs approval.")
-  .arg("id", "Key id from snapfzz keys list.")
+  .arg("id", "Key id from fnchain keys list.")
   .needsApproval()
   .handle(async (p, app) => {
     const id = p.args.id as string;
@@ -56,7 +56,7 @@ export const roll = command<App>("keys.roll", "1.0.0")
 
 export const revoke = command<App>("keys.revoke", "1.0.0")
   .summary("Revoke a key. Calls with it stop working at once. Needs approval.")
-  .arg("id", "Key id from snapfzz keys list.")
+  .arg("id", "Key id from fnchain keys list.")
   .needsApproval()
   .handle(async (p, app) => {
     const id = p.args.id as string;

@@ -1,6 +1,6 @@
 # `agents.invalid_cursor`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Pagination cursor is not valid.**
 
@@ -27,7 +27,7 @@ Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to s
 {
   "error": {
     "code": "agents.invalid_cursor",
-    "docs": "https://snapfzz.com/docs/errors/agents.invalid_cursor",
+    "docs": "/docs/errors/agents.invalid_cursor",
     "fix": "Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to start again.",
     "message": "Pagination cursor is not valid",
     "request_id": "req_0190…",

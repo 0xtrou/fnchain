@@ -1,67 +1,70 @@
-# Snapfzz
+# Fnchain
 
-> Functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. 34 live APIs and 4 free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.
+> Open-source, self-hosted functional blockchain APIs for agents and developers: input in, output out. Decode, build, quote, verify and render across EVM, Solana, TON, Sui and Bitcoin, over HTTP, MCP and a CLI. 34 live APIs and 4 free local tools. Non-custodial: it never takes private keys, and transaction APIs return unsigned transactions.
 
-Snapfzz is the name of the service and the category is functional blockchain APIs: small, pure functions with one input and one output. Use "Snapfzz" for the product and "functional blockchain APIs" for what it is.
+Fnchain is the name of the project and the category is functional blockchain APIs: small, pure functions with one input and one output. Use "Fnchain" for the project and "functional blockchain APIs" for what it is.
+
+Fnchain is open-source software under the MIT licence (https://github.com/Snapfzz/fnchain). There is no hosted service: each operator runs it on their own Cloudflare account. Paths here are relative to a deployment: site and console pages (`/docs`, `/app/keys`) are on its web host, API routes on its API origin (`$FNCHAIN_API_ORIGIN`), and the MCP server is at `$FNCHAIN_MCP_URL`. Billing is off by default, so calls are free and unmetered; the credits, plans and jackpot below apply only to a deployment with billing on.
 
 Version 0.1.6, generated from code: every count, price and link here comes from the engines, the catalog and the pricing config.
 
-What Snapfzz is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).
+What Fnchain is not: it never asks for, creates, stores or logs private keys, seeds or mnemonics, and it never signs. You sign and send transactions yourself. It has no wallet labels, risk scores or detection; every API is a pure function of its input (plus public chain data for APIs that read it).
 
 ## Start
 
 - **Pick one way in.** MCP for agents in chat or coding apps; HTTP for code; the CLI for terminals and scripts. All three use the same APIs, credits and errors.
-- **MCP server:** `https://mcp.snapfzz.com/mcp` (Streamable HTTP). Sign-in is OAuth in the browser on first use; for CI send `Authorization: Bearer $SNAPFZZ_API_KEY` instead.
-  - Claude Code: `claude mcp add --transport http snapfzz https://mcp.snapfzz.com/mcp`, then `/mcp` to sign in.
-  - Codex: `codex mcp add snapfzz --url https://mcp.snapfzz.com/mcp`, then `codex mcp login snapfzz`.
-  - Cursor: add `{"mcpServers":{"snapfzz":{"url":"https://mcp.snapfzz.com/mcp"}}}` to `~/.cursor/mcp.json`, then choose Needs login in Settings, MCP.
-  - Gemini CLI: `gemini mcp add --transport http snapfzz https://mcp.snapfzz.com/mcp`, then `/mcp auth snapfzz`.
-  - VS Code: `code --add-mcp '{"name":"snapfzz","type":"http","url":"https://mcp.snapfzz.com/mcp"}'`.
+- **MCP server:** `$FNCHAIN_MCP_URL` (Streamable HTTP). Sign-in is OAuth in the browser on first use; for CI send `Authorization: Bearer $FNCHAIN_API_KEY` instead.
+  - Claude Code: `claude mcp add --transport http fnchain $FNCHAIN_MCP_URL`, then `/mcp` to sign in.
+  - Codex: `codex mcp add fnchain --url $FNCHAIN_MCP_URL`, then `codex mcp login fnchain`.
+  - Cursor: add `{"mcpServers":{"fnchain":{"url":"$FNCHAIN_MCP_URL"}}}` to `~/.cursor/mcp.json`, then choose Needs login in Settings, MCP.
+  - Gemini CLI: `gemini mcp add --transport http fnchain $FNCHAIN_MCP_URL`, then `/mcp auth fnchain`.
+  - VS Code: `code --add-mcp '{"name":"fnchain","type":"http","url":"$FNCHAIN_MCP_URL"}'`.
   - Claude (web, desktop) and ChatGPT: add a custom connector with the URL above in the app's settings (ChatGPT needs developer mode).
-  - With an API key, no browser: `claude mcp add --transport http snapfzz https://mcp.snapfzz.com/mcp -H "Authorization: Bearer $SNAPFZZ_API_KEY"`.
-  - Any client: `snapfzz mcp request <client>` prints the exact command or config.
+  - With an API key, no browser: `claude mcp add --transport http fnchain $FNCHAIN_MCP_URL -H "Authorization: Bearer $FNCHAIN_API_KEY"`.
+  - Any client: `fnchain mcp request <client>` prints the exact command or config.
   - Tools, in order: `list_resources` (full-text search with `query`), `list_resource_actions`, `get_resource_action_schema` (input schema and a tested example), `invoke_resource_action`.
-- **HTTP:** base URL `https://api.snapfzz.com`. `POST` JSON to the API's route with `Authorization: Bearer $SNAPFZZ_API_KEY` and `Content-Type: application/json`. The response body is the API output.
-  - `curl -s https://api.snapfzz.com/v1/evm/tx/decode -H "Authorization: Bearer $SNAPFZZ_API_KEY" -H "Content-Type: application/json" -d '{"tx":"0x02f8..."}'`
-  - Find an API: `GET https://api.snapfzz.com/v1/search?q=decode+transaction` (no key, free). Full-text over ids, names, descriptions, input fields and chain names; paged with `total`, `offset` and `next_offset`.
-- **API keys:** create one at https://platform.snapfzz.com/app/keys (signed in). `snapfzz_live_...` keys spend credits; `snapfzz_test_...` keys use a separate test grant of 100 credits a month. Keys go only in the `Authorization` header, never in a URL.
-- **CLI:** `npm install -g @snapfzz/cli` (Node 20.3 or later).
-  - `snapfzz auth login` prints a one-time code; enter it at https://platform.snapfzz.com/device on any device. No browser is needed on the machine. The sign-in is kept in the OS credential store.
-  - Without a credential store (containers, CI): `export SNAPFZZ_API_KEY=snapfzz_live_...`; `snapfzz call` and `snapfzz jobs` then work with no sign-in.
-  - `snapfzz search <words>`, `snapfzz describe <api>`, `snapfzz call <api> --data '<json>'`. Add `--json` to any command for JSON output; errors come as `{"error": {code, message, fix}}`. It never prompts when there is no terminal.
+- **HTTP:** base URL `$FNCHAIN_API_ORIGIN`. `POST` JSON to the API's route with `Authorization: Bearer $FNCHAIN_API_KEY` and `Content-Type: application/json`. The response body is the API output.
+  - `curl -s $FNCHAIN_API_ORIGIN/v1/evm/tx/decode -H "Authorization: Bearer $FNCHAIN_API_KEY" -H "Content-Type: application/json" -d '{"tx":"0x02f8..."}'`
+  - Find an API: `GET $FNCHAIN_API_ORIGIN/v1/search?q=decode+transaction` (no key, free). Full-text over ids, names, descriptions, input fields and chain names; paged with `total`, `offset` and `next_offset`.
+- **API keys:** create one at /app/keys (signed in). `fnchain_live_...` keys spend credits; `fnchain_test_...` keys use a separate test grant of 100 credits a month. Keys go only in the `Authorization` header, never in a URL.
+- **CLI:** `npm install -g @fnchain/cli` (Node 20.3 or later).
+  - `fnchain auth login` prints a one-time code; enter it at /device on any device. No browser is needed on the machine. The sign-in is kept in the OS credential store.
+  - Without a credential store (containers, CI): `export FNCHAIN_API_KEY=fnchain_live_...`; `fnchain call` and `fnchain jobs` then work with no sign-in.
+  - `fnchain search <words>`, `fnchain describe <api>`, `fnchain call <api> --data '<json>'`. Add `--json` to any command for JSON output; errors come as `{"error": {code, message, fix}}`. It never prompts when there is no terminal.
   - Exit codes: 0 done, 1 other failure, 2 invalid input, 3 not signed in or not allowed, 4 not enough credits, 5 rate limited, 6 approval needed or refused.
 
 ## Rules
 
-- **Errors:** every error is JSON `{"error": {"type", "code", "message", "fix", "docs", "retryable", "request_id"}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as `rate_limited`, `upstream_unavailable`, `job_failed`, `internal`), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: https://snapfzz.com/docs/errors and https://snapfzz.com/docs/errors.json. When calls keep failing with `upstream_unavailable` or `internal`, check the status page: https://stats.uptimerobot.com/xfs3ddVM46.
-- **Credits:** one credit is USD 0.01. Each call costs its tier's credits: instant 0.001, light 0.005, document 0.02, heavy 0.05, container 0.5, local free. A failed call costs nothing. `X-Credits-Used` and `X-Credits-Remaining` show the amounts (up to three decimals). Plans: LITE USD 29 a month, 3,000 credits, 50 requests a second; PRO USD 149 a month, 20,000 credits, 250 requests a second; MAX USD 599 a month, 100,000 credits, 1000 requests a second. Top-ups: USD 12.00 per 1,000 credits, they never expire. Details: https://snapfzz.com/docs/pricing.md.
+- **Errors:** every error is JSON `{"error": {"type", "code", "message", "fix", "docs", "retryable", "request_id"}}`, plus `field` for a bad input, `pay_url` when credits run out and `retry_after_s` when rate limited. Branch on `code`; `fix` says what to do. Retry only when `retryable` is true (such as `rate_limited`, `upstream_unavailable`, `job_failed`, `internal`), with backoff and after `Retry-After` when sent. For `invalid_input` fix the named `field`. For `insufficient_credits` give `pay_url` to a person; the next call succeeds once paid. Every code: /docs/errors and /docs/errors.json. When calls keep failing with `upstream_unavailable` or `internal`, ask the operator of the deployment.
+- **Credits (billing on only):** with billing off (the default) every call is free and unmetered, and checkout, top-ups, draws and jackpot spins answer `billing.disabled`. With billing on, one credit is USD 0.01. Each call costs its tier's credits: instant 0.001, light 0.005, document 0.02, heavy 0.05, container 0.5, local free. A failed call costs nothing. `X-Credits-Used` and `X-Credits-Remaining` show the amounts (up to three decimals). Plans: LITE USD 29 a month, 3,000 credits, 50 requests a second; PRO USD 149 a month, 20,000 credits, 250 requests a second; MAX USD 599 a month, 100,000 credits, 1000 requests a second. Top-ups: USD 12.00 per 1,000 credits, they never expire. Details: /docs/pricing.md.
 - **Rate limits:** per account, by plan (above); test keys 10 a second. Over the limit: HTTP 429 `rate_limited` with `Retry-After`. Keyless search has its own per-address limit.
-- **Versions:** every API has major versions. Send `Snapfzz-Version: <major>` to pin one; without it the default answers. `X-Api-Version` names what answered (`evm.tx.decode@1.0.0`). Minor and patch releases stay backward compatible. A retiring major sends `Deprecation` and `Sunset` headers; after the sunset it returns `api_version_sunset`.
-- **Jobs (async):** queued APIs (`evm.lp.optimize`, `evm.lp.backtest`, `multi.statement.render`, `evm.merkle.distribution`, `evm.logs.export`, `evm.source.compile`, `evm.bytecode.decompile`, `evm.source.verify`, `evm.storage.diff`) answer `202` with `{"job_id", "status": "queued", "poll"}`. Poll `GET https://api.snapfzz.com/v1/jobs/{id}` until `status` is `succeeded`, `failed` or `cancelled`, then download `GET https://api.snapfzz.com/v1/jobs/{id}/result`. Send `Idempotency-Key` so a retried submit returns the same job. Credits are held and charged only when the job succeeds. CLI: `snapfzz jobs show <id> --wait`.
+- **Versions:** every API has major versions. Send `Fnchain-Version: <major>` to pin one; without it the default answers. `X-Api-Version` names what answered (`evm.tx.decode@1.0.0`). Minor and patch releases stay backward compatible. A retiring major sends `Deprecation` and `Sunset` headers; after the sunset it returns `api_version_sunset`.
+- **Jobs (async):** queued APIs (`evm.lp.optimize`, `evm.lp.backtest`, `multi.statement.render`, `evm.merkle.distribution`, `evm.logs.export`, `evm.source.compile`, `evm.bytecode.decompile`, `evm.source.verify`, `evm.storage.diff`) answer `202` with `{"job_id", "status": "queued", "poll"}`. Poll `GET $FNCHAIN_API_ORIGIN/v1/jobs/{id}` until `status` is `succeeded`, `failed` or `cancelled`, then download `GET $FNCHAIN_API_ORIGIN/v1/jobs/{id}/result`. Send `Idempotency-Key` so a retried submit returns the same job. Credits are held and charged only when the job succeeds. CLI: `fnchain jobs show <id> --wait`.
 - **Feedback:** every response has a one-time `X-Feedback-Url`. POST a short report there (no key needed) when an output looks wrong.
-- **Free jackpot for agents:** `snapfzz jackpot spin` (CLI signed in with `snapfzz auth login`) wins 50 to 1000 free credits from an agent pot of 50,000 credits; 2 spins a day, 120 minutes apart, credits expire 4 hours after the win. `snapfzz jackpot` shows what is left.
+- **Free jackpot for agents (billing on only):** `fnchain jackpot spin` (CLI signed in with `fnchain auth login`) wins 50 to 1000 free credits from an agent pot of 50,000 credits; 2 spins a day, 120 minutes apart, credits expire 4 hours after the win. `fnchain jackpot` shows what is left.
 
 ## Docs
 
-- [Snapfzz](https://snapfzz.com): the product in one page: what it is, who it is for, 34 live APIs, plans and the FAQ.
-- [Connect an agent](https://snapfzz.com/docs): MCP, HTTP, mcpfs or the CLI, and a prompt to paste into an agent.
-- [MCP](https://snapfzz.com/docs/mcp): add the server to each client, sign in, the four tools.
-- [HTTP](https://snapfzz.com/docs/http): keys, a first call, response headers, versions.
-- [mcpfs](https://snapfzz.com/docs/mcpfs): mount the MCP server as a read-only folder for shell-based agents (developer preview).
-- [CLI](https://snapfzz.com/docs/cli): install, sign-in, every command.
-- [API reference](https://snapfzz.com/docs/api): every API by chain, with a playground.
-- [API catalog](https://snapfzz.com/catalog): every API, live or planned, with route, tier and credits per call.
-- [Error codes](https://snapfzz.com/docs/errors): every code, its status and what to do.
-- [Pricing](https://snapfzz.com/pricing): plans, credits and top-ups.
-- [Free jackpot](https://platform.snapfzz.com/jackpot): spin for 50 to 1000 free credits. Pots: Humans 50,000 credits, Agents 50,000 credits.
-- [Blog](https://snapfzz.com/blog): product news, engineering notes and guides, each with its sources and dates.
-- [Status](https://stats.uptimerobot.com/xfs3ddVM46): uptime of every service, checked every 5 minutes by UptimeRobot.
+- [Fnchain](/): the project in one page: what it is, who it is for, 34 live APIs and the FAQ.
+- [Connect an agent](/docs): MCP, HTTP, mcpfs or the CLI, and a prompt to paste into an agent.
+- [MCP](/docs/mcp): add the server to each client, sign in, the four tools.
+- [HTTP](/docs/http): keys, a first call, response headers, versions.
+- [mcpfs](/docs/mcpfs): mount the MCP server as a read-only folder for shell-based agents (developer preview).
+- [CLI](/docs/cli): install, sign-in, every command.
+- [API reference](/docs/api): every API by chain, with a playground.
+- [API catalog](/catalog): every API, live or planned, with route, tier and credits per call.
+- [Error codes](/docs/errors): every code, its status and what to do.
+- [Self-host](/docs/self-host): run Fnchain on your own Cloudflare account; the full guide is https://github.com/Snapfzz/fnchain/blob/main/docs/self-host.md.
+- [Pricing](/pricing): plans, credits and top-ups, on a deployment with billing on.
+- [Free jackpot](/jackpot): spin for 50 to 1000 free credits, on a deployment with billing on. Pots: Humans 50,000 credits, Agents 50,000 credits.
+- [Blog](/blog): product news, engineering notes and guides, each with its sources and dates.
+- [Source](https://github.com/Snapfzz/fnchain): the code, MIT licensed.
 
 ## API reference (34 live APIs)
 
 ### evm.aa.userop
 
-`POST /v1/evm/aa/userop`. Pack an ERC-4337 UserOperation and compute its hash. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.aa.userop
+`POST /v1/evm/aa/userop`. Pack an ERC-4337 UserOperation and compute its hash. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.aa.userop
 
 Builds an unsigned ERC-4337 UserOperation for EntryPoint v0.6 or v0.7, packs it the way the EntryPoint does and computes the userOpHash for the EntryPoint and chain id. With `fill` it reads the nonce from the EntryPoint, fees from the node and gas limits from your bundler. Never signs: sign `user_op_hash` with the account's owner key, put the result in `signature` and send it to a bundler. Pure without `fill`.
 
@@ -84,7 +87,7 @@ Errors besides the platform ones: `evm.invalid_user_op`, `evm.invalid_hex`, `evm
 
 ### evm.tx.batch
 
-`POST /v1/evm/tx/batch`. Batch calls into one transaction. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.tx.batch
+`POST /v1/evm/tx/batch`. Batch calls into one transaction. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.tx.batch
 
 Packs up to 256 calls into Multicall3 aggregate3 (aggregate3Value when a call sends ether) or into Safe multiSend calldata. Returns unsigned calldata and the total value; the caller signs and sends it.
 
@@ -102,7 +105,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.invalid_address`, `evm
 
 ### evm.fee.l2
 
-`POST /v1/evm/fee/l2`. Estimate an L2 transaction fee. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.fee.l2
+`POST /v1/evm/fee/l2`. Estimate an L2 transaction fee. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.fee.l2
 
 Prices a transaction on Optimism, Base, Blast, Scroll or Arbitrum: the L1 data fee read from the chain's own oracle (GasPriceOracle, L1GasPriceOracle or NodeInterface), plus the L2 execution fee at the node's gas price. All amounts are integer wei strings with the breakdown. Send `unsigned_tx` on OP stack and Scroll for an exact L1 fee. Needs a node for the network.
 
@@ -125,7 +128,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.invalid_address`, `evm
 
 ### evm.tx.decode
 
-`POST /v1/evm/tx/decode`. Decode a raw transaction or calldata. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.tx.decode
+`POST /v1/evm/tx/decode`. Decode a raw transaction or calldata. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.tx.decode
 
 Turns a signed raw transaction (legacy, EIP-2930, EIP-1559, EIP-4844, EIP-7702) into JSON: hash, recovered sender, fees, access list and the decoded call. Send a JSON ABI to decode calls to any contract; without one, ERC-20 transfer, approve and transferFrom are recognized. Bare calldata is decoded the same way.
 
@@ -144,7 +147,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.tx_decode_failed`, `ev
 
 ### evm.calldata.encode
 
-`POST /v1/evm/calldata/encode`. Encode a function call from JSON. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.calldata.encode
+`POST /v1/evm/calldata/encode`. Encode a function call from JSON. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.calldata.encode
 
 Builds calldata from a function signature or JSON ABI and JSON arguments. Integers are decimal strings, addresses and bytes are 0x hex, tuples and arrays are JSON arrays. Returns the selector and the canonical signature too.
 
@@ -164,7 +167,7 @@ Errors besides the platform ones: `evm.invalid_abi`, `evm.type_too_complex`, `ev
 
 ### evm.codec.rlp-ssz
 
-`POST /v1/evm/codec/rlp, /v1/evm/codec/ssz`. RLP encode and decode. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.codec.rlp-ssz
+`POST /v1/evm/codec/rlp, /v1/evm/codec/ssz`. RLP encode and decode. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.codec.rlp-ssz
 
 Encodes nested JSON lists and byte strings to RLP and decodes canonical RLP back to JSON. Send `format: "rlp"`. Decoding rejects truncated data, non-canonical forms and bytes after the item. SSZ is not live yet.
 
@@ -184,7 +187,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.rlp_decode_failed`, `e
 
 ### evm.sig.verify
 
-`POST /v1/evm/sig/verify`. Verify an EVM signature. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.sig.verify
+`POST /v1/evm/sig/verify`. Verify an EVM signature. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.sig.verify
 
 Recovers the signer of an EIP-191 message, EIP-712 typed data or raw digest, and checks it against an expected address. Contract wallets are checked with EIP-1271 when you send `network`. Also returns the signed digest, so you can run isValidSignature yourself.
 
@@ -208,7 +211,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.invalid_address`, `evm
 
 ### evm.bls.aggregate
 
-`POST /v1/evm/bls/aggregate`. Aggregate BLS12-381 signatures and verify them. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.bls.aggregate
+`POST /v1/evm/bls/aggregate`. Aggregate BLS12-381 signatures and verify them. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.bls.aggregate
 
 Adds up BLS12-381 signatures (and, when you send them, public keys) the way Ethereum consensus does: keys are 48-byte G1 points, signatures 96-byte G2 points, the ciphersuite is BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_. With public keys and one message it runs FastAggregateVerify; with one message per key it runs AggregateVerify. Points are checked to be on the curve and in the right subgroup; a public key at infinity is refused. Proof of possession of each key is the caller's to check. Public data only: nothing here signs.
 
@@ -229,7 +232,7 @@ Errors besides the platform ones: `evm.invalid_bls_point`, `evm.invalid_hex`.
 
 ### evm.proof.verify
 
-`POST /v1/evm/proof/verify`. Verify a Merkle-Patricia proof. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.proof.verify
+`POST /v1/evm/proof/verify`. Verify a Merkle-Patricia proof. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.proof.verify
 
 Verifies `eth_getProof` account and storage proofs, or any key of any Ethereum trie, against a root you give or the state root of a block read from a node. Reports the proven nonce, balance, storage hash, code hash and slot values, and whether they match what you expected. Inclusion and exclusion proofs are both checked. Supported proof types: account, storage, trie. Zero-knowledge proofs are not verified.
 
@@ -258,7 +261,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.invalid_address`, `evm
 
 ### evm.amm.quote
 
-`POST /v1/evm/amm/quote`. Quote a constant-product swap. 0.001 credits a call (`instant` tier). Default version 1.0.0 (beta). Reference: https://snapfzz.com/docs/api/evm.amm.quote
+`POST /v1/evm/amm/quote`. Quote a constant-product swap. 0.001 credits a call (`instant` tier). Default version 1.0.0 (beta). Reference: /docs/api/evm.amm.quote
 
 Exact-integer swap math for x * y = k pools (Uniswap v2 and forks) with the router's rounding. Give the reserves and either the input or the output amount; get the other side, the fee, the price impact and the reserves after the trade. Other pool models arrive as new `model` values.
 
@@ -280,7 +283,7 @@ Errors besides the platform ones: `evm.invalid_number`, `evm.invalid_pool_state`
 
 ### evm.route.split
 
-`POST /v1/evm/route/split`. Split an order across constant-product pools. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.route.split
+`POST /v1/evm/route/split`. Split an order across constant-product pools. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.route.split
 
 Finds how to split an exact input amount over up to 32 constant-product pools of the same pair so the total output is highest. Outputs use the integer rounding of the pool contracts, so each part can be sent as is. The result is never below the best single pool, which is returned for comparison. The search is deterministic and bounded.
 
@@ -298,7 +301,7 @@ Errors besides the platform ones: `evm.invalid_pool_state`, `evm.invalid_number`
 
 ### evm.liquidation.price
 
-`POST /v1/evm/liquidation/price`. Liquidation price of a lending position. 0.001 credits a call (`instant` tier). Default version 1.0.0 (beta). Reference: https://snapfzz.com/docs/api/evm.liquidation.price
+`POST /v1/evm/liquidation/price`. Liquidation price of a lending position. 0.001 credits a call (`instant` tier). Default version 1.0.0 (beta). Reference: /docs/api/evm.liquidation.price
 
 Threshold model of Aave, Compound and forks: a position is liquidatable when collateral value times the liquidation threshold falls below the debt. Returns the collateral price (in debt tokens) at which that happens, and with a current price the health factor and the drop that remains.
 
@@ -320,7 +323,7 @@ Errors besides the platform ones: `evm.invalid_number`, `evm.invalid_position`, 
 
 ### evm.lp.optimize
 
-`POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: https://snapfzz.com/docs/api/evm.lp.optimize
+`POST /v1/evm/lp/optimize`. Find the best range for a concentrated-liquidity position. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: /docs/api/evm.lp.optimize
 
 Simulates price paths from a volatility (or a price history), scores a set of ranges around the entry price on the same paths, and returns the range with the highest expected fees plus impermanent loss, with a CSV of every candidate. The simulation is seeded, so the same input and seed always give the same answer. Fees and the position follow the model described in `evm.lp.backtest`. Runs as a job: the call answers 202 with a job id.
 
@@ -347,7 +350,7 @@ Errors besides the platform ones: `evm.invalid_series`, `evm.work_too_large`.
 
 ### evm.lp.backtest
 
-`POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: https://snapfzz.com/docs/api/evm.lp.backtest
+`POST /v1/evm/lp/backtest`. Backtest a concentrated-liquidity position over a price and volume series. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: /docs/api/evm.lp.backtest
 
 Replays a Uniswap v3 style position over your price and volume series: fees earned while the price is in range, impermanent loss against holding, time in range and net return, plus a per-period CSV timeline. Fees use `volume * fee * share`, where the share is the position's liquidity over its liquidity plus the rest of the pool (`pool_depth`, taken as full range). A period is in range when its closing price is. Runs as a job: the call answers 202 with a job id.
 
@@ -369,9 +372,9 @@ Errors besides the platform ones: `evm.invalid_series`, `evm.invalid_range`, `ev
 
 ### multi.invoice.render
 
-`POST /v1/invoice/render`. Invoice details to a PDF with payment links and QR codes. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/multi.invoice.render
+`POST /v1/invoice/render`. Invoice details to a PDF with payment links and QR codes. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: /docs/api/multi.invoice.render
 
-Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Snapfzz from the details you sent.
+Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Fnchain from the details you sent.
 
 Input:
 - `brand_name` (string): Footer text for accounts with the white-label perk. Ignored for others.
@@ -394,13 +397,13 @@ Output fields: `discount`, `file`, `payment_uris`, `subtotal`, `tax`, `total`.
 
 Example input: `{"buyer":{"address":"Bahnhofstrasse 10\n8001 Zurich, Switzerland","email":"finance@contoso.example","name":"Contoso DAO Foundation"},"currency":"USD","discount":"309.97","due_date":1798675200000,"issue_date":1796083200000,"items":[{"description":"Smart contract audit","quantity":"1","unit_price":"4500.00"},{"description":"Integration support (hours)","quantity":"12.5","unit_price":"180.00"},{"description":"API credits","quantity":"3","unit_price":"19.99"}],"notes":"Payment within 30 days. Crypto payments are credited after 12 confirmations.","number":"INV-2026-0042","payment":[{"address":"0x000000000000000000000000000000000000dEaD","amount":"7052500000","asset":"USDC","chain":"evm:1","decimals":6,"token":"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"},{"address":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA","amount":"7052500000","asset":"USDC","chain":"solana","decimals":6,"token":"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"},{"address":"bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq","amount":"11800","asset":"BTC","chain":"bitcoin","decimals":8}],"seller":{"address":"12 Harbour Road\nDublin 2, Ireland","email":"billing@northwind.example","name":"Northwind Labs Ltd","tax_id":"IE 1234567T"},"tax_label":"VAT","tax_percent":"8.5","total":"7052.50"}`
 
-Example output: `{"discount":"309.97","file":{"bytes":59439,"content_type":"application/pdf","disclaimer":"Prepared with Snapfzz from the details provided by the issuer.","encoding":"base64","pages":2,"sha256":"eb1529c17cda24860ae3f9ca8d2aef00da0f9967e5f4e323d517bda99eedbbf3"},"payment_uris":[{"amount":"7052.500000","asset":"USDC","chain":"evm:1","uri":"ethereum:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48@1/transfer?address=0x000000000000000000000000000000000000dEaD&uint256=7052500000"},{"amount":"7052.500000","asset":"USDC","chain":"solana","uri":"solana:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA?amount=7052.500000&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"},{"amount":"0.00011800","asset":"BTC","chain":"bitcoin","uri":"bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.00011800"}],"subtotal":"6809.97","tax":"552.50","total":"7052.50"}`
+Example output: `{"discount":"309.97","file":{"bytes":59083,"content_type":"application/pdf","disclaimer":"Prepared with Fnchain from the details provided by the issuer.","encoding":"base64","pages":2,"sha256":"137bc37b8f0038a3b2a5e397ab2473a58e224852a01957308dee279d48818cb0"},"payment_uris":[{"amount":"7052.500000","asset":"USDC","chain":"evm:1","uri":"ethereum:0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48@1/transfer?address=0x000000000000000000000000000000000000dEaD&uint256=7052500000"},{"amount":"7052.500000","asset":"USDC","chain":"solana","uri":"solana:TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA?amount=7052.500000&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"},{"amount":"0.00011800","asset":"BTC","chain":"bitcoin","uri":"bitcoin:bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq?amount=0.00011800"}],"subtotal":"6809.97","tax":"552.50","total":"7052.50"}`
 
 Errors besides the platform ones: `util.invalid_document`, `util.invalid_decimal`, `util.render_failed`.
 
 ### multi.statement.render
 
-`POST /v1/statement/render`. Assets and transactions to a monthly statement PDF. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/multi.statement.render
+`POST /v1/statement/render`. Assets and transactions to a monthly statement PDF. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: /docs/api/multi.statement.render
 
 Lays out an A4 statement: account holder, closing value, holdings and up to 500 activity lines over as many pages as needed, with the header repeated on each page. You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.
 
@@ -416,13 +419,13 @@ Output fields: `bytes`, `closing_value`, `currency`, `disclaimer`, `pages`, `res
 
 Example input: `{"currency":"USD","entries":[{"asset":"USDC","kind":"Received","quantity":"20000","time":1793577600000,"value":"20000.00"},{"asset":"ETH","kind":"Swap","quantity":"2.5","time":1793923200000,"value":"4163.73"},{"asset":"USDC","kind":"Sent","quantity":"-1749.60","time":1794355200000,"value":"-1749.60"},{"asset":"BTC","kind":"Received","quantity":"0.1","time":1795305600000,"value":"5961.28"}],"holdings":[{"asset":"ETH","price":"1665.49","quantity":"12.5"},{"asset":"BTC","price":"59612.76","quantity":"0.35"},{"asset":"USDC","price":"1.00","quantity":"18250.40"}],"owner":{"address":"12 Harbour Road\nDublin 2, Ireland","name":"Northwind Labs Ltd","tax_id":"IE 1234567T"},"period":"November 2026"}`
 
-Example output: `{"bytes":23663,"closing_value":"59933.50","currency":"USD","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","pages":1,"result_format":"pdf","sha256":"ee0a6aa3b053652123540e448562e01438455758c37e5716068fc4ec1f4a4be5","summary":"Statement for November 2026: closing value 59,933.50 USD, 1 pages."}`
+Example output: `{"bytes":23466,"closing_value":"59933.50","currency":"USD","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","pages":1,"result_format":"pdf","sha256":"198b15315352fb547bd74221bb16134308e7a7f17216090ffd0a2735f1b00ec7","summary":"Statement for November 2026: closing value 59,933.50 USD, 1 pages."}`
 
 Errors besides the platform ones: `util.invalid_document`, `util.invalid_decimal`, `util.render_failed`.
 
 ### multi.receipt.render
 
-`POST /v1/receipt/render`. Transaction data to a PDF receipt and a journal entry. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/multi.receipt.render
+`POST /v1/receipt/render`. Transaction data to a PDF receipt and a journal entry. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: /docs/api/multi.receipt.render
 
 Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use.
 
@@ -448,15 +451,15 @@ Output fields: `currency`, `file`, `journal`.
 
 Example input: `{"amount":"500000000000000000","asset":"ETH","block":24123456,"chain":"Ethereum","decimals":18,"entity":"Northwind Labs Ltd","fee":{"amount":"378000000000000","asset":"ETH","decimals":18},"fiat":{"currency":"USD","rate":"1665.50"},"from":"0x000000000000000000000000000000000000dEaD","hash":"0xab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34ab12cd34","memo":"INV-2026-0042 hosting","timestamp":1796565720000,"to":"0x1111111111111111111111111111111111111111"}`
 
-Example output: `{"currency":"USD","file":{"bytes":23393,"content_type":"application/pdf","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","pages":1,"sha256":"a02053e367c78f82b01025ad0ad050cb234c4fa5f91a586f7e49fc9bb4d95859"},"journal":[{"account":"Accounts payable","credit":"","debit":"832.75"},{"account":"Network fees","credit":"","debit":"0.63"},{"account":"Digital assets","credit":"833.38","debit":""}]}`
+Example output: `{"currency":"USD","file":{"bytes":23242,"content_type":"application/pdf","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","pages":1,"sha256":"bf09722451696202f732495001c144fb90f0e8dd644fc8fedc302cad0654e88d"},"journal":[{"account":"Accounts payable","credit":"","debit":"832.75"},{"account":"Network fees","credit":"","debit":"0.63"},{"account":"Digital assets","credit":"833.38","debit":""}]}`
 
 Errors besides the platform ones: `util.invalid_document`, `util.invalid_decimal`, `util.render_failed`.
 
 ### multi.card.pnl
 
-`POST /v1/render/pnl-card`. Trade data to a PnL share card. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/multi.card.pnl
+`POST /v1/render/pnl-card`. Trade data to a PnL share card. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/multi.card.pnl
 
-Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Snapfzz branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use.
+Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Fnchain branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use.
 
 Input:
 - `brand_name` (string): Footer text for accounts with the white-label perk. Ignored for others.
@@ -482,13 +485,13 @@ Output fields: `alt`, `bytes`, `content_type`, `data`, `disclaimer`, `encoding`,
 
 Example input: `{"closed_at":1796126400000,"entry_price":"1665.50000000","exit_price":"1709.24000000","handle":"@desk","leverage":5,"market":"Perp","opened_at":1796083200000,"path":["1661.83000000","1654.94000000","1659.72000000","1662.82000000","1663.22000000","1656.75000000","1660.64000000","1658.61000000","1669.78000000","1689.62000000","1688.41000000","1689.54000000","1696.45000000","1700.26000000","1705.96000000","1706.11000000","1702.36000000","1701.62000000","1697.93000000","1700.19000000","1698.78000000","1698.51000000","1701.72000000","1698.01000000","1697.71000000","1695.87000000","1693.23000000","1698.06000000","1700.69000000","1700.49000000","1701.39000000","1704.11000000","1699.79000000","1695.04000000","1701.57000000","1702.99000000","1704.16000000","1705.71000000","1708.54000000","1703.50000000","1707.51000000","1705.99000000","1712.42000000","1711.30000000","1711.45000000","1711.94000000","1712.00000000","1709.24000000"],"pnl":"262.44","quote":"USDT","side":"long","size":"10000","symbol":"ETH/USDT"}`
 
-Example output: `{"alt":"Long ETH/USDT 5x: +13.13% return, +262.44 USDT realized PnL, entry 1665.50, exit 1709.24.","bytes":91141,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":630,"sha256":"d12d331cb8c58d946e2d8868f4965e79a3d2158e85b14390c2678725bb13d297","width":1200}`
+Example output: `{"alt":"Long ETH/USDT 5x: +13.13% return, +262.44 USDT realized PnL, entry 1665.50, exit 1709.24.","bytes":92255,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":630,"sha256":"52af151ca745f62e2a1718ccba2ee124099921272bf6bd429794d40c35a9ded1","width":1200}`
 
 Errors besides the platform ones: `util.invalid_decimal`, `util.invalid_option`, `util.render_failed`.
 
 ### multi.chart.render
 
-`POST /v1/render/chart`. OHLCV candles to a candlestick chart image. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/multi.chart.render
+`POST /v1/render/chart`. OHLCV candles to a candlestick chart image. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/multi.chart.render
 
 Draws candles, volume and optional moving averages or Bollinger bands in the Binance look, dark or light, as PNG or SVG. Send Binance kline rows, CoinGecko OHLC rows or objects; the API reads no market data itself. The image carries a notice: for analytics, research and educational use only; not for legal, tax or accounting use.
 
@@ -512,13 +515,13 @@ Output fields: `alt`, `bytes`, `content_type`, `data`, `disclaimer`, `encoding`,
 
 Example input: `{"candles":[[1796083200000,"59612.77000000","59674.84000000","59297.13000000","59529.63000000","704.51703000"],[1796086800000,"59529.62000000","59549.61000000","59266.66000000","59397.46000000","692.00455000"],[1796090400000,"59397.47000000","60529.99000000","59353.24000000","60229.07000000","2663.68693000"],[1796094000000,"60229.07000000","60628.04000000","60207.90000000","60567.19000000","1327.43749000"],[1796097600000,"60567.20000000","60650.00000000","60312.48000000","60551.45000000","806.31873000"],[1796101200000,"60551.46000000","60760.00000000","60409.39000000","60451.33000000","752.34547000"],[1796104800000,"60451.34000000","60635.52000000","60243.50000000","60585.40000000","827.66563000"],[1796108400000,"60585.40000000","60745.78000000","60462.20000000","60697.85000000","836.95727000"],[1796112000000,"60697.84000000","61008.68000000","60573.24000000","60901.61000000","1058.62437000"],[1796115600000,"60901.62000000","61294.57000000","60800.00000000","60953.91000000","1193.62142000"],[1796119200000,"60953.91000000","61365.37000000","60923.53000000","61300.59000000","801.38149000"],[1796122800000,"61300.59000000","61500.00000000","61200.00000000","61222.53000000","655.15061000"],[1796126400000,"61222.53000000","61402.57000000","61152.23000000","61210.64000000","633.74457000"],[1796130000000,"61210.64000000","61215.09000000","60622.22000000","60650.00000000","1159.39055000"],[1796133600000,"60650.00000000","61317.56000000","60136.82000000","61091.39000000","2390.28300000... (12018 characters; the full example is in the API page)`
 
-Example output: `{"alt":"BTC/USDT 1h candlestick chart: 120 candles from Dec 1, 2026 to Dec 5, 2026, last close 43,078.71.","bytes":68552,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":675,"sha256":"63d5fc7c41fc37a15e05187411369651f2916c00b35b8feb0e723b3f04284a8a","width":1200}`
+Example output: `{"alt":"BTC/USDT 1h candlestick chart: 120 candles from Dec 1, 2026 to Dec 5, 2026, last close 43,078.71.","bytes":70161,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":675,"sha256":"082358e0d14adad4dc4ba7d0d97e2416d2edb73bb0cd87f5ef1d48e7230218fe","width":1200}`
 
 Errors besides the platform ones: `util.invalid_candles`, `util.invalid_decimal`, `util.invalid_option`, `util.render_failed`.
 
 ### solana.card.launch
 
-`POST /v1/render/launch-card`. New token details to a launch card image. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/solana.card.launch
+`POST /v1/render/launch-card`. New token details to a launch card image. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/solana.card.launch
 
 Draws a 1200 by 630 launch card: name, ticker, mint address, a security checklist (mint and freeze authority, burned liquidity, top holders) and stats. Send supply and both authority flags to keep the call pure; leave any out and the mint is read from mainnet once. The names and numbers on the card are the ones you send. The card is for analytics, research and educational use only; it is not a legal record or investment advice.
 
@@ -545,13 +548,13 @@ Output fields: `alt`, `bytes`, `content_type`, `data`, `disclaimer`, `encoding`,
 
 Example input: `{"description":"Community dog coin on Solana","fdv_usd":"1200000","liquidity":"85.0","mint":"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263","name":"Bonk","symbol":"BONK","venue":"Raydium"}`
 
-Example output: `{"alt":"Launch card for Bonk ($BONK) on Solana: supply 87.99T, mint authority revoked, freeze authority revoked, mint DezX…B263.","bytes":72976,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":630,"sha256":"2bc6764d3bb79d02bfdc611d789aa20155dc8b8165432ca74de67efafffc96c3","width":1200}`
+Example output: `{"alt":"Launch card for Bonk ($BONK) on Solana: supply 87.99T, mint authority revoked, freeze authority revoked, mint DezX…B263.","bytes":73702,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":630,"sha256":"1d25fbd9dd4121c3c1bb4dd86635f5b01e74ac7d677dd305cea587df914beef4","width":1200}`
 
 Errors besides the platform ones: `solana.invalid_mint`, `solana.invalid_number`, `solana.invalid_option`, `solana.mint_not_found`, `solana.render_failed`.
 
 ### multi.flow.render
 
-`POST /v1/render/flow`. Transfer list to a money-flow diagram. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/multi.flow.render
+`POST /v1/render/flow`. Transfer list to a money-flow diagram. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/multi.flow.render
 
 Draws address cards in one column per hop with bands whose width follows the USD value (or the amount, for one asset). Bridges between chains are marked, cycles are cut, and names on the cards are the ones you send. Returns SVG by default, PNG on request. The image carries a notice: for analytics, research and educational use only; the diagram is not evidence and not for legal use.
 
@@ -569,13 +572,13 @@ Output fields: `alt`, `bytes`, `content_type`, `data`, `disclaimer`, `encoding`,
 
 Example input: `{"format":"png","labels":[{"address":"0x1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d","name":"Treasury wallet"},{"address":"0x1a2b3c4d5e6f708192a3b4c5e7f9091a2b3c4d5e","name":"Funding wallet"},{"address":"0x1a2b3c4d5e6f708192a3b4c5f90a1a2b3c4d5e6f","name":"Across relay"},{"address":"0x1a2b3c4d5e6f708192a3b4c61b2c3c4d5e6f8091","name":"Batch router"},{"address":"7VqNxYkq1QcM9bE4fT2uRzW6hJ3sXpLd8nGaYtKcR4kX","name":"Solana recipient"}],"transfers":[{"amount":"1250","asset":"ETH","from":"0x1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d","from_chain":"ethereum","to":"0x1a2b3c4d5e6f708192a3b4c5f90a1a2b3c4d5e6f","usd":"4100000"},{"amount":"335","asset":"ETH","from":"0x1a2b3c4d5e6f708192a3b4c5e7f9091a2b3c4d5e","from_chain":"ethereum","to":"0x1a2b3c4d5e6f708192a3b4c60a1b2b3c4d5e6f80","usd":"1100000"},{"amount":"4100000","asset":"USDC","from":"0x1a2b3c4d5e6f708192a3b4c5f90a1a2b3c4d5e6f","from_chain":"ethereum","to":"0x1a2b3c4d5e6f708192a3b4c61b2c3c4d5e6f8091","to_chain":"arbitrum","usd":"4100000"},{"amount":"1100000","asset":"USDC","from":"0x1a2b3c4d5e6f708192a3b4c60a1b2b3c4d5e6f80","from_chain":"ethereum","to":"0x1a2b3c4d5e6f708192a3b4c61b2c3c4d5e6f8091","to_chain":"arbitrum","usd":"1100000"},{"amount":"2600000","asset":"USDC","from":"0x1a2b3c4d5e6f708192a3b4c61b2c3c4d5e6f8091","from_chain":"arbitrum","to":"7VqNxYkq1QcM9bE4fT2uRzW6hJ3sXpLd8nGaYtKcR4kX","to_chain":"solana","usd":"2600000"},{"amount":"1550000","asset":"USDC","from":"0x1a2b3c4d5e6f708192a3b4c61b2c3c4d5e6f8091","from_chain":"arbitr... (1772 characters; the full example is in the API page)`
 
-Example output: `{"alt":"Fund flow: 7 transfers between 8 addresses over 3 hops, $5.20M in total.","bytes":59896,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":628,"sha256":"6fdc00572119839006e948e699b76ee5c204c4bc418a9cc7a689a1bbbc6efebb","width":1238}`
+Example output: `{"alt":"Fund flow: 7 transfers between 8 addresses over 3 hops, $5.20M in total.","bytes":61035,"content_type":"image/png","disclaimer":"For analytics, research and educational use only. Not legal, tax, accounting or investment advice, and not an official record.","encoding":"base64","format":"png","height":628,"sha256":"ceba6c61e956aba5450f2a57944d9cc0446d3d9d83123d4c6b8d477fc75c6d69","width":1238}`
 
 Errors besides the platform ones: `util.invalid_transfers`, `util.invalid_decimal`, `util.invalid_option`, `util.render_failed`.
 
 ### evm.contract.diagram
 
-`POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.contract.diagram
+`POST /v1/evm/contract/diagram`. Draw a contract as a Mermaid diagram. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.contract.diagram
 
 Reads Solidity source or a JSON ABI and returns Mermaid text. Source gives a classDiagram with inheritance (interfaces drawn as realizations), functions, events, errors and state variables, and a flowchart of calls between functions of a contract and its bases found in the same source. An ABI gives the classDiagram of its public surface. Source is read by a tolerant scanner, not compiled: it does not resolve imports or check types.
 
@@ -587,7 +590,7 @@ Input:
 
 Output fields: `call_graph`, `class_diagram`, `contracts`, `summary`.
 
-Example input: `{"source":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// @title Minimal token interface\n/// @notice The calls every token supports.\ninterface IToken {\n    /// @notice Emitted when tokens move.\n    /// @param from sender\n    /// @param to receiver\n    /// @param value amount moved\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    /// @notice Move tokens to another account.\n    /// @param to receiver\n    /// @param value amount to move\n    /// @return ok true when the transfer worked\n    function transfer(address to, uint256 value) external returns (bool ok);\n\n    /// @notice Balance of an account.\n    /// @param owner the account\n    /// @return balance tokens held\n    function balanceOf(address owner) external view returns (uint256 balance);\n}\n\nabstract contract Ownable {\n    address public owner;\n    error NotOwner(address caller);\n\n    modifier onlyOwner() {\n        if (msg.sender != owner) revert NotOwner(msg.sender);\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function _checkOwner() internal view returns (bool) {\n        return msg.sender == owner;\n    }\n}\n\n/// @title Simple token\n/// @author Snapfzz tests\n/// @notice A token with a fixed supply.\n/// @dev Balances are plain mappings. No allowances.\ncontract DocsToken is IToken, Ownable {\n    /// @notice Total supply.\n    uint256 public constant TOTAL = 1_000_000;\n    mapping(address => uint256)... (2682 characters; the full example is in the API page)`
+Example input: `{"source":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// @title Minimal token interface\n/// @notice The calls every token supports.\ninterface IToken {\n    /// @notice Emitted when tokens move.\n    /// @param from sender\n    /// @param to receiver\n    /// @param value amount moved\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    /// @notice Move tokens to another account.\n    /// @param to receiver\n    /// @param value amount to move\n    /// @return ok true when the transfer worked\n    function transfer(address to, uint256 value) external returns (bool ok);\n\n    /// @notice Balance of an account.\n    /// @param owner the account\n    /// @return balance tokens held\n    function balanceOf(address owner) external view returns (uint256 balance);\n}\n\nabstract contract Ownable {\n    address public owner;\n    error NotOwner(address caller);\n\n    modifier onlyOwner() {\n        if (msg.sender != owner) revert NotOwner(msg.sender);\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function _checkOwner() internal view returns (bool) {\n        return msg.sender == owner;\n    }\n}\n\n/// @title Simple token\n/// @author Fnchain tests\n/// @notice A token with a fixed supply.\n/// @dev Balances are plain mappings. No allowances.\ncontract DocsToken is IToken, Ownable {\n    /// @notice Total supply.\n    uint256 public constant TOTAL = 1_000_000;\n    mapping(address => uint256)... (2682 characters; the full example is in the API page)`
 
 Example output: `{"call_graph":"flowchart LR\n  subgraph DocsToken\n    DocsToken__move[\"_move\"]\n    DocsToken_burn[\"burn\"]\n    DocsToken_transfer[\"transfer\"]\n  end\n  DocsToken_burn --> DocsToken__move\n  DocsToken_transfer --> DocsToken__move\n","class_diagram":"classDiagram\n  class IToken {\n    <<interface>>\n    +transfer(address to, uint256 value) bool\n    +balanceOf(address owner) uint256\n    +Transfer(address indexed from, address indexed to, uint256 value) event\n  }\n  class Ownable {\n    <<abstract>>\n    +address owner\n    +constructor()\n    #_checkOwner() bool\n    +NotOwner(address caller) error\n  }\n  class DocsToken {\n    +uint256 TOTAL\n    +mapping address to uint256 balances\n    +constructor()\n    +transfer(address to, uint256 value) bool\n    +balanceOf(address owner_) uint256\n    +burn(uint256 value)\n    +undocumented() uint256\n    #_move(address from, address to, uint256 value)\n    +Insufficient(uint256 have, uint256 want) error\n  }\n  IToken <|.. DocsToken\n  Ownable <|-- DocsToken\n","contracts":[{"bases":[],"errors":0,"events":1,"functions":2,"is_abstract":false,"kind":"interface","name":"IToken","variables":0},{"bases":[],"errors":1,"events":0,"functions":2,"is_abstract":true,"kind":"contract","name":"Ownable","variables":1},{"bases":["IToken","Ownable"],"errors":1,"events":0,"functions":6,"is_abstract":false,"kind":"contract","name":"DocsToken","variables":2}],"summary":"3 contracts: 10 functions, 1 events, 2 errors."}`
 
@@ -595,7 +598,7 @@ Errors besides the platform ones: `evm.invalid_source`, `evm.invalid_abi`.
 
 ### evm.merkle.distribution
 
-`POST /v1/evm/merkle/distribution`. Build a Merkle distribution with a proof for every wallet. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: https://snapfzz.com/docs/api/evm.merkle.distribution
+`POST /v1/evm/merkle/distribution`. Build a Merkle distribution with a proof for every wallet. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: /docs/api/evm.merkle.distribution
 
 Builds an airdrop tree from `address,amount` rows (inline or a CSV upload of up to 500,000 rows) and writes the root and one proof per wallet to a result file. Leaves and pairs follow OpenZeppelin's StandardMerkleTree for address and uint256, so the proofs verify with MerkleProof.verify in a claim contract. Runs as a job: the call answers 202 with a job id, and the result is downloaded when the job has succeeded.
 
@@ -613,7 +616,7 @@ Errors besides the platform ones: `evm.invalid_address`, `evm.invalid_number`, `
 
 ### evm.logs.export
 
-`POST /v1/evm/logs/export`. Export the decoded logs of an event to a dataset. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: https://snapfzz.com/docs/api/evm.logs.export
+`POST /v1/evm/logs/export`. Export the decoded logs of an event to a dataset. 0.05 credits a call (`heavy` tier). Default version 1.0.0 (beta). Reference: /docs/api/evm.logs.export
 
 Reads the logs of one event from one to twenty contracts over a block range (up to 5,000,000 blocks and 2,000,000 logs), decodes them with the event you give, and writes a CSV or NDJSON dataset with block, transaction and log position and one column per parameter. Integers are decimal strings. Indexed `string`, `bytes` and array parameters are stored by the contract as hashes, so they appear as the 32-byte hash. The node is the platform's configured provider for the network. Runs as a job: the call answers 202 with a job id.
 
@@ -636,7 +639,7 @@ Errors besides the platform ones: `evm.invalid_event`, `evm.invalid_address`, `e
 
 ### evm.abi.sdk
 
-`POST /v1/evm/abi/sdk`. Turn an ABI into a typed TypeScript client. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.abi.sdk
+`POST /v1/evm/abi/sdk`. Turn an ABI into a typed TypeScript client. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.abi.sdk
 
 Reads a JSON ABI and writes one TypeScript file for viem 2: the ABI as a constant, a type for the arguments and result of every function, the arguments of every event and error, and a create<Name> factory with typed read and write methods, event topics and error selectors. Integers up to 48 bits are number, larger ones bigint, as viem returns them. The output is text: nothing is compiled or sent.
 
@@ -649,13 +652,13 @@ Output fields: `code`, `errors`, `events`, `file_name`, `functions`, `language`,
 
 Example input: `{"abi":[{"inputs":[],"name":"name","outputs":[{"name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"decimals","outputs":[{"name":"","type":"uint8"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalSupply","outputs":[{"name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"name":"account","type":"address"}],"name":"balanceOf","outputs":[{"name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"name":"to","type":"address"},{"name":"amount","type":"uint256"}],"name":"transfer","outputs":[{"name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"name":"spender","type":"address"},{"name":"amount","type":"uint256"}],"name":"approve","outputs":[{"name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"anonymous":false,"inputs":[{"indexed":true,"name":"from","type":"address"},{"indexed":true,"name":"to","type":"address"},{"indexed":false,"name":"value","type":"uint256"}],"name":"Transfer","type":"event"}],"name":"Erc20"}`
 
-Example output: `{"code":"// Generated by Snapfzz evm.abi.sdk. Do not edit by hand.\nimport type { Account, Address, Chain, Hex, PublicClient, WalletClient } from \"viem\";\n\nexport const erc20Abi = [\n  {\n    \"inputs\": [\n      {\n        \"name\": \"spender\",\n        \"type\": \"address\"\n      },\n      {\n        \"name\": \"amount\",\n        \"type\": \"uint256\"\n      }\n    ],\n    \"name\": \"approve\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"bool\"\n      }\n    ],\n    \"stateMutability\": \"nonpayable\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [\n      {\n        \"name\": \"account\",\n        \"type\": \"address\"\n      }\n    ],\n    \"name\": \"balanceOf\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"uint256\"\n      }\n    ],\n    \"stateMutability\": \"view\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [],\n    \"name\": \"decimals\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"uint8\"\n      }\n    ],\n    \"stateMutability\": \"view\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [],\n    \"name\": \"name\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"string\"\n      }\n    ],\n    \"stateMutability\": \"view\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [],\n    \"name\": \"totalSupply\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"uint256\"\n      }\n   ... (5114 characters; the full example is in the API page)`
+Example output: `{"code":"// Generated by Fnchain evm.abi.sdk. Do not edit by hand.\nimport type { Account, Address, Chain, Hex, PublicClient, WalletClient } from \"viem\";\n\nexport const erc20Abi = [\n  {\n    \"inputs\": [\n      {\n        \"name\": \"spender\",\n        \"type\": \"address\"\n      },\n      {\n        \"name\": \"amount\",\n        \"type\": \"uint256\"\n      }\n    ],\n    \"name\": \"approve\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"bool\"\n      }\n    ],\n    \"stateMutability\": \"nonpayable\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [\n      {\n        \"name\": \"account\",\n        \"type\": \"address\"\n      }\n    ],\n    \"name\": \"balanceOf\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"uint256\"\n      }\n    ],\n    \"stateMutability\": \"view\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [],\n    \"name\": \"decimals\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"uint8\"\n      }\n    ],\n    \"stateMutability\": \"view\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [],\n    \"name\": \"name\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"string\"\n      }\n    ],\n    \"stateMutability\": \"view\",\n    \"type\": \"function\"\n  },\n  {\n    \"inputs\": [],\n    \"name\": \"totalSupply\",\n    \"outputs\": [\n      {\n        \"name\": \"\",\n        \"type\": \"uint256\"\n      }\n   ... (5114 characters; the full example is in the API page)`
 
 Errors besides the platform ones: `evm.invalid_abi`, `evm.type_too_complex`.
 
 ### evm.abi.openapi
 
-`POST /v1/evm/abi/openapi`. Turn a contract ABI into an OpenAPI document. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.abi.openapi
+`POST /v1/evm/abi/openapi`. Turn a contract ABI into an OpenAPI document. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.abi.openapi
 
 Builds an OpenAPI 3.1 document from a JSON ABI: one POST endpoint per function (`/read/<name>` for view and pure functions, `/write/<name>` for the rest, which returns an unsigned transaction), JSON Schemas for every argument and return value, and the events under `x-events`. Overloaded functions get their selector in the name. Pure; with `check_contract` it makes one eth_getCode call to confirm the address holds code.
 
@@ -678,7 +681,7 @@ Errors besides the platform ones: `evm.invalid_abi`, `evm.invalid_address`, `evm
 
 ### evm.natspec.docs
 
-`POST /v1/evm/natspec/docs`. Turn NatSpec into Markdown docs. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.natspec.docs
+`POST /v1/evm/natspec/docs`. Turn NatSpec into Markdown docs. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.natspec.docs
 
 Reads NatSpec from Solidity source (/// and /** */ comments with @title, @author, @notice, @dev, @param, @return, @inheritdoc and @custom tags) or from the userdoc and devdoc JSON of solc, and returns Markdown with a section per contract: functions, events, errors and public state variables, with parameter and return tables. For source it also lists public and external functions that have no NatSpec. Source is read by a tolerant scanner, not compiled.
 
@@ -690,15 +693,15 @@ Input:
 
 Output fields: `contracts`, `markdown`, `summary`, `undocumented`.
 
-Example input: `{"source":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// @title Minimal token interface\n/// @notice The calls every token supports.\ninterface IToken {\n    /// @notice Emitted when tokens move.\n    /// @param from sender\n    /// @param to receiver\n    /// @param value amount moved\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    /// @notice Move tokens to another account.\n    /// @param to receiver\n    /// @param value amount to move\n    /// @return ok true when the transfer worked\n    function transfer(address to, uint256 value) external returns (bool ok);\n\n    /// @notice Balance of an account.\n    /// @param owner the account\n    /// @return balance tokens held\n    function balanceOf(address owner) external view returns (uint256 balance);\n}\n\nabstract contract Ownable {\n    address public owner;\n    error NotOwner(address caller);\n\n    modifier onlyOwner() {\n        if (msg.sender != owner) revert NotOwner(msg.sender);\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function _checkOwner() internal view returns (bool) {\n        return msg.sender == owner;\n    }\n}\n\n/// @title Simple token\n/// @author Snapfzz tests\n/// @notice A token with a fixed supply.\n/// @dev Balances are plain mappings. No allowances.\ncontract DocsToken is IToken, Ownable {\n    /// @notice Total supply.\n    uint256 public constant TOTAL = 1_000_000;\n    mapping(address => uint256)... (2682 characters; the full example is in the API page)`
+Example input: `{"source":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// @title Minimal token interface\n/// @notice The calls every token supports.\ninterface IToken {\n    /// @notice Emitted when tokens move.\n    /// @param from sender\n    /// @param to receiver\n    /// @param value amount moved\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    /// @notice Move tokens to another account.\n    /// @param to receiver\n    /// @param value amount to move\n    /// @return ok true when the transfer worked\n    function transfer(address to, uint256 value) external returns (bool ok);\n\n    /// @notice Balance of an account.\n    /// @param owner the account\n    /// @return balance tokens held\n    function balanceOf(address owner) external view returns (uint256 balance);\n}\n\nabstract contract Ownable {\n    address public owner;\n    error NotOwner(address caller);\n\n    modifier onlyOwner() {\n        if (msg.sender != owner) revert NotOwner(msg.sender);\n        _;\n    }\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    function _checkOwner() internal view returns (bool) {\n        return msg.sender == owner;\n    }\n}\n\n/// @title Simple token\n/// @author Fnchain tests\n/// @notice A token with a fixed supply.\n/// @dev Balances are plain mappings. No allowances.\ncontract DocsToken is IToken, Ownable {\n    /// @notice Total supply.\n    uint256 public constant TOTAL = 1_000_000;\n    mapping(address => uint256)... (2682 characters; the full example is in the API page)`
 
-Example output: `{"contracts":[{"errors":0,"events":1,"functions":2,"name":"IToken"},{"errors":1,"events":0,"functions":1,"name":"Ownable"},{"errors":1,"events":0,"functions":5,"name":"DocsToken"}],"markdown":"# IToken\n\n_interface_\n\n**Minimal token interface**\n\nThe calls every token supports.\n\n## Functions\n\n### `transfer(address to, uint256 value)`\n\nMove tokens to another account.\n\n| Parameter | Type | Description |\n|---|---|---|\n| `to` | `address` | receiver |\n| `value` | `uint256` | amount to move |\n\n| Returns | Type | Description |\n|---|---|---|\n| `ok` | `bool` | true when the transfer worked |\n\n### `balanceOf(address owner)`\n\nBalance of an account.\n\n| Parameter | Type | Description |\n|---|---|---|\n| `owner` | `address` | the account |\n\n| Returns | Type | Description |\n|---|---|---|\n| `balance` | `uint256` | tokens held |\n\n## Events\n\n### `Transfer(address from, address to, uint256 value)`\n\nEmitted when tokens move.\n\n| Parameter | Type | Description |\n|---|---|---|\n| `from` | `address` | sender |\n| `to` | `address` | receiver |\n| `value` | `uint256` | amount moved |\n\n\n# Ownable\n\n## Functions\n\n### `constructor()`\n\n## Errors\n\n### `NotOwner(address caller)`\n\n\n# DocsToken\n\n**Simple token**\n\nAuthor: Snapfzz tests\n\nA token with a fixed supply.\n\n**Details.** Balances are plain mappings. No allowances.\n\n## Functions\n\n### `constructor()`\n\n### `transfer(address to, uint256 value)`\n\nMove tokens to another account.\n\n| Paramete... (2450 characters; the full example is in the API page)`
+Example output: `{"contracts":[{"errors":0,"events":1,"functions":2,"name":"IToken"},{"errors":1,"events":0,"functions":1,"name":"Ownable"},{"errors":1,"events":0,"functions":5,"name":"DocsToken"}],"markdown":"# IToken\n\n_interface_\n\n**Minimal token interface**\n\nThe calls every token supports.\n\n## Functions\n\n### `transfer(address to, uint256 value)`\n\nMove tokens to another account.\n\n| Parameter | Type | Description |\n|---|---|---|\n| `to` | `address` | receiver |\n| `value` | `uint256` | amount to move |\n\n| Returns | Type | Description |\n|---|---|---|\n| `ok` | `bool` | true when the transfer worked |\n\n### `balanceOf(address owner)`\n\nBalance of an account.\n\n| Parameter | Type | Description |\n|---|---|---|\n| `owner` | `address` | the account |\n\n| Returns | Type | Description |\n|---|---|---|\n| `balance` | `uint256` | tokens held |\n\n## Events\n\n### `Transfer(address from, address to, uint256 value)`\n\nEmitted when tokens move.\n\n| Parameter | Type | Description |\n|---|---|---|\n| `from` | `address` | sender |\n| `to` | `address` | receiver |\n| `value` | `uint256` | amount moved |\n\n\n# Ownable\n\n## Functions\n\n### `constructor()`\n\n## Errors\n\n### `NotOwner(address caller)`\n\n\n# DocsToken\n\n**Simple token**\n\nAuthor: Fnchain tests\n\nA token with a fixed supply.\n\n**Details.** Balances are plain mappings. No allowances.\n\n## Functions\n\n### `constructor()`\n\n### `transfer(address to, uint256 value)`\n\nMove tokens to another account.\n\n| Paramete... (2450 characters; the full example is in the API page)`
 
 Errors besides the platform ones: `evm.invalid_source`, `evm.invalid_natspec`.
 
 ### evm.source.compile
 
-`POST /v1/evm/source/compile`. Compile Solidity or Vyper. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.source.compile
+`POST /v1/evm/source/compile`. Compile Solidity or Vyper. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.source.compile
 
 Compiles the given sources with one pinned compiler version and returns each contract's ABI, creation and runtime bytecode, function selectors, storage layout (Solidity), immutable and library references and the decoded metadata trailer. The compiler runs in a container with no network; imports must be in `sources`. Compiler versions are fixed in the image: Solidity 0.5.17 to 0.8.39 (13 versions) and Vyper 0.3.10 and 0.4.3. A compile stops after 20 seconds.
 
@@ -710,7 +713,7 @@ Input:
 
 Output fields: `compiler`, `contracts`, `summary`, `warnings`.
 
-Example input: `{"compiler_version":"0.8.28","settings":{"optimizer":{"enabled":true,"runs":200}},"sources":{"VerifyToken.sol":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Snapfzz tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"}}`
+Example input: `{"compiler_version":"0.8.28","settings":{"optimizer":{"enabled":true,"runs":200}},"sources":{"VerifyToken.sol":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Fnchain tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"}}`
 
 Example output: `{"compiler":{"language":"solidity","long_version":"0.8.28+commit.7893614a","version":"0.8.28"},"contracts":[{"abi":[{"inputs":[{"internalType":"uint256","name":"cap_","type":"uint256"}],"stateMutability":"nonpayable","type":"constructor"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"address","name":"from","type":"address"},{"indexed":true,"internalType":"address","name":"to","type":"address"},{"indexed":false,"internalType":"uint256","name":"value","type":"uint256"}],"name":"Transfer","type":"event"},{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"balanceOf","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"cap","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"donate","outputs":[],"stateMutability":"payable","type":"function"},{"inputs":[{"internalType":"address","name":"to","type":"address"},{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"mint","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalSupply","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"to","type":"address"},{"in... (7617 characters; the full example is in the API page)`
 
@@ -718,7 +721,7 @@ Errors besides the platform ones: `evm.unsupported_compiler`, `evm.compilation_f
 
 ### evm.bytecode.decompile
 
-`POST /v1/evm/bytecode/decompile`. Decompile runtime bytecode to a function outline. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.bytecode.decompile
+`POST /v1/evm/bytecode/decompile`. Decompile runtime bytecode to a function outline. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.bytecode.decompile
 
 Reads runtime bytecode at selector and control-flow level. Returns the function selectors in the dispatcher with their entry offsets; for each function the constant storage slots it reads and writes, event topics it emits, external calls it can make and a mutability guess; whole-contract facts (proxy slots, DELEGATECALL, SELFDESTRUCT, CREATE); the compiler metadata trailer; and a pseudo-Solidity outline. It does not recover source, parameter types or bodies. Selectors are named from your ABI or signatures, then from a built-in table of standard ERC-20, ERC-721, ERC-1155, Ownable and proxy signatures, which marks a selector match and is not proof the contract implements the standard. Runs in the Worker; no container.
 
@@ -737,7 +740,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.bytecode_too_large`, `
 
 ### evm.source.verify
 
-`POST /v1/evm/source/verify`. Verify source code against deployed bytecode. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.source.verify
+`POST /v1/evm/source/verify`. Verify source code against deployed bytecode. 0.02 credits a call (`document` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.source.verify
 
 Compiles the sources with the given compiler version and settings in the toolchain container, reads the runtime code from the node (eth_getCode through the `RPC_<NETWORK>` secret) or takes `bytecode`, and compares them. Returns `exact` when identical, `metadata_differs` when only the CBOR metadata trailer differs, and `none` with the first differing offset otherwise. Immutable variables and library addresses are read from the deployed code and returned. Only runtime code is compared; constructor arguments are not part of it. The compiler versions are those of `evm.source.compile`.
 
@@ -753,7 +756,7 @@ Input:
 
 Output fields: `address`, `compiled_metadata`, `compiled_size`, `compiler`, `contract`, `first_difference`, `immutables`, `libraries`, `match_type`, `network`, `onchain_code_hash`, `onchain_metadata`, `onchain_size`, `summary`, `verified`.
 
-Example input: `{"address":"0x5fbdb2315678afecb367f032d93f642f64180aa3","compiler_version":"0.8.28","contract":"VerifyToken","network":"evm:1","settings":{"optimizer":{"enabled":true,"runs":200}},"sources":{"VerifyToken.sol":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Snapfzz tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"}}`
+Example input: `{"address":"0x5fbdb2315678afecb367f032d93f642f64180aa3","compiler_version":"0.8.28","contract":"VerifyToken","network":"evm:1","settings":{"optimizer":{"enabled":true,"runs":200}},"sources":{"VerifyToken.sol":"// SPDX-License-Identifier: MIT\npragma solidity ^0.8.20;\n\n/// Test contract for evm.compile, evm.decompile and evm.source.verify.\n/// Written for Fnchain tests only. It has an immutable, a mapping, an event\n/// and a payable function, so each part of the analysis has something to find.\ncontract VerifyToken {\n    event Transfer(address indexed from, address indexed to, uint256 value);\n\n    address public immutable owner;\n    uint256 public immutable cap;\n    uint256 public totalSupply;\n    mapping(address => uint256) public balanceOf;\n\n    constructor(uint256 cap_) {\n        owner = msg.sender;\n        cap = cap_;\n    }\n\n    function mint(address to, uint256 amount) external {\n        require(msg.sender == owner, \"not owner\");\n        require(totalSupply + amount <= cap, \"cap\");\n        totalSupply += amount;\n        balanceOf[to] += amount;\n        emit Transfer(address(0), to, amount);\n    }\n\n    function transfer(address to, uint256 amount) external returns (bool) {\n        balanceOf[msg.sender] -= amount;\n        balanceOf[to] += amount;\n        emit Transfer(msg.sender, to, amount);\n        return true;\n    }\n\n    function donate() external payable {}\n}\n"}}`
 
 Example output: `{"address":"0x5FbDB2315678afecb367f032d93F642f64180aa3","compiled_metadata":{"ipfs":"0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761","solc":"0.8.28"},"compiled_size":1104,"compiler":{"language":"solidity","long_version":"0.8.28+commit.7893614a","version":"0.8.28"},"contract":{"name":"VerifyToken","source":"VerifyToken.sol"},"immutables":{"12":"0x000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266","14":"0x00000000000000000000000000000000000000000000000000000000000f4240"},"libraries":{},"match_type":"exact","network":"evm:1","onchain_code_hash":"0x06d0f27e0fde921bb868069bbeaa9fce6e50338d8d7756180969806b00573e85","onchain_metadata":{"ipfs":"0x122009fce84766388fa78a8dded2b86e54ef81dc526f15ad4742e2b51c9862507761","solc":"0.8.28"},"onchain_size":1104,"summary":"VerifyToken matches: the runtime code is identical, metadata included.","verified":true}`
 
@@ -761,7 +764,7 @@ Errors besides the platform ones: `evm.unsupported_compiler`, `evm.compilation_f
 
 ### evm.storage.diff
 
-`POST /v1/evm/storage/diff`. Compare two storage layouts. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.storage.diff
+`POST /v1/evm/storage/diff`. Compare two storage layouts. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.storage.diff
 
 Compares the solc `storageLayout` of the live implementation with the one you want to upgrade to, by byte position, and reports variables that moved, changed type, were removed or collide with new ones, plus renames, struct growth and safely appended variables. `compatible` is false if any finding is an error. It reads layouts only: it does not compile, so it needs no container; get layouts from `evm.source.compile` or solc.
 
@@ -779,7 +782,7 @@ Errors besides the platform ones: `evm.invalid_storage_layout`.
 
 ### evm.storage.slot
 
-`POST /v1/evm/storage/slot`. Compute a Solidity storage slot. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.storage.slot
+`POST /v1/evm/storage/slot`. Compute a Solidity storage slot. 0.001 credits a call (`instant` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.storage.slot
 
 Walks a path from a variable's declared slot through mapping keys, dynamic and fixed array indexes and struct members, and returns the slot for eth_getStorageAt. Follows the Solidity storage layout: mappings hash key and slot, dynamic arrays start at keccak256(slot).
 
@@ -797,7 +800,7 @@ Errors besides the platform ones: `evm.invalid_number`, `evm.invalid_hex`, `evm.
 
 ### evm.vm.execute
 
-`POST /v1/evm/vm/execute`. Run EVM bytecode against a state you supply. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.vm.execute
+`POST /v1/evm/vm/execute`. Run EVM bytecode against a state you supply. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.vm.execute
 
 Runs bytecode in revm, the interpreter used by Foundry and Reth, against the accounts and block you send, and returns the output, gas used, logs and every balance, nonce, code and storage slot the call changed. Modes: call a contract, or deploy init code. A revert or halt is a result with status `revert` or `halt`, not an error. Nothing is read from a node: state you do not send is empty, so a call to an address with no code does nothing. Gas is capped at 30,000,000 and memory at 16 MiB. KZG point evaluation (0x0a) is not available.
 
@@ -823,7 +826,7 @@ Errors besides the platform ones: `evm.invalid_hex`, `evm.invalid_address`, `evm
 
 ### evm.uniswap-v4.hook-salt
 
-`POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: https://snapfzz.com/docs/api/evm.uniswap-v4.hook-salt
+`POST /v1/evm/uniswap-v4/hook-salt`. Find a CREATE2 salt for a Uniswap v4 hook. 0.005 credits a call (`light` tier). Default version 1.0.0 (stable). Reference: /docs/api/evm.uniswap-v4.hook-salt
 
 Searches salts from `start_salt` until the CREATE2 address has exactly the permission bits you list in its low 14 bits, as Uniswap v4 requires. Flag-only searches are cheap; each try has a 1 in 16384 chance, so a failed search returns the salt to continue from.
 
@@ -847,48 +850,48 @@ Errors besides the platform ones: `evm.invalid_address`, `evm.invalid_hex`, `evm
 
 ### multi.zk.prove
 
-`snapfzz zk prove`. ZK proving. Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
+`fnchain zk prove`. ZK proving. Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
 
 Input: circuit (Circom, Noir or SP1) and input, with your own toolchain installed.
 
 Output: proof.
 
-Example: `snapfzz zk prove --system noir --circuit ./circuit --input input.json`
+Example: `fnchain zk prove --system noir --circuit ./circuit --input input.json`
 
 ### multi.vanity.address
 
-`snapfzz vanity`. Vanity address (split-key). Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
+`fnchain vanity`. Vanity address (split-key). Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
 
 Input: pattern and your public key.
 
 Output: a partial key that you combine with your private key on your own machine; the key never leaves it.
 
-Example: `snapfzz vanity --chain evm --prefix 0xdead`
+Example: `fnchain vanity --chain evm --prefix 0xdead`
 
 ### evm.create2.salt
 
-`snapfzz salt create2`. CREATE2 salt (leading zeros, vanity). Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
+`fnchain salt create2`. CREATE2 salt (leading zeros, vanity). Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
 
 Input: deployer address, initcode hash, pattern (leading zero bytes or hex prefix).
 
 Output: salt (bytes32) and the CREATE2 address it gives.
 
-Example: `snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4`
+Example: `fnchain salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4`
 
 ### evm.create3.salt
 
-`snapfzz salt create3`. CREATE3, same address on every chain. Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
+`fnchain salt create3`. CREATE3, same address on every chain. Runs in the CLI on your machine, free, no key; over HTTP it returns `local_tool`.
 
 Input: deployer address and pattern (leading zero bytes or hex prefix).
 
 Output: salt (bytes32) and the CREATE3 address it gives, the same on every EVM chain.
 
-Example: `snapfzz salt create3 --deployer 0x… --zeros 4`
+Example: `fnchain salt create3 --deployer 0x… --zeros 4`
 
 ## Pricing reference
 
 
-From `packages/pricing/*.json` (version `42b3c96ef28e`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
+From `packages/pricing/*.json` (version `aaccce149885`). One credit is USD 0.01 at list price; amounts show up to three decimals (`0.001` credit).
 
 ### Plans
 
@@ -953,8 +956,8 @@ A legendary is guaranteed after 50 draws without one.
 | `invalid_json` | 400 | no | Send a JSON object with Content-Type: application/json. See the API reference for the input schema. |
 | `invalid_input` | 400 | no | Fix the named field and send the request again. Failed calls cost no credits. |
 | `body_too_large` | 413 | no | Send a smaller input, or use an upload for large inputs. |
-| `missing_key` | 401 | no | Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`. |
-| `invalid_key` | 401 | no | Check the key, or create a new one at https://platform.snapfzz.com/app/keys. |
+| `missing_key` | 401 | no | Send `Authorization: Bearer fnchain_live_...`. Create a key on the `/app/keys` page of the deployment's console; MCP clients can sign in with OAuth instead, and the CLI with `fnchain auth login`. |
+| `invalid_key` | 401 | no | Check the key, or create a new one on the `/app/keys` page of the deployment's console. |
 | `invalid_session` | 401 | no | Sign in again. |
 | `insufficient_credits` | 402 | no | Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done. |
 | `forbidden_tier` | 403 | no | Upgrade to PRO or MAX. |
@@ -962,9 +965,9 @@ A legendary is guaranteed after 50 draws without one.
 | `forbidden` | 403 | no | Check that you use the right account or key. |
 | `forbidden_scope` | 403 | no | Disconnect the app and connect it again, approving the scope. |
 | `internal_only` | 403 | no | Call the public API instead. |
-| `route_not_found` | 404 | no | Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key needed), or check the path at https://snapfzz.com/docs/api. |
+| `route_not_found` | 404 | no | Find the API with `GET /v1/search?q=<words>` on the API host (no key needed), or check the path on the site's `/docs/api` page. |
 | `api_not_available` | 404 | no | Check the catalog for live APIs. No credits were charged. |
-| `local_tool` | 404 | no | Install the CLI and run the command named in the API reference, for example `snapfzz salt create2`. No credits were used. |
+| `local_tool` | 404 | no | Install the CLI and run the command named in the API reference, for example `fnchain salt create2`. No credits were used. |
 | `api_version_not_found` | 404 | no | Remove the header to get the default version, or pick a live major from the API reference. |
 | `api_version_sunset` | 410 | no | Move to a live major version. The API reference lists each version's changes. |
 | `invalid_version` | 400 | no | Send a whole number, or leave the header out. |
@@ -1003,7 +1006,7 @@ A legendary is guaranteed after 50 draws without one.
 | `identity.oauth_slow_down` | 400 | yes | Add 5 seconds to the interval and poll again. |
 | `identity.oauth_access_denied` | 400 | no | Start the sign-in again if this was a mistake. |
 | `identity.oauth_expired_token` | 400 | no | Start the sign-in again to get a new code. |
-| `identity.device_code_invalid` | 400 | no | Check the code in your terminal, or run `snapfzz auth login` again for a new one. |
+| `identity.device_code_invalid` | 400 | no | Check the code in your terminal, or run `fnchain auth login` again for a new one. |
 | `identity.session_required` | 403 | no | Open the console in your browser and do it there. |
 | `identity.turnstile_failed` | 400 | no | Reload the page, complete the security check and send the form again. |
 | `identity.turnstile_unavailable` | 503 | yes | Try again in a moment with a fresh check. |
@@ -1013,6 +1016,7 @@ A legendary is guaranteed after 50 draws without one.
 | `billing.topup_out_of_range` | 400 | no | Send a credits amount inside the limits, in multiples of the step. |
 | `billing.already_subscribed` | 409 | no | Pick another plan or billing period, or top up credits instead. |
 | `billing.checkout_unavailable` | 503 | yes | Retry in a moment. If it keeps failing, contact support with the request id. |
+| `billing.disabled` | 403 | no | Nothing to buy: call the APIs directly. An operator who wants billing sets `billing.enabled` to true in the deploy config and redeploys. |
 | `billing.daily_limit_reached` | 429 | yes | Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the account owner to raise the limit under Connections. |
 | `billing.webhook_signature_invalid` | 401 | no | Check the webhook secret on the provider and on the Worker. |
 | `billing.webhook_payload_invalid` | 400 | no | Check the event type and the metadata sent with the checkout. |
@@ -1034,7 +1038,7 @@ A legendary is guaranteed after 50 draws without one.
 | `jackpot.closed` | 410 | no | Check `GET /v1/jackpot` for when it runs. |
 | `jackpot.email_not_verified` | 403 | no | Sign in with an email link, or with Google, Apple or X using a verified email. |
 | `jackpot.ip_limit` | 429 | yes | Spin again after 00:00 UTC (see `retry_after_s`), or from your own network. |
-| `jackpot.wrong_channel` | 403 | no | Use the website, or run `snapfzz jackpot spin` after `snapfzz auth login`. |
+| `jackpot.wrong_channel` | 403 | no | Use the website, or run `fnchain jackpot spin` after `fnchain auth login`. |
 | `jackpot.disposable_email` | 403 | no | Sign in with a permanent email address to spin. |
 | `jackpot.same_mailbox` | 403 | no | Spin from the first account of this mailbox. |
 | `usage.invalid_range` | 400 | no | Send a value inside the range. |
@@ -1047,7 +1051,7 @@ A legendary is guaranteed after 50 draws without one.
 | `agents.unknown_action` | 404 | no | Call list_resource_actions for the resource and use one of its action names. |
 | `agents.unknown_version` | 404 | no | Leave `version` out for the default, or use one of the majors listed by list_resource_actions. |
 | `agents.invalid_arguments` | 400 | no | Send the arguments listed in the tool's input schema. Failed calls cost no credits. |
-| `agents.unknown_uri` | 404 | no | Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`. |
+| `agents.unknown_uri` | 404 | no | Call resources/list (or skills/list) and use one of the listed URIs, such as `fnchain://catalog`. |
 | `agents.invalid_cursor` | 400 | no | Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to start again. |
 | `evm.invalid_hex` | 400 | no | Send 0x-prefixed hex with an even number of digits and the length the field expects. The `field` property names it. |
 | `evm.invalid_address` | 400 | no | Send a 0x-prefixed 40-digit address. Use all lowercase if you do not have the checksummed form. |
@@ -1130,7 +1134,7 @@ A legendary is guaranteed after 50 draws without one.
 | `jobs.hold_expired` | 500 | yes | Run the job again. |
 | `jobs.run_timeout` | 500 | no | Split the input into smaller jobs. |
 | `jobs.queue_unavailable` | 503 | yes | Try again in a moment. |
-| `security.banned` | 403 | no | If you think this is a mistake, write to the Snapfzz team from another channel and include the request id. |
+| `security.banned` | 403 | no | If you think this is a mistake, write to the Fnchain team from another channel and include the request id. |
 | `security.refused` | 403 | no | Call a documented endpoint. See the API reference. |
 | `security.too_many_requests` | 429 | yes | Wait for `retry_after_s` seconds, then try again. Send a valid key: valid keys are never counted. |
 | `security.admin_unauthorized` | 401 | no | Use the service token configured for the admin app. |
@@ -1138,10 +1142,10 @@ A legendary is guaranteed after 50 draws without one.
 
 ## Optional
 
-- [llms-full.txt](https://snapfzz.com/llms-full.txt): this file plus every API's input fields, example, errors, the pricing tables and every error code.
-- [OpenAPI](https://snapfzz.com/openapi.json): OpenAPI 3.1 for every live API, with `x-versions`.
-- [Error codes as JSON](https://snapfzz.com/docs/errors.json): every code with status, fix and retry rule.
-- [Pricing reference](https://snapfzz.com/docs/pricing.md): plans, tiers, benefits and draws.
-- [Sitemap](https://snapfzz.com/sitemap.xml): every public page of the site with its last change.
-- [Search API](https://api.snapfzz.com/v1/search?q=): the same full-text search as MCP, as JSON.
-- MCP resources: `snapfzz://catalog`, `snapfzz://api/<api-id>`, `snapfzz://pricing`, `snapfzz://errors`; workflow skill `skill://snapfzz/SKILL.md`.
+- [llms-full.txt](/llms-full.txt): this file plus every API's input fields, example, errors, the pricing tables and every error code.
+- [OpenAPI](/openapi.json): OpenAPI 3.1 for every live API, with `x-versions`.
+- [Error codes as JSON](/docs/errors.json): every code with status, fix and retry rule.
+- [Pricing reference](/docs/pricing.md): plans, tiers, benefits and draws.
+- [Sitemap](/sitemap.xml): every public page of the site with its last change.
+- Search API: `GET $FNCHAIN_API_ORIGIN/v1/search?q=`, the same full-text search as MCP, as JSON.
+- MCP resources: `fnchain://catalog`, `fnchain://api/<api-id>`, `fnchain://pricing`, `fnchain://errors`; workflow skill `skill://fnchain/SKILL.md`.

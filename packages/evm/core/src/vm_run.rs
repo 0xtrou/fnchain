@@ -6,13 +6,13 @@ use crate::util;
 use crate::vm::{AccountChange, Hardfork, LogOutput, MAX_MEMORY, Mode, Plan, SlotChange, VmOutput};
 use alloy_dyn_abi::{DynSolType, DynSolValue};
 use alloy_primitives::{Address, KECCAK256_EMPTY, TxKind, U256, keccak256};
+use fnchain_shared_core::{ApiError, ApiResult};
 use revm::context::result::{EVMError, ExecutionResult, Output};
 use revm::context::{BlockEnv, Context, TxEnv};
 use revm::database::InMemoryDB;
 use revm::primitives::hardfork::SpecId;
 use revm::state::{AccountInfo, Bytecode};
 use revm::{ExecuteEvm, MainBuilder, MainContext};
-use snapfzz_shared_core::{ApiError, ApiResult};
 use std::collections::BTreeMap;
 
 fn spec(h: Hardfork) -> SpecId {

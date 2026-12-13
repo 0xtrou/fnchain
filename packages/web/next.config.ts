@@ -14,9 +14,9 @@ const config: NextConfig = {
   skipTrailingSlashRedirect: true,
   // The local stack (scripts/dev.ts) serves the site on 127.0.0.1 as well as localhost.
   allowedDevOrigins: ["127.0.0.1", "localhost"],
-  // The status page moved to UptimeRobot (DEC-074); old links to /status keep working.
+  // /status goes to the deployment's status page when it has one (NEXT_PUBLIC_FNCHAIN_STATUS_URL, ADR-054).
   async redirects() {
-    return [{ source: "/status", destination: STATUS_URL, permanent: true }];
+    return STATUS_URL ? [{ source: "/status", destination: STATUS_URL, permanent: false }] : [];
   },
   // Signed-in and sign-in pages never belong in search results, whatever a page's own metadata says.
   async headers() {

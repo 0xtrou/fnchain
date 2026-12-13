@@ -1,6 +1,6 @@
 //! Identity error codes (ADR-020).
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     MAGIC_LINK_INVALID = "identity.magic_link_invalid", Unauthorized, retryable: false, since: "0.1.0",
         title: "Sign-in link is not valid",
         description: "The link expired (links last 15 minutes), was already used, or was not issued by us.",
@@ -75,7 +75,7 @@ snapfzz_shared_core::errors! {
         fix: "List your passkeys and use one of those ids.";
     APPROVAL_REQUIRED = "identity.approval_required", Forbidden, retryable: false, since: "0.1.0",
         title: "Approval required",
-        description: "This change came from the Snapfzz CLI and needs your approval on the website first. The CLI files the request and waits for you.",
+        description: "This change came from the Fnchain CLI and needs your approval on the website first. The CLI files the request and waits for you.",
         fix: "Run the command again and approve the request on the page it opens, or approve it under Approvals in the console.";
     APPROVAL_INVALID = "identity.approval_invalid", Forbidden, retryable: false, since: "0.1.0",
         title: "Approval cannot be used",
@@ -112,7 +112,7 @@ snapfzz_shared_core::errors! {
     DEVICE_CODE_INVALID = "identity.device_code_invalid", InvalidInput, retryable: false, since: "0.1.0",
         title: "That code is not valid",
         description: "The code is mistyped, expired (codes last 15 minutes), or was already answered.",
-        fix: "Check the code in your terminal, or run `snapfzz auth login` again for a new one.";
+        fix: "Check the code in your terminal, or run `fnchain auth login` again for a new one.";
     SESSION_REQUIRED = "identity.session_required", Forbidden, retryable: false, since: "0.1.0",
         title: "Sign in on the website for this",
         description: "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",

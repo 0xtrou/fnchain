@@ -7,8 +7,8 @@
 //! confirms the next payment.
 
 use crate::quote::{Billing, perks};
-use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
-use snapfzz_shared_core::time::{add_months, civil_from_days, days_from_civil};
+use fnchain_shared_core::pricing::{BenefitEffect, Pricing};
+use fnchain_shared_core::time::{add_months, civil_from_days, days_from_civil};
 
 /// Start and end (exclusive) of the UTC calendar month holding `now`.
 pub fn month_bounds(now: i64) -> (i64, i64) {
@@ -119,7 +119,7 @@ pub fn paid_until(start: i64, billing: Billing) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use snapfzz_shared_core::time::{parse_rfc3339, rfc3339};
+    use fnchain_shared_core::time::{parse_rfc3339, rfc3339};
 
     fn t(s: &str) -> i64 {
         parse_rfc3339(s).unwrap_or(0)

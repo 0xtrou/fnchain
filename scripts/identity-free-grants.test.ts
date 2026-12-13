@@ -33,7 +33,7 @@ describe('canonical email backfill', () => {
   });
 
   test('the first account of a mailbox is found with the index', () => {
-    const db = withAccounts(['a.b@gmail.com', 'ab+2@googlemail.com', 'x@example.com']);
+    const db = withAccounts(['a.b@gmail.com', 'ab+2@googlemail.com', 'x@mail.localhost']);
     const sql = sqlLiterals(join(ROOT, 'packages/identity/workers/auth/src/free_grants.rs'))
       .map((s) => s.sql)
       .find((s) => s.startsWith('SELECT id FROM account WHERE email_canonical'));

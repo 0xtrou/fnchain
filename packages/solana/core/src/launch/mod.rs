@@ -5,13 +5,13 @@
 mod draw;
 
 use crate::errors::{INVALID_MINT, INVALID_NUMBER, INVALID_OPTION, MINT_NOT_FOUND, RENDER_FAILED};
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx};
+use fnchain_shared_render::fmt::is_decimal;
+use fnchain_shared_render::{Format, ImageOut, Opts, image};
 use schemars::JsonSchema;
 use serde::Deserialize;
 use serde_json::{Value, json};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::fmt::is_decimal;
-use snapfzz_shared_render::{Format, ImageOut, Opts, image};
 
 const B58: &[u8] = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
@@ -298,7 +298,7 @@ async fn render(i: LaunchIn, ctx: Ctx) -> Result<ImageOut, ApiError> {
     };
     let (svg, alt) = draw::draw(&card);
     image::finish(svg, draw::W, draw::H, opts, alt).map_err(|e| match e {
-        snapfzz_shared_render::RenderError::BadScale => invalid("scale", "scale must be 1 or 2."),
+        fnchain_shared_render::RenderError::BadScale => invalid("scale", "scale must be 1 or 2."),
         other => ApiError::new(&RENDER_FAILED, other.to_string()),
     })
 }

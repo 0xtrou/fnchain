@@ -5,7 +5,7 @@
 //! the nesting of braces in the text (capped by [`MAX_DEPTH`]).
 
 use crate::errors;
-use snapfzz_shared_core::{ApiError, ApiResult};
+use fnchain_shared_core::{ApiError, ApiResult};
 
 /// Largest source accepted, in bytes.
 pub const MAX_SOURCE: usize = 512 * 1024;

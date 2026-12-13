@@ -1,6 +1,6 @@
 # `jobs.queue_unavailable`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The job could not be queued.**
 
@@ -27,7 +27,7 @@ Try again in a moment.
 {
   "error": {
     "code": "jobs.queue_unavailable",
-    "docs": "https://snapfzz.com/docs/errors/jobs.queue_unavailable",
+    "docs": "/docs/errors/jobs.queue_unavailable",
     "fix": "Try again in a moment.",
     "message": "The job could not be queued",
     "request_id": "req_0190…",

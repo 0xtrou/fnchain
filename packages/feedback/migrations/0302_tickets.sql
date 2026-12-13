@@ -1,5 +1,5 @@
 -- Feedback tickets (ADR-032): a report is the first message of a conversation between the
--- account and the Snapfzz team. Written only by the feedback Worker. Times are Unix milliseconds.
+-- account and the Fnchain team. Written only by the feedback Worker. Times are Unix milliseconds.
 
 -- Ticket state lives on the report row, so the list needs no join.
 ALTER TABLE feedback ADD COLUMN ticket_status TEXT NOT NULL DEFAULT 'open'

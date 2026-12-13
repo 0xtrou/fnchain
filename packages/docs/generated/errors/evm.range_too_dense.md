@@ -1,6 +1,6 @@
 # `evm.range_too_dense`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The node refuses even a one-block range.**
 
@@ -27,7 +27,7 @@ Use a node plan that allows larger results, or split the export by contract addr
 {
   "error": {
     "code": "evm.range_too_dense",
-    "docs": "https://snapfzz.com/docs/errors/evm.range_too_dense",
+    "docs": "/docs/errors/evm.range_too_dense",
     "fix": "Use a node plan that allows larger results, or split the export by contract address.",
     "message": "The node refuses even a one-block range",
     "request_id": "req_0190…",

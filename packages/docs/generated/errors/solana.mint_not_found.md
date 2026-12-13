@@ -1,6 +1,6 @@
 # `solana.mint_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Mint account not found.**
 
@@ -27,7 +27,7 @@ Check the address. A token launched seconds ago may need a moment to be visible;
 {
   "error": {
     "code": "solana.mint_not_found",
-    "docs": "https://snapfzz.com/docs/errors/solana.mint_not_found",
+    "docs": "/docs/errors/solana.mint_not_found",
     "fix": "Check the address. A token launched seconds ago may need a moment to be visible; retry, or send supply and both authority flags yourself.",
     "message": "Mint account not found",
     "request_id": "req_0190…",

@@ -1,4 +1,4 @@
-// `snapfzz jobs`: list, show (with --wait), result and cancel against a fake gateway.
+// `fnchain jobs`: list, show (with --wait), result and cancel against a fake gateway.
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -64,7 +64,7 @@ describe("jobs", () => {
   test("result writes the file with --out and streams it otherwise", async () => {
     const body = '{"a":1}\n{"b":2}\n';
     const s = server({ [`GET ${HOST.api}/v1/jobs/job_1/result`]: () => new Response(body, { headers: { "Content-Type": "application/x-ndjson" } }) });
-    const dir = mkdtempSync(join(tmpdir(), "snapfzz-jobs-"));
+    const dir = mkdtempSync(join(tmpdir(), "fnchain-jobs-"));
     const file = join(dir, "out.ndjson");
     const r = await cli(["jobs", "result", "job_1", "--out", file], { fetch: s.fetch, store: () => signedIn() });
     expect(r.code).toBe(0);

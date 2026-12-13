@@ -1,6 +1,6 @@
 // Every public and app page renders without console errors, at desktop and phone width, with no
 // horizontal scroll. Needs the whole stack with the web app (`bun run dev:stack --detach`).
-// Screenshots go to SNAPFZZ_E2E_SHOTS (default: the OS temp dir).
+// Screenshots go to FNCHAIN_E2E_SHOTS (default: the OS temp dir).
 import { randomBytes } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +10,7 @@ import { type Browser, chromium } from 'playwright';
 
 const WEB = 'http://127.0.0.1:3000';
 const IDENTITY = 'http://127.0.0.1:8788';
-const SHOTS = process.env.SNAPFZZ_E2E_SHOTS ?? join(tmpdir(), 'snapfzz-e2e-shots');
+const SHOTS = process.env.FNCHAIN_E2E_SHOTS ?? join(tmpdir(), 'fnchain-e2e-shots');
 const up = await fetch(`${WEB}/`, { signal: AbortSignal.timeout(2000) }).then((r) => r.status < 500).catch(() => false);
 
 const PUBLIC = ['/', '/pricing', '/docs', '/docs/http', '/docs/cli', '/docs/mcp', '/docs/errors', '/catalog', '/jackpot', '/blog', '/signin'];
@@ -27,7 +27,7 @@ describe.skipIf(!up)('web pages render clean', () => {
     mkdirSync(SHOTS, { recursive: true });
     browser = await chromium.launch();
     const b = randomBytes(32).toString('hex');
-    const email = `pages-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+    const email = `pages-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
     const link = await (await fetch(`${IDENTITY}/v1/auth/magic-link`, { method: 'POST', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}` }, body: JSON.stringify({ email, next: '/app', browser: b, turnstile: 'dev' }) })).json();
     const token = new URL(link.dev_link).searchParams.get('token');
     const v = await (await fetch(`${IDENTITY}/v1/auth/verify`, { method: 'POST', headers: { 'content-type': 'application/json', 'CF-Connecting-IP': `198.18.${Math.floor(Math.random() * 250)}.${1 + Math.floor(Math.random() * 250)}` }, body: JSON.stringify({ token, browser: b }) })).json();
@@ -42,7 +42,7 @@ describe.skipIf(!up)('web pages render clean', () => {
       test(`${path} at ${vp.name}`, async () => {
         const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
         if (path.startsWith('/app') || path.startsWith('/account')) {
-          await ctx.addCookies([{ name: 'snapfzz_session', value: session, url: WEB }]);
+          await ctx.addCookies([{ name: 'fnchain_session', value: session, url: WEB }]);
         }
         const page = await ctx.newPage();
         const problems: string[] = [];
@@ -61,9 +61,8 @@ describe.skipIf(!up)('web pages render clean', () => {
     }
   }
 
-  test('/status redirects for good to the UptimeRobot page (DEC-074)', async () => {
+  test('/status is not found when the deployment has no status page (ADR-054)', async () => {
     const res = await fetch(`${WEB}/status`, { redirect: 'manual' });
-    expect(res.status).toBe(308);
-    expect(res.headers.get('location')).toBe('https://stats.uptimerobot.com/xfs3ddVM46');
+    expect(res.status).toBe(404);
   });
 });

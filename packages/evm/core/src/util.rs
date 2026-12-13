@@ -3,10 +3,10 @@
 
 use crate::errors;
 use alloy_primitives::{Address, B256, I256, U256};
+use fnchain_shared_core::{ApiError, ApiResult, codes};
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 use serde_json::Value;
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
 
 /// Deserialize an API input. Shape errors become `invalid_input` with the
 /// field that failed when it can be told.

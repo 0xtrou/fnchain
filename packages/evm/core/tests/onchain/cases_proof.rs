@@ -2,8 +2,8 @@
 
 use crate::{Lab, STORAGE};
 use alloy_primitives::keccak256;
+use fnchain_evm_core::util;
 use serde_json::{Value, json};
-use snapfzz_evm_core::util;
 
 const SRC: &str = "eth_getProof and the block's stateRoot from a local anvil chain holding StorageFixture.sol (packages/evm/testdata/contracts); the proof input is the node's answer, unmodified unless the name says otherwise.";
 

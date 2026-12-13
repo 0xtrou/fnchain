@@ -5,12 +5,12 @@
 //!   measured capability, with failover. Only the transport differs: a blocking HTTP client.
 //! - Tools (the compilers) are the toolchain container, reached over the Docker network.
 
+use fnchain_shared_core::networks::port_var;
+use fnchain_shared_core::{ApiError, internal};
+use fnchain_shared_edge::rpc::{Directory, Health, Resolver, TIMEOUT_MS, Transport};
+use fnchain_shared_engine::{Rpc, Tools};
 use futures::future::LocalBoxFuture;
 use serde_json::Value;
-use snapfzz_shared_core::networks::port_var;
-use snapfzz_shared_core::{ApiError, internal};
-use snapfzz_shared_edge::rpc::{Directory, Health, Resolver, TIMEOUT_MS, Transport};
-use snapfzz_shared_engine::{Rpc, Tools};
 use std::cell::RefCell;
 use std::io::Read;
 use std::rc::Rc;

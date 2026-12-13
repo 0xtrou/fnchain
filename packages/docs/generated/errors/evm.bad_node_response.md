@@ -1,6 +1,6 @@
 # `evm.bad_node_response`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The node answered with something unexpected.**
 
@@ -27,7 +27,7 @@ Retry. If it keeps failing, the node configured for this network is not a standa
 {
   "error": {
     "code": "evm.bad_node_response",
-    "docs": "https://snapfzz.com/docs/errors/evm.bad_node_response",
+    "docs": "/docs/errors/evm.bad_node_response",
     "fix": "Retry. If it keeps failing, the node configured for this network is not a standard EVM JSON-RPC endpoint.",
     "message": "The node answered with something unexpected",
     "request_id": "req_0190…",

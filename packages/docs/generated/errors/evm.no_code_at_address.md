@@ -1,6 +1,6 @@
 # `evm.no_code_at_address`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No contract code at this address.**
 
@@ -27,7 +27,7 @@ Check the address and the `network`. Send `bytecode` instead if you have the run
 {
   "error": {
     "code": "evm.no_code_at_address",
-    "docs": "https://snapfzz.com/docs/errors/evm.no_code_at_address",
+    "docs": "/docs/errors/evm.no_code_at_address",
     "fix": "Check the address and the `network`. Send `bytecode` instead if you have the runtime code.",
     "message": "No contract code at this address",
     "request_id": "req_0190…",

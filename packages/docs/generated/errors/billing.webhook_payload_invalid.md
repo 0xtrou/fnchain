@@ -1,6 +1,6 @@
 # `billing.webhook_payload_invalid`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Webhook payload is not understood.**
 
@@ -27,7 +27,7 @@ Check the event type and the metadata sent with the checkout.
 {
   "error": {
     "code": "billing.webhook_payload_invalid",
-    "docs": "https://snapfzz.com/docs/errors/billing.webhook_payload_invalid",
+    "docs": "/docs/errors/billing.webhook_payload_invalid",
     "fix": "Check the event type and the metadata sent with the checkout.",
     "message": "Webhook payload is not understood",
     "request_id": "req_0190…",

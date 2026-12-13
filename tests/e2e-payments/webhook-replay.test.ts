@@ -5,9 +5,9 @@
  * order or subscription back from the sandbox API and delivers the event Polar would send, signed
  * with the dev webhook secret (Standard Webhooks).
  *
- *   SNAPFZZ_POLAR_SANDBOX_API_KEY=... SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET=<any dev secret> \
+ *   FNCHAIN_POLAR_SANDBOX_API_KEY=... FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET=<any dev secret> \
  *     bun scripts/dev.ts --detach --no-web --polar-sandbox
- *   SNAPFZZ_PAYMENTS_REPLAY=1 SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET=<same> bun test tests/e2e-payments/webhook-replay
+ *   FNCHAIN_PAYMENTS_REPLAY=1 FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET=<same> bun test tests/e2e-payments/webhook-replay
  *
  * Sandbox only. Production never sees this key, secret or base URL.
  */
@@ -17,12 +17,12 @@ import { join } from 'node:path';
 import { type Account, billing, deliver, http, mc, newAccount, pricing, ROOT, until, url } from './support';
 import { payCheckout, polarApi } from './polar';
 
-const ON = process.env.SNAPFZZ_PAYMENTS_REPLAY === '1';
-const SECRET = process.env.SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET ?? '';
+const ON = process.env.FNCHAIN_PAYMENTS_REPLAY === '1';
+const SECRET = process.env.FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET ?? '';
 const plans = pricing('plans.json').plans as { id: string; credits_month: number }[];
 const credits = (id: string) => mc(plans.find((p) => p.id === id)?.credits_month ?? 0);
 const TOPUP = 1_000;
-const liteProduct = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.json'), 'utf8')).POLAR_PRODUCT_LITE_MONTH as string;
+const liteProduct = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.local.json'), 'utf8')).POLAR_PRODUCT_LITE_MONTH as string;
 const TX = '0x02f8b001078459682f008506fc23ac0082fde894a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4880b844a9059cbb000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000003e8c080a0494b0c0692c06f6b5cf7110f6b0dbe9b9c92677b9b47dc1bf5dd84df5b5713c5a0594c74aba079c68cf42a60541fd3eac9992e0f0d66e051881968c7824353c43c';
 
 type Order = { id: string; subscription_id: string | null; net_amount: number; product_id: string; refunded_amount: number; metadata: Record<string, string> };

@@ -1,4 +1,4 @@
-// snapfzz jackpot and snapfzz jackpot spin against a fake billing Worker (DEC-070).
+// fnchain jackpot and fnchain jackpot spin against a fake billing Worker (DEC-070).
 import { describe, expect, test } from "bun:test";
 import { KeychainError } from "../src/auth/keychain";
 import { inTime } from "../src/commands/jackpot";
@@ -35,7 +35,7 @@ describe("jackpot", () => {
     expect(r.out).toContain("Humans");
     expect(r.out).toContain("44,600 of 50,000 left");
     expect(r.out).toContain("empty");
-    expect(r.out).toContain("snapfzz auth login");
+    expect(r.out).toContain("fnchain auth login");
     expect(s.seen[0]!.headers.get("Authorization")).toBeNull();
   });
 
@@ -62,7 +62,7 @@ describe("jackpot", () => {
     expect(r.out).toContain("your pot");
     expect(r.out).toContain("1 left today · next spin in 2 h 01 min");
     expect(r.out).toContain("250 expire in");
-    expect(s.seen[0]!.headers.get("Authorization")).toBe("Bearer snapfzzo_access1");
+    expect(s.seen[0]!.headers.get("Authorization")).toBe("Bearer fnchaino_access1");
     expect((await cli(["jackpot", "--quiet"], { fetch: s.fetch, store: signedIn })).out).toBe(IN_2H);
   });
 

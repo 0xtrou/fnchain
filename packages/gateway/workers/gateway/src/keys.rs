@@ -1,11 +1,11 @@
 //! Step 3 of the lifecycle: key → account. KV first, identity on a miss.
 
+use fnchain_gateway_core::auth::parse_authorization;
+use fnchain_gateway_core::{KeyInfo, NegativeCache};
+use fnchain_security_edge as security;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_gateway_core::auth::parse_authorization;
-use snapfzz_gateway_core::{KeyInfo, NegativeCache};
-use snapfzz_security_edge as security;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
 use std::cell::RefCell;
 use worker::{Env, Method, Request};
 
@@ -64,7 +64,7 @@ async fn lookup_limited(
     key: &str,
 ) -> Result<KeyInfo, ApiError> {
     security::key_miss(req, env, security::Surface::Api).await?;
-    lookup(env, hash, snapfzz_gateway_core::auth::is_access_token(key)).await
+    lookup(env, hash, fnchain_gateway_core::auth::is_access_token(key)).await
 }
 
 /// The account behind the request's Bearer key. Revoked and unknown keys are
@@ -74,7 +74,7 @@ pub async fn authenticate(req: &Request, env: &Env) -> Result<KeyInfo, ApiError>
     let header = req.headers().get("Authorization").ok().flatten();
     let (key, mode) = parse_authorization(header.as_deref())?;
     let pepper = edge::secret(env, "KEY_PEPPER")?;
-    let hash = snapfzz_identity_core::key_hash(&pepper, &key);
+    let hash = fnchain_identity_core::key_hash(&pepper, &key);
     let now = edge::now_ms();
     if UNKNOWN.with(|u| u.borrow_mut().is_known_bad(&hash, now)) {
         return Err(ApiError::of(&codes::INVALID_KEY));

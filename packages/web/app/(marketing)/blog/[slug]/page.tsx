@@ -95,7 +95,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
             section: post.category,
             keywords: post.tags,
             words: wordCount(post),
-            image: absoluteUrl(hasCover(post.slug) ? socialSrc(post.slug) : "/brand/snapfzz-api-512.png"),
+            image: absoluteUrl(hasCover(post.slug) ? socialSrc(post.slug) : "/brand/fnchain-512.png"),
           }),
           breadcrumbs([{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path }]),
         ]}
@@ -112,7 +112,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
           <span className="bkicker">{post.category}</span>
           <span className="faint meta">
             <time dateTime={post.date}>{postDate(post.date)}</time>
-            {post.updated && <> · Updated <time dateTime={post.updated}>{postDate(post.updated)}</time></>} · {readingMinutes(post)} min read · Snapfzz team
+            {post.updated && <> · Updated <time dateTime={post.updated}>{postDate(post.updated)}</time></>} · {readingMinutes(post)} min read · Fnchain team
           </span>
         </p>
         <h1 className="h1">{post.title}</h1>

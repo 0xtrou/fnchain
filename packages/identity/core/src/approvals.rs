@@ -6,9 +6,9 @@
 //! request field for field, so an approval for one thing never pays for another.
 //! Pure: the auth Worker stores rows and the owning Worker consumes them.
 
+use fnchain_shared_core::ApiError;
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_core::ApiError;
 
 use crate::errors::MAX_DAILY_LIMIT_USD_CENTS;
 
@@ -19,7 +19,7 @@ pub const APPROVED_TTL_MS: i64 = 10 * 60 * 1000;
 /// Most pending requests per account, so a runaway script cannot flood the page.
 pub const MAX_PENDING: i64 = 20;
 /// The request header that carries the approval id on the real call.
-pub const HEADER: &str = "Snapfzz-Approval";
+pub const HEADER: &str = "Fnchain-Approval";
 
 /// Which Worker carries out an action. It consumes the approval.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,6 +1,6 @@
 # `evm.math_overflow`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Result does not fit in 256 bits.**
 
@@ -27,7 +27,7 @@ Check the units of the inputs: amounts are integers in the smallest unit.
 {
   "error": {
     "code": "evm.math_overflow",
-    "docs": "https://snapfzz.com/docs/errors/evm.math_overflow",
+    "docs": "/docs/errors/evm.math_overflow",
     "fix": "Check the units of the inputs: amounts are integers in the smallest unit.",
     "message": "Result does not fit in 256 bits",
     "request_id": "req_0190…",

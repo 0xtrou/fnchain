@@ -1,6 +1,6 @@
 # `no_pulls_left`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No draws left.**
 
@@ -27,7 +27,7 @@ Draws come with each plan renewal.
 {
   "error": {
     "code": "no_pulls_left",
-    "docs": "https://snapfzz.com/docs/errors/no_pulls_left",
+    "docs": "/docs/errors/no_pulls_left",
     "fix": "Draws come with each plan renewal.",
     "message": "No draws left",
     "request_id": "req_0190…",

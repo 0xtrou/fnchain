@@ -1,4 +1,4 @@
-name = "snapfzz-billing-billing"
+name = "fnchain-billing-billing"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -18,35 +18,35 @@ crons = ["*/15 * * * *"]
 
 [[d1_databases]]
 binding = "CORE"
-database_name = "snapfzz-core"
+database_name = "fnchain-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
-# AccountDO runs in snapfzz-billing-account (ADR-028). The tombstone records the
+# AccountDO runs in fnchain-billing-account (ADR-028). The tombstone records the
 # transfer; a Worker deployed with `exports` cannot go back to `migrations`.
 [[durable_objects.bindings]]
 name = "ACCOUNTS"
 class_name = "AccountDO"
-script_name = "snapfzz-billing-account"
+script_name = "fnchain-billing-account"
 
 [exports.AccountDO]
 type = "durable-object"
 state = "transferred"
-transferred_to = "snapfzz-billing-account"
+transferred_to = "fnchain-billing-account"
 
 [[services]]
 binding = "AUTH"
-service = "snapfzz-identity-auth"
+service = "fnchain-identity-auth"
 
 # The ban snapshot `security:snapshot`, read by the edge guard (ADR-033).
 [[kv_namespaces]]
 binding = "KEYS"
-id = "snapfzz-keys"
+id = "fnchain-keys"
 
 # Watch events from the edge guard (ADR-033).
 [[services]]
 binding = "SECURITY"
-service = "snapfzz-security-security"
+service = "fnchain-security-security"
 
 [observability]
 enabled = true

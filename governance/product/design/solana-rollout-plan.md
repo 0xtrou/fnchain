@@ -13,7 +13,7 @@ Method: Oracle planning. Ground truth is read from the code, not recalled; every
 
 | Capability | State | Source |
 |---|---|---|
-| Domain crate and Worker | Exists, deployed | `packages/solana/core` (`snapfzz-solana-core`), `packages/solana/workers/chain` (`snapfzz-solana-chain`), binding `CHAIN_SOLANA` in `packages/gateway/workers/gateway/wrangler.toml:46-47` |
+| Domain crate and Worker | Exists, deployed | `packages/solana/core` (`fnchain-solana-core`), `packages/solana/workers/chain` (`fnchain-solana-chain`), binding `CHAIN_SOLANA` in `packages/gateway/workers/gateway/wrangler.toml:46-47` |
 | Engine | Registers 1 API | `packages/solana/core/src/lib.rs:10-12` (`launch::card_v1()`); the test asserts the count is 1 (`lib.rs:21`) |
 | Errors | 5 codes | `packages/solana/core/src/errors.rs` (`solana.invalid_mint`, `invalid_number`, `invalid_option`, `mint_not_found`, `render_failed`) |
 | RPC network | `solana:mainnet` allowed | `packages/shared/core/src/networks.rs:26`. `solana:devnet` is not allowed: it is in the list of names the test refuses (`networks.rs:83`) |
@@ -107,7 +107,7 @@ Each gate states what the plan assumes. **I** means the action cannot be undone 
 | G9 | Record numbers | Wave 0 reserves a block for the epic when it starts, so parallel lanes do not take the same number: 4 ADR, 2 DEC and 8 MEM numbers, from the next free number that day (ADR-053, DEC-077 and MEM-064 if nothing else lands first). | Without a reservation two lanes both write the same ADR. | R |
 | G10 | Tiers and prices | Unchanged. Each API keeps the tier in the catalog. | A tier change is a pricing decision for the founder. | R |
 | G11 | Deploy | Nothing in this plan deploys. Merging into `main` does not deploy. | A deploy is a separate instruction from the founder (`DEC-069`: "Deploy" means deploy what is on `main`). | I |
-| G12 | Publishing | Nothing in this plan publishes `@snapfzz/cli` or changes a version. | Same as G11. | I |
+| G12 | Publishing | Nothing in this plan publishes `@fnchain/cli` or changes a version. | Same as G11. | I |
 | G13 | VPS | Nothing in this plan touches the VPS, Caddy or the containers there. | The containers plan (after this one) needs it. | I |
 | G14 | Record vectors from mainnet | Vectors are recorded by read-only RPC calls to public mainnet endpoints. No transaction is sent. | Sending transactions would break ADR-006. | I, read-only |
 | G15 | Local HTTP check and timing in workerd | Lanes do not run `bun run dev:stack`. An API is proved by its vectors and by a dispatch through the engine. The HTTP path (gateway route, `X-Credits-Used`) and the timing in workerd (`MEM-046`) are taken once after the lanes merge, the way the founder decides. | `scripts/dev.ts:122-123` runs `wrangler` through `bunx` on the host, and the dev host keeps `wrangler` in an isolated runtime that has no Rust toolchain. Nothing deploys before the workerd timing is taken. | I, after the lanes |
@@ -126,7 +126,7 @@ main ──► feat/solana-apis ◄── PRs from wt/<lane> (one worktree per l
 ```
 
 - The orchestrator creates `feat/solana-apis` from `main` and pushes it first.
-- Each agent works in its own worktree, a sibling of the main checkout: `git worktree add ../snapfzz-wt/<lane> -b wt/<lane> origin/feat/solana-apis`, then `bun install --frozen-lockfile` inside it. Its PR goes into `feat/solana-apis`, never into `main`.
+- Each agent works in its own worktree, a sibling of the main checkout: `git worktree add ../fnchain-wt/<lane> -b wt/<lane> origin/feat/solana-apis`, then `bun install --frozen-lockfile` inside it. Its PR goes into `feat/solana-apis`, never into `main`.
 - Merges happen on GitHub, one lane at a time, after that lane's rebase and a passing gate. After a merge the other lanes fetch and rebase onto `origin/feat/solana-apis`.
 - Heavy work is admitted by the host's `heavy-gate`, which allows 3 heavy runs at once on this machine (`heavy-gate --status`, 2026-12-08). An agent sends each build, test suite and gate as one background call: `CARGO_BUILD_JOBS=8 HEAVY_LABEL=<lane>-<job> heavy-gate <command> > .tmp/<job>.log 2>&1; echo "exit=$?" >> .tmp/<job>.log`, and acts on the `exit=` line. At most 3 lanes run a heavy step at the same time. `cargo test --workspace` took 355.9 s on the base commit with every core.
 - Each worktree has its own `target/`. The main checkout's is 15 GB and the disk has 809 GB free (2026-12-08). The first build in a new worktree is a cold build of the workspace; its time has not been measured.
@@ -141,7 +141,7 @@ Merge order, and why: Wave 0 first because it owns every shared file. Then lanes
 
 Goal: freeze every shared surface so that no two lanes edit the same file.
 
-1. **Crate spike.** Add the candidate crates of G2 to the workspace and build `snapfzz-solana-core` for `wasm32-unknown-unknown`. Record in a MEM note: which versions were pinned, what was verified for each crate, the wasm size, and anything that did not build. Measure the Solana Worker's size before and after. This is the gate for G2.
+1. **Crate spike.** Add the candidate crates of G2 to the workspace and build `fnchain-solana-core` for `wasm32-unknown-unknown`. Record in a MEM note: which versions were pinned, what was verified for each crate, the wasm size, and anything that did not build. Measure the Solana Worker's size before and after. This is the gate for G2.
 2. **Contracts: IDL support.** Teach `packages/contracts/core/build.rs` to read `solana/<program>/idl.json` and `meta.json` (program id per cluster, `source_url`, `licence`, `used_by`), and `packages/contracts/scripts/build.ts` to index them. Validate every program id as base58. Add the IDLs of G5, each copied from its official release with its licence in `meta.json`. Write down whether Jupiter's IDL can be vendored (G6).
 3. **RPC lists.** Four of the 20 APIs have `RPC` in the catalog (`solana.tx.optimize`, `solana.alt.select`, `solana.squads.proposal`, `solana.tx.decode`) and `needs.json:11-14` lists them. Add to `methods.json` the methods their handlers will call that are not mapped yet (candidates, to be confirmed by reading each API: `getTokenAccountsByOwner`, `simulateTransaction`, `getEpochInfo`), each with a probe. Extend the networks array for `solana:devnet` only if G7 is overruled. A lane that needs a method after Wave 0 escalates.
 4. **Shared Solana modules**, in `packages/solana/core/src/`: `types.rs` (Pubkey as base58 string, amounts as integer strings, network name), `codec.rs` (base58, base64, borsh helpers over the pinned crates), `rent.rs` (the rent-exempt formula and its table, written once because `solana.rent.calc` and `solana.cnft.tree-config` both need it) and `idl.rs` (the IDL type model and the coder for IDL-typed data, both directions, so that `instruction.encode`, the two decoders and `idl.diff` use one implementation).
@@ -165,7 +165,7 @@ Wave 0 acceptance: `bun run gate` passes on `feat/solana-apis`; the wasm size of
 
 `math` is first in merge order: it touches no shared reader and its vectors come from published formulas and reference implementations. `decode` precedes `chain-tx` because both read accounts and lookup tables, and that code is written once in `decode`.
 
-After the lanes, one serial step owned by the orchestrator: time every new API with `cargo run -q --release -p snapfzz-engine-host -- bench` (a native number, a first signal) and take the timing in workerd the way G15 decides. A version that measures above 8 ms in workerd gets `"host": "vps"` in the catalog (`MEM-046`); the code does not change. This step ends before anything deploys (G11).
+After the lanes, one serial step owned by the orchestrator: time every new API with `cargo run -q --release -p fnchain-engine-host -- bench` (a native number, a first signal) and take the timing in workerd the way G15 decides. A version that measures above 8 ms in workerd gets `"host": "vps"` in the catalog (`MEM-046`); the code does not change. This step ends before anything deploys (G11).
 
 ### Wave 2: the four containers (separate plan)
 
@@ -206,7 +206,7 @@ In this order.
 1. **Conviction block, before any code.** The lane restates what each API takes and returns, field by field, from its `io` line, and maps each error to a code it will declare. It lists the source of every vector by name: the spec, the reference implementation, or the transaction, account or counter with its address and slot. A vector with no source is not a vector. If the lane cannot name the source for an output, it stops and reports. The orchestrator approves the block before step 2.
 2. **Vectors first, red.** `packages/solana/vectors/<api>.v1.json` is written before the logic, and the run against an empty handler is kept as evidence.
 3. **Logic.** Pure code in the lane's folder. State is a parameter. A request type uses `deny_unknown_fields`. A comment says why and names its source, at the density of the file around it. No file headers and no narration of what the code does (ADR-021).
-4. **Green.** `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -p snapfzz-solana-core`, and `cargo build -p snapfzz-solana-chain --target wasm32-unknown-unknown --release`. Each runs through `heavy-gate` (section 3). The size of the Worker is recorded.
+4. **Green.** `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -p fnchain-solana-core`, and `cargo build -p fnchain-solana-chain --target wasm32-unknown-unknown --release`. Each runs through `heavy-gate` (section 3). The size of the Worker is recorded.
 5. **Registered.** The builder is in the lane's folder and returned by the folder's `apis()`, with the catalog version entry (`major: 1`, `status: beta`, `credit_tier`, `released_at`) in the same commit. `check_catalog` and the count assertion pass.
 6. **Docs regenerated.** `bun run docs:build` and `bun run catalog:build`; `bun run docs:check` passes. `packages/cli/docs/reference.md` goes in its own commit scoped `cli`. The API is found by its id, its name and every word of its summary (`packages/agents/core/tests/search.rs`).
 7. **RPC in step.** For a lane that reads chain state: every method it calls is in `needs.json`, and `bun run rpc:check` passes.
@@ -316,9 +316,9 @@ You write only <OWNED FILES>. Everything else is read-only: lib.rs, errors.rs, t
 
 ## Method: the Definition of Done, in this order
 1. Conviction block, approved.
-2. Vectors first, red. packages/solana/vectors/<api>.v1.json is written before the logic. Keep the run against an empty handler as evidence: `cargo test -p snapfzz-solana-core`, with the failing lines.
+2. Vectors first, red. packages/solana/vectors/<api>.v1.json is written before the logic. Keep the run against an empty handler as evidence: `cargo test -p fnchain-solana-core`, with the failing lines.
 3. Logic, in your folder. State is a parameter: the core crate has no network, clock or randomness. Request types use deny_unknown_fields. A comment says why and names its source (an SRS row, an ADR, the account or transaction a number was measured on), at the density of the file around it. No file headers and no narration of what the code does (ADR-021).
-4. Green: `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -p snapfzz-solana-core`, `cargo build -p snapfzz-solana-chain --target wasm32-unknown-unknown --release`. Record the size of the built Worker.
+4. Green: `cargo fmt --all --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test -p fnchain-solana-core`, `cargo build -p fnchain-solana-chain --target wasm32-unknown-unknown --release`. Record the size of the built Worker.
 5. Registered: the builder is in your folder and returned by the folder's apis(), with the catalog version entry of each API (major 1, status beta, credit_tier of the API, released_at) in the same commit. The engine test and check_catalog pass.
 6. Docs: `bun run docs:build`, `bun run catalog:build`, `bun run docs:check`. packages/cli/docs/reference.md goes in its own commit scoped cli. Never resolve a conflict in a generated file by hand: after a rebase, rebuild. The API is found by its id, its name and every word of its summary (packages/agents/core/tests/search.rs).
 7. RPC in step, for a lane that reads chain state: every method you call is in needs.json and `bun run rpc:check` passes.
@@ -352,7 +352,7 @@ Real exit codes: failed is failed and skipped is skipped. What you did not verif
 | `chain-tx` | `wt/solana-chain-tx` | Wave 0 and `decode` | `solana.tx.optimize` (107), `solana.alt.select` (127), `solana.squads.proposal` (183) | `packages/solana/core/src/chain_tx/`, the 3 vector files, its catalog entries | `packages/evm/core/src/fee.rs`, `packages/evm/vectors/evm.fee.l2.v1.json` |
 | `job` | `wt/solana-job` | Wave 0 | `solana.merkle.distributor` (1642) | `packages/solana/core/src/jobs/`, the vector file, its catalog entry, `packages/jobs/workers/jobs/src/{lib,host}.rs` | `packages/evm/core/src/merkle.rs`, `packages/evm/vectors/evm.merkle.distribution.v1.json` |
 
-Every worktree is `../snapfzz-wt/<agent>` from the main checkout. The MEM number is the agent's place in the block of G9: Wave 0 first, then `math`, `keys`, `pure-tx`, `idl`, `decode`, `chain-tx`, `job`.
+Every worktree is `../fnchain-wt/<agent>` from the main checkout. The MEM number is the agent's place in the block of G9: Wave 0 first, then `math`, `keys`, `pure-tx`, `idl`, `decode`, `chain-tx`, `job`.
 
 Scope notes, the `<SCOPE>` of each block:
 
@@ -363,14 +363,14 @@ Scope notes, the `<SCOPE>` of each block:
 - **`idl`:** a TypeScript client from each of the three IDL kinds (G18), pinned as text in vectors; a diff that lists added, removed and changed instructions, accounts and types and marks the changes that break an account layout. Surfaces consumed: `idl.rs`.
 - **`decode`:** G6. The recorded `getTransaction` answer in `jsonParsed` encoding is the second implementation for the programs it parses (NFR-COR-3). The account readers are written here and imported by `chain-tx`. Surfaces consumed: `idl.rs`, `packages/contracts/solana/**`.
 - **`chain-tx`:** unsigned output only (ADR-006). `tx.optimize` returns the transactions with lookup tables applied, the compute-unit limit and the priority fee, split when over 1232 bytes. `alt.select` returns the smallest set of lookup tables and the bytes saved. `squads.proposal` builds the unsigned proposal transaction from the vault state read over RPC. Surfaces consumed: the readers in `decode/`, `packages/contracts/solana/**`.
-- **`job`:** `.job(validate, run)` with streamed uploads and result (`.claude/skills/add-api/SKILL.md` §5b). The root and the proofs are produced in the Jito format and in the Meteora format. The lane also adds `snapfzz_solana_core::engine()` to `engines()` (`packages/jobs/workers/jobs/src/lib.rs:31-33`) and the Solana error aggregate to `registries()` (`packages/jobs/workers/jobs/src/host.rs:25-32`). The engine host already serves the Solana engine (`packages/host/containers/engine-host/src/lib.rs:34`). Surfaces consumed: the skeleton of Wave 0.
+- **`job`:** `.job(validate, run)` with streamed uploads and result (`.claude/skills/add-api/SKILL.md` §5b). The root and the proofs are produced in the Jito format and in the Meteora format. The lane also adds `fnchain_solana_core::engine()` to `engines()` (`packages/jobs/workers/jobs/src/lib.rs:31-33`) and the Solana error aggregate to `registries()` (`packages/jobs/workers/jobs/src/host.rs:25-32`). The engine host already serves the Solana engine (`packages/host/containers/engine-host/src/lib.rs:34`). Surfaces consumed: the skeleton of Wave 0.
 
 ### 10.3 Judges and remediation (verbatim)
 
 The three prompts share the Position, toolchain, `heavy-gate` and commit rules of 10.1.
 
 ```text
-You are the verifier of the Solana rollout on branch feat/solana-apis. You check behaviour, not code: do not open an implementation until a check has failed. You did not build any lane. Your worktree is ../snapfzz-wt/v1 on branch wt/solana-v1.
+You are the verifier of the Solana rollout on branch feat/solana-apis. You check behaviour, not code: do not open an implementation until a check has failed. You did not build any lane. Your worktree is ../fnchain-wt/v1 on branch wt/solana-v1.
 1. For each of the 20 APIs: dispatch it through the engine with every vector in its file and compare the answer with the recorded output. Do it twice (FR-API-7). Then check each answer against its io line in packages/catalog/apis.json and its SRS row: NFR-COR-2 for every quote, NFR-COR-3 for the two decoders, FR-API-6 for the summary field.
 2. On every API try the refusals: a key-like input, an unknown field, an amount with a fraction where the unit is lamports, an empty input. Each must answer a registered error code. A panic is a Fail.
 3. Every vector names a source. For at least one third of them, check that the cited transaction, account or counter exists on mainnet, with read-only calls to the public endpoints in packages/catalog/rpc/solana.json.
@@ -380,7 +380,7 @@ No open Fail goes into main.
 ```
 
 ```text
-You are the hostile reviewer of the Solana rollout. Review the whole diff main...feat/solana-apis. You did not build any lane. Your worktree is ../snapfzz-wt/v2 on branch wt/solana-v2. Mandate: every piece of technical debt is eliminated or mitigated. Nothing is carried silently.
+You are the hostile reviewer of the Solana rollout. Review the whole diff main...feat/solana-apis. You did not build any lane. Your worktree is ../fnchain-wt/v2 on branch wt/solana-v2. Mandate: every piece of technical debt is eliminated or mitigated. Nothing is carried silently.
 1. Debt scan: unfinished-code markers; code duplicated between lanes, or copied out of decode/ or the shared modules instead of imported; two validators for the same thing that drifted; unwrapped errors; money as a float; an IDL written by hand; dead code; a private key, seed or signature that is accepted, logged or echoed.
 2. Rules: ADR-006 (no private keys, unsigned output), ADR-010 (catalog first), ADR-027 (every API through a builder), ADR-042 (RPC only through ctx.rpc, every method listed), ADR-051 (contracts in packages/contracts), NFR-COR-2 and NFR-COR-3 (is each quote and each decoder really compared with an independent source?).
 3. Ownership: list every file the diff touches and check it against section 5 of the plan. A lane that wrote outside its files is a Send-back.
@@ -391,7 +391,7 @@ Zero unhandled items, or the epic goes back.
 ```
 
 ```text
-You are the remediation agent of the Solana rollout, after both judges. You did not build any lane. Inputs: V1-verdict-<date>.md and V2-debt-register-<date>.md in governance/product/design/solana-rollout/. Your worktree is ../snapfzz-wt/remediation on branch wt/solana-remediation.
+You are the remediation agent of the Solana rollout, after both judges. You did not build any lane. Inputs: V1-verdict-<date>.md and V2-debt-register-<date>.md in governance/product/design/solana-rollout/. Your worktree is ../fnchain-wt/remediation on branch wt/solana-remediation.
 1. Re-derive the fix list from both files. For every V1 Fail and every V2 Sent-back item: fix it, one commit per item, the message citing the item, with the same Definition of Done as a lane (section 6).
 2. Product questions (which venues, which programs in v1, a field name) are not yours to decide. Write each as a question for the founder: what ships meanwhile, what changes otherwise.
 3. Write governance/product/design/solana-rollout/remediation-<date>.md: every judge item, fixed (commit), deferred (reason and where it is tracked) or put to the founder (drafted question). Nothing vanishes. Collect every open question of the whole epic into open-questions-<date>.md in the same folder (section 11).

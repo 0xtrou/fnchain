@@ -1,6 +1,6 @@
 # `evm.too_many_rows`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The input has more rows than one job accepts.**
 
@@ -27,7 +27,7 @@ Split the input into several jobs.
 {
   "error": {
     "code": "evm.too_many_rows",
-    "docs": "https://snapfzz.com/docs/errors/evm.too_many_rows",
+    "docs": "/docs/errors/evm.too_many_rows",
     "fix": "Split the input into several jobs.",
     "message": "The input has more rows than one job accepts",
     "request_id": "req_0190…",

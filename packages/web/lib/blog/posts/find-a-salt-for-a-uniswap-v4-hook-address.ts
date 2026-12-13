@@ -35,13 +35,13 @@ export const post: Post = {
   date: "2026-11-28",
   category: "Guides",
   tags: ["evm.uniswap-v4.hook-salt", "Uniswap v4", "CREATE2", "hooks"],
-  related: ["abi-encode-calldata", "the-evm-networks-snapfzz-supports"],
+  related: ["abi-encode-calldata", "the-evm-networks-fnchain-supports"],
   sources: [
     { title: "Uniswap v4 docs: hooks", url: "https://developers.uniswap.org/docs/protocols/v4/concepts/hooks" },
     { title: "Uniswap v4-core: Hooks.sol", url: "https://github.com/Uniswap/v4-core/blob/main/src/libraries/Hooks.sol" },
     { title: "EIP-1014: skinny CREATE2", url: "https://eips.ethereum.org/EIPS/eip-1014" },
     { title: "EIP-3860: limit and meter initcode", url: "https://eips.ethereum.org/EIPS/eip-3860" },
-    { title: "Snapfzz API reference: evm.uniswap-v4.hook-salt", url: "/docs/api/evm.uniswap-v4.hook-salt" },
+    { title: "Fnchain API reference: evm.uniswap-v4.hook-salt", url: "/docs/api/evm.uniswap-v4.hook-salt" },
   ],
   body: [
     h2("Why does a hook need a special address?"),

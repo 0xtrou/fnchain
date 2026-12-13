@@ -1,4 +1,4 @@
-// `snapfzz auth login` by default: the device authorization grant (RFC 8628, ADR-038), as `gh auth login`
+// `fnchain auth login` by default: the device authorization grant (RFC 8628, ADR-038), as `gh auth login`
 // does it. The CLI shows a short code, the person enters it on the website while signed in, and the CLI
 // polls the token endpoint until the person allows or denies it. Nothing listens on this machine, so it
 // works over SSH and in containers.
@@ -19,7 +19,7 @@ export type DeviceStart = {
 };
 
 const expired = () =>
-  new CliError("The code expired before it was entered. Run `snapfzz auth login` again.", { exit: EXIT.unauthorized, code: "cli.device_expired" });
+  new CliError("The code expired before it was entered. Run `fnchain auth login` again.", { exit: EXIT.unauthorized, code: "cli.device_expired" });
 
 /** Ask for a code pair, show it, and wait for the answer from the website. */
 export async function deviceSignIn(app: App, browser: boolean): Promise<TokenReply> {
@@ -29,7 +29,7 @@ export async function deviceSignIn(app: App, browser: boolean): Promise<TokenRep
   app.err(`${c.warn("!")} Your one-time code: ${c.bold(start.user_code)}`);
   const opened = browser && app.interactive && app.open(page);
   app.err(opened ? `Opening ${c.link(start.verification_uri, start.verification_uri)} in your browser…` : `Open ${c.link(start.verification_uri, start.verification_uri)} on any device and enter the code.`);
-  app.err(c.muted(`  Check that the website shows the same code, then allow "Snapfzz CLI". Waiting…`));
+  app.err(c.muted(`  Check that the website shows the same code, then allow "Fnchain CLI". Waiting…`));
   return poll(app, start);
 }
 

@@ -7,12 +7,12 @@ mod graph;
 use crate::chart::Theme;
 use crate::num::{Num, scaled};
 use crate::opts;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx};
+use fnchain_shared_render::{Format, ImageOut};
 use graph::{Edge, Graph, MAX_NODES, MAX_TRANSFERS, Node, invalid};
 use schemars::JsonSchema;
 use serde::Deserialize;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::{Format, ImageOut};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -38,7 +38,7 @@ pub struct Transfer {
 #[serde(deny_unknown_fields)]
 pub struct Label {
     pub address: String,
-    /// Name to show on the card, at most 32 characters. You provide it; Snapfzz does not label addresses.
+    /// Name to show on the card, at most 32 characters. You provide it; Fnchain does not label addresses.
     pub name: String,
 }
 

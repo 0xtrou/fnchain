@@ -1,6 +1,6 @@
 # `evm.empty_input`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The input has no rows.**
 
@@ -27,7 +27,7 @@ Send at least one row.
 {
   "error": {
     "code": "evm.empty_input",
-    "docs": "https://snapfzz.com/docs/errors/evm.empty_input",
+    "docs": "/docs/errors/evm.empty_input",
     "fix": "Send at least one row.",
     "message": "The input has no rows",
     "request_id": "req_0190…",

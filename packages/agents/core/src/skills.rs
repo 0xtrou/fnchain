@@ -1,7 +1,7 @@
 //! The MCP Skills extension (`io.modelcontextprotocol/skills`, SEP-2640) for one
-//! skill, `snapfzz`, compiled in from `packages/agents/core/skill/`.
+//! skill, `fnchain`, compiled in from `packages/agents/core/skill/`.
 //!
-//! Each file is also an ordinary resource at `skill://snapfzz/<path>`, so a
+//! Each file is also an ordinary resource at `skill://fnchain/<path>`, so a
 //! client without the extension still reads it with `resources/read`.
 
 use serde_json::{Map, Value, json};
@@ -10,9 +10,9 @@ use sha2::{Digest, Sha256};
 /// Extension id in `capabilities.extensions`.
 pub const EXTENSION: &str = "io.modelcontextprotocol/skills";
 /// The skill's name: the last segment of its path, equal to `frontmatter.name`.
-pub const NAME: &str = "snapfzz";
+pub const NAME: &str = "fnchain";
 /// URI of the skill's `SKILL.md`.
-pub const ENTRY: &str = "skill://snapfzz/SKILL.md";
+pub const ENTRY: &str = "skill://fnchain/SKILL.md";
 
 /// The skill's files: path inside the skill directory, then the bytes.
 pub const FILES: [(&str, &str); 2] = [
@@ -29,7 +29,7 @@ pub fn settings() -> Value {
     json!({ "directoryRead": false })
 }
 
-/// `skill://snapfzz/<path>`.
+/// `skill://fnchain/<path>`.
 pub fn uri(path: &str) -> String {
     format!("skill://{NAME}/{path}")
 }

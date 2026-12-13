@@ -4,9 +4,9 @@
 //! [`JobIo`] (uploaded inputs, the result file, progress) and `Ctx::rpc`, so the
 //! golden-vector runner can run the very same code against [`MemIo`].
 
+use fnchain_shared_core::ApiError;
 use futures::future::LocalBoxFuture;
 use serde_json::Value;
-use snapfzz_shared_core::ApiError;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;

@@ -1,6 +1,6 @@
 # `evm.bytecode_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Bytecode is too large.**
 
@@ -27,7 +27,7 @@ Send the runtime bytecode of one contract, as returned by eth_getCode.
 {
   "error": {
     "code": "evm.bytecode_too_large",
-    "docs": "https://snapfzz.com/docs/errors/evm.bytecode_too_large",
+    "docs": "/docs/errors/evm.bytecode_too_large",
     "fix": "Send the runtime bytecode of one contract, as returned by eth_getCode.",
     "message": "Bytecode is too large",
     "request_id": "req_0190…",

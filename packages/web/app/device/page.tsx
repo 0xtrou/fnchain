@@ -26,7 +26,7 @@ function CodeForm({ value, problem }: { value: string; problem: string | null })
   );
 }
 
-/** Device sign-in (ADR-038): the person types the code `snapfzz auth login` shows, then allows it. */
+/** Device sign-in (ADR-038): the person types the code `fnchain auth login` shows, then allows it. */
 export default async function DevicePage({ searchParams }: { searchParams: Promise<SP> }) {
   const code = (one((await searchParams).code) ?? "").slice(0, 12);
   const back = code ? `/device?code=${encodeURIComponent(code)}` : "/device";
@@ -51,7 +51,7 @@ export default async function DevicePage({ searchParams }: { searchParams: Promi
         <DeviceForm code={info.user_code} clientName={info.client_name} scopes={info.scopes} />
       ) : (
         <>
-          <AuthHead icon={<AuthIcon name="terminal" />} title="Sign in to the Snapfzz CLI" sub="Enter the code shown in your terminal." />
+          <AuthHead icon={<AuthIcon name="terminal" />} title="Sign in to the Fnchain CLI" sub="Enter the code shown in your terminal." />
           <CodeForm value={code} problem={problem} />
         </>
       )}

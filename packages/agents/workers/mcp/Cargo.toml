@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-agents-mcp"
+name = "fnchain-agents-mcp"
 description = "MCP server Worker (Streamable HTTP): four tools over the generated catalog, calls through the gateway."
 edition.workspace = true
 version.workspace = true
@@ -11,15 +11,15 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-snapfzz-shared-core.workspace = true
-snapfzz-shared-edge.workspace = true
-snapfzz-identity-core.workspace = true
-snapfzz-agents-core.workspace = true
-snapfzz-security-edge.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-shared-edge.workspace = true
+fnchain-identity-core.workspace = true
+fnchain-agents-core.workspace = true
+fnchain-security-edge.workspace = true
 worker.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 
 [features]
 # Local stack only: compile the dev catalog instead of the generated one.
-dev-fixture = ["snapfzz-agents-core/dev-fixture"]
+dev-fixture = ["fnchain-agents-core/dev-fixture"]

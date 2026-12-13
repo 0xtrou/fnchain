@@ -1,6 +1,6 @@
 # `agents.unknown_uri`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No resource at this URI.**
 
@@ -8,7 +8,7 @@
 
 ## What to do
 
-Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`.
+Call resources/list (or skills/list) and use one of the listed URIs, such as `fnchain://catalog`.
 
 ## Details
 
@@ -27,8 +27,8 @@ Call resources/list (or skills/list) and use one of the listed URIs, such as `sn
 {
   "error": {
     "code": "agents.unknown_uri",
-    "docs": "https://snapfzz.com/docs/errors/agents.unknown_uri",
-    "fix": "Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`.",
+    "docs": "/docs/errors/agents.unknown_uri",
+    "fix": "Call resources/list (or skills/list) and use one of the listed URIs, such as `fnchain://catalog`.",
     "message": "No resource at this URI",
     "request_id": "req_0190…",
     "retryable": false,

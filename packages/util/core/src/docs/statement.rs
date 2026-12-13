@@ -6,12 +6,12 @@ use super::layout::{self, Cell, Col, Doc, INK, MX};
 use super::{COL2, Dec, Party, dec, invalid, party, pdf_bytes, right_edge, text};
 use crate::num::Num;
 use crate::time;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx, JobIo, JobPlan};
+use fnchain_shared_render::svg::Text;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx, JobIo, JobPlan};
-use snapfzz_shared_render::svg::Text;
 use std::rc::Rc;
 
 #[derive(Debug, Clone, Deserialize, JsonSchema)]
@@ -235,7 +235,7 @@ async fn run(i: StatementIn, ctx: Ctx, io: Rc<dyn JobIo>) -> Result<StatementOut
         bytes: pdf.len() as u32,
         sha256: hex::encode(Sha256::digest(&pdf)),
         result_format: "pdf".into(),
-        disclaimer: snapfzz_shared_render::brand::DISCLAIMER.to_string(),
+        disclaimer: fnchain_shared_render::brand::DISCLAIMER.to_string(),
     })
 }
 

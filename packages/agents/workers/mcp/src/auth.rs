@@ -2,13 +2,13 @@
 //! MCP apps. Both resolve to `KeyInfo` (account, key or connection id, mode).
 //! The gateway checks the same credential again on every `invoke`.
 
+use fnchain_identity_core::errors::INVALID_TOKEN;
+use fnchain_identity_core::{key_hash, key_mode, oauth};
+use fnchain_security_edge as security;
+use fnchain_shared_core::event::Mode;
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge::{self as edge, InternalCall};
 use serde::Deserialize;
-use snapfzz_identity_core::errors::INVALID_TOKEN;
-use snapfzz_identity_core::{key_hash, key_mode, oauth};
-use snapfzz_security_edge as security;
-use snapfzz_shared_core::event::Mode;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge::{self as edge, InternalCall};
 use worker::{Env, Method, Request};
 
 #[derive(Debug, Deserialize)]
@@ -33,7 +33,7 @@ fn reject_query_credentials(req: &Request) -> Result<(), ApiError> {
         if matches!(
             k.as_str(),
             "api_key" | "apikey" | "key" | "token" | "access_token"
-        ) || v.starts_with("snapfzz")
+        ) || v.starts_with("fnchain")
         {
             return Err(ApiError::invalid(
                 "query",

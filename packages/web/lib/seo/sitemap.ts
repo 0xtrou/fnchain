@@ -4,7 +4,7 @@ import { catalog } from "../config";
 import { posts } from "../blog";
 import { pagedChains } from "../reference-chains";
 import { errorDocs } from "../errors-docs";
-import { SITE_URL } from "../site";
+import { BILLING_ENABLED, SITE_URL } from "../site";
 import { LAUNCH_DATE, PAGE_UPDATED, PLATFORM_PATHS } from "./dates";
 import { apiDates } from "./pages";
 
@@ -13,6 +13,8 @@ import { apiDates } from "./pages";
 export function siteSitemap(): MetadataRoute.Sitemap {
   const fixed = Object.entries(PAGE_UPDATED)
     .filter(([path]) => !PLATFORM_PATHS.includes(path))
+    // Pricing answers 404 while billing is off (ADR-054).
+    .filter(([path]) => BILLING_ENABLED || path !== "/pricing")
     .map(([path, day]) => ({
       url: `${SITE_URL}${path === "/" ? "" : path}`,
       lastModified: day,

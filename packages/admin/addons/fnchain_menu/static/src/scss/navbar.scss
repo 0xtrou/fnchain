@@ -1,0 +1,43 @@
+// Grouped app switcher. Matches the Fnchain theme tokens.
+
+.o_fnchain_apps_menu {
+    min-width: 240px;
+    padding: 4px 0;
+
+    .o_fnchain_app_group {
+        padding: 10px 16px 4px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+        color: #5C5C5C;
+    }
+
+    .o_fnchain_app_group.border-top {
+        margin-top: 4px;
+        border-color: #EAEAEA !important;
+    }
+
+    .o_fnchain_app {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 6px 16px;
+    }
+
+    .o_fnchain_app_icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        border: 1px solid #EAEAEA;
+        flex: none;
+    }
+}
+
+.o_app_menu_sidebar .o_fnchain_app_group {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #5C5C5C;
+}

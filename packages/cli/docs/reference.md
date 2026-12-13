@@ -1,67 +1,67 @@
-# snapfzz CLI reference (0.1.6)
+# fnchain CLI reference (0.1.6)
 
 <!-- Generated from the command registry by packages/cli/scripts/docs.ts. Do not edit: run `bun run docs:build`. -->
 
-Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
+Install with `npm install -g @fnchain/cli`, then run `fnchain auth login`.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| [`auth login`](#snapfzz-auth-login) | Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store. |
-| [`auth logout`](#snapfzz-auth-logout) | Sign out: revoke the CLI's tokens and remove them from this machine. |
-| [`auth status`](#snapfzz-auth-status) | Show who is signed in, how, until when, and the plan. |
-| [`search`](#snapfzz-search) | Find live APIs and free local tools by what they do. Full-text: ids, names, descriptions, input fields and chain names; plurals and typos are fine. |
-| [`describe`](#snapfzz-describe) | Show an API's route, price, input fields and an example. |
-| [`call`](#snapfzz-call) | Call an API with JSON input and print its output. |
-| [`pricing`](#snapfzz-pricing) | Show plans, prices and top-up rates. |
-| [`status`](#snapfzz-status) | Show the link to the public status page. |
-| [`jobs list`](#snapfzz-jobs-list) | List your recent jobs (queued APIs). |
-| [`jobs show`](#snapfzz-jobs-show) | Show a job: status, summary and result file. |
-| [`jobs result`](#snapfzz-jobs-result) | Download the result file of a finished job. |
-| [`jobs cancel`](#snapfzz-jobs-cancel) | Cancel a queued or running job. A cancelled job costs nothing. |
-| [`keys list`](#snapfzz-keys-list) | List API keys. |
-| [`keys create`](#snapfzz-keys-create) | Create an API key. Needs your approval on the website. |
-| [`keys roll`](#snapfzz-keys-roll) | Replace a key's secret. The old secret stops working at once. Needs approval. |
-| [`keys revoke`](#snapfzz-keys-revoke) | Revoke a key. Calls with it stop working at once. Needs approval. |
-| [`mcp list`](#snapfzz-mcp-list) | List apps connected over MCP or OAuth, with today's spend and limit. |
-| [`mcp request`](#snapfzz-mcp-request) | Print how to add the Snapfzz MCP server to an agent: the exact command or config for each client. Consent always happens on the website. |
-| [`mcp limit`](#snapfzz-mcp-limit) | Set a connection's daily spend limit in dollars, or none. Needs approval. |
-| [`mcp remove`](#snapfzz-mcp-remove) | Disconnect an app. Its tokens stop working at once. Needs approval. |
-| [`usage`](#snapfzz-usage) | Calls and credits per day, per API and per key. |
-| [`usage calls`](#snapfzz-usage-calls) | The latest calls. |
-| [`logs list`](#snapfzz-logs-list) | Search the audit log of requests. |
-| [`logs tail`](#snapfzz-logs-tail) | Follow requests as they happen, newest last, until Ctrl-C. |
-| [`logs show`](#snapfzz-logs-show) | Show one request with its input and output, as kept in the audit log. |
-| [`billing status`](#snapfzz-billing-status) | Plan, credits left and when they renew. |
-| [`billing orders`](#snapfzz-billing-orders) | Plan and top-up orders. |
-| [`billing invoices`](#snapfzz-billing-invoices) | Invoices, newest first. |
-| [`billing quote`](#snapfzz-billing-quote) | Price a plan for this account, with any promotion. |
-| [`billing plan`](#snapfzz-billing-plan) | Choose or change plan: approve on the website. A first plan is paid on the checkout page. |
-| [`billing topup`](#snapfzz-billing-topup) | Buy credits: approve on the website, then pay on the checkout page. |
-| [`billing cancel`](#snapfzz-billing-cancel) | Cancel the plan at the end of the period. Needs approval. |
-| [`perks list`](#snapfzz-perks-list) | Perks you picked and the ones you can pick. |
-| [`perks set`](#snapfzz-perks-set) | Pick your perks (replaces the current picks). |
-| [`draws status`](#snapfzz-draws-status) | Draws left this month and how close the guaranteed reward is. |
-| [`draws pull`](#snapfzz-draws-pull) | Use draws. Results are rolled on the server. |
-| [`draws history`](#snapfzz-draws-history) | Past draws, newest first. |
-| [`jackpot`](#snapfzz-jackpot) | Free jackpot: what is left in each pot and when you can spin. |
-| [`jackpot spin`](#snapfzz-jackpot-spin) | Spin the free jackpot for the agent pot. Every spin wins credits. |
-| [`account show`](#snapfzz-account-show) | Your account: email, name, id and when it was created. |
-| [`account passkeys list`](#snapfzz-account-passkeys-list) | Passkeys that can sign in to the website. |
-| [`account passkeys remove`](#snapfzz-account-passkeys-remove) | Remove a passkey. Needs approval. |
-| [`feedback list`](#snapfzz-feedback-list) | Feedback your agents sent, as tickets with the team's replies. |
-| [`feedback show`](#snapfzz-feedback-show) | Read a ticket and its replies. |
-| [`feedback reply`](#snapfzz-feedback-reply) | Reply on a ticket. Never paste keys or secrets. |
-| [`feedback close`](#snapfzz-feedback-close) | Close a ticket. A new reply opens it again. |
-| [`approvals list`](#snapfzz-approvals-list) | Approval requests and what happened to them. |
-| [`approvals wait`](#snapfzz-approvals-wait) | Wait until a request is approved or denied. Exit 0 when approved. |
-| [`approvals cancel`](#snapfzz-approvals-cancel) | Cancel a request so it can no longer be used. |
-| [`salt create2`](#snapfzz-salt-create2) | Find a CREATE2 salt that gives a contract address with leading zeros or a pattern. Runs on this machine, free. |
-| [`salt create3`](#snapfzz-salt-create3) | Find a CREATE3 salt: the same vanity address on every chain, whatever the contract's code. Runs on this machine, free. |
-| [`vanity`](#snapfzz-vanity) | Find a vanity contract address (CREATE2 or CREATE3 salt). Runs on this machine, free; no private key is involved. |
-| [`zk prove`](#snapfzz-zk-prove) | Make a ZK proof on this machine, free. The local prover is not released yet. |
-| [`completion`](#snapfzz-completion) | Print a shell completion script. |
+| [`auth login`](#fnchain-auth-login) | Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store. |
+| [`auth logout`](#fnchain-auth-logout) | Sign out: revoke the CLI's tokens and remove them from this machine. |
+| [`auth status`](#fnchain-auth-status) | Show who is signed in, how, until when, and the plan. |
+| [`search`](#fnchain-search) | Find live APIs and free local tools by what they do. Full-text: ids, names, descriptions, input fields and chain names; plurals and typos are fine. |
+| [`describe`](#fnchain-describe) | Show an API's route, price, input fields and an example. |
+| [`call`](#fnchain-call) | Call an API with JSON input and print its output. |
+| [`pricing`](#fnchain-pricing) | Show plans, prices and top-up rates. |
+| [`status`](#fnchain-status) | Show the link to the deployment's status page, if it has one. |
+| [`jobs list`](#fnchain-jobs-list) | List your recent jobs (queued APIs). |
+| [`jobs show`](#fnchain-jobs-show) | Show a job: status, summary and result file. |
+| [`jobs result`](#fnchain-jobs-result) | Download the result file of a finished job. |
+| [`jobs cancel`](#fnchain-jobs-cancel) | Cancel a queued or running job. A cancelled job costs nothing. |
+| [`keys list`](#fnchain-keys-list) | List API keys. |
+| [`keys create`](#fnchain-keys-create) | Create an API key. Needs your approval on the website. |
+| [`keys roll`](#fnchain-keys-roll) | Replace a key's secret. The old secret stops working at once. Needs approval. |
+| [`keys revoke`](#fnchain-keys-revoke) | Revoke a key. Calls with it stop working at once. Needs approval. |
+| [`mcp list`](#fnchain-mcp-list) | List apps connected over MCP or OAuth, with today's spend and limit. |
+| [`mcp request`](#fnchain-mcp-request) | Print how to add the Fnchain MCP server to an agent: the exact command or config for each client. Consent always happens on the website. |
+| [`mcp limit`](#fnchain-mcp-limit) | Set a connection's daily spend limit in dollars, or none. Needs approval. |
+| [`mcp remove`](#fnchain-mcp-remove) | Disconnect an app. Its tokens stop working at once. Needs approval. |
+| [`usage`](#fnchain-usage) | Calls and credits per day, per API and per key. |
+| [`usage calls`](#fnchain-usage-calls) | The latest calls. |
+| [`logs list`](#fnchain-logs-list) | Search the audit log of requests. |
+| [`logs tail`](#fnchain-logs-tail) | Follow requests as they happen, newest last, until Ctrl-C. |
+| [`logs show`](#fnchain-logs-show) | Show one request with its input and output, as kept in the audit log. |
+| [`billing status`](#fnchain-billing-status) | Plan, credits left and when they renew. |
+| [`billing orders`](#fnchain-billing-orders) | Plan and top-up orders. |
+| [`billing invoices`](#fnchain-billing-invoices) | Invoices, newest first. |
+| [`billing quote`](#fnchain-billing-quote) | Price a plan for this account, with any promotion. |
+| [`billing plan`](#fnchain-billing-plan) | Choose or change plan: approve on the website. A first plan is paid on the checkout page. |
+| [`billing topup`](#fnchain-billing-topup) | Buy credits: approve on the website, then pay on the checkout page. |
+| [`billing cancel`](#fnchain-billing-cancel) | Cancel the plan at the end of the period. Needs approval. |
+| [`perks list`](#fnchain-perks-list) | Perks you picked and the ones you can pick. |
+| [`perks set`](#fnchain-perks-set) | Pick your perks (replaces the current picks). |
+| [`draws status`](#fnchain-draws-status) | Draws left this month and how close the guaranteed reward is. |
+| [`draws pull`](#fnchain-draws-pull) | Use draws. Results are rolled on the server. |
+| [`draws history`](#fnchain-draws-history) | Past draws, newest first. |
+| [`jackpot`](#fnchain-jackpot) | Free jackpot: what is left in each pot and when you can spin. |
+| [`jackpot spin`](#fnchain-jackpot-spin) | Spin the free jackpot for the agent pot. Every spin wins credits. |
+| [`account show`](#fnchain-account-show) | Your account: email, name, id and when it was created. |
+| [`account passkeys list`](#fnchain-account-passkeys-list) | Passkeys that can sign in to the website. |
+| [`account passkeys remove`](#fnchain-account-passkeys-remove) | Remove a passkey. Needs approval. |
+| [`feedback list`](#fnchain-feedback-list) | Feedback your agents sent, as tickets with the team's replies. |
+| [`feedback show`](#fnchain-feedback-show) | Read a ticket and its replies. |
+| [`feedback reply`](#fnchain-feedback-reply) | Reply on a ticket. Never paste keys or secrets. |
+| [`feedback close`](#fnchain-feedback-close) | Close a ticket. A new reply opens it again. |
+| [`approvals list`](#fnchain-approvals-list) | Approval requests and what happened to them. |
+| [`approvals wait`](#fnchain-approvals-wait) | Wait until a request is approved or denied. Exit 0 when approved. |
+| [`approvals cancel`](#fnchain-approvals-cancel) | Cancel a request so it can no longer be used. |
+| [`salt create2`](#fnchain-salt-create2) | Find a CREATE2 salt that gives a contract address with leading zeros or a pattern. Runs on this machine, free. |
+| [`salt create3`](#fnchain-salt-create3) | Find a CREATE3 salt: the same vanity address on every chain, whatever the contract's code. Runs on this machine, free. |
+| [`vanity`](#fnchain-vanity) | Find a vanity contract address (CREATE2 or CREATE3 salt). Runs on this machine, free; no private key is involved. |
+| [`zk prove`](#fnchain-zk-prove) | Make a ZK proof on this machine, free. The local prover is not released yet. |
+| [`completion`](#fnchain-completion) | Print a shell completion script. |
 
 ## Flags for every command
 
@@ -88,21 +88,21 @@ Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.
 
 | Variable | |
 |---|---|
-| `SNAPFZZ_TOKEN` | A CLI access token to use instead of the credential store (CI). Never refreshed or saved. |
-| `SNAPFZZ_API_KEY` | An API key for `snapfzz call` and `snapfzz jobs`; no sign-in or credential store needed (CI, containers). Otherwise they use your sign-in. |
-| `SNAPFZZ_ENV=local` | Use the local development stack. |
-| `SNAPFZZ_*_ORIGIN`, `SNAPFZZ_MCP_URL` | Point one service elsewhere (https only; a warning is printed for hosts outside snapfzz.com). |
-| `SNAPFZZ_NO_BROWSER` | Never open a browser; print links instead. |
-| `SNAPFZZ_NO_CACHE` | Do not cache the public API list on disk. |
+| `FNCHAIN_TOKEN` | A CLI access token to use instead of the credential store (CI). Never refreshed or saved. |
+| `FNCHAIN_API_KEY` | An API key for `fnchain call` and `fnchain jobs`; no sign-in or credential store needed (CI, containers). Otherwise they use your sign-in. |
+| `FNCHAIN_ENV=local` | Use the local development stack (also the default when no origin is set). |
+| `FNCHAIN_*_ORIGIN`, `FNCHAIN_MCP_URL` | Point the CLI at your deployment (https only; unset, the local stack). A warning is printed for hosts outside the site's domain. |
+| `FNCHAIN_NO_BROWSER` | Never open a browser; print links instead. |
+| `FNCHAIN_NO_CACHE` | Do not cache the public API list on disk. |
 | `NO_COLOR`, `FORCE_COLOR` | Turn colour off or on. |
 
 ## auth
 
-### `snapfzz auth login`
+### `fnchain auth login`
 
 Sign in with a one-time code entered on the website, and keep the sign-in in your OS credential store.
 
-Usage: `snapfzz auth login [flags]`
+Usage: `fnchain auth login [flags]`
 
 | Flag | |
 |---|---|
@@ -110,35 +110,35 @@ Usage: `snapfzz auth login [flags]`
 | `--loopback` | Sign in with a redirect to this machine instead of a code. |
 
 ```bash
-snapfzz auth login
-snapfzz auth login --no-browser
+fnchain auth login
+fnchain auth login --no-browser
 ```
 
 <sub>auth.login · 1.1.1</sub>
 
-### `snapfzz auth logout`
+### `fnchain auth logout`
 
 Sign out: revoke the CLI's tokens and remove them from this machine.
 
-Usage: `snapfzz auth logout`
+Usage: `fnchain auth logout`
 
 <sub>auth.logout · 1.0.0</sub>
 
-### `snapfzz auth status`
+### `fnchain auth status`
 
 Show who is signed in, how, until when, and the plan.
 
-Usage: `snapfzz auth status`
+Usage: `fnchain auth status`
 
 <sub>auth.status · 1.0.0</sub>
 
 ## search
 
-### `snapfzz search`
+### `fnchain search`
 
 Find live APIs and free local tools by what they do. Full-text: ids, names, descriptions, input fields and chain names; plurals and typos are fine.
 
-Usage: `snapfzz search [query...] [flags]`
+Usage: `fnchain search [query...] [flags]`
 
 | Argument | |
 |---|---|
@@ -151,38 +151,38 @@ Usage: `snapfzz search [query...] [flags]`
 | `--chain <value>` | Keep one chain: evm, solana, ton, sui, bitcoin or multi (ethereum, btc work too). |
 
 ```bash
-snapfzz search decode transaction
-snapfzz search liquidation price --json
-snapfzz search --chain evm --limit 100
+fnchain search decode transaction
+fnchain search liquidation price --json
+fnchain search --chain evm --limit 100
 ```
 
 <sub>search · 1.1.0</sub>
 
 ## describe
 
-### `snapfzz describe`
+### `fnchain describe`
 
 Show an API's route, price, input fields and an example.
 
-Usage: `snapfzz describe <api>`
+Usage: `fnchain describe <api>`
 
 | Argument | |
 |---|---|
 | `<api>` | API id, like evm.tx.decode. |
 
 ```bash
-snapfzz describe evm.amm.quote
+fnchain describe evm.amm.quote
 ```
 
 <sub>describe · 1.0.0</sub>
 
 ## call
 
-### `snapfzz call`
+### `fnchain call`
 
 Call an API with JSON input and print its output.
 
-Usage: `snapfzz call <api> [flags]`
+Usage: `fnchain call <api> [flags]`
 
 | Argument | |
 |---|---|
@@ -196,42 +196,42 @@ Usage: `snapfzz call <api> [flags]`
 | `--concurrency <n>` | Calls in flight with --batch, 1 to 16. Default `4`. |
 | `--ordered` | With --batch, print results in input order. |
 | `--raw` | Print the response body exactly as it arrives, streamed. |
-| `--api-version <value>` | Major version to call (Snapfzz-Version header). |
+| `--api-version <value>` | Major version to call (Fnchain-Version header). |
 
 ```bash
-snapfzz call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'
-snapfzz call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson
+fnchain call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'
+fnchain call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson
 ```
 
 <sub>call · 1.1.0</sub>
 
 ## pricing
 
-### `snapfzz pricing`
+### `fnchain pricing`
 
 Show plans, prices and top-up rates.
 
-Usage: `snapfzz pricing`
+Usage: `fnchain pricing`
 
 <sub>pricing · 1.0.0</sub>
 
 ## status
 
-### `snapfzz status`
+### `fnchain status`
 
-Show the link to the public status page.
+Show the link to the deployment's status page, if it has one.
 
-Usage: `snapfzz status`
+Usage: `fnchain status`
 
 <sub>status · 2.0.0</sub>
 
 ## jobs
 
-### `snapfzz jobs list`
+### `fnchain jobs list`
 
 List your recent jobs (queued APIs).
 
-Usage: `snapfzz jobs list [flags]`
+Usage: `fnchain jobs list [flags]`
 
 | Flag | |
 |---|---|
@@ -239,11 +239,11 @@ Usage: `snapfzz jobs list [flags]`
 
 <sub>jobs.list · 1.0.0</sub>
 
-### `snapfzz jobs show`
+### `fnchain jobs show`
 
 Show a job: status, summary and result file.
 
-Usage: `snapfzz jobs show <id> [flags]`
+Usage: `fnchain jobs show <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -255,16 +255,16 @@ Usage: `snapfzz jobs show <id> [flags]`
 | `--timeout <n>` | Seconds to wait at most with --wait. Default `600`. |
 
 ```bash
-snapfzz jobs show job_6g2R3Lcc9s3zhxIE5nk7vk --wait
+fnchain jobs show job_6g2R3Lcc9s3zhxIE5nk7vk --wait
 ```
 
 <sub>jobs.show · 1.0.0</sub>
 
-### `snapfzz jobs result`
+### `fnchain jobs result`
 
 Download the result file of a finished job.
 
-Usage: `snapfzz jobs result <id> [flags]`
+Usage: `fnchain jobs result <id> [flags]`
 
 | Argument | |
 |---|---|
@@ -275,16 +275,16 @@ Usage: `snapfzz jobs result <id> [flags]`
 | `--out <value>` | Write the file here instead of to standard output. |
 
 ```bash
-snapfzz jobs result job_6g2R3Lcc9s3zhxIE5nk7vk --out claims.ndjson
+fnchain jobs result job_6g2R3Lcc9s3zhxIE5nk7vk --out claims.ndjson
 ```
 
 <sub>jobs.result · 1.0.0</sub>
 
-### `snapfzz jobs cancel`
+### `fnchain jobs cancel`
 
 Cancel a queued or running job. A cancelled job costs nothing.
 
-Usage: `snapfzz jobs cancel <id>`
+Usage: `fnchain jobs cancel <id>`
 
 | Argument | |
 |---|---|
@@ -294,11 +294,11 @@ Usage: `snapfzz jobs cancel <id>`
 
 ## keys
 
-### `snapfzz keys list`
+### `fnchain keys list`
 
 List API keys.
 
-Usage: `snapfzz keys list [flags]`
+Usage: `fnchain keys list [flags]`
 
 | Flag | |
 |---|---|
@@ -306,11 +306,11 @@ Usage: `snapfzz keys list [flags]`
 
 <sub>keys.list · 1.0.0</sub>
 
-### `snapfzz keys create`
+### `fnchain keys create`
 
 Create an API key. Needs your approval on the website. Needs an approval on the website.
 
-Usage: `snapfzz keys create <name> [flags]`
+Usage: `fnchain keys create <name> [flags]`
 
 | Argument | |
 |---|---|
@@ -323,34 +323,34 @@ Usage: `snapfzz keys create <name> [flags]`
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
 ```bash
-snapfzz keys create 'prod bot' --mode live
+fnchain keys create 'prod bot' --mode live
 ```
 
 <sub>keys.create · 1.0.0</sub>
 
-### `snapfzz keys roll`
+### `fnchain keys roll`
 
 Replace a key's secret. The old secret stops working at once. Needs approval.
 
-Usage: `snapfzz keys roll <id> [flags]`
+Usage: `fnchain keys roll <id> [flags]`
 
 | Argument | |
 |---|---|
-| `<id>` | Key id from snapfzz keys list. |
+| `<id>` | Key id from fnchain keys list. |
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
 <sub>keys.roll · 1.0.0</sub>
 
-### `snapfzz keys revoke`
+### `fnchain keys revoke`
 
 Revoke a key. Calls with it stop working at once. Needs approval.
 
-Usage: `snapfzz keys revoke <id> [flags]`
+Usage: `fnchain keys revoke <id> [flags]`
 
 | Argument | |
 |---|---|
-| `<id>` | Key id from snapfzz keys list. |
+| `<id>` | Key id from fnchain keys list. |
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
@@ -358,11 +358,11 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ## mcp
 
-### `snapfzz mcp list`
+### `fnchain mcp list`
 
 List apps connected over MCP or OAuth, with today's spend and limit.
 
-Usage: `snapfzz mcp list [flags]`
+Usage: `fnchain mcp list [flags]`
 
 | Flag | |
 |---|---|
@@ -370,11 +370,11 @@ Usage: `snapfzz mcp list [flags]`
 
 <sub>mcp.list · 1.0.0</sub>
 
-### `snapfzz mcp request`
+### `fnchain mcp request`
 
-Print how to add the Snapfzz MCP server to an agent: the exact command or config for each client. Consent always happens on the website.
+Print how to add the Fnchain MCP server to an agent: the exact command or config for each client. Consent always happens on the website.
 
-Usage: `snapfzz mcp request [agent] [flags]`
+Usage: `fnchain mcp request [agent] [flags]`
 
 | Argument | |
 |---|---|
@@ -382,39 +382,39 @@ Usage: `snapfzz mcp request [agent] [flags]`
 
 | Flag | |
 |---|---|
-| `--with-key` | Use the API key in SNAPFZZ_API_KEY instead of a browser sign-in (CI and servers). |
+| `--with-key` | Use the API key in FNCHAIN_API_KEY instead of a browser sign-in (CI and servers). |
 
 ```bash
-snapfzz mcp request claude-code
-snapfzz mcp request codex --with-key --json
+fnchain mcp request claude-code
+fnchain mcp request codex --with-key --json
 ```
 
 <sub>mcp.request · 1.1.0</sub>
 
-### `snapfzz mcp limit`
+### `fnchain mcp limit`
 
 Set a connection's daily spend limit in dollars, or none. Needs approval.
 
-Usage: `snapfzz mcp limit <id> <dollars> [flags]`
+Usage: `fnchain mcp limit <id> <dollars> [flags]`
 
 | Argument | |
 |---|---|
-| `<id>` | Connection id from snapfzz mcp list. |
+| `<id>` | Connection id from fnchain mcp list. |
 | `<dollars>` | Daily limit like 5 or 12.50, or none. |
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
 <sub>mcp.limit · 1.0.0</sub>
 
-### `snapfzz mcp remove`
+### `fnchain mcp remove`
 
 Disconnect an app. Its tokens stop working at once. Needs approval.
 
-Usage: `snapfzz mcp remove <id> [flags]`
+Usage: `fnchain mcp remove <id> [flags]`
 
 | Argument | |
 |---|---|
-| `<id>` | Connection id from snapfzz mcp list. |
+| `<id>` | Connection id from fnchain mcp list. |
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
@@ -422,11 +422,11 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ## usage
 
-### `snapfzz usage`
+### `fnchain usage`
 
 Calls and credits per day, per API and per key.
 
-Usage: `snapfzz usage [flags]`
+Usage: `fnchain usage [flags]`
 
 | Flag | |
 |---|---|
@@ -435,11 +435,11 @@ Usage: `snapfzz usage [flags]`
 
 <sub>usage · 1.0.0</sub>
 
-### `snapfzz usage calls`
+### `fnchain usage calls`
 
 The latest calls.
 
-Usage: `snapfzz usage calls [flags]`
+Usage: `fnchain usage calls [flags]`
 
 | Flag | |
 |---|---|
@@ -450,11 +450,11 @@ Usage: `snapfzz usage calls [flags]`
 
 ## logs
 
-### `snapfzz logs list`
+### `fnchain logs list`
 
 Search the audit log of requests.
 
-Usage: `snapfzz logs list [flags]`
+Usage: `fnchain logs list [flags]`
 
 | Flag | |
 |---|---|
@@ -466,17 +466,17 @@ Usage: `snapfzz logs list [flags]`
 | `--all` | Every matching row, page after page, printed as it arrives (NDJSON with --json). |
 
 ```bash
-snapfzz logs list --status 5xx
-snapfzz logs list --all --json | jq -c 'select(.credits != "0")'
+fnchain logs list --status 5xx
+fnchain logs list --all --json | jq -c 'select(.credits != "0")'
 ```
 
 <sub>logs.list · 1.1.0</sub>
 
-### `snapfzz logs tail`
+### `fnchain logs tail`
 
 Follow requests as they happen, newest last, until Ctrl-C.
 
-Usage: `snapfzz logs tail [flags]`
+Usage: `fnchain logs tail [flags]`
 
 | Flag | |
 |---|---|
@@ -487,17 +487,17 @@ Usage: `snapfzz logs tail [flags]`
 | `--interval <n>` | Seconds between checks, at least 1. Default `2`. |
 
 ```bash
-snapfzz logs tail --status 4xx,5xx
-snapfzz logs tail --json | jq -c '{request_id, status}'
+fnchain logs tail --status 4xx,5xx
+fnchain logs tail --json | jq -c '{request_id, status}'
 ```
 
 <sub>logs.tail · 1.0.0</sub>
 
-### `snapfzz logs show`
+### `fnchain logs show`
 
 Show one request with its input and output, as kept in the audit log.
 
-Usage: `snapfzz logs show <request-id>`
+Usage: `fnchain logs show <request-id>`
 
 | Argument | |
 |---|---|
@@ -507,35 +507,35 @@ Usage: `snapfzz logs show <request-id>`
 
 ## billing
 
-### `snapfzz billing status`
+### `fnchain billing status`
 
 Plan, credits left and when they renew.
 
-Usage: `snapfzz billing status`
+Usage: `fnchain billing status`
 
 <sub>billing.status · 1.0.0</sub>
 
-### `snapfzz billing orders`
+### `fnchain billing orders`
 
 Plan and top-up orders.
 
-Usage: `snapfzz billing orders`
+Usage: `fnchain billing orders`
 
 <sub>billing.orders · 1.0.0</sub>
 
-### `snapfzz billing invoices`
+### `fnchain billing invoices`
 
 Invoices, newest first.
 
-Usage: `snapfzz billing invoices`
+Usage: `fnchain billing invoices`
 
 <sub>billing.invoices · 1.0.0</sub>
 
-### `snapfzz billing quote`
+### `fnchain billing quote`
 
 Price a plan for this account, with any promotion.
 
-Usage: `snapfzz billing quote <plan> [flags]`
+Usage: `fnchain billing quote <plan> [flags]`
 
 | Argument | |
 |---|---|
@@ -547,11 +547,11 @@ Usage: `snapfzz billing quote <plan> [flags]`
 
 <sub>billing.quote · 1.0.0</sub>
 
-### `snapfzz billing plan`
+### `fnchain billing plan`
 
 Choose or change plan: approve on the website. A first plan is paid on the checkout page. Needs an approval on the website.
 
-Usage: `snapfzz billing plan <plan> [flags]`
+Usage: `fnchain billing plan <plan> [flags]`
 
 | Argument | |
 |---|---|
@@ -564,16 +564,16 @@ Usage: `snapfzz billing plan <plan> [flags]`
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
 ```bash
-snapfzz billing plan pro --billing year
+fnchain billing plan pro --billing year
 ```
 
 <sub>billing.plan · 1.0.0</sub>
 
-### `snapfzz billing topup`
+### `fnchain billing topup`
 
 Buy credits: approve on the website, then pay on the checkout page. Needs an approval on the website.
 
-Usage: `snapfzz billing topup <credits> [flags]`
+Usage: `fnchain billing topup <credits> [flags]`
 
 | Argument | |
 |---|---|
@@ -583,11 +583,11 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 <sub>billing.topup · 1.0.0</sub>
 
-### `snapfzz billing cancel`
+### `fnchain billing cancel`
 
 Cancel the plan at the end of the period. Needs approval.
 
-Usage: `snapfzz billing cancel [flags]`
+Usage: `fnchain billing cancel [flags]`
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
@@ -595,41 +595,41 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ## perks
 
-### `snapfzz perks list`
+### `fnchain perks list`
 
 Perks you picked and the ones you can pick.
 
-Usage: `snapfzz perks list`
+Usage: `fnchain perks list`
 
 <sub>perks.list · 1.0.0</sub>
 
-### `snapfzz perks set`
+### `fnchain perks set`
 
 Pick your perks (replaces the current picks).
 
-Usage: `snapfzz perks set <ids...>`
+Usage: `fnchain perks set <ids...>`
 
 | Argument | |
 |---|---|
-| `<ids>` (one or more) | Perk ids from snapfzz perks list. |
+| `<ids>` (one or more) | Perk ids from fnchain perks list. |
 
 <sub>perks.set · 1.0.0</sub>
 
 ## draws
 
-### `snapfzz draws status`
+### `fnchain draws status`
 
 Draws left this month and how close the guaranteed reward is.
 
-Usage: `snapfzz draws status`
+Usage: `fnchain draws status`
 
 <sub>draws.status · 1.0.0</sub>
 
-### `snapfzz draws pull`
+### `fnchain draws pull`
 
 Use draws. Results are rolled on the server.
 
-Usage: `snapfzz draws pull [flags]`
+Usage: `fnchain draws pull [flags]`
 
 | Flag | |
 |---|---|
@@ -637,59 +637,59 @@ Usage: `snapfzz draws pull [flags]`
 
 <sub>draws.pull · 1.0.0</sub>
 
-### `snapfzz draws history`
+### `fnchain draws history`
 
 Past draws, newest first.
 
-Usage: `snapfzz draws history`
+Usage: `fnchain draws history`
 
 <sub>draws.history · 1.0.0</sub>
 
 ## jackpot
 
-### `snapfzz jackpot`
+### `fnchain jackpot`
 
 Free jackpot: what is left in each pot and when you can spin.
 
-Usage: `snapfzz jackpot`
+Usage: `fnchain jackpot`
 
 <sub>jackpot · 1.0.0</sub>
 
-### `snapfzz jackpot spin`
+### `fnchain jackpot spin`
 
 Spin the free jackpot for the agent pot. Every spin wins credits.
 
-Usage: `snapfzz jackpot spin`
+Usage: `fnchain jackpot spin`
 
 <sub>jackpot.spin · 1.0.0</sub>
 
 ## account
 
-### `snapfzz account show`
+### `fnchain account show`
 
 Your account: email, name, id and when it was created.
 
-Usage: `snapfzz account show`
+Usage: `fnchain account show`
 
 <sub>account.show · 1.0.0</sub>
 
-### `snapfzz account passkeys list`
+### `fnchain account passkeys list`
 
 Passkeys that can sign in to the website.
 
-Usage: `snapfzz account passkeys list`
+Usage: `fnchain account passkeys list`
 
 <sub>account.passkeys.list · 1.0.0</sub>
 
-### `snapfzz account passkeys remove`
+### `fnchain account passkeys remove`
 
 Remove a passkey. Needs approval.
 
-Usage: `snapfzz account passkeys remove <id> [flags]`
+Usage: `fnchain account passkeys remove <id> [flags]`
 
 | Argument | |
 |---|---|
-| `<id>` | Passkey id from snapfzz account passkeys list. |
+| `<id>` | Passkey id from fnchain account passkeys list. |
 
 With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.
 
@@ -697,11 +697,11 @@ With `--no-wait` it prints the approval link and exits 6; run it again with `--a
 
 ## feedback
 
-### `snapfzz feedback list`
+### `fnchain feedback list`
 
 Feedback your agents sent, as tickets with the team's replies.
 
-Usage: `snapfzz feedback list [flags]`
+Usage: `fnchain feedback list [flags]`
 
 | Flag | |
 |---|---|
@@ -710,23 +710,23 @@ Usage: `snapfzz feedback list [flags]`
 
 <sub>feedback.list · 1.0.0</sub>
 
-### `snapfzz feedback show`
+### `fnchain feedback show`
 
 Read a ticket and its replies.
 
-Usage: `snapfzz feedback show <id>`
+Usage: `fnchain feedback show <id>`
 
 | Argument | |
 |---|---|
-| `<id>` | Ticket id from snapfzz feedback list. |
+| `<id>` | Ticket id from fnchain feedback list. |
 
 <sub>feedback.show · 1.0.0</sub>
 
-### `snapfzz feedback reply`
+### `fnchain feedback reply`
 
 Reply on a ticket. Never paste keys or secrets.
 
-Usage: `snapfzz feedback reply <id> <message...>`
+Usage: `fnchain feedback reply <id> <message...>`
 
 | Argument | |
 |---|---|
@@ -735,11 +735,11 @@ Usage: `snapfzz feedback reply <id> <message...>`
 
 <sub>feedback.reply · 1.0.0</sub>
 
-### `snapfzz feedback close`
+### `fnchain feedback close`
 
 Close a ticket. A new reply opens it again.
 
-Usage: `snapfzz feedback close <id>`
+Usage: `fnchain feedback close <id>`
 
 | Argument | |
 |---|---|
@@ -749,19 +749,19 @@ Usage: `snapfzz feedback close <id>`
 
 ## approvals
 
-### `snapfzz approvals list`
+### `fnchain approvals list`
 
 Approval requests and what happened to them.
 
-Usage: `snapfzz approvals list`
+Usage: `fnchain approvals list`
 
 <sub>approvals.list · 1.0.0</sub>
 
-### `snapfzz approvals wait`
+### `fnchain approvals wait`
 
 Wait until a request is approved or denied. Exit 0 when approved.
 
-Usage: `snapfzz approvals wait <id>`
+Usage: `fnchain approvals wait <id>`
 
 | Argument | |
 |---|---|
@@ -769,11 +769,11 @@ Usage: `snapfzz approvals wait <id>`
 
 <sub>approvals.wait · 1.0.0</sub>
 
-### `snapfzz approvals cancel`
+### `fnchain approvals cancel`
 
 Cancel a request so it can no longer be used.
 
-Usage: `snapfzz approvals cancel <id>`
+Usage: `fnchain approvals cancel <id>`
 
 | Argument | |
 |---|---|
@@ -783,11 +783,11 @@ Usage: `snapfzz approvals cancel <id>`
 
 ## salt
 
-### `snapfzz salt create2`
+### `fnchain salt create2`
 
 Find a CREATE2 salt that gives a contract address with leading zeros or a pattern. Runs on this machine, free.
 
-Usage: `snapfzz salt create2 --deployer <value> [flags]`
+Usage: `fnchain salt create2 --deployer <value> [flags]`
 
 | Flag | |
 |---|---|
@@ -803,17 +803,17 @@ Usage: `snapfzz salt create2 --deployer <value> [flags]`
 | `--timeout <n>` | Give up after this many seconds. |
 
 ```bash
-snapfzz salt create2 --deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C --init-code-hash 0x… --leading-zero-bytes 3
-snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --prefix dead --json
+fnchain salt create2 --deployer 0x4e59b44847b379578588920cA78FbF26c0B4956C --init-code-hash 0x… --leading-zero-bytes 3
+fnchain salt create2 --deployer 0x… --init-code-hash 0x… --prefix dead --json
 ```
 
 <sub>salt.create2 · 1.0.0</sub>
 
-### `snapfzz salt create3`
+### `fnchain salt create3`
 
 Find a CREATE3 salt: the same vanity address on every chain, whatever the contract's code. Runs on this machine, free.
 
-Usage: `snapfzz salt create3 --deployer <value> [flags]`
+Usage: `fnchain salt create3 --deployer <value> [flags]`
 
 | Flag | |
 |---|---|
@@ -827,18 +827,18 @@ Usage: `snapfzz salt create3 --deployer <value> [flags]`
 | `--timeout <n>` | Give up after this many seconds. |
 
 ```bash
-snapfzz salt create3 --deployer 0x… --prefix 000000
+fnchain salt create3 --deployer 0x… --prefix 000000
 ```
 
 <sub>salt.create3 · 1.0.0</sub>
 
 ## vanity
 
-### `snapfzz vanity`
+### `fnchain vanity`
 
 Find a vanity contract address (CREATE2 or CREATE3 salt). Runs on this machine, free; no private key is involved.
 
-Usage: `snapfzz vanity --deployer <value> [flags]`
+Usage: `fnchain vanity --deployer <value> [flags]`
 
 | Flag | |
 |---|---|
@@ -856,19 +856,19 @@ Usage: `snapfzz vanity --deployer <value> [flags]`
 | `--timeout <n>` | Give up after this many seconds. |
 
 ```bash
-snapfzz vanity --deployer 0x… --pattern c0ffee
-snapfzz vanity --method create2 --deployer 0x… --init-code-hash 0x… --pattern 0000...ff --threads 4 --timeout 600
+fnchain vanity --deployer 0x… --pattern c0ffee
+fnchain vanity --method create2 --deployer 0x… --init-code-hash 0x… --pattern 0000...ff --threads 4 --timeout 600
 ```
 
 <sub>vanity · 1.0.0</sub>
 
 ## zk
 
-### `snapfzz zk prove`
+### `fnchain zk prove`
 
 Make a ZK proof on this machine, free. The local prover is not released yet.
 
-Usage: `snapfzz zk prove [flags]`
+Usage: `fnchain zk prove [flags]`
 
 | Flag | |
 |---|---|
@@ -879,18 +879,18 @@ Usage: `snapfzz zk prove [flags]`
 
 ## completion
 
-### `snapfzz completion`
+### `fnchain completion`
 
 Print a shell completion script.
 
-Usage: `snapfzz completion <shell>`
+Usage: `fnchain completion <shell>`
 
 | Argument | |
 |---|---|
 | `<shell>` | bash, zsh, fish or powershell. |
 
 ```bash
-eval "$(snapfzz completion bash)"
+eval "$(fnchain completion bash)"
 ```
 
 <sub>completion · 1.0.0</sub>

@@ -1,6 +1,6 @@
 # `evm.source.compile_output_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Compiler output is too large.**
 
@@ -27,7 +27,7 @@ Compile fewer contracts in one request.
 {
   "error": {
     "code": "evm.source.compile_output_too_large",
-    "docs": "https://snapfzz.com/docs/errors/evm.source.compile_output_too_large",
+    "docs": "/docs/errors/evm.source.compile_output_too_large",
     "fix": "Compile fewer contracts in one request.",
     "message": "Compiler output is too large",
     "request_id": "req_0190…",

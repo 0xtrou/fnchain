@@ -1,6 +1,6 @@
 # `util.invalid_document`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Document data is not valid.**
 
@@ -27,7 +27,7 @@ Fix the field named in `field`. Amounts are decimal strings in the currency's ow
 {
   "error": {
     "code": "util.invalid_document",
-    "docs": "https://snapfzz.com/docs/errors/util.invalid_document",
+    "docs": "/docs/errors/util.invalid_document",
     "fix": "Fix the field named in `field`. Amounts are decimal strings in the currency's own unit and totals are checked to the last digit.",
     "message": "Document data is not valid",
     "request_id": "req_0190…",

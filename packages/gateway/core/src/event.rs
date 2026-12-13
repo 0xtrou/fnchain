@@ -1,9 +1,9 @@
 //! The raw event the gateway sends to `EVENTS` after commit or release
 //! (ADR-015). It is the only per-request write.
 
+use fnchain_shared_core::event::{Channel, Mode, RawEvent};
+use fnchain_shared_core::exchange::{self, Body, Exchange, Message};
 use serde_json::Value;
-use snapfzz_shared_core::event::{Channel, Mode, RawEvent};
-use snapfzz_shared_core::exchange::{self, Body, Exchange, Message};
 
 /// Everything known about a finished request.
 pub struct Finished<'a> {
@@ -84,7 +84,7 @@ pub fn raw_event(f: &Finished<'_>) -> RawEvent {
     .fit_queue()
 }
 
-/// Channel from the `X-Snapfzz-Channel` header sent by the MCP Worker or the x402
+/// Channel from the `X-Fnchain-Channel` header sent by the MCP Worker or the x402
 /// path. Callers only trust it when the request carries a valid internal
 /// signature; everything else is plain HTTP.
 pub fn channel(header: Option<&str>, signed: bool) -> Channel {
@@ -138,7 +138,7 @@ mod tests {
             path: "/v1/evm/tx/decode",
             query: Some("verbose=1"),
             request_headers: vec![
-                ("Authorization".into(), "Bearer snapfzz_live_x".into()),
+                ("Authorization".into(), "Bearer fnchain_live_x".into()),
                 ("Content-Type".into(), "application/json".into()),
             ],
             request_body: br#"{"tx":"0x"}"#,
@@ -161,7 +161,7 @@ mod tests {
         assert_eq!(ex.request.body.text, r#"{"tx":"0x"}"#);
         assert!(!ex.response.body.text.contains("feedback"));
         let json = serde_json::to_string(&ex).unwrap();
-        assert!(!json.contains("snapfzz_live_") && !json.contains("/v1/feedback/"));
+        assert!(!json.contains("fnchain_live_") && !json.contains("/v1/feedback/"));
     }
 
     #[test]

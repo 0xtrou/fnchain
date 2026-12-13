@@ -1,6 +1,6 @@
 # `util.invalid_option`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **A render option is out of range.**
 
@@ -27,7 +27,7 @@ Use scale 1 or 2, a width of 480 to 2,000 and a height of 320 to 1,200, indicato
 {
   "error": {
     "code": "util.invalid_option",
-    "docs": "https://snapfzz.com/docs/errors/util.invalid_option",
+    "docs": "/docs/errors/util.invalid_option",
     "fix": "Use scale 1 or 2, a width of 480 to 2,000 and a height of 320 to 1,200, indicator periods of 2 to 500, and short text. The `field` property names the option.",
     "message": "A render option is out of range",
     "request_id": "req_0190…",

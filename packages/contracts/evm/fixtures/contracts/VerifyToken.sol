@@ -2,7 +2,7 @@
 pragma solidity ^0.8.20;
 
 /// Test contract for evm.compile, evm.decompile and evm.source.verify.
-/// Written for Snapfzz tests only. It has an immutable, a mapping, an event
+/// Written for Fnchain tests only. It has an immutable, a mapping, an event
 /// and a payable function, so each part of the analysis has something to find.
 contract VerifyToken {
     event Transfer(address indexed from, address indexed to, uint256 value);

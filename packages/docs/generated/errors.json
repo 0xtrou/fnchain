@@ -3,7 +3,7 @@
     {
       "code": "invalid_json",
       "description": "The body could not be parsed as JSON, or it does not match the shape the endpoint expects.",
-      "docs": "https://snapfzz.com/docs/errors/invalid_json",
+      "docs": "/docs/errors/invalid_json",
       "fix": "Send a JSON object with Content-Type: application/json. See the API reference for the input schema.",
       "owner": "platform",
       "retryable": false,
@@ -15,7 +15,7 @@
     {
       "code": "invalid_input",
       "description": "A field is missing, has the wrong type, or has a value the API does not accept. The `field` property names it.",
-      "docs": "https://snapfzz.com/docs/errors/invalid_input",
+      "docs": "/docs/errors/invalid_input",
       "fix": "Fix the named field and send the request again. Failed calls cost no credits.",
       "owner": "platform",
       "retryable": false,
@@ -27,7 +27,7 @@
     {
       "code": "body_too_large",
       "description": "Synchronous APIs accept bodies up to 1 MB (FR-GW-9).",
-      "docs": "https://snapfzz.com/docs/errors/body_too_large",
+      "docs": "/docs/errors/body_too_large",
       "fix": "Send a smaller input, or use an upload for large inputs.",
       "owner": "platform",
       "retryable": false,
@@ -39,8 +39,8 @@
     {
       "code": "missing_key",
       "description": "The request has no `Authorization: Bearer` header.",
-      "docs": "https://snapfzz.com/docs/errors/missing_key",
-      "fix": "Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.",
+      "docs": "/docs/errors/missing_key",
+      "fix": "Send `Authorization: Bearer fnchain_live_...`. Create a key on the `/app/keys` page of the deployment's console; MCP clients can sign in with OAuth instead, and the CLI with `fnchain auth login`.",
       "owner": "platform",
       "retryable": false,
       "since": "0.1.0",
@@ -51,8 +51,8 @@
     {
       "code": "invalid_key",
       "description": "The key is malformed, unknown, revoked or rolled.",
-      "docs": "https://snapfzz.com/docs/errors/invalid_key",
-      "fix": "Check the key, or create a new one at https://platform.snapfzz.com/app/keys.",
+      "docs": "/docs/errors/invalid_key",
+      "fix": "Check the key, or create a new one on the `/app/keys` page of the deployment's console.",
       "owner": "platform",
       "retryable": false,
       "since": "0.1.0",
@@ -63,7 +63,7 @@
     {
       "code": "invalid_session",
       "description": "The dashboard session is missing, expired or signed out.",
-      "docs": "https://snapfzz.com/docs/errors/invalid_session",
+      "docs": "/docs/errors/invalid_session",
       "fix": "Sign in again.",
       "owner": "platform",
       "retryable": false,
@@ -75,7 +75,7 @@
     {
       "code": "insufficient_credits",
       "description": "The balance (plan credits, bonus and top-ups) does not cover this call. There is no overage: the call is refused and costs nothing. Test keys use the separate test balance.",
-      "docs": "https://snapfzz.com/docs/errors/insufficient_credits",
+      "docs": "/docs/errors/insufficient_credits",
       "fix": "Open `pay_url` to upgrade or top up in one step. Top-ups never expire. The next call succeeds once the payment is done.",
       "owner": "platform",
       "retryable": false,
@@ -87,7 +87,7 @@
     {
       "code": "forbidden_tier",
       "description": "The API's compute tier is not in the plan's allowed tiers (FR-JOB-7). Test keys allow instant, light and document tiers.",
-      "docs": "https://snapfzz.com/docs/errors/forbidden_tier",
+      "docs": "/docs/errors/forbidden_tier",
       "fix": "Upgrade to PRO or MAX.",
       "owner": "platform",
       "retryable": false,
@@ -99,7 +99,7 @@
     {
       "code": "forbidden_benefit",
       "description": "The benefit's `min_plan` is above the current plan (FR-BN-1).",
-      "docs": "https://snapfzz.com/docs/errors/forbidden_benefit",
+      "docs": "/docs/errors/forbidden_benefit",
       "fix": "Pick another benefit, or upgrade.",
       "owner": "platform",
       "retryable": false,
@@ -111,7 +111,7 @@
     {
       "code": "forbidden",
       "description": "The caller is signed in but may not do this.",
-      "docs": "https://snapfzz.com/docs/errors/forbidden",
+      "docs": "/docs/errors/forbidden",
       "fix": "Check that you use the right account or key.",
       "owner": "platform",
       "retryable": false,
@@ -123,7 +123,7 @@
     {
       "code": "forbidden_scope",
       "description": "The OAuth connection was approved without the scope this call needs: `apis` to call APIs, `usage` to see credit balances, `pay_links` to receive payment links.",
-      "docs": "https://snapfzz.com/docs/errors/forbidden_scope",
+      "docs": "/docs/errors/forbidden_scope",
       "fix": "Disconnect the app and connect it again, approving the scope.",
       "owner": "platform",
       "retryable": false,
@@ -134,8 +134,8 @@
     },
     {
       "code": "internal_only",
-      "description": "This endpoint only answers other Snapfzz Workers (signed internal header).",
-      "docs": "https://snapfzz.com/docs/errors/internal_only",
+      "description": "This endpoint only answers other Fnchain Workers (signed internal header).",
+      "docs": "/docs/errors/internal_only",
       "fix": "Call the public API instead.",
       "owner": "platform",
       "retryable": false,
@@ -147,8 +147,8 @@
     {
       "code": "route_not_found",
       "description": "The method and path do not match any API in the catalog.",
-      "docs": "https://snapfzz.com/docs/errors/route_not_found",
-      "fix": "Find the API with `GET https://api.snapfzz.com/v1/search?q=<words>` (no key needed), or check the path at https://snapfzz.com/docs/api.",
+      "docs": "/docs/errors/route_not_found",
+      "fix": "Find the API with `GET /v1/search?q=<words>` on the API host (no key needed), or check the path on the site's `/docs/api` page.",
       "owner": "platform",
       "retryable": false,
       "since": "0.1.0",
@@ -159,7 +159,7 @@
     {
       "code": "api_not_available",
       "description": "The API is in the catalog but its implementation has not shipped.",
-      "docs": "https://snapfzz.com/docs/errors/api_not_available",
+      "docs": "/docs/errors/api_not_available",
       "fix": "Check the catalog for live APIs. No credits were charged.",
       "owner": "platform",
       "retryable": false,
@@ -170,9 +170,9 @@
     },
     {
       "code": "local_tool",
-      "description": "The API is a local tool: it runs on your own machine through the Snapfzz CLI and is free. It is not served over HTTP.",
-      "docs": "https://snapfzz.com/docs/errors/local_tool",
-      "fix": "Install the CLI and run the command named in the API reference, for example `snapfzz salt create2`. No credits were used.",
+      "description": "The API is a local tool: it runs on your own machine through the Fnchain CLI and is free. It is not served over HTTP.",
+      "docs": "/docs/errors/local_tool",
+      "fix": "Install the CLI and run the command named in the API reference, for example `fnchain salt create2`. No credits were used.",
       "owner": "platform",
       "retryable": false,
       "since": "0.1.0",
@@ -182,8 +182,8 @@
     },
     {
       "code": "api_version_not_found",
-      "description": "The `Snapfzz-Version` header (or MCP `version`) names a major version this API does not have.",
-      "docs": "https://snapfzz.com/docs/errors/api_version_not_found",
+      "description": "The `Fnchain-Version` header (or MCP `version`) names a major version this API does not have.",
+      "docs": "/docs/errors/api_version_not_found",
       "fix": "Remove the header to get the default version, or pick a live major from the API reference.",
       "owner": "platform",
       "retryable": false,
@@ -195,7 +195,7 @@
     {
       "code": "api_version_sunset",
       "description": "The major version you pinned passed its sunset date (ADR-025). Deprecated versions announce it in the Sunset header.",
-      "docs": "https://snapfzz.com/docs/errors/api_version_sunset",
+      "docs": "/docs/errors/api_version_sunset",
       "fix": "Move to a live major version. The API reference lists each version's changes.",
       "owner": "platform",
       "retryable": false,
@@ -206,8 +206,8 @@
     },
     {
       "code": "invalid_version",
-      "description": "`Snapfzz-Version` must be a major version number such as `2` or `2.0.0`.",
-      "docs": "https://snapfzz.com/docs/errors/invalid_version",
+      "description": "`Fnchain-Version` must be a major version number such as `2` or `2.0.0`.",
+      "docs": "/docs/errors/invalid_version",
       "fix": "Send a whole number, or leave the header out.",
       "owner": "platform",
       "retryable": false,
@@ -219,7 +219,7 @@
     {
       "code": "not_found",
       "description": "The key, order, link or other resource does not exist or belongs to another account.",
-      "docs": "https://snapfzz.com/docs/errors/not_found",
+      "docs": "/docs/errors/not_found",
       "fix": "Check the id.",
       "owner": "platform",
       "retryable": false,
@@ -231,7 +231,7 @@
     {
       "code": "conflict",
       "description": "The request is valid but cannot be applied now, for example a second benefit change in one period.",
-      "docs": "https://snapfzz.com/docs/errors/conflict",
+      "docs": "/docs/errors/conflict",
       "fix": "Read the current state and try a different change.",
       "owner": "platform",
       "retryable": false,
@@ -243,7 +243,7 @@
     {
       "code": "no_pulls_left",
       "description": "The account has no draws available in this period.",
-      "docs": "https://snapfzz.com/docs/errors/no_pulls_left",
+      "docs": "/docs/errors/no_pulls_left",
       "fix": "Draws come with each plan renewal.",
       "owner": "platform",
       "retryable": false,
@@ -255,7 +255,7 @@
     {
       "code": "no_subscription",
       "description": "This action needs an active LITE, PRO or MAX plan.",
-      "docs": "https://snapfzz.com/docs/errors/no_subscription",
+      "docs": "/docs/errors/no_subscription",
       "fix": "Choose a plan in Billing.",
       "owner": "platform",
       "retryable": false,
@@ -267,7 +267,7 @@
     {
       "code": "rate_limited",
       "description": "The account went over its plan's requests per second (FR-GW-7).",
-      "docs": "https://snapfzz.com/docs/errors/rate_limited",
+      "docs": "/docs/errors/rate_limited",
       "fix": "Wait for `Retry-After` seconds, then retry. The rate_x2 benefit doubles the limit.",
       "owner": "platform",
       "retryable": true,
@@ -279,7 +279,7 @@
     {
       "code": "upstream_unavailable",
       "description": "An RPC provider, payment provider or internal Worker failed or timed out.",
-      "docs": "https://snapfzz.com/docs/errors/upstream_unavailable",
+      "docs": "/docs/errors/upstream_unavailable",
       "fix": "Retry with backoff. Failed calls cost no credits.",
       "owner": "platform",
       "retryable": true,
@@ -291,7 +291,7 @@
     {
       "code": "job_failed",
       "description": "An asynchronous job did not finish. Its credits are refunded.",
-      "docs": "https://snapfzz.com/docs/errors/job_failed",
+      "docs": "/docs/errors/job_failed",
       "fix": "Retry the job. If it keeps failing, contact support with the request id.",
       "owner": "platform",
       "retryable": true,
@@ -303,7 +303,7 @@
     {
       "code": "internal",
       "description": "Something broke on our side. It is logged with the request id.",
-      "docs": "https://snapfzz.com/docs/errors/internal",
+      "docs": "/docs/errors/internal",
       "fix": "Retry. If it keeps failing, contact support with the request id.",
       "owner": "platform",
       "retryable": true,
@@ -315,7 +315,7 @@
     {
       "code": "identity.magic_link_invalid",
       "description": "The link expired (links last 15 minutes), was already used, or was not issued by us.",
-      "docs": "https://snapfzz.com/docs/errors/identity.magic_link_invalid",
+      "docs": "/docs/errors/identity.magic_link_invalid",
       "fix": "Request a new sign-in link.",
       "owner": "identity",
       "retryable": false,
@@ -327,7 +327,7 @@
     {
       "code": "identity.magic_link_other_browser",
       "description": "A sign-in link only works in the browser that asked for it, so a link someone else sends you cannot sign you into their account.",
-      "docs": "https://snapfzz.com/docs/errors/identity.magic_link_other_browser",
+      "docs": "/docs/errors/identity.magic_link_other_browser",
       "fix": "Open the link in the browser where you asked for it, or ask for a new link in this one.",
       "owner": "identity",
       "retryable": false,
@@ -339,7 +339,7 @@
     {
       "code": "identity.too_many_keys",
       "description": "An account can have at most 50 active keys.",
-      "docs": "https://snapfzz.com/docs/errors/identity.too_many_keys",
+      "docs": "/docs/errors/identity.too_many_keys",
       "fix": "Revoke keys you no longer use, then create a new one.",
       "owner": "identity",
       "retryable": false,
@@ -351,7 +351,7 @@
     {
       "code": "identity.email_rate_limited",
       "description": "At most 5 sign-in links are sent per email address per hour.",
-      "docs": "https://snapfzz.com/docs/errors/identity.email_rate_limited",
+      "docs": "/docs/errors/identity.email_rate_limited",
       "fix": "Use the latest link in your inbox, or wait and try again.",
       "owner": "identity",
       "retryable": true,
@@ -363,7 +363,7 @@
     {
       "code": "identity.invalid_token",
       "description": "The OAuth access token is unknown, expired or was revoked with its connection.",
-      "docs": "https://snapfzz.com/docs/errors/identity.invalid_token",
+      "docs": "/docs/errors/identity.invalid_token",
       "fix": "Refresh the token, or connect the app again.",
       "owner": "identity",
       "retryable": false,
@@ -375,7 +375,7 @@
     {
       "code": "identity.oauth_invalid_request",
       "description": "A required OAuth parameter is missing or repeated, or has a value that is not allowed. The token endpoint answers with `error: invalid_request`.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_request",
+      "docs": "/docs/errors/identity.oauth_invalid_request",
       "fix": "Send every parameter the OAuth 2.1 flow requires, form-urlencoded, once.",
       "owner": "identity",
       "retryable": false,
@@ -387,7 +387,7 @@
     {
       "code": "identity.oauth_invalid_client",
       "description": "The `client_id` was never registered and is not a reachable client metadata document. The token endpoint answers with `error: invalid_client`.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_client",
+      "docs": "/docs/errors/identity.oauth_invalid_client",
       "fix": "Register the client at the registration endpoint, or use an https client metadata URL.",
       "owner": "identity",
       "retryable": false,
@@ -399,7 +399,7 @@
     {
       "code": "identity.oauth_invalid_grant",
       "description": "The code or refresh token expired, was already used, was revoked, or does not match the client, redirect or PKCE verifier. The token endpoint answers with `error: invalid_grant`.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_grant",
+      "docs": "/docs/errors/identity.oauth_invalid_grant",
       "fix": "Start the authorization again from the app.",
       "owner": "identity",
       "retryable": false,
@@ -411,7 +411,7 @@
     {
       "code": "identity.oauth_unsupported_grant_type",
       "description": "Only `authorization_code` and `refresh_token` are supported. The token endpoint answers with `error: unsupported_grant_type`.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_unsupported_grant_type",
+      "docs": "/docs/errors/identity.oauth_unsupported_grant_type",
       "fix": "Use the authorization code flow with PKCE.",
       "owner": "identity",
       "retryable": false,
@@ -423,7 +423,7 @@
     {
       "code": "identity.oauth_invalid_scope",
       "description": "A requested scope is not one of `apis`, `usage`, `pay_links`, `mcp` or `offline_access`, or a refresh asks for more than was granted.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_scope",
+      "docs": "/docs/errors/identity.oauth_invalid_scope",
       "fix": "Ask only for supported scopes.",
       "owner": "identity",
       "retryable": false,
@@ -435,7 +435,7 @@
     {
       "code": "identity.oauth_invalid_redirect_uri",
       "description": "Redirect URIs must be https, or http on a loopback address (localhost, 127.0.0.1, [::1]), and must not carry a fragment or credentials. Dynamic registration answers with `error: invalid_redirect_uri`.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_redirect_uri",
+      "docs": "/docs/errors/identity.oauth_invalid_redirect_uri",
       "fix": "Use an https redirect URI or a loopback one.",
       "owner": "identity",
       "retryable": false,
@@ -447,7 +447,7 @@
     {
       "code": "identity.oauth_invalid_client_metadata",
       "description": "The registration body or the client metadata document is missing `redirect_uris`, has a bad `client_id`, or asks for a grant or auth method we do not support (public clients only).",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_client_metadata",
+      "docs": "/docs/errors/identity.oauth_invalid_client_metadata",
       "fix": "Send `redirect_uris` and `token_endpoint_auth_method: none`.",
       "owner": "identity",
       "retryable": false,
@@ -459,7 +459,7 @@
     {
       "code": "identity.oauth_client_unreachable",
       "description": "The https `client_id` URL did not answer with a JSON document within 5 seconds, or points to a private address.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_client_unreachable",
+      "docs": "/docs/errors/identity.oauth_client_unreachable",
       "fix": "Host the metadata document on a public https URL and try again.",
       "owner": "identity",
       "retryable": true,
@@ -471,7 +471,7 @@
     {
       "code": "identity.passkey_invalid",
       "description": "The passkey is unknown, the challenge expired or was already used (challenges last 5 minutes), or the signature did not check out. We do not say which.",
-      "docs": "https://snapfzz.com/docs/errors/identity.passkey_invalid",
+      "docs": "/docs/errors/identity.passkey_invalid",
       "fix": "Try again, or sign in with another method.",
       "owner": "identity",
       "retryable": false,
@@ -483,7 +483,7 @@
     {
       "code": "identity.passkey_registration_invalid",
       "description": "The challenge expired or was already used, the response is for another site, or the passkey does not use ES256 (P-256). The message says which.",
-      "docs": "https://snapfzz.com/docs/errors/identity.passkey_registration_invalid",
+      "docs": "/docs/errors/identity.passkey_registration_invalid",
       "fix": "Start adding the passkey again.",
       "owner": "identity",
       "retryable": false,
@@ -495,7 +495,7 @@
     {
       "code": "identity.passkey_already_registered",
       "description": "This authenticator credential is already saved on an account.",
-      "docs": "https://snapfzz.com/docs/errors/identity.passkey_already_registered",
+      "docs": "/docs/errors/identity.passkey_already_registered",
       "fix": "Use a different authenticator, or remove the old passkey first.",
       "owner": "identity",
       "retryable": false,
@@ -507,7 +507,7 @@
     {
       "code": "identity.too_many_passkeys",
       "description": "An account can have at most 20 passkeys.",
-      "docs": "https://snapfzz.com/docs/errors/identity.too_many_passkeys",
+      "docs": "/docs/errors/identity.too_many_passkeys",
       "fix": "Remove passkeys you no longer use, then add a new one.",
       "owner": "identity",
       "retryable": false,
@@ -519,7 +519,7 @@
     {
       "code": "identity.passkey_not_found",
       "description": "The passkey does not exist on this account.",
-      "docs": "https://snapfzz.com/docs/errors/identity.passkey_not_found",
+      "docs": "/docs/errors/identity.passkey_not_found",
       "fix": "List your passkeys and use one of those ids.",
       "owner": "identity",
       "retryable": false,
@@ -530,8 +530,8 @@
     },
     {
       "code": "identity.approval_required",
-      "description": "This change came from the Snapfzz CLI and needs your approval on the website first. The CLI files the request and waits for you.",
-      "docs": "https://snapfzz.com/docs/errors/identity.approval_required",
+      "description": "This change came from the Fnchain CLI and needs your approval on the website first. The CLI files the request and waits for you.",
+      "docs": "/docs/errors/identity.approval_required",
       "fix": "Run the command again and approve the request on the page it opens, or approve it under Approvals in the console.",
       "owner": "identity",
       "retryable": false,
@@ -543,7 +543,7 @@
     {
       "code": "identity.approval_invalid",
       "description": "The approval is not approved yet, was denied, expired, was already used, or was for a different change.",
-      "docs": "https://snapfzz.com/docs/errors/identity.approval_invalid",
+      "docs": "/docs/errors/identity.approval_invalid",
       "fix": "File a new request for exactly this change and approve it.",
       "owner": "identity",
       "retryable": false,
@@ -555,7 +555,7 @@
     {
       "code": "identity.approval_not_found",
       "description": "The approval request does not exist on this account.",
-      "docs": "https://snapfzz.com/docs/errors/identity.approval_not_found",
+      "docs": "/docs/errors/identity.approval_not_found",
       "fix": "List your approval requests and use one of those ids.",
       "owner": "identity",
       "retryable": false,
@@ -567,7 +567,7 @@
     {
       "code": "identity.approval_not_pending",
       "description": "The request was already approved, denied, used, cancelled, or it expired.",
-      "docs": "https://snapfzz.com/docs/errors/identity.approval_not_pending",
+      "docs": "/docs/errors/identity.approval_not_pending",
       "fix": "File a new request if you still want the change.",
       "owner": "identity",
       "retryable": false,
@@ -579,7 +579,7 @@
     {
       "code": "identity.too_many_approvals",
       "description": "An account can have at most 20 pending approval requests.",
-      "docs": "https://snapfzz.com/docs/errors/identity.too_many_approvals",
+      "docs": "/docs/errors/identity.too_many_approvals",
       "fix": "Approve, deny or cancel the pending requests, or wait 10 minutes for them to expire.",
       "owner": "identity",
       "retryable": true,
@@ -591,7 +591,7 @@
     {
       "code": "identity.oauth_authorization_pending",
       "description": "Device sign-in (RFC 8628): the code has not been allowed or denied on the website yet.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_authorization_pending",
+      "docs": "/docs/errors/identity.oauth_authorization_pending",
       "fix": "Poll the token endpoint again after `interval` seconds.",
       "owner": "identity",
       "retryable": true,
@@ -603,7 +603,7 @@
     {
       "code": "identity.oauth_slow_down",
       "description": "Device sign-in: the token endpoint was polled before `interval` seconds passed.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_slow_down",
+      "docs": "/docs/errors/identity.oauth_slow_down",
       "fix": "Add 5 seconds to the interval and poll again.",
       "owner": "identity",
       "retryable": true,
@@ -615,7 +615,7 @@
     {
       "code": "identity.oauth_access_denied",
       "description": "Device sign-in: the person denied the request on the website.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_access_denied",
+      "docs": "/docs/errors/identity.oauth_access_denied",
       "fix": "Start the sign-in again if this was a mistake.",
       "owner": "identity",
       "retryable": false,
@@ -627,7 +627,7 @@
     {
       "code": "identity.oauth_expired_token",
       "description": "Device sign-in: the code was not used within 15 minutes, or it was already exchanged.",
-      "docs": "https://snapfzz.com/docs/errors/identity.oauth_expired_token",
+      "docs": "/docs/errors/identity.oauth_expired_token",
       "fix": "Start the sign-in again to get a new code.",
       "owner": "identity",
       "retryable": false,
@@ -639,8 +639,8 @@
     {
       "code": "identity.device_code_invalid",
       "description": "The code is mistyped, expired (codes last 15 minutes), or was already answered.",
-      "docs": "https://snapfzz.com/docs/errors/identity.device_code_invalid",
-      "fix": "Check the code in your terminal, or run `snapfzz auth login` again for a new one.",
+      "docs": "/docs/errors/identity.device_code_invalid",
+      "fix": "Check the code in your terminal, or run `fnchain auth login` again for a new one.",
       "owner": "identity",
       "retryable": false,
       "since": "0.1.0",
@@ -651,7 +651,7 @@
     {
       "code": "identity.session_required",
       "description": "Approving requests, connecting apps and adding passkeys are only done signed in on the website, never with a CLI token.",
-      "docs": "https://snapfzz.com/docs/errors/identity.session_required",
+      "docs": "/docs/errors/identity.session_required",
       "fix": "Open the console in your browser and do it there.",
       "owner": "identity",
       "retryable": false,
@@ -663,7 +663,7 @@
     {
       "code": "identity.turnstile_failed",
       "description": "Starting a sign-in needs a Cloudflare Turnstile check. The token was missing, expired (tokens last 5 minutes), already used, issued for another site or action, or rejected by Cloudflare. A token works once.",
-      "docs": "https://snapfzz.com/docs/errors/identity.turnstile_failed",
+      "docs": "/docs/errors/identity.turnstile_failed",
       "fix": "Reload the page, complete the security check and send the form again.",
       "owner": "identity",
       "retryable": false,
@@ -675,7 +675,7 @@
     {
       "code": "identity.turnstile_unavailable",
       "description": "Cloudflare did not answer the check in time or answered with an error. The request is refused, never let through.",
-      "docs": "https://snapfzz.com/docs/errors/identity.turnstile_unavailable",
+      "docs": "/docs/errors/identity.turnstile_unavailable",
       "fix": "Try again in a moment with a fresh check.",
       "owner": "identity",
       "retryable": true,
@@ -687,7 +687,7 @@
     {
       "code": "identity.disposable_email",
       "description": "The account's email is at a disposable email provider. It can sign in, buy a plan or top-up and use live keys, but it gets no free test credits, so it cannot create test keys.",
-      "docs": "https://snapfzz.com/docs/errors/identity.disposable_email",
+      "docs": "/docs/errors/identity.disposable_email",
       "fix": "Create a live key, or sign in with a permanent email address.",
       "owner": "identity",
       "retryable": false,
@@ -699,7 +699,7 @@
     {
       "code": "identity.same_mailbox",
       "description": "An older account has the same mailbox: the same address with a +tag, or for Gmail with other dots. Free test credits go to one account per mailbox. This account can still buy and use live keys.",
-      "docs": "https://snapfzz.com/docs/errors/identity.same_mailbox",
+      "docs": "/docs/errors/identity.same_mailbox",
       "fix": "Create a live key, or use test keys in the first account of this mailbox.",
       "owner": "identity",
       "retryable": false,
@@ -711,7 +711,7 @@
     {
       "code": "billing.unknown_plan",
       "description": "The plan id is not one of lite, pro or max.",
-      "docs": "https://snapfzz.com/docs/errors/billing.unknown_plan",
+      "docs": "/docs/errors/billing.unknown_plan",
       "fix": "Use a plan id from GET /v1/pricing.",
       "owner": "billing",
       "retryable": false,
@@ -723,7 +723,7 @@
     {
       "code": "billing.topup_out_of_range",
       "description": "A top-up must be between the minimum and the maximum, in whole steps. The limits are in `topup` of the pricing config.",
-      "docs": "https://snapfzz.com/docs/errors/billing.topup_out_of_range",
+      "docs": "/docs/errors/billing.topup_out_of_range",
       "fix": "Send a credits amount inside the limits, in multiples of the step.",
       "owner": "billing",
       "retryable": false,
@@ -735,7 +735,7 @@
     {
       "code": "billing.already_subscribed",
       "description": "The account already has an active subscription to this plan and billing period.",
-      "docs": "https://snapfzz.com/docs/errors/billing.already_subscribed",
+      "docs": "/docs/errors/billing.already_subscribed",
       "fix": "Pick another plan or billing period, or top up credits instead.",
       "owner": "billing",
       "retryable": false,
@@ -747,7 +747,7 @@
     {
       "code": "billing.checkout_unavailable",
       "description": "The payment provider did not create a checkout, or no product is configured for this purchase.",
-      "docs": "https://snapfzz.com/docs/errors/billing.checkout_unavailable",
+      "docs": "/docs/errors/billing.checkout_unavailable",
       "fix": "Retry in a moment. If it keeps failing, contact support with the request id.",
       "owner": "billing",
       "retryable": true,
@@ -757,9 +757,21 @@
       "type": "upstream_unavailable"
     },
     {
+      "code": "billing.disabled",
+      "description": "This Fnchain deployment runs with billing off (the default for self-hosting, ADR-054): API calls are free and unmetered, and checkout, top-ups, plan changes, benefits, draws and the jackpot are not available.",
+      "docs": "/docs/errors/billing.disabled",
+      "fix": "Nothing to buy: call the APIs directly. An operator who wants billing sets `billing.enabled` to true in the deploy config and redeploys.",
+      "owner": "billing",
+      "retryable": false,
+      "since": "0.1.7",
+      "status": 403,
+      "title": "Billing is off on this deployment",
+      "type": "forbidden"
+    },
+    {
       "code": "billing.daily_limit_reached",
       "description": "The person who connected this app set a daily spending limit, and this call would take today's credits past it. Days are UTC. Calls that cost no credits still work.",
-      "docs": "https://snapfzz.com/docs/errors/billing.daily_limit_reached",
+      "docs": "/docs/errors/billing.daily_limit_reached",
       "fix": "Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the account owner to raise the limit under Connections.",
       "owner": "billing",
       "retryable": true,
@@ -771,7 +783,7 @@
     {
       "code": "billing.webhook_signature_invalid",
       "description": "The webhook is missing its signature headers, is older than five minutes, or was not signed with our webhook secret.",
-      "docs": "https://snapfzz.com/docs/errors/billing.webhook_signature_invalid",
+      "docs": "/docs/errors/billing.webhook_signature_invalid",
       "fix": "Check the webhook secret on the provider and on the Worker.",
       "owner": "billing",
       "retryable": false,
@@ -783,7 +795,7 @@
     {
       "code": "billing.webhook_payload_invalid",
       "description": "The webhook body is not JSON or does not carry the fields the handler needs.",
-      "docs": "https://snapfzz.com/docs/errors/billing.webhook_payload_invalid",
+      "docs": "/docs/errors/billing.webhook_payload_invalid",
       "fix": "Check the event type and the metadata sent with the checkout.",
       "owner": "billing",
       "retryable": false,
@@ -795,7 +807,7 @@
     {
       "code": "billing.pay_link_invalid",
       "description": "The link expired (links last 24 hours), was altered, or points to an account that no longer exists.",
-      "docs": "https://snapfzz.com/docs/errors/billing.pay_link_invalid",
+      "docs": "/docs/errors/billing.pay_link_invalid",
       "fix": "Ask the agent or the sender for a new payment link.",
       "owner": "billing",
       "retryable": false,
@@ -807,7 +819,7 @@
     {
       "code": "billing.too_many_benefits",
       "description": "The selection has more benefits than the plan has slots (plus slots won from draws).",
-      "docs": "https://snapfzz.com/docs/errors/billing.too_many_benefits",
+      "docs": "/docs/errors/billing.too_many_benefits",
       "fix": "Pick fewer benefits, or upgrade for more slots.",
       "owner": "billing",
       "retryable": false,
@@ -819,7 +831,7 @@
     {
       "code": "billing.benefit_unavailable",
       "description": "The benefit is listed but the server does not apply its effect yet, or the id does not exist.",
-      "docs": "https://snapfzz.com/docs/errors/billing.benefit_unavailable",
+      "docs": "/docs/errors/billing.benefit_unavailable",
       "fix": "Pick a benefit marked available in GET /v1/pricing.",
       "owner": "billing",
       "retryable": false,
@@ -831,7 +843,7 @@
     {
       "code": "billing.benefit_change_used",
       "description": "The selection can be changed once per billing period (FR-BN-2).",
-      "docs": "https://snapfzz.com/docs/errors/billing.benefit_change_used",
+      "docs": "/docs/errors/billing.benefit_change_used",
       "fix": "Wait for the next renewal, or change plan.",
       "owner": "billing",
       "retryable": false,
@@ -842,8 +854,8 @@
     },
     {
       "code": "billing.admin_unauthorized",
-      "description": "The admin API needs `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
-      "docs": "https://snapfzz.com/docs/errors/billing.admin_unauthorized",
+      "description": "The admin API needs `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`.",
+      "docs": "/docs/errors/billing.admin_unauthorized",
       "fix": "Use the service token configured for the admin app.",
       "owner": "billing",
       "retryable": false,
@@ -855,7 +867,7 @@
     {
       "code": "billing.reservation_not_found",
       "description": "The reservation was already committed or released, or expired after 60 seconds and was released by the alarm.",
-      "docs": "https://snapfzz.com/docs/errors/billing.reservation_not_found",
+      "docs": "/docs/errors/billing.reservation_not_found",
       "fix": "Nothing to do: an expired reservation costs no credits.",
       "owner": "billing",
       "retryable": false,
@@ -867,7 +879,7 @@
     {
       "code": "billing.invalid_grant",
       "description": "A grant needs a non-zero delta, a known bucket and a `ref` that makes it idempotent.",
-      "docs": "https://snapfzz.com/docs/errors/billing.invalid_grant",
+      "docs": "/docs/errors/billing.invalid_grant",
       "fix": "Send delta, bucket (monthly, bonus or prepaid), reason and ref.",
       "owner": "billing",
       "retryable": false,
@@ -879,7 +891,7 @@
     {
       "code": "billing.dev_payments_off",
       "description": "The dev payment provider only runs when DEV_PAYMENTS=1.",
-      "docs": "https://snapfzz.com/docs/errors/billing.dev_payments_off",
+      "docs": "/docs/errors/billing.dev_payments_off",
       "fix": "Use the real checkout URL.",
       "owner": "billing",
       "retryable": false,
@@ -891,7 +903,7 @@
     {
       "code": "billing.order_not_payable",
       "description": "The order is already paid, failed or expired.",
-      "docs": "https://snapfzz.com/docs/errors/billing.order_not_payable",
+      "docs": "/docs/errors/billing.order_not_payable",
       "fix": "Start a new checkout.",
       "owner": "billing",
       "retryable": false,
@@ -903,7 +915,7 @@
     {
       "code": "billing.has_subscription",
       "description": "The account already has a plan, so a new checkout would start a second subscription. A plan change keeps one subscription: an upgrade applies now and charges the prorated difference, a downgrade starts at the next renewal.",
-      "docs": "https://snapfzz.com/docs/errors/billing.has_subscription",
+      "docs": "/docs/errors/billing.has_subscription",
       "fix": "Use POST /v1/billing/plan-change with the same plan_id and billing. GET /v1/billing/plan-change/quote shows the price first.",
       "owner": "billing",
       "retryable": false,
@@ -915,7 +927,7 @@
     {
       "code": "billing.plan_change_failed",
       "description": "The payment provider did not change the subscription. For an upgrade this is usually a declined card: nothing was charged and the plan stays as it was.",
-      "docs": "https://snapfzz.com/docs/errors/billing.plan_change_failed",
+      "docs": "/docs/errors/billing.plan_change_failed",
       "fix": "Check the card in the billing portal and try again. If it keeps failing, contact support with the request id.",
       "owner": "billing",
       "retryable": true,
@@ -927,7 +939,7 @@
     {
       "code": "billing.no_scheduled_change",
       "description": "There is no downgrade waiting for the next renewal, so there is nothing to cancel.",
-      "docs": "https://snapfzz.com/docs/errors/billing.no_scheduled_change",
+      "docs": "/docs/errors/billing.no_scheduled_change",
       "fix": "Check `scheduled_change` in GET /v1/billing.",
       "owner": "billing",
       "retryable": false,
@@ -939,7 +951,7 @@
     {
       "code": "jackpot.cooldown",
       "description": "An account spins the free jackpot at most once every two hours (`cooldown_minutes` in `packages/pricing/jackpot.json`). The limit is shared by the website and the CLI. `next_spin_at` and `retry_after_s` say when the next spin is allowed.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.cooldown",
+      "docs": "/docs/errors/jackpot.cooldown",
       "fix": "Spin again at `next_spin_at`. `GET /v1/jackpot` shows it too.",
       "owner": "billing",
       "retryable": true,
@@ -951,7 +963,7 @@
     {
       "code": "jackpot.daily_limit",
       "description": "An account has two free jackpot spins per UTC day (`daily_spins`), shared by the website and the CLI.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.daily_limit",
+      "docs": "/docs/errors/jackpot.daily_limit",
       "fix": "Spin again at `next_spin_at` (after 00:00 UTC and the two-hour wait).",
       "owner": "billing",
       "retryable": true,
@@ -962,8 +974,8 @@
     },
     {
       "code": "jackpot.pot_empty",
-      "description": "Every credit in this pot has been won. People spin from the human pot on the website; agents spin from the agent pot with the Snapfzz CLI. The pots do not refill. The failed spin costs nothing and does not use a spin.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.pot_empty",
+      "description": "Every credit in this pot has been won. People spin from the human pot on the website; agents spin from the agent pot with the Fnchain CLI. The pots do not refill. The failed spin costs nothing and does not use a spin.",
+      "docs": "/docs/errors/jackpot.pot_empty",
       "fix": "Check `GET /v1/jackpot` for the other pot or a new jackpot.",
       "owner": "billing",
       "retryable": false,
@@ -975,7 +987,7 @@
     {
       "code": "jackpot.closed",
       "description": "Spins are taken between `starts_at` and `ends_at` of the jackpot config. Outside that window no spin is taken and none is used.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.closed",
+      "docs": "/docs/errors/jackpot.closed",
       "fix": "Check `GET /v1/jackpot` for when it runs.",
       "owner": "billing",
       "retryable": false,
@@ -987,7 +999,7 @@
     {
       "code": "jackpot.email_not_verified",
       "description": "Only accounts with a verified email address can spin the free jackpot.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.email_not_verified",
+      "docs": "/docs/errors/jackpot.email_not_verified",
       "fix": "Sign in with an email link, or with Google, Apple or X using a verified email.",
       "owner": "billing",
       "retryable": false,
@@ -999,7 +1011,7 @@
     {
       "code": "jackpot.ip_limit",
       "description": "The free jackpot takes a few spins per IP address per UTC day across all accounts (`ip_daily_spins`). The failed spin costs nothing and does not use a spin.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.ip_limit",
+      "docs": "/docs/errors/jackpot.ip_limit",
       "fix": "Spin again after 00:00 UTC (see `retry_after_s`), or from your own network.",
       "owner": "billing",
       "retryable": true,
@@ -1010,20 +1022,20 @@
     },
     {
       "code": "jackpot.wrong_channel",
-      "description": "People spin the human pot from a signed-in website session; agents spin the agent pot from the Snapfzz CLI signed in with `snapfzz auth login`. API keys, test keys and other connected apps cannot spin, and a `pot` in the body must match the channel.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.wrong_channel",
-      "fix": "Use the website, or run `snapfzz jackpot spin` after `snapfzz auth login`.",
+      "description": "People spin the human pot from a signed-in website session; agents spin the agent pot from the Fnchain CLI signed in with `fnchain auth login`. API keys, test keys and other connected apps cannot spin, and a `pot` in the body must match the channel.",
+      "docs": "/docs/errors/jackpot.wrong_channel",
+      "fix": "Use the website, or run `fnchain jackpot spin` after `fnchain auth login`.",
       "owner": "billing",
       "retryable": false,
       "since": "0.1.4",
       "status": 403,
-      "title": "Spin from the website or the Snapfzz CLI",
+      "title": "Spin from the website or the Fnchain CLI",
       "type": "forbidden"
     },
     {
       "code": "jackpot.disposable_email",
       "description": "The account's email is at a disposable email provider. It can sign in and buy, but it cannot spin the free jackpot.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.disposable_email",
+      "docs": "/docs/errors/jackpot.disposable_email",
       "fix": "Sign in with a permanent email address to spin.",
       "owner": "billing",
       "retryable": false,
@@ -1035,7 +1047,7 @@
     {
       "code": "jackpot.same_mailbox",
       "description": "An older account has the same mailbox: the same address with a +tag, or for Gmail with other dots. The free jackpot is one account per mailbox.",
-      "docs": "https://snapfzz.com/docs/errors/jackpot.same_mailbox",
+      "docs": "/docs/errors/jackpot.same_mailbox",
       "fix": "Spin from the first account of this mailbox.",
       "owner": "billing",
       "retryable": false,
@@ -1047,7 +1059,7 @@
     {
       "code": "usage.invalid_range",
       "description": "`days` must be 1 to 90, `limit` 1 to 200, and `mode` live or test.",
-      "docs": "https://snapfzz.com/docs/errors/usage.invalid_range",
+      "docs": "/docs/errors/usage.invalid_range",
       "fix": "Send a value inside the range.",
       "owner": "usage",
       "retryable": false,
@@ -1059,7 +1071,7 @@
     {
       "code": "usage.invalid_filter",
       "description": "A filter, sort or time value of `GET /v1/logs` is not one the log accepts. The `field` property names it.",
-      "docs": "https://snapfzz.com/docs/errors/usage.invalid_filter",
+      "docs": "/docs/errors/usage.invalid_filter",
       "fix": "Use the values the field allows: `status` as 2xx, 4xx, 5xx or a code from 100 to 599, `channel` as http, mcp or x402, `mode` as live or test, `sort` from the documented list, `from` and `to` as Unix milliseconds or RFC 3339.",
       "owner": "usage",
       "retryable": false,
@@ -1071,7 +1083,7 @@
     {
       "code": "usage.invalid_cursor",
       "description": "The `cursor` was not issued for this sort and direction, or it was changed.",
-      "docs": "https://snapfzz.com/docs/errors/usage.invalid_cursor",
+      "docs": "/docs/errors/usage.invalid_cursor",
       "fix": "Send the `next_cursor` of the previous page with the same `sort` and `dir`, or start again without a cursor.",
       "owner": "usage",
       "retryable": false,
@@ -1083,7 +1095,7 @@
     {
       "code": "usage.log_not_found",
       "description": "No request with this id belongs to the account, or it is older than the year the log keeps.",
-      "docs": "https://snapfzz.com/docs/errors/usage.log_not_found",
+      "docs": "/docs/errors/usage.log_not_found",
       "fix": "Check the request id (`X-Request-Id` of the response) and open it within a year.",
       "owner": "usage",
       "retryable": false,
@@ -1095,7 +1107,7 @@
     {
       "code": "usage.log_expired",
       "description": "The request is in the log index, but its stored request and response could not be found. They are written a few seconds after the call.",
-      "docs": "https://snapfzz.com/docs/errors/usage.log_expired",
+      "docs": "/docs/errors/usage.log_expired",
       "fix": "Wait a few seconds if the call is new. Otherwise the record is not available.",
       "owner": "usage",
       "retryable": false,
@@ -1107,7 +1119,7 @@
     {
       "code": "usage.logs_export_not_included",
       "description": "`GET /v1/logs/export` needs the benefit `logs_export` on the account. The account does not have it, or its trial ended.",
-      "docs": "https://snapfzz.com/docs/errors/usage.logs_export_not_included",
+      "docs": "/docs/errors/usage.logs_export_not_included",
       "fix": "Pick the Logs export benefit in the app, or use the Logs page and `GET /v1/logs` to read single requests.",
       "owner": "usage",
       "retryable": false,
@@ -1119,7 +1131,7 @@
     {
       "code": "agents.unknown_resource",
       "description": "The `resource` is not one of the live resources, such as `evm.tx`.",
-      "docs": "https://snapfzz.com/docs/errors/agents.unknown_resource",
+      "docs": "/docs/errors/agents.unknown_resource",
       "fix": "Call list_resources (with a `query`) to find the resource name.",
       "owner": "agents",
       "retryable": false,
@@ -1131,7 +1143,7 @@
     {
       "code": "agents.unknown_action",
       "description": "The resource exists but has no action with this name.",
-      "docs": "https://snapfzz.com/docs/errors/agents.unknown_action",
+      "docs": "/docs/errors/agents.unknown_action",
       "fix": "Call list_resource_actions for the resource and use one of its action names.",
       "owner": "agents",
       "retryable": false,
@@ -1143,7 +1155,7 @@
     {
       "code": "agents.unknown_version",
       "description": "The action has no live version with this major number.",
-      "docs": "https://snapfzz.com/docs/errors/agents.unknown_version",
+      "docs": "/docs/errors/agents.unknown_version",
       "fix": "Leave `version` out for the default, or use one of the majors listed by list_resource_actions.",
       "owner": "agents",
       "retryable": false,
@@ -1155,7 +1167,7 @@
     {
       "code": "agents.invalid_arguments",
       "description": "A tool argument is missing or has the wrong type. The `field` property names it.",
-      "docs": "https://snapfzz.com/docs/errors/agents.invalid_arguments",
+      "docs": "/docs/errors/agents.invalid_arguments",
       "fix": "Send the arguments listed in the tool's input schema. Failed calls cost no credits.",
       "owner": "agents",
       "retryable": false,
@@ -1167,8 +1179,8 @@
     {
       "code": "agents.unknown_uri",
       "description": "`resources/read` or `skills/get` named a URI this server does not serve. Comes back as a JSON-RPC error with this object in `data.error`.",
-      "docs": "https://snapfzz.com/docs/errors/agents.unknown_uri",
-      "fix": "Call resources/list (or skills/list) and use one of the listed URIs, such as `snapfzz://catalog`.",
+      "docs": "/docs/errors/agents.unknown_uri",
+      "fix": "Call resources/list (or skills/list) and use one of the listed URIs, such as `fnchain://catalog`.",
       "owner": "agents",
       "retryable": false,
       "since": "0.1.0",
@@ -1179,7 +1191,7 @@
     {
       "code": "agents.invalid_cursor",
       "description": "The `cursor` of a list request is not one this server returned. Comes back as a JSON-RPC error with this object in `data.error`.",
-      "docs": "https://snapfzz.com/docs/errors/agents.invalid_cursor",
+      "docs": "/docs/errors/agents.invalid_cursor",
       "fix": "Send the `nextCursor` of the previous page unchanged, or leave `cursor` out to start again.",
       "owner": "agents",
       "retryable": false,
@@ -1191,7 +1203,7 @@
     {
       "code": "evm.invalid_hex",
       "description": "A field that must be 0x-prefixed hex has other characters, an odd number of digits or the wrong length.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_hex",
+      "docs": "/docs/errors/evm.invalid_hex",
       "fix": "Send 0x-prefixed hex with an even number of digits and the length the field expects. The `field` property names it.",
       "owner": "evm",
       "retryable": false,
@@ -1203,7 +1215,7 @@
     {
       "code": "evm.invalid_address",
       "description": "An address must be 20 bytes of 0x-prefixed hex. Mixed-case addresses must match their EIP-55 checksum.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_address",
+      "docs": "/docs/errors/evm.invalid_address",
       "fix": "Send a 0x-prefixed 40-digit address. Use all lowercase if you do not have the checksummed form.",
       "owner": "evm",
       "retryable": false,
@@ -1215,7 +1227,7 @@
     {
       "code": "evm.invalid_number",
       "description": "Amounts and other integers are strings: decimal digits, or 0x-prefixed hex. Floats, signs where none is allowed and values above the type's range are rejected.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_number",
+      "docs": "/docs/errors/evm.invalid_number",
       "fix": "Send the integer in the smallest unit (wei) as a decimal string, for example \"1000000000000000000\".",
       "owner": "evm",
       "retryable": false,
@@ -1226,8 +1238,8 @@
     },
     {
       "code": "evm.forbidden_secret",
-      "description": "Snapfzz never accepts private keys, seeds or mnemonics (ADR-006). A field meant for an address, signature or public data held a 32-byte secret-shaped value or a word list shaped like a recovery phrase. Nothing was stored or logged.",
-      "docs": "https://snapfzz.com/docs/errors/evm.forbidden_secret",
+      "description": "Fnchain never accepts private keys, seeds or mnemonics (ADR-006). A field meant for an address, signature or public data held a 32-byte secret-shaped value or a word list shaped like a recovery phrase. Nothing was stored or logged.",
+      "docs": "/docs/errors/evm.forbidden_secret",
       "fix": "Remove the secret from the request and move the funds if the key was exposed. Send only public data: addresses, signatures, unsigned transactions.",
       "owner": "evm",
       "retryable": false,
@@ -1239,7 +1251,7 @@
     {
       "code": "evm.invalid_abi",
       "description": "The JSON ABI, ABI fragment or human-readable signature could not be parsed, or names a function that is not in it.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_abi",
+      "docs": "/docs/errors/evm.invalid_abi",
       "fix": "Send a JSON ABI array or one function fragment, or a signature such as \"transfer(address,uint256)\". Name the function when the ABI has several.",
       "owner": "evm",
       "retryable": false,
@@ -1251,7 +1263,7 @@
     {
       "code": "evm.abi_args_mismatch",
       "description": "The number of arguments, or a value's type, does not match the function's inputs.",
-      "docs": "https://snapfzz.com/docs/errors/evm.abi_args_mismatch",
+      "docs": "/docs/errors/evm.abi_args_mismatch",
       "fix": "Send one JSON value per input, in order: integers as strings, addresses and bytes as 0x hex, tuples and arrays as JSON arrays.",
       "owner": "evm",
       "retryable": false,
@@ -1263,7 +1275,7 @@
     {
       "code": "evm.calldata_decode_failed",
       "description": "The selector is not in the ABI, or the bytes after it are not a valid ABI encoding of the function's inputs.",
-      "docs": "https://snapfzz.com/docs/errors/evm.calldata_decode_failed",
+      "docs": "/docs/errors/evm.calldata_decode_failed",
       "fix": "Check that the ABI belongs to the contract that received the call, and that the calldata is complete.",
       "owner": "evm",
       "retryable": false,
@@ -1275,7 +1287,7 @@
     {
       "code": "evm.tx_decode_failed",
       "description": "The bytes are not a valid signed transaction: bad RLP, a missing field, extra bytes after the transaction, or an unknown type byte.",
-      "docs": "https://snapfzz.com/docs/errors/evm.tx_decode_failed",
+      "docs": "/docs/errors/evm.tx_decode_failed",
       "fix": "Send the signed transaction exactly as returned by eth_getRawTransactionByHash or by the signer, as 0x hex. Supported types: legacy, 0x01, 0x02, 0x03 and 0x04.",
       "owner": "evm",
       "retryable": false,
@@ -1287,7 +1299,7 @@
     {
       "code": "evm.rlp_decode_failed",
       "description": "The data is truncated, uses a non-canonical length or single-byte form, or has bytes after the first item.",
-      "docs": "https://snapfzz.com/docs/errors/evm.rlp_decode_failed",
+      "docs": "/docs/errors/evm.rlp_decode_failed",
       "fix": "Send one complete, canonical RLP item as 0x hex.",
       "owner": "evm",
       "retryable": false,
@@ -1299,7 +1311,7 @@
     {
       "code": "evm.invalid_rlp_value",
       "description": "RLP encodes byte strings and lists. Each leaf must be 0x hex (bytes), a non-negative decimal string (an integer) or a JSON integer.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_rlp_value",
+      "docs": "/docs/errors/evm.invalid_rlp_value",
       "fix": "Use JSON arrays for lists and 0x hex or decimal strings for leaves.",
       "owner": "evm",
       "retryable": false,
@@ -1311,7 +1323,7 @@
     {
       "code": "evm.invalid_signature",
       "description": "The signature is not 65 bytes (r, s, v) or 64 bytes (EIP-2098), has an unknown v, or no public key can be recovered from it.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_signature",
+      "docs": "/docs/errors/evm.invalid_signature",
       "fix": "Send the 65-byte signature as 0x hex, with v as 0, 1, 27 or 28.",
       "owner": "evm",
       "retryable": false,
@@ -1323,7 +1335,7 @@
     {
       "code": "evm.invalid_typed_data",
       "description": "The typed data must have `types`, `primaryType`, `domain` and `message`, and every value must match its declared type.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_typed_data",
+      "docs": "/docs/errors/evm.invalid_typed_data",
       "fix": "Send the same JSON object you passed to eth_signTypedData_v4.",
       "owner": "evm",
       "retryable": false,
@@ -1335,7 +1347,7 @@
     {
       "code": "evm.invalid_pool_state",
       "description": "Reserves or liquidity are zero, a price is outside the Uniswap v3 range, the fee is out of range, or the price limit is on the wrong side of the current price.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_pool_state",
+      "docs": "/docs/errors/evm.invalid_pool_state",
       "fix": "Read the pool state again (reserves, or slot0 and liquidity) and send it unchanged.",
       "owner": "evm",
       "retryable": false,
@@ -1347,7 +1359,7 @@
     {
       "code": "evm.insufficient_liquidity",
       "description": "The requested output is equal to or larger than what the pool holds.",
-      "docs": "https://snapfzz.com/docs/errors/evm.insufficient_liquidity",
+      "docs": "/docs/errors/evm.insufficient_liquidity",
       "fix": "Ask for a smaller output, or split the trade across pools.",
       "owner": "evm",
       "retryable": false,
@@ -1359,7 +1371,7 @@
     {
       "code": "evm.math_overflow",
       "description": "The inputs produce an intermediate or final value larger than the contracts allow, so the swap would revert on chain.",
-      "docs": "https://snapfzz.com/docs/errors/evm.math_overflow",
+      "docs": "/docs/errors/evm.math_overflow",
       "fix": "Check the units of the inputs: amounts are integers in the smallest unit.",
       "owner": "evm",
       "retryable": false,
@@ -1371,7 +1383,7 @@
     {
       "code": "evm.invalid_hook_flags",
       "description": "A flag name is unknown, or a return-delta flag is set without its base flag, which Uniswap v4 rejects.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_hook_flags",
+      "docs": "/docs/errors/evm.invalid_hook_flags",
       "fix": "Use the flag names from Hooks.sol, and set beforeSwap with beforeSwapReturnDelta (and the same for the other return-delta flags).",
       "owner": "evm",
       "retryable": false,
@@ -1383,7 +1395,7 @@
     {
       "code": "evm.salt_not_found",
       "description": "None of the salts tried gives an address with the requested flags. Each try has a 1 in 16,384 chance.",
-      "docs": "https://snapfzz.com/docs/errors/evm.salt_not_found",
+      "docs": "/docs/errors/evm.salt_not_found",
       "fix": "Send the returned `next_salt` as `start_salt` to continue the search.",
       "owner": "evm",
       "retryable": false,
@@ -1395,7 +1407,7 @@
     {
       "code": "evm.too_many_authorizations",
       "description": "Every authorization needs its own signature recovery, so one call decodes at most 32 of them.",
-      "docs": "https://snapfzz.com/docs/errors/evm.too_many_authorizations",
+      "docs": "/docs/errors/evm.too_many_authorizations",
       "fix": "Decode a transaction with 32 authorizations or fewer, or split the list across several transactions.",
       "owner": "evm",
       "retryable": false,
@@ -1407,7 +1419,7 @@
     {
       "code": "evm.type_too_complex",
       "description": "Type text is at most 4,096 characters and types nest at most 32 levels (arrays and tuples together). EIP-712 typed data has at most 64 struct types, 64 fields each. Real contracts stay far below these.",
-      "docs": "https://snapfzz.com/docs/errors/evm.type_too_complex",
+      "docs": "/docs/errors/evm.type_too_complex",
       "fix": "Flatten the type, or send the part of the ABI or typed data that the call needs.",
       "owner": "evm",
       "retryable": false,
@@ -1419,7 +1431,7 @@
     {
       "code": "evm.invalid_position",
       "description": "Collateral, debt or a threshold is zero or out of range, so no liquidation price exists.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_position",
+      "docs": "/docs/errors/evm.invalid_position",
       "fix": "Send non-zero collateral and debt, and a liquidation threshold between 1 and 10000 basis points.",
       "owner": "evm",
       "retryable": false,
@@ -1431,7 +1443,7 @@
     {
       "code": "evm.unsupported_network",
       "description": "The network is a supported EVM network, but this API has no way to read what it needs there: `evm.fee.l2` needs a network with a known L1 data fee oracle (OP stack, Scroll or Arbitrum).",
-      "docs": "https://snapfzz.com/docs/errors/evm.unsupported_network",
+      "docs": "/docs/errors/evm.unsupported_network",
       "fix": "Send a network the API lists in its description, for example `evm:10`, `evm:8453` or `evm:42161`.",
       "owner": "evm",
       "retryable": false,
@@ -1443,7 +1455,7 @@
     {
       "code": "evm.unsupported_proof_type",
       "description": "`evm.proof.verify` checks Merkle-Patricia proofs: `account` and `storage` proofs from eth_getProof, and a generic `trie` proof. Zero-knowledge proofs are not verified.",
-      "docs": "https://snapfzz.com/docs/errors/evm.unsupported_proof_type",
+      "docs": "/docs/errors/evm.unsupported_proof_type",
       "fix": "Set `proof_type` to `account`, `storage` or `trie`.",
       "owner": "evm",
       "retryable": false,
@@ -1455,7 +1467,7 @@
     {
       "code": "evm.bad_node_response",
       "description": "The node returned a result that does not have the shape the JSON-RPC method promises, for example a call result that is not hex or a block without a state root. This usually means the URL points at a node on another network or at a non-standard endpoint.",
-      "docs": "https://snapfzz.com/docs/errors/evm.bad_node_response",
+      "docs": "/docs/errors/evm.bad_node_response",
       "fix": "Retry. If it keeps failing, the node configured for this network is not a standard EVM JSON-RPC endpoint.",
       "owner": "evm",
       "retryable": true,
@@ -1467,7 +1479,7 @@
     {
       "code": "evm.invalid_user_op",
       "description": "The UserOperation mixes fields of two EntryPoint versions, has a paymaster field without its parts, has a field of the wrong size, or lacks a value that was not filled in.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_user_op",
+      "docs": "/docs/errors/evm.invalid_user_op",
       "fix": "Send the fields of one version: v0.6 uses `init_code` and `paymaster_and_data`; v0.7 uses `factory`, `factory_data` and the `paymaster_*` fields. Send every gas and fee value, or list it in `fill`.",
       "owner": "evm",
       "retryable": false,
@@ -1479,7 +1491,7 @@
     {
       "code": "evm.invalid_source",
       "description": "The source is empty, larger than 512 KiB, has braces that do not match, or holds no contract, interface or library.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_source",
+      "docs": "/docs/errors/evm.invalid_source",
       "fix": "Send the Solidity source text of one or more files, with each contract body in braces. Imports are not followed: paste the files you want drawn or documented.",
       "owner": "evm",
       "retryable": false,
@@ -1491,7 +1503,7 @@
     {
       "code": "evm.invalid_natspec",
       "description": "`userdoc` and `devdoc` must be the JSON objects solc writes: `methods`, `events`, `errors` and `stateVariables` are objects keyed by signature or name.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_natspec",
+      "docs": "/docs/errors/evm.invalid_natspec",
       "fix": "Send the `userdoc` and `devdoc` objects from solc's output unchanged.",
       "owner": "evm",
       "retryable": false,
@@ -1503,7 +1515,7 @@
     {
       "code": "evm.invalid_bls_point",
       "description": "A BLS12-381 public key (48 bytes) or signature (96 bytes) is not a compressed point on the curve in the prime-order subgroup, or a public key is the point at infinity.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_bls_point",
+      "docs": "/docs/errors/evm.invalid_bls_point",
       "fix": "Send the compressed encoding exactly as Ethereum clients produce it: 48-byte public keys and 96-byte signatures as 0x hex, with the compression flag set.",
       "owner": "evm",
       "retryable": false,
@@ -1515,7 +1527,7 @@
     {
       "code": "evm.vm_limit_exceeded",
       "description": "The call asks for more than one request may use: gas above 30,000,000, code above 49,152 bytes, calldata above 128 KiB, more than 64 accounts or 4,096 storage slots.",
-      "docs": "https://snapfzz.com/docs/errors/evm.vm_limit_exceeded",
+      "docs": "/docs/errors/evm.vm_limit_exceeded",
       "fix": "Send less state: only the accounts and slots the call reads, and a lower gas limit. The `field` property names the limit.",
       "owner": "evm",
       "retryable": false,
@@ -1527,7 +1539,7 @@
     {
       "code": "evm.vm_invalid_transaction",
       "description": "The EVM refused the call before running any code: the gas limit does not cover the intrinsic gas of the calldata, the caller cannot pay `value`, the nonce does not match, or the init code is too large for the hardfork.",
-      "docs": "https://snapfzz.com/docs/errors/evm.vm_invalid_transaction",
+      "docs": "/docs/errors/evm.vm_invalid_transaction",
       "fix": "Raise `gas_limit`, give the caller (`from`) a balance in `state`, or shorten the code and calldata. The message says which rule failed.",
       "owner": "evm",
       "retryable": false,
@@ -1539,7 +1551,7 @@
     {
       "code": "evm.unsupported_compiler",
       "description": "Compilers are fixed when the toolchain image is built; a version that is not in the image cannot be used. The error lists the versions that are.",
-      "docs": "https://snapfzz.com/docs/errors/evm.unsupported_compiler",
+      "docs": "/docs/errors/evm.unsupported_compiler",
       "fix": "Send `compiler_version` as one of the versions in the `supported` property, for example \"0.8.28\".",
       "owner": "evm",
       "retryable": false,
@@ -1551,7 +1563,7 @@
     {
       "code": "evm.compilation_failed",
       "description": "The sources do not compile with the chosen compiler version and settings: a syntax or type error, a missing import, or a feature the version does not have. The `errors` property holds the compiler's messages with their locations.",
-      "docs": "https://snapfzz.com/docs/errors/evm.compilation_failed",
+      "docs": "/docs/errors/evm.compilation_failed",
       "fix": "Fix the errors listed in `errors`, include every imported file in `sources`, and pick the compiler version the sources were written for.",
       "owner": "evm",
       "retryable": false,
@@ -1563,7 +1575,7 @@
     {
       "code": "evm.source.compile_timeout",
       "description": "The compiler did not finish within 20 seconds, so it was stopped. Very large projects and the Yul IR pipeline (`via_ir`) can exceed this.",
-      "docs": "https://snapfzz.com/docs/errors/evm.source.compile_timeout",
+      "docs": "/docs/errors/evm.source.compile_timeout",
       "fix": "Send fewer or smaller files, turn `via_ir` off, or compile with the optimizer off.",
       "owner": "evm",
       "retryable": false,
@@ -1575,7 +1587,7 @@
     {
       "code": "evm.source.compile_output_too_large",
       "description": "The compiler produced more than 16 MiB of output, which is more than one response can carry.",
-      "docs": "https://snapfzz.com/docs/errors/evm.source.compile_output_too_large",
+      "docs": "/docs/errors/evm.source.compile_output_too_large",
       "fix": "Compile fewer contracts in one request.",
       "owner": "evm",
       "retryable": false,
@@ -1587,7 +1599,7 @@
     {
       "code": "evm.contract_not_found",
       "description": "No deployable contract has this name in the compiled sources. Interfaces and abstract contracts have no bytecode. A name that exists in several files is ambiguous.",
-      "docs": "https://snapfzz.com/docs/errors/evm.contract_not_found",
+      "docs": "/docs/errors/evm.contract_not_found",
       "fix": "Send the contract name as `Name`, or as `path/File.sol:Name` when two files declare the same name.",
       "owner": "evm",
       "retryable": false,
@@ -1599,7 +1611,7 @@
     {
       "code": "evm.no_code_at_address",
       "description": "The node returned empty code for the address: it is an account without code, a contract that was destroyed, or the wrong network.",
-      "docs": "https://snapfzz.com/docs/errors/evm.no_code_at_address",
+      "docs": "/docs/errors/evm.no_code_at_address",
       "fix": "Check the address and the `network`. Send `bytecode` instead if you have the runtime code.",
       "owner": "evm",
       "retryable": false,
@@ -1611,7 +1623,7 @@
     {
       "code": "evm.bytecode_too_large",
       "description": "Runtime bytecode is at most 49,152 bytes (twice the EIP-170 limit of 24,576, for init code and future limits). The input is empty or larger.",
-      "docs": "https://snapfzz.com/docs/errors/evm.bytecode_too_large",
+      "docs": "/docs/errors/evm.bytecode_too_large",
       "fix": "Send the runtime bytecode of one contract, as returned by eth_getCode.",
       "owner": "evm",
       "retryable": false,
@@ -1623,7 +1635,7 @@
     {
       "code": "evm.invalid_storage_layout",
       "description": "The value is not a solc `storageLayout` object: it needs `storage` (a list of variables with `label`, `slot`, `offset` and `type`) and `types`. Slots and offsets are decimal strings or numbers, and every variable's type must be in `types`.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_storage_layout",
+      "docs": "/docs/errors/evm.invalid_storage_layout",
       "fix": "Send the `storageLayout` from the solc output for each version, or the `storage_layout` field of an `evm.source.compile` result.",
       "owner": "evm",
       "retryable": false,
@@ -1635,7 +1647,7 @@
     {
       "code": "evm.duplicate_recipient",
       "description": "Each address may have one row in a distribution. Two rows for one address would let it claim twice with different proofs.",
-      "docs": "https://snapfzz.com/docs/errors/evm.duplicate_recipient",
+      "docs": "/docs/errors/evm.duplicate_recipient",
       "fix": "Add up the amounts of the repeated address into one row and send the list again.",
       "owner": "evm",
       "retryable": false,
@@ -1647,7 +1659,7 @@
     {
       "code": "evm.empty_input",
       "description": "The job needs at least one row (or one price point) to work on.",
-      "docs": "https://snapfzz.com/docs/errors/evm.empty_input",
+      "docs": "/docs/errors/evm.empty_input",
       "fix": "Send at least one row.",
       "owner": "evm",
       "retryable": false,
@@ -1659,7 +1671,7 @@
     {
       "code": "evm.too_many_rows",
       "description": "A Merkle distribution takes up to 500,000 rows and a price series up to 100,000 points per job, so that the work fits in a Worker's memory and time.",
-      "docs": "https://snapfzz.com/docs/errors/evm.too_many_rows",
+      "docs": "/docs/errors/evm.too_many_rows",
       "fix": "Split the input into several jobs.",
       "owner": "evm",
       "retryable": false,
@@ -1671,7 +1683,7 @@
     {
       "code": "evm.invalid_csv",
       "description": "Every line must be `address,amount` (a header line is allowed). The `row` property gives the line number.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_csv",
+      "docs": "/docs/errors/evm.invalid_csv",
       "fix": "Fix the named line. Addresses are 0x hex, amounts are non-negative integers in the smallest unit.",
       "owner": "evm",
       "retryable": false,
@@ -1683,7 +1695,7 @@
     {
       "code": "evm.invalid_series",
       "description": "Prices must be positive decimal numbers, volumes non-negative decimals, and a series needs at least two points.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_series",
+      "docs": "/docs/errors/evm.invalid_series",
       "fix": "Send prices and volumes as decimal strings, one point per period, oldest first.",
       "owner": "evm",
       "retryable": false,
@@ -1695,7 +1707,7 @@
     {
       "code": "evm.invalid_range",
       "description": "The lower price must be above zero and below the upper price.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_range",
+      "docs": "/docs/errors/evm.invalid_range",
       "fix": "Send a positive `lower` and an `upper` above it, in the same price unit as the series.",
       "owner": "evm",
       "retryable": false,
@@ -1707,7 +1719,7 @@
     {
       "code": "evm.invalid_event",
       "description": "The event must be a Solidity event signature with its parameter names, for example `Transfer(address indexed from, address indexed to, uint256 value)`.",
-      "docs": "https://snapfzz.com/docs/errors/evm.invalid_event",
+      "docs": "/docs/errors/evm.invalid_event",
       "fix": "Send the full event signature. Mark indexed parameters with `indexed`.",
       "owner": "evm",
       "retryable": false,
@@ -1719,7 +1731,7 @@
     {
       "code": "evm.range_too_large",
       "description": "One export covers at most 5,000,000 blocks and at most 800 node requests. The `to_block` must not be before `from_block`.",
-      "docs": "https://snapfzz.com/docs/errors/evm.range_too_large",
+      "docs": "/docs/errors/evm.range_too_large",
       "fix": "Export the range in several jobs, or narrow it with the contract address.",
       "owner": "evm",
       "retryable": false,
@@ -1731,7 +1743,7 @@
     {
       "code": "evm.range_too_dense",
       "description": "The node keeps answering that the result is too large, even for a single block, or the export would need more than 800 node requests.",
-      "docs": "https://snapfzz.com/docs/errors/evm.range_too_dense",
+      "docs": "/docs/errors/evm.range_too_dense",
       "fix": "Use a node plan that allows larger results, or split the export by contract address.",
       "owner": "evm",
       "retryable": false,
@@ -1743,7 +1755,7 @@
     {
       "code": "evm.work_too_large",
       "description": "One optimization simulates at most 200,000,000 steps (paths times periods times candidate ranges).",
-      "docs": "https://snapfzz.com/docs/errors/evm.work_too_large",
+      "docs": "/docs/errors/evm.work_too_large",
       "fix": "Lower the number of paths, periods or candidate ranges.",
       "owner": "evm",
       "retryable": false,
@@ -1755,7 +1767,7 @@
     {
       "code": "evm.export_too_large",
       "description": "One export holds at most 2,000,000 logs.",
-      "docs": "https://snapfzz.com/docs/errors/evm.export_too_large",
+      "docs": "/docs/errors/evm.export_too_large",
       "fix": "Export a shorter block range.",
       "owner": "evm",
       "retryable": false,
@@ -1767,7 +1779,7 @@
     {
       "code": "util.invalid_candles",
       "description": "A chart needs 2 to 1,000 candles in time order. Each candle has a time in milliseconds, open, high, low and close as decimal strings or numbers, and an optional volume. High must be at least the open and close, and low at most the open and close.",
-      "docs": "https://snapfzz.com/docs/errors/util.invalid_candles",
+      "docs": "/docs/errors/util.invalid_candles",
       "fix": "Send candles as Binance kline rows ([openTime, open, high, low, close, volume, ...]), CoinGecko OHLC rows ([time, open, high, low, close]) or objects { t, o, h, l, c, v }. Sort them oldest first.",
       "owner": "util",
       "retryable": false,
@@ -1779,7 +1791,7 @@
     {
       "code": "util.invalid_decimal",
       "description": "Prices, amounts and PnL are decimal strings such as \"142.30\" or \"-12840.55\". Exponents, separators, hex and empty strings are rejected, and so are values with more than 18 decimals.",
-      "docs": "https://snapfzz.com/docs/errors/util.invalid_decimal",
+      "docs": "/docs/errors/util.invalid_decimal",
       "fix": "Send the number as a plain decimal string. The `field` property names the field.",
       "owner": "util",
       "retryable": false,
@@ -1791,7 +1803,7 @@
     {
       "code": "util.invalid_option",
       "description": "An option such as scale, width, height, an indicator period or a text length is outside its allowed range.",
-      "docs": "https://snapfzz.com/docs/errors/util.invalid_option",
+      "docs": "/docs/errors/util.invalid_option",
       "fix": "Use scale 1 or 2, a width of 480 to 2,000 and a height of 320 to 1,200, indicator periods of 2 to 500, and short text. The `field` property names the option.",
       "owner": "util",
       "retryable": false,
@@ -1803,7 +1815,7 @@
     {
       "code": "util.invalid_transfers",
       "description": "A flow diagram needs 1 to 200 transfers between at most 60 addresses. Each transfer has a from, a to, a positive amount and an asset. When the transfers use more than one asset, every transfer needs a usd value so the bands can be compared.",
-      "docs": "https://snapfzz.com/docs/errors/util.invalid_transfers",
+      "docs": "/docs/errors/util.invalid_transfers",
       "fix": "Send fewer transfers, or merge small ones into one. Add `usd` to every transfer when you mix assets.",
       "owner": "util",
       "retryable": false,
@@ -1815,7 +1827,7 @@
     {
       "code": "util.invalid_document",
       "description": "An invoice, statement or receipt has a missing or inconsistent field: no line items, a total that does not equal the sum of its lines, an unknown currency format or text that is too long.",
-      "docs": "https://snapfzz.com/docs/errors/util.invalid_document",
+      "docs": "/docs/errors/util.invalid_document",
       "fix": "Fix the field named in `field`. Amounts are decimal strings in the currency's own unit and totals are checked to the last digit.",
       "owner": "util",
       "retryable": false,
@@ -1827,7 +1839,7 @@
     {
       "code": "util.render_failed",
       "description": "The renderer rejected the image. This is a fault on our side and no credits are used.",
-      "docs": "https://snapfzz.com/docs/errors/util.render_failed",
+      "docs": "/docs/errors/util.render_failed",
       "fix": "Retry once. If it fails again, send the request id to support.",
       "owner": "util",
       "retryable": false,
@@ -1839,7 +1851,7 @@
     {
       "code": "solana.invalid_mint",
       "description": "A Solana address is 32 bytes written in base58, 32 to 44 characters. The text is not valid base58 or decodes to another length.",
-      "docs": "https://snapfzz.com/docs/errors/solana.invalid_mint",
+      "docs": "/docs/errors/solana.invalid_mint",
       "fix": "Copy the mint address from the launch transaction or an explorer, without spaces.",
       "owner": "solana",
       "retryable": false,
@@ -1851,7 +1863,7 @@
     {
       "code": "solana.invalid_number",
       "description": "Supply, liquidity and valuation are decimal strings such as \"1000000000\" or \"85.0\". Exponents, separators, signs and values with more than 18 decimals are rejected.",
-      "docs": "https://snapfzz.com/docs/errors/solana.invalid_number",
+      "docs": "/docs/errors/solana.invalid_number",
       "fix": "Send the number as a plain decimal string. The `field` property names the field.",
       "owner": "solana",
       "retryable": false,
@@ -1863,7 +1875,7 @@
     {
       "code": "solana.invalid_option",
       "description": "An option such as scale, a percentage or a text length is outside its allowed range.",
-      "docs": "https://snapfzz.com/docs/errors/solana.invalid_option",
+      "docs": "/docs/errors/solana.invalid_option",
       "fix": "Use scale 1 or 2, percentages from 0 to 100 and short text. The `field` property names the option.",
       "owner": "solana",
       "retryable": false,
@@ -1875,7 +1887,7 @@
     {
       "code": "solana.mint_not_found",
       "description": "No SPL Token or Token-2022 mint exists at this address on mainnet, so supply and authorities could not be read.",
-      "docs": "https://snapfzz.com/docs/errors/solana.mint_not_found",
+      "docs": "/docs/errors/solana.mint_not_found",
       "fix": "Check the address. A token launched seconds ago may need a moment to be visible; retry, or send supply and both authority flags yourself.",
       "owner": "solana",
       "retryable": false,
@@ -1887,7 +1899,7 @@
     {
       "code": "solana.render_failed",
       "description": "The renderer rejected the image. This is a fault on our side and no credits are used.",
-      "docs": "https://snapfzz.com/docs/errors/solana.render_failed",
+      "docs": "/docs/errors/solana.render_failed",
       "fix": "Retry once. If it fails again, send the request id to support.",
       "owner": "solana",
       "retryable": false,
@@ -1899,7 +1911,7 @@
     {
       "code": "feedback.invalid_token",
       "description": "The token in the feedback URL is malformed, was not issued by us, or was altered.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.invalid_token",
+      "docs": "/docs/errors/feedback.invalid_token",
       "fix": "Use the `X-Feedback-Url` header (or `error.feedback_url`) of the response you want to report, unchanged.",
       "owner": "feedback",
       "retryable": false,
@@ -1911,7 +1923,7 @@
     {
       "code": "feedback.expired",
       "description": "Feedback links work for 7 days after the request.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.expired",
+      "docs": "/docs/errors/feedback.expired",
       "fix": "Make the call again and use the new response's feedback URL, or report through the dashboard.",
       "owner": "feedback",
       "retryable": false,
@@ -1923,7 +1935,7 @@
     {
       "code": "feedback.already_submitted",
       "description": "A feedback URL works once. A report for this request is already stored.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.already_submitted",
+      "docs": "/docs/errors/feedback.already_submitted",
       "fix": "Make the call again to get a new feedback URL if you have another report.",
       "owner": "feedback",
       "retryable": false,
@@ -1935,7 +1947,7 @@
     {
       "code": "feedback.secret_detected",
       "description": "The text has an API key, session token, private key, seed phrase or similar. We never accept or store those (ADR-006). The report or reply was not saved. A feedback link still works after a rejected report.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.secret_detected",
+      "docs": "/docs/errors/feedback.secret_detected",
       "fix": "Remove the secret from `message`, `expected` or `body`, then send it again. Describe the problem without credentials.",
       "owner": "feedback",
       "retryable": false,
@@ -1947,7 +1959,7 @@
     {
       "code": "feedback.ticket_not_found",
       "description": "No ticket with this id belongs to the signed-in account. A ticket of another account looks the same.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.ticket_not_found",
+      "docs": "/docs/errors/feedback.ticket_not_found",
       "fix": "Pick a ticket from the list in Feedback.",
       "owner": "feedback",
       "retryable": false,
@@ -1959,7 +1971,7 @@
     {
       "code": "feedback.ticket_full",
       "description": "A ticket holds at most 200 messages. Longer conversations belong in a new report.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.ticket_full",
+      "docs": "/docs/errors/feedback.ticket_full",
       "fix": "Send a new report through the feedback URL of a later response.",
       "owner": "feedback",
       "retryable": false,
@@ -1970,8 +1982,8 @@
     },
     {
       "code": "feedback.admin_unauthorized",
-      "description": "The team endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
-      "docs": "https://snapfzz.com/docs/errors/feedback.admin_unauthorized",
+      "description": "The team endpoints need `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`.",
+      "docs": "/docs/errors/feedback.admin_unauthorized",
       "fix": "Use the service token configured for the admin app.",
       "owner": "feedback",
       "retryable": false,
@@ -1983,7 +1995,7 @@
     {
       "code": "jobs.not_found",
       "description": "No job with this id belongs to the account of the key. A job of another account looks the same.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.not_found",
+      "docs": "/docs/errors/jobs.not_found",
       "fix": "Use the `job_id` from the 202 answer of the call that started the job.",
       "owner": "jobs",
       "retryable": false,
@@ -1995,7 +2007,7 @@
     {
       "code": "jobs.result_not_ready",
       "description": "The job is queued or running, or it ended without a result (failed or cancelled).",
-      "docs": "https://snapfzz.com/docs/errors/jobs.result_not_ready",
+      "docs": "/docs/errors/jobs.result_not_ready",
       "fix": "Poll `GET /v1/jobs/{id}` until `status` is `succeeded`, then read the result.",
       "owner": "jobs",
       "retryable": true,
@@ -2007,7 +2019,7 @@
     {
       "code": "jobs.result_expired",
       "description": "Results are kept for 7 days after the job finished (FR-JOB-8).",
-      "docs": "https://snapfzz.com/docs/errors/jobs.result_expired",
+      "docs": "/docs/errors/jobs.result_expired",
       "fix": "Run the job again.",
       "owner": "jobs",
       "retryable": false,
@@ -2019,7 +2031,7 @@
     {
       "code": "jobs.not_cancellable",
       "description": "Only a queued job can be cancelled. A running or finished job cannot.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.not_cancellable",
+      "docs": "/docs/errors/jobs.not_cancellable",
       "fix": "Wait for the job to finish. A failed job costs no credits.",
       "owner": "jobs",
       "retryable": false,
@@ -2031,7 +2043,7 @@
     {
       "code": "jobs.upload_not_found",
       "description": "No upload with this id belongs to the account, or it expired (uploads are kept for 24 hours).",
-      "docs": "https://snapfzz.com/docs/errors/jobs.upload_not_found",
+      "docs": "/docs/errors/jobs.upload_not_found",
       "fix": "Upload the file again with `POST /v1/uploads` and use the new `upload_id`.",
       "owner": "jobs",
       "retryable": false,
@@ -2043,7 +2055,7 @@
     {
       "code": "jobs.upload_too_large",
       "description": "One upload holds at most 64 MB.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.upload_too_large",
+      "docs": "/docs/errors/jobs.upload_too_large",
       "fix": "Split the list into several jobs.",
       "owner": "jobs",
       "retryable": false,
@@ -2055,7 +2067,7 @@
     {
       "code": "jobs.upload_quota",
       "description": "An account can hold at most 512 MB of uploads that have not expired. Uploads are kept for 24 hours and are free, so the total is capped.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.upload_quota",
+      "docs": "/docs/errors/jobs.upload_quota",
       "fix": "Wait for older uploads to expire, or start the jobs that use them and upload the next files later.",
       "owner": "jobs",
       "retryable": true,
@@ -2067,7 +2079,7 @@
     {
       "code": "jobs.upload_length_required",
       "description": "An upload must declare its size, so that it can be refused before it is read.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.upload_length_required",
+      "docs": "/docs/errors/jobs.upload_length_required",
       "fix": "Send the file as the request body with a Content-Length header (curl --data-binary does).",
       "owner": "jobs",
       "retryable": false,
@@ -2079,7 +2091,7 @@
     {
       "code": "jobs.invalid_idempotency_key",
       "description": "The key must be 1 to 64 characters: letters, digits, `-`, `_` or `.`.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.invalid_idempotency_key",
+      "docs": "/docs/errors/jobs.invalid_idempotency_key",
       "fix": "Send a shorter key made of those characters, for example a UUID.",
       "owner": "jobs",
       "retryable": false,
@@ -2091,7 +2103,7 @@
     {
       "code": "jobs.idempotency_conflict",
       "description": "The same key was sent with another API or another input. A key stands for one job.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.idempotency_conflict",
+      "docs": "/docs/errors/jobs.idempotency_conflict",
       "fix": "Use a new key for a new job, or send the same input again to get the same job back.",
       "owner": "jobs",
       "retryable": false,
@@ -2103,7 +2115,7 @@
     {
       "code": "jobs.too_many_active",
       "description": "An account can have at most 50 jobs queued or running at once.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.too_many_active",
+      "docs": "/docs/errors/jobs.too_many_active",
       "fix": "Wait for some jobs to finish, then submit again. The call cost no credits.",
       "owner": "jobs",
       "retryable": true,
@@ -2115,7 +2127,7 @@
     {
       "code": "jobs.attempts_exhausted",
       "description": "The job was interrupted three times (a node did not answer, or the Worker restarted). It cost no credits.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.attempts_exhausted",
+      "docs": "/docs/errors/jobs.attempts_exhausted",
       "fix": "Run the job again.",
       "owner": "jobs",
       "retryable": true,
@@ -2127,7 +2139,7 @@
     {
       "code": "jobs.hold_expired",
       "description": "The job stayed in the queue longer than its credits could be held (2 hours), so they were released and the job did not run. It cost no credits.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.hold_expired",
+      "docs": "/docs/errors/jobs.hold_expired",
       "fix": "Run the job again.",
       "owner": "jobs",
       "retryable": true,
@@ -2139,7 +2151,7 @@
     {
       "code": "jobs.run_timeout",
       "description": "A job may compute for at most 15 minutes. This one was stopped and cost no credits.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.run_timeout",
+      "docs": "/docs/errors/jobs.run_timeout",
       "fix": "Split the input into smaller jobs.",
       "owner": "jobs",
       "retryable": false,
@@ -2151,7 +2163,7 @@
     {
       "code": "jobs.queue_unavailable",
       "description": "The queue did not accept the job. It was not charged.",
-      "docs": "https://snapfzz.com/docs/errors/jobs.queue_unavailable",
+      "docs": "/docs/errors/jobs.queue_unavailable",
       "fix": "Try again in a moment.",
       "owner": "jobs",
       "retryable": true,
@@ -2162,9 +2174,9 @@
     },
     {
       "code": "security.banned",
-      "description": "The address, client, email or account is blocked by the Snapfzz team. Requests are refused until the block is lifted.",
-      "docs": "https://snapfzz.com/docs/errors/security.banned",
-      "fix": "If you think this is a mistake, write to the Snapfzz team from another channel and include the request id.",
+      "description": "The address, client, email or account is blocked by the Fnchain team. Requests are refused until the block is lifted.",
+      "docs": "/docs/errors/security.banned",
+      "fix": "If you think this is a mistake, write to the Fnchain team from another channel and include the request id.",
       "owner": "security",
       "retryable": false,
       "since": "0.1.0",
@@ -2174,8 +2186,8 @@
     },
     {
       "code": "security.refused",
-      "description": "The path asks for something no Snapfzz service serves, such as a configuration file or another server's admin page.",
-      "docs": "https://snapfzz.com/docs/errors/security.refused",
+      "description": "The path asks for something no Fnchain service serves, such as a configuration file or another server's admin page.",
+      "docs": "/docs/errors/security.refused",
       "fix": "Call a documented endpoint. See the API reference.",
       "owner": "security",
       "retryable": false,
@@ -2187,7 +2199,7 @@
     {
       "code": "security.too_many_requests",
       "description": "This address sent too many requests to a sensitive endpoint (sign-in, app registration, feedback, unknown keys) in a short time.",
-      "docs": "https://snapfzz.com/docs/errors/security.too_many_requests",
+      "docs": "/docs/errors/security.too_many_requests",
       "fix": "Wait for `retry_after_s` seconds, then try again. Send a valid key: valid keys are never counted.",
       "owner": "security",
       "retryable": true,
@@ -2198,8 +2210,8 @@
     },
     {
       "code": "security.admin_unauthorized",
-      "description": "The security admin endpoints need `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
-      "docs": "https://snapfzz.com/docs/errors/security.admin_unauthorized",
+      "description": "The security admin endpoints need `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`.",
+      "docs": "/docs/errors/security.admin_unauthorized",
       "fix": "Use the service token configured for the admin app.",
       "owner": "security",
       "retryable": false,
@@ -2211,7 +2223,7 @@
     {
       "code": "security.ban_not_found",
       "description": "No ban with this id exists. It may have been removed already.",
-      "docs": "https://snapfzz.com/docs/errors/security.ban_not_found",
+      "docs": "/docs/errors/security.ban_not_found",
       "fix": "List the bans and pick an id from the list.",
       "owner": "security",
       "retryable": false,

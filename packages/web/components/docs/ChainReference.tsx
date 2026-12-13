@@ -28,7 +28,7 @@ export function ChainReference({ chain }: { chain: string }) {
         trail={[{ name: "Docs", path: "/docs" }, { name: "API reference", path: "/docs/api" }]}
       />
       <DocsHead eyebrow="API reference" title={title} updated={updated}>
-        Snapfzz has {liveCount} live and {planned} planned {title} APIs{chain === "multi" ? ", which work across chains or need no chain" : ""}. Each live API has an input schema, a tested example and a test request.
+        Fnchain has {liveCount} live and {planned} planned {title} APIs{chain === "multi" ? ", which work across chains or need no chain" : ""}. Each live API has an input schema, a tested example and a test request.
       </DocsHead>
       {groups.map(({ g, apis }) => (
         <section key={g.id} className="stack" style={{ gap: 10 }}>

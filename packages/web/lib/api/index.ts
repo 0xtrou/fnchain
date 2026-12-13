@@ -13,7 +13,7 @@ export { SESSION_COOKIE } from "./session";
 
 export function backend(): Backend {
   if (isMock()) return withMockDelay(getMock().backend);
-  return createHttpBackend({ auth: origin("SNAPFZZ_AUTH_ORIGIN"), billing: origin("SNAPFZZ_BILLING_ORIGIN"), read: origin("SNAPFZZ_READ_ORIGIN"), api: origin("SNAPFZZ_API_ORIGIN") });
+  return createHttpBackend({ auth: origin("FNCHAIN_AUTH_ORIGIN"), billing: origin("FNCHAIN_BILLING_ORIGIN"), read: origin("FNCHAIN_READ_ORIGIN"), api: origin("FNCHAIN_API_ORIGIN") });
 }
 
 export async function sessionToken(): Promise<string | null> {

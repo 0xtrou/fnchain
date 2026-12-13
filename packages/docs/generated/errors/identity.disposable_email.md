@@ -1,6 +1,6 @@
 # `identity.disposable_email`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No free test credits for a disposable email address.**
 
@@ -27,7 +27,7 @@ Create a live key, or sign in with a permanent email address.
 {
   "error": {
     "code": "identity.disposable_email",
-    "docs": "https://snapfzz.com/docs/errors/identity.disposable_email",
+    "docs": "/docs/errors/identity.disposable_email",
     "fix": "Create a live key, or sign in with a permanent email address.",
     "message": "No free test credits for a disposable email address",
     "request_id": "req_0190…",

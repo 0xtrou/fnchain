@@ -48,7 +48,7 @@ describe("command surface rules", () => {
   });
   test("the code matches the released lock and the generated reference", () => {
     expect(problems(released()!, current())).toEqual([]);
-    expect(render()).toContain("snapfzz logs tail");
+    expect(render()).toContain("fnchain logs tail");
   });
 });
 

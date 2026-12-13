@@ -1,12 +1,12 @@
 //! The HTTP side: `GET /health` and `POST /compile`. The server listens on the
-//! VPS loopback behind Caddy. `/compile` needs the `X-Snapfzz-Internal`
+//! VPS loopback behind Caddy. `/compile` needs the `X-Fnchain-Internal`
 //! signature the evm Worker adds (HMAC with `INTERNAL_SECRET`); anything else is
 //! refused with 401.
 
 use crate::compilers;
 use crate::run::{MAX_INPUT, Outcome, compile};
+use fnchain_shared_core::internal;
 use serde_json::{Value, json};
-use snapfzz_shared_core::internal;
 use std::io::Read;
 use std::path::PathBuf;
 use std::sync::Arc;

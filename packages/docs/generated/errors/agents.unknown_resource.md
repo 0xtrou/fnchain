@@ -1,6 +1,6 @@
 # `agents.unknown_resource`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No such resource.**
 
@@ -27,7 +27,7 @@ Call list_resources (with a `query`) to find the resource name.
 {
   "error": {
     "code": "agents.unknown_resource",
-    "docs": "https://snapfzz.com/docs/errors/agents.unknown_resource",
+    "docs": "/docs/errors/agents.unknown_resource",
     "fix": "Call list_resources (with a `query`) to find the resource name.",
     "message": "No such resource",
     "request_id": "req_0190…",

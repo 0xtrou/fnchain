@@ -4,10 +4,14 @@ import { withSession } from "@/lib/api";
 import { benefits, isPickable, planAtLeast } from "@/lib/config";
 import { benefitDescription, benefitName } from "@/lib/labels";
 import { formatIsoDay } from "@/lib/pricing";
+import { notFound } from "next/navigation";
+import { BILLING_ENABLED } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Perks" };
 
 export default async function BenefitsPage() {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   const { billing } = await withSession(async (api, t) => ({ billing: await api.billing(t) }), "/app/benefits");
   const plan = billing.subscription?.plan_id ?? "lite";
   const trialUntil = new Map(billing.benefits.trials.map((t) => [t.benefit, formatIsoDay(t.until, false)]));

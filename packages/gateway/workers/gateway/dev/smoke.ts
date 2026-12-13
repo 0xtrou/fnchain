@@ -57,7 +57,7 @@ async function call(body: unknown, init: { key?: string | null; headers?: Record
   const text = await res.text();
   const json = text ? JSON.parse(text) : null;
   const rid = res.headers.get("x-request-id") ?? "";
-  if (key && init.count !== false && key !== "snapfzz_test_bad") authed.push(rid);
+  if (key && init.count !== false && key !== "fnchain_test_bad") authed.push(rid);
   return { res, json, rid, h: (n: string) => res.headers.get(n) };
 }
 
@@ -80,9 +80,9 @@ async function peek() {
   const r = await call({}, { key: null });
   check("no key -> 401 missing_key", r.res.status === 401 && r.json.error.code === "missing_key", r.json);
   check("error carries feedback_url", r.json.error.feedback_url === r.h("x-feedback-url") && r.json.error.request_id === r.rid);
-  const bad = await call({}, { key: "snapfzz_test_bad" });
+  const bad = await call({}, { key: "fnchain_test_bad" });
   check("malformed key -> 401 invalid_key", bad.res.status === 401 && bad.json.error.code === "invalid_key", bad.json);
-  const unknown = await call({}, { key: `snapfzz_test_${"U".repeat(43)}`, count: false });
+  const unknown = await call({}, { key: `fnchain_test_${"U".repeat(43)}`, count: false });
   check("unknown key -> 401 invalid_key", unknown.res.status === 401 && unknown.json.error.code === "invalid_key", unknown.json);
   const revoked = await call({}, { key: REVOKED_KEY, count: false });
   check("revoked key -> 401 invalid_key", revoked.res.status === 401 && revoked.json.error.code === "invalid_key", revoked.json);
@@ -124,12 +124,12 @@ for (const [fail, status, code] of [
 
 // 4. versions
 {
-  const none = await call({}, { headers: { "snapfzz-version": "9" } });
+  const none = await call({}, { headers: { "fnchain-version": "9" } });
   check("unknown version -> 404 api_version_not_found", none.res.status === 404 && none.json.error.code === "api_version_not_found", none.json);
-  const bad = await call({}, { headers: { "snapfzz-version": "abc" } });
+  const bad = await call({}, { headers: { "fnchain-version": "abc" } });
   check("bad header -> 400 invalid_version", bad.res.status === 400 && bad.json.error.code === "invalid_version", bad.json);
   if (deprecated) {
-    const d = await call({ v: "old" }, { headers: { "snapfzz-version": String(deprecated.major) } });
+    const d = await call({ v: "old" }, { headers: { "fnchain-version": String(deprecated.major) } });
     check("pinned deprecated major still served", d.res.status === 200 && (d.h("x-api-version") ?? "").includes(`@${deprecated.major}`), d.json);
     check("Deprecation and Sunset headers", !!d.h("deprecation") && (deprecated.sunset_at ? !!d.h("sunset") : true), [d.h("deprecation"), d.h("sunset")]);
     check("deprecated major priced by its own tier", d.h("x-credits-used") === cr(price(deprecated.credit_tier)), d.h("x-credits-used"));

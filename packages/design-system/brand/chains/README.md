@@ -3,7 +3,7 @@
 Official logos of the chains the blog posts are about. Each file is the mark as published by the chain, with no changes
 to its shapes or colours. They are used only to show which chain a post covers, on the blog covers
 (`packages/web/public/blog/covers`, built by `packages/web/scripts/build-blog-covers.ts`). The web copies them to `/brand/chains/` (`packages/web/scripts/sync-brand.ts`). Each mark belongs to its owner and is
-subject to that chain's brand guidelines. Snapfzz is not affiliated with or endorsed by any of them.
+subject to that chain's brand guidelines. Fnchain is not affiliated with or endorsed by any of them.
 
 | File | Chain | Source |
 |---|---|---|

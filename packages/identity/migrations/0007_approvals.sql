@@ -1,4 +1,4 @@
--- Approvals for sensitive changes asked for from the Snapfzz CLI (ADR-036).
+-- Approvals for sensitive changes asked for from the Fnchain CLI (ADR-036).
 -- Written by the auth Worker; billing consumes its own actions through
 -- `/internal/approvals/consume`. Times are Unix milliseconds.
 CREATE TABLE approval (

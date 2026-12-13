@@ -117,7 +117,7 @@ pub fn verify_vectors(engine: &Engine) -> Vec<VectorFailure> {
 pub(crate) fn run_vector(
     api: &Api,
     v: &Value,
-) -> (Result<Value, snapfzz_shared_core::ApiError>, MemIo) {
+) -> (Result<Value, fnchain_shared_core::ApiError>, MemIo) {
     let list = |k: &str| {
         v.get(k)
             .and_then(Value::as_array)

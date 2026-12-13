@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+  <!-- Every seed rule starts as a dry run. The founder turns dry_run off per workflow. -->
+  <record id="workflow_stuck_key_created" model="fnchain.workflow">
+    <field name="name">Stuck after key created</field>
+    <field name="code">stuck_key_created</field>
+    <field name="description">Lead in Key created for more than 3 days and no API call yet: email how to make the first call.</field>
+    <field name="trigger">schedule</field>
+    <field name="rule_model">fnchain.account</field>
+    <field name="domain">[("status", "=", "active"), ("partner_id.email", "!=", False), ("lead_id.stage_id.name", "=", "Key created"), ("lead_id.date_last_stage_update", "&lt;", "@days_ago:3"), ("last_call_at", "=", False)]</field>
+    <field name="action">send_mail</field>
+    <field name="template_id" ref="mail_template_first_call"/>
+    <field name="cooldown_days">7</field>
+    <field name="max_per_record">1</field>
+    <field name="max_per_run">50</field>
+    <field name="dry_run" eval="True"/>
+    <field name="active" eval="True"/>
+  </record>
+
+  <record id="workflow_stuck_new_signup" model="fnchain.workflow">
+    <field name="name">Stuck after signup</field>
+    <field name="code">stuck_new_signup</field>
+    <field name="description">Lead in New signup for more than 2 days with no active key: email how to create a key.</field>
+    <field name="trigger">schedule</field>
+    <field name="rule_model">fnchain.account</field>
+    <field name="domain">[("status", "=", "active"), ("partner_id.email", "!=", False), ("lead_id.stage_id.name", "=", "New signup"), ("lead_id.date_last_stage_update", "&lt;", "@days_ago:2"), ("active_keys", "=", 0)]</field>
+    <field name="action">send_mail</field>
+    <field name="template_id" ref="mail_template_create_key"/>
+    <field name="cooldown_days">7</field>
+    <field name="max_per_record">1</field>
+    <field name="max_per_run">50</field>
+    <field name="dry_run" eval="True"/>
+    <field name="active" eval="True"/>
+  </record>
+
+  <record id="workflow_past_due_dunning" model="fnchain.workflow">
+    <field name="name">Past due payment</field>
+    <field name="code">past_due_dunning</field>
+    <field name="description">Account is past due: ask to update payment. At most one email every 3 days, 3 emails in total.</field>
+    <field name="trigger">schedule</field>
+    <field name="rule_model">fnchain.account</field>
+    <field name="domain">[("status", "=", "past_due"), ("partner_id.email", "!=", False)]</field>
+    <field name="action">send_mail</field>
+    <field name="template_id" ref="mail_template_past_due"/>
+    <field name="cooldown_days">3</field>
+    <field name="max_per_record">3</field>
+    <field name="max_per_run">50</field>
+    <field name="dry_run" eval="True"/>
+    <field name="active" eval="True"/>
+  </record>
+
+  <record id="workflow_canceled_followup" model="fnchain.workflow">
+    <field name="name">Canceled follow-up</field>
+    <field name="code">canceled_followup</field>
+    <field name="description">Account canceled: create an activity on the lead to ask why they left, and tag the lead churned.</field>
+    <field name="trigger">schedule</field>
+    <field name="rule_model">fnchain.account</field>
+    <field name="domain">[("status", "=", "canceled"), ("lead_id", "!=", False)]</field>
+    <field name="action">create_activity</field>
+    <field name="activity_summary">Ask why they left</field>
+    <field name="tag_name">churned</field>
+    <field name="cooldown_days">0</field>
+    <field name="max_per_record">1</field>
+    <field name="max_per_run">50</field>
+    <field name="dry_run" eval="True"/>
+    <field name="active" eval="True"/>
+  </record>
+
+  <record id="workflow_low_credits" model="fnchain.workflow">
+    <field name="name">Low credits</field>
+    <field name="code">low_credits</field>
+    <field name="description">Credits left are under 10% of the plan monthly credits (system parameter fnchain.plan_credits): email once a month.</field>
+    <field name="trigger">schedule</field>
+    <field name="rule_model">fnchain.account</field>
+    <field name="domain">[("status", "=", "active"), ("plan", "in", ["lite", "pro", "max"]), ("partner_id.email", "!=", False)]</field>
+    <field name="credits_threshold">0.1</field>
+    <field name="action">send_mail</field>
+    <field name="template_id" ref="mail_template_low_credits"/>
+    <field name="cooldown_days">30</field>
+    <field name="max_per_record">0</field>
+    <field name="max_per_run">50</field>
+    <field name="dry_run" eval="True"/>
+    <field name="active" eval="True"/>
+  </record>
+</odoo>

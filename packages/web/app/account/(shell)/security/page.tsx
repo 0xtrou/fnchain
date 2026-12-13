@@ -12,7 +12,7 @@ export default async function SecurityPage() {
   );
   return (
     <>
-      <div className="page-head"><div><h1>Security</h1><p>How you sign in to Snapfzz.</p></div></div>
+      <div className="page-head"><div><h1>Security</h1><p>How you sign in to Fnchain.</p></div></div>
       <section className="card panel" style={{ padding: 20, maxWidth: 720 }}>
         <h2 style={{ fontSize: 16 }}>Sign-in</h2>
         <dl className="spec">

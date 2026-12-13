@@ -1,6 +1,6 @@
 # `jackpot.email_not_verified`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Verify your email to spin.**
 
@@ -27,7 +27,7 @@ Sign in with an email link, or with Google, Apple or X using a verified email.
 {
   "error": {
     "code": "jackpot.email_not_verified",
-    "docs": "https://snapfzz.com/docs/errors/jackpot.email_not_verified",
+    "docs": "/docs/errors/jackpot.email_not_verified",
     "fix": "Sign in with an email link, or with Google, Apple or X using a verified email.",
     "message": "Verify your email to spin",
     "request_id": "req_0190…",

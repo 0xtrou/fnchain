@@ -9,7 +9,7 @@ import { origins } from "../src/config";
 import { createHash } from "node:crypto";
 import { memoryStore, tokens } from "./helpers";
 
-const SECRET = "eyJhY2Nlc3MiOiJzbmFwZnp6b19hYmMifQ";
+const SECRET = "eyJhY2Nlc3MiOiJmbmNoYWlub19hYmMifQ";
 
 function recorder(reply: (cmd: string, args: string[], input?: string) => Partial<RunResult> = () => ({})) {
   const calls: { cmd: string; args: string[]; input?: string }[] = [];
@@ -24,10 +24,10 @@ describe("credential stores keep the secret out of the command line", () => {
   test("macOS: written through security -i on stdin, read from stdout", () => {
     const r = recorder((_c, args) => (args.includes("-w") && args[0] === "find-generic-password" ? { stdout: `${SECRET}\n` } : {}));
     const s = macosStore(r.run);
-    s.set("token@auth.snapfzz.com", SECRET);
+    s.set("token@auth.localhost", SECRET);
     expect(r.calls[0]!.args).toEqual(["-i"]);
     expect(r.calls[0]!.input).toContain(SECRET);
-    expect(s.get("token@auth.snapfzz.com")).toBe(SECRET);
+    expect(s.get("token@auth.localhost")).toBe(SECRET);
     for (const c of r.calls) expect(c.args.join(" ")).not.toContain(SECRET);
   });
   test("macOS: not found is null, other failures throw", () => {
@@ -38,12 +38,12 @@ describe("credential stores keep the secret out of the command line", () => {
   test("Linux: secret-tool store reads the secret on stdin", () => {
     const r = recorder();
     linuxStore(r.run).set("a@b", SECRET);
-    expect(r.calls[0]!.args).toEqual(["store", "--label=Snapfzz CLI", "service", "snapfzz-cli", "account", "a@b"]);
+    expect(r.calls[0]!.args).toEqual(["store", "--label=Fnchain CLI", "service", "fnchain-cli", "account", "a@b"]);
     expect(r.calls[0]!.input).toBe(SECRET);
   });
   test("Linux: missing secret-tool and a locked keyring say what to do", () => {
     expect(() => linuxStore(recorder(() => ({ code: null, missing: true })).run).get("a@b")).toThrow(/libsecret/);
-    expect(() => linuxStore(recorder(() => ({ code: 1, stderr: "Cannot autolaunch D-Bus" })).run).get("a@b")).toThrow(/SNAPFZZ_TOKEN/);
+    expect(() => linuxStore(recorder(() => ({ code: 1, stderr: "Cannot autolaunch D-Bus" })).run).get("a@b")).toThrow(/FNCHAIN_TOKEN/);
     expect(linuxStore(recorder(() => ({ code: 1 })).run).get("a@b")).toBeNull();
   });
   test("Windows: the script carries no secret; the value goes through stdin", () => {
@@ -82,13 +82,13 @@ describe("tokens", () => {
     expect(decode("not base64 json")).toBeNull();
   });
   test("the encoded sign-in fits every store", () => {
-    const long = tokens({ access: `snapfzzo_${"a".repeat(64)}`, refresh: `snapfzzr_${"b".repeat(64)}` });
+    const long = tokens({ access: `fnchaino_${"a".repeat(64)}`, refresh: `fnchainr_${"b".repeat(64)}` });
     expect(encode(long).length).toBeLessThan(1280);
     expect(encode(long)).toMatch(/^[A-Za-z0-9_-]+$/);
   });
-  test("SNAPFZZ_TOKEN only counts with the access prefix", () => {
-    expect(envToken({ SNAPFZZ_TOKEN: "snapfzzo_x" })).toBe("snapfzzo_x");
-    expect(envToken({ SNAPFZZ_TOKEN: "sk_live_x" })).toBeNull();
+  test("FNCHAIN_TOKEN only counts with the access prefix", () => {
+    expect(envToken({ FNCHAIN_TOKEN: "fnchaino_x" })).toBe("fnchaino_x");
+    expect(envToken({ FNCHAIN_TOKEN: "sk_live_x" })).toBeNull();
   });
   test("refresh a minute early", () => {
     expect(needsRefresh(tokens({ expires_at: Date.now() + 30_000 }))).toBe(true);
@@ -130,8 +130,8 @@ describe("OAuth login", () => {
   });
   test("the authorize link goes to the website with the built-in client", () => {
     const u = new URL(authorizeUrl(origins({}), { verifier: "v", challenge: "c", state: "s" }, "http://127.0.0.1:5000/callback"));
-    expect(u.origin).toBe("https://platform.snapfzz.com");
-    expect(Object.fromEntries(u.searchParams)).toMatchObject({ client_id: "snapfzz-cli", scope: "apis usage console", code_challenge_method: "S256", state: "s" });
+    expect(u.origin).toBe("http://127.0.0.1:3000");
+    expect(Object.fromEntries(u.searchParams)).toMatchObject({ client_id: "fnchain-cli", scope: "apis usage console", code_challenge_method: "S256", state: "s" });
   });
   test("codeFrom checks state and errors", () => {
     expect(codeFrom("http://127.0.0.1:1/callback?code=abc&state=s", "s")).toBe("abc");

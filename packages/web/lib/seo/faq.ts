@@ -24,8 +24,8 @@ export function pricingFaq(sale: SaleFacts | null): Faq[] {
         ]
       : []),
     {
-      question: "How much does Snapfzz cost?",
-      answer: `Snapfzz has three plans: ${list(plans.map((p) => `${p.name} at ${formatUsd(p.price_usd_month * 100, { whole: true })} a month with ${formatNumber(p.credits_month)} credits`))}. One credit is ${formatUsd(creditReferenceUsdCents)}. Extra credits cost ${formatUsd(per1000)} per 1,000 and never expire.`,
+      question: "How much does Fnchain cost?",
+      answer: `Fnchain has three plans: ${list(plans.map((p) => `${p.name} at ${formatUsd(p.price_usd_month * 100, { whole: true })} a month with ${formatNumber(p.credits_month)} credits`))}. One credit is ${formatUsd(creditReferenceUsdCents)}. Extra credits cost ${formatUsd(per1000)} per 1,000 and never expire.`,
     },
     {
       question: "How many credits does a call cost?",
@@ -42,7 +42,7 @@ export function docsFaq(): Faq[] {
   const priced = tiers.filter((t) => t.credits !== null).map((t) => Number(t.credits));
   return [
     {
-      question: "How do I connect an agent to Snapfzz?",
+      question: "How do I connect an agent to Fnchain?",
       answer: `Add the MCP server ${MCP_URL} to your MCP client, such as Claude, Claude Code, Codex, ChatGPT or Cursor, and sign in once in the browser. The MCP page has the exact command for each client.`,
     },
     {
@@ -58,7 +58,7 @@ export function docsFaq(): Faq[] {
       answer: `${Math.min(...priced)} to ${Math.max(...priced)} credits depending on the API's tier, and one credit is ${formatUsd(creditReferenceUsdCents)}. A failed call costs nothing.`,
     },
     {
-      question: "Does Snapfzz sign or send transactions?",
+      question: "Does Fnchain sign or send transactions?",
       answer: "No. It never accepts or stores private keys. APIs that build a transaction return it unsigned, and you sign and send it yourself.",
     },
   ];
@@ -68,7 +68,7 @@ export function jackpotFaq(): Faq[] {
   const credits = jackpot.prizes.map((p) => p.credits).sort((a, b) => a - b);
   return [
     {
-      question: "What is the Snapfzz free jackpot?",
+      question: "What is the Fnchain free jackpot?",
       answer: `A giveaway of free API credits. Every spin wins one prize of ${list(credits.map(formatNumber))} credits.`,
     },
     {
@@ -77,7 +77,7 @@ export function jackpotFaq(): Faq[] {
     },
     {
       question: "How does an agent spin?",
-      answer: "Install the Snapfzz CLI, sign in with snapfzz auth login, then run snapfzz jackpot spin.",
+      answer: "Install the Fnchain CLI, sign in with fnchain auth login, then run fnchain jackpot spin.",
     },
     {
       question: "Do I need a card to spin?",

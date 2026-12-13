@@ -15,48 +15,48 @@
       },
     },
     "packages/admin": {
-      "name": "@snapfzz-api/admin",
+      "name": "@fnchain/admin",
       "version": "0.1.0",
     },
     "packages/catalog": {
-      "name": "@snapfzz-api/catalog",
+      "name": "@fnchain/catalog",
       "version": "0.1.6",
     },
     "packages/cli": {
-      "name": "@snapfzz/cli",
+      "name": "@fnchain/cli",
       "version": "0.1.6",
       "bin": {
-        "snapfzz": "./dist/bin.js",
+        "fnchain": "./dist/bin.js",
       },
       "devDependencies": {
         "@types/node": "22.19.0",
       },
     },
     "packages/contracts": {
-      "name": "@snapfzz-api/contracts",
+      "name": "@fnchain/contracts",
       "version": "0.1.6",
     },
     "packages/design-system": {
-      "name": "@snapfzz-api/design-system",
+      "name": "@fnchain/design-system",
       "version": "0.1.6",
     },
     "packages/docs": {
-      "name": "@snapfzz-api/docs",
+      "name": "@fnchain/docs",
       "version": "0.1.6",
     },
     "packages/pricing": {
-      "name": "@snapfzz-api/pricing",
+      "name": "@fnchain/pricing",
       "version": "0.1.6",
     },
     "packages/web": {
-      "name": "@snapfzz-api/web",
+      "name": "@fnchain/web",
       "version": "0.1.6",
       "dependencies": {
+        "@fnchain/catalog": "workspace:*",
+        "@fnchain/design-system": "workspace:*",
+        "@fnchain/docs": "workspace:*",
+        "@fnchain/pricing": "workspace:*",
         "@scalar/api-reference-react": "0.9.102",
-        "@snapfzz-api/catalog": "workspace:*",
-        "@snapfzz-api/design-system": "workspace:*",
-        "@snapfzz-api/docs": "workspace:*",
-        "@snapfzz-api/pricing": "workspace:*",
         "@tanstack/react-table": "8.21.3",
         "geist": "1.9.2",
         "minisearch": "7.2.0",
@@ -403,6 +403,22 @@
 
     "@floating-ui/vue": ["@floating-ui/vue@2.0.1", "", { "dependencies": { "@floating-ui/dom": "^1.8.0", "@floating-ui/utils": "^0.2.12" }, "peerDependencies": { "vue": ">=3.3.0" } }, "sha512-043dyEKD9TDSfz080YH2vobubgg+NIo/9Fw4RAl7sEMpD8Am1DNrrSTl/GpMBjyGHoD/FbJY2QLawY+HSQsEIA=="],
 
+    "@fnchain/admin": ["@fnchain/admin@workspace:packages/admin"],
+
+    "@fnchain/catalog": ["@fnchain/catalog@workspace:packages/catalog"],
+
+    "@fnchain/cli": ["@fnchain/cli@workspace:packages/cli"],
+
+    "@fnchain/contracts": ["@fnchain/contracts@workspace:packages/contracts"],
+
+    "@fnchain/design-system": ["@fnchain/design-system@workspace:packages/design-system"],
+
+    "@fnchain/docs": ["@fnchain/docs@workspace:packages/docs"],
+
+    "@fnchain/pricing": ["@fnchain/pricing@workspace:packages/pricing"],
+
+    "@fnchain/web": ["@fnchain/web@workspace:packages/web"],
+
     "@headlessui/tailwindcss": ["@headlessui/tailwindcss@0.2.2", "", { "peerDependencies": { "tailwindcss": "^3.0 || ^4.0" } }, "sha512-xNe42KjdyA4kfUKLLPGzME9zkH7Q3rOZ5huFihWNWOQFxnItxPB3/67yBI8/qBfY8nwBRx5GHn4VprsoluVMGw=="],
 
     "@headlessui/vue": ["@headlessui/vue@1.7.23", "", { "dependencies": { "@tanstack/vue-virtual": "^3.0.0-beta.60" }, "peerDependencies": { "vue": "^3.2.0" } }, "sha512-JzdCNqurrtuu0YW6QaDtR2PIYCKPUWq28csDyMvN4zmGccmE7lz40Is6hc3LA4HFeCI7sekZ/PQMTNmn9I/4Wg=="],
@@ -734,22 +750,6 @@
     "@smithy/util-utf8": ["@smithy/util-utf8@4.5.2", "", { "dependencies": { "@smithy/core": "^3.33.2", "tslib": "^2.6.2" } }, "sha512-7wNWV7SugHpcMA7uzEawJNpE0GrasXM7a9E+1+Wm6NxVuDClESac/AKt+G7jMZNUz5vBLWqKlqVV7Sv7AtUr6Q=="],
 
     "@smithy/util-waiter": ["@smithy/util-waiter@4.6.2", "", { "dependencies": { "@smithy/core": "^3.33.2", "tslib": "^2.6.2" } }, "sha512-TNNK01i1HiSAR6hBF94J7q338JgEaHPrP8QKRSeQBsbSbw5O4+YGdZYitmsTeEWvHGX+2R/oQ7BzxyAjeZxuWg=="],
-
-    "@snapfzz-api/admin": ["@snapfzz-api/admin@workspace:packages/admin"],
-
-    "@snapfzz-api/catalog": ["@snapfzz-api/catalog@workspace:packages/catalog"],
-
-    "@snapfzz-api/contracts": ["@snapfzz-api/contracts@workspace:packages/contracts"],
-
-    "@snapfzz-api/design-system": ["@snapfzz-api/design-system@workspace:packages/design-system"],
-
-    "@snapfzz-api/docs": ["@snapfzz-api/docs@workspace:packages/docs"],
-
-    "@snapfzz-api/pricing": ["@snapfzz-api/pricing@workspace:packages/pricing"],
-
-    "@snapfzz-api/web": ["@snapfzz-api/web@workspace:packages/web"],
-
-    "@snapfzz/cli": ["@snapfzz/cli@workspace:packages/cli"],
 
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 

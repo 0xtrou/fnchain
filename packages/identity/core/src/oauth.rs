@@ -4,11 +4,11 @@
 use crate::errors;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
+use fnchain_shared_core::credits::MC_PER_CREDIT;
+use fnchain_shared_core::{ApiError, ErrorDef, ids};
 use serde::Serialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use snapfzz_shared_core::credits::MC_PER_CREDIT;
-use snapfzz_shared_core::{ApiError, ErrorDef, ids};
 use std::sync::OnceLock;
 
 /// A scope the person can grant (console-api.md §3.1).
@@ -37,16 +37,16 @@ pub const SCOPES: [ScopeInfo; 4] = [
     },
     ScopeInfo {
         id: "console",
-        label: "Manage your account from the Snapfzz CLI",
+        label: "Manage your account from the Fnchain CLI",
         description: "Read keys, usage, logs and billing. New keys, plan changes and other sensitive changes still need your approval on this site.",
     },
 ];
 
-/// The first-party Snapfzz CLI (ADR-036). Built into identity, never registered
+/// The first-party Fnchain CLI (ADR-036). Built into identity, never registered
 /// or fetched: it is a public client on the person's own machine, signing in
 /// with PKCE through a loopback redirect on any port.
-pub const CLI_CLIENT_ID: &str = "snapfzz-cli";
-pub const CLI_CLIENT_NAME: &str = "Snapfzz CLI";
+pub const CLI_CLIENT_ID: &str = "fnchain-cli";
+pub const CLI_CLIENT_NAME: &str = "Fnchain CLI";
 pub const CLI_REDIRECT_URI: &str = "http://127.0.0.1/callback";
 
 /// `console` is only for the CLI client.
@@ -309,9 +309,9 @@ pub fn valid_challenge(c: &str) -> bool {
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
-pub const CODE_PREFIX: &str = "snapfzzc_";
-pub const ACCESS_PREFIX: &str = "snapfzzo_";
-pub const REFRESH_PREFIX: &str = "snapfzzr_";
+pub const CODE_PREFIX: &str = "fnchainc_";
+pub const ACCESS_PREFIX: &str = "fnchaino_";
+pub const REFRESH_PREFIX: &str = "fnchainr_";
 
 /// One-time authorization code.
 pub fn new_code(random: &[u8; 32]) -> String {
@@ -435,9 +435,9 @@ pub const MAX_CLIENT_NAME_CHARS: usize = 60;
 
 /// Names an unverified app may not use or imitate: ours, our providers, the AI
 /// products agents run in, and words that claim authority. Compared after
-/// [`squash`], so `Sn4pfzz`, `S n a p f z z` and `snapfzz-support` all match.
+/// [`squash`], so `Fnch4in`, `F n c h a i n` and `fnchain-support` all match.
 const RESERVED_WORDS: [&str; 22] = [
-    "snapfzz",
+    "fnchain",
     "anthropic",
     "claude",
     "openai",
@@ -513,7 +513,7 @@ pub fn client_name_problem(name: &str) -> Option<&'static str> {
     let squashed = squash(n);
     if RESERVED_WORDS.iter().any(|w| squashed.contains(w)) {
         return Some(
-            "`client_name` must not use or imitate the name of Snapfzz or of another service.",
+            "`client_name` must not use or imitate the name of Fnchain or of another service.",
         );
     }
     None
@@ -641,7 +641,7 @@ mod tests {
         ));
         assert!(!redirect_allowed(
             &[CLI_REDIRECT_URI.into()],
-            "https://evil.example/callback"
+            "https://evil.invalid/callback"
         ));
     }
 
@@ -721,7 +721,7 @@ mod tests {
     #[test]
     fn forms_and_queries() {
         let f = parse_form(
-            "grant_type=authorization_code&code=snapfzzc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
+            "grant_type=authorization_code&code=fnchainc_x&redirect_uri=http%3A%2F%2F127.0.0.1%3A1%2Fcb&n=a+b",
         )
         .unwrap();
         assert_eq!(
@@ -744,9 +744,9 @@ mod tests {
     fn tokens() {
         let t = new_access_token(&[9u8; 32]);
         assert!(is_access_token(&t));
-        assert!(!is_access_token("snapfzz_live_x"));
-        assert!(new_code(&[1u8; 32]).starts_with("snapfzzc_"));
-        assert!(new_refresh_token(&[1u8; 32]).starts_with("snapfzzr_"));
+        assert!(!is_access_token("fnchain_live_x"));
+        assert!(new_code(&[1u8; 32]).starts_with("fnchainc_"));
+        assert!(new_refresh_token(&[1u8; 32]).starts_with("fnchainr_"));
     }
 
     #[test]
@@ -766,27 +766,27 @@ mod tests {
         ] {
             assert!(parse_client_metadata(&bad).is_err(), "{bad}");
         }
-        let id = "https://app.example.com/oauth/client.json";
-        let doc = json!({ "client_id": id, "redirect_uris": ["https://app.example.com/cb"] });
+        let id = "https://app.client.test/oauth/client.json";
+        let doc = json!({ "client_id": id, "redirect_uris": ["https://app.client.test/cb"] });
         assert!(parse_cimd(id, &doc).is_ok());
-        assert!(parse_cimd("https://other.example.com/x.json", &doc).is_err());
+        assert!(parse_cimd("https://other.client.test/x.json", &doc).is_err());
     }
 
     #[test]
     fn cimd_urls() {
-        assert!(cimd_url_ok("https://app.example.com/client.json"));
+        assert!(cimd_url_ok("https://app.client.test/client.json"));
         for bad in [
-            "http://app.example.com/c.json",
+            "http://app.client.test/c.json",
             "https://localhost/c.json",
             "https://127.0.0.1/c.json",
             "https://10.0.0.1/c.json",
             "https://[::1]/c.json",
             "https://intranet/c.json",
             "https://a.internal/c.json",
-            "https://app.example.com",
-            "https://app.example.com:8443/c.json",
-            "https://u:p@app.example.com/c.json",
-            "https://app.example.com/c.json?x=1",
+            "https://app.client.test",
+            "https://app.client.test:8443/c.json",
+            "https://u:p@app.client.test/c.json",
+            "https://app.client.test/c.json?x=1",
         ] {
             assert!(!cimd_url_ok(bad), "{bad}");
         }
@@ -806,19 +806,19 @@ mod tests {
             "https://0177.0.0.1/c.json",
             "https://127.1/c.json",
             "https://2130706433/c.json",
-            "https://exa mple.com/c.json",
-            "https://example.com./c.json",
-            "https://-a.example.com/c.json",
-            "https://a_b.example.com/c.json",
-            "https://caf\u{e9}.example.com/c.json",
-            "https://app.example.1/c.json",
-            "https://app.example.com/c\n.json",
-            "https://app.example.com/c.json\r",
+            "https://cli ent.com/c.json",
+            "https://client.test./c.json",
+            "https://-a.client.test/c.json",
+            "https://a_b.client.test/c.json",
+            "https://caf\u{e9}.client.test/c.json",
+            "https://app.client.1/c.json",
+            "https://app.client.test/c\n.json",
+            "https://app.client.test/c.json\r",
         ] {
             assert!(!cimd_url_ok(bad), "{bad:?}");
         }
-        assert!(cimd_url_ok("https://xn--caf-dma.example.com/c.json"));
-        assert!(cimd_url_ok("https://a-b.example.co.uk/oauth/c.json"));
+        assert!(cimd_url_ok("https://xn--caf-dma.client.test/c.json"));
+        assert!(cimd_url_ok("https://a-b.client.co.uk/oauth/c.json"));
     }
 
     #[test]
@@ -852,20 +852,20 @@ mod tests {
             "",
             "x",
             &"a".repeat(61),
-            "Snapfzz",
-            "snapfzz support",
-            "Sn4pfzz Billing",
-            "S n a p f z z",
+            "Fnchain",
+            "fnchain support",
+            "Fnch4in Billing",
+            "F n c h a i n",
             "Anthropic Claude Desktop",
             "Cl@ude",
             "Official Wallet",
-            "Verified by Snapfzz",
-            "https://evil.example/login",
-            "evil.example.com",
+            "Verified by Fnchain",
+            "https://evil.invalid/login",
+            "evil.client.test",
             "go to www.evil.com",
-            "snapfzz.com",
-            "Snаpfzz",
-            "Ｓnapfzz",
+            "client.test",
+            "Fnchаin",
+            "Ｆnchain",
             "app\u{202e}gnp",
             "app\nname",
             "<b>app</b>",
@@ -874,7 +874,7 @@ mod tests {
         ] {
             assert!(client_name_problem(bad).is_some(), "{bad:?}");
         }
-        assert!(dcr_name(&json!({ "client_name": "Snapfzz Support" })).is_err());
+        assert!(dcr_name(&json!({ "client_name": "Fnchain Support" })).is_err());
         assert_eq!(dcr_name(&json!({})).unwrap(), "Unnamed app");
         assert_eq!(
             dcr_name(&json!({ "client_name": " My App " })).unwrap(),
@@ -884,10 +884,10 @@ mod tests {
 
     #[test]
     fn fetched_metadata_names_fall_back_to_the_host() {
-        let id = "https://app.example.com/client.json";
+        let id = "https://app.client.test/client.json";
         assert_eq!(cimd_display_name("My App", id), "My App");
-        assert_eq!(cimd_display_name("Snapfzz Official", id), "app.example.com");
-        assert_eq!(cimd_display_name("https://x.io", id), "app.example.com");
+        assert_eq!(cimd_display_name("Fnchain Official", id), "app.client.test");
+        assert_eq!(cimd_display_name("https://x.io", id), "app.client.test");
     }
 
     #[test]

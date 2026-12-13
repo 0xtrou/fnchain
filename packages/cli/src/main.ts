@@ -34,12 +34,12 @@ export type Deps = {
 };
 
 const QUICK: [string, string][] = [
-  ["snapfzz auth login", "sign in through the website"],
-  ["snapfzz search swap quote", "find an API"],
-  ["snapfzz describe evm.amm.quote", "see its input and price"],
-  ["snapfzz call <api> --data '{…}'", "call it"],
-  ["snapfzz keys list", "manage API keys"],
-  ["snapfzz --help", "every command"],
+  ["fnchain auth login", "sign in through the website"],
+  ["fnchain search swap quote", "find an API"],
+  ["fnchain describe evm.amm.quote", "see its input and price"],
+  ["fnchain call <api> --data '{…}'", "call it"],
+  ["fnchain keys list", "manage API keys"],
+  ["fnchain --help", "every command"],
 ];
 
 function welcome(app: App, signedIn: boolean, storeName: string | null): string {
@@ -49,7 +49,7 @@ function welcome(app: App, signedIn: boolean, storeName: string | null): string 
       title: "CLI",
       subtitle: `${VERSION} · functional crypto APIs from your terminal`,
       facts: [
-        { label: "Signed in", value: signedIn ? badge(c, "ok", "yes · snapfzz auth status") : badge(c, "muted", "no · snapfzz auth login") },
+        { label: "Signed in", value: signedIn ? badge(c, "ok", "yes · fnchain auth status") : badge(c, "muted", "no · fnchain auth login") },
         { label: "Credentials", value: storeName ?? c.warn("no credential store") },
         { label: "Server", value: new URL(app.origins.api).host },
         { gap: true },
@@ -71,10 +71,10 @@ export async function run(argv: string[], d: Deps): Promise<number> {
   try {
     origins = readOrigins(d.env);
   } catch (e) {
-    d.err(`snapfzz: ${(e as Error).message}`);
+    d.err(`fnchain: ${(e as Error).message}`);
     return EXIT.invalidInput;
   }
-  for (const f of foreign(origins, d.env)) d.err(`snapfzz: ${f.name} points at ${f.host}; your sign-in is sent there.`);
+  for (const f of foreign(origins, d.env)) d.err(`fnchain: ${f.name} points at ${f.host}; your sign-in is sent there.`);
   let store: CredentialStore | Error;
   try {
     store = (d.store ?? (() => osStore()))();
@@ -84,7 +84,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
   const tokens = store instanceof Error ? null : new TokenStore(store, profile(origins), lockDir(d.env));
   const handlers = new Set<() => Promise<void>>();
   const sleep = d.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
-  const cache = d.env.SNAPFZZ_NO_CACHE ? noCache : (d.cache ?? diskCache(join(cacheDir(d.env), "docs")));
+  const cache = d.env.FNCHAIN_NO_CACHE ? noCache : (d.cache ?? diskCache(join(cacheDir(d.env), "docs")));
   const app: App = {
     json,
     quiet,
@@ -97,7 +97,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
     api: new Api(origins, tokens, d.fetch, d.env, cache, sleep),
     out: d.out,
     err: (s) => {
-      if (!quiet || s.startsWith("snapfzz:")) d.err(s);
+      if (!quiet || s.startsWith("fnchain:")) d.err(s);
     },
     print: printer(json, quiet, d.out),
     open: (url) => (d.open ?? openBrowser)(url),
@@ -119,7 +119,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
   const wantsHelp = argv.includes("--help") || argv.includes("-h");
   try {
     if (argv[0] === "--version" || argv[0] === "-v" || argv[0] === "version") {
-      app.print({ version: VERSION, node: process.versions.node, platform: `${process.platform}-${process.arch}` }, () => (d.isTTY ? `${c.brand("⚡")} ${c.bold("snapfzz")} ${VERSION} ${c.muted(`node ${process.versions.node} · ${process.platform}-${process.arch}`)}` : VERSION), () => VERSION);
+      app.print({ version: VERSION, node: process.versions.node, platform: `${process.platform}-${process.arch}` }, () => (d.isTTY ? `${c.brand("⚡")} ${c.bold("fnchain")} ${VERSION} ${c.muted(`node ${process.versions.node} · ${process.platform}-${process.arch}`)}` : VERSION), () => VERSION);
       return EXIT.ok;
     }
     if (positional.length === 0 && !wantsHelp) {
@@ -148,7 +148,7 @@ export async function run(argv: string[], d: Deps): Promise<number> {
         return EXIT.ok;
       }
       const hint = suggest(reg, positional);
-      throw usage(`Unknown command "${positional.join(" ")}".`, hint ? `Did you mean snapfzz ${hint}?` : "Run snapfzz --help.");
+      throw usage(`Unknown command "${positional.join(" ")}".`, hint ? `Did you mean fnchain ${hint}?` : "Run fnchain --help.");
     }
     const rest = argv.slice(found.cmd.path.length);
     const parsed = parse(found.cmd, rest);
@@ -180,9 +180,9 @@ function report(e: unknown, app: App, d: Deps): number {
     e instanceof CliError
       ? e
       : e instanceof KeychainError
-        ? new CliError(`No credential store: ${e.message}`, { exit: EXIT.unauthorized, code: "cli.credential_store", fix: "Set SNAPFZZ_API_KEY for snapfzz call and jobs, or SNAPFZZ_TOKEN for account commands." })
-        : new CliError(e instanceof Error ? e.message : String(e), { code: "cli.internal", fix: "If it keeps happening, run with SNAPFZZ_DEBUG=1 and send us the output." });
-  if (d.env.SNAPFZZ_DEBUG && e instanceof Error && e.stack) d.err(e.stack);
+        ? new CliError(`No credential store: ${e.message}`, { exit: EXIT.unauthorized, code: "cli.credential_store", fix: "Set FNCHAIN_API_KEY for fnchain call and jobs, or FNCHAIN_TOKEN for account commands." })
+        : new CliError(e instanceof Error ? e.message : String(e), { code: "cli.internal", fix: "If it keeps happening, run with FNCHAIN_DEBUG=1 and send us the output." });
+  if (d.env.FNCHAIN_DEBUG && e instanceof Error && e.stack) d.err(e.stack);
   if (err.shown) return err.exit;
   if (app.json) {
     d.out(JSON.stringify(err.toJSON(), null, 2));

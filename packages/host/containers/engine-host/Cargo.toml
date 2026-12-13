@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-engine-host"
+name = "fnchain-engine-host"
 description = "Engine host container for the VPS: serves the domain engines natively at POST /internal/call and runs heavy jobs at POST /internal/jobs/run, for Workers on the Free plan (ADR-045)."
 edition.workspace = true
 version.workspace = true
@@ -8,24 +8,24 @@ publish.workspace = true
 rust-version.workspace = true
 
 [lib]
-name = "snapfzz_engine_host"
+name = "fnchain_engine_host"
 path = "src/lib.rs"
 
 [[bin]]
-name = "snapfzz-engine-host"
+name = "fnchain-engine-host"
 path = "src/main.rs"
 
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
 futures.workspace = true
-snapfzz-shared-core.workspace = true
-snapfzz-shared-engine.workspace = true
-snapfzz-shared-edge.workspace = true
-snapfzz-jobs-core.workspace = true
-snapfzz-evm-core.workspace = true
-snapfzz-util-core.workspace = true
-snapfzz-solana-core.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-shared-engine.workspace = true
+fnchain-shared-edge.workspace = true
+fnchain-jobs-core.workspace = true
+fnchain-evm-core.workspace = true
+fnchain-util-core.workspace = true
+fnchain-solana-core.workspace = true
 tiny_http = "0.12"
 ureq = { version = "2", features = ["json"] }
 

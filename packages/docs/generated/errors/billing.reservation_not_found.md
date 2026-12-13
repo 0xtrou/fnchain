@@ -1,6 +1,6 @@
 # `billing.reservation_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Reservation not found.**
 
@@ -27,7 +27,7 @@ Nothing to do: an expired reservation costs no credits.
 {
   "error": {
     "code": "billing.reservation_not_found",
-    "docs": "https://snapfzz.com/docs/errors/billing.reservation_not_found",
+    "docs": "/docs/errors/billing.reservation_not_found",
     "fix": "Nothing to do: an expired reservation costs no credits.",
     "message": "Reservation not found",
     "request_id": "req_0190…",

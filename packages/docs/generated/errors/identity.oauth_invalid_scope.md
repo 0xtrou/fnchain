@@ -1,6 +1,6 @@
 # `identity.oauth_invalid_scope`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Scope is not supported.**
 
@@ -27,7 +27,7 @@ Ask only for supported scopes.
 {
   "error": {
     "code": "identity.oauth_invalid_scope",
-    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_scope",
+    "docs": "/docs/errors/identity.oauth_invalid_scope",
     "fix": "Ask only for supported scopes.",
     "message": "Scope is not supported",
     "request_id": "req_0190…",

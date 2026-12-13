@@ -19,7 +19,7 @@ const TYPE_MS = 32;
 const HOLD_MS = 3500;
 const CLEAR_MS = 450;
 const SPINNER = ["·", "✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳", "✢"];
-const VERBS = ["Thinking", "Calling snapfzz", "Calling snapfzz", "Writing"];
+const VERBS = ["Thinking", "Calling fnchain", "Calling fnchain", "Writing"];
 
 function timeline(promptLen: number, calls: number, words: number) {
   const typed = 500 + promptLen * TYPE_MS;
@@ -35,7 +35,7 @@ function timeline(promptLen: number, calls: number, words: number) {
 }
 
 /**
- * The landing demo: an agent terminal where a question is typed, the agent calls Snapfzz
+ * The landing demo: an agent terminal where a question is typed, the agent calls Fnchain
  * through MCP and answers. The content is the real golden vector of the API; only the timing
  * is staged. It loops while on screen, can be replayed, and shows the finished state under
  * prefers-reduced-motion.
@@ -100,10 +100,10 @@ export function AgentDemo(p: AgentDemoProps) {
     <div ref={root} className="card demo agent-demo">
       <div>
         <span className="eyebrow">Your agent</span>
-        <div className="term" aria-label="An agent calling Snapfzz through MCP">
+        <div className="term" aria-label="An agent calling Fnchain through MCP">
           <div className="term-bar">
             <i aria-hidden="true" /><i aria-hidden="true" /><i aria-hidden="true" />
-            <span aria-hidden="true">agent · mcp.snapfzz.com</span>
+            <span aria-hidden="true">agent · fnchain mcp</span>
             <button type="button" className="term-replay" aria-label="Replay" title="Replay" onClick={replay}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
             </button>

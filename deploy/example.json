@@ -1,0 +1,309 @@
+{
+  "$comment": "Example deploy config for a self-hosted Fnchain (ADR-054). Copy it to deploy/local.json (gitignored), replace every YOUR_DOMAIN with your own domain and every <placeholder> with your Cloudflare ids, then run `bun scripts/deploy.ts`. scripts/deploy.ts refuses to run while a YOUR_DOMAIN or <placeholder> is left, or a required origin is empty. Empty optional values (ENGINE_HOST_ORIGIN, EVM_CONTAINERS_ORIGIN, the status page, analytics, Turnstile, Polar ids) are left out of the deploy. Ids are not secrets; secrets are set by scripts/deploy.ts and never stored here. See docs/self-host.md.",
+  "account_id_env": "CLOUDFLARE_ACCOUNT_ID",
+  "billing": {
+    "$comment": "Off by default: API calls are free and unmetered, and the web hides pricing, checkout and the jackpot. true turns on credits, plans, Polar checkout, benefits, draws and the jackpot (needs the POLAR_* vars and the POLAR_ACCESS_TOKEN secret).",
+    "enabled": false
+  },
+  "zone": "YOUR_DOMAIN",
+  "d1": {
+    "fnchain-core": "<d1-database-id>"
+  },
+  "kv": {
+    "fnchain-keys": "<kv-namespace-id>"
+  },
+  "r2_expire_prefix": {
+    "fnchain-raw": {
+      "raw/": 400,
+      "acc_": 365
+    },
+    "fnchain-jobs": {
+      "results/": 7,
+      "uploads/": 1
+    }
+  },
+  "workers": [
+    {
+      "name": "fnchain-security-security",
+      "dir": "packages/security/workers/security",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "SECURITY_INGEST_SECRET"
+      ],
+      "provided": [
+        "FNCHAIN_ADMIN_TOKEN"
+      ]
+    },
+    {
+      "name": "fnchain-identity-auth",
+      "dir": "packages/identity/workers/auth",
+      "domains": [
+        "auth.YOUR_DOMAIN"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "WEB_ORIGIN": "https://platform.YOUR_DOMAIN",
+        "OAUTH_ISSUER": "https://auth.YOUR_DOMAIN",
+        "MCP_RESOURCE": "https://mcp.YOUR_DOMAIN/mcp",
+        "EMAIL_API_URL": "https://api.resend.com/emails",
+        "EMAIL_FROM": "Fnchain <no-reply@YOUR_DOMAIN>",
+        "TURNSTILE_HOSTNAMES": "YOUR_DOMAIN,platform.YOUR_DOMAIN"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "SESSION_SECRET",
+        "KEY_PEPPER"
+      ],
+      "from_env": {
+        "EMAIL_API_KEY": "FNCHAIN_RESEND_API_KEY"
+      },
+      "provided": [
+        "GOOGLE_CLIENT_ID",
+        "GOOGLE_CLIENT_SECRET",
+        "APPLE_CLIENT_ID",
+        "APPLE_TEAM_ID",
+        "APPLE_KEY_ID",
+        "APPLE_PRIVATE_KEY",
+        "X_CLIENT_ID",
+        "X_CLIENT_SECRET",
+        "TURNSTILE_SECRET_KEY"
+      ]
+    },
+    {
+      "name": "fnchain-evm-chain",
+      "dir": "packages/evm/workers/chain",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "EVM_CONTAINERS_ORIGIN": "",
+        "ENGINE_HOST_ORIGIN": ""
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_10",
+        "RPC_EVM_56",
+        "RPC_EVM_100",
+        "RPC_EVM_137",
+        "RPC_EVM_324",
+        "RPC_EVM_8453",
+        "RPC_EVM_42161",
+        "RPC_EVM_43114",
+        "RPC_EVM_59144",
+        "RPC_EVM_81457",
+        "RPC_EVM_84532",
+        "RPC_EVM_421614",
+        "RPC_EVM_534352",
+        "RPC_EVM_11155111",
+        "BUNDLER_EVM_1",
+        "BUNDLER_EVM_10",
+        "BUNDLER_EVM_56",
+        "BUNDLER_EVM_100",
+        "BUNDLER_EVM_137",
+        "BUNDLER_EVM_324",
+        "BUNDLER_EVM_8453",
+        "BUNDLER_EVM_42161",
+        "BUNDLER_EVM_43114",
+        "BUNDLER_EVM_59144",
+        "BUNDLER_EVM_81457",
+        "BUNDLER_EVM_84532",
+        "BUNDLER_EVM_421614",
+        "BUNDLER_EVM_534352",
+        "BUNDLER_EVM_11155111"
+      ]
+    },
+    {
+      "name": "fnchain-util-render",
+      "dir": "packages/util/workers/render",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "ENGINE_HOST_ORIGIN": ""
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "fnchain-solana-chain",
+      "dir": "packages/solana/workers/chain",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "ENGINE_HOST_ORIGIN": ""
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "fnchain-feedback-feedback",
+      "dir": "packages/feedback/workers/feedback",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "FEEDBACK_SECRET"
+      ],
+      "provided": [
+        "FNCHAIN_ADMIN_TOKEN"
+      ]
+    },
+    {
+      "name": "fnchain-usage-indexer",
+      "dir": "packages/usage/workers/indexer",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": []
+    },
+    {
+      "name": "fnchain-usage-read",
+      "dir": "packages/usage/workers/read",
+      "domains": [
+        "usage.YOUR_DOMAIN"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "fnchain-billing-account",
+      "dir": "packages/billing/workers/account",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "WEB_ORIGIN": "https://platform.YOUR_DOMAIN"
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ]
+    },
+    {
+      "name": "fnchain-billing-billing",
+      "dir": "packages/billing/workers/billing",
+      "domains": [
+        "billing.YOUR_DOMAIN"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "WEB_ORIGIN": "https://platform.YOUR_DOMAIN",
+        "BILLING_ORIGIN": "https://billing.YOUR_DOMAIN",
+        "POLAR_API_BASE": "https://api.polar.sh",
+        "POLAR_PRODUCT_LITE_MONTH": "",
+        "POLAR_PRODUCT_LITE_YEAR": "",
+        "POLAR_PRODUCT_PRO_MONTH": "",
+        "POLAR_PRODUCT_PRO_YEAR": "",
+        "POLAR_PRODUCT_MAX_MONTH": "",
+        "POLAR_PRODUCT_MAX_YEAR": "",
+        "POLAR_PRODUCT_TOPUP": "",
+        "POLAR_DISCOUNT_YEAR_END_2026_YEAR": "",
+        "POLAR_DISCOUNT_YEAR_END_2026_MONTH": "",
+        "ODOO_WEBHOOK_URL": ""
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "FNCHAIN_ADMIN_TOKEN",
+        "CLIENT_IP_SECRET"
+      ],
+      "provided": [
+        "ODOO_WEBHOOK_SECRET"
+      ],
+      "from_env": {
+        "POLAR_ACCESS_TOKEN": "FNCHAIN_POLAR_API_KEY"
+      }
+    },
+    {
+      "name": "fnchain-jobs-jobs",
+      "dir": "packages/jobs/workers/jobs",
+      "domains": [],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "ENGINE_HOST_ORIGIN": ""
+      },
+      "secrets": [
+        "INTERNAL_SECRET"
+      ],
+      "provided": [
+        "RPC_EVM_1",
+        "RPC_EVM_8453",
+        "RPC_EVM_42161"
+      ]
+    },
+    {
+      "name": "fnchain-gateway-gateway",
+      "dir": "packages/gateway/workers/gateway",
+      "domains": [
+        "api.YOUR_DOMAIN"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "API_ORIGIN": "https://api.YOUR_DOMAIN",
+        "UPSTREAM_TIMEOUT_MS": "30000"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "KEY_PEPPER",
+        "FEEDBACK_SECRET"
+      ]
+    },
+    {
+      "name": "fnchain-agents-mcp",
+      "dir": "packages/agents/workers/mcp",
+      "domains": [
+        "mcp.YOUR_DOMAIN"
+      ],
+      "vars": {
+        "ENVIRONMENT": "production",
+        "MCP_RESOURCE": "https://mcp.YOUR_DOMAIN/mcp",
+        "OAUTH_ISSUER": "https://auth.YOUR_DOMAIN"
+      },
+      "secrets": [
+        "INTERNAL_SECRET",
+        "KEY_PEPPER"
+      ]
+    }
+  ],
+  "web": {
+    "name": "fnchain-web-web",
+    "dir": "packages/web",
+    "domains": [
+      "YOUR_DOMAIN",
+      "www.YOUR_DOMAIN",
+      "platform.YOUR_DOMAIN"
+    ],
+    "vars": {
+      "FNCHAIN_MOCK": "0",
+      "FNCHAIN_AUTH_ORIGIN": "https://auth.YOUR_DOMAIN",
+      "FNCHAIN_BILLING_ORIGIN": "https://billing.YOUR_DOMAIN",
+      "FNCHAIN_READ_ORIGIN": "https://usage.YOUR_DOMAIN",
+      "FNCHAIN_API_ORIGIN": "https://api.YOUR_DOMAIN",
+      "FNCHAIN_SITE_ORIGIN": "https://YOUR_DOMAIN",
+      "FNCHAIN_WEB_ORIGIN": "https://platform.YOUR_DOMAIN",
+      "NEXT_PUBLIC_TURNSTILE_SITE_KEY": "",
+      "NEXT_PUBLIC_POSTHOG_KEY": "",
+      "NEXT_PUBLIC_POSTHOG_HOST": "https://us.i.posthog.com",
+      "NEXT_PUBLIC_FNCHAIN_SITE_URL": "https://YOUR_DOMAIN",
+      "NEXT_PUBLIC_FNCHAIN_PLATFORM_URL": "https://platform.YOUR_DOMAIN",
+      "NEXT_PUBLIC_FNCHAIN_API_URL": "https://api.YOUR_DOMAIN",
+      "NEXT_PUBLIC_FNCHAIN_MCP_URL": "https://mcp.YOUR_DOMAIN/mcp",
+      "NEXT_PUBLIC_FNCHAIN_STATUS_URL": ""
+    },
+    "secrets": [
+      "SECURITY_INGEST_SECRET",
+      "CLIENT_IP_SECRET"
+    ]
+  }
+}

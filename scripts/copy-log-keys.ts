@@ -11,13 +11,14 @@
  *
  * Needs CLOUDFLARE_API_TOKEN (D1 read), CLOUDFLARE_ACCOUNT_ID, R2_ACCESS_KEY_ID and
  * R2_SECRET_ACCESS_KEY (an R2 API token with read and write on the bucket). The account ids come from
- * D1 `snapfzz-core` (table `account`, id from deploy/production.json); a slug maps to an id the way
- * `snapfzz_usage_core::audit::account_slug` built it.
+ * D1 `fnchain-core` (table `account`, id from the deploy config, ADR-054); a slug maps to an id the way
+ * `fnchain_usage_core::audit::account_slug` built it.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { readDeployConfig } from './deploy-config';
 
-const BUCKET = 'snapfzz-raw';
+const BUCKET = 'fnchain-raw';
 const OLD_PREFIX = 'audit/';
 
 /** The slug the old writer made from an account id (same rule as the Rust `account_slug`). */
@@ -82,9 +83,9 @@ async function accountIds(token: string, account: string, database: string): Pro
 async function main(): Promise<void> {
   const apply = process.argv.includes('--apply');
   const account = need('CLOUDFLARE_ACCOUNT_ID');
-  const cfg = JSON.parse(readFileSync(join(import.meta.dir, '..', 'deploy', 'production.json'), 'utf8')) as { d1: Record<string, string> };
-  const database = cfg.d1['snapfzz-core'];
-  if (!database) throw new Error('deploy/production.json has no d1 snapfzz-core');
+  const cfg = readDeployConfig<{ d1: Record<string, string> }>();
+  const database = cfg.d1['fnchain-core'];
+  if (!database) throw new Error('the deploy config has no d1 fnchain-core');
   const { map, ambiguous } = slugMap(await accountIds(need('CLOUDFLARE_API_TOKEN'), account, database));
   console.log(`${map.size} accounts by slug${ambiguous.size ? `, ${ambiguous.size} ambiguous slugs: ${[...ambiguous].join(', ')}` : ''}`);
 

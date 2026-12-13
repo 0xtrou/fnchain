@@ -1,4 +1,4 @@
-//! `snapfzz-usage-indexer`: consumer of Queue `snapfzz-raw-events` (internal-contracts.md §7).
+//! `fnchain-usage-indexer`: consumer of Queue `fnchain-raw-events` (internal-contracts.md §7).
 //!
 //! For every batch of raw events it
 //! 1. writes the batch to R2 `RAW` as NDJSON (`raw/{yyyy}/{mm}/{dd}/{hh}/{batch}.ndjson`,
@@ -13,11 +13,11 @@
 //! Steps 3 and 4 run in one D1 batch. Recomputing instead of adding makes the
 //! result the same however many times an event is delivered.
 
+use fnchain_shared_core::event::RawEvent;
+use fnchain_shared_edge as edge;
+use fnchain_shared_edge::d1::P;
+use fnchain_usage_core as usage;
 use serde_json::json;
-use snapfzz_shared_core::event::RawEvent;
-use snapfzz_shared_edge as edge;
-use snapfzz_shared_edge::d1::P;
-use snapfzz_usage_core as usage;
 use worker::{Context, Env, MessageBatch, Request, Response, Result, event};
 
 pub const DOMAIN: &str = "usage";
@@ -57,7 +57,7 @@ pub struct Outcome {
 async fn archive(
     env: &Env,
     events: &[RawEvent],
-) -> std::result::Result<String, snapfzz_shared_core::ApiError> {
+) -> std::result::Result<String, fnchain_shared_core::ApiError> {
     let first = events
         .iter()
         .map(|e| e.ts)
@@ -81,7 +81,7 @@ async fn archive(
 async fn audit(
     env: &Env,
     events: &[RawEvent],
-) -> std::result::Result<usize, snapfzz_shared_core::ApiError> {
+) -> std::result::Result<usize, fnchain_shared_core::ApiError> {
     let bucket = env
         .bucket("RAW")
         .map_err(edge::internal("r2 binding RAW"))?;
@@ -114,7 +114,7 @@ async fn index(
     env: &Env,
     events: &[RawEvent],
     now: i64,
-) -> std::result::Result<usize, snapfzz_shared_core::ApiError> {
+) -> std::result::Result<usize, fnchain_shared_core::ApiError> {
     let db = env.d1("CORE").map_err(edge::internal("d1 binding CORE"))?;
     let mut stmts = Vec::with_capacity(events.len() * 2 + 1);
     for e in events {
@@ -180,7 +180,7 @@ async fn index(
 pub async fn process(
     env: &Env,
     received: Vec<RawEvent>,
-) -> std::result::Result<Outcome, snapfzz_shared_core::ApiError> {
+) -> std::result::Result<Outcome, fnchain_shared_core::ApiError> {
     let mut out = Outcome {
         received: received.len(),
         ..Outcome::default()
@@ -244,12 +244,12 @@ async fn fetch(req: Request, _env: Env, _ctx: Context) -> Result<Response> {
     if req.path() == "/health" {
         return edge::json(
             200,
-            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
+            &json!({ "ok": true, "version": fnchain_shared_core::VERSION }),
             &rid,
         );
     }
     edge::error(
-        &snapfzz_shared_core::ApiError::of(&snapfzz_shared_core::codes::ROUTE_NOT_FOUND),
+        &fnchain_shared_core::ApiError::of(&fnchain_shared_core::codes::ROUTE_NOT_FOUND),
         DOMAIN,
         &rid,
     )

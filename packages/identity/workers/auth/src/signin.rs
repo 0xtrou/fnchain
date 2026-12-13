@@ -2,17 +2,17 @@
 //! sign-in.
 
 use crate::{AccountRow, db, email};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_identity_core::errors::{
+use fnchain_identity_core::errors::{
     EMAIL_RATE_LIMITED, MAGIC_LINK_INVALID, MAGIC_LINK_OTHER_BROWSER, MAX_LINKS_PER_HOUR,
 };
-use snapfzz_identity_core::free_grants::canonical_email;
-use snapfzz_identity_core::{
+use fnchain_identity_core::free_grants::canonical_email;
+use fnchain_identity_core::{
     MAGIC_LINK_TTL_MS, SESSION_TTL_MS, Session, normalize_email, sign_session, token_hash,
 };
-use snapfzz_shared_core::{ApiError, codes, ids, time};
-use snapfzz_shared_edge::{self as edge, d1::P};
+use fnchain_shared_core::{ApiError, codes, ids, time};
+use fnchain_shared_edge::{self as edge, d1::P};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{Env, Request};
 
 #[derive(Deserialize)]
@@ -39,7 +39,7 @@ fn browser_ok(b: &str) -> bool {
 
 /// Only same-site paths are allowed after sign-in (rules in the core).
 pub(crate) fn safe_next(next: Option<String>) -> String {
-    snapfzz_identity_core::safe_next(next.as_deref())
+    fnchain_identity_core::safe_next(next.as_deref())
 }
 
 /// Magic links one address may ask for per hour, whatever email it types.
@@ -49,12 +49,12 @@ pub async fn magic_link(req: &mut Request, env: &Env) -> Result<Value, ApiError>
     let input: LinkInput = edge::read_small_json(req).await?;
     let email = normalize_email(&input.email)?;
     // A banned email or domain gets no link (ADR-033).
-    snapfzz_security_edge::refuse_email(env, &email).await?;
+    fnchain_security_edge::refuse_email(env, &email).await?;
     let next = safe_next(input.next);
     if !browser_ok(&input.browser) {
         return Err(ApiError::invalid(
             "browser",
-            "Sign in from the Snapfzz website.",
+            "Sign in from the Fnchain website.",
         ));
     }
     // Local runs share one address, so the per-address limit is off in dev mode.
@@ -248,8 +248,8 @@ pub async fn issue_session(
         ));
     }
     // Banned accounts, emails and email domains are refused by every sign-in method (ADR-033).
-    snapfzz_security_edge::refuse_account(env, &account.id).await?;
-    snapfzz_security_edge::refuse_email(env, &account.email).await?;
+    fnchain_security_edge::refuse_account(env, &account.id).await?;
+    fnchain_security_edge::refuse_email(env, &account.email).await?;
     crate::free_grants::remember(db, account).await?;
     let sid = ids::id("ses", &edge::random::<16>()?);
     let exp = now + SESSION_TTL_MS;
@@ -277,7 +277,7 @@ pub async fn issue_session(
 pub async fn logout(req: &Request, env: &Env) -> Result<(), ApiError> {
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     let secret = edge::secret(env, "SESSION_SECRET")?;
-    let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let s = fnchain_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
     edge::d1::run(
         &db,

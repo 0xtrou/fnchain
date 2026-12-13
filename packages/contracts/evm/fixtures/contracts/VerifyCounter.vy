@@ -1,6 +1,6 @@
 # pragma version ^0.4.0
 # Test contract for the Vyper path of evm.compile, evm.source.verify and
-# evm.decompile. Written for Snapfzz tests only.
+# evm.decompile. Written for Fnchain tests only.
 
 count: public(uint256)
 owner: public(address)

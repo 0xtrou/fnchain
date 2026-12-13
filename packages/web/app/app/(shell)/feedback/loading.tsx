@@ -5,7 +5,7 @@ export default function FeedbackLoading() {
   return (
     <SkeletonRoot label="Loading feedback">
       <div className="fb-page" data-view="list">
-        <PageHeadSkeleton title="Feedback" sub="What your agents reported, and the answers from the Snapfzz team." />
+        <PageHeadSkeleton title="Feedback" sub="What your agents reported, and the answers from the Fnchain team." />
         <div className="card fb">
           <section className="fb-list">
             <div className="fb-tools">

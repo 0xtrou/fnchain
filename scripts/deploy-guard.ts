@@ -13,10 +13,14 @@ export function productionProblems(
 ): string[] {
   const out: string[] = [];
   if (vars.ENVIRONMENT !== 'production') {
-    out.push(`${name}: ENVIRONMENT must be "production" in deploy/production.json, got ${JSON.stringify(vars.ENVIRONMENT)}`);
+    out.push(`${name}: ENVIRONMENT must be "production" in the deploy config, got ${JSON.stringify(vars.ENVIRONMENT)}`);
   }
   for (const k of [...Object.keys(vars), ...secrets]) {
     if (/^DEV_/.test(k)) out.push(`${name}: ${k} is a dev-only setting and cannot be deployed`);
+  }
+  // `*` accepts any Turnstile hostname: the local stack only (scripts/dev.ts).
+  if ((vars.TURNSTILE_HOSTNAMES ?? '').split(',').some((h) => h.trim() === '*')) {
+    out.push(`${name}: TURNSTILE_HOSTNAMES = * is for the local stack only; list your own hosts`);
   }
   // The generated wrangler.toml must not bring dev settings of its own.
   let table = '';

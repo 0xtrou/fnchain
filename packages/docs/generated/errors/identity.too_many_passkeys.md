@@ -1,6 +1,6 @@
 # `identity.too_many_passkeys`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too many passkeys.**
 
@@ -27,7 +27,7 @@ Remove passkeys you no longer use, then add a new one.
 {
   "error": {
     "code": "identity.too_many_passkeys",
-    "docs": "https://snapfzz.com/docs/errors/identity.too_many_passkeys",
+    "docs": "/docs/errors/identity.too_many_passkeys",
     "fix": "Remove passkeys you no longer use, then add a new one.",
     "message": "Too many passkeys",
     "request_id": "req_0190…",

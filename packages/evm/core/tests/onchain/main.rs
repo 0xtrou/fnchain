@@ -10,12 +10,12 @@
 //! 3. checks every answer against the chain itself (a contract call, a proof
 //!    the node produced), not against the code under test.
 //!
-//! With `SNAPFZZ_RECORD_VECTORS=1` it also writes the recorded calls into the
+//! With `FNCHAIN_RECORD_VECTORS=1` it also writes the recorded calls into the
 //! golden vectors (`packages/evm/vectors`, entries named `chain-*` and `gen-*`),
 //! which `cargo test` then replays offline. Run it with:
 //!
 //! ```text
-//! SNAPFZZ_RECORD_VECTORS=1 cargo test -p snapfzz-evm-core --test onchain -- --nocapture
+//! FNCHAIN_RECORD_VECTORS=1 cargo test -p fnchain-evm-core --test onchain -- --nocapture
 //! ```
 
 mod cases_aa_abi;
@@ -23,12 +23,12 @@ mod cases_fee_sig;
 mod cases_proof;
 mod harness;
 
+use fnchain_contracts::{Address, evm};
+use fnchain_evm_core::{abi, util};
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::Ctx;
 use harness::{Chain, LiveRpc, find_tool};
 use serde_json::{Value, json};
-use snapfzz_contracts::{Address, evm};
-use snapfzz_evm_core::{abi, util};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::Ctx;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -71,7 +71,7 @@ impl Lab {
         let (port, log) = LiveRpc::new(&self.chain);
         let ctx = Ctx::new("req_onchain", port);
         let out =
-            futures::executor::block_on(snapfzz_evm_core::engine().dispatch(api, 1, input, ctx))
+            futures::executor::block_on(fnchain_evm_core::engine().dispatch(api, 1, input, ctx))
                 .map(|(v, _)| v);
         let calls = log.borrow().clone();
         (out, calls)
@@ -191,7 +191,7 @@ fn apis_against_our_contracts_on_anvil() {
     let (Some(anvil), Some(forge)) = (find_tool("anvil"), find_tool("forge")) else {
         eprintln!(
             "SKIPPED: the on-chain tests need Foundry (anvil and forge). Install it with `foundryup` \
-             (https://getfoundry.sh), or point SNAPFZZ_FOUNDRY_BIN at its bin directory."
+             (https://getfoundry.sh), or point FNCHAIN_FOUNDRY_BIN at its bin directory."
         );
         return;
     };
@@ -244,7 +244,7 @@ fn apis_against_our_contracts_on_anvil() {
     cases_proof::run(&lab);
     cases_aa_abi::run(&lab);
 
-    if std::env::var_os("SNAPFZZ_RECORD_VECTORS").is_some() {
+    if std::env::var_os("FNCHAIN_RECORD_VECTORS").is_some() {
         write_vectors(&lab);
     }
 }

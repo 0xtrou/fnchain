@@ -9,7 +9,7 @@ import { CliError, EXIT } from "../src/errors";
 import { Api, retryAfter } from "../src/http";
 import { HOST, apiError, json, memoryStore, server, signedIn, tokens } from "./helpers";
 
-const local = origins({ SNAPFZZ_ENV: "local" });
+const local = origins({ FNCHAIN_ENV: "local" });
 const tmp = () => mkdtempSync(join(tmpdir(), "sfz-"));
 const store = (m = signedIn()) => new TokenStore(m, "token@127.0.0.1-8788", tmp());
 
@@ -27,32 +27,32 @@ describe("signed-in calls", () => {
   test("send the stored token, never follow redirects", async () => {
     const s = server({ [`GET ${HOST.auth}/v1/me`]: () => json({ ok: 1 }) });
     await new Api(local, store(), s.fetch, {}).get<unknown>("auth", "/v1/me");
-    expect(s.seen[0]!.headers.get("authorization")).toBe("Bearer snapfzzo_access1");
+    expect(s.seen[0]!.headers.get("authorization")).toBe("Bearer fnchaino_access1");
     expect(s.seen[0]!.redirect).toBe("manual");
-    expect(s.seen[0]!.headers.get("user-agent")).toMatch(/^snapfzz-cli\//);
+    expect(s.seen[0]!.headers.get("user-agent")).toMatch(/^fnchain-cli\//);
   });
   test("a token about to expire is refreshed first and saved", async () => {
     const m = signedIn(tokens({ expires_at: Date.now() + 10_000 }));
     const s = server({
       [`POST ${HOST.auth}/oauth/token`]: (r) => {
         expect(new URLSearchParams(r.body).get("grant_type")).toBe("refresh_token");
-        expect(new URLSearchParams(r.body).get("refresh_token")).toBe("snapfzzr_refresh1");
-        return json({ access_token: "snapfzzo_access2", refresh_token: "snapfzzr_refresh2", expires_in: 3600, scope: "apis usage console" });
+        expect(new URLSearchParams(r.body).get("refresh_token")).toBe("fnchainr_refresh1");
+        return json({ access_token: "fnchaino_access2", refresh_token: "fnchainr_refresh2", expires_in: 3600, scope: "apis usage console" });
       },
       [`GET ${HOST.auth}/v1/me`]: (r) => json({ token: r.headers.get("authorization") }),
     });
     const ts = store(m);
     const me = await new Api(local, ts, s.fetch, {}).get<{ token: string }>("auth", "/v1/me");
-    expect(me.token).toBe("Bearer snapfzzo_access2");
-    expect(ts.load(true)?.refresh).toBe("snapfzzr_refresh2");
+    expect(me.token).toBe("Bearer fnchaino_access2");
+    expect(ts.load(true)?.refresh).toBe("fnchainr_refresh2");
   });
   test("an expired token is refreshed once on invalid_token", async () => {
     let n = 0;
     const s = server({
-      [`POST ${HOST.auth}/oauth/token`]: () => json({ access_token: "snapfzzo_new", refresh_token: "snapfzzr_new", expires_in: 3600 }),
+      [`POST ${HOST.auth}/oauth/token`]: () => json({ access_token: "fnchaino_new", refresh_token: "fnchainr_new", expires_in: 3600 }),
       [`GET ${HOST.read}/v1/usage`]: (r) => (n++ === 0 ? apiError(401, "identity.invalid_token") : json({ by: r.headers.get("authorization") })),
     });
-    expect(await new Api(local, store(), s.fetch, {}).get<unknown>("read", "/v1/usage")).toEqual({ by: "Bearer snapfzzo_new" });
+    expect(await new Api(local, store(), s.fetch, {}).get<unknown>("read", "/v1/usage")).toEqual({ by: "Bearer fnchaino_new" });
   });
   test("a refused refresh signs out and clears the store", async () => {
     const m = signedIn(tokens({ expires_at: Date.now() - 1 }));
@@ -62,10 +62,10 @@ describe("signed-in calls", () => {
     expect(e.exit).toBe(EXIT.unauthorized);
     expect(Object.keys(m.data)).toHaveLength(0);
   });
-  test("SNAPFZZ_TOKEN wins and is never refreshed; SNAPFZZ_API_KEY for API calls", async () => {
+  test("FNCHAIN_TOKEN wins and is never refreshed; FNCHAIN_API_KEY for API calls", async () => {
     const s = server({ [`GET ${HOST.auth}/v1/me`]: (r) => json({ a: r.headers.get("authorization") }), [`POST ${HOST.api}/v1/x`]: (r) => json({ a: r.headers.get("authorization") }) });
-    const api = new Api(local, null, s.fetch, { SNAPFZZ_TOKEN: "snapfzzo_env", SNAPFZZ_API_KEY: "sk_test_k" });
-    expect(await api.get<unknown>("auth", "/v1/me")).toEqual({ a: "Bearer snapfzzo_env" });
+    const api = new Api(local, null, s.fetch, { FNCHAIN_TOKEN: "fnchaino_env", FNCHAIN_API_KEY: "sk_test_k" });
+    expect(await api.get<unknown>("auth", "/v1/me")).toEqual({ a: "Bearer fnchaino_env" });
     expect((await api.call<unknown>("api", "/v1/x", { body: {}, auth: "key" })).data).toEqual({ a: "Bearer sk_test_k" });
   });
   test("not signed in", async () => {
@@ -142,14 +142,18 @@ describe("public documents", () => {
 });
 
 describe("origins", () => {
-  test("production by default, local with SNAPFZZ_ENV, https only", () => {
-    expect(origins({}).auth).toBe("https://auth.snapfzz.com");
+  test("the local stack by default (no built-in host), https only elsewhere", () => {
+    expect(origins({}).auth).toBe("http://127.0.0.1:8788");
     expect(local.auth).toBe("http://127.0.0.1:8788");
-    expect(() => origins({ SNAPFZZ_AUTH_ORIGIN: "http://evil.example" })).toThrow(/https/);
-    expect(origins({ SNAPFZZ_AUTH_ORIGIN: "https://auth.staging.snapfzz.com/" }).auth).toBe("https://auth.staging.snapfzz.com");
+    expect(() => origins({ FNCHAIN_AUTH_ORIGIN: "http://evil.invalid" })).toThrow(/https/);
+    expect(origins({ FNCHAIN_AUTH_ORIGIN: "https://auth.staging.localhost/" }).auth).toBe("https://auth.staging.localhost");
   });
-  test("hosts outside Snapfzz are reported", () => {
-    const env = { SNAPFZZ_API_ORIGIN: "https://proxy.example.com", SNAPFZZ_AUTH_ORIGIN: "https://auth.staging.snapfzz.com" };
-    expect(foreign(origins(env), env)).toEqual([{ name: "SNAPFZZ_API_ORIGIN", host: "proxy.example.com" }]);
+  test("hosts outside the deployment's domain are reported", () => {
+    const env = { FNCHAIN_SITE_ORIGIN: "https://chain.localhost", FNCHAIN_API_ORIGIN: "https://proxy.other.invalid", FNCHAIN_AUTH_ORIGIN: "https://auth.chain.localhost" };
+    expect(foreign(origins(env), env)).toEqual([{ name: "FNCHAIN_API_ORIGIN", host: "proxy.other.invalid" }]);
+  });
+  test("a self-hosted domain is the deployment's own", () => {
+    const env = { FNCHAIN_SITE_ORIGIN: "https://www.chain.localhost", FNCHAIN_API_ORIGIN: "https://api.chain.localhost" };
+    expect(foreign(origins(env), env)).toEqual([]);
   });
 });

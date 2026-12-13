@@ -1,15 +1,15 @@
 //! Settling a job: the AccountDO (through the billing Worker's signed
 //! passthrough) and the one raw usage event, like a synchronous call (ADR-015).
 
+use fnchain_gateway_core::ReserveRequest;
+use fnchain_gateway_core::event::{Finished, raw_event};
+use fnchain_jobs_core::DOMAIN;
+use fnchain_jobs_core::model::Row;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_core::event::{Channel, Mode};
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_gateway_core::ReserveRequest;
-use snapfzz_gateway_core::event::{Finished, raw_event};
-use snapfzz_jobs_core::DOMAIN;
-use snapfzz_jobs_core::model::Row;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_core::event::{Channel, Mode};
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_edge as edge;
 use worker::{Env, Method};
 
 /// One call on the account's DO: `reserve`, `commit` or `release`.
@@ -79,7 +79,7 @@ pub async fn hold(env: &Env, r: &Row) -> Hold {
         &r.account_id,
         &r.mode,
         "extend",
-        json!({ "reservation_id": res, "hold_ms": snapfzz_jobs_core::flow::RUN_HOLD_MS }),
+        json!({ "reservation_id": res, "hold_ms": fnchain_jobs_core::flow::RUN_HOLD_MS }),
     )
     .await;
     let h = hold_from(&out);

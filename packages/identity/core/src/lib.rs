@@ -16,11 +16,11 @@ pub mod turnstile;
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
+use fnchain_shared_core::event::Mode;
+use fnchain_shared_core::{ApiError, codes, ids};
 use hmac::{Hmac, Mac};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_core::event::Mode;
-use snapfzz_shared_core::{ApiError, codes, ids};
 
 #[cfg(test)]
 mod next_tests {
@@ -77,7 +77,7 @@ pub fn safe_next(next: Option<&str>) -> String {
     }
 }
 
-/// Visible prefix length shown in the dashboard (`snapfzz_live_AbC`).
+/// Visible prefix length shown in the dashboard (`fnchain_live_AbC`).
 pub const PREFIX_LEN: usize = 16;
 /// Session lifetime: 12 hours. The web app checks `/v1/me` on every page, so
 /// signing out takes effect at once there.
@@ -95,16 +95,16 @@ fn hmac_hex(secret: &str, data: &[u8]) -> String {
     }
 }
 
-/// A new API key: `snapfzz_live_` or `snapfzz_test_` + 43 base62 chars (32 random bytes).
+/// A new API key: `fnchain_live_` or `fnchain_test_` + 43 base62 chars (32 random bytes).
 pub fn new_key(mode: Mode, random: &[u8; 32]) -> String {
-    format!("snapfzz_{}_{}", mode.as_str(), ids::base62(random))
+    format!("fnchain_{}_{}", mode.as_str(), ids::base62(random))
 }
 
 /// The mode of a well-formed key, or `None`.
 pub fn key_mode(key: &str) -> Option<Mode> {
-    let (mode, rest) = match key.strip_prefix("snapfzz_live_") {
+    let (mode, rest) = match key.strip_prefix("fnchain_live_") {
         Some(r) => (Mode::Live, r),
-        None => (Mode::Test, key.strip_prefix("snapfzz_test_")?),
+        None => (Mode::Test, key.strip_prefix("fnchain_test_")?),
     };
     (rest.len() == 43 && rest.bytes().all(|b| b.is_ascii_alphanumeric())).then_some(mode)
 }
@@ -158,17 +158,17 @@ pub struct Session {
     pub exp: i64,
 }
 
-/// `snapfzzs.<base64url(claims)>.<hmac>`.
+/// `fnchains.<base64url(claims)>.<hmac>`.
 pub fn sign_session(secret: &str, s: &Session) -> String {
     let payload = B64.encode(serde_json::to_vec(s).unwrap_or_default());
     let sig = hmac_hex(secret, payload.as_bytes());
-    format!("snapfzzs.{payload}.{sig}")
+    format!("fnchains.{payload}.{sig}")
 }
 
 /// Verify signature and expiry. Any failure is `invalid_session`.
 pub fn verify_session(secret: &str, token: &str, now_ms: i64) -> Result<Session, ApiError> {
     let bad = || ApiError::of(&codes::INVALID_SESSION);
-    let rest = token.strip_prefix("snapfzzs.").ok_or_else(bad)?;
+    let rest = token.strip_prefix("fnchains.").ok_or_else(bad)?;
     let (payload, sig) = rest.split_once('.').ok_or_else(bad)?;
     let expected = hmac_hex(secret, payload.as_bytes());
     let same = expected.len() == sig.len()
@@ -198,11 +198,11 @@ mod tests {
     #[test]
     fn keys() {
         let k = new_key(Mode::Live, &[7u8; 32]);
-        assert!(k.starts_with("snapfzz_live_"));
+        assert!(k.starts_with("fnchain_live_"));
         assert_eq!(k.len(), 13 + 43);
         assert_eq!(key_mode(&k), Some(Mode::Live));
         assert_eq!(key_mode(&new_key(Mode::Test, &[1u8; 32])), Some(Mode::Test));
-        assert_eq!(key_mode("snapfzz_live_short"), None);
+        assert_eq!(key_mode("fnchain_live_short"), None);
         assert_eq!(key_mode("sk_live_whatever"), None);
         assert_ne!(key_hash("p1", &k), key_hash("p2", &k));
         assert_eq!(key_hash("p1", &k).len(), 64);
@@ -235,7 +235,7 @@ mod tests {
         );
         assert!(verify_session("other", &t, 1000).is_err());
         assert!(verify_session("", &sign_session("", &s), 1000).is_err());
-        let tampered = t.replacen("snapfzzs.e", "snapfzzs.f", 1);
+        let tampered = t.replacen("fnchains.e", "fnchains.f", 1);
         assert!(verify_session("k", &tampered, 1000).is_err());
     }
 }

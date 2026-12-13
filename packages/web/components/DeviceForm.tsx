@@ -41,7 +41,7 @@ export function DeviceForm({ code, clientName, scopes }: { code: string; clientN
       <div className="auth-body">
         <p className="auth-code" aria-label="Code">{code}</p>
         <p className="auth-note" role="note">
-          Allow only if you ran <b className="mono">snapfzz auth login</b> yourself.
+          Allow only if you ran <b className="mono">fnchain auth login</b> yourself.
         </p>
         <ScopeList scopes={scopes} />
         <SpendLimit clientName={clientName} value={limit} onChange={setLimit} />

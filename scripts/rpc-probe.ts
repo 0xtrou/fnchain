@@ -1,4 +1,4 @@
-// Public RPC directory (DEC-064): finds free, keyless, non-archival endpoints for every network Snapfzz
+// Public RPC directory (DEC-064): finds free, keyless, non-archival endpoints for every network Fnchain
 // serves, checks each one for real, and writes packages/catalog/rpc/<chain>.json.
 //   bun scripts/rpc-probe.ts            probe and write the files
 //   bun scripts/rpc-probe.ts --dry      probe and print, write nothing

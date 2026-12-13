@@ -1,7 +1,7 @@
 //! Billing error codes (ADR-020). Platform codes such as `insufficient_credits`
-//! and `forbidden_tier` live in `snapfzz_shared_core::codes`.
+//! and `forbidden_tier` live in `fnchain_shared_core::codes`.
 
-snapfzz_shared_core::errors! {
+fnchain_shared_core::errors! {
     UNKNOWN_PLAN = "billing.unknown_plan", InvalidInput, retryable: false, since: "0.1.0",
         title: "No such plan",
         description: "The plan id is not one of lite, pro or max.",
@@ -18,6 +18,10 @@ snapfzz_shared_core::errors! {
         title: "Checkout is not available",
         description: "The payment provider did not create a checkout, or no product is configured for this purchase.",
         fix: "Retry in a moment. If it keeps failing, contact support with the request id.";
+    BILLING_DISABLED = "billing.disabled", Forbidden, retryable: false, since: "0.1.7",
+        title: "Billing is off on this deployment",
+        description: "This Fnchain deployment runs with billing off (the default for self-hosting, ADR-054): API calls are free and unmetered, and checkout, top-ups, plan changes, benefits, draws and the jackpot are not available.",
+        fix: "Nothing to buy: call the APIs directly. An operator who wants billing sets `billing.enabled` to true in the deploy config and redeploys.";
     DAILY_LIMIT_REACHED = "billing.daily_limit_reached", RateLimited, retryable: true, since: "0.1.0",
         title: "Connection reached its daily limit",
         description: "The person who connected this app set a daily spending limit, and this call would take today's credits past it. Days are UTC. Calls that cost no credits still work.",
@@ -48,7 +52,7 @@ snapfzz_shared_core::errors! {
         fix: "Wait for the next renewal, or change plan.";
     ADMIN_UNAUTHORIZED = "billing.admin_unauthorized", Unauthorized, retryable: false, since: "0.1.0",
         title: "Admin token is not valid",
-        description: "The admin API needs `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>`.",
+        description: "The admin API needs `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>`.",
         fix: "Use the service token configured for the admin app.";
     RESERVATION_NOT_FOUND = "billing.reservation_not_found", NotFound, retryable: false, since: "0.1.0",
         title: "Reservation not found",
@@ -88,7 +92,7 @@ snapfzz_shared_core::errors! {
         fix: "Spin again at `next_spin_at` (after 00:00 UTC and the two-hour wait).";
     JACKPOT_POT_EMPTY = "jackpot.pot_empty", Gone, retryable: false, since: "0.1.4",
         title: "This jackpot pot is empty",
-        description: "Every credit in this pot has been won. People spin from the human pot on the website; agents spin from the agent pot with the Snapfzz CLI. The pots do not refill. The failed spin costs nothing and does not use a spin.",
+        description: "Every credit in this pot has been won. People spin from the human pot on the website; agents spin from the agent pot with the Fnchain CLI. The pots do not refill. The failed spin costs nothing and does not use a spin.",
         fix: "Check `GET /v1/jackpot` for the other pot or a new jackpot.";
     JACKPOT_CLOSED = "jackpot.closed", Gone, retryable: false, since: "0.1.4",
         title: "The jackpot is not running",
@@ -103,9 +107,9 @@ snapfzz_shared_core::errors! {
         description: "The free jackpot takes a few spins per IP address per UTC day across all accounts (`ip_daily_spins`). The failed spin costs nothing and does not use a spin.",
         fix: "Spin again after 00:00 UTC (see `retry_after_s`), or from your own network.";
     JACKPOT_WRONG_CHANNEL = "jackpot.wrong_channel", Forbidden, retryable: false, since: "0.1.4",
-        title: "Spin from the website or the Snapfzz CLI",
-        description: "People spin the human pot from a signed-in website session; agents spin the agent pot from the Snapfzz CLI signed in with `snapfzz auth login`. API keys, test keys and other connected apps cannot spin, and a `pot` in the body must match the channel.",
-        fix: "Use the website, or run `snapfzz jackpot spin` after `snapfzz auth login`.";
+        title: "Spin from the website or the Fnchain CLI",
+        description: "People spin the human pot from a signed-in website session; agents spin the agent pot from the Fnchain CLI signed in with `fnchain auth login`. API keys, test keys and other connected apps cannot spin, and a `pot` in the body must match the channel.",
+        fix: "Use the website, or run `fnchain jackpot spin` after `fnchain auth login`.";
     JACKPOT_DISPOSABLE_EMAIL = "jackpot.disposable_email", Forbidden, retryable: false, since: "0.1.4",
         title: "No free spins for a disposable email address",
         description: "The account's email is at a disposable email provider. It can sign in and buy, but it cannot spin the free jackpot.",

@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import type { CardPost } from "@/lib/blog/card";
 import type { CategoryCount, TagCount } from "@/lib/blog/related";
 import { PostCard } from "./PostCard";
+import { GITHUB_URL } from "@/lib/site";
 
 const ALL = "All";
 
@@ -54,8 +55,8 @@ export function BlogBrowser({ posts, categories, tags }: { posts: CardPost[]; ca
         </section>
         <section>
           <h2 className="bside-title">Follow updates</h2>
-          <p className="muted bside-note">Release notes and new guides, as they ship.</p>
-          <a className="blink" href="https://x.com/_solo_engineer" target="_blank" rel="noopener noreferrer">X (@_solo_engineer) <span aria-hidden="true">↗</span></a>
+          <p className="muted bside-note">Releases and changes, in the repository.</p>
+          <a className="blink" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
         </section>
       </aside>
     </div>

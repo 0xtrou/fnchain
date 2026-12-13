@@ -9,16 +9,16 @@ export const post: Post = {
   title: "Changelog: December 2026",
   description: "What shipped in December 2026: the first nine EVM APIs, the MCP server, sign-in, plans and credits, error codes and API versions. Updated as the month goes on.",
   summary:
-    "The first release of Snapfzz: nine EVM APIs at version 1, an MCP server with four tools, API keys and OAuth sign-in, plans with credits and card checkout, a usage dashboard, generated error docs and API versions. This list is updated as the month goes on.",
+    "The first release of Fnchain: nine EVM APIs at version 1, an MCP server with four tools, API keys and OAuth sign-in, plans with credits and card checkout, a usage dashboard, generated error docs and API versions. This list is updated as the month goes on.",
   date: "2026-12-05",
   category: "Changelog",
   tags: ["changelog", "release"],
-  related: ["introducing-the-snapfzz-mcp-server", "how-we-test-every-api-with-golden-vectors", "what-a-call-costs"],
+  related: ["introducing-the-fnchain-mcp-server", "how-we-test-every-api-with-golden-vectors", "what-a-call-costs"],
   sources: [
-    { title: "Snapfzz API catalog", url: "/catalog" },
-    { title: "Snapfzz error codes", url: "/docs/errors" },
-    { title: "Snapfzz pricing", url: "/pricing" },
-    { title: "Snapfzz docs: connect an agent", url: "/docs" },
+    { title: "Fnchain API catalog", url: "/catalog" },
+    { title: "Fnchain error codes", url: "/docs/errors" },
+    { title: "Fnchain pricing", url: "/pricing" },
+    { title: "Fnchain docs: connect an agent", url: "/docs" },
   ],
   body: () => {
     const s = catalogStats();
@@ -46,7 +46,7 @@ export const post: Post = {
         "OAuth sign-in for MCP apps, with a consent page and a daily spend limit per app. API keys work as bearer tokens.",
         "A page of connected apps to review and revoke access.",
       ),
-      p("Details in [Introducing the Snapfzz MCP server](/blog/introducing-the-snapfzz-mcp-server)."),
+      p("Details in [Introducing the Fnchain MCP server](/blog/introducing-the-fnchain-mcp-server)."),
       h2("Accounts and keys"),
       ul(
         "Sign in with an email link, Google, Apple, X or a passkey.",
@@ -61,7 +61,7 @@ export const post: Post = {
       ),
       h2("Gateway and versions"),
       ul(
-        "Pin a major version with the `Snapfzz-Version` header. Responses say which version answered in `X-Api-Version`.",
+        "Pin a major version with the `Fnchain-Version` header. Responses say which version answered in `X-Api-Version`.",
         "Every response carries a one-time `X-Feedback-Url` for reporting a problem with that call.",
         "Rate limits and daily limits per connection.",
       ),
@@ -73,7 +73,7 @@ export const post: Post = {
       ),
       h2("Site"),
       ul(
-        "The product is named Snapfzz. The public site is on snapfzz.com and the signed-in product is on platform.snapfzz.com.",
+        "The public site and the signed-in console can run on two hosts of one domain, or on one host.",
         "The home page lists live and planned APIs and the supported chains, counted from the catalog.",
         "A blog with guides to every live API.",
       ),

@@ -2,20 +2,20 @@
 //! and write PNG previews. Run after a deliberate change to a renderer, then review the diff.
 //!
 //! ```text
-//! cargo run -p snapfzz-util-core --example util_vectors [-- <preview dir>]
+//! cargo run -p fnchain-util-core --example util_vectors [-- <preview dir>]
 //! ```
 //! A vector keeps its `name`, `input`, `source` and `ctx`; `output` and `output_digest` are rewritten.
 //! A vector with `"digest": true` stores PNG data by SHA-256 only. A vector with `error` is left alone.
 
 use base64::Engine as _;
+use fnchain_shared_engine::{Ctx, MemIo, Recorded};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use snapfzz_shared_engine::{Ctx, MemIo, Recorded};
 use std::{fs, path::Path, rc::Rc};
 
 fn main() {
     let preview = std::env::args().nth(1);
-    let engine = snapfzz_util_core::engine();
+    let engine = fnchain_util_core::engine();
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vectors");
     let mut files: Vec<_> = fs::read_dir(&dir)
         .unwrap()

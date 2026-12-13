@@ -11,7 +11,7 @@
 
 use crate::social::STATE_TTL_MS;
 
-pub const STATE_COOKIE: &str = "snapfzz_social_state";
+pub const STATE_COOKIE: &str = "fnchain_social_state";
 const PATH: &str = "/v1/auth/social/";
 
 /// `Set-Cookie` value that stores `state` for the callback.

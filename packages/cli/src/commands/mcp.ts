@@ -11,7 +11,7 @@ import { ago, day, table, usd } from "../output";
 
 type Connection = { id: string; client_id: string; client_name: string; scopes: string[]; daily_limit_usd_cents: number | null; spent_today_usd_cents: number; created_at: string; last_used_at: string | null; revoked_at: string | null };
 
-const CLI_CLIENT = "snapfzz-cli";
+const CLI_CLIENT = "fnchain-cli";
 
 export const list = command<App>("mcp.list", "1.0.0")
   .summary("List apps connected over MCP or OAuth, with today's spend and limit.")
@@ -35,11 +35,11 @@ export const list = command<App>("mcp.list", "1.0.0")
   });
 
 export const request = command<App>("mcp.request", "1.1.0")
-  .summary("Print how to add the Snapfzz MCP server to an agent: the exact command or config for each client. Consent always happens on the website.")
+  .summary("Print how to add the Fnchain MCP server to an agent: the exact command or config for each client. Consent always happens on the website.")
   .arg("agent", `The client: ${CLIENTS.map((x) => x.id).join(", ")}. Leave out to list them all.`, { required: false })
-  .flag("with-key", "boolean", "Use the API key in SNAPFZZ_API_KEY instead of a browser sign-in (CI and servers).")
-  .example("snapfzz mcp request claude-code")
-  .example("snapfzz mcp request codex --with-key --json")
+  .flag("with-key", "boolean", "Use the API key in FNCHAIN_API_KEY instead of a browser sign-in (CI and servers).")
+  .example("fnchain mcp request claude-code")
+  .example("fnchain mcp request codex --with-key --json")
   .handle(async (p, app) => {
     const url = app.origins.mcp;
     const docs = new URL("/docs/mcp", app.origins.site).toString();
@@ -58,7 +58,7 @@ export const request = command<App>("mcp.request", "1.1.0")
       const client = findClient(name);
       if (!client) throw usage(`No setup for "${name}".`, `Use one of: ${CLIENTS.map((x) => x.id).join(", ")}. Any other client: add a remote MCP server (streamable HTTP) with ${url}.`);
       const s = setup(client, url, withKey);
-      const steps = [`${client.name} lists snapfzz; the first call opens ${new URL(app.origins.web).host} to approve it and set a daily limit.`, "It then appears in snapfzz mcp list."];
+      const steps = [`${client.name} lists fnchain; the first call opens ${new URL(app.origins.web).host} to approve it and set a daily limit.`, "It then appears in fnchain mcp list."];
       app.print(
         { server_url: url, transport: "streamable-http", docs, ...s, steps: withKey ? [] : steps },
         () => [show(s), "", ...(withKey ? [] : steps.map((x, i) => `  ${c.brand(String(i + 1))}  ${x}`)), c.muted(`Server ${url} · ${docs}`)].join("\n"),
@@ -69,7 +69,7 @@ export const request = command<App>("mcp.request", "1.1.0")
     const all = CLIENTS.map((x) => setup(x, url, withKey));
     app.print(
       { server_url: url, transport: "streamable-http", docs, clients: all },
-      () => [c.bold(`Snapfzz MCP server: ${url}`), c.muted("Streamable HTTP. Sign-in is OAuth in the browser; --with-key prints the API-key form."), "", ...all.map(show), "", c.muted(`Any other client: add a remote MCP server with the URL above. ${docs}`)].join("\n"),
+      () => [c.bold(`Fnchain MCP server: ${url}`), c.muted("Streamable HTTP. Sign-in is OAuth in the browser; --with-key prints the API-key form."), "", ...all.map(show), "", c.muted(`Any other client: add a remote MCP server with the URL above. ${docs}`)].join("\n"),
       () => url,
     );
   });
@@ -84,13 +84,13 @@ function cents(raw: string): number | null {
 
 export const limit = command<App>("mcp.limit", "1.0.0")
   .summary("Set a connection's daily spend limit in dollars, or none. Needs approval.")
-  .arg("id", "Connection id from snapfzz mcp list.")
+  .arg("id", "Connection id from fnchain mcp list.")
   .arg("dollars", "Daily limit like 5 or 12.50, or none.")
   .needsApproval()
   .handle(async (p, app) => {
     const id = p.args.id as string;
     const value = cents(p.args.dollars as string);
-    if (value === 0) throw new CliError("A limit of $0 stops the app. Use snapfzz mcp remove to disconnect it.", { exit: EXIT.invalidInput, code: "cli.usage" });
+    if (value === 0) throw new CliError("A limit of $0 stops the app. Use fnchain mcp remove to disconnect it.", { exit: EXIT.invalidInput, code: "cli.usage" });
     const payload = { id, daily_limit_usd_cents: value };
     const r = await withApproval(app, p, "connections.update", payload, (headers) => app.api.send<{ connection: Connection }>("auth", `/v1/connections/${enc(id)}`, "PATCH", { daily_limit_usd_cents: value }, headers));
     app.print(r, () => `${app.c.ok("✓")} ${r.connection.client_name}: ${value === null ? "no daily limit" : `${usd(value)} a day`}`);
@@ -98,7 +98,7 @@ export const limit = command<App>("mcp.limit", "1.0.0")
 
 export const remove = command<App>("mcp.remove", "1.0.0")
   .summary("Disconnect an app. Its tokens stop working at once. Needs approval.")
-  .arg("id", "Connection id from snapfzz mcp list.")
+  .arg("id", "Connection id from fnchain mcp list.")
   .needsApproval()
   .handle(async (p, app) => {
     const id = p.args.id as string;

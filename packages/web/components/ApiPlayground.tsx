@@ -29,7 +29,7 @@ function useSiteTheme(): "light" | "dark" {
 export function ApiPlayground({ spec }: { spec: OpenApiDoc }) {
   const theme = useSiteTheme();
   return (
-    <div className="snapfzz-scalar">
+    <div className="fnchain-scalar">
       <ApiReferenceReact
         key={theme}
         configuration={{

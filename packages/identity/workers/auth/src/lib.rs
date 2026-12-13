@@ -1,4 +1,4 @@
-//! `snapfzz-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
+//! `fnchain-identity-auth`: sign-in, sessions and API keys (console-api.md §3),
 //! plus internal endpoints for the gateway and billing.
 
 mod approvals;
@@ -16,9 +16,9 @@ mod social;
 mod token;
 mod turnstile;
 
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
 use serde::Deserialize;
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "identity";
@@ -37,7 +37,7 @@ impl AccountRow {
     pub fn to_json(&self) -> serde_json::Value {
         serde_json::json!({
             "id": self.id, "email": self.email, "name": self.name,
-            "created_at": snapfzz_shared_core::time::rfc3339(self.created_at),
+            "created_at": fnchain_shared_core::time::rfc3339(self.created_at),
         })
     }
 }
@@ -52,11 +52,11 @@ pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, Api
     let token = edge::bearer(req).ok_or_else(|| ApiError::of(&codes::INVALID_SESSION))?;
     if token.starts_with(principal::ACCESS_PREFIX) {
         return Err(ApiError::of(
-            &snapfzz_identity_core::errors::SESSION_REQUIRED,
+            &fnchain_identity_core::errors::SESSION_REQUIRED,
         ));
     }
     let secret = edge::secret(env, "SESSION_SECRET")?;
-    let s = snapfzz_identity_core::verify_session(&secret, &token, edge::now_ms())?;
+    let s = fnchain_identity_core::verify_session(&secret, &token, edge::now_ms())?;
     let db = db(env)?;
     let row: Option<AccountRow> = edge::d1::first(
         &db,
@@ -73,7 +73,7 @@ pub async fn session_account(req: &Request, env: &Env) -> Result<AccountRow, Api
         ));
     }
     // A ban also ends sessions that were open before it (ADR-033).
-    snapfzz_security_edge::refuse_account(env, &a.id).await?;
+    fnchain_security_edge::refuse_account(env, &a.id).await?;
     Ok(a)
 }
 
@@ -82,7 +82,7 @@ async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Respo
     let path = req.path();
     // First: the edge guard (ADR-033).
     if let Some(mut res) =
-        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Auth).await
+        fnchain_security_edge::guard(&req, &env, &ctx, fnchain_security_edge::Surface::Auth).await
     {
         if path.starts_with("/oauth/") || path.starts_with("/.well-known/") {
             cors(&mut res)?;
@@ -145,7 +145,7 @@ fn oauth_reply(
         Ok(v) => wrap(status, &v),
         Err(e) if e.code().starts_with("identity.oauth") => wrap(
             e.status(),
-            &snapfzz_identity_core::oauth::oauth_error_body(&e),
+            &fnchain_identity_core::oauth::oauth_error_body(&e),
         ),
         Err(e) => Err(e),
     }
@@ -286,7 +286,7 @@ async fn route(
         }
         (Method::Get, ["health"]) => out(
             200,
-            serde_json::json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
+            serde_json::json!({ "ok": true, "version": fnchain_shared_core::VERSION }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),
     }

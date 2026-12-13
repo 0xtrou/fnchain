@@ -1,5 +1,5 @@
-// How each MCP client adds the Snapfzz server, for `snapfzz mcp request <client>`. The CLI only prints
-// these; it never writes another agent's config (ADR-036). Same commands as snapfzz.com/docs/mcp.
+// How each MCP client adds the Fnchain server, for `fnchain mcp request <client>`. The CLI only prints
+// these; it never writes another agent's config (ADR-036). Same commands as the site's /docs/mcp page.
 
 export type Client = {
   id: string;
@@ -16,80 +16,80 @@ export type Client = {
   then: string;
 };
 
-const KEY = "$SNAPFZZ_API_KEY";
+const KEY = "$FNCHAIN_API_KEY";
 
 export const CLIENTS: Client[] = [
   {
     id: "claude-code",
     name: "Claude Code",
     aliases: ["claude-code", "claudecode", "cc"],
-    command: (u) => `claude mcp add --transport http snapfzz ${u}`,
-    keyCommand: (u) => `claude mcp add --transport http snapfzz ${u} -H "Authorization: Bearer ${KEY}"`,
-    then: "Run /mcp in Claude Code and choose snapfzz to sign in.",
+    command: (u) => `claude mcp add --transport http fnchain ${u}`,
+    keyCommand: (u) => `claude mcp add --transport http fnchain ${u} -H "Authorization: Bearer ${KEY}"`,
+    then: "Run /mcp in Claude Code and choose fnchain to sign in.",
   },
   {
     id: "codex",
     name: "Codex",
     aliases: ["codex", "openai-codex"],
-    command: (u) => `codex mcp add snapfzz --url ${u} && codex mcp login snapfzz`,
-    keyCommand: (u) => `codex mcp add snapfzz --url ${u} --bearer-token-env-var SNAPFZZ_API_KEY`,
+    command: (u) => `codex mcp add fnchain --url ${u} && codex mcp login fnchain`,
+    keyCommand: (u) => `codex mcp add fnchain --url ${u} --bearer-token-env-var FNCHAIN_API_KEY`,
     then: "The login opens the sign-in in your browser.",
   },
   {
     id: "cursor",
     name: "Cursor",
     aliases: ["cursor", "grok-build", "grok"],
-    config: { file: "~/.cursor/mcp.json (or .cursor/mcp.json in the project)", json: (u) => ({ mcpServers: { snapfzz: { url: u } } }) },
-    then: "Open Settings, MCP, and choose Needs login next to snapfzz.",
+    config: { file: "~/.cursor/mcp.json (or .cursor/mcp.json in the project)", json: (u) => ({ mcpServers: { fnchain: { url: u } } }) },
+    then: "Open Settings, MCP, and choose Needs login next to fnchain.",
   },
   {
     id: "gemini",
     name: "Gemini CLI",
     aliases: ["gemini", "gemini-cli"],
-    command: (u) => `gemini mcp add --transport http snapfzz ${u}`,
-    keyCommand: (u) => `gemini mcp add --transport http snapfzz ${u} -H "Authorization: Bearer ${KEY}"`,
-    then: "Run /mcp auth snapfzz in Gemini CLI.",
+    command: (u) => `gemini mcp add --transport http fnchain ${u}`,
+    keyCommand: (u) => `gemini mcp add --transport http fnchain ${u} -H "Authorization: Bearer ${KEY}"`,
+    then: "Run /mcp auth fnchain in Gemini CLI.",
   },
   {
     id: "vscode",
     name: "VS Code (GitHub Copilot)",
     aliases: ["vscode", "vs-code", "code", "copilot"],
-    command: (u) => `code --add-mcp '${JSON.stringify({ name: "snapfzz", type: "http", url: u })}'`,
+    command: (u) => `code --add-mcp '${JSON.stringify({ name: "fnchain", type: "http", url: u })}'`,
     then: "Start the server from the MCP list in VS Code and sign in when asked.",
   },
   {
     id: "opencode",
     name: "opencode",
     aliases: ["opencode"],
-    command: (u) => `opencode mcp add snapfzz --url ${u}`,
+    command: (u) => `opencode mcp add fnchain --url ${u}`,
     then: "The sign-in opens on first use.",
   },
   {
     id: "droid",
     name: "Factory Droid",
     aliases: ["droid", "factory"],
-    command: (u) => `droid mcp add snapfzz ${u} --type http && droid mcp auth snapfzz`,
+    command: (u) => `droid mcp add fnchain ${u} --type http && droid mcp auth fnchain`,
     then: "The auth step opens the sign-in.",
   },
   {
     id: "amp",
     name: "Amp",
     aliases: ["amp"],
-    command: (u) => `amp mcp add snapfzz ${u}`,
+    command: (u) => `amp mcp add fnchain ${u}`,
     then: "The sign-in opens on first use.",
   },
   {
     id: "cline",
     name: "Cline",
     aliases: ["cline"],
-    command: (u) => `cline mcp add snapfzz ${u} --transport http`,
+    command: (u) => `cline mcp add fnchain ${u} --transport http`,
     then: "Choose Authorize in the MCP panel.",
   },
   {
     id: "claude",
     name: "Claude (web, desktop, mobile)",
     aliases: ["claude", "claude-desktop", "claude-ai"],
-    then: "Settings, Connectors, Add custom connector: name Snapfzz, URL above. Then choose Connect and sign in.",
+    then: "Settings, Connectors, Add custom connector: name Fnchain, URL above. Then choose Connect and sign in.",
   },
   {
     id: "chatgpt",
@@ -114,6 +114,6 @@ export function setup(c: Client, url: string, withKey: boolean) {
     ...(command ? { command } : {}),
     ...(c.config ? { config_file: c.config.file, config: c.config.json(url) } : {}),
     ...(header ? { header } : {}),
-    then: withKey && c.keyCommand ? "No sign-in needed: calls use the key in SNAPFZZ_API_KEY." : c.then,
+    then: withKey && c.keyCommand ? "No sign-in needed: calls use the key in FNCHAIN_API_KEY." : c.then,
   };
 }

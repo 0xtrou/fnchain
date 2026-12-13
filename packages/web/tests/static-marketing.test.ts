@@ -130,7 +130,7 @@ describe("what moved to the browser", () => {
     expect(hasSignedInHint(`${SIGNED_IN_HINT_COOKIE}=1`)).toBe(true);
     expect(hasSignedInHint(`a=b; ${SIGNED_IN_HINT_COOKIE}=1; c=d`)).toBe(true);
     expect(hasSignedInHint(`${SIGNED_IN_HINT_COOKIE}=0`)).toBe(false);
-    expect(hasSignedInHint("snapfzz_session=1")).toBe(false);
+    expect(hasSignedInHint("fnchain_session=1")).toBe(false);
   });
 
   test("sale variants carry every promotion and the prices without one", () => {

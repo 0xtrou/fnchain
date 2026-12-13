@@ -1,6 +1,6 @@
 # `usage.logs_export_not_included`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Logs export is not on the account.**
 
@@ -27,7 +27,7 @@ Pick the Logs export benefit in the app, or use the Logs page and `GET /v1/logs`
 {
   "error": {
     "code": "usage.logs_export_not_included",
-    "docs": "https://snapfzz.com/docs/errors/usage.logs_export_not_included",
+    "docs": "/docs/errors/usage.logs_export_not_included",
     "fix": "Pick the Logs export benefit in the app, or use the Logs page and `GET /v1/logs` to read single requests.",
     "message": "Logs export is not on the account",
     "request_id": "req_0190…",

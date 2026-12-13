@@ -26,18 +26,18 @@ import "./styles/consent.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Snapfzz", template: "%s · Snapfzz" },
+  title: { default: "Fnchain", template: "%s · Fnchain" },
   description: SITE_DESCRIPTION,
-  applicationName: "Snapfzz",
+  applicationName: "Fnchain",
   icons: {
     icon: [
-      { url: "/brand/snapfzz-api-32.png", sizes: "32x32", type: "image/png" },
-      { url: "/brand/snapfzz-api.svg", type: "image/svg+xml" },
+      { url: "/brand/fnchain-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/fnchain.svg", type: "image/svg+xml" },
     ],
-    apple: "/brand/snapfzz-api-180.png",
+    apple: "/brand/fnchain-180.png",
   },
-  openGraph: { type: "website", siteName: "Snapfzz", locale: "en_US", url: SITE_URL, title: "Snapfzz", description: SITE_DESCRIPTION },
-  twitter: { card: "summary_large_image", site: "@_solo_engineer", title: "Snapfzz", description: SITE_DESCRIPTION },
+  openGraph: { type: "website", siteName: "Fnchain", locale: "en_US", url: SITE_URL, title: "Fnchain", description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image", title: "Fnchain", description: SITE_DESCRIPTION },
 };
 
 export const viewport: Viewport = {
@@ -50,7 +50,7 @@ export const viewport: Viewport = {
 };
 
 // Runs before first paint: the saved choice wins, otherwise the system setting.
-const themeScript = `try{var t=localStorage.getItem("snapfzz-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem("fnchain-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

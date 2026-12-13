@@ -1,6 +1,6 @@
 # Public RPC directory
 
-Free, keyless, non-archival RPC endpoints for every network Snapfzz serves ([DEC-064](../../../governance/decisions/DEC-064-public-rpc-directory.md)). Workers read them when no `RPC_<NETWORK>` secret is set ([ADR-042](../../../governance/adrs/ADR-042-rpc-resolver-secret-first-public-failover.md)).
+Free, keyless, non-archival RPC endpoints for every network Fnchain serves ([DEC-064](../../../governance/decisions/DEC-064-public-rpc-directory.md)). Workers read them when no `RPC_<NETWORK>` secret is set ([ADR-042](../../../governance/adrs/ADR-042-rpc-resolver-secret-first-public-failover.md)).
 
 | File | What it holds | Written by |
 |---|---|---|

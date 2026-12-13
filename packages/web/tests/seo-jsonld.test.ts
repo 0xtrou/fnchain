@@ -11,7 +11,8 @@ import { homeFaq } from "../lib/home-faq";
 import { PLATFORM_URL, SITE_URL } from "../lib/site";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isHttps = (u: unknown): boolean => typeof u === "string" && u.startsWith("https://") && !!new URL(u).host;
+// Absolute on one of the deployment's own hosts (https on a real deployment; the local stack when unset, ADR-054).
+const isHttps = (u: unknown): boolean => typeof u === "string" && [SITE_URL, PLATFORM_URL].some((o) => u.startsWith(o)) && !!new URL(u).host;
 const nonEmpty = (v: unknown): boolean => typeof v === "string" && v.trim().length > 0;
 
 /** Every value that is named url, item, @id or target is an absolute https URL; no value is undefined. */
@@ -42,9 +43,9 @@ describe("Organization and WebSite (home page)", () => {
     const o = organization();
     checkCommon(o);
     expect(o["@type"]).toBe("Organization");
-    expect(o.name).toBe("Snapfzz");
+    expect(o.name).toBe("Fnchain");
     expect(o.url).toBe(SITE_URL);
-    expect((o.logo as Json).url).toMatch(/^https:\/\/snapfzz\.com\/brand\/.+\.png$/);
+    expect(String((o.logo as Json).url)).toMatch(new RegExp(`^${SITE_URL.replace(/[.]/g, "\\.")}/brand/.+\\.png$`));
   });
 
   test("website has a SearchAction whose target is the catalog search", () => {
@@ -105,7 +106,7 @@ describe("FAQPage", () => {
   }
 
   test("the pricing answers use the config's prices", () => {
-    const answer = pricingFaq(null).find((q) => q.question === "How much does Snapfzz cost?")!.answer;
+    const answer = pricingFaq(null).find((q) => q.question === "How much does Fnchain cost?")!.answer;
     for (const p of plans) expect(answer).toContain(`$${p.price_usd_month} a month`);
   });
 
@@ -125,7 +126,7 @@ describe("BreadcrumbList", () => {
   });
 
   test("the jackpot trail points at the site, then at the platform page", () => {
-    const b = breadcrumbs([{ name: "Snapfzz", path: SITE_URL }, { name: "Free jackpot", path: "/jackpot" }], PLATFORM_URL);
+    const b = breadcrumbs([{ name: "Fnchain", path: SITE_URL }, { name: "Free jackpot", path: "/jackpot" }], PLATFORM_URL);
     const items = b.itemListElement as { item: string }[];
     expect(items.map((i) => i.item)).toEqual([`${SITE_URL}/`, `${PLATFORM_URL}/jackpot`]);
   });
@@ -134,7 +135,7 @@ describe("BreadcrumbList", () => {
 describe("WebPage and CollectionPage", () => {
   test("a page names its host, its modified day and the website it belongs to", () => {
     const p = seoPage("/jackpot");
-    const w = webPage({ path: p.path, name: "Snapfzz free jackpot", description: p.description, modified: p.updated, origin: PLATFORM_URL });
+    const w = webPage({ path: p.path, name: "Fnchain free jackpot", description: p.description, modified: p.updated, origin: PLATFORM_URL });
     checkCommon(w);
     expect(w["@type"]).toBe("WebPage");
     expect(w.url).toBe(`${PLATFORM_URL}/jackpot`);
@@ -160,7 +161,7 @@ describe("TechArticle and APIReference (docs)", () => {
     expect(a["@type"]).toBe("TechArticle");
     expect(String(a.headline).length).toBeLessThanOrEqual(110);
     expect((a.author as Json)["@id"]).toBe(`${SITE_URL}/#organization`);
-    expect(((a.publisher as Json).logo as Json).url).toMatch(/^https:/);
+    expect(((a.publisher as Json).logo as Json).url).toMatch(new RegExp(`^${SITE_URL.replace(/[.]/g, "\\.")}/`));
     expect(String(a.dateModified) >= String(a.datePublished)).toBe(true);
   });
 

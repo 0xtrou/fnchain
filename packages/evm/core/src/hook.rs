@@ -4,10 +4,10 @@
 
 use crate::{abi, errors, util};
 use alloy_primitives::{Address, B256, U256, keccak256};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::Api;
 
 /// Bits of an address that carry hook permissions.
 pub const FLAG_MASK: u16 = (1 << 14) - 1;
@@ -20,7 +20,7 @@ pub const MAX_ITERATIONS: u64 = 200_000;
 pub const MAX_INIT_CODE_BYTES: usize = 49_152;
 
 /// Hook permission names and bits, as in `Hooks.sol` (packages/contracts/evm/uniswap-v4-hooks).
-pub const FLAGS: [(&str, u16); 14] = snapfzz_contracts::evm::UNISWAP_V4_HOOKS_PERMISSION_FLAGS;
+pub const FLAGS: [(&str, u16); 14] = fnchain_contracts::evm::UNISWAP_V4_HOOKS_PERMISSION_FLAGS;
 
 #[derive(Debug, Clone, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]

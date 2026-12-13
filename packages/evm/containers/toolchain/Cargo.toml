@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-evm-toolchain"
+name = "fnchain-evm-toolchain"
 description = "Container server for the EVM compilers (solc, Vyper): runs a pinned compiler on standard-JSON input. Used by evm.compile and evm.source.verify."
 edition.workspace = true
 version.workspace = true
@@ -8,11 +8,11 @@ publish.workspace = true
 rust-version.workspace = true
 
 [lib]
-name = "snapfzz_evm_toolchain"
+name = "fnchain_evm_toolchain"
 path = "src/lib.rs"
 
 [[bin]]
-name = "snapfzz-evm-toolchain"
+name = "fnchain-evm-toolchain"
 path = "src/main.rs"
 
 [dependencies]
@@ -20,5 +20,5 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 hex.workspace = true
-snapfzz-shared-core.workspace = true
+fnchain-shared-core.workspace = true
 tiny_http = "0.12"

@@ -1,4 +1,4 @@
-//! The package against the values that were hard-coded in snapfzz-evm-core
+//! The package against the values that were hard-coded in fnchain-evm-core
 //! before ADR-051, and against itself.
 
 use super::evm::*;

@@ -1,4 +1,4 @@
-// `snapfzz auth login`: OAuth 2.1 authorization code with PKCE as the built-in client snapfzz-cli
+// `fnchain auth login`: OAuth 2.1 authorization code with PKCE as the built-in client fnchain-cli
 // (ADR-036). Consent happens on the website, signed in, exactly as for any connected app. The answer
 // comes back to a one-time server on 127.0.0.1; on a machine without a browser, paste the address the
 // browser ended on instead.
@@ -44,7 +44,7 @@ export function codeFrom(address: string, state: string): string {
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 const PAGE = (title: string, text: string) =>
-  `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#171717"><div style="text-align:center"><div style="font-size:40px;color:#ff9900">&#9889;</div><h1 style="font-size:22px">${esc(title)}</h1><p style="color:#737373">${esc(text)}</p></div>`;
+  `<!doctype html><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>${esc(title)}</title><body style="font:16px system-ui;display:grid;place-items:center;height:90vh;color:#171717"><div style="text-align:center"><div style="font-size:40px;color:#2bc4a8">&#9889;</div><h1 style="font-size:22px">${esc(title)}</h1><p style="color:#737373">${esc(text)}</p></div>`;
 const HTML = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'" };
 
 export type Loopback = { redirectUri: string; code: Promise<string>; close(): void };
@@ -111,7 +111,7 @@ export function pasted(state: string, input: NodeJS.ReadableStream = process.std
 
 /** Open a URL in the default browser. Returns false when there is none to open. */
 export function openBrowser(url: string, platform: NodeJS.Platform = process.platform): boolean {
-  if (process.env.SNAPFZZ_NO_BROWSER || (platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY)) return false;
+  if (process.env.FNCHAIN_NO_BROWSER || (platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY)) return false;
   const [cmd, args] = platform === "darwin" ? ["open", [url]] : platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url]] : ["xdg-open", [url]];
   try {
     const child = spawn(cmd, args as string[], { stdio: "ignore", detached: true, windowsHide: true });

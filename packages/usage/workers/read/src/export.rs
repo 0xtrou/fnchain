@@ -4,11 +4,11 @@
 //! one by one, so memory holds one page of keys and one object (at most about
 //! 110 KB), far below the 128 MB limit however long the year was.
 
+use fnchain_shared_core::{ApiError, time};
+use fnchain_shared_edge::{self as edge, InternalCall};
+use fnchain_usage_core::{audit, errors, export};
 use futures::stream;
 use serde_json::Value;
-use snapfzz_shared_core::{ApiError, time};
-use snapfzz_shared_edge::{self as edge, InternalCall};
-use snapfzz_usage_core::{audit, errors, export};
 use std::collections::VecDeque;
 use worker::{Bucket, Env, Method, Response};
 

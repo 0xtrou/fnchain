@@ -5,10 +5,10 @@
 
 use crate::call::well_formed;
 use crate::{add_cors, keys};
+use fnchain_gateway_core::DOMAIN;
+use fnchain_shared_core::{ApiError, codes, internal};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_gateway_core::DOMAIN;
-use snapfzz_shared_core::{ApiError, codes, internal};
-use snapfzz_shared_edge as edge;
 use worker::{Env, Headers, Method, Request, RequestInit, Response};
 
 const BINDING: &str = "JOBS";

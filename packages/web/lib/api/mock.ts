@@ -1,4 +1,4 @@
-// SNAPFZZ_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
+// FNCHAIN_MOCK=1: the same Backend interface answered from in-memory fixtures. State lives per process.
 // Draw odds, plan prices and the promotion come from the config packages, like the real service.
 import { annual, benefits as benefitConfig, catalog, legendaryHardPity, plans, promotions, rarities, rewards, topup as topupConfig } from "../config";
 import { formatCredits, toMc } from "../credits";
@@ -96,7 +96,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_trading_bot",
         name: "trading-bot",
-        prefix: "snapfzz_live_8fK2",
+        prefix: "fnchain_live_8fK2",
         mode: "live",
         created_at: iso(-23 * DAY),
         last_used_at: iso(-2 * 60_000),
@@ -105,7 +105,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_claude_code",
         name: "claude-code",
-        prefix: "snapfzz_live_Zp4w",
+        prefix: "fnchain_live_Zp4w",
         mode: "live",
         created_at: iso(-12 * DAY),
         last_used_at: iso(-3 * 3_600_000),
@@ -114,7 +114,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_ci_tests",
         name: "ci-tests",
-        prefix: "snapfzz_test_q91X",
+        prefix: "fnchain_test_q91X",
         mode: "test",
         created_at: iso(-3 * DAY),
         last_used_at: iso(-2 * DAY),
@@ -123,7 +123,7 @@ export function createMock(opts: MockOptions = {}) {
       {
         id: "key_old_script",
         name: "old-script",
-        prefix: "snapfzz_live_Lm07",
+        prefix: "fnchain_live_Lm07",
         mode: "live",
         created_at: iso(-60 * DAY),
         last_used_at: iso(-30 * DAY),
@@ -223,7 +223,7 @@ export function createMock(opts: MockOptions = {}) {
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     let s = "";
     for (let i = 0; i < 32; i++) s += chars[Math.floor(rng() * chars.length)];
-    return `snapfzz_${mode}_${s}`;
+    return `fnchain_${mode}_${s}`;
   };
   const clone = <T>(v: T): T => structuredClone(v);
 
@@ -348,7 +348,7 @@ export function createMock(opts: MockOptions = {}) {
       }
       const token = `mock-${nextId("ml")}`;
       state.magic.set(token, { email, browser });
-      const base = process.env.SNAPFZZ_WEB_ORIGIN?.replace(/\/$/, "") ?? "";
+      const base = process.env.FNCHAIN_WEB_ORIGIN?.replace(/\/$/, "") ?? "";
       return { sent: true, dev_link: `${base}/auth/callback?token=${token}&next=${encodeURIComponent(next ?? "/app")}` };
     },
     async verify({ token, browser }) {
@@ -382,7 +382,7 @@ export function createMock(opts: MockOptions = {}) {
       return {
         challenge: nextId("chal"),
         rp_id: "localhost",
-        rp_name: "Snapfzz",
+        rp_name: "Fnchain",
         timeout_ms: 60_000,
         user_verification: "required",
         user: { id: Buffer.from(a.id).toString("base64url"), name: a.email, display_name: a.name ?? a.email },
@@ -469,7 +469,7 @@ export function createMock(opts: MockOptions = {}) {
       authed(token);
       const c = code.replace(/[\s-]/g, "").toUpperCase();
       if (c !== "BCDFGHJK") throw new ApiError(400, { type: "invalid_input", code: "identity.device_code_invalid", message: "That code is not valid.", field: "code" });
-      return { user_code: "BCDF-GHJK", client_id: "snapfzz-cli", client_name: "Snapfzz CLI", verified: true, scopes: clone(OAUTH_SCOPES), requested_at: Date.now() };
+      return { user_code: "BCDF-GHJK", client_id: "fnchain-cli", client_name: "Fnchain CLI", verified: true, scopes: clone(OAUTH_SCOPES), requested_at: Date.now() };
     },
     async deviceDecide(token, input) {
       const info = await this.deviceInfo(token, input.code);
@@ -705,21 +705,21 @@ export function createMock(opts: MockOptions = {}) {
 
 export type Mock = ReturnType<typeof createMock>;
 
-const g = globalThis as unknown as { __snapfzzMock?: Mock; __snapfzzMockShape?: string };
+const g = globalThis as unknown as { __fnchainMock?: Mock; __fnchainMockShape?: string };
 /** The method names of this version of the mock. Hot reload keeps the old instance, which then lacks new methods. */
 const SHAPE = Object.keys(createMock().backend).join(",");
 /** Process-wide mock, kept across hot reloads in dev and rebuilt when the mock gained or lost a method. */
 export function getMock(): Mock {
-  if (!g.__snapfzzMock || g.__snapfzzMockShape !== SHAPE) {
-    g.__snapfzzMock = createMock({ now: envNow });
-    g.__snapfzzMockShape = SHAPE;
+  if (!g.__fnchainMock || g.__fnchainMockShape !== SHAPE) {
+    g.__fnchainMock = createMock({ now: envNow });
+    g.__fnchainMockShape = SHAPE;
   }
-  return g.__snapfzzMock;
+  return g.__fnchainMock;
 }
 
-/** Mock only: SNAPFZZ_MOCK_DELAY_MS makes every call wait, so loading skeletons can be seen and captured. Never set in production. */
+/** Mock only: FNCHAIN_MOCK_DELAY_MS makes every call wait, so loading skeletons can be seen and captured. Never set in production. */
 export function withMockDelay(api: Backend): Backend {
-  const ms = Number(process.env.SNAPFZZ_MOCK_DELAY_MS);
+  const ms = Number(process.env.FNCHAIN_MOCK_DELAY_MS);
   if (!Number.isFinite(ms) || ms <= 0) return api;
   return new Proxy(api, {
     get(target, key) {

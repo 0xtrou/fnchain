@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { PLATFORM_URL, SITE_URL, TWITTER_SITE } from "../site";
+import { PLATFORM_URL, SITE_URL } from "../site";
 import { ogImageMeta } from "./og-images";
 
-export const SITE_NAME = "Snapfzz";
+export const SITE_NAME = "Fnchain";
 export const SITE_DESCRIPTION =
-  "Snapfzz offers functional blockchain APIs for developers and AI agents: decode, build, quote and verify on-chain data over HTTP, MCP and a CLI. No private keys.";
-/** Page titles get " · Snapfzz" from the root template, so the whole title stays within 60 characters. */
-export const TITLE_SUFFIX = " · Snapfzz";
+  "Fnchain is an open-source, self-hostable toolkit of functional blockchain APIs: decode, build, quote and verify over HTTP, MCP and a CLI. MIT licensed.";
+/** Page titles get " · Fnchain" from the root template, so the whole title stays within 60 characters. */
+export const TITLE_SUFFIX = " · Fnchain";
 export const MAX_TITLE = 60;
 export const MAX_DESCRIPTION = 160;
 export const MIN_DESCRIPTION = 140;
@@ -79,6 +79,6 @@ export function pageMetadata(m: PageMeta): Metadata {
         ? { publishedTime: m.publishedTime, modifiedTime: m.modifiedTime ?? m.publishedTime, section: m.section, tags: m.tags, authors: [SITE_NAME] }
         : {}),
     },
-    twitter: { card: "summary_large_image", site: TWITTER_SITE, title: fullTitle, description: m.description, images: [{ url: img.url, alt: img.alt }] },
+    twitter: { card: "summary_large_image", title: fullTitle, description: m.description, images: [{ url: img.url, alt: img.alt }] },
   };
 }

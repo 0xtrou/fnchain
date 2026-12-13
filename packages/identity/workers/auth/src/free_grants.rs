@@ -1,15 +1,15 @@
 //! Free grants once per mailbox, none for disposable addresses (DEC-072). The rules are in
-//! `snapfzz_identity_core::free_grants`; this reads and writes `account.email_canonical`.
+//! `fnchain_identity_core::free_grants`; this reads and writes `account.email_canonical`.
 //!
 //! The verdict is worked out when it is needed (test key creation, `/internal/principal` for the
 //! jackpot), so a refreshed list or a new account of the same mailbox counts at once.
 
 use crate::AccountRow;
+use fnchain_identity_core::errors::{DISPOSABLE_EMAIL, SAME_MAILBOX};
+use fnchain_identity_core::free_grants::{Block, canonical_email, verdict};
+use fnchain_shared_core::ApiError;
+use fnchain_shared_edge as edge;
 use serde::Deserialize;
-use snapfzz_identity_core::errors::{DISPOSABLE_EMAIL, SAME_MAILBOX};
-use snapfzz_identity_core::free_grants::{Block, canonical_email, verdict};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_edge as edge;
 use worker::D1Database;
 
 /// Store the canonical address of an account that has none yet: a new account, or one created

@@ -26,7 +26,7 @@ export const passkeys = command<App>("account.passkeys.list", "1.0.0")
 
 export const removePasskey = command<App>("account.passkeys.remove", "1.0.0")
   .summary("Remove a passkey. Needs approval.")
-  .arg("id", "Passkey id from snapfzz account passkeys list.")
+  .arg("id", "Passkey id from fnchain account passkeys list.")
   .needsApproval()
   .handle(async (p, app) => {
     const id = p.args.id as string;
@@ -50,12 +50,12 @@ export const feedbackList = command<App>("feedback.list", "1.0.0")
 const thread = (app: App, t: Thread) =>
   [
     kv([["Ticket", t.ticket.id], ["API", t.ticket.api_id], ["Kind", t.ticket.kind], ["Status", t.ticket.status]], app.c),
-    ...t.messages.map((m) => `\n${app.c.bold(m.author === "team" ? "Snapfzz team" : m.author === "agent" ? "Your agent" : "You")} ${app.c.muted(time(m.created_at))}\n${m.body}${m.expected ? `\n${app.c.muted("Expected: ")}${m.expected}` : ""}`),
+    ...t.messages.map((m) => `\n${app.c.bold(m.author === "team" ? "Fnchain team" : m.author === "agent" ? "Your agent" : "You")} ${app.c.muted(time(m.created_at))}\n${m.body}${m.expected ? `\n${app.c.muted("Expected: ")}${m.expected}` : ""}`),
   ].join("\n");
 
 export const feedbackShow = command<App>("feedback.show", "1.0.0")
   .summary("Read a ticket and its replies.")
-  .arg("id", "Ticket id from snapfzz feedback list.")
+  .arg("id", "Ticket id from fnchain feedback list.")
   .handle(async (p, app) => {
     const id = enc(p.args.id as string);
     const t = await app.api.get<Thread>("api", `/v1/feedback/tickets/${id}`);

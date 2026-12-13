@@ -1,6 +1,6 @@
 [package]
-name = "snapfzz-shared-core"
-description = "Core types for every Snapfzz Worker: errors and their registry, catalog, pricing, raw events, ids, internal auth, version."
+name = "fnchain-shared-core"
+description = "Core types for every Fnchain Worker: errors and their registry, catalog, pricing, raw events, ids, internal auth, version."
 edition.workspace = true
 version.workspace = true
 license.workspace = true

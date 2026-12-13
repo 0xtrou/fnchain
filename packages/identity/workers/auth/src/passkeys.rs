@@ -1,22 +1,22 @@
 //! Passkeys (WebAuthn): sign-in with a discoverable credential, and adding,
 //! listing and removing passkeys for a signed-in account. The checks live in
-//! `snapfzz_identity_core::passkey`; this file stores challenges and credentials.
+//! `fnchain_identity_core::passkey`; this file stores challenges and credentials.
 
 use crate::principal::{authorize_change, principal};
 use crate::{AccountRow, db, session_account, signin};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_identity_core::approvals::change;
-use snapfzz_identity_core::errors::{
+use fnchain_identity_core::approvals::change;
+use fnchain_identity_core::errors::{
     MAX_PASSKEYS, PASSKEY_ALREADY_REGISTERED, PASSKEY_INVALID, PASSKEY_NOT_FOUND,
     PASSKEY_REGISTRATION_INVALID, TOO_MANY_PASSKEYS,
 };
-use snapfzz_identity_core::passkey::{
+use fnchain_identity_core::passkey::{
     self, CHALLENGE_TTL_MS, Reason, Rp, TIMEOUT_MS, b64, parse_client_data, rp_id_from_origin,
     unb64,
 };
-use snapfzz_shared_core::{ApiError, ids, time};
-use snapfzz_shared_edge::{self as edge, d1::P};
+use fnchain_shared_core::{ApiError, ids, time};
+use fnchain_shared_edge::{self as edge, d1::P};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{D1Database, Env, Request};
 
 const MAX_CLIENT_DATA: usize = 4096;
@@ -119,7 +119,7 @@ pub async fn auth_options(req: &mut Request, env: &Env) -> Result<Value, ApiErro
         .await
     {
         return Err(
-            ApiError::of(&snapfzz_shared_core::codes::RATE_LIMITED).with("retry_after_s", retry)
+            ApiError::of(&fnchain_shared_core::codes::RATE_LIMITED).with("retry_after_s", retry)
         );
     }
     let _: Value = edge::read_small_json(req).await?;
@@ -254,7 +254,7 @@ pub async fn register_options(req: &mut Request, env: &Env) -> Result<Value, Api
     )
     .await?;
     Ok(json!({
-        "challenge": challenge, "rp_id": rp_id, "rp_name": "Snapfzz",
+        "challenge": challenge, "rp_id": rp_id, "rp_name": "Fnchain",
         "timeout_ms": TIMEOUT_MS, "user_verification": "required",
         "user": {
             "id": b64(a.id.as_bytes()),

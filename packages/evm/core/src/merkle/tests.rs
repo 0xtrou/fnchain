@@ -1,5 +1,5 @@
 use super::*;
-use snapfzz_shared_engine::MemIo;
+use fnchain_shared_engine::MemIo;
 use std::collections::BTreeMap;
 
 fn addr(n: u64) -> Address {

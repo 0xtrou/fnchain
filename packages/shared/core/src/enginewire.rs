@@ -5,7 +5,7 @@
 //!
 //! - **Request body** (`POST /internal/jobs/run`): `u32` big-endian length of the head, the head
 //!   (`RunHead`, JSON), then the bytes of each upload named in the head, in order. The
-//!   `X-Snapfzz-Internal` signature covers the head (its bytes are the signed body), so a replay
+//!   `X-Fnchain-Internal` signature covers the head (its bytes are the signed body), so a replay
 //!   cannot change the job, the API or the sizes of the uploads.
 //! - **Response body**: frames, `u8` type, `u32` big-endian length, payload. The host sends the
 //!   result file as it is written (`Create`, many `Data`, `Finish`) and ends with `Summary` or
@@ -21,7 +21,7 @@ pub const JOB_RUN_PATH: &str = "/internal/jobs/run";
 pub const JOB_VALIDATE_PATH: &str = "/internal/jobs/validate";
 pub const CALL_PATH: &str = "/internal/call";
 /// Content type of a job-run response.
-pub const STREAM_TYPE: &str = "application/vnd.snapfzz.job-stream";
+pub const STREAM_TYPE: &str = "application/vnd.fnchain.job-stream";
 /// Largest head the host reads.
 pub const MAX_HEAD: usize = 1024 * 1024;
 /// Largest frame payload either side accepts.

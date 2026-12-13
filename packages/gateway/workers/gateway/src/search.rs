@@ -3,9 +3,9 @@
 //! `list_resources`. Free, no key, no raw event; the guard's search burst
 //! rule bounds one address (ADR-033).
 
+use fnchain_agents_core::search::{Index, MAX_LIMIT, Query, vocab};
+use fnchain_shared_core::ApiError;
 use serde_json::Value;
-use snapfzz_agents_core::search::{Index, MAX_LIMIT, Query, vocab};
-use snapfzz_shared_core::ApiError;
 use worker::Request;
 
 fn number(v: &str, name: &str) -> Result<usize, ApiError> {

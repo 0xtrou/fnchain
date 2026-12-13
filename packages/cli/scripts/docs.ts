@@ -17,7 +17,7 @@ const flag = (f: FlagSpec) => {
 
 function section(c: Command<never>): string {
   const own = c.flags.filter((f) => !["approval", "no-wait"].includes(f.name));
-  const lines = [`### \`snapfzz ${c.path.join(" ")}\``, "", `${c.summary}${c.sensitivity === "approval" && !/needs (an )?approval/i.test(c.summary) ? " Needs an approval on the website." : ""}`, "", `Usage: \`snapfzz ${signature(c)}\``, ""];
+  const lines = [`### \`fnchain ${c.path.join(" ")}\``, "", `${c.summary}${c.sensitivity === "approval" && !/needs (an )?approval/i.test(c.summary) ? " Needs an approval on the website." : ""}`, "", `Usage: \`fnchain ${signature(c)}\``, ""];
   if (c.args.length) lines.push("| Argument | |", "|---|---|", ...c.args.map((a) => `| \`<${a.name}>\`${a.required ? "" : " (optional)"}${a.variadic ? " (one or more)" : ""} | ${cell(a.describe)} |`), "");
   if (own.length) lines.push("| Flag | |", "|---|---|", ...own.map(flag), "");
   if (c.sensitivity === "approval") lines.push("With `--no-wait` it prints the approval link and exits 6; run it again with `--approval <id>` once approved.", "");
@@ -30,17 +30,17 @@ export function render(): string {
   const cmds = registry().commands as unknown as Command<never>[];
   const groups = [...new Set(cmds.map((c) => c.path[0]!))];
   return [
-    `# snapfzz CLI reference (${VERSION})`,
+    `# fnchain CLI reference (${VERSION})`,
     "",
     "<!-- Generated from the command registry by packages/cli/scripts/docs.ts. Do not edit: run `bun run docs:build`. -->",
     "",
-    "Install with `npm install -g @snapfzz/cli`, then run `snapfzz auth login`.",
+    "Install with `npm install -g @fnchain/cli`, then run `fnchain auth login`.",
     "",
     "## Commands",
     "",
     "| Command | What it does |",
     "|---|---|",
-    ...cmds.map((c) => `| [\`${c.path.join(" ")}\`](#snapfzz-${c.path.join("-")}) | ${cell(c.summary)} |`),
+    ...cmds.map((c) => `| [\`${c.path.join(" ")}\`](#fnchain-${c.path.join("-")}) | ${cell(c.summary)} |`),
     "",
     "## Flags for every command",
     "",
@@ -64,12 +64,12 @@ export function render(): string {
     "",
     "| Variable | |",
     "|---|---|",
-    "| `SNAPFZZ_TOKEN` | A CLI access token to use instead of the credential store (CI). Never refreshed or saved. |",
-    "| `SNAPFZZ_API_KEY` | An API key for `snapfzz call` and `snapfzz jobs`; no sign-in or credential store needed (CI, containers). Otherwise they use your sign-in. |",
-    "| `SNAPFZZ_ENV=local` | Use the local development stack. |",
-    "| `SNAPFZZ_*_ORIGIN`, `SNAPFZZ_MCP_URL` | Point one service elsewhere (https only; a warning is printed for hosts outside snapfzz.com). |",
-    "| `SNAPFZZ_NO_BROWSER` | Never open a browser; print links instead. |",
-    "| `SNAPFZZ_NO_CACHE` | Do not cache the public API list on disk. |",
+    "| `FNCHAIN_TOKEN` | A CLI access token to use instead of the credential store (CI). Never refreshed or saved. |",
+    "| `FNCHAIN_API_KEY` | An API key for `fnchain call` and `fnchain jobs`; no sign-in or credential store needed (CI, containers). Otherwise they use your sign-in. |",
+    "| `FNCHAIN_ENV=local` | Use the local development stack (also the default when no origin is set). |",
+    "| `FNCHAIN_*_ORIGIN`, `FNCHAIN_MCP_URL` | Point the CLI at your deployment (https only; unset, the local stack). A warning is printed for hosts outside the site's domain. |",
+    "| `FNCHAIN_NO_BROWSER` | Never open a browser; print links instead. |",
+    "| `FNCHAIN_NO_CACHE` | Do not cache the public API list on disk. |",
     "| `NO_COLOR`, `FORCE_COLOR` | Turn colour off or on. |",
     "",
     ...groups.flatMap((g) => [`## ${g}`, "", ...cmds.filter((c) => c.path[0] === g).map(section)]),

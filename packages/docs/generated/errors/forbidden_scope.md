@@ -1,6 +1,6 @@
 # `forbidden_scope`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Connection lacks this scope.**
 
@@ -27,7 +27,7 @@ Disconnect the app and connect it again, approving the scope.
 {
   "error": {
     "code": "forbidden_scope",
-    "docs": "https://snapfzz.com/docs/errors/forbidden_scope",
+    "docs": "/docs/errors/forbidden_scope",
     "fix": "Disconnect the app and connect it again, approving the scope.",
     "message": "Connection lacks this scope",
     "request_id": "req_0190…",

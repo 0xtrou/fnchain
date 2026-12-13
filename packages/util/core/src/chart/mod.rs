@@ -8,11 +8,11 @@ mod indicators;
 use crate::errors::{INVALID_CANDLES, INVALID_DECIMAL, INVALID_OPTION};
 use crate::num::Num;
 use crate::opts;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_engine::{Api, Ctx};
+use fnchain_shared_render::{Format, ImageOut};
 use schemars::JsonSchema;
 use serde::Deserialize;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_engine::{Api, Ctx};
-use snapfzz_shared_render::{Format, ImageOut};
 
 pub const MAX_CANDLES: usize = 1000;
 

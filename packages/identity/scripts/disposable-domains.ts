@@ -1,12 +1,12 @@
 // Refresh the vendored list of disposable email domains (DEC-072). Identity reads it at build
-// time (`snapfzz_identity_core::free_grants`): an account at one of these domains can sign in and
+// time (`fnchain_identity_core::free_grants`): an account at one of these domains can sign in and
 // buy, but gets no free test credits and cannot spin the free jackpot.
 //
 //   bun run identity:disposable           download the list and rewrite the JSON
 //   bun run identity:disposable --check   check the JSON offline (sorted, unique, count)
 //
 // Source: the disposable-email-domains project (CC0-1.0), one domain per line. Then rebuild and
-// deploy snapfzz-identity-auth.
+// deploy fnchain-identity-auth.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

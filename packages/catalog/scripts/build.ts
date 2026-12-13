@@ -76,8 +76,8 @@ for (const a of apis) {
   if (a.runtime === 'local' && (a.credit_tier !== 'local' || a.credits_per_call !== null || (a.versions ?? []).length > 0)) {
     errors.push(`${a.id}: a local tool uses the local tier, has no credits and no hosted versions`);
   }
-  if (a.runtime === 'local' && (!a.local?.command.startsWith('snapfzz ') || !a.local.input || !a.local.output || !a.local.example)) {
-    errors.push(`${a.id}: local needs command (snapfzz …), input, output and example`);
+  if (a.runtime === 'local' && (!a.local?.command.startsWith('fnchain ') || !a.local.input || !a.local.output || !a.local.example)) {
+    errors.push(`${a.id}: local needs command (fnchain …), input, output and example`);
   }
   if (!CHAINS.has(a.chain)) errors.push(`${a.id}: unknown chain ${a.chain}`);
   if (!a.endpoint.startsWith('POST /v1/')) errors.push(`${a.id}: endpoint must start with "POST /v1/"`);

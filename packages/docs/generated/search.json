@@ -3,7 +3,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.aa.userop",
+      "docs": "/docs/api/evm.aa.userop",
       "endpoint": "POST /v1/evm/aa/userop",
       "fields": {
         "description": "Builds an unsigned ERC-4337 UserOperation for EntryPoint v0.6 or v0.7, packs it the way the EntryPoint does and computes the userOpHash for the EntryPoint and chain id. With `fill` it reads the nonce from the EntryPoint, fees from the node and gas limits from your bundler. Never signs: sign `user_op_hash` with the account's owner key, put the result in `signature` and send it to a bundler. Pure without `fill`. intent + account → packed userOp, hash, gas POST /v1/evm/aa/userop",
@@ -24,7 +24,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.tx.batch",
+      "docs": "/docs/api/evm.tx.batch",
       "endpoint": "POST /v1/evm/tx/batch",
       "fields": {
         "description": "Packs up to 256 calls into Multicall3 aggregate3 (aggregate3Value when a call sends ether) or into Safe multiSend calldata. Returns unsigned calldata and the total value; the caller signs and sends it. call list → combined calldata POST /v1/evm/tx/batch",
@@ -45,7 +45,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.fee.l2",
+      "docs": "/docs/api/evm.fee.l2",
       "endpoint": "POST /v1/evm/fee/l2",
       "fields": {
         "description": "Prices a transaction on Optimism, Base, Blast, Scroll or Arbitrum: the L1 data fee read from the chain's own oracle (GasPriceOracle, L1GasPriceOracle or NodeInterface), plus the L2 execution fee at the node's gas price. All amounts are integer wei strings with the breakdown. Send `unsigned_tx` on OP stack and Scroll for an exact L1 fee. Needs a node for the network. calldata → L1 data fee + L2 execution fee on Arbitrum, OP, Base, Scroll POST /v1/evm/fee/l2",
@@ -66,7 +66,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.tx.decode",
+      "docs": "/docs/api/evm.tx.decode",
       "endpoint": "POST /v1/evm/tx/decode",
       "fields": {
         "description": "Turns a signed raw transaction (legacy, EIP-2930, EIP-1559, EIP-4844, EIP-7702) into JSON: hash, recovered sender, fees, access list and the decoded call. Send a JSON ABI to decode calls to any contract; without one, ERC-20 transfer, approve and transferFrom are recognized. Bare calldata is decoded the same way. raw tx → JSON: function, arguments, amounts scaled by decimals POST /v1/evm/tx/decode",
@@ -87,7 +87,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.calldata.encode",
+      "docs": "/docs/api/evm.calldata.encode",
       "endpoint": "POST /v1/evm/calldata/encode",
       "fields": {
         "description": "Builds calldata from a function signature or JSON ABI and JSON arguments. Integers are decimal strings, addresses and bytes are 0x hex, tuples and arrays are JSON arrays. Returns the selector and the canonical signature too. ABI + arguments → encoded calldata POST /v1/evm/calldata/encode",
@@ -108,7 +108,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.codec.rlp-ssz",
+      "docs": "/docs/api/evm.codec.rlp-ssz",
       "endpoint": "POST /v1/evm/codec/rlp, /v1/evm/codec/ssz",
       "fields": {
         "description": "Encodes nested JSON lists and byte strings to RLP and decodes canonical RLP back to JSON. Send `format: \"rlp\"`. Decoding rejects truncated data, non-canonical forms and bytes after the item. SSZ is not live yet. data ↔ RLP, SSZ POST /v1/evm/codec/rlp, /v1/evm/codec/ssz",
@@ -129,7 +129,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.sig.verify",
+      "docs": "/docs/api/evm.sig.verify",
       "endpoint": "POST /v1/evm/sig/verify",
       "fields": {
         "description": "Recovers the signer of an EIP-191 message, EIP-712 typed data or raw digest, and checks it against an expected address. Contract wallets are checked with EIP-1271 when you send `network`. Also returns the signed digest, so you can run isValidSignature yourself. EIP-191 / 712 / 1271 → signer, valid POST /v1/evm/sig/verify",
@@ -150,7 +150,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.bls.aggregate",
+      "docs": "/docs/api/evm.bls.aggregate",
       "endpoint": "POST /v1/evm/bls/aggregate",
       "fields": {
         "description": "Adds up BLS12-381 signatures (and, when you send them, public keys) the way Ethereum consensus does: keys are 48-byte G1 points, signatures 96-byte G2 points, the ciphersuite is BLS_SIG_BLS12381G2_XMD:SHA-256_SSWU_RO_POP_. With public keys and one message it runs FastAggregateVerify; with one message per key it runs AggregateVerify. Points are checked to be on the curve and in the right subgroup; a public key at infinity is refused. Proof of possession of each key is the caller's to check. Public data only: nothing here signs. signature list → aggregate signature + verify POST /v1/evm/bls/aggregate",
@@ -171,7 +171,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.proof.verify",
+      "docs": "/docs/api/evm.proof.verify",
       "endpoint": "POST /v1/evm/proof/verify",
       "fields": {
         "description": "Verifies `eth_getProof` account and storage proofs, or any key of any Ethereum trie, against a root you give or the state root of a block read from a node. Reports the proven nonce, balance, storage hash, code hash and slot values, and whether they match what you expected. Inclusion and exclusion proofs are both checked. Supported proof types: account, storage, trie. Zero-knowledge proofs are not verified. proof → valid or not POST /v1/evm/proof/verify",
@@ -192,7 +192,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.amm.quote",
+      "docs": "/docs/api/evm.amm.quote",
       "endpoint": "POST /v1/evm/amm/quote",
       "fields": {
         "description": "Exact-integer swap math for x * y = k pools (Uniswap v2 and forks) with the router's rounding. Give the reserves and either the input or the output amount; get the other side, the fee, the price impact and the reserves after the trade. Other pool models arrive as new `model` values. pool state + order → amount out, price impact (v2/v3/v4, Curve, Balancer) POST /v1/evm/amm/quote",
@@ -213,7 +213,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.route.split",
+      "docs": "/docs/api/evm.route.split",
       "endpoint": "POST /v1/evm/route/split",
       "fields": {
         "description": "Finds how to split an exact input amount over up to 32 constant-product pools of the same pair so the total output is highest. Outputs use the integer rounding of the pool contracts, so each part can be sent as is. The result is never below the best single pool, which is returned for comparison. The search is deterministic and bounded. pool list + amount → best split POST /v1/evm/route/split",
@@ -234,7 +234,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.liquidation.price",
+      "docs": "/docs/api/evm.liquidation.price",
       "endpoint": "POST /v1/evm/liquidation/price",
       "fields": {
         "description": "Threshold model of Aave, Compound and forks: a position is liquidatable when collateral value times the liquidation threshold falls below the debt. Returns the collateral price (in debt tokens) at which that happens, and with a current price the health factor and the drop that remains. position parameters + protocol formula → liquidation price POST /v1/evm/liquidation/price",
@@ -255,7 +255,7 @@
     {
       "chain": "evm",
       "credits": "0.05",
-      "docs": "https://snapfzz.com/docs/api/evm.lp.optimize",
+      "docs": "/docs/api/evm.lp.optimize",
       "endpoint": "POST /v1/evm/lp/optimize",
       "fields": {
         "description": "Simulates price paths from a volatility (or a price history), scores a set of ranges around the entry price on the same paths, and returns the range with the highest expected fees plus impermanent loss, with a CSV of every candidate. The simulation is seeded, so the same input and seed always give the same answer. Fees and the position follow the model described in `evm.lp.backtest`. Runs as a job: the call answers 202 with a job id. price series / volatility → best range, fees, IL (Monte Carlo) POST /v1/evm/lp/optimize",
@@ -276,7 +276,7 @@
     {
       "chain": "evm",
       "credits": "0.05",
-      "docs": "https://snapfzz.com/docs/api/evm.lp.backtest",
+      "docs": "/docs/api/evm.lp.backtest",
       "endpoint": "POST /v1/evm/lp/backtest",
       "fields": {
         "description": "Replays a Uniswap v3 style position over your price and volume series: fees earned while the price is in range, impermanent loss against holding, time in range and net return, plus a per-period CSV timeline. Fees use `volume * fee * share`, where the share is the position's liquidity over its liquidity plus the rest of the pool (`pool_depth`, taken as full range). A period is in range when its closing price is. Runs as a job: the call answers 202 with a job id. price series + range + fee → return, IL, time in range POST /v1/evm/lp/backtest",
@@ -297,10 +297,10 @@
     {
       "chain": "multi",
       "credits": "0.02",
-      "docs": "https://snapfzz.com/docs/api/multi.invoice.render",
+      "docs": "/docs/api/multi.invoice.render",
       "endpoint": "POST /v1/invoice/render",
       "fields": {
-        "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Snapfzz from the details you sent. invoice details → PDF + link + multi-chain QR POST /v1/invoice/render",
+        "description": "Lays out an A4 invoice from lines, discount and tax, checks the total to the last digit, and returns it as a PDF built in the Worker. Each payment method becomes a wallet URI (EIP-681, Solana Pay, BIP-21 or TON) and a QR code on the page. The response also lists the URIs, so a payment page can use them. The same input gives the same PDF bytes. The page carries a short line saying it was prepared with Fnchain from the details you sent. invoice details → PDF + link + multi-chain QR POST /v1/invoice/render",
         "errors": "util.invalid_document util.invalid_decimal util.render_failed",
         "examples": "usd-invoice-three-payment-methods buyer address email finance@contoso.example name Contoso DAO Foundation currency USD discount 309.97 due_date issue_date items description Smart contract audit quantity 1 unit_price 4500.00 description Integration support (hours) quantity 12.5 unit_price 180.00 description API credits quantity 3 unit_price 19.99 notes number INV-2026-0042 payment address amount 7052500000 asset USDC chain evm:1 decimals token address amount 7052500000 asset USDC chain solana decimals token address amount 11800 asset BTC chain bitcoin decimals seller address 12 Harbour Road\nDublin 2, Ireland email billing@northwind.example name Northwind Labs Ltd tax_id IE 1234567T tax_label VAT tax_percent 8.5 total 7052.50 no-payment-no-tax-small buyer name Contoso DAO Foundation currency USD issue_date items description API credits quantity 2 unit_price 19.99 number INV-1 seller name Northwind Labs Ltd white-label brand_name Acme Desk buyer address email finance@contoso.example name Contoso DAO Foundation currency USD discount 309.97 due_date issue_date items description Smart contract audit quantity 1 unit_price 4500.00 description Integration support (hours) quantity 12.5 unit_price 180.00 description API credits quantity 3 unit_price 19.99 notes number INV-2026-0042 seller address 12 Harbour Road\nDublin 2, Ireland email billing@northwind.example name Northwind Labs Ltd tax_id IE 1234567T tax_label VAT tax_percent 8.5 total 7052.50",
         "id": "multi.invoice.render",
@@ -318,7 +318,7 @@
     {
       "chain": "multi",
       "credits": "0.02",
-      "docs": "https://snapfzz.com/docs/api/multi.statement.render",
+      "docs": "/docs/api/multi.statement.render",
       "endpoint": "POST /v1/statement/render",
       "fields": {
         "description": "Lays out an A4 statement: account holder, closing value, holdings and up to 500 activity lines over as many pages as needed, with the header repeated on each page. You send quantities, prices and entries; the API reads no chain and no prices. Runs as a job: the call answers 202 with a job id, and the PDF is downloaded when the job has succeeded. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use. assets + transactions → monthly statement POST /v1/statement/render",
@@ -339,7 +339,7 @@
     {
       "chain": "multi",
       "credits": "0.02",
-      "docs": "https://snapfzz.com/docs/api/multi.receipt.render",
+      "docs": "/docs/api/multi.receipt.render",
       "endpoint": "POST /v1/receipt/render",
       "fields": {
         "description": "Lays out a receipt for one confirmed transfer, returns it as a PDF built in the Worker, and returns a balanced journal entry: debits equal credits to the last digit. You send what happened on chain and, for a fiat entry, the rate; the API reads no chain and no prices. The same input gives the same PDF bytes. For analytics, research and educational use only; not for legal, tax or accounting use. hash + data → receipt, journal entry POST /v1/receipt/render",
@@ -360,10 +360,10 @@
     {
       "chain": "multi",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/multi.card.pnl",
+      "docs": "/docs/api/multi.card.pnl",
       "endpoint": "POST /v1/render/pnl-card",
       "fields": {
-        "description": "Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Snapfzz branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use. trade data + template → PNG to share POST /v1/render/pnl-card",
+        "description": "Draws a 1200 by 630 card with the return, realized PnL, entry and exit prices, size and an optional price path, dark or light, as PNG or SVG. The return is computed from the prices and leverage unless you send `roi_percent`. Accounts with the white-label perk get no Fnchain branding; the notice stays. The card is for analytics, research and educational use only, not for legal, tax or accounting use. trade data + template → PNG to share POST /v1/render/pnl-card",
         "errors": "util.invalid_decimal util.invalid_option util.render_failed",
         "examples": "long-5x-real-path closed_at entry_price 1665.50000000 exit_price 1709.24000000 handle @desk leverage market Perp opened_at path 1661.83000000 1654.94000000 1659.72000000 pnl 262.44 quote USDT side long size 10000 symbol ETH/USDT short-10x-same-path closed_at entry_price 1665.50000000 exit_price 1709.24000000 leverage market Perp opened_at path 1661.83000000 1654.94000000 1659.72000000 pnl -131.22 quote USDT scale side short size 5000 symbol ETH/USDT theme light svg-win-no-path closed_at entry_price 142.30 exit_price 325.02 format svg leverage pnl 12840.55 quote USDC side long size 10000.00 symbol SOL/USDC svg-roi-override entry_price 59612.77 exit_price 61500 format svg pnl -1920.00 roi_percent -3.20 symbol BTC/USDT white-label-svg brand_name Acme Desk closed_at entry_price 142.30 exit_price 325.02 format svg leverage pnl 12840.55 quote USDC side long symbol SOL/USDC",
         "id": "multi.card.pnl",
@@ -381,7 +381,7 @@
     {
       "chain": "multi",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/multi.chart.render",
+      "docs": "/docs/api/multi.chart.render",
       "endpoint": "POST /v1/render/chart",
       "fields": {
         "description": "Draws candles, volume and optional moving averages or Bollinger bands in the Binance look, dark or light, as PNG or SVG. Send Binance kline rows, CoinGecko OHLC rows or objects; the API reads no market data itself. The image carries a notice: for analytics, research and educational use only; not for legal, tax or accounting use. candles + indicators → PNG / SVG POST /v1/render/chart",
@@ -402,7 +402,7 @@
     {
       "chain": "solana",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/solana.card.launch",
+      "docs": "/docs/api/solana.card.launch",
       "endpoint": "POST /v1/render/launch-card",
       "fields": {
         "description": "Draws a 1200 by 630 launch card: name, ticker, mint address, a security checklist (mint and freeze authority, burned liquidity, top holders) and stats. Send supply and both authority flags to keep the call pure; leave any out and the mint is read from mainnet once. The names and numbers on the card are the ones you send. The card is for analytics, research and educational use only; it is not a legal record or investment advice. new token details → share image for Telegram bots POST /v1/render/launch-card",
@@ -423,7 +423,7 @@
     {
       "chain": "multi",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/multi.flow.render",
+      "docs": "/docs/api/multi.flow.render",
       "endpoint": "POST /v1/render/flow",
       "fields": {
         "description": "Draws address cards in one column per hop with bands whose width follows the USD value (or the amount, for one asset). Bridges between chains are marked, cycles are cut, and names on the cards are the ones you send. Returns SVG by default, PNG on request. The image carries a notice: for analytics, research and educational use only; the diagram is not evidence and not for legal use. transfer list → SVG / PNG money-flow diagram POST /v1/render/flow",
@@ -431,7 +431,7 @@
         "examples": "multichain-usd-png format png labels address name Treasury wallet address name Funding wallet address name Across relay transfers amount 1250 asset ETH from from_chain ethereum to usd 4100000 amount 335 asset ETH from from_chain ethereum to usd 1100000 amount 4100000 asset USDC from from_chain ethereum to to_chain arbitrum usd 4100000 multichain-usd-light-svg labels address name Treasury wallet address name Funding wallet address name Across relay theme light title Cross-chain trace transfers amount 1250 asset ETH from from_chain ethereum to usd 4100000 amount 335 asset ETH from from_chain ethereum to usd 1100000 amount 4100000 asset USDC from from_chain ethereum to to_chain arbitrum usd 4100000 single-asset-amounts-svg transfers amount 10 asset ETH from to amount 4 asset ETH from to amount 14 asset ETH from to cycle-is-cut-svg transfers amount 5 asset BTC from A1 to B2 amount 4.9 asset BTC from B2 to C3 amount 4.8 asset BTC from C3 to A1 white-label-svg brand_name Acme Desk labels address name Treasury wallet address name Funding wallet transfers amount 1250 asset ETH from from_chain ethereum to usd 4100000 amount 335 asset ETH from from_chain ethereum to usd 1100000",
         "id": "multi.flow.render",
         "name": "Trace to money flow diagram",
-        "schema": "Format png svg Label address name Name to show on the card, at most 32 characters. You provide it; Snapfzz does not label addresses. Num A decimal string such as `\"142.30\"`, or a JSON number. Theme dark light Transfer amount Amount in the asset's own unit, a positive decimal string. asset Asset symbol, such as `ETH` or `USDC`. At most 12 characters. from Sender address or account. At most 80 characters. from_chain Chain of the sender, such as `ethereum` or `solana`. Colours the badge. to Receiver address or account. At most 80 characters. to_chain Chain of the receiver. When it differs from `from_chain` the transfer is drawn as a bridge. usd Value in USD at the time of the transfer, a decimal string. Needed on every transfer when assets differ. brand_name Footer text for accounts with the white-label perk. Ignored for others. format `svg` (default) or `png`. labels Names for addresses, up to 60. scale Pixels per unit, 1 or 2. Default 1. theme `dark` (default) or `light`. title Title, at most 40 characters. Default `Fund flow`. transfers 1 to 200 transfers between at most 60 addresses. width Image width, 800 to 2,400. Default: fits the number of hops, at least 1,400. FlowIn Format png svg An image, inline. alt What the image shows, in one sentence, for agents and screen readers. bytes Size of the image in bytes. content_type `image/png` or `image/svg+xml`. data The image: base64 of the PNG, or the SVG text. disclaimer The use this image is for. The same text is printed on the image. encoding `base64` for PNG, `utf8` for SVG. format `png` or `svg`. height Height in pixels. sha256 SHA-256 of the image bytes, hex. width Width in pixels. ImageOut",
+        "schema": "Format png svg Label address name Name to show on the card, at most 32 characters. You provide it; Fnchain does not label addresses. Num A decimal string such as `\"142.30\"`, or a JSON number. Theme dark light Transfer amount Amount in the asset's own unit, a positive decimal string. asset Asset symbol, such as `ETH` or `USDC`. At most 12 characters. from Sender address or account. At most 80 characters. from_chain Chain of the sender, such as `ethereum` or `solana`. Colours the badge. to Receiver address or account. At most 80 characters. to_chain Chain of the receiver. When it differs from `from_chain` the transfer is drawn as a bridge. usd Value in USD at the time of the transfer, a decimal string. Needed on every transfer when assets differ. brand_name Footer text for accounts with the white-label perk. Ignored for others. format `svg` (default) or `png`. labels Names for addresses, up to 60. scale Pixels per unit, 1 or 2. Default 1. theme `dark` (default) or `light`. title Title, at most 40 characters. Default `Fund flow`. transfers 1 to 200 transfers between at most 60 addresses. width Image width, 800 to 2,400. Default: fits the number of hops, at least 1,400. FlowIn Format png svg An image, inline. alt What the image shows, in one sentence, for agents and screen readers. bytes Size of the image in bytes. content_type `image/png` or `image/svg+xml`. data The image: base64 of the PNG, or the SVG text. disclaimer The use this image is for. The same text is printed on the image. encoding `base64` for PNG, `utf8` for SVG. format `png` or `svg`. height Height in pixels. sha256 SHA-256 of the image bytes, hex. width Width in pixels. ImageOut",
         "summary": "Transfer list to a money-flow diagram",
         "tags": "multi multichain chain any money flow diagram transfers sankey Images and sharing",
         "versions": "v1 1.0.0 stable light"
@@ -444,7 +444,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.contract.diagram",
+      "docs": "/docs/api/evm.contract.diagram",
       "endpoint": "POST /v1/evm/contract/diagram",
       "fields": {
         "description": "Reads Solidity source or a JSON ABI and returns Mermaid text. Source gives a classDiagram with inheritance (interfaces drawn as realizations), functions, events, errors and state variables, and a flowchart of calls between functions of a contract and its bases found in the same source. An ABI gives the classDiagram of its public surface. Source is read by a tolerant scanner, not compiled: it does not resolve imports or check types. Solidity source or ABI → Mermaid class diagram and call graph POST /v1/evm/contract/diagram",
@@ -465,7 +465,7 @@
     {
       "chain": "evm",
       "credits": "0.05",
-      "docs": "https://snapfzz.com/docs/api/evm.merkle.distribution",
+      "docs": "/docs/api/evm.merkle.distribution",
       "endpoint": "POST /v1/evm/merkle/distribution",
       "fields": {
         "description": "Builds an airdrop tree from `address,amount` rows (inline or a CSV upload of up to 500,000 rows) and writes the root and one proof per wallet to a result file. Leaves and pairs follow OpenZeppelin's StandardMerkleTree for address and uint256, so the proofs verify with MerkleProof.verify in a claim contract. Runs as a job: the call answers 202 with a job id, and the result is downloaded when the job has succeeded. CSV with millions of rows → root + proof per wallet POST /v1/evm/merkle/distribution",
@@ -486,7 +486,7 @@
     {
       "chain": "evm",
       "credits": "0.05",
-      "docs": "https://snapfzz.com/docs/api/evm.logs.export",
+      "docs": "/docs/api/evm.logs.export",
       "endpoint": "POST /v1/evm/logs/export",
       "fields": {
         "description": "Reads the logs of one event from one to twenty contracts over a block range (up to 5,000,000 blocks and 2,000,000 logs), decodes them with the event you give, and writes a CSV or NDJSON dataset with block, transaction and log position and one column per parameter. Integers are decimal strings. Indexed `string`, `bytes` and array parameters are stored by the contract as hashes, so they appear as the 32-byte hash. The node is the platform's configured provider for the network. Runs as a job: the call answers 202 with a job id. contract + event + block range → decoded CSV / NDJSON dataset POST /v1/evm/logs/export",
@@ -507,7 +507,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.abi.sdk",
+      "docs": "/docs/api/evm.abi.sdk",
       "endpoint": "POST /v1/evm/abi/sdk",
       "fields": {
         "description": "Reads a JSON ABI and writes one TypeScript file for viem 2: the ABI as a constant, a type for the arguments and result of every function, the arguments of every event and error, and a create<Name> factory with typed read and write methods, event topics and error selectors. Integers up to 48 bits are number, larger ones bigint, as viem returns them. The output is text: nothing is compiled or sent. ABI → typed TypeScript client (viem) POST /v1/evm/abi/sdk",
@@ -528,12 +528,12 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.abi.openapi",
+      "docs": "/docs/api/evm.abi.openapi",
       "endpoint": "POST /v1/evm/abi/openapi",
       "fields": {
         "description": "Builds an OpenAPI 3.1 document from a JSON ABI: one POST endpoint per function (`/read/<name>` for view and pure functions, `/write/<name>` for the rest, which returns an unsigned transaction), JSON Schemas for every argument and return value, and the events under `x-events`. Overloaded functions get their selector in the name. Pure; with `check_contract` it makes one eth_getCode call to confirm the address holds code. ABI + address → OpenAPI spec + REST endpoints POST /v1/evm/abi/openapi",
         "errors": "evm.invalid_abi evm.invalid_address evm.type_too_complex evm.bad_node_response evm.invalid_hex evm.forbidden_secret",
-        "examples": "gen-compiled-wallet-abi abi inputs internalType bytes32 name hash type bytes32 internalType bytes name signature type bytes name isValidSignature outputs internalType bytes4 name  type bytes4 stateMutability view type function inputs name owner outputs internalType address name  type address stateMutability view type function inputs internalType address name newOwner type address name setOwner outputs stateMutability nonpayable type function title Wallet gen-compiled-entry-point-abi-with-a-struct abi inputs internalType address name sender type address internalType uint192 name key type uint192 name getNonce outputs internalType uint256 name  type uint256 stateMutability view type function inputs components internalType address name sender type address internalType uint256 name nonce type uint256 internalType bytes name initCode type bytes internalType struct EntryPointV06.UserOperation name op type tuple name getUserOpHash outputs internalType bytes32 name  type bytes32 stateMutability view type function inputs internalType address name  type address internalType uint192 name  type uint192 name nonceSequenceNumber outputs internalType uint256 name  type uint256 stateMutability view type function gen-overloads-payable-arrays-tuples-and-events abi inputs name to type address name amount type uint256 name transfer outputs name  type bool stateMutability nonpayable type function inputs name to type address name amount type uint256 name memo type bytes name transfer outputs stateMutability nonpayable type function inputs name deposit outputs stateMutability payable type function server_url https://api.example.com/token version 2.1.0 chain-contract-check-finds-code abi inputs internalType bytes32 name hash type bytes32 internalType bytes name signature type bytes name isValidSignature outputs internalType bytes4 name  type bytes4 stateMutability view type function inputs name owner outputs internalType address name  type address stateMutability view type function inputs internalType address name newOwner type address name setOwner outputs stateMutability nonpayable type function address check_contract network evm:1 chain-contract-check-finds-no-code abi inputs internalType bytes32 name hash type bytes32 internalType bytes name signature type bytes name isValidSignature outputs internalType bytes4 name  type bytes4 stateMutability view type function inputs name owner outputs internalType address name  type address stateMutability view type function inputs internalType address name newOwner type address name setOwner outputs stateMutability nonpayable type function address check_contract network evm:1",
+        "examples": "gen-compiled-wallet-abi abi inputs internalType bytes32 name hash type bytes32 internalType bytes name signature type bytes name isValidSignature outputs internalType bytes4 name  type bytes4 stateMutability view type function inputs name owner outputs internalType address name  type address stateMutability view type function inputs internalType address name newOwner type address name setOwner outputs stateMutability nonpayable type function title Wallet gen-compiled-entry-point-abi-with-a-struct abi inputs internalType address name sender type address internalType uint192 name key type uint192 name getNonce outputs internalType uint256 name  type uint256 stateMutability view type function inputs components internalType address name sender type address internalType uint256 name nonce type uint256 internalType bytes name initCode type bytes internalType struct EntryPointV06.UserOperation name op type tuple name getUserOpHash outputs internalType bytes32 name  type bytes32 stateMutability view type function inputs internalType address name  type address internalType uint192 name  type uint192 name nonceSequenceNumber outputs internalType uint256 name  type uint256 stateMutability view type function gen-overloads-payable-arrays-tuples-and-events abi inputs name to type address name amount type uint256 name transfer outputs name  type bool stateMutability nonpayable type function inputs name to type address name amount type uint256 name memo type bytes name transfer outputs stateMutability nonpayable type function inputs name deposit outputs stateMutability payable type function server_url http://127.0.0.1:8787/token version 2.1.0 chain-contract-check-finds-code abi inputs internalType bytes32 name hash type bytes32 internalType bytes name signature type bytes name isValidSignature outputs internalType bytes4 name  type bytes4 stateMutability view type function inputs name owner outputs internalType address name  type address stateMutability view type function inputs internalType address name newOwner type address name setOwner outputs stateMutability nonpayable type function address check_contract network evm:1 chain-contract-check-finds-no-code abi inputs internalType bytes32 name hash type bytes32 internalType bytes name signature type bytes name isValidSignature outputs internalType bytes4 name  type bytes4 stateMutability view type function inputs name owner outputs internalType address name  type address stateMutability view type function inputs internalType address name newOwner type address name setOwner outputs stateMutability nonpayable type function address check_contract network evm:1",
         "id": "evm.abi.openapi",
         "name": "ABI to OpenAPI / REST",
         "schema": "abi The contract ABI: a JSON array of fragments, or an artifact object with an `abi` array. address The contract's address. Added to the document so a client knows what the endpoints call. check_contract Ask the node whether `address` holds code (`eth_getCode`). Needs `network` and `address`. network The network the contract lives on, for example `evm:1`. server_url Base URL of the server that will serve these endpoints. Added as `servers` when set. title Document title. Defaults to a name made from the address, or \"Contract API\". version Version of the generated API document. Default `1.0.0`. OpenApiInput ContractCheck address code_bytes is_contract Whether the address holds code. network Endpoint kind `read` for view and pure functions, `write` for functions that change state. method operation_id path payable selector 4-byte selector, 0x hex. signature Canonical signature, for example `transfer(address,uint256)`. contract endpoints event_count Number of events described under `x-events`. openapi The OpenAPI 3.1 document. summary OpenApiOutput",
@@ -549,12 +549,12 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.natspec.docs",
+      "docs": "/docs/api/evm.natspec.docs",
       "endpoint": "POST /v1/evm/natspec/docs",
       "fields": {
         "description": "Reads NatSpec from Solidity source (/// and /** */ comments with @title, @author, @notice, @dev, @param, @return, @inheritdoc and @custom tags) or from the userdoc and devdoc JSON of solc, and returns Markdown with a section per contract: functions, events, errors and public state variables, with parameter and return tables. For source it also lists public and external functions that have no NatSpec. Source is read by a tolerant scanner, not compiled. NatSpec → docs pages POST /v1/evm/natspec/docs",
         "errors": "evm.invalid_source evm.invalid_natspec",
-        "examples": "source-token-docs source solc-userdoc-devdoc devdoc author Snapfzz tests details events Transfer(address,address,uint256) params from sender to receiver value amount moved kind dev methods balanceOf(address) params owner_ the account returns balance tokens held burn(uint256) details params value amount to burn transfer(address,uint256) params to receiver value amount to move returns ok true when the transfer worked title Simple token version name DocsToken userdoc events Transfer(address,address,uint256) notice Emitted when tokens move. kind user methods TOTAL() notice Total supply. balanceOf(address) notice Balance of an account. burn(uint256) notice Burn tokens held by the owner. transfer(address,uint256) notice Move tokens to another account. notice A token with a fixed supply. version devdoc-only devdoc author Snapfzz tests details events Transfer(address,address,uint256) params from sender to receiver value amount moved kind dev methods balanceOf(address) params owner_ the account returns balance tokens held burn(uint256) details params value amount to burn transfer(address,uint256) params to receiver value amount to move returns ok true when the transfer worked title Simple token version block-comment-and-custom-tag source",
+        "examples": "source-token-docs source solc-userdoc-devdoc devdoc author Fnchain tests details events Transfer(address,address,uint256) params from sender to receiver value amount moved kind dev methods balanceOf(address) params owner_ the account returns balance tokens held burn(uint256) details params value amount to burn transfer(address,uint256) params to receiver value amount to move returns ok true when the transfer worked title Simple token version name DocsToken userdoc events Transfer(address,address,uint256) notice Emitted when tokens move. kind user methods TOTAL() notice Total supply. balanceOf(address) notice Balance of an account. burn(uint256) notice Burn tokens held by the owner. transfer(address,uint256) notice Move tokens to another account. notice A token with a fixed supply. version devdoc-only devdoc author Fnchain tests details events Transfer(address,address,uint256) params from sender to receiver value amount moved kind dev methods balanceOf(address) params owner_ the account returns balance tokens held burn(uint256) details params value amount to burn transfer(address,uint256) params to receiver value amount to move returns ok true when the transfer worked title Simple token version block-comment-and-custom-tag source",
         "id": "evm.natspec.docs",
         "name": "NatSpec to docs",
         "schema": "devdoc The `devdoc` object of solc's output. name Contract name for the page title when sending `userdoc` or `devdoc`. Default `Contract`. source Solidity source text, up to 512 KiB. Send this, or `userdoc` and `devdoc`. userdoc The `userdoc` object of solc's output. NatspecInput DocContract errors events functions name contracts markdown One Markdown page: a section per contract. summary undocumented Public or external functions with no NatSpec text, as `Contract.name`. Only for source. NatspecOutput",
@@ -570,7 +570,7 @@
     {
       "chain": "evm",
       "credits": "0.02",
-      "docs": "https://snapfzz.com/docs/api/evm.source.compile",
+      "docs": "/docs/api/evm.source.compile",
       "endpoint": "POST /v1/evm/source/compile",
       "fields": {
         "description": "Compiles the given sources with one pinned compiler version and returns each contract's ABI, creation and runtime bytecode, function selectors, storage layout (Solidity), immutable and library references and the decoded metadata trailer. The compiler runs in a container with no network; imports must be in `sources`. Compiler versions are fixed in the image: Solidity 0.5.17 to 0.8.39 (13 versions) and Vyper 0.3.10 and 0.4.3. A compile stops after 20 seconds. source + version → bytecode, ABI, storage layout POST /v1/evm/source/compile",
@@ -591,7 +591,7 @@
     {
       "chain": "evm",
       "credits": "0.02",
-      "docs": "https://snapfzz.com/docs/api/evm.bytecode.decompile",
+      "docs": "/docs/api/evm.bytecode.decompile",
       "endpoint": "POST /v1/evm/bytecode/decompile",
       "fields": {
         "description": "Reads runtime bytecode at selector and control-flow level. Returns the function selectors in the dispatcher with their entry offsets; for each function the constant storage slots it reads and writes, event topics it emits, external calls it can make and a mutability guess; whole-contract facts (proxy slots, DELEGATECALL, SELFDESTRUCT, CREATE); the compiler metadata trailer; and a pseudo-Solidity outline. It does not recover source, parameter types or bodies. Selectors are named from your ABI or signatures, then from a built-in table of standard ERC-20, ERC-721, ERC-1155, Ownable and proxy signatures, which marks a selector match and is not proof the contract implements the standard. Runs in the Worker; no container. bytecode → function outline, storage slots and events POST /v1/evm/bytecode/decompile",
@@ -612,7 +612,7 @@
     {
       "chain": "evm",
       "credits": "0.02",
-      "docs": "https://snapfzz.com/docs/api/evm.source.verify",
+      "docs": "/docs/api/evm.source.verify",
       "endpoint": "POST /v1/evm/source/verify",
       "fields": {
         "description": "Compiles the sources with the given compiler version and settings in the toolchain container, reads the runtime code from the node (eth_getCode through the `RPC_<NETWORK>` secret) or takes `bytecode`, and compares them. Returns `exact` when identical, `metadata_differs` when only the CBOR metadata trailer differs, and `none` with the first differing offset otherwise. Immutable variables and library addresses are read from the deployed code and returned. Only runtime code is compared; constructor arguments are not part of it. The compiler versions are those of `evm.source.compile`. source + address → match or not POST /v1/evm/source/verify",
@@ -633,7 +633,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.storage.diff",
+      "docs": "/docs/api/evm.storage.diff",
       "endpoint": "POST /v1/evm/storage/diff",
       "fields": {
         "description": "Compares the solc `storageLayout` of the live implementation with the one you want to upgrade to, by byte position, and reports variables that moved, changed type, were removed or collide with new ones, plus renames, struct growth and safely appended variables. `compatible` is false if any finding is an error. It reads layouts only: it does not compile, so it needs no container; get layouts from `evm.source.compile` or solc. old + new storage layout → slot collisions POST /v1/evm/storage/diff",
@@ -654,7 +654,7 @@
     {
       "chain": "evm",
       "credits": "0.001",
-      "docs": "https://snapfzz.com/docs/api/evm.storage.slot",
+      "docs": "/docs/api/evm.storage.slot",
       "endpoint": "POST /v1/evm/storage/slot",
       "fields": {
         "description": "Walks a path from a variable's declared slot through mapping keys, dynamic and fixed array indexes and struct members, and returns the slot for eth_getStorageAt. Follows the Solidity storage layout: mappings hash key and slot, dynamic arrays start at keccak256(slot). variable + mapping key → slot POST /v1/evm/storage/slot",
@@ -675,7 +675,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.vm.execute",
+      "docs": "/docs/api/evm.vm.execute",
       "endpoint": "POST /v1/evm/vm/execute",
       "fields": {
         "description": "Runs bytecode in revm, the interpreter used by Foundry and Reth, against the accounts and block you send, and returns the output, gas used, logs and every balance, nonce, code and storage slot the call changed. Modes: call a contract, or deploy init code. A revert or halt is a result with status `revert` or `halt`, not an error. Nothing is read from a node: state you do not send is empty, so a call to an address with no code does nothing. Gas is capped at 30,000,000 and memory at 16 MiB. KZG point evaluation (0x0a) is not available. bytecode + calldata + state → output, gas, logs, state changes (revm) POST /v1/evm/vm/execute",
@@ -696,7 +696,7 @@
     {
       "chain": "evm",
       "credits": "0.005",
-      "docs": "https://snapfzz.com/docs/api/evm.uniswap-v4.hook-salt",
+      "docs": "/docs/api/evm.uniswap-v4.hook-salt",
       "endpoint": "POST /v1/evm/uniswap-v4/hook-salt",
       "fields": {
         "description": "Searches salts from `start_salt` until the CREATE2 address has exactly the permission bits you list in its low 14 bits, as Uniswap v4 requires. Flag-only searches are cheap; each try has a 1 in 16384 chance, so a failed search returns the salt to continue from. permission flags → salt (flags only: cheap; with leading zeros: needs GPU) POST /v1/evm/uniswap-v4/hook-salt",
@@ -716,14 +716,14 @@
     },
     {
       "chain": "multi",
-      "command": "snapfzz zk prove",
-      "docs": "https://snapfzz.com/docs/api/multi.zk.prove",
+      "command": "fnchain zk prove",
+      "docs": "/docs/api/multi.zk.prove",
       "fields": {
-        "description": "circuit (Circom, Noir, SP1) + input → proof proof. Runs in the Snapfzz CLI on your machine, free, no key.",
+        "description": "circuit (Circom, Noir, SP1) + input → proof proof. Runs in the Fnchain CLI on your machine, free, no key.",
         "errors": "local_tool",
-        "examples": "snapfzz zk prove --system noir --circuit ./circuit --input input.json",
+        "examples": "fnchain zk prove --system noir --circuit ./circuit --input input.json",
         "id": "multi.zk.prove",
-        "name": "ZK proving snapfzz zk prove",
+        "name": "ZK proving fnchain zk prove",
         "schema": "circuit (Circom, Noir or SP1) and input, with your own toolchain installed",
         "summary": "ZK proving",
         "tags": "multi multichain chain any zero knowledge proof prover Sign-in and cryptography local cli free offline",
@@ -736,14 +736,14 @@
     },
     {
       "chain": "multi",
-      "command": "snapfzz vanity",
-      "docs": "https://snapfzz.com/docs/api/multi.vanity.address",
+      "command": "fnchain vanity",
+      "docs": "/docs/api/multi.vanity.address",
       "fields": {
-        "description": "pattern + customer's public key → partial key the customer combines themselves a partial key that you combine with your private key on your own machine; the key never leaves it. Runs in the Snapfzz CLI on your machine, free, no key.",
+        "description": "pattern + customer's public key → partial key the customer combines themselves a partial key that you combine with your private key on your own machine; the key never leaves it. Runs in the Fnchain CLI on your machine, free, no key.",
         "errors": "local_tool",
-        "examples": "snapfzz vanity --chain evm --prefix 0xdead",
+        "examples": "fnchain vanity --chain evm --prefix 0xdead",
         "id": "multi.vanity.address",
-        "name": "Vanity address (split-key) snapfzz vanity",
+        "name": "Vanity address (split-key) fnchain vanity",
         "schema": "pattern and your public key",
         "summary": "Vanity address (split-key)",
         "tags": "multi multichain chain any custom pretty address prefix Vanity addresses and identity local cli free offline",
@@ -756,14 +756,14 @@
     },
     {
       "chain": "evm",
-      "command": "snapfzz salt create2",
-      "docs": "https://snapfzz.com/docs/api/evm.create2.salt",
+      "command": "fnchain salt create2",
+      "docs": "/docs/api/evm.create2.salt",
       "fields": {
-        "description": "deployer + initcode hash + pattern → salt salt (bytes32) and the CREATE2 address it gives. Runs in the Snapfzz CLI on your machine, free, no key.",
+        "description": "deployer + initcode hash + pattern → salt salt (bytes32) and the CREATE2 address it gives. Runs in the Fnchain CLI on your machine, free, no key.",
         "errors": "local_tool",
-        "examples": "snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4",
+        "examples": "fnchain salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4",
         "id": "evm.create2.salt",
-        "name": "CREATE2 salt (leading zeros, vanity) snapfzz salt create2",
+        "name": "CREATE2 salt (leading zeros, vanity) fnchain salt create2",
         "schema": "deployer address, initcode hash, pattern (leading zero bytes or hex prefix)",
         "summary": "CREATE2 salt (leading zeros, vanity)",
         "tags": "ethereum eth evm erc l2 base arbitrum optimism polygon bsc create2 create3 vanity mine address Vanity addresses and identity local cli free offline",
@@ -776,14 +776,14 @@
     },
     {
       "chain": "evm",
-      "command": "snapfzz salt create3",
-      "docs": "https://snapfzz.com/docs/api/evm.create3.salt",
+      "command": "fnchain salt create3",
+      "docs": "/docs/api/evm.create3.salt",
       "fields": {
-        "description": "deployer + pattern → salt for a vanity address on every chain salt (bytes32) and the CREATE3 address it gives, the same on every EVM chain. Runs in the Snapfzz CLI on your machine, free, no key.",
+        "description": "deployer + pattern → salt for a vanity address on every chain salt (bytes32) and the CREATE3 address it gives, the same on every EVM chain. Runs in the Fnchain CLI on your machine, free, no key.",
         "errors": "local_tool",
-        "examples": "snapfzz salt create3 --deployer 0x… --zeros 4",
+        "examples": "fnchain salt create3 --deployer 0x… --zeros 4",
         "id": "evm.create3.salt",
-        "name": "CREATE3, same address on every chain snapfzz salt create3",
+        "name": "CREATE3, same address on every chain fnchain salt create3",
         "schema": "deployer address and pattern (leading zero bytes or hex prefix)",
         "summary": "CREATE3, same address on every chain",
         "tags": "ethereum eth evm erc l2 base arbitrum optimism polygon bsc create2 create3 vanity mine address Vanity addresses and identity local cli free offline",

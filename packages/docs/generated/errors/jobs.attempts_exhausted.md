@@ -1,6 +1,6 @@
 # `jobs.attempts_exhausted`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The job did not finish after 3 attempts.**
 
@@ -27,7 +27,7 @@ Run the job again.
 {
   "error": {
     "code": "jobs.attempts_exhausted",
-    "docs": "https://snapfzz.com/docs/errors/jobs.attempts_exhausted",
+    "docs": "/docs/errors/jobs.attempts_exhausted",
     "fix": "Run the job again.",
     "message": "The job did not finish after 3 attempts",
     "request_id": "req_0190…",

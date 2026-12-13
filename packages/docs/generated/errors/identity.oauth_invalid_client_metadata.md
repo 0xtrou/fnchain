@@ -1,6 +1,6 @@
 # `identity.oauth_invalid_client_metadata`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Client metadata is not valid.**
 
@@ -27,7 +27,7 @@ Send `redirect_uris` and `token_endpoint_auth_method: none`.
 {
   "error": {
     "code": "identity.oauth_invalid_client_metadata",
-    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_client_metadata",
+    "docs": "/docs/errors/identity.oauth_invalid_client_metadata",
     "fix": "Send `redirect_uris` and `token_endpoint_auth_method: none`.",
     "message": "Client metadata is not valid",
     "request_id": "req_0190…",

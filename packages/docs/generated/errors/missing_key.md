@@ -1,6 +1,6 @@
 # `missing_key`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No API key was sent.**
 
@@ -8,7 +8,7 @@ The request has no `Authorization: Bearer` header.
 
 ## What to do
 
-Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.
+Send `Authorization: Bearer fnchain_live_...`. Create a key on the `/app/keys` page of the deployment's console; MCP clients can sign in with OAuth instead, and the CLI with `fnchain auth login`.
 
 ## Details
 
@@ -27,8 +27,8 @@ Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.
 {
   "error": {
     "code": "missing_key",
-    "docs": "https://snapfzz.com/docs/errors/missing_key",
-    "fix": "Send `Authorization: Bearer snapfzz_live_...`. Create a key at https://platform.snapfzz.com/app/keys; MCP clients can sign in with OAuth instead, and the CLI with `snapfzz auth login`.",
+    "docs": "/docs/errors/missing_key",
+    "fix": "Send `Authorization: Bearer fnchain_live_...`. Create a key on the `/app/keys` page of the deployment's console; MCP clients can sign in with OAuth instead, and the CLI with `fnchain auth login`.",
     "message": "No API key was sent",
     "request_id": "req_0190…",
     "retryable": false,

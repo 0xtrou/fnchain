@@ -1,6 +1,6 @@
 [package]
-name = "snapfzz-util-render"
-description = "Worker snapfzz-util-render: runs the util engine (ADR-027) behind the gateway. Signed internal calls only."
+name = "fnchain-util-render"
+description = "Worker fnchain-util-render: runs the util engine (ADR-027) behind the gateway. Signed internal calls only."
 edition.workspace = true
 version.workspace = true
 license.workspace = true
@@ -11,6 +11,6 @@ rust-version.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-snapfzz-shared-edge.workspace = true
-snapfzz-util-core.workspace = true
+fnchain-shared-edge.workspace = true
+fnchain-util-core.workspace = true
 worker.workspace = true

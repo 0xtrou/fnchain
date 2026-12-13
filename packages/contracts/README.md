@@ -1,4 +1,4 @@
-# @snapfzz-api/contracts
+# @fnchain/contracts
 
 Every contract, ABI, IDL, address and test contract the platform uses, in one place ([ADR-051](../../governance/adrs/ADR-051-contracts-abis-and-idls-in-packages-contracts.md)). It is data, like [`catalog`](../catalog) and [`pricing`](../pricing): no business logic, versioned with the app.
 
@@ -14,7 +14,7 @@ packages/contracts/
   evm/<id>/source/           official source, when a test reads it
   evm/signatures.json        well-known signatures and proxy slots (evm.bytecode.decompile)
   evm/fixtures/              test-only contracts we wrote; never deployed to a public chain
-  core/                      snapfzz-contracts: the Rust view of this folder
+  core/                      fnchain-contracts: the Rust view of this folder
   scripts/build.ts           index.json and its checks
 ```
 
@@ -58,12 +58,12 @@ Extra fields are allowed when code needs them (`permission_flags` in `uniswap-v4
 
 ## Using it
 
-- **Rust:** depend on `snapfzz-contracts`. `snapfzz_contracts::evm::MULTICALL3.everywhere`, `evm::OP_GAS_PRICE_ORACLE.address("10")`, `evm::ENTRYPOINT_V0_7.function("getNonce(address,uint192)")` (signature, selector and JSON fragment). `build.rs` checks every address as EIP-55, parses every ABI and checks `signatures.json` against the ABIs, so a broken file fails the build. In `snapfzz-evm-core`, `abi::contract_function` turns a fragment into an `alloy_json_abi::Function`.
-- **TypeScript:** `import abi from '@snapfzz-api/contracts/evm/erc20/abi.json'`, `import index from '@snapfzz-api/contracts/index.json'`.
+- **Rust:** depend on `fnchain-contracts`. `fnchain_contracts::evm::MULTICALL3.everywhere`, `evm::OP_GAS_PRICE_ORACLE.address("10")`, `evm::ENTRYPOINT_V0_7.function("getNonce(address,uint192)")` (signature, selector and JSON fragment). `build.rs` checks every address as EIP-55, parses every ABI and checks `signatures.json` against the ABIs, so a broken file fails the build. In `fnchain-evm-core`, `abi::contract_function` turns a fragment into an `alloy_json_abi::Function`.
+- **TypeScript:** `import abi from '@fnchain/contracts/evm/erc20/abi.json'`, `import index from '@fnchain/contracts/index.json'`.
 
 ## Adding a contract
 
 1. Take the ABI from an authoritative source only: the project's published npm package, its verified source compiled with the compiler its pragma pins, or its official ABI snapshot at a tag. Never write an ABI by hand.
 2. Create `evm/<id>/abi.json` (unchanged) and `evm/<id>/meta.json` with every field above. Addresses must be EIP-55.
-3. Run `bun run contracts:build`, then `cargo test -p snapfzz-contracts`.
+3. Run `bun run contracts:build`, then `cargo test -p fnchain-contracts`.
 4. Use the generated constant from the domain. The domain decides which functions it calls and which chains it serves.

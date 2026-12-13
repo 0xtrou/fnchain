@@ -41,7 +41,7 @@ const rpc = (credential: string | undefined, method: string, params?: unknown) =
 const tool = async (credential: string, name: string, args: unknown) => (await rpc(credential, "tools/call", { name, arguments: args })).body.result;
 
 // Sign in and make a key.
-const email = `mcp-${randomBytes(4).toString("hex")}@example.com`;
+const email = `mcp-${randomBytes(4).toString("hex")}@mail.localhost`;
 const browser = randomBytes(32).toString("hex");
 const link = await api("POST", "/auth/v1/auth/magic-link", { body: { email, browser, turnstile: "dev" } });
 const session = (await api("POST", "/auth/v1/auth/verify", { body: { token: new URL(link.body.dev_link).searchParams.get("token")!, browser } })).body;
@@ -51,7 +51,7 @@ const accountId = session.account.id as string;
 // 1. Discovery and 401.
 const anon = await rpc(undefined, "initialize", {});
 check("no credential: 401 with resource_metadata", anon.status === 401 && anon.headers.get("www-authenticate")?.includes('resource_metadata="http://127.0.0.1:8792/.well-known/oauth-protected-resource"') === true && anon.body.error.code === "missing_key", { s: anon.status, h: anon.headers.get("www-authenticate") });
-const bad = await rpc("snapfzz_live_" + "x".repeat(43), "initialize", {});
+const bad = await rpc("fnchain_live_" + "x".repeat(43), "initialize", {});
 check("unknown key: 401 invalid_key", bad.status === 401 && bad.body.error.code === "invalid_key", bad.body);
 const junk = await rpc("whatever", "initialize", {});
 check("malformed credential: 401", junk.status === 401);
@@ -67,7 +67,7 @@ check("GET /mcp is 405", (await api("GET", "/mcp", { token: key })).status === 4
 
 // 2. An MCP session with an API key.
 const init = await rpc(key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "flow", version: "1" } });
-check("initialize", init.status === 200 && init.body.result.protocolVersion === "2025-06-18" && init.body.result.serverInfo.name === "snapfzz" && init.body.result.capabilities.tools !== undefined, init.body);
+check("initialize", init.status === 200 && init.body.result.protocolVersion === "2025-06-18" && init.body.result.serverInfo.name === "fnchain" && init.body.result.capabilities.tools !== undefined, init.body);
 const note = await api("POST", "/mcp", { token: key, body: { jsonrpc: "2.0", method: "notifications/initialized" } });
 check("notification gets 202", note.status === 202);
 const list = await rpc(key, "tools/list");
@@ -87,12 +87,12 @@ check("unknown resource is a tool error", missing.isError === true && missing.st
 // 3. Invoke reaches the (stub) gateway with the caller's credential and the mcp channel.
 const inv = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { tx: "0x02" } });
 const seen = inv.structuredContent.seen;
-check("invoke reaches the gateway as a normal API call", !inv.isError && seen.method === "POST" && seen.path === "/v1/evm/tx/decode" && seen.credential === "snapfzz_l" && seen.payload.tx === "0x02", inv);
+check("invoke reaches the gateway as a normal API call", !inv.isError && seen.method === "POST" && seen.path === "/v1/evm/tx/decode" && seen.credential === "fnchain_l" && seen.payload.tx === "0x02", inv);
 check("channel header is honoured because it is signed", seen.signed === true && seen.channel === "mcp", seen);
 check("result text is the API summary", inv.content[0].text === "Stub decoded the transaction", inv.content);
 check("_meta carries feedback url and credits", inv._meta.feedback_url.includes("/v1/feedback/fb.") && inv._meta.credits_used === "0.001" && inv._meta.credits_remaining === "0.099" && inv._meta.api_version === "evm.tx.decode@1.0.0" && inv._meta.request_id.startsWith("req_"), inv._meta);
 const inv1 = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: {}, version: "v1" });
-check("version is sent as Snapfzz-Version", inv1.structuredContent.seen.version === "1", inv1);
+check("version is sent as Fnchain-Version", inv1.structuredContent.seen.version === "1", inv1);
 const credits = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { fail: "credits" } });
 check("a gateway error comes back as isError with pay_url and feedback", credits.isError === true && credits.structuredContent.pay_url !== undefined && credits._meta.feedback_url.includes("fb.") && credits._meta.credits_used === "0", credits);
 const bad2 = await tool(key, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { fail: "input" } });
@@ -114,11 +114,11 @@ const allow = await api("POST", "/auth/v1/oauth/authorize", { token: session.ses
 const code = new URL(allow.body.redirect_url).searchParams.get("code")!;
 const tok = await api("POST", "/auth/oauth/token", { form: { grant_type: "authorization_code", code, redirect_uri: redirect, client_id: reg.body.client_id, code_verifier: verifier } });
 const access = tok.body.access_token as string;
-check("OAuth token issued", access?.startsWith("snapfzzo_"), tok.body);
+check("OAuth token issued", access?.startsWith("fnchaino_"), tok.body);
 const oinit = await rpc(access, "initialize", {});
 check("MCP accepts the OAuth access token", oinit.status === 200, oinit.body);
 const oinv = await tool(access, "invoke_resource_action", { resource: "evm.tx", action: "decode", payload: { tx: "0x03" } });
-check("invoke with the OAuth token forwards it to the gateway", !oinv.isError && oinv.structuredContent.seen.credential === "snapfzzo_" && oinv.structuredContent.seen.channel === "mcp", oinv);
+check("invoke with the OAuth token forwards it to the gateway", !oinv.isError && oinv.structuredContent.seen.credential === "fnchaino_" && oinv.structuredContent.seen.channel === "mcp", oinv);
 await api("POST", "/auth/oauth/revoke", { form: { token: access } });
 const revoked = await rpc(access, "tools/list");
 check("a revoked token is 401 at once", revoked.status === 401 && revoked.body.error.code === "identity.invalid_token" && revoked.headers.get("www-authenticate") !== null, revoked.body);

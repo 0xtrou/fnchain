@@ -55,7 +55,7 @@ export default async function AuthorizePage({ searchParams }: { searchParams: Pr
               </div>
             }
             title={`Connect ${info.client_name}`}
-            sub={`${info.client_name} wants access to your Snapfzz account.`}
+            sub={`${info.client_name} wants access to your Fnchain account.`}
           />
           <ConsentForm params={params} clientName={info.client_name} scopes={info.scopes} verified={info.verified} warning={info.warning ?? null} host={info.redirect_host} />
           <SignedInAs email={email} back={back} />

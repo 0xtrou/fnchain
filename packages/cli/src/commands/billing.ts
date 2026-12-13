@@ -93,7 +93,7 @@ export const quote = planFlags(command<App>("billing.quote", "1.0.0"))
 export const plan = planFlags(command<App>("billing.plan", "1.0.0"))
   .summary("Choose or change plan: approve on the website. A first plan is paid on the checkout page.")
   .needsApproval()
-  .example("snapfzz billing plan pro --billing year")
+  .example("fnchain billing plan pro --billing year")
   .handle(async (p, app) => {
     const input = planInput(p);
     if ((await state(app)).subscription) {
@@ -144,7 +144,7 @@ export const perksList = command<App>("perks.list", "1.0.0")
 
 export const perksSet = command<App>("perks.set", "1.0.0")
   .summary("Pick your perks (replaces the current picks).")
-  .arg("ids", "Perk ids from snapfzz perks list.", { variadic: true })
+  .arg("ids", "Perk ids from fnchain perks list.", { variadic: true })
   .writes()
   .handle(async (p, app) => {
     const s = await app.api.send<State>("billing", "/v1/benefits", "PUT", { selected: p.args.ids as string[] });

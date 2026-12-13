@@ -38,9 +38,9 @@ jobs:
       - name: Pricing config is valid
         run: bun run config:check
       - name: Odoo products match the pricing config
-        run: bun run --filter @snapfzz-api/admin products:check
+        run: bun run --filter @fnchain/admin products:check
       - name: Odoo Worker list matches the deploy config
-        run: bun run --filter @snapfzz-api/admin workers:check
+        run: bun run --filter @fnchain/admin workers:check
 
   web:
     runs-on: ubuntu-latest
@@ -51,19 +51,19 @@ jobs:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
       - name: Brand assets and openapi.json (gitignored, read by the typecheck)
-        run: bun run --filter @snapfzz-api/web sync:brand
+        run: bun run --filter @fnchain/web sync:brand
       - name: Typecheck
-        run: bun run --filter @snapfzz-api/web typecheck
+        run: bun run --filter @fnchain/web typecheck
       - name: Lint
-        run: bun run --filter @snapfzz-api/web lint
+        run: bun run --filter @fnchain/web lint
       - name: Test
-        run: bun run --filter @snapfzz-api/web test
+        run: bun run --filter @fnchain/web test
       - name: Build
-        run: bun run --filter @snapfzz-api/web build
+        run: bun run --filter @fnchain/web build
         env:
-          SNAPFZZ_MOCK: "1"
+          FNCHAIN_MOCK: "1"
 
-  # @snapfzz/cli on the three systems it stores sign-ins on (ADR-036, ADR-037): typecheck, tests, the
+  # @fnchain/cli on the three systems it stores sign-ins on (ADR-036, ADR-037): typecheck, tests, the
   # bundled binary under Node, and a round trip through the real credential store of each system.
   cli:
     strategy:
@@ -83,9 +83,9 @@ jobs:
           node-version: 20
       - run: bun install --frozen-lockfile
       - name: Typecheck
-        run: bun run --filter @snapfzz/cli typecheck
+        run: bun run --filter @fnchain/cli typecheck
       - name: Tests
-        run: bun run --filter @snapfzz/cli test
+        run: bun run --filter @fnchain/cli test
       - name: Commands versioned and reference current
         run: |
           bun packages/cli/scripts/lock.ts --check
@@ -103,9 +103,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y gnome-keyring libsecret-tools dbus-x11
-          dbus-run-session -- sh -c 'printf ci-pass | gnome-keyring-daemon --unlock --components=secrets >/dev/null; SNAPFZZ_REAL_KEYCHAIN=1 bun test packages/cli/tests/keychain.real.test.ts'
+          dbus-run-session -- sh -c 'printf ci-pass | gnome-keyring-daemon --unlock --components=secrets >/dev/null; FNCHAIN_REAL_KEYCHAIN=1 bun test packages/cli/tests/keychain.real.test.ts'
       - name: Real keychain (macOS, Windows)
         if: runner.os != 'Linux'
         run: bun test packages/cli/tests/keychain.real.test.ts
         env:
-          SNAPFZZ_REAL_KEYCHAIN: "1"
+          FNCHAIN_REAL_KEYCHAIN: "1"

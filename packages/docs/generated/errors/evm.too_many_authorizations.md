@@ -1,6 +1,6 @@
 # `evm.too_many_authorizations`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Transaction has too many EIP-7702 authorizations.**
 
@@ -27,7 +27,7 @@ Decode a transaction with 32 authorizations or fewer, or split the list across s
 {
   "error": {
     "code": "evm.too_many_authorizations",
-    "docs": "https://snapfzz.com/docs/errors/evm.too_many_authorizations",
+    "docs": "/docs/errors/evm.too_many_authorizations",
     "fix": "Decode a transaction with 32 authorizations or fewer, or split the list across several transactions.",
     "message": "Transaction has too many EIP-7702 authorizations",
     "request_id": "req_0190…",

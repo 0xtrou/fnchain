@@ -1,6 +1,6 @@
 # `evm.invalid_event`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The event definition is not valid.**
 
@@ -27,7 +27,7 @@ Send the full event signature. Mark indexed parameters with `indexed`.
 {
   "error": {
     "code": "evm.invalid_event",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_event",
+    "docs": "/docs/errors/evm.invalid_event",
     "fix": "Send the full event signature. Mark indexed parameters with `indexed`.",
     "message": "The event definition is not valid",
     "request_id": "req_0190…",

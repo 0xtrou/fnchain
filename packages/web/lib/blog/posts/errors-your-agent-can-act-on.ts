@@ -5,7 +5,7 @@ import type { Post } from "../types";
 export const post: Post = {
   slug: "errors-your-agent-can-act-on",
   title: "Errors your agent can act on",
-  description: "Every Snapfzz error has a stable code, a fix, a docs link and a retry flag. How the registry works and how an agent should branch on it. Codes are never reused.",
+  description: "Every Fnchain error has a stable code, a fix, a docs link and a retry flag. How the registry works and how an agent should branch on it. Codes are never reused.",
   summary:
     "Every error has a broad type that sets the HTTP status and an exact code that never changes. It also says what to fix, whether a retry can help, and where the docs page is. Codes are declared in code and the error pages are generated from the declarations.",
   date: "2026-11-30",
@@ -13,9 +13,9 @@ export const post: Post = {
   tags: ["errors", "agents", "reliability"],
   related: ["what-a-call-costs", "how-we-test-every-api-with-golden-vectors", "finding-the-right-api-from-a-sentence"],
   sources: [
-    { title: "Snapfzz error codes", url: "/docs/errors" },
-    { title: "Snapfzz error: evm.invalid_hex", url: "/docs/errors/evm.invalid_hex" },
-    { title: "Snapfzz error: insufficient_credits", url: "/docs/errors/insufficient_credits" },
+    { title: "Fnchain error codes", url: "/docs/errors" },
+    { title: "Fnchain error: evm.invalid_hex", url: "/docs/errors/evm.invalid_hex" },
+    { title: "Fnchain error: insufficient_credits", url: "/docs/errors/insufficient_credits" },
     { title: "MDN: HTTP response status codes", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status" },
     { title: "MDN: Retry-After header", url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Retry-After" },
   ],
@@ -31,12 +31,12 @@ export const post: Post = {
     }
     const shape = (e: typeof hex) =>
       e && {
-        error: { code: e.code, type: e.type, message: e.title, fix: e.fix, docs: `https://snapfzz.com/docs/errors/${e.code}`, retryable: e.retryable, request_id: "req_0190…" },
+        error: { code: e.code, type: e.type, message: e.title, fix: e.fix, docs: `/docs/errors/${e.code}`, retryable: e.retryable, request_id: "req_0190…" },
       };
     return [
       h2("What is wrong with most API errors?"),
       p("A typical error is a status code and a sentence. A person reads the sentence and fixes the problem. An agent has to guess. It cannot tell a typo in a field from an expired key from a temporary outage, and it either retries forever or gives up."),
-      p("Agents are the main users of Snapfzz, so an error has to carry what an agent needs to decide."),
+      p("Agents are the main users of Fnchain, so an error has to carry what an agent needs to decide."),
       h2("What is in an error?"),
       table(
         ["Field", "What it is for"],

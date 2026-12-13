@@ -5,13 +5,13 @@
 // The secret never appears in a command line: it goes through stdin or is read from stdout.
 import { spawnSync } from "node:child_process";
 
-export const SERVICE = "snapfzz-cli";
+export const SERVICE = "fnchain-cli";
 
 export type RunResult = { code: number | null; stdout: string; stderr: string; missing?: boolean };
 export type Runner = (cmd: string, args: string[], input?: string) => RunResult;
 
 export interface CredentialStore {
-  /** Shown in `snapfzz auth status`. */
+  /** Shown in `fnchain auth status`. */
   readonly name: string;
   get(account: string): string | null;
   set(account: string, secret: string): void;
@@ -48,7 +48,7 @@ export function macosStore(run: Runner = defaultRunner): CredentialStore {
     },
     set(account, secret) {
       check(account, secret);
-      const line = `add-generic-password -U -a ${account} -s ${SERVICE} -l "Snapfzz CLI" -w ${secret}\n`;
+      const line = `add-generic-password -U -a ${account} -s ${SERVICE} -l "Fnchain CLI" -w ${secret}\n`;
       const r = run("/usr/bin/security", ["-i"], line);
       if (r.code !== 0 || /error/i.test(r.stderr)) throw new KeychainError(`Keychain write failed: ${r.stderr.trim() || `exit ${r.code}`}`);
     },
@@ -68,8 +68,8 @@ export function linuxStore(run: Runner = defaultRunner): CredentialStore {
   const unavailable = (r: RunResult) =>
     new KeychainError(
       r.missing
-        ? "secret-tool is not installed. Install libsecret-tools (Debian, Ubuntu) or libsecret (Fedora, Arch), or set SNAPFZZ_TOKEN."
-        : `The Secret Service is not available (${r.stderr.trim() || `exit ${r.code}`}). Start a keyring such as GNOME Keyring or KWallet, or set SNAPFZZ_TOKEN.`,
+        ? "secret-tool is not installed. Install libsecret-tools (Debian, Ubuntu) or libsecret (Fedora, Arch), or set FNCHAIN_TOKEN."
+        : `The Secret Service is not available (${r.stderr.trim() || `exit ${r.code}`}). Start a keyring such as GNOME Keyring or KWallet, or set FNCHAIN_TOKEN.`,
     );
   return {
     name: "Secret Service",
@@ -83,7 +83,7 @@ export function linuxStore(run: Runner = defaultRunner): CredentialStore {
     },
     set(account, secret) {
       check(account, secret);
-      const r = run("secret-tool", ["store", "--label=Snapfzz CLI", ...attrs(account)], secret);
+      const r = run("secret-tool", ["store", "--label=Fnchain CLI", ...attrs(account)], secret);
       if (r.code !== 0) throw unavailable(r);
     },
     delete(account) {
@@ -103,7 +103,7 @@ const PS_PRELUDE = `
 $ErrorActionPreference = 'Stop'
 Add-Type -TypeDefinition @'
 using System; using System.Runtime.InteropServices; using System.Text;
-public static class SnapfzzCred {
+public static class FnchainCred {
   [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
   public struct CREDENTIAL { public int Flags; public int Type; public string TargetName; public string Comment;
     public System.Runtime.InteropServices.ComTypes.FILETIME LastWritten; public int CredentialBlobSize; public IntPtr CredentialBlob;
@@ -134,14 +134,14 @@ export function windowsStore(run: Runner = defaultRunner): CredentialStore {
   const target = (account: string) => `${SERVICE}:${account}`;
   const ps = (script: string, input?: string) => {
     const r = run("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded(script)], input);
-    if (r.missing) throw new KeychainError("PowerShell was not found, so Credential Manager cannot be used. Set SNAPFZZ_TOKEN instead.");
+    if (r.missing) throw new KeychainError("PowerShell was not found, so Credential Manager cannot be used. Set FNCHAIN_TOKEN instead.");
     return r;
   };
   return {
     name: "Windows Credential Manager",
     get(account) {
       check(account);
-      const r = ps(`$v = [SnapfzzCred]::Read('${target(account)}'); if ($null -eq $v) { exit 3 }; [Console]::Out.Write($v)`);
+      const r = ps(`$v = [FnchainCred]::Read('${target(account)}'); if ($null -eq $v) { exit 3 }; [Console]::Out.Write($v)`);
       if (r.code === 3) return null;
       if (r.code !== 0) throw new KeychainError(`Credential Manager read failed: ${r.stderr.trim() || `exit ${r.code}`}`);
       return r.stdout;
@@ -149,13 +149,13 @@ export function windowsStore(run: Runner = defaultRunner): CredentialStore {
     set(account, secret) {
       check(account, secret);
       // A generic credential holds at most 2,560 bytes, and the blob is UTF-16.
-      if (secret.length > 1280) throw new KeychainError("The sign-in is too large for Credential Manager. Set SNAPFZZ_TOKEN instead.");
-      const r = ps(`$s = [Console]::In.ReadToEnd(); $e = [SnapfzzCred]::Write('${target(account)}', '${account}', $s); exit $e`, secret);
+      if (secret.length > 1280) throw new KeychainError("The sign-in is too large for Credential Manager. Set FNCHAIN_TOKEN instead.");
+      const r = ps(`$s = [Console]::In.ReadToEnd(); $e = [FnchainCred]::Write('${target(account)}', '${account}', $s); exit $e`, secret);
       if (r.code !== 0) throw new KeychainError(`Credential Manager write failed: ${r.stderr.trim() || `error ${r.code}`}`);
     },
     delete(account) {
       check(account);
-      const r = ps(`if ([SnapfzzCred]::Delete('${target(account)}')) { exit 0 } else { exit 3 }`);
+      const r = ps(`if ([FnchainCred]::Delete('${target(account)}')) { exit 0 } else { exit 3 }`);
       if (r.code === 3) return false;
       if (r.code !== 0) throw new KeychainError(`Credential Manager delete failed: ${r.stderr.trim() || `exit ${r.code}`}`);
       return true;
@@ -168,5 +168,5 @@ export function osStore(platform: NodeJS.Platform = process.platform, run: Runne
   if (platform === "darwin") return macosStore(run);
   if (platform === "win32") return windowsStore(run);
   if (platform === "linux" || platform === "freebsd" || platform === "openbsd") return linuxStore(run);
-  throw new KeychainError(`No supported credential store on ${platform}. Set SNAPFZZ_TOKEN instead.`);
+  throw new KeychainError(`No supported credential store on ${platform}. Set FNCHAIN_TOKEN instead.`);
 }

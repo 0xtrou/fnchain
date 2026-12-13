@@ -1,6 +1,6 @@
 # `identity.oauth_invalid_client`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **OAuth client is not known.**
 
@@ -27,7 +27,7 @@ Register the client at the registration endpoint, or use an https client metadat
 {
   "error": {
     "code": "identity.oauth_invalid_client",
-    "docs": "https://snapfzz.com/docs/errors/identity.oauth_invalid_client",
+    "docs": "/docs/errors/identity.oauth_invalid_client",
     "fix": "Register the client at the registration endpoint, or use an https client metadata URL.",
     "message": "OAuth client is not known",
     "request_id": "req_0190…",

@@ -29,14 +29,14 @@ export default function CatalogPage() {
     <div className="wrap" style={{ paddingTop: 64, paddingBottom: 96, display: "flex", flexDirection: "column", gap: 32 }}>
       <JsonLd
         data={[
-          webPage({ path: page.path, name: "Snapfzz API catalog", description: page.description, modified: page.updated, type: "CollectionPage", items: liveApis }),
+          webPage({ path: page.path, name: "Fnchain API catalog", description: page.description, modified: page.updated, type: "CollectionPage", items: liveApis }),
           breadcrumbs([{ name: "Home", path: "/" }, { name: "API catalog", path: "/catalog" }]),
         ]}
       />
       <div className="stack" style={{ gap: 10 }}>
         <h1 className="h1" style={{ fontSize: 48, lineHeight: "54px" }}>API catalog</h1>
         <p className="lead" style={{ maxWidth: 680 }}>
-          {page.summary} Tools marked CLI run on your machine through the Snapfzz CLI and are free.
+          {page.summary} Tools marked CLI run on your machine through the Fnchain CLI and are free.
         </p>
         <p className="faint" style={{ fontSize: 13 }}>
           Updated <time dateTime={page.updated}>{formatIsoDay(page.updated)}</time>

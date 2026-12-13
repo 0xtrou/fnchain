@@ -2,17 +2,17 @@
 
 use crate::live::Live;
 use crate::{apis, live, registry, versions};
+use fnchain_shared_core::credits::{Credits, MC_PER_CREDIT};
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, ErrorDef, ErrorType, VERSION, error::check_registry};
 use serde_json::{Value, json};
-use snapfzz_shared_core::credits::{Credits, MC_PER_CREDIT};
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, ErrorDef, ErrorType, VERSION, error::check_registry};
 use std::collections::BTreeMap;
 
 pub type Files = BTreeMap<String, String>;
 
 pub fn banner_md() -> String {
     format!(
-        "<!-- Generated from code by snapfzz-docs {VERSION} (packages/docs). Do not edit: run `bun run docs:build`. -->\n"
+        "<!-- Generated from code by fnchain-docs {VERSION} (packages/docs). Do not edit: run `bun run docs:build`. -->\n"
     )
 }
 
@@ -146,7 +146,7 @@ fn pricing() -> String {
     s.push_str(" |\n|---|");
     s.push_str(&"---|".repeat(p.plans.len()));
     s.push('\n');
-    let row = |label: &str, f: &dyn Fn(&snapfzz_shared_core::pricing::Plan) -> String| {
+    let row = |label: &str, f: &dyn Fn(&fnchain_shared_core::pricing::Plan) -> String| {
         format!(
             "| {label} | {} |\n",
             p.plans.iter().map(f).collect::<Vec<_>>().join(" | ")
@@ -231,7 +231,7 @@ fn group(n: i64) -> String {
 
 fn index(live: &[Live], errors: usize) -> String {
     format!(
-        "# Generated reference (version {VERSION})\n\n{}\nEverything in this folder is generated from code. The release gate runs `bun run docs:check` and blocks a merge into main when a file here differs from what the code produces.\n\n| File | Source |\n|---|---|\n| [`errors/`](errors/README.md), `errors.json` | `errors!` registries ({errors} codes) |\n| [`apis/`](apis/README.md), `openapi.json`, `mcp.json` | each domain's API engine ({} live APIs, {} live versions) + catalog |\n| `llms.txt`, `llms-full.txt` | engines, catalog, pricing config and error registries ([llmstxt.org](https://llmstxt.org)); the web app serves them with the pages under `apis/`, `local/` and `errors/` as `.md` |\n| `search.json` | the documents of the full-text search for MCP, `GET /v1/search` and the CLI (`snapfzz_agents_core::search`) |\n| [`local/`](local/README.md) | catalog entries that run in the CLI ({} free local tools) |
+        "# Generated reference (version {VERSION})\n\n{}\nEverything in this folder is generated from code. The release gate runs `bun run docs:check` and blocks a merge into main when a file here differs from what the code produces.\n\n| File | Source |\n|---|---|\n| [`errors/`](errors/README.md), `errors.json` | `errors!` registries ({errors} codes) |\n| [`apis/`](apis/README.md), `openapi.json`, `mcp.json` | each domain's API engine ({} live APIs, {} live versions) + catalog |\n| `llms.txt`, `llms-full.txt` | engines, catalog, pricing config and error registries ([llmstxt.org](https://llmstxt.org)); the web app serves them with the pages under `apis/`, `local/` and `errors/` as `.md` |\n| `search.json` | the documents of the full-text search for MCP, `GET /v1/search` and the CLI (`fnchain_agents_core::search`) |\n| [`local/`](local/README.md) | catalog entries that run in the CLI ({} free local tools) |
 | [`pricing.md`](pricing.md) | `packages/pricing/*.json` |\n| `../versions.lock.json` | released schemas per major; minor and patch must stay backward compatible |\n",
         banner_md(),
         live.len(),

@@ -1,17 +1,17 @@
 //! Ticket endpoints (ADR-032): the account's conversations (`/v1/feedback/tickets`) and the
 //! team's, which Odoo calls with the admin token (`/v1/admin/feedback/tickets`).
 
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_feedback_core::DOMAIN;
-use snapfzz_feedback_core::errors::ADMIN_UNAUTHORIZED;
-use snapfzz_feedback_core::tickets::{
+use fnchain_feedback_core::DOMAIN;
+use fnchain_feedback_core::errors::ADMIN_UNAUTHORIZED;
+use fnchain_feedback_core::tickets::{
     self, Author, CountRow, Facet, ListQuery, MAX_MESSAGES, MessageRow, Order, Param, TICKET_COLS,
     TicketRow,
 };
-use snapfzz_shared_core::{ApiError, ids};
-use snapfzz_shared_edge as edge;
-use snapfzz_shared_edge::d1::{self, P};
+use fnchain_shared_core::{ApiError, ids};
+use fnchain_shared_edge as edge;
+use fnchain_shared_edge::d1::{self, P};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{D1Database, Env, Request};
 
 #[derive(Deserialize)]
@@ -57,7 +57,7 @@ fn params(p: &[Param]) -> Vec<P<'_>> {
 /// A constant-time check of the admin token.
 pub fn require_admin(req: &Request, env: &Env) -> Result<(), ApiError> {
     let expected =
-        edge::secret(env, "SNAPFZZ_ADMIN_TOKEN").map_err(|_| ApiError::of(&ADMIN_UNAUTHORIZED))?;
+        edge::secret(env, "FNCHAIN_ADMIN_TOKEN").map_err(|_| ApiError::of(&ADMIN_UNAUTHORIZED))?;
     let given = edge::bearer(req).unwrap_or_default();
     let same = !expected.is_empty()
         && given.len() == expected.len()

@@ -1,8 +1,9 @@
 {
-  "name": "@snapfzz-api/design-system",
+  "name": "@fnchain/design-system",
   "version": "0.1.6",
+  "license": "MIT",
   "private": true,
-  "description": "Snapfzz brand marks and lockups, built from the Snapfzz platform mark (gumpbox-hq DEC-047).",
+  "description": "Fnchain brand marks and lockups, built from the Fnchain platform mark (gumpbox-hq DEC-047).",
   "exports": {
     "./brand/*": "./brand/*"
   }

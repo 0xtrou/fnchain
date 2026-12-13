@@ -7,23 +7,26 @@ import { legalDocs } from "../legal";
 import { chainName } from "../labels";
 import type { OgCard } from "../og";
 import { formatNumber } from "../pricing";
+import { SITE_URL } from "../site";
+
+/** The site host shown on a card, from the deploy config (ADR-054). */
+const HOST = SITE_URL.replace(/^https?:\/\//, "");
 
 /** Cards of the fixed marketing pages, by path. */
 export function ogCard(path: string): OgCard {
   const s = catalogStats();
-  const lowest = plans.reduce((a, b) => (a.price_usd_month <= b.price_usd_month ? a : b));
   switch (path) {
     case "/":
       return {
-        eyebrow: "Functional blockchain APIs",
+        eyebrow: "Open-source blockchain APIs",
         title: "On-chain work in one call",
-        subtitle: "Decode, build, quote and verify. No private keys, ever.",
+        subtitle: "Decode, build, quote and verify on your own Cloudflare account. No private keys, ever.",
         stats: [
           { value: String(s.live), label: "live APIs" },
           { value: String(s.liveChains.length), label: "chains live" },
-          { value: `$${lowest.price_usd_month}`, label: "a month to start" },
+          { value: "MIT", label: "licence" },
         ],
-        meta: "HTTP, MCP and CLI",
+        meta: "Self-hosted · HTTP, MCP and CLI",
       };
     case "/pricing":
       return {
@@ -31,7 +34,7 @@ export function ogCard(path: string): OgCard {
         title: "Three plans, credits per call",
         subtitle: "A failed call costs nothing. Top-ups never expire.",
         stats: plans.map((p) => ({ value: `$${p.price_usd_month}`, label: `${p.name} · ${formatNumber(p.credits_month)} credits` })),
-        meta: "snapfzz.com/pricing",
+        meta: `${HOST}/pricing`,
       };
     case "/catalog":
       return {
@@ -43,15 +46,15 @@ export function ogCard(path: string): OgCard {
           { value: String(s.planned), label: "planned" },
           { value: String(s.chains.length), label: "chains" },
         ],
-        meta: "snapfzz.com/catalog",
+        meta: `${HOST}/catalog`,
       };
     case "/docs":
       return {
         eyebrow: "Documentation",
         title: "Connect an agent",
-        subtitle: "One prompt sets up Snapfzz in Claude, Codex, ChatGPT and VS Code.",
+        subtitle: "One prompt sets up Fnchain in Claude, Codex, ChatGPT and VS Code.",
         chips: ["MCP", "HTTP", "mcpfs", "CLI"],
-        meta: "snapfzz.com/docs",
+        meta: `${HOST}/docs`,
       };
     case "/docs/mcp":
       return {
@@ -59,7 +62,7 @@ export function ogCard(path: string): OgCard {
         title: "Connect with MCP",
         subtitle: "Four tools: search, list actions, read a schema, call an API. Sign in once with OAuth.",
         chips: ["Claude", "Codex", "ChatGPT", "Cursor", "VS Code"],
-        meta: "snapfzz.com/docs/mcp",
+        meta: `${HOST}/docs/mcp`,
       };
     case "/docs/http":
       return {
@@ -67,23 +70,31 @@ export function ogCard(path: string): OgCard {
         title: "HTTP and curl",
         subtitle: "Every API is a JSON endpoint. Send an API key, get the output and the credits used.",
         chips: ["POST JSON", "Bearer key", "Versioned"],
-        meta: "snapfzz.com/docs/http",
+        meta: `${HOST}/docs/http`,
       };
     case "/docs/mcpfs":
       return {
         eyebrow: "Connect · Developer preview",
         title: "Mount as a folder",
-        subtitle: "mcpfs mounts Snapfzz as a read-only folder for agents that work through a shell.",
+        subtitle: "mcpfs mounts Fnchain as a read-only folder for agents that work through a shell.",
         chips: ["Linux", "Read-only", "OpenAI mcpfs"],
-        meta: "snapfzz.com/docs/mcpfs",
+        meta: `${HOST}/docs/mcpfs`,
       };
     case "/docs/cli":
       return {
         eyebrow: "Connect",
-        title: "The Snapfzz CLI",
+        title: "The Fnchain CLI",
         subtitle: "Find and call APIs, and manage keys, usage, logs and billing from a terminal.",
-        chips: ["npm i -g @snapfzz/cli", "--json on every command"],
-        meta: "snapfzz.com/docs/cli",
+        chips: ["npm i -g @fnchain/cli", "--json on every command"],
+        meta: `${HOST}/docs/cli`,
+      };
+    case "/docs/self-host":
+      return {
+        eyebrow: "Self-host",
+        title: "Run Fnchain yourself",
+        subtitle: "Deploy every Worker to your own Cloudflare account, with an optional VPS engine host.",
+        chips: ["Workers Free", "deploy/local.json", "MIT"],
+        meta: `${HOST}/docs/self-host`,
       };
     case "/docs/api":
       return {
@@ -94,7 +105,7 @@ export function ogCard(path: string): OgCard {
           { value: String(s.live), label: "live APIs" },
           { value: String(s.planned), label: "planned" },
         ],
-        meta: "snapfzz.com/docs/api",
+        meta: `${HOST}/docs/api`,
       };
     case "/docs/errors":
       return {
@@ -102,10 +113,10 @@ export function ogCard(path: string): OgCard {
         title: "Error codes",
         subtitle: "Every error is JSON with a code, a fix and a request id. A failed call uses no credits.",
         stats: [{ value: String(errorDocs.length), label: "error codes" }],
-        meta: "snapfzz.com/docs/errors",
+        meta: `${HOST}/docs/errors`,
       };
     case "/blog":
-      return { eyebrow: "Blog", title: "Notes on building blockchain APIs", subtitle: "Product news, engineering notes and guides. Every example comes from a tested vector.", meta: "snapfzz.com/blog" };
+      return { eyebrow: "Blog", title: "Notes on building blockchain APIs", subtitle: "Product news, engineering notes and guides. Every example comes from a tested vector.", meta: `${HOST}/blog` };
     default:
       throw new Error(`no share card for ${path}`);
   }
@@ -119,7 +130,7 @@ export function apiCard(api: ApiEntry | undefined, id: string): OgCard {
     monoTitle: true,
     subtitle: api?.endpoint,
     chips: api ? [chainName(api.chain), api.local ? "Free" : api.credits_per_call ? `${api.credits_per_call} credits a call` : "Quoted per call"] : undefined,
-    meta: `snapfzz.com/docs/api/${id}`,
+    meta: `${HOST}/docs/api/${id}`,
   };
 }
 
@@ -136,7 +147,7 @@ export function chainCard(chain: string): OgCard {
       { value: String(stat.live), label: "live" },
       { value: String(stat.planned), label: "planned" },
     ],
-    meta: `snapfzz.com/docs/api/${chain}`,
+    meta: `${HOST}/docs/api/${chain}`,
   };
 }
 
@@ -148,11 +159,11 @@ export function errorCard(e: ErrorDoc): OgCard {
     monoTitle: true,
     subtitle: e.title,
     chips: [`HTTP ${e.status}`, e.retryable ? "Retryable" : "Not retryable", "No credits charged"],
-    meta: `snapfzz.com/docs/errors/${e.code}`,
+    meta: `${HOST}/docs/errors/${e.code}`,
   };
 }
 
 /** Card of one legal page. */
 export function legalCard(doc: string): OgCard {
-  return { eyebrow: "Legal", title: legalDocs[doc]?.title ?? "Legal", subtitle: "Snapfzz legal documents.", meta: `snapfzz.com/legal/${doc}` };
+  return { eyebrow: "Legal", title: legalDocs[doc]?.title ?? "Legal", subtitle: "Fnchain legal documents.", meta: `${HOST}/legal/${doc}` };
 }

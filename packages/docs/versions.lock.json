@@ -5299,7 +5299,7 @@
               "type": "string"
             },
             "name": {
-              "description": "Name to show on the card, at most 32 characters. You provide it; Snapfzz does not label addresses.",
+              "description": "Name to show on the card, at most 32 characters. You provide it; Fnchain does not label addresses.",
               "type": "string"
             }
           },

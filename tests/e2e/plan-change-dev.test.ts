@@ -38,7 +38,7 @@ async function http(base: string, path: string, o: { method?: string; token?: st
 }
 
 async function session(): Promise<string> {
-  const email = `plan-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `plan-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   const browser = randomBytes(32).toString('hex');
   const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');

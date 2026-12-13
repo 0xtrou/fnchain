@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<odoo>
-  <menuitem id="menu_snapfzz_secrets" name="Secrets" parent="snapfzz_admin.menu_snapfzz_root" sequence="80" groups="base.group_system"/>
-  <menuitem id="menu_snapfzz_secret_workers" name="Workers" parent="menu_snapfzz_secrets" action="action_snapfzz_secret_worker" sequence="10"/>
-  <menuitem id="menu_snapfzz_secret_bindings" name="Secrets" parent="menu_snapfzz_secrets" action="action_snapfzz_secret_binding" sequence="20"/>
-  <menuitem id="menu_snapfzz_secret_log" name="Change log" parent="menu_snapfzz_secrets" action="action_snapfzz_secret_log" sequence="30"/>
-</odoo>

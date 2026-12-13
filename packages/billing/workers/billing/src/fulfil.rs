@@ -4,13 +4,13 @@
 
 use crate::store::{self, OrderRow, SubRow};
 use crate::{changes, odoo, provider, push};
+use fnchain_billing_core::entitlements::{build_settings, in_force};
+use fnchain_billing_core::period::{Cause, Renewal, paid_until, renewal};
+use fnchain_billing_core::quote::Billing;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, ApiResult, ids};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_billing_core::entitlements::{build_settings, in_force};
-use snapfzz_billing_core::period::{Cause, Renewal, paid_until, renewal};
-use snapfzz_billing_core::quote::Billing;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, ApiResult, ids};
-use snapfzz_shared_edge as edge;
 use worker::{D1Database, Env};
 
 /// Claim a paid order and apply it. Returns false when it was already applied.

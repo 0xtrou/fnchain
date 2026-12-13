@@ -1,12 +1,12 @@
 //! The signature of a Worker's request to the engine host on the VPS (ADR-045, ADR-047).
 //!
-//! It travels in the same `X-Snapfzz-Internal` header as the Worker-to-Worker signature
+//! It travels in the same `X-Fnchain-Internal` header as the Worker-to-Worker signature
 //! ([`crate::internal`]) with a `v2.` prefix: `v2.<ts>.<nonce>.<hex hmac>`. Over the v1 message it
 //! adds a nonce and every header the host acts on ([`SIGNED_HEADERS`]), present or absent, so a
 //! captured request can be neither altered (no header added, dropped or changed) nor sent again
-//! (the host remembers each nonce for the whole window, `snapfzz_engine_host::replay`).
+//! (the host remembers each nonce for the whole window, `fnchain_engine_host::replay`).
 //!
-//! The host also refuses a request that carries an `X-Snapfzz-*` header outside this list, or
+//! The host also refuses a request that carries an `X-Fnchain-*` header outside this list, or
 //! one of these headers twice, so a header added later must be signed before the host can read it.
 
 use crate::internal::{HEADER, MAX_SKEW_MS};
@@ -18,9 +18,9 @@ pub const PREFIX: &str = "v2";
 /// Every request header the host reads to decide what to do, lower case. Each one is signed,
 /// with its value or as absent. Add a header here before the host reads it.
 pub const SIGNED_HEADERS: [&str; 4] = [
-    "x-snapfzz-api-id",
-    "x-snapfzz-api-version",
-    "x-snapfzz-white-label",
+    "x-fnchain-api-id",
+    "x-fnchain-api-version",
+    "x-fnchain-white-label",
     "x-request-id",
 ];
 /// A nonce is 16 random bytes as lower-case hex.
@@ -40,7 +40,7 @@ pub enum Refused {
     BadSignature,
     /// A signed header was sent more than once, or the signature header itself was.
     Duplicate(String),
-    /// An `X-Snapfzz-*` header the signature does not cover.
+    /// An `X-Fnchain-*` header the signature does not cover.
     Unsigned(String),
 }
 
@@ -113,7 +113,7 @@ fn message(
     body: &[u8],
 ) -> String {
     let mut m = format!(
-        "snapfzz-host-v2\n{ts}\n{nonce}\n{}\n{path}\n{query}\n{}\n",
+        "fnchain-host-v2\n{ts}\n{nonce}\n{}\n{path}\n{query}\n{}\n",
         method.to_ascii_uppercase(),
         hex::encode(Sha256::digest(body))
     );
@@ -132,7 +132,7 @@ fn mac(secret: &str, msg: &str) -> Option<String> {
     Some(hex::encode(m.finalize().into_bytes()))
 }
 
-/// The `X-Snapfzz-Internal` value for a request to the host. `headers` are the headers the
+/// The `X-Fnchain-Internal` value for a request to the host. `headers` are the headers the
 /// Worker sends; those in [`SIGNED_HEADERS`] are signed (any letter case), the rest ignored.
 /// `nonce` must be [`NONCE_LEN`] lower-case hex characters, fresh for every request.
 #[allow(clippy::too_many_arguments)]
@@ -182,7 +182,7 @@ pub fn verify<'a>(
     let parts = parse(value.trim()).ok_or(Refused::Malformed)?;
     if let Some((k, _)) = req.headers.iter().find(|(k, _)| {
         let k = k.to_ascii_lowercase();
-        k.starts_with("x-snapfzz-")
+        k.starts_with("x-fnchain-")
             && !k.eq_ignore_ascii_case(HEADER)
             && !SIGNED_HEADERS.contains(&k.as_str())
     }) {

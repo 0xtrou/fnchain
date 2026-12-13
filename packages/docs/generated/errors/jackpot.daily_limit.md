@@ -1,6 +1,6 @@
 # `jackpot.daily_limit`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No spins left today.**
 
@@ -27,7 +27,7 @@ Spin again at `next_spin_at` (after 00:00 UTC and the two-hour wait).
 {
   "error": {
     "code": "jackpot.daily_limit",
-    "docs": "https://snapfzz.com/docs/errors/jackpot.daily_limit",
+    "docs": "/docs/errors/jackpot.daily_limit",
     "fix": "Spin again at `next_spin_at` (after 00:00 UTC and the two-hour wait).",
     "message": "No spins left today",
     "request_id": "req_0190…",

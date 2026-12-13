@@ -1,20 +1,20 @@
 //! Owner endpoints (ADR-033), called by the Odoo admin with
-//! `Authorization: Bearer <SNAPFZZ_ADMIN_TOKEN>` through the gateway's
+//! `Authorization: Bearer <FNCHAIN_ADMIN_TOKEN>` through the gateway's
 //! `/v1/admin/security/*`. Fail closed: without the secret every call is
 //! refused.
 
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_security_core::DOMAIN;
-use snapfzz_security_core::bans::{
+use fnchain_security_core::DOMAIN;
+use fnchain_security_core::bans::{
     self, BanKind, BanRow, EventFilter, NewBan, SettingsUpdate, check_new, cursor_of, page_limit,
     parse_cursor,
 };
-use snapfzz_security_core::errors::{ADMIN_UNAUTHORIZED, BAN_NOT_FOUND};
-use snapfzz_security_core::snapshot::{KV_KEY, Settings};
-use snapfzz_shared_core::{ApiError, ids};
-use snapfzz_shared_edge::d1::{self, P};
-use snapfzz_shared_edge::{self as edge};
+use fnchain_security_core::errors::{ADMIN_UNAUTHORIZED, BAN_NOT_FOUND};
+use fnchain_security_core::snapshot::{KV_KEY, Settings};
+use fnchain_shared_core::{ApiError, ids};
+use fnchain_shared_edge::d1::{self, P};
+use fnchain_shared_edge::{self as edge};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{Env, Request};
 
 use crate::db;
@@ -25,7 +25,7 @@ const EVENT_COLS: &str = "id, created_at, surface, kind, signature_id, signature
 /// A constant-time check of the admin token.
 pub fn require_admin(req: &Request, env: &Env) -> Result<(), ApiError> {
     let expected =
-        edge::secret(env, "SNAPFZZ_ADMIN_TOKEN").map_err(|_| ApiError::of(&ADMIN_UNAUTHORIZED))?;
+        edge::secret(env, "FNCHAIN_ADMIN_TOKEN").map_err(|_| ApiError::of(&ADMIN_UNAUTHORIZED))?;
     let given = edge::bearer(req).unwrap_or_default();
     let same = !expected.is_empty()
         && given.len() == expected.len()

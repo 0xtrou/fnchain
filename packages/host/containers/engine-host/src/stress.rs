@@ -2,8 +2,8 @@
 //! purpose; what decides whether an API fits a Worker is the biggest input a client may send.
 //! Each case is a vector (`input`, optional `uploads`), run by the same code as the golden ones.
 
+use fnchain_shared_engine::Engine;
 use serde_json::{Value, json};
-use snapfzz_shared_engine::Engine;
 use std::collections::BTreeSet;
 
 fn first_input(engine: &Engine, tag: &str) -> Value {

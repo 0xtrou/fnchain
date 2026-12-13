@@ -1,6 +1,7 @@
 {
-  "name": "@snapfzz-api/contracts",
+  "name": "@fnchain/contracts",
   "version": "0.1.6",
+  "license": "MIT",
   "private": true,
   "description": "Contract sources, ABIs, IDLs, addresses and test fixtures for every chain, in one place (ADR-051). Data only: no business logic.",
   "exports": {

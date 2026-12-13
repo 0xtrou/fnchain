@@ -1,11 +1,11 @@
 // The web app calls billing from its server, so billing would see the web app's address instead of the
 // visitor's. For the free jackpot's per-address cap (ADR-046) the visitor's address is forwarded, signed
-// with CLIENT_IP_SECRET, as snapfzz_billing_core::jackpot::client_ip_sig: "<ms>.<hex HMAC-SHA256(secret, "<ms>.<ip>")>".
+// with CLIENT_IP_SECRET, as fnchain_billing_core::jackpot::client_ip_sig: "<ms>.<hex HMAC-SHA256(secret, "<ms>.<ip>")>".
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 
-export const CLIENT_IP_HEADER = "Snapfzz-Client-Ip";
-export const CLIENT_IP_SIG_HEADER = "Snapfzz-Client-Ip-Sig";
+export const CLIENT_IP_HEADER = "Fnchain-Client-Ip";
+export const CLIENT_IP_SIG_HEADER = "Fnchain-Client-Ip-Sig";
 
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 

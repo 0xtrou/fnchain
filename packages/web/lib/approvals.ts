@@ -1,4 +1,4 @@
-// Labels for approval requests from the Snapfzz CLI (ADR-036). The auth Worker writes the summary.
+// Labels for approval requests from the Fnchain CLI (ADR-036). The auth Worker writes the summary.
 import type { Approval, ApprovalStatus } from "./api/types";
 
 export const ACTION_LABELS: Record<string, string> = {

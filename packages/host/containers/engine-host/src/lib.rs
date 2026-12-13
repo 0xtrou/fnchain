@@ -1,4 +1,4 @@
-//! `snapfzz-engine-host`: the domain engines on the VPS (ADR-045).
+//! `fnchain-engine-host`: the domain engines on the VPS (ADR-045).
 //!
 //! While the account is on the Workers Free plan (about 10 ms of CPU per invocation, MEM-045),
 //! the APIs and jobs that need more run here. A Worker forwards the call, signed with the
@@ -6,7 +6,7 @@
 //!
 //! - `POST /internal/call`: the contract of a Worker's `/internal/call` ([`call`]).
 //! - `POST /internal/jobs/run`: runs a job's compute step and streams the result file back
-//!   ([`jobs`], wire format in `snapfzz_shared_core::enginewire`). The jobs Worker keeps D1, R2,
+//!   ([`jobs`], wire format in `fnchain_shared_core::enginewire`). The jobs Worker keeps D1, R2,
 //!   credits and raw events; the host holds none of their credentials.
 //! - `GET /health`.
 
@@ -20,24 +20,24 @@ pub mod replay;
 pub mod server;
 pub mod stress;
 
+use fnchain_shared_core::hostsig::{self, Incoming};
+use fnchain_shared_core::{ApiError, codes, internal};
+use fnchain_shared_engine::Engine;
 use serde_json::{Value, json};
-use snapfzz_shared_core::hostsig::{self, Incoming};
-use snapfzz_shared_core::{ApiError, codes, internal};
-use snapfzz_shared_engine::Engine;
 use std::io::{Cursor, Read};
 
 /// Every domain engine this host serves. A new domain is one more line.
 pub fn engines() -> Vec<Engine> {
     vec![
-        snapfzz_evm_core::engine(),
-        snapfzz_util_core::engine(),
-        snapfzz_solana_core::engine(),
+        fnchain_evm_core::engine(),
+        fnchain_util_core::engine(),
+        fnchain_solana_core::engine(),
     ]
 }
 
 /// One log line: JSON with `domain`, like every other part of the platform.
 pub fn log(event: &str, fields: Value) {
-    let mut line = json!({ "domain": "host", "event": event, "ts": native::now_ms(), "version": snapfzz_shared_core::VERSION });
+    let mut line = json!({ "domain": "host", "event": event, "ts": native::now_ms(), "version": fnchain_shared_core::VERSION });
     if let (Some(l), Value::Object(f)) = (line.as_object_mut(), fields) {
         l.extend(f);
     }
@@ -221,5 +221,5 @@ pub fn request_id(req: &Request) -> String {
     if let Ok(mut f) = std::fs::File::open("/dev/urandom") {
         let _ = f.read_exact(&mut r);
     }
-    snapfzz_shared_core::ids::request_id(native::now_ms(), &r)
+    fnchain_shared_core::ids::request_id(native::now_ms(), &r)
 }

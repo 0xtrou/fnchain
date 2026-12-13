@@ -31,7 +31,7 @@ export function saleFor(promo: PromotionConfig): Sale {
 /**
  * The promotion that is live when the page is built, from packages/pricing/promotions.json. Marketing pages are
  * prerendered (MEM-059), so this is the build time; the browser then picks the live one from the clock (use-sale.ts).
- * SNAPFZZ_NOW pretends it is another moment.
+ * FNCHAIN_NOW pretends it is another moment.
  */
 export function buildSale(): Sale | null {
   const promo = activePromotion(promotions, now());

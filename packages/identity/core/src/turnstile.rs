@@ -6,8 +6,8 @@
 //! Neither ever lets the request through.
 
 use crate::errors::{TURNSTILE_FAILED, TURNSTILE_UNAVAILABLE};
+use fnchain_shared_core::ApiError;
 use serde::Deserialize;
-use snapfzz_shared_core::ApiError;
 
 pub const SITEVERIFY_URL: &str = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 /// The longest token Cloudflare issues.
@@ -145,7 +145,10 @@ pub async fn verify<T: Transport>(
         ));
     }
     let host = reply.hostname.unwrap_or_default().to_ascii_lowercase();
-    if host.is_empty() || !cfg.hostnames.contains(&host) {
+    // `*` accepts any hostname: only for the local stack, whose test secret answers with a fixed
+    // hostname of Cloudflare's choosing (scripts/dev.ts). A deployment lists its own hosts.
+    let any = cfg.hostnames.iter().any(|h| h == "*");
+    if host.is_empty() || !(any || cfg.hostnames.contains(&host)) {
         return Err(failed("The security check is not valid for this site."));
     }
     if let Some(want) = cfg.action
@@ -189,7 +192,7 @@ mod tests {
     }
 
     fn hosts() -> Vec<String> {
-        vec!["platform.snapfzz.com".into(), "snapfzz.com".into()]
+        vec!["platform.localhost".into(), "localhost".into()]
     }
 
     fn run(m: &Mock, token: Option<&str>, action: Option<&str>) -> Result<(), ApiError> {
@@ -203,7 +206,7 @@ mod tests {
     }
 
     const OK: &str =
-        r#"{"success":true,"hostname":"platform.snapfzz.com","action":"signin","error-codes":[]}"#;
+        r#"{"success":true,"hostname":"platform.localhost","action":"signin","error-codes":[]}"#;
 
     #[test]
     fn a_good_token_passes_and_sends_secret_token_and_ip() {
@@ -287,7 +290,7 @@ mod tests {
 
     #[test]
     fn the_hostname_must_be_on_the_list() {
-        for host in [r#""evil.example""#, r#""""#, "null"] {
+        for host in [r#""evil.invalid""#, r#""""#, "null"] {
             let m = Mock::ok(&format!(
                 r#"{{"success":true,"hostname":{host},"action":"signin"}}"#
             ));
@@ -297,17 +300,29 @@ mod tests {
                 "{host}"
             );
         }
-        let upper = r#"{"success":true,"hostname":"SnapFzz.com","action":"signin"}"#;
+        let upper = r#"{"success":true,"hostname":"LOCALHOST","action":"signin"}"#;
         assert!(run(&Mock::ok(upper), Some("t"), Some("signin")).is_ok());
         let missing = r#"{"success":true,"action":"signin"}"#;
         assert!(run(&Mock::ok(missing), Some("t"), Some("signin")).is_err());
     }
 
     #[test]
+    fn a_star_accepts_any_hostname_for_the_local_stack() {
+        let star = vec!["*".to_string()];
+        let cfg = Config {
+            secret: "s3cret",
+            hostnames: &star,
+            action: None,
+        };
+        let m = Mock::ok(r#"{"success":true,"hostname":"any.host"}"#);
+        assert!(block_on(verify(&m, &cfg, Some("t"), None)).is_ok());
+    }
+
+    #[test]
     fn the_action_is_checked_when_set() {
-        let other = r#"{"success":true,"hostname":"snapfzz.com","action":"checkout"}"#;
+        let other = r#"{"success":true,"hostname":"localhost","action":"checkout"}"#;
         assert!(run(&Mock::ok(other), Some("t"), Some("signin")).is_err());
-        let none = r#"{"success":true,"hostname":"snapfzz.com"}"#;
+        let none = r#"{"success":true,"hostname":"localhost"}"#;
         assert!(run(&Mock::ok(none), Some("t"), Some("signin")).is_err());
         assert!(run(&Mock::ok(none), Some("t"), None).is_ok());
     }
@@ -322,8 +337,8 @@ mod tests {
             vec!["a.com", "b.com"]
         );
         assert_eq!(
-            hostnames(None, "https://platform.snapfzz.com/"),
-            vec!["platform.snapfzz.com"]
+            hostnames(None, "https://platform.localhost/"),
+            vec!["platform.localhost"]
         );
         assert_eq!(
             hostnames(Some(""), "http://127.0.0.1:3000"),

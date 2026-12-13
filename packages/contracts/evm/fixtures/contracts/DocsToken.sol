@@ -41,7 +41,7 @@ abstract contract Ownable {
 }
 
 /// @title Simple token
-/// @author Snapfzz tests
+/// @author Fnchain tests
 /// @notice A token with a fixed supply.
 /// @dev Balances are plain mappings. No allowances.
 contract DocsToken is IToken, Ownable {

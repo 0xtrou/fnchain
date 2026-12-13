@@ -3,6 +3,8 @@ import { DrawsExperience, type RarityView, type TileView } from "@/components/Dr
 import { withSession } from "@/lib/api";
 import { rarities, rewards } from "@/lib/config";
 import { guaranteeLabels, rarityName, rewardName } from "@/lib/labels";
+import { notFound } from "next/navigation";
+import { BILLING_ENABLED } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Draws" };
 
@@ -37,6 +39,8 @@ const kindOf: Record<string, string> = {
 };
 
 export default async function DrawsPage() {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   const { billing, history } = await withSession(async (api, t) => {
     const [billing, history] = await Promise.all([api.billing(t), api.drawHistory(t)]);
     return { billing, history };

@@ -3,8 +3,8 @@
 
 use crate::errors;
 use alloy_json_abi::JsonAbi;
+use fnchain_shared_core::{ApiError, ApiResult};
 use serde_json::Value;
-use snapfzz_shared_core::{ApiError, ApiResult};
 
 /// Most ABI fragments one call reads.
 pub const MAX_FRAGMENTS: usize = 2000;

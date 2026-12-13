@@ -99,7 +99,7 @@ mod tests {
         assert!(b > a * 1.8, "{b} {a}");
         let mono = text_width("0000", 20.0, 500, true);
         assert!((mono - text_width("1111", 20.0, 500, true)).abs() < 4.0);
-        let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"10\"><rect width=\"20\" height=\"10\" fill=\"#ff9900\"/></svg>";
+        let svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"20\" height=\"10\"><rect width=\"20\" height=\"10\" fill=\"#2bc4a8\"/></svg>";
         let (png, w, h) = png(svg, 2).unwrap();
         assert_eq!((w, h), (40, 20));
         assert_eq!(&png[..8], b"\x89PNG\r\n\x1a\n");

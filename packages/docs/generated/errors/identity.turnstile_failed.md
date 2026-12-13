@@ -1,6 +1,6 @@
 # `identity.turnstile_failed`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Security check failed.**
 
@@ -27,7 +27,7 @@ Reload the page, complete the security check and send the form again.
 {
   "error": {
     "code": "identity.turnstile_failed",
-    "docs": "https://snapfzz.com/docs/errors/identity.turnstile_failed",
+    "docs": "/docs/errors/identity.turnstile_failed",
     "fix": "Reload the page, complete the security check and send the form again.",
     "message": "Security check failed",
     "request_id": "req_0190…",

@@ -1,6 +1,6 @@
 # `identity.magic_link_other_browser`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Sign-in link opened in another browser.**
 
@@ -27,7 +27,7 @@ Open the link in the browser where you asked for it, or ask for a new link in th
 {
   "error": {
     "code": "identity.magic_link_other_browser",
-    "docs": "https://snapfzz.com/docs/errors/identity.magic_link_other_browser",
+    "docs": "/docs/errors/identity.magic_link_other_browser",
     "fix": "Open the link in the browser where you asked for it, or ask for a new link in this one.",
     "message": "Sign-in link opened in another browser",
     "request_id": "req_0190…",

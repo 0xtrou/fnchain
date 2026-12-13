@@ -1,4 +1,4 @@
-name = "snapfzz-gateway-gateway"
+name = "fnchain-gateway-gateway"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -14,45 +14,45 @@ UPSTREAM_TIMEOUT_MS = "30000"
 
 [[kv_namespaces]]
 binding = "KEYS"
-id = "snapfzz-keys"
+id = "fnchain-keys"
 
 [[queues.producers]]
 binding = "EVENTS"
-queue = "snapfzz-raw-events"
+queue = "fnchain-raw-events"
 
 # The AccountDO class is exported by the billing Worker.
 [[durable_objects.bindings]]
 name = "ACCOUNTS"
 class_name = "AccountDO"
-script_name = "snapfzz-billing-account"
+script_name = "fnchain-billing-account"
 
 [[services]]
 binding = "AUTH"
-service = "snapfzz-identity-auth"
+service = "fnchain-identity-auth"
 
 [[services]]
 binding = "FEEDBACK"
-service = "snapfzz-feedback-feedback"
+service = "fnchain-feedback-feedback"
 
 [[services]]
 binding = "CHAIN_EVM"
-service = "snapfzz-evm-chain"
+service = "fnchain-evm-chain"
 
 [[services]]
 binding = "JOBS"
-service = "snapfzz-jobs-jobs"
+service = "fnchain-jobs-jobs"
 
 [[services]]
 binding = "CHAIN_SOLANA"
-service = "snapfzz-solana-chain"
+service = "fnchain-solana-chain"
 
 [[services]]
 binding = "UTIL"
-service = "snapfzz-util-render"
+service = "fnchain-util-render"
 
 [[services]]
 binding = "SECURITY"
-service = "snapfzz-security-security"
+service = "fnchain-security-security"
 
 [observability]
 enabled = true

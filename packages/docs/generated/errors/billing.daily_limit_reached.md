@@ -1,6 +1,6 @@
 # `billing.daily_limit_reached`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Connection reached its daily limit.**
 
@@ -27,7 +27,7 @@ Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the accou
 {
   "error": {
     "code": "billing.daily_limit_reached",
-    "docs": "https://snapfzz.com/docs/errors/billing.daily_limit_reached",
+    "docs": "/docs/errors/billing.daily_limit_reached",
     "fix": "Wait until the limit resets at 00:00 UTC (see `retry_after_s`), or ask the account owner to raise the limit under Connections.",
     "message": "Connection reached its daily limit",
     "request_id": "req_0190…",

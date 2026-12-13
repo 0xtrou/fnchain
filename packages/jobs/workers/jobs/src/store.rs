@@ -1,14 +1,14 @@
 //! D1 access of the jobs domain: table `job` and `upload` (migrations/0700_jobs.sql).
 
+use fnchain_jobs_core::model::Row;
+use fnchain_shared_core::ApiError;
+use fnchain_shared_edge::d1;
 use serde::Deserialize;
-use snapfzz_jobs_core::model::Row;
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_edge::d1;
 use worker::{D1Database, Env};
 
 pub fn db(env: &Env) -> Result<D1Database, ApiError> {
     env.d1("CORE")
-        .map_err(snapfzz_shared_edge::internal("d1 binding CORE"))
+        .map_err(fnchain_shared_edge::internal("d1 binding CORE"))
 }
 
 const COLS: &str = "id, account_id, mode, api_id, api_version, status, priority, progress, units, request_id, key_id, \
@@ -312,7 +312,7 @@ pub async fn insert_upload(
             size.0.into(),
             size.1.into(),
             now.into(),
-            (now + snapfzz_jobs_core::flow::UPLOAD_TTL_MS).into(),
+            (now + fnchain_jobs_core::flow::UPLOAD_TTL_MS).into(),
         ],
     )
     .await?;

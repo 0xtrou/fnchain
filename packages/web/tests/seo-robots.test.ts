@@ -11,7 +11,7 @@ import { legalDocs } from "../lib/legal";
 import { PAGE_UPDATED, PLATFORM_PATHS } from "../lib/seo/dates";
 import { AI_CRAWLERS, PRIVATE_PATHS, platformSitemap, robotsFor, robotsText, sitemapXml } from "../lib/seo/robots";
 import { siteSitemap } from "../lib/seo/sitemap";
-import { PLATFORM_URL, SITE_URL } from "../lib/site";
+import { BILLING_ENABLED, PLATFORM_URL, SITE_URL } from "../lib/site";
 
 type Rule = { userAgent?: string | string[]; allow?: string | string[]; disallow?: string | string[] };
 const rulesOf = (kind: "site" | "platform"): Rule[] => {
@@ -88,7 +88,10 @@ describe("sitemap", () => {
   const urls = site.map((e) => e.url);
 
   test("lists every dated public page of the site once, and none of the platform pages", () => {
-    for (const p of Object.keys(PAGE_UPDATED).filter((x) => !PLATFORM_PATHS.includes(x))) expect(urls).toContain(`${SITE_URL}${p === "/" ? "" : p}`);
+    // /pricing is listed only with billing on (ADR-054).
+    const listed = Object.keys(PAGE_UPDATED).filter((x) => !PLATFORM_PATHS.includes(x) && (BILLING_ENABLED || x !== "/pricing"));
+    for (const p of listed) expect(urls).toContain(`${SITE_URL}${p === "/" ? "" : p}`);
+    expect(urls.includes(`${SITE_URL}/pricing`)).toBe(BILLING_ENABLED);
     expect(new Set(urls).size).toBe(urls.length);
     expect(urls.some((u) => new URL(u).pathname.startsWith("/jackpot"))).toBe(false);
   });
@@ -122,12 +125,13 @@ describe("sitemap", () => {
     }
   });
 
-  test("the platform host lists /jackpot and nothing else", () => {
+  test("the platform host lists /jackpot and nothing else, and nothing with billing off", () => {
     const p = platformSitemap();
-    expect(p.map((e) => e.url)).toEqual([`${PLATFORM_URL}/jackpot`]);
-    expect(String(p[0]!.lastModified)).toBe(PAGE_UPDATED["/jackpot"]!);
+    expect(p.map((e) => e.url)).toEqual(BILLING_ENABLED ? [`${PLATFORM_URL}/jackpot`] : []);
     const x = sitemapXml(p);
-    expect(x).toContain(`<loc>${PLATFORM_URL}/jackpot</loc><lastmod>${PAGE_UPDATED["/jackpot"]}</lastmod>`);
     expect(x.startsWith('<?xml version="1.0" encoding="UTF-8"?>')).toBe(true);
+    if (!BILLING_ENABLED) return;
+    expect(String(p[0]!.lastModified)).toBe(PAGE_UPDATED["/jackpot"]!);
+    expect(x).toContain(`<loc>${PLATFORM_URL}/jackpot</loc><lastmod>${PAGE_UPDATED["/jackpot"]}</lastmod>`);
   });
 });

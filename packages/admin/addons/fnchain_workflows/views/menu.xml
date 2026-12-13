@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <menuitem id="menu_fnchain_workflows_root" name="Workflows" parent="fnchain_admin.menu_fnchain_root" sequence="60"/>
+  <menuitem id="menu_fnchain_workflows" name="Workflows" parent="menu_fnchain_workflows_root" action="action_fnchain_workflow" sequence="10"/>
+  <menuitem id="menu_fnchain_workflow_runs" name="Runs" parent="menu_fnchain_workflows_root" action="action_fnchain_workflow_run" sequence="20"/>
+</odoo>

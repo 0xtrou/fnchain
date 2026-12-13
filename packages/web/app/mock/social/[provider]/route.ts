@@ -11,7 +11,7 @@ async function signIn(req: NextRequest, { params }: { params: Promise<{ provider
   const { provider } = await params;
   const next = safeNext(req.nextUrl.searchParams.get("next"));
   const browser = req.cookies.get(LINK_BROWSER_COOKIE)?.value ?? newLinkBrowser();
-  const res = await backend().magicLink({ email: `demo+${provider.replace(/[^a-z]/g, "")}@snapfzz.dev`, next, browser });
+  const res = await backend().magicLink({ email: `demo+${provider.replace(/[^a-z]/g, "")}@mail.localhost`, next, browser });
   const out = NextResponse.redirect(new URL(res.dev_link ?? "/signin", req.url));
   out.cookies.set(linkBrowserCookie(browser));
   return out;

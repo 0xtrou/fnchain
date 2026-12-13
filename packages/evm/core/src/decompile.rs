@@ -22,12 +22,12 @@
 use crate::flow::{self, Facts, Program};
 use crate::{abi, bytecode, errors, util};
 use alloy_primitives::{U256, keccak256};
+use fnchain_contracts::evm;
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
-use snapfzz_contracts::evm;
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::Api;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Largest runtime bytecode accepted, in bytes.
@@ -198,7 +198,7 @@ fn mutability(f: &Facts) -> &'static str {
 
 fn outline(out: &DecompileOutput, events: &BTreeMap<U256, String>) -> String {
     let mut s = String::new();
-    s.push_str("// Outline from bytecode by Snapfzz evm.bytecode.decompile. Selector and control-flow level:\n");
+    s.push_str("// Outline from bytecode by Fnchain evm.bytecode.decompile. Selector and control-flow level:\n");
     s.push_str("// parameter types, return types and bodies are not recovered. Not compilable.\n");
     if let Some(m) = &out.metadata
         && let Some(v) = m.get("solc").or_else(|| m.get("vyper"))

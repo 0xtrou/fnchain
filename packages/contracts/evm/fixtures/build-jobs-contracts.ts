@@ -9,7 +9,7 @@ import { join } from 'node:path';
 
 const here = import.meta.dir;
 const names = ['LogsEmitter', 'MerkleClaim'];
-const work = mkdtempSync(join(tmpdir(), 'snapfzz-contracts-'));
+const work = mkdtempSync(join(tmpdir(), 'fnchain-contracts-'));
 mkdirSync(join(work, 'src'));
 for (const n of names) cpSync(join(here, 'contracts', `${n}.sol`), join(work, 'src', `${n}.sol`));
 writeFileSync(

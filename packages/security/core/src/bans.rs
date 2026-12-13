@@ -6,9 +6,9 @@
 
 use crate::fingerprint::is_fp;
 use crate::snapshot::{BanList, Settings, email_hash};
+use fnchain_shared_core::ApiError;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_shared_core::ApiError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -98,7 +98,7 @@ pub fn normalize_value(kind: BanKind, raw: &str) -> Result<String, ApiError> {
             if is_domain(&d) {
                 Ok(d)
             } else {
-                bad("Send a domain such as example.com.")
+                bad("Send a domain name: the part after @ in an email address.")
             }
         }
         BanKind::Account => {
@@ -279,10 +279,10 @@ mod tests {
         assert!(normalize_value(BanKind::Fp, &"AB".repeat(16)).is_ok());
         assert!(normalize_value(BanKind::Fp, "abc").is_err());
         assert_eq!(
-            normalize_value(BanKind::Email, "Bad@Example.COM")
+            normalize_value(BanKind::Email, "Bad@Mail.LOCALHOST")
                 .ok()
                 .as_deref(),
-            Some("bad@example.com")
+            Some("bad@mail.localhost")
         );
         assert!(normalize_value(BanKind::Email, "nope").is_err());
         assert_eq!(
@@ -317,7 +317,7 @@ mod tests {
     fn snapshot_hashes_emails() {
         let rows = vec![
             ("ip".to_string(), "198.51.100.7".to_string()),
-            ("email".to_string(), "bad@example.com".to_string()),
+            ("email".to_string(), "bad@mail.localhost".to_string()),
             ("email_domain".to_string(), "spam.test".to_string()),
             ("account".to_string(), "acc_1".to_string()),
             ("fp".to_string(), "ab".repeat(16)),
@@ -325,11 +325,11 @@ mod tests {
         ];
         let s = build_snapshot(&rows, Settings::default(), 5);
         assert_eq!(s.ips, ["198.51.100.7"]);
-        assert_eq!(s.emails, [email_hash("bad@example.com")]);
+        assert_eq!(s.emails, [email_hash("bad@mail.localhost")]);
         assert!(
             !serde_json::to_string(&s)
                 .expect("json")
-                .contains("bad@example.com")
+                .contains("bad@mail.localhost")
         );
         assert_eq!(
             (

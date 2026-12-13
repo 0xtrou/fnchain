@@ -1,6 +1,6 @@
 # `util.render_failed`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Image could not be rendered.**
 
@@ -27,7 +27,7 @@ Retry once. If it fails again, send the request id to support.
 {
   "error": {
     "code": "util.render_failed",
-    "docs": "https://snapfzz.com/docs/errors/util.render_failed",
+    "docs": "/docs/errors/util.render_failed",
     "fix": "Retry once. If it fails again, send the request id to support.",
     "message": "Image could not be rendered",
     "request_id": "req_0190…",

@@ -1,6 +1,6 @@
-//! `snapfzz-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
+//! `fnchain-agents-mcp`: the MCP server (ADR-022), Streamable HTTP with JSON-RPC 2.0.
 //!
-//! `POST /mcp` takes the methods `snapfzz_agents_core::rpc` dispatches (tools,
+//! `POST /mcp` takes the methods `fnchain_agents_core::rpc` dispatches (tools,
 //! resources and the Skills extension, ADR-022 and ADR-034) and answers with
 //! `application/json` (no session, no server push). Unauthenticated requests get
 //! `401` with `WWW-Authenticate: Bearer resource_metadata=…` so OAuth clients
@@ -10,10 +10,10 @@
 mod auth;
 mod gateway;
 
+use fnchain_agents_core::{McpData, Step, dispatch, rpc};
+use fnchain_shared_core::{ApiError, codes};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_agents_core::{McpData, Step, dispatch, rpc};
-use snapfzz_shared_core::{ApiError, codes};
-use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 pub const DOMAIN: &str = "agents";
@@ -26,7 +26,7 @@ fn issuer(env: &Env) -> String {
     edge::var(env, "OAUTH_ISSUER").unwrap_or_else(|| "http://127.0.0.1:8788".into())
 }
 
-/// `https://mcp.example.com` for `https://mcp.example.com/mcp`.
+/// `https://mcp.host` for `https://mcp.host/mcp`.
 fn origin(url: &str) -> String {
     match url.split_once("://") {
         Some((scheme, rest)) => format!("{scheme}://{}", rest.split('/').next().unwrap_or(rest)),
@@ -48,7 +48,7 @@ fn protected_resource(env: &Env) -> Value {
         "authorization_servers": [issuer(env)],
         "scopes_supported": ["apis", "usage", "pay_links"],
         "bearer_methods_supported": ["header"],
-        "resource_name": "Snapfzz",
+        "resource_name": "Fnchain",
     })
 }
 
@@ -80,7 +80,7 @@ struct Trace {
 async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Response> {
     // First: the edge guard (ADR-033).
     if let Some(res) =
-        snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Mcp).await
+        fnchain_security_edge::guard(&req, &env, &ctx, fnchain_security_edge::Surface::Mcp).await
     {
         return Ok(res);
     }
@@ -146,7 +146,7 @@ async fn route(
         }
         (Method::Get, "/health") => json_out(
             200,
-            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION,
+            &json!({ "ok": true, "version": fnchain_shared_core::VERSION,
                 "resources": McpData::get().resources.len() }),
         ),
         _ => Err(ApiError::of(&codes::ROUTE_NOT_FOUND)),

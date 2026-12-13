@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-evm-core"
+name = "fnchain-evm-core"
 description = "EVM domain logic (ADR-027): tx and calldata decode, ABI encode, RLP, signature verify, storage slots, batch calldata, AMM quote, liquidation price, Uniswap v4 hook salts."
 edition.workspace = true
 version.workspace = true
@@ -8,9 +8,9 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-snapfzz-shared-core.workspace = true
-snapfzz-shared-engine.workspace = true
-snapfzz-contracts.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-shared-engine.workspace = true
+fnchain-contracts.workspace = true
 futures.workspace = true
 serde.workspace = true
 serde_json.workspace = true
@@ -29,7 +29,7 @@ bls12_381 = { version = "0.9", default-features = false, features = ["groups", "
 
 [dev-dependencies]
 alloy-trie.workspace = true
-snapfzz-evm-toolchain = { path = "../containers/toolchain" }
+fnchain-evm-toolchain = { path = "../containers/toolchain" }
 ureq = { version = "2", features = ["json"] }
 
 # k256 links rand_core, which needs a getrandom backend on wasm32. The core is

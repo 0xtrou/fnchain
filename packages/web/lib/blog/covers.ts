@@ -30,14 +30,14 @@ const none: readonly CoverChain[] = [];
 const eth: readonly CoverChain[] = ["ethereum"];
 
 export const COVER_COPY: Readonly<Record<string, CoverCopy>> = {
-  "introducing-the-snapfzz-mcp-server": { eyebrow: "PRODUCT", headline: "Give your agent four tools", subline: "Discover APIs, read schemas, call them.", chains: none },
-  "changelog-december-2026": { eyebrow: "CHANGELOG", headline: "The first Snapfzz release", subline: "Nine EVM APIs, an MCP server, credits.", chains: eth },
+  "introducing-the-fnchain-mcp-server": { eyebrow: "PRODUCT", headline: "Give your agent four tools", subline: "Discover APIs, read schemas, call them.", chains: none },
+  "changelog-december-2026": { eyebrow: "CHANGELOG", headline: "The first Fnchain release", subline: "Nine EVM APIs, an MCP server, credits.", chains: eth },
   "connect-claude-code-codex-chatgpt-and-other-mcp-clients": { eyebrow: "GUIDES", headline: "Connect any MCP client", subline: "One URL. Sign in once.", chains: none },
   "what-a-call-costs": { eyebrow: "PRODUCT", headline: "Pay only for calls that work", subline: "Credits by tier. Failed calls are free.", chains: none },
   "every-major-version-of-an-api-is-a-product": { eyebrow: "ENGINEERING", headline: "Pin the API version you use", subline: "Each major version has its own tier.", chains: none },
   "finding-the-right-api-from-a-sentence": { eyebrow: "ENGINEERING", headline: "Find an API in plain words", subline: "Simple keyword ranking. No model call.", chains: none },
   "errors-your-agent-can-act-on": { eyebrow: "ENGINEERING", headline: "Errors your agent can act on", subline: "Stable codes, retry hints, docs links.", chains: none },
-  "the-evm-networks-snapfzz-supports": { eyebrow: "GUIDES", headline: "One API, 15 EVM networks", subline: "12 mainnets and 3 test networks.", chains: ["ethereum", "arbitrum", "optimism", "polygon", "bnb"] },
+  "the-evm-networks-fnchain-supports": { eyebrow: "GUIDES", headline: "One API, 15 EVM networks", subline: "12 mainnets and 3 test networks.", chains: ["ethereum", "arbitrum", "optimism", "polygon", "bnb"] },
   "find-a-salt-for-a-uniswap-v4-hook-address": { eyebrow: "GUIDES", headline: "Mine a Uniswap v4 hook address", subline: "Find the CREATE2 salt.", chains: eth },
   "liquidation-price-and-health-factor": { eyebrow: "GUIDES", headline: "Know your liquidation price", subline: "Collateral price where health factor hits 1.", chains: eth },
   "quote-a-swap-constant-product": { eyebrow: "GUIDES", headline: "Quote a swap before sending", subline: "Fee, price impact and reserves after.", chains: eth },

@@ -28,7 +28,7 @@ export async function renderJackpotOg(): Promise<ImageResponse> {
           justifyContent: "space-between",
           padding: "48px 72px",
           background: "#0a0a0a",
-          backgroundImage: "radial-gradient(circle at 50% 58%, rgba(255, 153, 0, 0.2) 0%, rgba(255, 153, 0, 0) 52%)",
+          backgroundImage: "radial-gradient(circle at 50% 58%, rgba(43, 196, 168, 0.2) 0%, rgba(43, 196, 168, 0) 52%)",
           color: "#fafafa",
           fontFamily: "Geist",
         }}
@@ -36,7 +36,7 @@ export async function renderJackpotOg(): Promise<ImageResponse> {
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse draws plain elements, not Next images */}
           <img src={markUri} width={56} height={56} alt="" />
-          <div style={{ display: "flex", fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em" }}>Snapfzz</div>
+          <div style={{ display: "flex", fontSize: 32, fontWeight: 600, letterSpacing: "-0.02em" }}>Fnchain</div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
@@ -72,12 +72,12 @@ export async function renderJackpotOg(): Promise<ImageResponse> {
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #232323", paddingTop: 18, fontSize: 24, color: "#8f8f8f" }}>
-          <div style={{ display: "flex" }}>platform.snapfzz.com/jackpot</div>
+          <div style={{ display: "flex" }}>Free jackpot</div>
           <div style={{ display: "flex", gap: 28 }}>
             {jackpot.pots.map((pot) => (
               <div key={pot.id} style={{ display: "flex", gap: 8 }}>
                 <div style={{ display: "flex", color: "#d4d4d4", fontWeight: 500 }}>{pot.name} pot</div>
-                <div style={{ display: "flex", color: "#ff9900", fontWeight: 600 }}>{`${formatNumber(pot.credits)} credits`}</div>
+                <div style={{ display: "flex", color: "#2bc4a8", fontWeight: 600 }}>{`${formatNumber(pot.credits)} credits`}</div>
               </div>
             ))}
           </div>

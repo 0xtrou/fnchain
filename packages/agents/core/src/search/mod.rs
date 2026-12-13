@@ -1,7 +1,7 @@
 //! Full-text search over every live API and local tool (ADR-012 §4, ADR-022):
 //! one implementation for MCP `list_resources`, `GET /v1/search` and the CLI.
 //!
-//! - Documents: `packages/docs/generated/search.json`, written by `snapfzz-docs`
+//! - Documents: `packages/docs/generated/search.json`, written by `fnchain-docs`
 //!   from the engines and the catalog (id, name, summary, description, tags,
 //!   chain aliases, schema fields, examples, error codes, versions).
 //! - Matching: case, accent and punctuation folded; light stemming; prefixes;
@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
-/// Compiled in: `snapfzz-docs` writes it, `docs:check` keeps it equal to the code.
+/// Compiled in: `fnchain-docs` writes it, `docs:check` keeps it equal to the code.
 const SEARCH_JSON: &str = include_str!("../../../../docs/generated/search.json");
 
 pub const DEFAULT_LIMIT: usize = 20;

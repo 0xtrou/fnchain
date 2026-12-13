@@ -4,7 +4,7 @@
 // token is an HTTP-only cookie on the same host) and never an Authorization header.
 
 export const INGEST_PREFIX = "/ingest";
-/** The PostHog project lives on the US cloud (project 233876). */
+/** PostHog's US cloud, the default when the deploy config sets no host. */
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
 export const isIngestPath = (path: string): boolean => path === INGEST_PREFIX || path.startsWith(`${INGEST_PREFIX}/`);

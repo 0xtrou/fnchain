@@ -1,5 +1,5 @@
-// @snapfzz/cli as a library: run the CLI in-process, or reuse its client and command registry.
-// Subpaths: @snapfzz/cli/auth, /builder, /approvals, /tui.
+// @fnchain/cli as a library: run the CLI in-process, or reuse its client and command registry.
+// Subpaths: @fnchain/cli/auth, /builder, /approvals, /tui.
 export { run, type Deps } from "./main";
 export { registry } from "./registry";
 export { Api, type CallOptions, type Reply } from "./http";

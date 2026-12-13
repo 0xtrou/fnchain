@@ -6,9 +6,9 @@
 //   bun scripts/dev.ts --no-web   skip the Next.js app
 //   bun scripts/dev.ts --only gateway,identity   start a subset (names or packages)
 //   bun scripts/dev.ts --polar-sandbox  billing pays through the Polar sandbox instead of the dev
-//                                 provider: ids from deploy/sandbox.json, token from
-//                                 SNAPFZZ_POLAR_SANDBOX_API_KEY, webhook secret from
-//                                 SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET (payment e2e test)
+//                                 provider: ids from deploy/sandbox.local.json, token from
+//                                 FNCHAIN_POLAR_SANDBOX_API_KEY, webhook secret from
+//                                 FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET (payment e2e test)
 //
 // The Worker list comes from governance/product/design/internal-contracts.md §1.
 // A Worker whose package is not in this checkout is skipped with a message.
@@ -67,7 +67,7 @@ function loadSecrets(): Record<string, string> {
     KEY_PEPPER: hex(),
     FEEDBACK_SECRET: hex(),
     POLAR_WEBHOOK_SECRET: hex(),
-    SNAPFZZ_ADMIN_TOKEN: hex(),
+    FNCHAIN_ADMIN_TOKEN: hex(),
     SECURITY_INGEST_SECRET: hex(),
     CLIENT_IP_SECRET: hex(),
     POLAR_ACCESS_TOKEN: 'dev-not-used',
@@ -82,10 +82,10 @@ function loadSecrets(): Record<string, string> {
  *  key its own `.dev.vars.example` adds (with the example's value). */
 /** Billing vars that point the local stack at the Polar sandbox (`--polar-sandbox`). */
 function polarSandboxVars(): Record<string, string> {
-  const token = process.env.SNAPFZZ_POLAR_SANDBOX_API_KEY;
-  const secret = process.env.SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET;
-  if (!token || !secret) throw new Error('--polar-sandbox needs SNAPFZZ_POLAR_SANDBOX_API_KEY and SNAPFZZ_POLAR_SANDBOX_WEBHOOK_SECRET');
-  const ids: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.json'), 'utf8'));
+  const token = process.env.FNCHAIN_POLAR_SANDBOX_API_KEY;
+  const secret = process.env.FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET;
+  if (!token || !secret) throw new Error('--polar-sandbox needs FNCHAIN_POLAR_SANDBOX_API_KEY and FNCHAIN_POLAR_SANDBOX_WEBHOOK_SECRET');
+  const ids: Record<string, string> = JSON.parse(readFileSync(join(ROOT, 'deploy/sandbox.local.json'), 'utf8'));
   const vars: Record<string, string> = { POLAR_ACCESS_TOKEN: token, POLAR_WEBHOOK_SECRET: secret, DEV_PAYMENTS: '0' };
   for (const [k, v] of Object.entries(ids)) if (/^POLAR_[A-Z0-9_]+$/.test(k)) vars[k] = v;
   return vars;
@@ -93,15 +93,15 @@ function polarSandboxVars(): Record<string, string> {
 
 function writeDevVars(dir: string, secrets: Record<string, string>, extra: Record<string, string> = {}): void {
   // Dev mode is explicit and lives only in .dev.vars, which is never deployed.
-  // Turnstile: Cloudflare's always-pass test secret. Its replies carry hostname example.com and no
-  // action, so the hostname list adds example.com and the action check is off (empty).
+  // Turnstile: Cloudflare's always-pass test secret. Its replies carry a fixed hostname of Cloudflare's
+  // choosing and no action, so the local stack accepts any hostname (`*`) and the action check is off (empty).
   const turnstile = {
     TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
-    TURNSTILE_HOSTNAMES: 'localhost,127.0.0.1,example.com',
+    TURNSTILE_HOSTNAMES: '*',
     TURNSTILE_ACTION: '',
   };
-  // The EVM Worker's toolchain origin in wrangler.toml is production's (containers.snapfzz.com): a dev
-  // stack must never call it. Point it at loopback (a local toolchain container, or nothing: 503).
+  // The EVM Worker's toolchain origin comes from the deploy config; a dev
+  // stack must never call a deployed one. Point it at loopback (a local toolchain container, or nothing: 503).
   const toolchain = dir.includes('packages/evm/workers/chain') ? { EVM_CONTAINERS_ORIGIN: process.env.EVM_CONTAINERS_ORIGIN ?? 'http://127.0.0.1:8081' } : {};
   const vars: Record<string, string> = { ...turnstile, ...secrets, ...toolchain, ...extra, ENVIRONMENT: 'dev', DEV_MODE: '1' };
   const example = join(ROOT, dir, '.dev.vars.example');
@@ -124,7 +124,7 @@ function wrangler(args: string[], cwd: string): { ok: boolean; out: string; stdo
   return { ok: r.status === 0, out: `${r.stdout}${r.stderr}`, stdout: r.stdout };
 }
 
-/** Every domain's migrations, in number order, into its local D1 (`snapfzz-core`, or the
+/** Every domain's migrations, in number order, into its local D1 (`fnchain-core`, or the
  *  database scripts/d1-databases.ts names). `configDir` is a Worker that binds that database. */
 function migrate(db: string, configDir: string): void {
   const files: { n: number; name: string; path: string }[] = [];
@@ -159,9 +159,9 @@ function migrate(db: string, configDir: string): void {
   if (files.length === 0) log(`${db}: no migrations found`);
 }
 
-const ROUTER_PORT = Number(process.env.SNAPFZZ_DEV_ROUTER_PORT ?? 8780);
+const ROUTER_PORT = Number(process.env.FNCHAIN_DEV_ROUTER_PORT ?? 8780);
 const CONFIGS = join(STATE, 'configs');
-/** `snapfzz-identity-auth` -> `identity`: the key the proxy and router use for a Worker. */
+/** `fnchain-identity-auth` -> `identity`: the key the proxy and router use for a Worker. */
 const targetOf = (w: Worker) => w.name.split('-')[1] ?? w.name;
 
 /** A dev copy of a Worker's wrangler.toml for the shared session: absolute `main`, no `[build]`
@@ -187,7 +187,7 @@ function routerConfig(workers: Worker[]): string {
     .filter((w) => w.port !== null)
     .map((w) => `[[services]]\nbinding = "T_${targetOf(w).toUpperCase()}"\nservice = "${w.name}"\n`)
     .join('\n');
-  const text = `name = "snapfzz-dev-router"\nmain = "${join(ROOT, 'scripts/dev-router/index.ts')}"\ncompatibility_date = "2026-12-01"\nworkers_dev = false\n\n${services}`;
+  const text = `name = "fnchain-dev-router"\nmain = "${join(ROOT, 'scripts/dev-router/index.ts')}"\ncompatibility_date = "2026-12-01"\nworkers_dev = false\n\n${services}`;
   writeFileSync(join(out, 'wrangler.toml'), text);
   return join(out, 'wrangler.toml');
 }
@@ -211,7 +211,7 @@ async function buildAll(workers: Worker[]): Promise<void> {
 function startSession(workers: Worker[]): { name: string; pid: number; logFile: string } {
   const logFile = join(LOGS, 'wrangler.log');
   const fd = openSync(logFile, 'w');
-  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w, workers.some((x) => x.name === 'snapfzz-usage-indexer')))];
+  const configs = [routerConfig(workers), ...workers.map((w) => sessionConfig(w, workers.some((x) => x.name === 'fnchain-usage-indexer')))];
   const args = ['wrangler', 'dev', ...configs.flatMap((c) => ['-c', c]), '--port', String(ROUTER_PORT), '--ip', '127.0.0.1',
     '--persist-to', PERSIST, '--inspector-port', '9330'];
   const child = spawn('bunx', args, {
@@ -246,7 +246,7 @@ function runProxy(map: string): void {
       fetch(req) {
         const u = new URL(req.url);
         const headers = new Headers(req.headers);
-        headers.set('x-snapfzz-dev-target', target);
+        headers.set('x-fnchain-dev-target', target);
         headers.delete('accept-encoding');
         return fetch(`http://127.0.0.1:${ROUTER_PORT}${u.pathname}${u.search}`, {
           method: req.method,
@@ -269,19 +269,19 @@ function startWeb(): { name: string; pid: number; logFile: string } {
   const logFile = join(LOGS, 'web.log');
   const fd = openSync(logFile, 'w');
   const origin = (port: number) => `http://127.0.0.1:${port}`;
-  const child = spawn('bun', ['run', '--filter', '@snapfzz-api/web', 'dev'], {
+  const child = spawn('bun', ['run', '--filter', '@fnchain/web', 'dev'], {
     cwd: ROOT,
     detached: true,
     stdio: ['ignore', fd, fd],
     env: {
       ...process.env,
       PORT: String(WEB_PORT),
-      SNAPFZZ_MOCK: '0',
-      SNAPFZZ_AUTH_ORIGIN: origin(8788),
-      SNAPFZZ_BILLING_ORIGIN: origin(8789),
-      SNAPFZZ_READ_ORIGIN: origin(8790),
-      SNAPFZZ_API_ORIGIN: origin(8787),
-      SNAPFZZ_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
+      FNCHAIN_MOCK: '0',
+      FNCHAIN_AUTH_ORIGIN: origin(8788),
+      FNCHAIN_BILLING_ORIGIN: origin(8789),
+      FNCHAIN_READ_ORIGIN: origin(8790),
+      FNCHAIN_API_ORIGIN: origin(8787),
+      FNCHAIN_WEB_ORIGIN: `http://127.0.0.1:${WEB_PORT}`,
       // Signs the visitor address the web app forwards to billing (ADR-046).
       CLIENT_IP_SECRET: loadSecrets().CLIENT_IP_SECRET ?? '',
     },
@@ -345,12 +345,12 @@ async function start(): Promise<void> {
     else if (pick(w)) present.push(w);
   }
   if (present.length === 0) throw new Error('no Worker to start');
-  // The gateway's AccountDO binding needs a script named snapfzz-billing-account (ADR-028). When
+  // The gateway's AccountDO binding needs a script named fnchain-billing-account (ADR-028). When
   // the account Worker is not started, the gateway's own dev stub stands in for it.
   const stub = 'packages/gateway/workers/gateway/dev/billing-stub';
-  if (!present.some((w) => w.name === 'snapfzz-billing-account') && present.some((w) => w.name === 'snapfzz-gateway-gateway') && hasConfig(stub)) {
-    log(`snapfzz-billing-account is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
-    present.push({ name: 'snapfzz-billing-account', dir: stub, port: null, web: false });
+  if (!present.some((w) => w.name === 'fnchain-billing-account') && present.some((w) => w.name === 'fnchain-gateway-gateway') && hasConfig(stub)) {
+    log(`fnchain-billing-account is missing: using the gateway dev stub (${stub}); billing steps of the e2e test will skip`);
+    present.push({ name: 'fnchain-billing-account', dir: stub, port: null, web: false });
   }
 
   if (existsSync(PIDS)) {
@@ -362,8 +362,8 @@ async function start(): Promise<void> {
 
   const secrets = loadSecrets();
   const sandbox = argv.includes('--polar-sandbox') ? polarSandboxVars() : {};
-  for (const w of present) writeDevVars(w.dir, secrets, w.name === 'snapfzz-billing-billing' ? sandbox : {});
-  if (argv.includes('--polar-sandbox')) log('billing pays through the Polar sandbox (deploy/sandbox.json)');
+  for (const w of present) writeDevVars(w.dir, secrets, w.name === 'fnchain-billing-billing' ? sandbox : {});
+  if (argv.includes('--polar-sandbox')) log('billing pays through the Polar sandbox (deploy/sandbox.local.json)');
   log(`wrote .dev.vars for ${present.length} Workers from one set of dev secrets (.dev-state/secrets.json)`);
 
   const dbs = new Set([CORE_DB, ...readdirSync(join(ROOT, 'packages')).map(databaseOf)]);

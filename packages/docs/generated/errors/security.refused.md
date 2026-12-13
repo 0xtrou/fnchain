@@ -1,10 +1,10 @@
 # `security.refused`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Request refused.**
 
-The path asks for something no Snapfzz service serves, such as a configuration file or another server's admin page.
+The path asks for something no Fnchain service serves, such as a configuration file or another server's admin page.
 
 ## What to do
 
@@ -27,7 +27,7 @@ Call a documented endpoint. See the API reference.
 {
   "error": {
     "code": "security.refused",
-    "docs": "https://snapfzz.com/docs/errors/security.refused",
+    "docs": "/docs/errors/security.refused",
     "fix": "Call a documented endpoint. See the API reference.",
     "message": "Request refused",
     "request_id": "req_0190…",

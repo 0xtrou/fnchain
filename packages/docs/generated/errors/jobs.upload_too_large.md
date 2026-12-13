@@ -1,6 +1,6 @@
 # `jobs.upload_too_large`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **The upload is larger than 64 MB.**
 
@@ -27,7 +27,7 @@ Split the list into several jobs.
 {
   "error": {
     "code": "jobs.upload_too_large",
-    "docs": "https://snapfzz.com/docs/errors/jobs.upload_too_large",
+    "docs": "/docs/errors/jobs.upload_too_large",
     "fix": "Split the list into several jobs.",
     "message": "The upload is larger than 64 MB",
     "request_id": "req_0190…",

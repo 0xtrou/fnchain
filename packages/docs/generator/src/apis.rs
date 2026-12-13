@@ -3,8 +3,8 @@
 
 use crate::live::{Live, Version};
 use crate::render::{Files, banner_md, pretty};
+use fnchain_shared_core::{ErrorType, VERSION};
 use serde_json::{Map, Value, json};
-use snapfzz_shared_core::{ErrorType, VERSION};
 use std::collections::BTreeMap;
 
 fn credits(v: &Version) -> String {
@@ -45,7 +45,7 @@ pub fn pages(files: &mut Files, apis: &[Live]) {
             api.entry.chain,
             d.spec.version
         );
-        home.push_str("## Versions\n\nEach major version is its own product, with its own price, docs and support dates. Pin one with the `Snapfzz-Version` header; without it you get the default.\n\n| Version | Status | Tier | Credits | Released | Deprecated | Sunset |\n|---|---|---|---|---|---|---|\n");
+        home.push_str("## Versions\n\nEach major version is its own product, with its own price, docs and support dates. Pin one with the `Fnchain-Version` header; without it you get the default.\n\n| Version | Status | Tier | Credits | Released | Deprecated | Sunset |\n|---|---|---|---|---|---|---|\n");
         for v in &api.versions {
             let date = |d: &Option<String>| d.clone().unwrap_or_else(|| "-".into());
             home.push_str(&format!(
@@ -71,7 +71,7 @@ pub fn pages(files: &mut Files, apis: &[Live]) {
 fn version_page(api: &Live, v: &Version) -> String {
     let s = &v.spec;
     let mut page = format!(
-        "# `{id}` v{m}\n\n{banner}\n{summary}.\n\n{desc}\n\n| | |\n|---|---|\n| Endpoint | `{ep}` |\n| Version | {ver} ({status}) |\n| Pin | `Snapfzz-Version: {m}` |\n| Tier | `{tier}` ({credits} credits per successful call) |\n| Released | {rel} |\n",
+        "# `{id}` v{m}\n\n{banner}\n{summary}.\n\n{desc}\n\n| | |\n|---|---|\n| Endpoint | `{ep}` |\n| Version | {ver} ({status}) |\n| Pin | `Fnchain-Version: {m}` |\n| Tier | `{tier}` ({credits} credits per successful call) |\n| Released | {rel} |\n",
         id = s.id,
         m = v.major,
         banner = banner_md(),
@@ -170,7 +170,7 @@ pub fn openapi(apis: &[Live]) -> Value {
             "tags": [api.entry.chain.clone()],
             "x-default-version": d.spec.version, "x-credit-tier": d.cat.credit_tier, "x-credits": d.credits(),
             "x-versions": versions,
-            "parameters": [{ "name": "Snapfzz-Version", "in": "header", "required": false,
+            "parameters": [{ "name": "Fnchain-Version", "in": "header", "required": false,
                 "description": "Major version to call. Without it the default version answers.",
                 "schema": { "type": "string", "enum": majors } }],
             "requestBody": { "required": true, "content": { "application/json": {
@@ -209,13 +209,13 @@ pub fn openapi(apis: &[Live]) -> Value {
     }
     json!({
         "openapi": "3.1.0",
-        "info": { "title": "Snapfzz", "version": VERSION,
-            "description": "Generated from code by snapfzz-docs. Do not edit." },
-        "servers": [{ "url": "https://api.snapfzz.com" }],
+        "info": { "title": "Fnchain", "version": VERSION,
+            "description": "Generated from code by fnchain-docs. Do not edit." },
+        "servers": [{ "url": "/", "description": "The API origin of your deployment (self-hosted, ADR-054)" }],
         "security": [{ "bearer": [] }],
         "paths": paths,
         "components": { "schemas": schemas,
-            "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "description": "snapfzz_live_… or snapfzz_test_… key" } } }
+            "securitySchemes": { "bearer": { "type": "http", "scheme": "bearer", "description": "fnchain_live_… or fnchain_test_… key" } } }
     })
 }
 

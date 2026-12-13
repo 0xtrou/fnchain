@@ -7,11 +7,14 @@ import { Menu } from "./Icons";
 import { Logo } from "./Logo";
 import { useSignedIn } from "@/lib/use-signed-in";
 import { ThemeToggle } from "./ThemeToggle";
+import { BILLING_ENABLED, GITHUB_URL } from "@/lib/site";
 
+// Pricing shows only on a deployment with billing on (ADR-054).
 const links = [
   { href: "/#product", label: "Product", match: (p: string) => p === "/" },
-  { href: "/docs", label: "Docs", match: (p: string) => p.startsWith("/docs") },
-  { href: "/pricing", label: "Pricing", match: (p: string) => p.startsWith("/pricing") },
+  { href: "/docs", label: "Docs", match: (p: string) => p.startsWith("/docs") && !p.startsWith("/docs/self-host") },
+  { href: "/docs/self-host", label: "Self-host", match: (p: string) => p.startsWith("/docs/self-host") },
+  ...(BILLING_ENABLED ? [{ href: "/pricing", label: "Pricing", match: (p: string) => p.startsWith("/pricing") }] : []),
   { href: "/catalog", label: "Catalog", match: (p: string) => p.startsWith("/catalog") },
   { href: "/blog", label: "Blog", match: (p: string) => p.startsWith("/blog") },
 ];
@@ -42,9 +45,9 @@ export function SiteNav() {
             <Link href="/signin" prefetch={false} className="m-hide nav-signin">
               Sign in
             </Link>
-            <Link className="btn dark sm" href="/signin" prefetch={false}>
-              Get started
-            </Link>
+            <a className="btn dark sm" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+              View on GitHub
+            </a>
           </>
         )}
         <button

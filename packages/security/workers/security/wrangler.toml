@@ -1,4 +1,4 @@
-name = "snapfzz-security-security"
+name = "fnchain-security-security"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -10,14 +10,14 @@ command = "worker-build --release"
 
 [[d1_databases]]
 binding = "CORE"
-database_name = "snapfzz-core"
+database_name = "fnchain-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
 # The ban snapshot is written under `security:snapshot` (ADR-033).
 [[kv_namespaces]]
 binding = "KEYS"
-id = "snapfzz-keys"
+id = "fnchain-keys"
 
 [observability]
 enabled = true

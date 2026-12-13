@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import mcp from "@snapfzz-api/docs/generated/mcp.json";
+import mcp from "@fnchain/docs/generated/mcp.json";
 import { EXAMPLE_API, MCPFS_REV, MOUNT, mcpfsSteps } from "../lib/mcpfs";
 import { MCP_URL } from "../lib/site";
 
@@ -22,8 +22,8 @@ describe("mcpfs setup", () => {
   });
 
   test("uses the key placeholder, never a key", () => {
-    expect(all).toContain('export MCPFS_BEARER_TOKEN="$SNAPFZZ_API_KEY"');
-    expect(all).not.toMatch(/snapfzz_(live|test)_[A-Za-z0-9]/);
+    expect(all).toContain('export MCPFS_BEARER_TOKEN="$FNCHAIN_API_KEY"');
+    expect(all).not.toMatch(/fnchain_(live|test)_[A-Za-z0-9]/);
   });
 
   test("names real tools and a live API", () => {
@@ -31,7 +31,7 @@ describe("mcpfs setup", () => {
     expect(used.length).toBeGreaterThan(0);
     for (const t of used) expect(toolNames).toContain(t);
     expect(apiIds).toContain(EXAMPLE_API);
-    expect(all).toContain(`resources/snapfzz/api/${EXAMPLE_API}`);
+    expect(all).toContain(`resources/fnchain/api/${EXAMPLE_API}`);
   });
 
   test("one command per block, each with a label", () => {

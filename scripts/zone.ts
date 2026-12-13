@@ -1,19 +1,23 @@
 /**
- * Zone settings for snapfzz.com (DEC-043), from deploy/zone.json.
+ * Zone settings (DEC-043) from deploy/zone.json, applied to the zone named by `zone` in the deploy config
+ * (deploy/local.json, or --config <path>; ADR-054).
  *   bun scripts/zone.ts          show what differs from the file
  *   bun scripts/zone.ts apply    set every setting that differs
  * Needs CLOUDFLARE_API_TOKEN with Zone Settings edit on the zone, and Bot Management edit for
  * `bot_management` (DEC-047).
  */
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { ROOT, configPath, readDeployConfig, withoutConfigFlag } from './deploy-config';
 
 type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
-interface ZoneCfg { zone: string; settings: Record<string, Json>; bot_management?: Record<string, Json> }
+interface ZoneCfg { settings: Record<string, Json>; bot_management?: Record<string, Json> }
 interface CfResponse<T> { success: boolean; errors: { message: string }[]; result: T }
 
-const ROOT = resolve(import.meta.dir, '..');
-const cfg: ZoneCfg = JSON.parse(readFileSync(join(ROOT, 'deploy/zone.json'), 'utf8'));
+const settings: ZoneCfg = JSON.parse(readFileSync(join(ROOT, 'deploy/zone.json'), 'utf8'));
+const zone = readDeployConfig<{ zone?: string }>(configPath()).zone;
+if (!zone) throw new Error('the deploy config has no `zone`');
+const cfg = { ...settings, zone };
 const token = process.env.CLOUDFLARE_API_TOKEN;
 if (!token) throw new Error('CLOUDFLARE_API_TOKEN is not set');
 const headers = { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
@@ -34,7 +38,7 @@ function canonical(v: Json): string {
 }
 
 async function main(): Promise<void> {
-  const apply = process.argv[2] === 'apply';
+  const apply = withoutConfigFlag(process.argv.slice(2))[0] === 'apply';
   const zones = await cf<{ id: string }[]>(`/zones?name=${encodeURIComponent(cfg.zone)}`);
   const id = zones[0]?.id;
   if (!id) throw new Error(`zone ${cfg.zone} not found`);

@@ -30,11 +30,11 @@ async function json(method: string, path: string, opts: { token?: string; body?:
     body = JSON.stringify(opts.body);
   }
   if (opts.internal) {
-    // Same string as snapfzz_shared_core::internal: ts, METHOD, path, query, sha256(body).
+    // Same string as fnchain_shared_core::internal: ts, METHOD, path, query, sha256(body).
     const ts = Date.now();
     const [p, q = ""] = path.split("?");
     const digest = createHash("sha256").update(body ?? "").digest("hex");
-    headers["X-Snapfzz-Internal"] = `${ts}.${hmac(INTERNAL_SECRET, `${ts}\n${method.toUpperCase()}\n${p}\n${q}\n${digest}`)}`;
+    headers["X-Fnchain-Internal"] = `${ts}.${hmac(INTERNAL_SECRET, `${ts}\n${method.toUpperCase()}\n${p}\n${q}\n${digest}`)}`;
   }
   const res = await fetch(`${AUTH}${path}`, { method, headers, body });
   const text = await res.text();
@@ -51,14 +51,14 @@ const lookup = (token: string) =>
   json("POST", "/internal/tokens/lookup", { internal: true, body: { hash: hmac(KEY_PEPPER, token) } });
 
 // 1. A person signs in.
-const email = `oauth-${randomBytes(4).toString("hex")}@example.com`;
+const email = `oauth-${randomBytes(4).toString("hex")}@mail.localhost`;
 const browser = randomBytes(32).toString("hex");
 const link = await json("POST", "/v1/auth/magic-link", { body: { email, next: "/app", browser, turnstile: "dev" } });
 const loginToken = new URL(link.body.dev_link).searchParams.get("token")!;
 const session = await json("POST", "/v1/auth/verify", { body: { token: loginToken, browser } });
 const sessionToken: string = session.body.session_token;
 const accountId: string = session.body.account.id;
-check("signed in", session.status === 200 && sessionToken.startsWith("snapfzzs."));
+check("signed in", session.status === 200 && sessionToken.startsWith("fnchains."));
 
 // 2. Discovery documents.
 const meta = await json("GET", "/.well-known/oauth-authorization-server");
@@ -76,7 +76,7 @@ const redirect = "http://127.0.0.1:8976/oauth/callback";
 const reg = await json("POST", "/oauth/register", { body: { client_name: "Test agent", redirect_uris: [redirect], token_endpoint_auth_method: "none", grant_types: ["authorization_code", "refresh_token"] } });
 check("DCR 201", reg.status === 201 && reg.body.client_id?.startsWith("cli_") && reg.body.token_endpoint_auth_method === "none", reg.body);
 const clientId: string = reg.body.client_id;
-const badReg = await json("POST", "/oauth/register", { body: { client_name: "Evil", redirect_uris: ["http://evil.example.com/cb"] } });
+const badReg = await json("POST", "/oauth/register", { body: { client_name: "Evil", redirect_uris: ["http://evil.invalid.com/cb"] } });
 check("DCR rejects http redirect", badReg.status === 400 && badReg.body.error === "invalid_redirect_uri", badReg.body);
 const badReg2 = await json("POST", "/oauth/register", { body: { redirect_uris: [redirect], token_endpoint_auth_method: "client_secret_basic" } });
 check("DCR rejects confidential clients", badReg2.status === 400 && badReg2.body.error === "invalid_client_metadata", badReg2.body);
@@ -95,11 +95,11 @@ check("authorize-info needs a session", noAuth.status === 401);
 const info = await json("GET", `/v1/oauth/authorize-info?${q(params())}`, { token: sessionToken });
 check("authorize-info", info.status === 200 && info.body.client_name === "Test agent" && info.body.verified === false &&
   info.body.redirect_host === "127.0.0.1" && info.body.scopes.map((s: any) => s.id).join() === "apis,usage", info.body);
-const badRedirect = await json("GET", `/v1/oauth/authorize-info?${q(params({ redirect_uri: "https://evil.example.com/cb" }))}`, { token: sessionToken });
+const badRedirect = await json("GET", `/v1/oauth/authorize-info?${q(params({ redirect_uri: "https://evil.invalid.com/cb" }))}`, { token: sessionToken });
 check("authorize-info rejects a redirect the client did not register", badRedirect.status === 400 && badRedirect.body.error.field === "redirect_uri", badRedirect.body);
 const noPkce = await json("GET", `/v1/oauth/authorize-info?${q(params({ code_challenge_method: "plain" }))}`, { token: sessionToken });
 check("PKCE S256 is required", noPkce.status === 400 && noPkce.body.error.field === "code_challenge_method", noPkce.body);
-const badRes = await json("GET", `/v1/oauth/authorize-info?${q(params({ resource: "https://other.example.com/mcp" }))}`, { token: sessionToken });
+const badRes = await json("GET", `/v1/oauth/authorize-info?${q(params({ resource: "https://other.invalid/mcp" }))}`, { token: sessionToken });
 check("other resources are refused", badRes.status === 400 && badRes.body.error.field === "resource", badRes.body);
 const badScope = await json("GET", `/v1/oauth/authorize-info?${q(params({ scope: "admin" }))}`, { token: sessionToken });
 check("unknown scope is refused", badScope.status === 400 && badScope.body.error.code === "identity.oauth_invalid_scope", badScope.body);
@@ -143,7 +143,7 @@ check("unknown client at the token endpoint is invalid_client", unknownTokenClie
 
 const tok = await json("POST", "/oauth/token", { form: tokenForm({ code: code3 }) });
 check("token exchange", tok.status === 200 && tok.body.token_type === "Bearer" && tok.body.expires_in === 3600 &&
-  tok.body.access_token.startsWith("snapfzzo_") && tok.body.refresh_token.startsWith("snapfzzr_") && tok.body.scope === "apis usage" &&
+  tok.body.access_token.startsWith("fnchaino_") && tok.body.refresh_token.startsWith("fnchainr_") && tok.body.scope === "apis usage" &&
   tok.headers.get("cache-control") === "no-store", tok.body);
 const access: string = tok.body.access_token;
 const refresh: string = tok.body.refresh_token;
@@ -155,7 +155,7 @@ check("tokens/lookup resolves the token to KeyInfo", looked.status === 200 && lo
   Object.keys(looked.body).sort().join() === "account_id,key_id,mode,revoked", looked.body);
 const noSig = await json("POST", "/internal/tokens/lookup", { body: { hash: hmac(KEY_PEPPER, access) } });
 check("tokens/lookup is internal only", noSig.status === 403 && noSig.body.error.code === "internal_only", noSig.body);
-const unknown = await lookup("snapfzzo_" + "A".repeat(43));
+const unknown = await lookup("fnchaino_" + "A".repeat(43));
 check("unknown token is identity.invalid_token", unknown.status === 401 && unknown.body.error.code === "identity.invalid_token", unknown.body);
 
 // 7. Connections.
@@ -179,7 +179,7 @@ const replay = await json("POST", "/oauth/token", { form: { grant_type: "refresh
 check("a used refresh token is invalid_grant", replay.status === 400 && replay.body.error === "invalid_grant", replay.body);
 const widen = await json("POST", "/oauth/token", { form: { grant_type: "refresh_token", refresh_token: rf.body.refresh_token, client_id: clientId, scope: "apis usage pay_links" } });
 check("refresh cannot widen scopes", widen.status === 400 && widen.body.error === "invalid_scope", widen.body);
-const otherClient = await json("POST", "/oauth/register", { body: { client_name: "Other", redirect_uris: ["https://other.example.com/cb"] } });
+const otherClient = await json("POST", "/oauth/register", { body: { client_name: "Other", redirect_uris: ["https://other.invalid/cb"] } });
 const stolen = await json("POST", "/oauth/token", { form: { grant_type: "refresh_token", refresh_token: rf.body.refresh_token, client_id: otherClient.body.client_id } });
 check("refresh token is bound to its client", stolen.status === 400 && stolen.body.error === "invalid_grant", stolen.body);
 const newAccess: string = rf.body.access_token;
@@ -190,7 +190,7 @@ const rev = await json("POST", "/oauth/revoke", { form: { token: newAccess } });
 check("revoke answers 200", rev.status === 200);
 const afterRev = await lookup(newAccess);
 check("revoked token is revoked in KeyInfo", afterRev.status === 200 && afterRev.body.revoked === true, afterRev.body);
-const revUnknown = await json("POST", "/oauth/revoke", { form: { token: "snapfzzr_nothing" } });
+const revUnknown = await json("POST", "/oauth/revoke", { form: { token: "fnchainr_nothing" } });
 check("revoking an unknown token still answers 200", revUnknown.status === 200);
 const afterRevRefresh = await json("POST", "/oauth/token", { form: { grant_type: "refresh_token", refresh_token: rf.body.refresh_token, client_id: clientId } });
 check("revoking the access token also kills its refresh token", afterRevRefresh.status === 400, afterRevRefresh.body);

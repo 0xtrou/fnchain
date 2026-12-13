@@ -4,14 +4,14 @@
 
 use crate::db;
 use crate::principal::{authorize_change, principal};
+use fnchain_identity_core::approvals::change;
+use fnchain_identity_core::errors::{MAX_ACTIVE_KEYS, TOO_MANY_KEYS};
+use fnchain_identity_core::{key_hash, key_prefix, new_key};
+use fnchain_shared_core::event::Mode;
+use fnchain_shared_core::{ApiError, codes, ids, time};
+use fnchain_shared_edge as edge;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_identity_core::approvals::change;
-use snapfzz_identity_core::errors::{MAX_ACTIVE_KEYS, TOO_MANY_KEYS};
-use snapfzz_identity_core::{key_hash, key_prefix, new_key};
-use snapfzz_shared_core::event::Mode;
-use snapfzz_shared_core::{ApiError, codes, ids, time};
-use snapfzz_shared_edge as edge;
 use worker::{Env, Request};
 
 /// KV cache lifetime for a key lookup (DEC-040). A revoke overwrites the entry

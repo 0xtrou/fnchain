@@ -1,6 +1,6 @@
 # `identity.passkey_not_found`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No such passkey.**
 
@@ -27,7 +27,7 @@ List your passkeys and use one of those ids.
 {
   "error": {
     "code": "identity.passkey_not_found",
-    "docs": "https://snapfzz.com/docs/errors/identity.passkey_not_found",
+    "docs": "/docs/errors/identity.passkey_not_found",
     "fix": "List your passkeys and use one of those ids.",
     "message": "No such passkey",
     "request_id": "req_0190…",

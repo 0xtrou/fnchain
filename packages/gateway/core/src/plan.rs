@@ -1,9 +1,9 @@
 //! From a method and path to the call the gateway makes: which API, which
 //! version, how many list credits, which service binding.
 
-use snapfzz_shared_core::catalog::{ApiEntry, ApiVersion, CHAINS, Catalog, Matched};
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, codes};
+use fnchain_shared_core::catalog::{ApiEntry, ApiVersion, CHAINS, Catalog, Matched};
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, codes};
 
 /// Service binding of the Worker that serves a domain (`evm` → `CHAIN_EVM`,
 /// `util` → `UTIL`). `None` for a name that is not a domain.
@@ -48,7 +48,7 @@ pub const JOB_HOLD_MS: i64 = 2 * 3_600_000;
 /// Binding of the jobs Worker, which serves every API with runtime `queue-r2`.
 pub const JOBS_BINDING: &str = "JOBS";
 
-/// Steps 3 and 4: resolve the version (`Snapfzz-Version`, today's date from the
+/// Steps 3 and 4: resolve the version (`Fnchain-Version`, today's date from the
 /// clock) and price it from the version's credit tier.
 pub fn plan<'a>(
     matched: Matched<'a>,
@@ -119,7 +119,7 @@ mod tests {
          "versions": [{"major": 1, "status": "stable", "credit_tier": "instant", "released_at": "2026-06-01"}]},
         {"id": "evm.create2.salt", "endpoint": "POST /v1/evm/create2/salt", "chain": "evm", "group": "tx",
          "runtime": "local", "credit_tier": "local", "credits_per_call": null,
-         "local": {"command": "snapfzz salt create2", "input": "i", "output": "o", "example": "e"}},
+         "local": {"command": "fnchain salt create2", "input": "i", "output": "o", "example": "e"}},
                 {"id": "evm.deploy.verify", "endpoint": "POST /v1/evm/deploy/verify (job)", "chain": "evm", "group": "tx",
          "runtime": "container", "credit_tier": "heavy",
          "versions": [{"major": 1, "status": "stable", "credit_tier": "heavy", "released_at": "2026-06-01"}]},
@@ -145,7 +145,7 @@ mod tests {
         let err = run("POST", "/v1/evm/create2/salt", None, "2026-12-05").unwrap_err();
         assert_eq!(err.code(), "local_tool");
         assert!(
-            format!("{err:?}").contains("snapfzz salt create2"),
+            format!("{err:?}").contains("fnchain salt create2"),
             "{err:?}"
         );
     }

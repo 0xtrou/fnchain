@@ -2,7 +2,7 @@
 // ticket messages and stored request bodies are written by people and agents; an escape sequence in
 // them could recolour, hide or rewrite what is on screen, set the window title or plant a link. Every
 // string that comes back from the API goes through `scrub` before a command sees it. `--json` output
-// is already safe (JSON escapes control characters), and `snapfzz call` prints API output unchanged.
+// is already safe (JSON escapes control characters), and `fnchain call` prints API output unchanged.
 
 // C0 controls except tab and newline, DEL, C1 controls, and the bidirectional overrides and isolates
 // that can reorder what a line appears to say.

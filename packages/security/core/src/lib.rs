@@ -1,4 +1,4 @@
-//! Snapfzz's own edge security layer (ADR-033), ported from the bagaofficial
+//! Fnchain's own edge security layer (ADR-033), ported from the bagaofficial
 //! guard as th.legal runs it. No Cloudflare WAF and no Cloudflare security
 //! product: every public Worker runs [`guard::decide`] first.
 //!
@@ -14,7 +14,7 @@
 //! - a cross-site request is never grounds for action.
 //!
 //! Pure: the Worker supplies the request, the clock, the ban snapshot and the
-//! random ids. The edge glue is `snapfzz-security-edge`.
+//! random ids. The edge glue is `fnchain-security-edge`.
 
 pub mod bans;
 pub mod burst;
@@ -35,17 +35,17 @@ pub const DOMAIN: &str = "security";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Surface {
-    /// `api.snapfzz.com` (gateway).
+    /// the API host (gateway).
     Api,
-    /// `mcp.snapfzz.com`.
+    /// the MCP host.
     Mcp,
-    /// `auth.snapfzz.com` (identity).
+    /// the sign-in host (identity).
     Auth,
-    /// `billing.snapfzz.com`.
+    /// the billing host.
     Billing,
-    /// `usage.snapfzz.com`.
+    /// the usage host.
     Usage,
-    /// `snapfzz.com` and `platform.snapfzz.com` (the Next.js app).
+    /// the site and console hosts (the Next.js app).
     Web,
 }
 

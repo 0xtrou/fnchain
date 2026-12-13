@@ -166,7 +166,7 @@ export async function markTicketRead(id: string) {
   return r;
 }
 
-/** Approve or deny a change the Snapfzz CLI asked for (ADR-036). */
+/** Approve or deny a change the Fnchain CLI asked for (ADR-036). */
 export async function decideApproval(id: string, decision: "approve" | "deny") {
   const r = await run((api, t) => api.decideApproval(t, id, decision));
   if (r.ok) refresh();

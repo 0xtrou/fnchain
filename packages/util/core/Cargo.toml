@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-util-core"
+name = "fnchain-util-core"
 description = "Chain-agnostic domain logic (ADR-027): visual APIs (PnL card, chart, money-flow diagram) and document APIs (invoice, statement, receipt)."
 edition.workspace = true
 version.workspace = true
@@ -8,9 +8,9 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-snapfzz-shared-core.workspace = true
-snapfzz-shared-engine.workspace = true
-snapfzz-shared-render.workspace = true
+fnchain-shared-core.workspace = true
+fnchain-shared-engine.workspace = true
+fnchain-shared-render.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 schemars.workspace = true

@@ -10,7 +10,7 @@ type Promo = { id: string; name: string; starts_at: string; ends_at: string; pla
 const root = path.join(import.meta.dir, "../../pricing");
 const plansJson = JSON.parse(readFileSync(path.join(root, "plans.json"), "utf8")) as { annual: { discount: number }; plans: Plan[] };
 const promos = (JSON.parse(readFileSync(path.join(root, "promotions.json"), "utf8")) as { promotions: Promo[] }).promotions;
-const out = path.join(import.meta.dir, "../addons/snapfzz_admin/data/products.xml");
+const out = path.join(import.meta.dir, "../addons/fnchain_admin/data/products.xml");
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const odooDate = (iso: string) => iso.replace("T", " ").replace("Z", "");
@@ -29,7 +29,7 @@ for (const plan of plansJson.plans) {
     lines.push(
       `  <record id="product_${plan.id}_${billing}" model="product.template">`,
       `    <field name="name">${esc(cap(plan.name))} (${billing === "month" ? "monthly" : "yearly"})</field>`,
-      `    <field name="default_code">snapfzz-${plan.id}-${billing}</field>`,
+      `    <field name="default_code">fnchain-${plan.id}-${billing}</field>`,
       '    <field name="type">service</field>',
       `    <field name="list_price">${price}</field>`,
       '    <field name="sale_ok">True</field>',
@@ -42,8 +42,8 @@ for (const plan of plansJson.plans) {
 
 // Products that are not plans: prepaid top-ups and pay-per-call (x402). The price is set on each order line.
 for (const [id, name, code] of [
-  ["product_topup", "Credit top-up", "snapfzz-topup"],
-  ["product_x402", "Pay per call (x402)", "snapfzz-x402"],
+  ["product_topup", "Credit top-up", "fnchain-topup"],
+  ["product_x402", "Pay per call (x402)", "fnchain-x402"],
 ] as const) {
   lines.push(
     `  <record id="${id}" model="product.template">`,
@@ -91,7 +91,7 @@ if (process.argv.includes("--check")) {
     // missing file counts as stale
   }
   if (current !== text) {
-    console.error("products.xml is stale. Run: bun run --filter @snapfzz-api/admin products:build");
+    console.error("products.xml is stale. Run: bun run --filter @fnchain/admin products:build");
     process.exit(1);
   }
   console.log("products.xml is up to date");

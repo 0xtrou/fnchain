@@ -1,6 +1,6 @@
 # `solana.invalid_mint`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Mint address is not valid.**
 
@@ -27,7 +27,7 @@ Copy the mint address from the launch transaction or an explorer, without spaces
 {
   "error": {
     "code": "solana.invalid_mint",
-    "docs": "https://snapfzz.com/docs/errors/solana.invalid_mint",
+    "docs": "/docs/errors/solana.invalid_mint",
     "fix": "Copy the mint address from the launch transaction or an explorer, without spaces.",
     "message": "Mint address is not valid",
     "request_id": "req_0190…",

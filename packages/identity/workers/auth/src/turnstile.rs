@@ -1,13 +1,13 @@
 //! Cloudflare Turnstile on the routes that start a sign-in or create an account without a
-//! session. The check itself is in `snapfzz_identity_core::turnstile`.
+//! session. The check itself is in `fnchain_identity_core::turnstile`.
 //!
 //! The secret is `TURNSTILE_SECRET_KEY`. Without it the route refuses (fail closed).
 //! `TURNSTILE_HOSTNAMES` lists the sites the widget runs on (default: the host of
 //! `WEB_ORIGIN`); `TURNSTILE_ACTION` overrides the expected action (empty turns the check off).
 
-use snapfzz_identity_core::turnstile::{self, Config, TIMEOUT_MS, Transport};
-use snapfzz_shared_core::ApiError;
-use snapfzz_shared_edge as edge;
+use fnchain_identity_core::turnstile::{self, Config, TIMEOUT_MS, Transport};
+use fnchain_shared_core::ApiError;
+use fnchain_shared_edge as edge;
 use worker::{Env, Method, Request};
 
 struct Cloudflare;

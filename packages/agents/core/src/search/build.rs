@@ -1,4 +1,4 @@
-//! Building search documents: the text helpers `snapfzz-docs` uses for
+//! Building search documents: the text helpers `fnchain-docs` uses for
 //! `search.json`, and documents made straight from an `McpData` (tests and the
 //! local dev fixture, which have no `search.json` of their own).
 
@@ -6,7 +6,8 @@ use super::{Doc, Fields, vocab};
 use crate::data::McpData;
 use serde_json::Value;
 
-pub const SITE: &str = "https://snapfzz.com";
+/// Docs links are relative to the deployment's own site (ADR-054).
+pub const SITE: &str = "";
 
 /// Property names, titles, descriptions and enum values of a JSON Schema, in order.
 pub fn schema_text(v: &Value, out: &mut Vec<String>) {

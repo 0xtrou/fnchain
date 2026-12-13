@@ -10,11 +10,11 @@ use crate::{errors, util};
 use alloy_dyn_abi::{DynSolValue, EventExt};
 use alloy_json_abi::Event;
 use alloy_primitives::{Address, B256};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use std::rc::Rc;
 
 /// Most blocks one export covers.
@@ -118,7 +118,7 @@ fn plan(i: &ExportInput) -> ApiResult<Plan> {
     for (n, a) in i.addresses.iter().enumerate() {
         addresses.push(util::address(&format!("addresses[{n}]"), a)?);
     }
-    if !snapfzz_shared_core::networks::is_allowed(&i.network) {
+    if !fnchain_shared_core::networks::is_allowed(&i.network) {
         return Err(ApiError::invalid(
             "network",
             "This network is not supported.",

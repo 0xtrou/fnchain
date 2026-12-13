@@ -10,10 +10,10 @@
 
 use crate::errors;
 use crate::lp::{self, Position, decimal, fee_rate, fee_share, fx};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx, JobIo, JobPlan};
 use std::rc::Rc;
 
 /// Most `paths * periods * candidates` one job simulates.

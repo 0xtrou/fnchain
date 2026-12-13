@@ -5,11 +5,11 @@
 use crate::{CALL_RETENTION_MS, errors};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::event::{Channel, Mode};
+use fnchain_shared_core::{ApiError, time};
 use serde::Deserialize;
 use serde_json::{Map, Value, json};
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::event::{Channel, Mode};
-use snapfzz_shared_core::{ApiError, time};
 
 pub const DEFAULT_LIMIT: i64 = 50;
 pub const MAX_LIMIT: i64 = 100;

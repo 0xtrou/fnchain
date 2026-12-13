@@ -5,7 +5,7 @@ export function ThemeToggle() {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try {
-      localStorage.setItem("snapfzz-theme", next);
+      localStorage.setItem("fnchain-theme", next);
     } catch {
       // storage can be blocked; the choice then lasts for this page only
     }

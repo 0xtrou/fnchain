@@ -1,6 +1,6 @@
 # `evm.invalid_source`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Solidity source could not be read.**
 
@@ -27,7 +27,7 @@ Send the Solidity source text of one or more files, with each contract body in b
 {
   "error": {
     "code": "evm.invalid_source",
-    "docs": "https://snapfzz.com/docs/errors/evm.invalid_source",
+    "docs": "/docs/errors/evm.invalid_source",
     "fix": "Send the Solidity source text of one or more files, with each contract body in braces. Imports are not followed: paste the files you want drawn or documented.",
     "message": "Solidity source could not be read",
     "request_id": "req_0190…",

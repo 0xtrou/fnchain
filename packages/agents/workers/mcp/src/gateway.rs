@@ -2,15 +2,15 @@
 //! binding, with the caller's own credential (ADR-022 §5). Billing, versions,
 //! limits and feedback URLs are the gateway's, identical to HTTP.
 
+use fnchain_agents_core::{GatewayReply, InvokePlan};
+use fnchain_shared_core::{ApiError, internal};
+use fnchain_shared_edge::{self as edge};
 use serde_json::{Value, json};
-use snapfzz_agents_core::{GatewayReply, InvokePlan};
-use snapfzz_shared_core::{ApiError, internal};
-use snapfzz_shared_edge::{self as edge};
 use worker::{Env, Headers, Method, Request, RequestInit};
 
-/// The channel header. The gateway honours it only with a valid `X-Snapfzz-Internal`
+/// The channel header. The gateway honours it only with a valid `X-Fnchain-Internal`
 /// signature, so a client cannot label its own calls as MCP.
-pub const CHANNEL: &str = "X-Snapfzz-Channel";
+pub const CHANNEL: &str = "X-Fnchain-Channel";
 
 fn header(h: &Headers, name: &str) -> Option<String> {
     h.get(name).ok().flatten()
@@ -53,7 +53,7 @@ pub async fn invoke(
     set(CHANNEL, "mcp")?;
     set("X-Request-Id", request_id)?;
     if let Some(v) = &plan.version {
-        set("Snapfzz-Version", v)?;
+        set("Fnchain-Version", v)?;
     }
     let mut init = RequestInit::new();
     init.with_method(method).with_headers(headers);

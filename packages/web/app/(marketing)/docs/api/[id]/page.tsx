@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const live = isLiveId(id);
   return pageMetadata({
     title: api?.id ?? "API",
-    description: api ? apiDescription(api, live) : "Snapfzz API reference.",
+    description: api ? apiDescription(api, live) : "Fnchain API reference.",
     path: `/docs/api/${id}`,
     noindex: !api || (!live && !api.local),
   });
@@ -58,7 +58,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
   const [method = "POST", rawPath = ""] = api.endpoint.split(" ");
   const sampleChain = api.chain === "multi" ? "evm" : api.chain;
   const path = rawPath.replace("{chain}", sampleChain);
-  const curl = `curl -s -X ${method} ${API_URL}${path} \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ ... }'`;
+  const curl = `curl -s -X ${method} ${API_URL}${path} \\\n  -H "Authorization: Bearer $FNCHAIN_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{ ... }'`;
   const credits = api.credits_per_call;
   const spec = specFor(api.id);
   const indexable = spec !== null || api.local !== undefined;
@@ -101,7 +101,7 @@ export default async function ApiPage({ params }: { params: Promise<Params> }) {
       {api.local ? (
         <>
           <h2 className="docs-h2">Run it in the CLI</h2>
-          <p className="muted">This tool runs on your machine. It is free, needs no API key and sends nothing to Snapfzz.</p>
+          <p className="muted">This tool runs on your machine. It is free, needs no API key and sends nothing to Fnchain.</p>
           <dl className="spec spec-row">
             <div><dt>Input</dt><dd>{api.local.input}</dd></div>
             <div><dt>Output</dt><dd>{api.local.output}</dd></div>

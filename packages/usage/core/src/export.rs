@@ -14,7 +14,7 @@ pub const CONTENT_TYPE: &str = "application/x-ndjson";
 
 /// The file name the browser saves it as, by the day it was made.
 pub fn file_name(day: &str) -> String {
-    format!("snapfzz-logs-{day}.ndjson")
+    format!("fnchain-logs-{day}.ndjson")
 }
 
 /// One line of the export from a stored object: the object without the account
@@ -75,7 +75,7 @@ mod tests {
 
     #[test]
     fn file_name_has_the_day() {
-        assert_eq!(file_name("2026-12-06"), "snapfzz-logs-2026-12-06.ndjson");
+        assert_eq!(file_name("2026-12-06"), "fnchain-logs-2026-12-06.ndjson");
         assert_eq!(CONTENT_TYPE, "application/x-ndjson");
     }
 }

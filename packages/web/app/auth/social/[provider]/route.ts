@@ -21,7 +21,7 @@ async function sha256Hex(s: string): Promise<string> {
 async function start(req: NextRequest, provider: string, next: string, turnstile: string | undefined) {
   if (!PROVIDERS.has(provider)) return NextResponse.redirect(new URL("/signin", req.url), 303);
   const browser = req.cookies.get(LINK_BROWSER_COOKIE)?.value ?? newLinkBrowser();
-  const go = new URL(`${origin("SNAPFZZ_AUTH_ORIGIN")}/v1/auth/social/${provider}/start`);
+  const go = new URL(`${origin("FNCHAIN_AUTH_ORIGIN")}/v1/auth/social/${provider}/start`);
   go.searchParams.set("next", next);
   go.searchParams.set("browser", await sha256Hex(browser));
   if (turnstile) go.searchParams.set("turnstile", turnstile);

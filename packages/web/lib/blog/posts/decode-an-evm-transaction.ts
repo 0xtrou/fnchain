@@ -20,7 +20,7 @@ export const post: Post = {
   date: "2026-11-20",
   category: "Guides",
   tags: ["evm.tx.decode", "transactions", "calldata", "EIP-1559"],
-  related: ["abi-encode-calldata", "rlp-explained", "the-evm-networks-snapfzz-supports"],
+  related: ["abi-encode-calldata", "rlp-explained", "the-evm-networks-fnchain-supports"],
   sources: [
     { title: "ethereum.org: transactions", url: "https://ethereum.org/developers/docs/transactions/" },
     { title: "EIP-2718: typed transaction envelope", url: "https://eips.ethereum.org/EIPS/eip-2718" },
@@ -28,7 +28,7 @@ export const post: Post = {
     { title: "EIP-1559: fee market change", url: "https://eips.ethereum.org/EIPS/eip-1559" },
     { title: "Solidity ABI specification: function selector", url: "https://docs.soliditylang.org/en/latest/abi-spec.html#function-selector" },
     { title: "ERC-20 token standard", url: "https://eips.ethereum.org/EIPS/eip-20" },
-    { title: "Snapfzz API reference: evm.tx.decode", url: "/docs/api/evm.tx.decode" },
+    { title: "Fnchain API reference: evm.tx.decode", url: "/docs/api/evm.tx.decode" },
   ],
   body: [
     h2("What does evm.tx.decode do?"),
@@ -46,7 +46,7 @@ export const post: Post = {
     p("Typed transactions start with one type byte, as [EIP-2718](https://eips.ethereum.org/EIPS/eip-2718) describes. The output reports it as `type_id`, with 0 for legacy."),
     h2("What does a request and response look like?"),
     p("This is an EIP-1559 transaction that calls `transfer` on a token contract. It is a golden vector, so the response is exactly what the release gate checks:"),
-    code(`curl -s ${API_URL}/v1/evm/tx/decode \\\n  -H "Authorization: Bearer $SNAPFZZ_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"tx":"${clip(String(tx.input.tx), 40)}"}'`, { lang: "bash", title: "Request (transaction shortened)" }),
+    code(`curl -s ${API_URL}/v1/evm/tx/decode \\\n  -H "Authorization: Bearer $FNCHAIN_API_KEY" \\\n  -H "Content-Type: application/json" \\\n  -d '{"tx":"${clip(String(tx.input.tx), 40)}"}'`, { lang: "bash", title: "Request (transaction shortened)" }),
     json(
       {
         summary: tx.output.summary,
@@ -84,7 +84,7 @@ export const post: Post = {
     ),
     p("Send exactly one of `tx` or `calldata`. Sending both is an input error."),
     h2("Does it need a node?"),
-    p("No. Decoding is pure computation on the bytes you send, so it works the same for every chain. The chain id comes from the transaction itself. See [the EVM networks Snapfzz supports](/blog/the-evm-networks-snapfzz-supports)."),
+    p("No. Decoding is pure computation on the bytes you send, so it works the same for every chain. The chain id comes from the transaction itself. See [the EVM networks Fnchain supports](/blog/the-evm-networks-fnchain-supports)."),
     h2("What should an agent check in the result?"),
     p("The recipient `to`, the `value`, the decoded function and its arguments, and the `chain_id`. A transfer to the right token with the wrong recipient looks fine until you read the arguments. The `summary` line puts these in one sentence for the person to confirm before anything is signed."),
   ],

@@ -1,19 +1,8 @@
-// Where the CLI talks to. Production by default; each origin can be pointed elsewhere with an env var
-// (the same names the web app uses, console-api.md §1), or all of them at the local stack with
-// SNAPFZZ_ENV=local.
+// Where the CLI talks to. Fnchain is self-hosted (ADR-054) and has no public service, so there is no
+// built-in host: point the CLI at your deployment with the env vars below (the same names the web app
+// uses, console-api.md §1). Unset, every origin is the local stack (bun scripts/dev.ts).
 
 export type Origins = { site: string; web: string; auth: string; billing: string; read: string; api: string; mcp: string };
-
-// From deploy/production.json.
-const PROD: Origins = {
-  site: "https://snapfzz.com",
-  web: "https://platform.snapfzz.com",
-  auth: "https://auth.snapfzz.com",
-  billing: "https://billing.snapfzz.com",
-  read: "https://usage.snapfzz.com",
-  api: "https://api.snapfzz.com",
-  mcp: "https://mcp.snapfzz.com/mcp",
-};
 
 const LOCAL: Origins = {
   site: "http://127.0.0.1:3000",
@@ -26,13 +15,13 @@ const LOCAL: Origins = {
 };
 
 const VARS: Record<keyof Origins, string> = {
-  site: "SNAPFZZ_SITE_ORIGIN",
-  web: "SNAPFZZ_WEB_ORIGIN",
-  auth: "SNAPFZZ_AUTH_ORIGIN",
-  billing: "SNAPFZZ_BILLING_ORIGIN",
-  read: "SNAPFZZ_READ_ORIGIN",
-  api: "SNAPFZZ_API_ORIGIN",
-  mcp: "SNAPFZZ_MCP_URL",
+  site: "FNCHAIN_SITE_ORIGIN",
+  web: "FNCHAIN_WEB_ORIGIN",
+  auth: "FNCHAIN_AUTH_ORIGIN",
+  billing: "FNCHAIN_BILLING_ORIGIN",
+  read: "FNCHAIN_READ_ORIGIN",
+  api: "FNCHAIN_API_ORIGIN",
+  mcp: "FNCHAIN_MCP_URL",
 };
 
 function clean(url: string, name: string): string {
@@ -48,8 +37,7 @@ function clean(url: string, name: string): string {
 }
 
 export function origins(env: NodeJS.ProcessEnv = process.env): Origins {
-  const base = env.SNAPFZZ_ENV === "local" ? LOCAL : PROD;
-  const out = { ...base };
+  const out = { ...LOCAL };
   for (const k of Object.keys(VARS) as (keyof Origins)[]) {
     const v = env[VARS[k]];
     if (v) out[k] = clean(v, VARS[k]);
@@ -58,11 +46,13 @@ export function origins(env: NodeJS.ProcessEnv = process.env): Origins {
 }
 
 /**
- * Origins changed by env var to a host that is neither Snapfzz nor this machine. The CLI still uses
- * them (staging, a proxy), but says so on every run: the sign-in token is sent to those hosts.
+ * Origins changed by env var to a host outside the deployment's own domain (the site host, without
+ * `www.`) and outside this machine. The CLI still uses them (a proxy), but says so on every run: the
+ * sign-in token is sent to those hosts.
  */
 export function foreign(o: Origins, env: NodeJS.ProcessEnv = process.env): { name: string; host: string }[] {
-  const ours = (h: string) => h === "snapfzz.com" || h.endsWith(".snapfzz.com") || h === "127.0.0.1" || h === "localhost" || h === "[::1]";
+  const site = new URL(o.site).hostname.replace(/^www\./, "");
+  const ours = (h: string) => h === site || h.endsWith(`.${site}`) || h === "127.0.0.1" || h === "localhost" || h === "[::1]";
   return (Object.keys(VARS) as (keyof Origins)[])
     .filter((k) => env[VARS[k]] && !ours(new URL(o[k]).hostname))
     .map((k) => ({ name: VARS[k], host: new URL(o[k]).host }));
@@ -74,8 +64,10 @@ export function profile(o: Origins): string {
   return `token@${host}`;
 }
 
-/** The public uptime page, run by UptimeRobot (DEC-074). Not an origin the CLI calls: it only prints it. */
-export const STATUS_PAGE = "https://stats.uptimerobot.com/xfs3ddVM46";
+/** The deployment's public uptime page, if it has one (FNCHAIN_STATUS_URL). Not an origin the CLI calls: it only prints it. */
+export function statusPage(env: NodeJS.ProcessEnv = process.env): string | null {
+  return env.FNCHAIN_STATUS_URL || null;
+}
 
-export const CLIENT_ID = "snapfzz-cli";
+export const CLIENT_ID = "fnchain-cli";
 export const SCOPES = "apis usage console";

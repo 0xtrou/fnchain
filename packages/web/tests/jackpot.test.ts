@@ -66,7 +66,7 @@ describe("jackpot mock", () => {
 });
 
 describe("forwarded visitor address", () => {
-  test("signed like billing checks it (same vector as snapfzz-billing-core)", async () => {
+  test("signed like billing checks it (same vector as fnchain-billing-core)", async () => {
     expect(await clientIpSig("s3cret", "203.0.113.7", 1_700_000_000_000)).toBe("1700000000000.a70431bc64a47f9fc1e2de42999414b26c28a6a9cc5a927c1968df3c0bfc9512");
   });
 });

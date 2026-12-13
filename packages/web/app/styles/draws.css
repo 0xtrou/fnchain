@@ -39,8 +39,8 @@
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 2em var(--glow), 0 0.6em 1.3em rgba(0, 0, 0, 0.45); } 50% { box-shadow: 0 0 3.6em var(--glow), 0 0.6em 1.3em rgba(0, 0, 0, 0.45); } }
 
 /* Perks: a picked card gets a brand-orange frame and a check; cards you cannot pick yet are dimmed and flat. */
-.pcard.picked { background: linear-gradient(145deg, #ffc04d, var(--brand) 45%, #ffb020 70%, #d97800); animation: none; box-shadow: 0 0 0 0.2em var(--brand), 0 0 2.4em rgba(255, 153, 0, 0.55), 0 0.6em 1.3em rgba(0, 0, 0, 0.45); }
-.pcard.picked:hover { box-shadow: 0 0 0 0.2em var(--brand), 0 0 3em rgba(255, 153, 0, 0.7), 0 1em 1.9em rgba(0, 0, 0, 0.5); }
+.pcard.picked { background: linear-gradient(145deg, #7fe3cf, var(--brand) 45%, #4fd6bd 70%, #178a76); animation: none; box-shadow: 0 0 0 0.2em var(--brand), 0 0 2.4em rgba(43, 196, 168, 0.55), 0 0.6em 1.3em rgba(0, 0, 0, 0.45); }
+.pcard.picked:hover { box-shadow: 0 0 0 0.2em var(--brand), 0 0 3em rgba(43, 196, 168, 0.7), 0 1em 1.9em rgba(0, 0, 0, 0.5); }
 .gc-check { position: absolute; top: 0.5em; right: 0.5em; width: 2em; height: 2em; border-radius: 50%; display: grid; place-items: center; background: var(--brand); color: #0a0a0a; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.5); }
 .gc-check svg { width: 62%; height: 62%; }
 .pcard.dim { filter: saturate(0.3) brightness(0.92); opacity: 0.62; box-shadow: 0 0.4em 1em rgba(0, 0, 0, 0.25); animation: none; }

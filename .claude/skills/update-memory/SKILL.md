@@ -5,6 +5,8 @@ description: Update the project memory in governance/ (MEM notes, context.md, DE
 
 # Update project memory
 
+Records never carry deployment identities (real domains, account or resource ids, product ids, analytics keys, personal emails): Fnchain is self-hosted (DEC-079, ADR-054). Write `YOUR_DOMAIN`, `<placeholder>` or a relative path instead.
+
 Before you finish:
 1. **Learned a fact** (library quirk, measured cost or latency, platform limit, a failure and its fix)?
    - Write `governance/memory/MEM-###-slug.md`, one fact or lesson per note:

@@ -1,11 +1,11 @@
 // Product data from the config packages. Prices, credits and odds are never hard-coded here (ADR-010).
-import apis from "@snapfzz-api/catalog/apis.json";
-import benefitsJson from "@snapfzz-api/pricing/benefits.json";
-import tiersJson from "@snapfzz-api/pricing/credit-tiers.json";
-import gachaJson from "@snapfzz-api/pricing/gacha.json";
-import jackpotJson from "@snapfzz-api/pricing/jackpot.json";
-import plansJson from "@snapfzz-api/pricing/plans.json";
-import promotionsJson from "@snapfzz-api/pricing/promotions.json";
+import apis from "@fnchain/catalog/apis.json";
+import benefitsJson from "@fnchain/pricing/benefits.json";
+import tiersJson from "@fnchain/pricing/credit-tiers.json";
+import gachaJson from "@fnchain/pricing/gacha.json";
+import jackpotJson from "@fnchain/pricing/jackpot.json";
+import plansJson from "@fnchain/pricing/plans.json";
+import promotionsJson from "@fnchain/pricing/promotions.json";
 
 export type PlanId = "lite" | "pro" | "max";
 

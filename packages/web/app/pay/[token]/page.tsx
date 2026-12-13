@@ -10,10 +10,14 @@ import type { PayLink } from "@/lib/api/types";
 import { planById } from "@/lib/config";
 import { formatCredits } from "@/lib/credits";
 import { formatNumber, formatUsd, formatDay, formatTimeUtc } from "@/lib/pricing";
+import { notFound } from "next/navigation";
+import { BILLING_ENABLED } from "@/lib/site";
 
 export const metadata: Metadata = privateMetadata("Payment");
 
 export default async function PayPage({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ paid?: string }> }) {
+  // Billing is off by default on a self-hosted deployment (ADR-054).
+  if (!BILLING_ENABLED) notFound();
   const { token } = await params;
   const { paid } = await searchParams;
   let link: PayLink | null = null;

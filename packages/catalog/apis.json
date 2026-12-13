@@ -996,10 +996,10 @@
       "credit_tier": "local",
       "credits_per_call": null,
       "local": {
-        "command": "snapfzz zk prove",
+        "command": "fnchain zk prove",
         "input": "circuit (Circom, Noir or SP1) and input, with your own toolchain installed",
         "output": "proof",
-        "example": "snapfzz zk prove --system noir --circuit ./circuit --input input.json"
+        "example": "fnchain zk prove --system noir --circuit ./circuit --input input.json"
       }
     },
     {
@@ -2259,10 +2259,10 @@
       "credit_tier": "local",
       "credits_per_call": null,
       "local": {
-        "command": "snapfzz vanity",
+        "command": "fnchain vanity",
         "input": "pattern and your public key",
         "output": "a partial key that you combine with your private key on your own machine; the key never leaves it",
-        "example": "snapfzz vanity --chain evm --prefix 0xdead"
+        "example": "fnchain vanity --chain evm --prefix 0xdead"
       }
     },
     {
@@ -2283,10 +2283,10 @@
       "credit_tier": "local",
       "credits_per_call": null,
       "local": {
-        "command": "snapfzz salt create2",
+        "command": "fnchain salt create2",
         "input": "deployer address, initcode hash, pattern (leading zero bytes or hex prefix)",
         "output": "salt (bytes32) and the CREATE2 address it gives",
-        "example": "snapfzz salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4"
+        "example": "fnchain salt create2 --deployer 0x… --init-code-hash 0x… --zeros 4"
       }
     },
     {
@@ -2307,10 +2307,10 @@
       "credit_tier": "local",
       "credits_per_call": null,
       "local": {
-        "command": "snapfzz salt create3",
+        "command": "fnchain salt create3",
         "input": "deployer address and pattern (leading zero bytes or hex prefix)",
         "output": "salt (bytes32) and the CREATE3 address it gives, the same on every EVM chain",
-        "example": "snapfzz salt create3 --deployer 0x… --zeros 4"
+        "example": "fnchain salt create3 --deployer 0x… --zeros 4"
       }
     },
     {

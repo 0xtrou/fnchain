@@ -62,7 +62,7 @@ const mc = (c: string): number => {
 type Account = { session: string; liveKey: string };
 
 async function account(plan: 'pro' | 'max'): Promise<Account> {
-  const email = `jobs-${Date.now()}-${randomBytes(3).toString('hex')}@example.test`;
+  const email = `jobs-${Date.now()}-${randomBytes(3).toString('hex')}@mail.localhost`;
   const browser = randomBytes(32).toString('hex');
   const link = await http(url('identity'), '/v1/auth/magic-link', { body: { email, next: '/app', browser, turnstile: 'dev' }, headers: { 'CF-Connecting-IP': rip() } });
   const token = new URL(link.json.dev_link).searchParams.get('token');

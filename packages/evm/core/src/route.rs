@@ -12,10 +12,10 @@
 use crate::amm::Model;
 use crate::{errors, util};
 use alloy_primitives::U256;
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::Api;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::Api;
 
 const BPS: u64 = 10_000;
 /// Most pools in one call.

@@ -25,8 +25,12 @@ export default function ErrorsIndex() {
           Updated <time dateTime={page.updated}>{formatIsoDay(page.updated)}</time>
         </p>
         <p className="muted">
-          Retry only when <span className="mono">retryable</span> is true, with backoff. If calls keep failing for several minutes, check the{" "}
-          <a href={STATUS_URL} target="_blank" rel="noopener">status page</a>.
+          Retry only when <span className="mono">retryable</span> is true, with backoff.
+          {STATUS_URL && (
+            <>
+              {" "}If calls keep failing for several minutes, check the <a href={STATUS_URL} target="_blank" rel="noopener">status page</a>.
+            </>
+          )}
         </p>
       </div>
       <div className="card" style={{ overflow: "hidden" }}>

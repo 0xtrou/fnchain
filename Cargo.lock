@@ -1549,6 +1549,464 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "98de4bbd547a563b716d8dfa9aad1cb19bfab00f4fa09a6a4ed21dbcf44ce9c4"
 
 [[package]]
+name = "fnchain-agents-core"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-agents-mcp"
+version = "0.1.6"
+dependencies = [
+ "fnchain-agents-core",
+ "fnchain-identity-core",
+ "fnchain-security-edge",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-billing-account"
+version = "0.1.6"
+dependencies = [
+ "fnchain-billing-core",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "serde",
+ "serde_json",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-billing-billing"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "fnchain-billing-core",
+ "fnchain-identity-core",
+ "fnchain-security-core",
+ "fnchain-security-edge",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "wasm-bindgen",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-billing-core"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "fnchain-shared-core",
+ "hex",
+ "hmac",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-contracts"
+version = "0.1.6"
+dependencies = [
+ "alloy-json-abi",
+ "alloy-primitives",
+ "serde_json",
+]
+
+[[package]]
+name = "fnchain-docs"
+version = "0.1.6"
+dependencies = [
+ "fnchain-agents-core",
+ "fnchain-billing-core",
+ "fnchain-evm-core",
+ "fnchain-feedback-core",
+ "fnchain-identity-core",
+ "fnchain-jobs-core",
+ "fnchain-security-core",
+ "fnchain-shared-core",
+ "fnchain-shared-engine",
+ "fnchain-solana-core",
+ "fnchain-usage-core",
+ "fnchain-util-core",
+ "serde_json",
+]
+
+[[package]]
+name = "fnchain-engine-host"
+version = "0.1.6"
+dependencies = [
+ "fnchain-evm-core",
+ "fnchain-jobs-core",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "fnchain-shared-engine",
+ "fnchain-solana-core",
+ "fnchain-util-core",
+ "futures",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tiny_http",
+ "ureq",
+]
+
+[[package]]
+name = "fnchain-evm-chain"
+version = "0.1.6"
+dependencies = [
+ "fnchain-evm-core",
+ "fnchain-shared-edge",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-evm-core"
+version = "0.1.6"
+dependencies = [
+ "alloy-consensus",
+ "alloy-dyn-abi",
+ "alloy-eips",
+ "alloy-json-abi",
+ "alloy-primitives",
+ "alloy-rlp",
+ "alloy-sol-types",
+ "alloy-trie",
+ "bls12_381",
+ "fnchain-contracts",
+ "fnchain-evm-toolchain",
+ "fnchain-shared-core",
+ "fnchain-shared-engine",
+ "futures",
+ "getrandom 0.2.17",
+ "revm",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "serde_path_to_error",
+ "sha2 0.10.9",
+ "ureq",
+]
+
+[[package]]
+name = "fnchain-evm-toolchain"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tiny_http",
+]
+
+[[package]]
+name = "fnchain-feedback-core"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fnchain-feedback-feedback"
+version = "0.1.6"
+dependencies = [
+ "fnchain-feedback-core",
+ "fnchain-security-core",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-gateway-core"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fnchain-gateway-gateway"
+version = "0.1.6"
+dependencies = [
+ "fnchain-agents-core",
+ "fnchain-gateway-core",
+ "fnchain-identity-core",
+ "fnchain-jobs-core",
+ "fnchain-security-edge",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "futures",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-identity-auth"
+version = "0.1.6"
+dependencies = [
+ "fnchain-identity-core",
+ "fnchain-security-edge",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-identity-core"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "fnchain-shared-core",
+ "futures",
+ "getrandom 0.2.17",
+ "hex",
+ "hmac",
+ "p256",
+ "rsa",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-jobs-core"
+version = "0.1.6"
+dependencies = [
+ "fnchain-gateway-core",
+ "fnchain-shared-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "fnchain-jobs-jobs"
+version = "0.1.6"
+dependencies = [
+ "fnchain-evm-core",
+ "fnchain-gateway-core",
+ "fnchain-jobs-core",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "fnchain-shared-engine",
+ "fnchain-util-core",
+ "futures",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-security-core"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-security-edge"
+version = "0.1.6"
+dependencies = [
+ "fnchain-security-core",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "futures",
+ "hex",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-security-security"
+version = "0.1.6"
+dependencies = [
+ "fnchain-security-core",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-shared-core"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "hmac",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror",
+]
+
+[[package]]
+name = "fnchain-shared-edge"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "fnchain-shared-engine",
+ "futures",
+ "getrandom 0.3.4",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-shared-engine"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "futures",
+ "hex",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror",
+]
+
+[[package]]
+name = "fnchain-shared-render"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "hex",
+ "pdf-writer",
+ "resvg 0.50.0",
+ "schemars 1.2.3",
+ "serde",
+ "sha2 0.10.9",
+ "svg2pdf",
+ "thiserror",
+]
+
+[[package]]
+name = "fnchain-solana-chain"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-edge",
+ "fnchain-solana-core",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-solana-core"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "fnchain-shared-core",
+ "fnchain-shared-engine",
+ "fnchain-shared-render",
+ "futures",
+ "hex",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-usage-core"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "fnchain-shared-core",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-usage-indexer"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "fnchain-usage-core",
+ "futures",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-usage-read"
+version = "0.1.6"
+dependencies = [
+ "fnchain-security-core",
+ "fnchain-security-edge",
+ "fnchain-shared-core",
+ "fnchain-shared-edge",
+ "fnchain-usage-core",
+ "futures",
+ "serde",
+ "serde_json",
+ "worker",
+]
+
+[[package]]
+name = "fnchain-util-core"
+version = "0.1.6"
+dependencies = [
+ "base64 0.22.1",
+ "fnchain-shared-core",
+ "fnchain-shared-engine",
+ "fnchain-shared-render",
+ "futures",
+ "hex",
+ "qrcode",
+ "schemars 1.2.3",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+]
+
+[[package]]
+name = "fnchain-util-render"
+version = "0.1.6"
+dependencies = [
+ "fnchain-shared-edge",
+ "fnchain-util-core",
+ "worker",
+]
+
+[[package]]
 name = "fnv"
 version = "1.0.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3975,464 +4433,6 @@ name = "smallvec"
 version = "1.16.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59"
-
-[[package]]
-name = "snapfzz-agents-core"
-version = "0.1.6"
-dependencies = [
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-agents-mcp"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-agents-core",
- "snapfzz-identity-core",
- "snapfzz-security-edge",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-billing-account"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-billing-core",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "wasm-bindgen",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-billing-billing"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "hmac",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-billing-core",
- "snapfzz-identity-core",
- "snapfzz-security-core",
- "snapfzz-security-edge",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "wasm-bindgen",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-billing-core"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "hmac",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-contracts"
-version = "0.1.6"
-dependencies = [
- "alloy-json-abi",
- "alloy-primitives",
- "serde_json",
-]
-
-[[package]]
-name = "snapfzz-docs"
-version = "0.1.6"
-dependencies = [
- "serde_json",
- "snapfzz-agents-core",
- "snapfzz-billing-core",
- "snapfzz-evm-core",
- "snapfzz-feedback-core",
- "snapfzz-identity-core",
- "snapfzz-jobs-core",
- "snapfzz-security-core",
- "snapfzz-shared-core",
- "snapfzz-shared-engine",
- "snapfzz-solana-core",
- "snapfzz-usage-core",
- "snapfzz-util-core",
-]
-
-[[package]]
-name = "snapfzz-engine-host"
-version = "0.1.6"
-dependencies = [
- "futures",
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-evm-core",
- "snapfzz-jobs-core",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "snapfzz-shared-engine",
- "snapfzz-solana-core",
- "snapfzz-util-core",
- "tiny_http",
- "ureq",
-]
-
-[[package]]
-name = "snapfzz-evm-chain"
-version = "0.1.6"
-dependencies = [
- "snapfzz-evm-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-evm-core"
-version = "0.1.6"
-dependencies = [
- "alloy-consensus",
- "alloy-dyn-abi",
- "alloy-eips",
- "alloy-json-abi",
- "alloy-primitives",
- "alloy-rlp",
- "alloy-sol-types",
- "alloy-trie",
- "bls12_381",
- "futures",
- "getrandom 0.2.17",
- "revm",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "serde_path_to_error",
- "sha2 0.10.9",
- "snapfzz-contracts",
- "snapfzz-evm-toolchain",
- "snapfzz-shared-core",
- "snapfzz-shared-engine",
- "ureq",
-]
-
-[[package]]
-name = "snapfzz-evm-toolchain"
-version = "0.1.6"
-dependencies = [
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
- "tiny_http",
-]
-
-[[package]]
-name = "snapfzz-feedback-core"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-feedback-feedback"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-feedback-core",
- "snapfzz-security-core",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-gateway-core"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-gateway-gateway"
-version = "0.1.6"
-dependencies = [
- "futures",
- "serde",
- "serde_json",
- "snapfzz-agents-core",
- "snapfzz-gateway-core",
- "snapfzz-identity-core",
- "snapfzz-jobs-core",
- "snapfzz-security-edge",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-identity-auth"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-identity-core",
- "snapfzz-security-edge",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-identity-core"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "futures",
- "getrandom 0.2.17",
- "hex",
- "hmac",
- "p256",
- "rsa",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-jobs-core"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-gateway-core",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-jobs-jobs"
-version = "0.1.6"
-dependencies = [
- "futures",
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-evm-core",
- "snapfzz-gateway-core",
- "snapfzz-jobs-core",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "snapfzz-shared-engine",
- "snapfzz-util-core",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-security-core"
-version = "0.1.6"
-dependencies = [
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-security-edge"
-version = "0.1.6"
-dependencies = [
- "futures",
- "hex",
- "serde_json",
- "snapfzz-security-core",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-security-security"
-version = "0.1.6"
-dependencies = [
- "serde",
- "serde_json",
- "snapfzz-security-core",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-shared-core"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "hmac",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror",
-]
-
-[[package]]
-name = "snapfzz-shared-edge"
-version = "0.1.6"
-dependencies = [
- "futures",
- "getrandom 0.3.4",
- "serde",
- "serde_json",
- "snapfzz-shared-core",
- "snapfzz-shared-engine",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-shared-engine"
-version = "0.1.6"
-dependencies = [
- "futures",
- "hex",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
- "thiserror",
-]
-
-[[package]]
-name = "snapfzz-shared-render"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "pdf-writer",
- "resvg 0.50.0",
- "schemars 1.2.3",
- "serde",
- "sha2 0.10.9",
- "svg2pdf",
- "thiserror",
-]
-
-[[package]]
-name = "snapfzz-solana-chain"
-version = "0.1.6"
-dependencies = [
- "snapfzz-shared-edge",
- "snapfzz-solana-core",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-solana-core"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "futures",
- "hex",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
- "snapfzz-shared-engine",
- "snapfzz-shared-render",
-]
-
-[[package]]
-name = "snapfzz-usage-core"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "hex",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
-]
-
-[[package]]
-name = "snapfzz-usage-indexer"
-version = "0.1.6"
-dependencies = [
- "futures",
- "serde",
- "serde_json",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "snapfzz-usage-core",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-usage-read"
-version = "0.1.6"
-dependencies = [
- "futures",
- "serde",
- "serde_json",
- "snapfzz-security-core",
- "snapfzz-security-edge",
- "snapfzz-shared-core",
- "snapfzz-shared-edge",
- "snapfzz-usage-core",
- "worker",
-]
-
-[[package]]
-name = "snapfzz-util-core"
-version = "0.1.6"
-dependencies = [
- "base64 0.22.1",
- "futures",
- "hex",
- "qrcode",
- "schemars 1.2.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "snapfzz-shared-core",
- "snapfzz-shared-engine",
- "snapfzz-shared-render",
-]
-
-[[package]]
-name = "snapfzz-util-render"
-version = "0.1.6"
-dependencies = [
- "snapfzz-shared-edge",
- "snapfzz-util-core",
- "worker",
-]
 
 [[package]]
 name = "spin"

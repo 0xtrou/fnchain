@@ -1,6 +1,6 @@
 # `billing.plan_change_failed`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Plan change did not go through.**
 
@@ -27,7 +27,7 @@ Check the card in the billing portal and try again. If it keeps failing, contact
 {
   "error": {
     "code": "billing.plan_change_failed",
-    "docs": "https://snapfzz.com/docs/errors/billing.plan_change_failed",
+    "docs": "/docs/errors/billing.plan_change_failed",
     "fix": "Check the card in the billing portal and try again. If it keeps failing, contact support with the request id.",
     "message": "Plan change did not go through",
     "request_id": "req_0190…",

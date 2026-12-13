@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="view_fnchain_account_list_revenue" model="ir.ui.view">
+    <field name="name">fnchain.account.list.revenue</field>
+    <field name="model">fnchain.account</field>
+    <field name="inherit_id" ref="fnchain_admin.view_fnchain_account_list"/>
+    <field name="arch" type="xml">
+      <xpath expr="//field[@name='revenue']" position="after">
+        <field name="mrr" optional="show"/>
+        <field name="lifetime_value" optional="hide"/>
+        <field name="months_active" optional="hide"/>
+      </xpath>
+    </field>
+  </record>
+</odoo>

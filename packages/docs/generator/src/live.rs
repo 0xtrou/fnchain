@@ -2,12 +2,12 @@
 //! after checking code, catalog and golden vectors against each other.
 
 use crate::registry;
+use fnchain_shared_core::catalog::{ApiEntry, ApiVersion, Catalog, VersionStatus};
+use fnchain_shared_core::credits::Credits;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::spec::ApiSpec;
+use fnchain_shared_engine::verify_vectors;
 use serde_json::{Value, json};
-use snapfzz_shared_core::catalog::{ApiEntry, ApiVersion, Catalog, VersionStatus};
-use snapfzz_shared_core::credits::Credits;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::spec::ApiSpec;
-use snapfzz_shared_engine::verify_vectors;
 use std::collections::{BTreeMap, BTreeSet};
 
 /// One live major version of an API, as documented.
@@ -53,7 +53,7 @@ impl Live {
     pub fn id(&self) -> &str {
         &self.entry.id
     }
-    /// The version served without `Snapfzz-Version`: highest stable, else highest beta.
+    /// The version served without `Fnchain-Version`: highest stable, else highest beta.
     pub fn default(&self) -> &Version {
         &self.versions[self.default]
     }

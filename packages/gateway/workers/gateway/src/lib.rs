@@ -1,4 +1,4 @@
-//! `snapfzz-gateway-gateway`: the public API (`/v1/...`). One request goes through
+//! `fnchain-gateway-gateway`: the public API (`/v1/...`). One request goes through
 //! `call::run`, is settled here (commit on 2xx, release otherwise, one raw
 //! event) and answered with the platform headers (internal-contracts §3 to §6).
 
@@ -9,15 +9,15 @@ mod keys;
 mod search;
 
 use call::{Failure, Success, Trace};
+use fnchain_gateway_core::account::{credits_after, settle};
+use fnchain_gateway_core::event::{Finished, Wire, channel, exchange, raw_event};
+use fnchain_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
+use fnchain_security_edge as security;
+use fnchain_shared_core::event::Channel;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, VERSION, codes};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_gateway_core::account::{credits_after, settle};
-use snapfzz_gateway_core::event::{Finished, Wire, channel, exchange, raw_event};
-use snapfzz_gateway_core::{CommitRequest, DOMAIN, ResponseMeta, Settle, cors, meta};
-use snapfzz_security_edge as security;
-use snapfzz_shared_core::event::Channel;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, VERSION, codes};
-use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, event};
 
 fn add_cors(res: &mut Response) -> worker::Result<()> {
@@ -220,7 +220,7 @@ async fn api_call(
     // The signature covers the body, so it can only be checked once it was read.
     let channel = channel(
         req.headers()
-            .get("X-Snapfzz-Channel")
+            .get("X-Fnchain-Channel")
             .ok()
             .flatten()
             .as_deref(),

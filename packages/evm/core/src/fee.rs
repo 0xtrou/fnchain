@@ -7,12 +7,12 @@
 
 use crate::{abi, errors, node, util};
 use alloy_primitives::{Address, U256};
+use fnchain_contracts::{Contract, evm};
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use snapfzz_contracts::{Contract, evm};
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx};
 
 /// Longest data accepted, in bytes. Larger than any real transaction.
 const MAX_DATA: usize = 131_072;
@@ -298,7 +298,7 @@ mod tests {
 
     #[test]
     fn every_rollup_has_a_stack() {
-        for n in snapfzz_shared_core::networks::NETWORKS {
+        for n in fnchain_shared_core::networks::NETWORKS {
             let known = matches!(
                 n,
                 "evm:10"

@@ -3,9 +3,9 @@
 use super::C;
 use super::indicators::{bollinger, ema, sma};
 use crate::time;
-use snapfzz_shared_render::brand;
-use snapfzz_shared_render::fmt::{fixed, fixed_grouped};
-use snapfzz_shared_render::svg::{Paint, Svg, Text, n};
+use fnchain_shared_render::brand;
+use fnchain_shared_render::fmt::{fixed, fixed_grouped};
+use fnchain_shared_render::svg::{Paint, Svg, Text, n};
 
 pub struct Cfg {
     pub symbol: String,
@@ -222,11 +222,12 @@ pub fn draw(cs: &[C], cfg: &Cfg) -> (String, String) {
     // Watermark.
     if !cfg.white_label {
         svg.group("opacity=\"0.06\"");
-        brand::bolt(
+        brand::links(
             &mut svg,
-            (x0 + x1) / 2.0 - 40.0,
-            (p_top + p_bot) / 2.0 - 60.0,
-            120.0,
+            (x0 + x1) / 2.0 - 70.0,
+            (p_top + p_bot) / 2.0 - 70.0,
+            140.0,
+            brand::ACCENT,
         );
         svg.end();
     }

@@ -22,7 +22,7 @@ export const post: Post = {
     { title: "Multicall3 source repository", url: "https://github.com/mds1/multicall3" },
     { title: "Safe MultiSend.sol", url: "https://github.com/safe-global/safe-smart-account/blob/main/contracts/libraries/MultiSend.sol" },
     { title: "Solidity ABI specification", url: "https://docs.soliditylang.org/en/latest/abi-spec.html" },
-    { title: "Snapfzz API reference: evm.tx.batch", url: "/docs/api/evm.tx.batch" },
+    { title: "Fnchain API reference: evm.tx.batch", url: "/docs/api/evm.tx.batch" },
   ],
   body: [
     h2("What does evm.tx.batch do?"),
@@ -58,7 +58,7 @@ export const post: Post = {
       "Gas grows with the number of calls. 256 is a limit on the input, not a promise that 256 calls fit in a block.",
     ),
     h2("Is Multicall3 on my network?"),
-    p("Multicall3 is deployed at the same address, `0xcA11bde05977b3631167028862bE2a173976CA11`, on many networks. The API does not check that it exists on yours. Look your network up on [multicall3.com](https://www.multicall3.com/) before you send. The networks Snapfzz serves are listed in [this post](/blog/the-evm-networks-snapfzz-supports)."),
+    p("Multicall3 is deployed at the same address, `0xcA11bde05977b3631167028862bE2a173976CA11`, on many networks. The API does not check that it exists on yours. Look your network up on [multicall3.com](https://www.multicall3.com/) before you send. The networks Fnchain serves are listed in [this post](/blog/the-evm-networks-fnchain-supports)."),
     h2("How do I build the calls?"),
     p("Use [`evm.calldata.encode`](/blog/abi-encode-calldata) to make the `data` for each call from JSON, then pass them here. To check the result before signing, send the batch calldata to [`evm.tx.decode`](/blog/decode-an-evm-transaction) with the Multicall3 ABI."),
     p("The input is validated: bad addresses, bad hex and a total value that does not fit in 256 bits are refused, and a failed call is free."),

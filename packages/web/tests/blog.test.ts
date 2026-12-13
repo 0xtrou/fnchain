@@ -53,7 +53,7 @@ describe("blog", () => {
       for (const b of blocksOf(p)) {
         if (b.t !== "h2") continue;
         const words = plain(b.text).split(" ").slice(1);
-        const shouting = words.filter((w) => /^[A-Z][a-z]+$/.test(w) && !["Snapfzz", "Ethereum", "EVM", "Safe", "Multicall3", "Uniswap", "Solidity", "Base", "MCP", "ChatGPT", "Codex", "Claude", "Code", "December", "RLP", "SSZ", "ABI", "CREATE2", "Aave"].includes(w));
+        const shouting = words.filter((w) => /^[A-Z][a-z]+$/.test(w) && !["Fnchain", "Ethereum", "EVM", "Safe", "Multicall3", "Uniswap", "Solidity", "Base", "MCP", "ChatGPT", "Codex", "Claude", "Code", "December", "RLP", "SSZ", "ABI", "CREATE2", "Aave"].includes(w));
         expect({ slug: p.slug, heading: b.text, shouting }).toEqual({ slug: p.slug, heading: b.text, shouting: [] });
       }
     }

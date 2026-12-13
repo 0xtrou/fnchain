@@ -1,6 +1,7 @@
 {
-  "name": "@snapfzz-api/docs",
+  "name": "@fnchain/docs",
   "version": "0.1.6",
+  "license": "MIT",
   "private": true,
   "description": "Reference docs generated from code: error knowledge base, OpenAPI, API pages, llms.txt, pricing tables (ADR-020).",
   "exports": {
@@ -9,7 +10,7 @@
     "./generated/*": "./generated/*"
   },
   "scripts": {
-    "build": "cargo run -q -p snapfzz-docs -- build",
-    "check": "cargo run -q -p snapfzz-docs -- check"
+    "build": "cargo run -q -p fnchain-docs -- build",
+    "check": "cargo run -q -p fnchain-docs -- check"
   }
 }

@@ -1,6 +1,6 @@
 # `agents.unknown_version`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **No such version.**
 
@@ -27,7 +27,7 @@ Leave `version` out for the default, or use one of the majors listed by list_res
 {
   "error": {
     "code": "agents.unknown_version",
-    "docs": "https://snapfzz.com/docs/errors/agents.unknown_version",
+    "docs": "/docs/errors/agents.unknown_version",
     "fix": "Leave `version` out for the default, or use one of the majors listed by list_resource_actions.",
     "message": "No such version",
     "request_id": "req_0190…",

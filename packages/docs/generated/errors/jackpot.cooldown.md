@@ -1,6 +1,6 @@
 # `jackpot.cooldown`
 
-<!-- Generated from code by snapfzz-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
+<!-- Generated from code by fnchain-docs 0.1.6 (packages/docs). Do not edit: run `bun run docs:build`. -->
 
 **Too soon for another spin.**
 
@@ -27,7 +27,7 @@ Spin again at `next_spin_at`. `GET /v1/jackpot` shows it too.
 {
   "error": {
     "code": "jackpot.cooldown",
-    "docs": "https://snapfzz.com/docs/errors/jackpot.cooldown",
+    "docs": "/docs/errors/jackpot.cooldown",
     "fix": "Spin again at `next_spin_at`. `GET /v1/jackpot` shows it too.",
     "message": "Too soon for another spin",
     "request_id": "req_0190…",

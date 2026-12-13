@@ -1,39 +1,43 @@
-// The Snapfzz mark in the terminal: the dark rounded tile and the orange bolt of
-// packages/web/public/brand/snapfzz-api.svg, drawn by hand as 10 by 10 pixel art. A scaled-down
+// The Fnchain mark in the terminal: the slate tile and the two interlocked links of
+// packages/design-system/brand/fnchain.svg, drawn by hand as 12 by 12 pixel art. A scaled-down
 // vector looks broken in a terminal (half-covered edge pixels turn muddy, uneven steps show), so every
-// pixel is placed and solid, and each diagonal steps exactly one pixel per row. Each character cell holds
-// two pixels ("▀" with a foreground and a background colour), so the mark is 10 columns by 5 rows.
+// pixel is placed and solid, and each diagonal steps one pixel per row. Each character cell holds
+// two pixels ("▀" with a foreground and a background colour), so the mark is 12 columns by 6 rows.
 import { BRAND, type Depth, type Rgb, paint } from "./color";
 
-// " " outside the tile, "." tile, "#" bolt.
+// " " outside the tile, "." tile, "#" teal link, "w" light link.
 export const ART = [
-  " ........ ",
-  "......##..",
-  ".....##...",
-  "....##....",
-  "...######.",
-  "..######..",
-  "....##....",
-  "...##.....",
-  "..##......",
-  " ........ ",
+  " .......... ",
+  "............",
+  "......####..",
+  ".....##..##.",
+  "....w##..##.",
+  "...ww.####..",
+  "..ww..ww....",
+  ".ww..ww.....",
+  ".ww.ww......",
+  "..www.......",
+  "............",
+  " .......... ",
 ] as const;
 
 export const SIZE = ART.length;
 
 const mix = (a: Rgb, b: Rgb, t: number): Rgb => [0, 1, 2].map((i) => Math.round(a[i]! + (b[i]! - a[i]!) * t)) as Rgb;
-const TILE_TOP: Rgb = [38, 38, 38];
-const TILE_BOTTOM: Rgb = [14, 14, 14];
+const TILE_TOP: Rgb = [24, 41, 45];
+const TILE_BOTTOM: Rgb = [11, 20, 22];
 
-/** One pixel: null outside the tile. The tile and the bolt each carry a top-to-bottom gradient. */
+/** One pixel: null outside the tile. The tile and the teal link each carry a top-to-bottom gradient. */
 export function pixel(x: number, y: number): Rgb | null {
   const ch = ART[y]?.[x];
   if (ch === undefined || ch === " ") return null;
   const t = y / (SIZE - 1);
-  return ch === "#" ? mix(BRAND.orange, BRAND.deep, t) : mix(TILE_TOP, TILE_BOTTOM, t);
+  if (ch === "#") return mix(BRAND.accent, BRAND.deep, t);
+  if (ch === "w") return BRAND.mist;
+  return mix(TILE_TOP, TILE_BOTTOM, t);
 }
 
-/** The mark as lines of text. Without colour it falls back to the bolt in `#`. */
+/** The mark as lines of text. Without colour it falls back to the links in `#`. */
 export function logo(depth: Depth): string[] {
   const c = paint(depth);
   const lines: string[] = [];
@@ -43,7 +47,7 @@ export function logo(depth: Depth): string[] {
       const top = pixel(col, row);
       const bottom = pixel(col, row + 1);
       if (depth === 0) {
-        line += ART[row]![col] === "#" || ART[row + 1]![col] === "#" ? "#" : " ";
+        line += /[#w]/.test(ART[row]![col]!) || /[#w]/.test(ART[row + 1]![col]!) ? "#" : " ";
         continue;
       }
       line += cell(top, bottom, depth, c.rgb);

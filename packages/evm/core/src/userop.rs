@@ -6,12 +6,12 @@
 
 use crate::{abi, errors, node, util};
 use alloy_primitives::{Address, B256, U256, keccak256};
+use fnchain_contracts::evm;
+use fnchain_shared_core::{ApiError, ApiResult};
+use fnchain_shared_engine::{Api, Ctx};
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
-use snapfzz_contracts::evm;
-use snapfzz_shared_core::{ApiError, ApiResult};
-use snapfzz_shared_engine::{Api, Ctx};
 
 /// EntryPoint v0.6, the same address on every chain (packages/contracts/evm/entrypoint-v0.6).
 pub const ENTRY_POINT_V06: Address = match evm::ENTRYPOINT_V0_6.everywhere {
