@@ -12,7 +12,7 @@ const OPENAPI = {
   },
 };
 const approval = (status: string, over: Record<string, unknown> = {}) => ({
-  approval: { id: "apr_1", action: "keys.create", summary: "Create test key “bot”", payload: { name: "bot", mode: "test" }, status, connection: { id: "con_1", name: "Snapfzz CLI" }, created_at: "2026-12-06T00:00:00Z", expires_at: new Date(Date.now() + 600_000).toISOString(), decided_at: null, used_at: null, url: "https://evil.example/phish", ...over },
+  approval: { id: "apr_1", action: "keys.create", summary: "Create test key “bot”", payload: { name: "bot", mode: "test" }, status, connection: { id: "con_1", name: "Fnchain CLI" }, created_at: "2026-12-06T00:00:00Z", expires_at: new Date(Date.now() + 600_000).toISOString(), decided_at: null, used_at: null, url: "https://evil.invalid/phish", ...over },
 });
 
 describe("basics", () => {
@@ -20,10 +20,10 @@ describe("basics", () => {
     expect((await cli(["--version"])).out).toBe(VERSION);
     expect(JSON.parse((await cli(["--version", "--json"])).out).version).toBe(VERSION);
   });
-  test("bare snapfzz shows the information panel, plain when piped", async () => {
+  test("bare fnchain shows the information panel, plain when piped", async () => {
     const r = await cli([]);
     expect(r.code).toBe(0);
-    expect(r.out).toContain("Snapfzz CLI");
+    expect(r.out).toContain("Fnchain CLI");
     expect(r.out).toContain("Signed in");
     expect(r.out).not.toContain(ESC);
     const colour = await cli([], { isTTY: true, env: { COLORTERM: "truecolor", COLUMNS: "120" } });
@@ -47,7 +47,7 @@ describe("basics", () => {
   test("a typo suggests the command and exits 2", async () => {
     const r = await cli(["kyes", "list"]);
     expect(r.code).toBe(EXIT.invalidInput);
-    expect(r.err).toContain("Did you mean snapfzz keys list?");
+    expect(r.err).toContain("Did you mean fnchain keys list?");
   });
   test("--json errors are the platform shape on stdout", async () => {
     const r = await cli(["keys", "list", "--json"]);
@@ -55,16 +55,22 @@ describe("basics", () => {
     expect(JSON.parse(r.out).error.code).toBe("cli.not_signed_in");
   });
   test("a bad origin is refused before anything runs", async () => {
-    const r = await cli(["pricing"], { env: { SNAPFZZ_BILLING_ORIGIN: "http://evil.example" } });
+    const r = await cli(["pricing"], { env: { FNCHAIN_BILLING_ORIGIN: "http://evil.invalid" } });
     expect(r.code).toBe(EXIT.invalidInput);
   });
 });
 
 describe("status", () => {
-  test("prints the UptimeRobot page and calls nothing", async () => {
+  test("prints the deployment's status page and calls nothing", async () => {
+    const env = { FNCHAIN_STATUS_URL: "http://127.0.0.1:3000/status" };
+    const r = await cli(["status", "--json"], { env, fetch: () => Promise.reject(new Error("no network")) });
+    expect(r.code).toBe(0);
+    expect(JSON.parse(r.out)).toEqual({ status_page: "http://127.0.0.1:3000/status" });
+  });
+  test("no status page configured: null", async () => {
     const r = await cli(["status", "--json"], { fetch: () => Promise.reject(new Error("no network")) });
     expect(r.code).toBe(0);
-    expect(JSON.parse(r.out)).toEqual({ status_page: "https://stats.uptimerobot.com/xfs3ddVM46" });
+    expect(JSON.parse(r.out)).toEqual({ status_page: null });
   });
 });
 
@@ -83,16 +89,16 @@ describe("auth status", () => {
   });
   test("signed in: account, scopes, plan; never the token", async () => {
     const s = server({
-      [`GET ${HOST.auth}/v1/me`]: () => json({ account: { id: "acc_1", email: "dev@example.test", name: null, created_at: "2026-01-01T00:00:00Z" }, auth: { via: "cli", connection_id: "con_1", scopes: ["apis", "usage", "console"], expires_at: new Date(Date.now() + 3_000_000).toISOString() } }),
+      [`GET ${HOST.auth}/v1/me`]: () => json({ account: { id: "acc_1", email: "dev@mail.localhost", name: null, created_at: "2026-01-01T00:00:00Z" }, auth: { via: "cli", connection_id: "con_1", scopes: ["apis", "usage", "console"], expires_at: new Date(Date.now() + 3_000_000).toISOString() } }),
       [`GET ${HOST.billing}/v1/billing`]: () => json({ subscription: { plan_id: "pro", billing: "month", status: "active", period_end: "2027-01-01T00:00:00Z", cancel_at_period_end: false }, balance: { total: "12000" } }),
     });
     const r = await cli(["auth", "status", "--json"], { fetch: s.fetch, store: () => signedIn() });
     expect(r.code).toBe(0);
     const d = JSON.parse(r.out);
-    expect(d.account.email).toBe("dev@example.test");
+    expect(d.account.email).toBe("dev@mail.localhost");
     expect(d.plan.id).toBe("pro");
-    expect(r.out).not.toContain("snapfzzo_");
-    expect(r.out).not.toContain("snapfzzr_");
+    expect(r.out).not.toContain("fnchaino_");
+    expect(r.out).not.toContain("fnchainr_");
   });
 });
 
@@ -106,7 +112,7 @@ describe("approvals", () => {
         return json(approval("pending"), 201);
       },
       [`GET ${HOST.auth}/v1/approvals/apr_1`]: () => json(approval(polls++ < 2 ? "pending" : final)),
-      [`POST ${HOST.auth}/v1/keys`]: (r) => (r.headers.get("snapfzz-approval") === "apr_1" ? json({ key: { id: "key_1", name: "bot", prefix: "sk_test_ab", mode: "test", created_at: "", last_used_at: null, revoked_at: null }, secret: "sk_test_secret" }, 201) : apiError(403, "identity.approval_required")),
+      [`POST ${HOST.auth}/v1/keys`]: (r) => (r.headers.get("fnchain-approval") === "apr_1" ? json({ key: { id: "key_1", name: "bot", prefix: "sk_test_ab", mode: "test", created_at: "", last_used_at: null, revoked_at: null }, secret: "sk_test_secret" }, 201) : apiError(403, "identity.approval_required")),
       [`DELETE ${HOST.auth}/v1/approvals/apr_1`]: () => json(approval("cancelled")),
     });
   };
@@ -179,8 +185,8 @@ describe("discovery and calls", () => {
       chain: "evm",
       status: "local",
       summary: "CREATE2 salt (leading zeros, vanity)",
-      docs: "https://snapfzz.com/docs/api/evm.create2.salt",
-      command: "snapfzz salt create2",
+      docs: "/docs/api/evm.create2.salt",
+      command: "fnchain salt create2",
       score: 10,
       matched: ["evm", "create2", "salt"],
     };
@@ -190,19 +196,19 @@ describe("discovery and calls", () => {
     });
     const r = await cli(["describe", "evm.create2.salt"], { fetch: s.fetch });
     expect(r.code).toBe(0);
-    expect(r.out).toContain("snapfzz salt create2");
+    expect(r.out).toContain("fnchain salt create2");
     expect(r.out).toContain("0 (runs locally in this CLI)");
     const j = await cli(["describe", "evm.create2.salt", "--json"], { fetch: s.fetch });
     expect(j.code).toBe(0);
-    expect(JSON.parse(j.out)).toMatchObject({ id: "evm.create2.salt", kind: "local", command: "snapfzz salt create2", credits: "0" });
+    expect(JSON.parse(j.out)).toMatchObject({ id: "evm.create2.salt", kind: "local", command: "fnchain salt create2", credits: "0" });
     const c = await cli(["call", "evm.create2.salt", "--data", "{}"], { fetch: s.fetch });
     expect(c.code).toBe(EXIT.invalidInput);
     expect(c.err).toContain("runs locally in this CLI");
-    expect(c.err).toContain("snapfzz salt create2 --help");
+    expect(c.err).toContain("fnchain salt create2 --help");
   });
   test("call prints the output unchanged and the cost on stderr", async () => {
     const s = gateway(() => json({ to: "0xabc", note: "keep\u001b" }, 200, { "X-Request-Id": "req_1", "X-Credits-Used": "1" }));
-    const r = await cli(["call", "evm.tx.decode", "--data", '{"raw":"0x01"}'], { fetch: s.fetch, env: { SNAPFZZ_API_KEY: "sk_test_k" } });
+    const r = await cli(["call", "evm.tx.decode", "--data", '{"raw":"0x01"}'], { fetch: s.fetch, env: { FNCHAIN_API_KEY: "sk_test_k" } });
     expect(r.code).toBe(0);
     expect(JSON.parse(r.out)).toEqual({ to: "0xabc", note: "keep\u001b" });
     expect(r.err).toContain("req_1");
@@ -211,18 +217,18 @@ describe("discovery and calls", () => {
   test("call --raw streams the body chunk by chunk", async () => {
     const body = new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"a":')); c.enqueue(new TextEncoder().encode("1}")); c.close(); } });
     const s = server({ [`GET ${HOST.site}/openapi.json`]: () => json(OPENAPI), [`POST ${HOST.api}/v1/evm/tx/decode`]: () => new Response(body, { status: 200 }) });
-    const r = await cli(["call", "evm.tx.decode", "-d", "{}", "--raw"], { fetch: s.fetch, env: { SNAPFZZ_API_KEY: "k" } });
+    const r = await cli(["call", "evm.tx.decode", "-d", "{}", "--raw"], { fetch: s.fetch, env: { FNCHAIN_API_KEY: "k" } });
     expect(r.stdout).toEqual(['{"a":', "1}"]);
   });
   test("call reads stdin with --file -", async () => {
     const s = gateway((b) => json({ echo: b }));
-    const r = await cli(["call", "evm.tx.decode", "--file", "-"], { fetch: s.fetch, env: { SNAPFZZ_API_KEY: "k" }, stdin: '{"raw":"0x02"}' });
+    const r = await cli(["call", "evm.tx.decode", "--file", "-"], { fetch: s.fetch, env: { FNCHAIN_API_KEY: "k" }, stdin: '{"raw":"0x02"}' });
     expect(JSON.parse(r.out)).toEqual({ echo: { raw: "0x02" } });
   });
   test("--batch streams one result per line, waits out 429, keeps going after a bad line", async () => {
     const s = gateway((b, n) => (n === 0 ? new Response("{}", { status: 429, headers: { "Retry-After": "1" } }) : json({ echo: b }, 200, { "X-Credits-Used": "2" })));
     const input = Readable.from(['{"raw":"a"}\n', "not json\n", "\n", '{"raw":"b"}\n']);
-    const r = await cli(["call", "evm.tx.decode", "--batch", "-", "--ordered", "--concurrency", "2"], { fetch: s.fetch, env: { SNAPFZZ_API_KEY: "k" }, stdin: input });
+    const r = await cli(["call", "evm.tx.decode", "--batch", "-", "--ordered", "--concurrency", "2"], { fetch: s.fetch, env: { FNCHAIN_API_KEY: "k" }, stdin: input });
     const rows = r.out.split("\n").map((l) => JSON.parse(l));
     expect(rows.map((x) => [x.line, x.ok])).toEqual([[1, true], [2, false], [4, true]]);
     expect(rows[1].error.code).toBe("cli.invalid_json");
@@ -232,7 +238,7 @@ describe("discovery and calls", () => {
   test("--batch stops sending after a failure every line would hit", async () => {
     const s = gateway(() => apiError(402, "billing.insufficient_credits", "Top up"));
     const lines = Array.from({ length: 20 }, (_, i) => `{"raw":"${i}"}\n`);
-    const r = await cli(["call", "evm.tx.decode", "--batch", "-", "--concurrency", "1"], { fetch: s.fetch, env: { SNAPFZZ_API_KEY: "k" }, stdin: Readable.from(lines) });
+    const r = await cli(["call", "evm.tx.decode", "--batch", "-", "--concurrency", "1"], { fetch: s.fetch, env: { FNCHAIN_API_KEY: "k" }, stdin: Readable.from(lines) });
     expect(r.code).toBe(EXIT.insufficientCredits);
     expect(s.seen.filter((x) => x.method === "POST")).toHaveLength(1);
   });
@@ -249,7 +255,7 @@ describe("discovery and calls", () => {
       },
     });
     const lines = Array.from({ length: 30 }, () => "{}\n");
-    const r = await cli(["call", "evm.tx.decode", "--batch", "-", "--concurrency", "3"], { fetch: s.fetch, env: { SNAPFZZ_API_KEY: "k" }, stdin: Readable.from(lines) });
+    const r = await cli(["call", "evm.tx.decode", "--batch", "-", "--concurrency", "3"], { fetch: s.fetch, env: { FNCHAIN_API_KEY: "k" }, stdin: Readable.from(lines) });
     expect(r.code).toBe(0);
     expect(r.out.split("\n")).toHaveLength(30);
     expect(peak).toBe(3);

@@ -1,4 +1,4 @@
-// Help text, built from the registry. `snapfzz`, `snapfzz <group>` and `snapfzz <command> --help`.
+// Help text, built from the registry. `fnchain`, `fnchain <group>` and `fnchain <command> --help`.
 import type { App } from "./app";
 import { type Command, GLOBAL_FLAGS, type Registry, signature } from "./builder";
 import { padEnd, type Paint } from "./tui/color";
@@ -39,7 +39,7 @@ export function overview(reg: Registry<App>, c: Paint): string {
   });
   const w = Math.max(...rows.map((r) => r.word.length));
   return [
-    `${c.bold("Usage")}  snapfzz <command> [flags]`,
+    `${c.bold("Usage")}  fnchain <command> [flags]`,
     "",
     c.bold("Commands"),
     ...rows.map((r) => `  ${c.brand(padEnd(r.word, w))}  ${r.about}${r.subs.length ? c.muted(`  (${r.subs.join(", ")})`) : ""}`),
@@ -50,12 +50,12 @@ export function overview(reg: Registry<App>, c: Paint): string {
     c.bold("For agents and CI"),
     "  --json on any command prints JSON; errors print {\"error\": {code, message, fix}} on stdout.",
     "  Never prompts: without a terminal, approvals print a link and wait, or exit 6 with --no-wait.",
-    "  SNAPFZZ_API_KEY   API key for call and jobs, no sign-in needed.",
-    "  SNAPFZZ_TOKEN     CLI token for account commands where no keyring exists.",
-    "  snapfzz auth login prints a one-time code to enter on any device; no browser needed here.",
-    "  snapfzz mcp request <agent> prints the MCP setup for Claude Code, Codex, Cursor and others.",
+    "  FNCHAIN_API_KEY   API key for call and jobs, no sign-in needed.",
+    "  FNCHAIN_TOKEN     CLI token for account commands where no keyring exists.",
+    "  fnchain auth login prints a one-time code to enter on any device; no browser needed here.",
+    "  fnchain mcp request <agent> prints the MCP setup for Claude Code, Codex, Cursor and others.",
     "",
-    c.muted("Run snapfzz <command> --help for details. Exit codes: 0 ok, 2 bad input, 3 not signed in or not allowed, 4 out of credits, 5 rate limited, 6 approval needed or refused, 1 other."),
+    c.muted("Run fnchain <command> --help for details. Exit codes: 0 ok, 2 bad input, 3 not signed in or not allowed, 4 out of credits, 5 rate limited, 6 approval needed or refused, 1 other."),
   ].join("\n");
 }
 
@@ -64,7 +64,7 @@ export function group(reg: Registry<App>, word: string, c: Paint): string | null
   if (subs.length === 0) return null;
   const w = Math.max(...subs.map((s) => signature(s).length));
   const legend = subs.some((s) => s.sensitivity === "approval") ? ["", c.muted(`${c.warn("●")} needs your approval on the website.`)] : [];
-  return [`${c.bold("Usage")}  snapfzz ${word} <command>`, "", ...subs.map((s) => `  ${padEnd(signature(s), w)}  ${s.summary}${s.sensitivity === "approval" ? c.warn(" ●") : ""}`), ...legend].join("\n");
+  return [`${c.bold("Usage")}  fnchain ${word} <command>`, "", ...subs.map((s) => `  ${padEnd(signature(s), w)}  ${s.summary}${s.sensitivity === "approval" ? c.warn(" ●") : ""}`), ...legend].join("\n");
 }
 
 export function commandHelp(cmd: Command<App>, c: Paint, subs: Command<App>[] = []): string {
@@ -75,7 +75,7 @@ export function commandHelp(cmd: Command<App>, c: Paint, subs: Command<App>[] = 
   });
   const w = Math.max(0, ...flags.map(([n]) => n.length), ...cmd.args.map((a) => a.name.length + 2));
   return [
-    `${c.bold("Usage")}  snapfzz ${signature(cmd)}`,
+    `${c.bold("Usage")}  fnchain ${signature(cmd)}`,
     "",
     cmd.summary,
     ...(cmd.sensitivity === "approval" ? ["", `${c.warn("●")} From the CLI this change needs your approval on the website. The command waits for it.`] : []),

@@ -19,7 +19,7 @@ export type CallOptions = {
   auth?: Auth;
   headers?: Record<string, string>;
   timeoutMs?: number;
-  /** Keep strings exactly as sent (for `snapfzz call` output). */
+  /** Keep strings exactly as sent (for `fnchain call` output). */
   raw?: boolean;
   signal?: AbortSignal;
 };
@@ -47,7 +47,7 @@ export class Api {
     private readonly sleep: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
   ) {}
 
-  /** A valid access token: SNAPFZZ_TOKEN, or the stored one, refreshed when needed. */
+  /** A valid access token: FNCHAIN_TOKEN, or the stored one, refreshed when needed. */
   async accessToken(force = false): Promise<string> {
     const fromEnv = envToken(this.env);
     if (fromEnv) return fromEnv;
@@ -74,7 +74,7 @@ export class Api {
       if (r.status !== 200) {
         if (r.status === 400 || r.status === 401) {
           store.clear();
-          throw new CliError("Your sign-in ended (it expired or the CLI was disconnected).", { exit: EXIT.unauthorized, code: "cli.signed_out", fix: "Run snapfzz auth login." });
+          throw new CliError("Your sign-in ended (it expired or the CLI was disconnected).", { exit: EXIT.unauthorized, code: "cli.signed_out", fix: "Run fnchain auth login." });
         }
         throw fromApi(r.status, data);
       }
@@ -86,7 +86,7 @@ export class Api {
 
   /** One request, no retries; the body is left unread. */
   private async request(origin: keyof Origins, path: string, o: CallOptions, token?: string): Promise<Response> {
-    const headers: Record<string, string> = { Accept: "application/json", "User-Agent": `snapfzz-cli/${VERSION}`, ...o.headers };
+    const headers: Record<string, string> = { Accept: "application/json", "User-Agent": `fnchain-cli/${VERSION}`, ...o.headers };
     let payload: string | undefined;
     if (o.form) {
       headers["Content-Type"] = "application/x-www-form-urlencoded";
@@ -114,7 +114,7 @@ export class Api {
    */
   async open(origin: keyof Origins, path: string, o: CallOptions = {}): Promise<Response> {
     const mode = o.auth ?? "user";
-    const key = mode === "key" ? this.env.SNAPFZZ_API_KEY : undefined;
+    const key = mode === "key" ? this.env.FNCHAIN_API_KEY : undefined;
     let token: string | undefined;
     if (mode !== "none") {
       try {
@@ -141,7 +141,7 @@ export class Api {
     return r;
   }
 
-  /** Call an endpoint and read the JSON answer. `auth: "key"` uses SNAPFZZ_API_KEY when set. */
+  /** Call an endpoint and read the JSON answer. `auth: "key"` uses FNCHAIN_API_KEY when set. */
   async call<T>(origin: keyof Origins, path: string, o: CallOptions = {}): Promise<Reply<T>> {
     const r = await this.open(origin, path, o);
     const data = await body(r, o.raw);
@@ -187,7 +187,7 @@ export class Api {
   }
 }
 
-const KEY_HINT = "Set SNAPFZZ_API_KEY to an API key (create one at https://platform.snapfzz.com/app/keys)";
+const KEY_HINT = "Set FNCHAIN_API_KEY to an API key (create one on the /app/keys page of your deployment)";
 
 /**
  * Not signed in, or no credential store (a container, CI, SSH without a keyring): say which
@@ -198,11 +198,11 @@ function headless(e: unknown, keyWorks: boolean): unknown {
     return new CliError(`No credential store: ${e.message}`, {
       exit: EXIT.unauthorized,
       code: "cli.credential_store",
-      fix: keyWorks ? `${KEY_HINT}, or SNAPFZZ_TOKEN to a CLI token.` : "Set SNAPFZZ_TOKEN to a CLI token, or start a keyring (GNOME Keyring, KWallet) and run snapfzz auth login.",
+      fix: keyWorks ? `${KEY_HINT}, or FNCHAIN_TOKEN to a CLI token.` : "Set FNCHAIN_TOKEN to a CLI token, or start a keyring (GNOME Keyring, KWallet) and run fnchain auth login.",
     });
   }
   if (keyWorks && e instanceof CliError && e.code === "cli.not_signed_in") {
-    return new CliError(e.message, { exit: EXIT.unauthorized, code: e.code, fix: `${KEY_HINT}, or run snapfzz auth login.` });
+    return new CliError(e.message, { exit: EXIT.unauthorized, code: e.code, fix: `${KEY_HINT}, or run fnchain auth login.` });
   }
   return e;
 }

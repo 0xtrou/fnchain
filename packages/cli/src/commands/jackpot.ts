@@ -1,6 +1,6 @@
 // jackpot | jackpot spin: the free jackpot (DEC-070). Agents spin the agent pot from the CLI signed in with
-// `snapfzz auth login`; people spin the human pot on the website. The roll happens on the server; the CLI
-// only animates while it waits. Output mirrors `snapfzz draws pull`: the rarity, then the prize in bold.
+// `fnchain auth login`; people spin the human pot on the website. The roll happens on the server; the CLI
+// only animates while it waits. Output mirrors `fnchain draws pull`: the rarity, then the prize in bold.
 import { randomUUID } from "node:crypto";
 import type { App } from "../app";
 import { command } from "../builder";
@@ -29,7 +29,7 @@ export type Spin = {
   replayed: boolean;
 };
 
-/** The same rarity colours as `snapfzz draws`. */
+/** The same rarity colours as `fnchain draws`. */
 const RARITY: Record<string, "muted" | "info" | "warn" | "brand"> = { common: "muted", rare: "info", epic: "warn", legendary: "brand" };
 const FRAME_MS = 70;
 const SPIN_MS = 1200;
@@ -85,7 +85,7 @@ export const status = command<App>("jackpot", "1.0.0")
           kv([
             ...pots,
             ["Prizes", s.prizes.map((p) => `${c[RARITY[p.rarity] ?? "muted"](group(p.credits))} ${c.muted(`${p.weight}%`)}`).join("  ")],
-            ["Your spins", you ? `${you.spins_left_today} left today · next spin ${inTime(you.next_spin_at, now)}` : c.muted("run snapfzz auth login to spin")],
+            ["Your spins", you ? `${you.spins_left_today} left today · next spin ${inTime(you.next_spin_at, now)}` : c.muted("run fnchain auth login to spin")],
             ["Your credits", win ? `${group(win.credits)} expire ${inTime(win.expires_at, now)}` : undefined],
           ], c),
         ].join("\n"),

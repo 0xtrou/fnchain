@@ -1,19 +1,19 @@
-# @snapfzz/cli
+# @fnchain/cli
 
-The `snapfzz` command: find and call Snapfzz's functional crypto APIs, and manage keys, connected agents, usage, logs and billing from the terminal ([ADR-036](../../governance/adrs/ADR-036-snapfzz-cli-console-scope-approvals.md), [ADR-037](../../governance/adrs/ADR-037-cli-release-cycle.md)).
+The `fnchain` command: find and call Fnchain's functional crypto APIs, and manage keys, connected agents, usage, logs and billing from the terminal ([ADR-036](../../governance/adrs/ADR-036-snapfzz-cli-console-scope-approvals.md), [ADR-037](../../governance/adrs/ADR-037-cli-release-cycle.md)).
 
 ```bash
-npm install -g @snapfzz/cli
-snapfzz auth login
-snapfzz search swap quote
-snapfzz call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'
+npm install -g @fnchain/cli
+fnchain auth login
+fnchain search swap quote
+fnchain call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'
 ```
 
 Every command, flag and exit code: [docs/reference.md](docs/reference.md) (generated from the code).
 
 ## How it works
 
-- **Sign-in.** A one-time code, as `gh auth login` does it (OAuth device grant, RFC 8628, [ADR-038](../../governance/adrs/ADR-038-cli-device-sign-in.md)): the CLI shows `XXXX-XXXX`, you enter it at `snapfzz.com/device` signed in, and the CLI picks up the answer. Nothing listens on your machine, so it works over SSH. `--loopback` uses the redirect to `127.0.0.1` (OAuth with PKCE) instead. The tokens go to the system's credential store: macOS Keychain (`security`), Windows Credential Manager (advapi32 through PowerShell), Secret Service on Linux (`secret-tool`). The secret never appears on a command line. `SNAPFZZ_TOKEN` replaces the store in CI.
+- **Sign-in.** A one-time code, as `gh auth login` does it (OAuth device grant, RFC 8628, [ADR-038](../../governance/adrs/ADR-038-cli-device-sign-in.md)): the CLI shows `XXXX-XXXX`, you enter it at `/device` signed in, and the CLI picks up the answer. Nothing listens on your machine, so it works over SSH. `--loopback` uses the redirect to `127.0.0.1` (OAuth with PKCE) instead. The tokens go to the system's credential store: macOS Keychain (`security`), Windows Credential Manager (advapi32 through PowerShell), Secret Service on Linux (`secret-tool`). The secret never appears on a command line. `FNCHAIN_TOKEN` replaces the store in CI.
 - **Changes need approval.** Creating, rolling or revoking keys, changing or removing connected apps, removing passkeys and payments file a request that the person approves on the website. The change then goes through once, exactly as asked. `--no-wait` and `--approval <id>` split this for scripts.
 - **Streaming.** `logs list --all`, `logs tail` and `call --batch` print results as they arrive (NDJSON with `--json`). `call --raw` streams the response body.
 - **Safe output.** Text from the server is stripped of terminal control characters before it is printed. Redirects are never followed, so a token only goes to the origin it is for.
@@ -22,14 +22,14 @@ Every command, flag and exit code: [docs/reference.md](docs/reference.md) (gener
 
 ## Library
 
-The package also exports its parts: `@snapfzz/cli` (`run`, `registry`, `Api`), `/auth` (credential stores, tokens, OAuth helpers), `/builder` (the command factory), `/approvals` and `/tui`.
+The package also exports its parts: `@fnchain/cli` (`run`, `registry`, `Api`), `/auth` (credential stores, tokens, OAuth helpers), `/builder` (the command factory), `/approvals` and `/tui`.
 
 ## Development
 
 ```bash
-bun run --filter @snapfzz/cli typecheck
-bun run --filter @snapfzz/cli test          # unit and in-process command tests
-bun run --filter @snapfzz/cli test:e2e      # against bun run dev:stack
+bun run --filter @fnchain/cli typecheck
+bun run --filter @fnchain/cli test          # unit and in-process command tests
+bun run --filter @fnchain/cli test:e2e      # against bun run dev:stack
 bun packages/cli/scripts/lock.ts --check    # changed commands bumped their version
 bun run docs:build                          # regenerates docs/reference.md too
 ```

@@ -1,4 +1,4 @@
-// `snapfzz call <api> --batch <file|->`: one input per line (NDJSON), one result per line out, printed
+// `fnchain call <api> --batch <file|->`: one input per line (NDJSON), one result per line out, printed
 // as each call finishes. A few calls run at once (--concurrency, 4 by default, at most 16); the input is
 // read as the pool frees up, so a file of a million lines uses the memory of a handful. Rate limits are
 // waited out (Retry-After, else 1, 2, 4, 8 s). A failed line does not stop the batch, except when no

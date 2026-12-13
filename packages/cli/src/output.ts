@@ -1,5 +1,5 @@
 // Printing: JSON for scripts (`--json`), tables and key-value blocks for people. Text goes to stdout,
-// progress and hints to stderr, so `snapfzz keys list --json | jq` stays clean.
+// progress and hints to stderr, so `fnchain keys list --json | jq` stays clean.
 import { type Paint, padEnd, width } from "./tui/color";
 
 export type Column<T> = { head: string; get: (row: T) => string; align?: "right" };

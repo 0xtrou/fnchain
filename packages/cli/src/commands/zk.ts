@@ -13,7 +13,7 @@ export const prove = command<App>("zk.prove", "1.0.0")
     throw new CliError("ZK proving is not available in this version of the CLI.", {
       exit: EXIT.other,
       code: "cli.zk_prove_unavailable",
-      fix: "It will run on your machine with your own Circom, Noir or SP1 toolchain, free, and is not hosted by Snapfzz. Update the CLI when it ships.",
+      fix: "It will run on your machine with your own Circom, Noir or SP1 toolchain, free, and is not hosted by Fnchain. Update the CLI when it ships.",
     });
   });
 

@@ -30,7 +30,7 @@ export function memoryStore(initial: Record<string, string> = {}): CredentialSto
 export const ACCOUNT = "token@127.0.0.1-8788";
 
 export function tokens(over: Partial<Tokens> = {}): Tokens {
-  return { access: "snapfzzo_access1", refresh: "snapfzzr_refresh1", expires_at: Date.now() + 3600_000, scopes: ["apis", "usage", "console"], signed_in_at: Date.now() - 60_000, ...over };
+  return { access: "fnchaino_access1", refresh: "fnchainr_refresh1", expires_at: Date.now() + 3600_000, scopes: ["apis", "usage", "console"], signed_in_at: Date.now() - 60_000, ...over };
 }
 
 export const signedIn = (t: Tokens = tokens()) => memoryStore({ [ACCOUNT]: encode(t) });
@@ -68,7 +68,7 @@ export async function cli(argv: string[], o: Omit<Partial<Deps>, "stdin"> & { st
   const raw: string[] = [];
   const stdin = typeof o.stdin === "string" ? Readable.from([o.stdin]) : (o.stdin ?? Readable.from([]));
   const code = await run(argv, {
-    env: { SNAPFZZ_ENV: "local", SNAPFZZ_NO_CACHE: "1", SNAPFZZ_NO_BROWSER: "1", ...o.env },
+    env: { FNCHAIN_ENV: "local", FNCHAIN_NO_CACHE: "1", FNCHAIN_NO_BROWSER: "1", ...o.env },
     out: (s) => out.push(s),
     err: (s) => err.push(s),
     write: (c) => raw.push(typeof c === "string" ? c : Buffer.from(c).toString("utf8")),

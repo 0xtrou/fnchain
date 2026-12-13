@@ -30,7 +30,7 @@ describe("logo", () => {
     expect(ART.every((r) => r.length === SIZE)).toBe(true);
     expect(SIZE % 2).toBe(0);
   });
-  test("each diagonal of the bolt steps one pixel per row", () => {
+  test("each diagonal of the teal link steps one pixel per row", () => {
     const left = ART.map((r) => r.indexOf("#")).filter((i) => i >= 0);
     for (let i = 1; i < left.length; i++) expect(Math.abs(left[i]! - left[i - 1]!)).toBeLessThanOrEqual(2);
   });
@@ -41,7 +41,7 @@ describe("logo", () => {
       for (const line of l) expect(width(line)).toBe(SIZE);
     }
   });
-  test("no colour: a plain # bolt, no escapes", () => {
+  test("no colour: plain # links, no escapes", () => {
     const l = logo(0).join("\n");
     expect(l).not.toContain(ESC);
     expect(l).toContain("#");

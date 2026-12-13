@@ -1,5 +1,5 @@
 // jobs list | show | result | cancel. Queued APIs answer 202 with a job id; these read the job back
-// through the gateway (`/v1/jobs`, MEM-042). They use SNAPFZZ_API_KEY when set, like `call`.
+// through the gateway (`/v1/jobs`, MEM-042). They use FNCHAIN_API_KEY when set, like `call`.
 import { writeFileSync } from "node:fs";
 import type { App } from "../app";
 import { command } from "../builder";
@@ -59,7 +59,7 @@ function details(app: App, j: Job): string {
     ),
   ];
   if (j.summary !== undefined) lines.push("", c.bold("Summary"), JSON.stringify(j.summary, null, 2));
-  if (j.result) lines.push("", c.muted(`Download with snapfzz jobs result ${j.job_id} --out <file>`));
+  if (j.result) lines.push("", c.muted(`Download with fnchain jobs result ${j.job_id} --out <file>`));
   return lines.join("\n");
 }
 
@@ -82,7 +82,7 @@ export const show = command<App>("jobs.show", "1.0.0")
   .arg("id", "The job id, like job_6g2R3Lcc9s3zhxIE5nk7vk.")
   .flag("wait", "boolean", "Wait until the job has finished.")
   .flag("timeout", "number", "Seconds to wait at most with --wait.", { default: 600 })
-  .example("snapfzz jobs show job_6g2R3Lcc9s3zhxIE5nk7vk --wait")
+  .example("fnchain jobs show job_6g2R3Lcc9s3zhxIE5nk7vk --wait")
   .handle(async (p, app) => {
     const id = p.args.id as string;
     let j = await getJob(app, id);
@@ -105,7 +105,7 @@ export const result = command<App>("jobs.result", "1.0.0")
   .summary("Download the result file of a finished job.")
   .arg("id", "The job id.")
   .flag("out", "string", "Write the file here instead of to standard output.")
-  .example("snapfzz jobs result job_6g2R3Lcc9s3zhxIE5nk7vk --out claims.ndjson")
+  .example("fnchain jobs result job_6g2R3Lcc9s3zhxIE5nk7vk --out claims.ndjson")
   .handle(async (p, app) => {
     const id = p.args.id as string;
     const r = await app.api.open("api", `/v1/jobs/${enc(id)}/result`, { auth: "key", timeoutMs: 300_000, raw: true });

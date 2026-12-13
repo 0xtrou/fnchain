@@ -145,7 +145,7 @@ export function parse(cmd: Command<never> | Command, words: string[]): Parsed {
       const negated = rawName.startsWith("no-") && !specs.some((f) => f.name === rawName);
       const name = negated ? rawName.slice(3) : rawName;
       const f = specs.find((s) => s.name === name || (w.length === 2 && s.short === name));
-      if (!f) throw usage(`Unknown flag ${w}.`, `Run snapfzz ${cmd.path.join(" ")} --help.`);
+      if (!f) throw usage(`Unknown flag ${w}.`, `Run fnchain ${cmd.path.join(" ")} --help.`);
       if (f.type === "boolean") {
         if (inline !== undefined) throw usage(`--${f.name} takes no value.`);
         flags[f.name] = !negated;
@@ -167,11 +167,11 @@ export function parse(cmd: Command<never> | Command, words: string[]): Parsed {
     if (a.variadic) args[a.name] = positional.slice(i);
     else args[a.name] = positional[i];
     if (a.required && !flags.help && (args[a.name] === undefined || (Array.isArray(args[a.name]) && (args[a.name] as string[]).length === 0))) {
-      throw usage(`Missing <${a.name}>.`, `Usage: snapfzz ${signature(cmd)}`);
+      throw usage(`Missing <${a.name}>.`, `Usage: fnchain ${signature(cmd)}`);
     }
   });
   const extra = cmd.args.some((a) => a.variadic) ? 0 : positional.length - cmd.args.length;
-  if (extra > 0 && !flags.help) throw usage(`Unexpected argument "${positional[cmd.args.length]}".`, `Usage: snapfzz ${signature(cmd)}`);
+  if (extra > 0 && !flags.help) throw usage(`Unexpected argument "${positional[cmd.args.length]}".`, `Usage: fnchain ${signature(cmd)}`);
   return { args, flags };
 }
 

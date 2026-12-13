@@ -25,8 +25,8 @@ const list = (s: Set<string>) => [...s].sort().join(" ");
 
 export function bash(t: Tree): string {
   const cases = [...t].map(([k, v]) => `    "${k}") opts="${list(v.words)} ${list(v.flags)}" ;;`).join("\n");
-  return `# snapfzz completion for bash. Add to ~/.bashrc: eval "$(snapfzz completion bash)"
-_snapfzz() {
+  return `# fnchain completion for bash. Add to ~/.bashrc: eval "$(fnchain completion bash)"
+_fnchain() {
   local cur path w opts
   cur="\${COMP_WORDS[COMP_CWORD]}"
   path=""
@@ -39,38 +39,38 @@ ${cases}
   esac
   COMPREPLY=( $(compgen -W "$opts" -- "$cur") )
 }
-complete -F _snapfzz snapfzz
+complete -F _fnchain fnchain
 `;
 }
 
 export function zsh(t: Tree): string {
-  return `#compdef snapfzz
-# snapfzz completion for zsh. Add to ~/.zshrc: eval "$(snapfzz completion zsh)"
+  return `#compdef fnchain
+# fnchain completion for zsh. Add to ~/.zshrc: eval "$(fnchain completion zsh)"
 autoload -U bashcompinit 2>/dev/null && bashcompinit
 ${bash(t)}`;
 }
 
 export function fish(t: Tree): string {
-  const lines: string[] = ["# snapfzz completion for fish. Save as ~/.config/fish/completions/snapfzz.fish", "complete -c snapfzz -f"];
+  const lines: string[] = ["# fnchain completion for fish. Save as ~/.config/fish/completions/fnchain.fish", "complete -c fnchain -f"];
   for (const [k, v] of t) {
     const cond = k === "" ? "__fish_use_subcommand" : `__fish_seen_subcommand_from ${k.split(" ").at(-1)}`;
-    for (const w of [...v.words].sort()) lines.push(`complete -c snapfzz -n '${cond}' -a ${w}`);
+    for (const w of [...v.words].sort()) lines.push(`complete -c fnchain -n '${cond}' -a ${w}`);
   }
-  for (const f of GLOBAL_FLAGS) lines.push(`complete -c snapfzz -l ${f.name} -d '${f.describe.replace(/'/g, "")}'`);
+  for (const f of GLOBAL_FLAGS) lines.push(`complete -c fnchain -l ${f.name} -d '${f.describe.replace(/'/g, "")}'`);
   return `${lines.join("\n")}\n`;
 }
 
 export function powershell(t: Tree): string {
   const entries = [...t].map(([k, v]) => `  '${k}' = @(${[...v.words, ...v.flags].sort().map((w) => `'${w}'`).join(", ")})`).join("\n");
-  return `# snapfzz completion for PowerShell. Add to $PROFILE: snapfzz completion powershell | Out-String | Invoke-Expression
-$snapfzzTree = @{
+  return `# fnchain completion for PowerShell. Add to $PROFILE: fnchain completion powershell | Out-String | Invoke-Expression
+$fnchainTree = @{
 ${entries}
 }
-Register-ArgumentCompleter -Native -CommandName snapfzz -ScriptBlock {
+Register-ArgumentCompleter -Native -CommandName fnchain -ScriptBlock {
   param($word, $ast, $cursor)
   $words = @($ast.CommandElements | Select-Object -Skip 1 | ForEach-Object { $_.ToString() } | Where-Object { $_ -notlike '-*' -and $_ -ne $word })
   $key = ($words -join ' ')
-  $opts = $snapfzzTree[$key]
+  $opts = $fnchainTree[$key]
   if ($opts) { $opts | Where-Object { $_ -like "$word*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) } }
 }
 `;
@@ -80,7 +80,7 @@ export function completionCommand(all: () => Command<App>[]) {
   return command<App>("completion", "1.0.0")
     .summary("Print a shell completion script.")
     .arg("shell", "bash, zsh, fish or powershell.")
-    .example('eval "$(snapfzz completion bash)"')
+    .example('eval "$(fnchain completion bash)"')
     .handle(async (p, app) => {
       const t = tree(all());
       const shells: Record<string, (t: Tree) => string> = { bash, zsh, fish, powershell };

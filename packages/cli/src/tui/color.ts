@@ -17,10 +17,11 @@ export function colorDepth(env: NodeJS.ProcessEnv = process.env, isTTY = Boolean
 
 export type Rgb = [number, number, number];
 
-/** Brand colours (packages/design-system: #ff9900, the bolt gradient to #e65c00). */
+/** Brand colours (packages/design-system: teal #2bc4a8 to #1f9a84, and the light link #e8f3f0). */
 export const BRAND = {
-  orange: [255, 153, 0] as Rgb,
-  deep: [230, 92, 0] as Rgb,
+  accent: [43, 196, 168] as Rgb,
+  deep: [31, 154, 132] as Rgb,
+  mist: [232, 243, 240] as Rgb,
   ink: [23, 23, 23] as Rgb,
   muted: [140, 140, 140] as Rgb,
   ok: [34, 197, 94] as Rgb,
@@ -67,7 +68,7 @@ export function paint(depth: Depth): Paint {
     rgb,
     bold: wrap("1", "22"),
     dim: wrap("2", "22"),
-    brand: (s) => rgb(BRAND.orange, s),
+    brand: (s) => rgb(BRAND.accent, s),
     muted: (s) => rgb(BRAND.muted, s),
     ok: (s) => rgb(BRAND.ok, s),
     warn: (s) => rgb(BRAND.warn, s),

@@ -1,5 +1,5 @@
 // search | describe | call | pricing | status. `search` asks `GET /v1/search` (the same full-text search
-// as MCP); `describe` reads the public openapi.json; `call` goes to the gateway with SNAPFZZ_API_KEY or the sign-in; `status` prints the public status page.
+// as MCP); `describe` reads the public openapi.json; `call` goes to the gateway with FNCHAIN_API_KEY or the sign-in; `status` prints the public status page.
 import { readFileSync } from "node:fs";
 import type { App } from "../app";
 import { command } from "../builder";
@@ -7,7 +7,7 @@ import { CliError, EXIT, fromApi, usage } from "../errors";
 import { q } from "../http";
 import { batch } from "./batch";
 import { kv, table, usd } from "../output";
-import { STATUS_PAGE } from "../config";
+import { statusPage } from "../config";
 
 type SearchDoc = { id: string; section: string; title: string; href: string; summary: string; text: string };
 type Version = { major: number; version: string; status: string; credit_tier: string; credits: string | null; input_schema: Schema; output_schema: Schema };
@@ -70,9 +70,9 @@ export const search = command<App>("search", "1.1.0")
   .flag("limit", "number", "Most results to show, 1 to 100.", { default: 20 })
   .flag("offset", "number", "Skip this many results (the next_offset of the previous page).", { default: 0 })
   .flag("chain", "string", "Keep one chain: evm, solana, ton, sui, bitcoin or multi (ethereum, btc work too).")
-  .example("snapfzz search decode transaction")
-  .example("snapfzz search liquidation price --json")
-  .example("snapfzz search --chain evm --limit 100")
+  .example("fnchain search decode transaction")
+  .example("fnchain search liquidation price --json")
+  .example("fnchain search --chain evm --limit 100")
   .handle(async (p, app) => {
     const query = ((p.args.query as string[] | undefined) ?? []).join(" ");
     const limit = Math.min(100, Math.max(1, Number(p.flags.limit)));
@@ -119,7 +119,7 @@ async function findLocal(app: App, id: string): Promise<SearchHit | null> {
 export const describe = command<App>("describe", "1.0.0")
   .summary("Show an API's route, price, input fields and an example.")
   .arg("api", "API id, like evm.tx.decode.")
-  .example("snapfzz describe evm.amm.quote")
+  .example("fnchain describe evm.amm.quote")
   .handle(async (p, app) => {
     const id = p.args.api as string;
     const found = findOp(await openapi(app), id);
@@ -156,7 +156,7 @@ export const describe = command<App>("describe", "1.0.0")
         );
         return;
       }
-      throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: `Find one with snapfzz search.` });
+      throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: `Find one with fnchain search.` });
     }
     const { method, path, op } = found;
     const v = op["x-versions"]?.at(-1);
@@ -176,7 +176,7 @@ export const describe = command<App>("describe", "1.0.0")
         "",
         c.bold("Input"),
         table(fields, [{ head: "Field", get: (f) => (f.req ? c.bold(f.name) : f.name) }, { head: "Type", get: (f) => c.muted(f.type) }, { head: "", get: (f) => (f.req ? c.warn("required") : "") }, { head: "Description", get: (f) => f.desc }], c),
-        ...(first ? ["", c.bold("Example"), `snapfzz call ${id} --data '${JSON.stringify(first)}'`] : []),
+        ...(first ? ["", c.bold("Example"), `fnchain call ${id} --data '${JSON.stringify(first)}'`] : []),
       ].join("\n");
     });
   });
@@ -207,9 +207,9 @@ export const call = command<App>("call", "1.1.0")
   .flag("concurrency", "number", "Calls in flight with --batch, 1 to 16.", { default: 4 })
   .flag("ordered", "boolean", "With --batch, print results in input order.")
   .flag("raw", "boolean", "Print the response body exactly as it arrives, streamed.")
-  .flag("api-version", "string", "Major version to call (Snapfzz-Version header).")
-  .example(`snapfzz call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'`)
-  .example("snapfzz call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson")
+  .flag("api-version", "string", "Major version to call (Fnchain-Version header).")
+  .example(`fnchain call evm.amm.quote --data '{"model":"constant_product","amount_in":"1000","reserve_in":"10000","reserve_out":"10000"}'`)
+  .example("fnchain call evm.tx.decode --batch txs.ndjson --concurrency 8 > decoded.ndjson")
   .handle(async (p, app) => {
     const id = p.args.api as string;
     const sources = ["data", "file", "batch"].filter((f) => p.flags[f] !== undefined);
@@ -221,12 +221,12 @@ export const call = command<App>("call", "1.1.0")
         throw new CliError(`${id} runs locally in this CLI, not over HTTP.`, {
           exit: EXIT.invalidInput,
           code: "cli.local_tool",
-          fix: local.command ? `Run ${local.command} --help.` : `Run snapfzz describe ${id}.`,
+          fix: local.command ? `Run ${local.command} --help.` : `Run fnchain describe ${id}.`,
         });
       }
-      throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: "Find one with snapfzz search." });
+      throw new CliError(`No API named ${id}.`, { exit: EXIT.invalidInput, code: "cli.unknown_api", fix: "Find one with fnchain search." });
     }
-    const headers: Record<string, string> = p.flags["api-version"] ? { "Snapfzz-Version": String(p.flags["api-version"]) } : {};
+    const headers: Record<string, string> = p.flags["api-version"] ? { "Fnchain-Version": String(p.flags["api-version"]) } : {};
     if (p.flags.batch !== undefined) return batch(app, p, found, headers);
     const input = await readInput(p, app);
     const opts = { method: found.method, body: input, auth: "key" as const, headers, timeoutMs: 120_000, raw: true };
@@ -274,12 +274,17 @@ export const pricing = command<App>("pricing", "1.0.0")
     );
   });
 
-// Uptime moved to UptimeRobot (DEC-074): the command prints the public page instead of asking a Snapfzz
-// Worker. 2.0.0 because the JSON output changed shape.
+// The command prints the deployment's status page (FNCHAIN_STATUS_URL, ADR-054) instead of asking a
+// Worker; null when the deployment has none. 2.0.0 because the JSON output changed shape (DEC-074).
 export const status = command<App>("status", "2.0.0")
-  .summary("Show the link to the public status page.")
+  .summary("Show the link to the deployment's status page, if it has one.")
   .handle(async (_p, app) => {
-    app.print({ status_page: STATUS_PAGE }, () => `Uptime of every Snapfzz service, checked every 5 minutes: ${app.c.bold(STATUS_PAGE)}`, () => STATUS_PAGE);
+    const page = statusPage(app.env);
+    app.print(
+      { status_page: page },
+      () => (page ? `Uptime of every service: ${app.c.bold(page)}` : "This deployment has no status page (set FNCHAIN_STATUS_URL)."),
+      () => page ?? "",
+    );
   });
 
 export default [search, describe, call, pricing, status];

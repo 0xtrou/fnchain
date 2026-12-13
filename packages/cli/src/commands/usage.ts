@@ -78,8 +78,8 @@ export const logs = command<App>("logs.list", "1.1.0")
   .flag("limit", "number", "Most rows to show.", { default: 25 })
   .flag("cursor", "string", "Continue from a previous page.")
   .flag("all", "boolean", "Every matching row, page after page, printed as it arrives (NDJSON with --json).")
-  .example("snapfzz logs list --status 5xx")
-  .example("snapfzz logs list --all --json | jq -c 'select(.credits != \"0\")'")
+  .example("fnchain logs list --status 5xx")
+  .example("fnchain logs list --all --json | jq -c 'select(.credits != \"0\")'")
   .handle(async (p, app) => {
     if (p.flags.all) {
       const emit = logStream(app);
@@ -114,8 +114,8 @@ export const tail = command<App>("logs.tail", "1.0.0")
   .flag("status", "string", "Only these status classes or codes, like 4xx or 500.")
   .flag("lines", "number", "Recent requests to show first.", { default: 10 })
   .flag("interval", "number", "Seconds between checks, at least 1.", { default: 2 })
-  .example("snapfzz logs tail --status 4xx,5xx")
-  .example("snapfzz logs tail --json | jq -c '{request_id, status}'")
+  .example("fnchain logs tail --status 4xx,5xx")
+  .example("fnchain logs tail --json | jq -c '{request_id, status}'")
   .handle(async (p, app) => {
     const every = Math.max(1, Number(p.flags.interval)) * 1000;
     const first = Math.min(100, Math.max(0, Math.floor(Number(p.flags.lines))));

@@ -17,7 +17,7 @@ export type Tokens = {
   signed_in_at: number;
 };
 
-const PREFIX = { access: "snapfzzo_", refresh: "snapfzzr_" };
+const PREFIX = { access: "fnchaino_", refresh: "fnchainr_" };
 
 export function encode(t: Tokens): string {
   return Buffer.from(JSON.stringify(t)).toString("base64url");
@@ -36,11 +36,11 @@ export function decode(raw: string): Tokens | null {
 }
 
 export const notSignedIn = () =>
-  new CliError("You are not signed in.", { exit: EXIT.unauthorized, code: "cli.not_signed_in", fix: "Run snapfzz auth login." });
+  new CliError("You are not signed in.", { exit: EXIT.unauthorized, code: "cli.not_signed_in", fix: "Run fnchain auth login." });
 
 /** A token from the environment wins over the store (for CI); it is never refreshed or saved. */
 export function envToken(env: NodeJS.ProcessEnv = process.env): string | null {
-  const t = env.SNAPFZZ_TOKEN;
+  const t = env.FNCHAIN_TOKEN;
   return t && t.startsWith(PREFIX.access) ? t : null;
 }
 
@@ -88,7 +88,7 @@ export class TokenStore {
           }
         })();
         if (age > 60_000) rmSync(path, { force: true });
-        else if (Date.now() - start > waitMs) throw new CliError("Another snapfzz process is refreshing the sign-in. Try again in a moment.", { code: "cli.lock" });
+        else if (Date.now() - start > waitMs) throw new CliError("Another fnchain process is refreshing the sign-in. Try again in a moment.", { code: "cli.lock" });
         else await new Promise((r) => setTimeout(r, 100));
       }
     }

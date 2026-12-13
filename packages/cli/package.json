@@ -1,12 +1,13 @@
 {
-  "name": "@snapfzz/cli",
+  "name": "@fnchain/cli",
   "version": "0.1.6",
-  "description": "Snapfzz from the terminal: find and call functional crypto APIs, and manage keys, connected agents, usage, logs and billing.",
-  "license": "UNLICENSED",
+  "description": "Fnchain from the terminal: find and call functional crypto APIs, and manage keys, connected agents, usage, logs and billing.",
+  "license": "MIT",
   "type": "module",
-  "homepage": "https://snapfzz.com/docs/cli",
+  "homepage": "https://github.com/Snapfzz/fnchain/tree/main/packages/cli",
+  "repository": { "type": "git", "url": "git+https://github.com/Snapfzz/fnchain.git", "directory": "packages/cli" },
   "bin": {
-    "snapfzz": "./dist/bin.js"
+    "fnchain": "./dist/bin.js"
   },
   "exports": {
     ".": {

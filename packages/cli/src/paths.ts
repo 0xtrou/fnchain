@@ -9,15 +9,15 @@ export type Env = NodeJS.ProcessEnv;
 
 /** The cache folder: XDG_CACHE_HOME, ~/Library/Caches, %LOCALAPPDATA% or ~/.cache. */
 export function cacheDir(env: Env = process.env, platform: NodeJS.Platform = process.platform, home = homedir()): string {
-  if (env.SNAPFZZ_CACHE_DIR) return env.SNAPFZZ_CACHE_DIR;
-  if (platform === "win32") return join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "snapfzz", "cache");
-  if (platform === "darwin") return join(home, "Library", "Caches", "snapfzz");
-  return join(env.XDG_CACHE_HOME || join(home, ".cache"), "snapfzz");
+  if (env.FNCHAIN_CACHE_DIR) return env.FNCHAIN_CACHE_DIR;
+  if (platform === "win32") return join(env.LOCALAPPDATA || join(home, "AppData", "Local"), "fnchain", "cache");
+  if (platform === "darwin") return join(home, "Library", "Caches", "fnchain");
+  return join(env.XDG_CACHE_HOME || join(home, ".cache"), "fnchain");
 }
 
 /** The folder for the refresh lock: XDG_RUNTIME_DIR when set, else inside the cache folder. */
 export function lockDir(env: Env = process.env, platform: NodeJS.Platform = process.platform, home = homedir()): string {
-  if (env.XDG_RUNTIME_DIR && platform !== "win32") return join(env.XDG_RUNTIME_DIR, "snapfzz");
+  if (env.XDG_RUNTIME_DIR && platform !== "win32") return join(env.XDG_RUNTIME_DIR, "fnchain");
   return join(cacheDir(env, platform, home), "locks");
 }
 
@@ -35,4 +35,4 @@ export function privateDir(dir: string, uid: number | undefined = process.getuid
 }
 
 /** A last resort for the lock when the cache folder is not usable (read-only home, CI). */
-export const fallbackLockDir = () => join(tmpdir(), `snapfzz-${process.getuid?.() ?? "user"}`);
+export const fallbackLockDir = () => join(tmpdir(), `fnchain-${process.getuid?.() ?? "user"}`);

@@ -45,5 +45,5 @@ export function diskCache(dir: string): DocCache {
   };
 }
 
-/** No cache: tests and SNAPFZZ_NO_CACHE=1. */
+/** No cache: tests and FNCHAIN_NO_CACHE=1. */
 export const noCache: DocCache = { get: () => null, put: () => {} };
