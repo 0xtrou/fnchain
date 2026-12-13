@@ -16,7 +16,7 @@
 //! MEM-053).
 
 use crate::quote::{Billing, renewal_floor_cents};
-use snapfzz_shared_core::pricing::Pricing;
+use fnchain_shared_core::pricing::Pricing;
 
 /// How far a charge may be from our own figure: one cent for each order line,
 /// for Polar's rounding and the seconds between our clock and Polar's.
@@ -185,7 +185,7 @@ pub fn claw_share(credits: i64, paid: i64, refunded: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use snapfzz_shared_core::time::{add_months, parse_rfc3339};
+    use fnchain_shared_core::time::{add_months, parse_rfc3339};
 
     const HOUR: i64 = 3_600_000;
 

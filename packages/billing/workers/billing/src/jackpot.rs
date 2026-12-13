@@ -1,24 +1,24 @@
 //! The free public jackpot (DEC-070, ADR-046): `GET /v1/jackpot` (public, with
 //! the caller's limits when signed in) and `POST /v1/jackpot/spin`. The pot
 //! follows how the caller signed in: a website session spins the human pot, the
-//! Snapfzz CLI (`snapfzz auth login`) the agent pot. The spin itself runs in the
+//! Fnchain CLI (`fnchain auth login`) the agent pot. The spin itself runs in the
 //! caller's AccountDO (`do_account/jackpot.rs`), which keeps one account's spins
 //! in order and credits the win.
 
 use crate::push::{self, Who};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_billing_core::errors::{
+use fnchain_billing_core::errors::{
     JACKPOT_DISPOSABLE_EMAIL, JACKPOT_EMAIL_NOT_VERIFIED, JACKPOT_SAME_MAILBOX,
     JACKPOT_WRONG_CHANNEL,
 };
-use snapfzz_billing_core::jackpot::{
+use fnchain_billing_core::jackpot::{
     CLIENT_IP_HEADER, CLIENT_IP_SIG_HEADER, Channel, Jackpot, client_ip_ok, mask_email, sql,
 };
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::time::rfc3339;
-use snapfzz_shared_core::{ApiError, ApiResult, codes, ids};
-use snapfzz_shared_edge::{self as edge, d1};
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::time::rfc3339;
+use fnchain_shared_core::{ApiError, ApiResult, codes, ids};
+use fnchain_shared_edge::{self as edge, d1};
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{Env, Method, Request};
 
 #[derive(Deserialize)]
@@ -56,7 +56,7 @@ struct MineRow {
 
 /// API keys cannot spin: only a website session or the CLI connection.
 fn is_api_key(token: &str) -> bool {
-    token.starts_with("snapfzz_live_") || token.starts_with("snapfzz_test_")
+    token.starts_with("fnchain_live_") || token.starts_with("fnchain_test_")
 }
 
 /// The refusal for an account identity gives no free grants (DEC-072). An unknown reason, or an
@@ -119,7 +119,7 @@ fn ip_hash(req: &Request, env: &Env) -> ApiResult<String> {
         .or_else(|| edge::client_ip(req))
         .unwrap_or_else(|| "local".into());
     let secret = edge::secret(env, "INTERNAL_SECRET")?;
-    Ok(snapfzz_identity_core::key_hash(
+    Ok(fnchain_identity_core::key_hash(
         &secret,
         &format!("jackpot-ip:{ip}"),
     ))
@@ -241,7 +241,7 @@ pub async fn spin(req: &mut Request, env: &Env) -> ApiResult<Value> {
     if is_api_key(&token) {
         return Err(ApiError::new(
             &JACKPOT_WRONG_CHANNEL,
-            "API keys cannot spin. Spin on the website, or run snapfzz jackpot spin after snapfzz auth login.",
+            "API keys cannot spin. Spin on the website, or run fnchain jackpot spin after fnchain auth login.",
         ));
     }
     let who = push::session_account(req, env).await?;
@@ -262,9 +262,9 @@ pub async fn spin(req: &mut Request, env: &Env) -> ApiResult<Value> {
     {
         let msg = match channel {
             Channel::Web => {
-                "The website spins the human pot. Agents spin with snapfzz jackpot spin."
+                "The website spins the human pot. Agents spin with fnchain jackpot spin."
             }
-            Channel::Cli => "The Snapfzz CLI spins the agent pot. People spin on the website.",
+            Channel::Cli => "The Fnchain CLI spins the agent pot. People spin on the website.",
         };
         return Err(ApiError::new(&JACKPOT_WRONG_CHANNEL, msg).with_field("pot"));
     }
@@ -289,9 +289,9 @@ mod tests {
 
     #[test]
     fn api_keys_are_recognised() {
-        assert!(is_api_key("snapfzz_live_abc"));
-        assert!(is_api_key("snapfzz_test_abc"));
-        assert!(!is_api_key("snapfzzo_abc"));
+        assert!(is_api_key("fnchain_live_abc"));
+        assert!(is_api_key("fnchain_test_abc"));
+        assert!(!is_api_key("fnchaino_abc"));
         assert!(!is_api_key("v1.session"));
     }
 

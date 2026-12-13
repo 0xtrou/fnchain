@@ -2,23 +2,23 @@
 //! account's spins in order: the limit check, the roll and the pending row are
 //! written with no await in between, so two spins of one account cannot both
 //! pass the check. The pot lives in D1 and is changed by one batch
-//! (`snapfzz_billing_core::jackpot::sql`); the win becomes a bonus grant whose
+//! (`fnchain_billing_core::jackpot::sql`); the win becomes a bonus grant whose
 //! `ref` is the spin id, so a retry never grants twice.
 
 use super::{AccountDO, Count, JsonRow};
 use crate::DOMAIN;
-use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
-use snapfzz_billing_core::account::{DAY_MS, Grant, day_of};
-use snapfzz_billing_core::errors::{
+use fnchain_billing_core::account::{DAY_MS, Grant, day_of};
+use fnchain_billing_core::errors::{
     JACKPOT_CLOSED, JACKPOT_COOLDOWN, JACKPOT_DAILY_LIMIT, JACKPOT_IP_LIMIT, JACKPOT_POT_EMPTY,
     JACKPOT_WRONG_CHANNEL,
 };
-use snapfzz_billing_core::jackpot::{Channel, Jackpot, Refusal, SpinOutcome, outcome, sql};
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::time::rfc3339;
-use snapfzz_shared_core::{ApiError, ApiResult, ids};
-use snapfzz_shared_edge as edge;
+use fnchain_billing_core::jackpot::{Channel, Jackpot, Refusal, SpinOutcome, outcome, sql};
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::time::rfc3339;
+use fnchain_shared_core::{ApiError, ApiResult, ids};
+use fnchain_shared_edge as edge;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use worker::{D1Database, Request};
 
 /// The spin as the billing Worker asks for it.

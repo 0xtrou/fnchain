@@ -1,15 +1,15 @@
 //! The free public jackpot (DEC-070, ADR-046). Two pots of free credits: people
-//! spin on the website, agents spin with the Snapfzz CLI. Every spin wins a
+//! spin on the website, agents spin with the Fnchain CLI. Every spin wins a
 //! prize rolled by weight; a pot that holds less than the prize gives what is
 //! left. The config is `packages/pricing/jackpot.json`; this module is pure so
 //! the roll, the limits and the pot arithmetic are tested with plain
 //! `cargo test`. The AccountDO serialises spins per account and D1 holds the
-//! pots (see `snapfzz-billing-account`).
+//! pots (see `fnchain-billing-account`).
 
 use crate::account::{DAY_MS, day_of};
+use fnchain_shared_core::credits::Credits;
+use fnchain_shared_core::time::parse_rfc3339;
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::credits::Credits;
-use snapfzz_shared_core::time::parse_rfc3339;
 use std::sync::OnceLock;
 
 const JACKPOT_JSON: &str = include_str!("../../../pricing/jackpot.json");
@@ -20,7 +20,7 @@ const JACKPOT_JSON: &str = include_str!("../../../pricing/jackpot.json");
 pub enum Channel {
     /// A signed-in website session.
     Web,
-    /// The Snapfzz CLI signed in with `snapfzz auth login` (an `agt_` connection).
+    /// The Fnchain CLI signed in with `fnchain auth login` (an `agt_` connection).
     Cli,
 }
 
@@ -240,10 +240,10 @@ pub mod sql {
 
 /// The web app calls billing from its server, so billing sees the web app's
 /// address, not the visitor's. The web app forwards the visitor's address in
-/// `Snapfzz-Client-Ip`, signed in `Snapfzz-Client-Ip-Sig` with the shared
+/// `Fnchain-Client-Ip`, signed in `Fnchain-Client-Ip-Sig` with the shared
 /// `CLIENT_IP_SECRET`: `<ms>.<hex HMAC-SHA256(secret, "<ms>.<ip>")>`.
-pub const CLIENT_IP_HEADER: &str = "Snapfzz-Client-Ip";
-pub const CLIENT_IP_SIG_HEADER: &str = "Snapfzz-Client-Ip-Sig";
+pub const CLIENT_IP_HEADER: &str = "Fnchain-Client-Ip";
+pub const CLIENT_IP_SIG_HEADER: &str = "Fnchain-Client-Ip-Sig";
 /// A forwarded address is accepted for this long after it was signed.
 pub const CLIENT_IP_MAX_AGE_MS: i64 = 300_000;
 

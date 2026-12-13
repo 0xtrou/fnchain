@@ -6,8 +6,8 @@ use crate::entitlements::{FreeCounter, Settings, price_call};
 use crate::period::month_bounds;
 use crate::wallet::Spend;
 use crate::wallet::{Bucket, Wallet};
+use fnchain_shared_core::pricing::{BenefitEffect, Pricing};
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
 
 /// A reservation not committed within this time is released by the alarm.
 pub const RESERVATION_TTL_MS: i64 = 60_000;
@@ -251,6 +251,25 @@ impl Account {
         })
     }
 
+    /// Hold nothing: the reservation a self-hosted deployment with billing off makes
+    /// (`BILLING_ENABLED` unset, ADR-054). Every tier is allowed and the call costs
+    /// 0 credits; the raw event is still written, so usage stays visible.
+    pub fn reserve_unmetered(&self, req: &ReserveRequest, now: i64) -> Reservation {
+        Reservation {
+            id: reservation_id(&req.request_id),
+            api_id: req.api_id.clone(),
+            key_id: req.key_id.clone(),
+            credits: 0,
+            spend: Spend::default(),
+            free_ref: None,
+            expires_at: now
+                + req
+                    .hold_ms
+                    .unwrap_or(RESERVATION_TTL_MS)
+                    .clamp(RESERVATION_TTL_MS, MAX_HOLD_MS),
+        }
+    }
+
     /// Finish a reservation. Only a 2xx status costs credits (FR-CR-2);
     /// anything else puts everything back. Returns the credits charged.
     pub fn commit(&mut self, r: &Reservation, status: u16, now: i64) -> i64 {
@@ -423,6 +442,16 @@ mod tests {
         assert_eq!(r.expires_at, 1_000 + 30 * 60_000, "never shorter");
         r.extend(0, i64::MAX);
         assert_eq!(r.expires_at, MAX_HOLD_MS, "capped");
+    }
+
+    #[test]
+    fn unmetered_reserve_holds_nothing_and_costs_nothing() {
+        let p = Pricing::get();
+        let mut a = pro(p, &[]);
+        let r = a.reserve_unmetered(&req("req_u", "evm.abi.encode", 5), 0);
+        assert_eq!((r.credits, r.id.as_str()), (0, "rsv_u"));
+        assert_eq!(a.commit(&r, 200, 0), 0);
+        assert_eq!(a.remaining(0), 100);
     }
 
     #[test]

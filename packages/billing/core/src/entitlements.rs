@@ -3,8 +3,8 @@
 //! (FR-CR-9). Every effect goes through `BenefitEffect::implemented()`, so a
 //! benefit the server cannot apply is never active.
 
+use fnchain_shared_core::pricing::{BenefitEffect, Pricing};
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::pricing::{BenefitEffect, Pricing};
 
 /// A benefit that is on: picked in a slot (`until: None`) or won as a trial.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -51,7 +51,7 @@ pub struct Settings {
 }
 
 impl Settings {
-    /// Whether a live benefit removes Snapfzz branding from rendered images.
+    /// Whether a live benefit removes Fnchain branding from rendered images.
     pub fn white_label(&self, p: &Pricing, now: i64) -> bool {
         self.benefits
             .iter()

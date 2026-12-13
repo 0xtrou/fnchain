@@ -1,6 +1,6 @@
 //! `AccountDO`: one SQLite-backed Durable Object per `{account_id}:{mode}`.
 //! It is the only writer of a balance (FR-CR-3) and implements the protocol of
-//! `internal-contracts.md` §3. The logic is `snapfzz_billing_core::account`; this
+//! `internal-contracts.md` §3. The logic is `fnchain_billing_core::account`; this
 //! file loads and saves it and turns it into HTTP.
 //!
 //! Storage (DO SQLite):
@@ -11,24 +11,24 @@
 //! - `jackpot_log`: this account's free jackpot spins (`do_account/jackpot.rs`, DEC-070).
 
 use crate::DOMAIN;
-use serde::Deserialize;
-use serde::de::DeserializeOwned;
-use serde_json::{Value, json};
-use snapfzz_billing_core::account::{
+use fnchain_billing_core::account::{
     Account, Grant, RateBucket, Reservation, ReserveError, ReserveRequest, day_of, ms_to_next_day,
     within_daily_limit,
 };
-use snapfzz_billing_core::entitlements::Settings;
-use snapfzz_billing_core::errors::{DAILY_LIMIT_REACHED, INVALID_GRANT, RESERVATION_NOT_FOUND};
-use snapfzz_billing_core::paylink::{self, PayClaims};
-use snapfzz_billing_core::selection::{PaySuggestion, suggest};
-use snapfzz_billing_core::view::state_view;
-use snapfzz_billing_core::wallet::Bucket;
-use snapfzz_shared_core::catalog::Catalog;
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
-use snapfzz_shared_edge as edge;
+use fnchain_billing_core::entitlements::Settings;
+use fnchain_billing_core::errors::{DAILY_LIMIT_REACHED, INVALID_GRANT, RESERVATION_NOT_FOUND};
+use fnchain_billing_core::paylink::{self, PayClaims};
+use fnchain_billing_core::selection::{PaySuggestion, suggest};
+use fnchain_billing_core::view::state_view;
+use fnchain_billing_core::wallet::Bucket;
+use fnchain_shared_core::catalog::Catalog;
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, ApiResult, codes};
+use fnchain_shared_edge as edge;
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
+use serde_json::{Value, json};
 use std::cell::RefCell;
 use worker::{
     DurableObject, Env, Method, Request, Response, SqlStorage, SqlStorageValue, State,
@@ -123,7 +123,7 @@ impl AccountDO {
             .state
             .id()
             .name()
-            .or_else(|| req.and_then(|r| r.headers().get("X-Snapfzz-Account").ok().flatten()))
+            .or_else(|| req.and_then(|r| r.headers().get("X-Fnchain-Account").ok().flatten()))
             .unwrap_or_default();
         match name.rsplit_once(':') {
             Some((acc, mode)) => (acc.to_string(), mode == "test"),
@@ -286,7 +286,7 @@ impl AccountDO {
         let mut a = self.load(test, now)?;
         a.maintain(p, now);
         // A retry of the same request holds nothing twice.
-        let id = snapfzz_billing_core::account::reservation_id(&input.request_id);
+        let id = fnchain_billing_core::account::reservation_id(&input.request_id);
         if let Some(r) = self.reservation(&id)? {
             return Ok(
                 json!({ "reservation_id": r.id, "credits": r.credits, "remaining": a.remaining(now),
@@ -301,7 +301,12 @@ impl AccountDO {
             .with("retry_after_s", retry));
         }
         let tier = Self::tier_of(&input.api_id, input.api_version)?;
-        match a.reserve(p, &tier, &input, now) {
+        let held = if billing_enabled(&self.env) {
+            a.reserve(p, &tier, &input, now)
+        } else {
+            Ok(a.reserve_unmetered(&input, now))
+        };
+        match held {
             Ok(r) => {
                 // `a` is only a copy until saved, so a refusal here leaves no trace.
                 self.check_daily_limit(&input, r.credits, now)?;
@@ -618,4 +623,10 @@ impl DurableObject for AccountDO {
         }
         Response::ok("ok")
     }
+}
+
+/// Whether calls are metered against credits. Off unless the deployment sets
+/// `BILLING_ENABLED = "1"` (ADR-054): a self-hosted Fnchain is free and unmetered.
+fn billing_enabled(env: &Env) -> bool {
+    edge::var(env, "BILLING_ENABLED").is_some_and(|v| v == "1")
 }

@@ -2,8 +2,8 @@
 
 use crate::errors::{BENEFIT_UNAVAILABLE, TOO_MANY_BENEFITS};
 use crate::quote::{Billing, perks};
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::{ApiError, ApiResult, codes};
 
 /// Benefit slots in a period: the plan's, plus slots won from draws.
 pub fn slots(p: &Pricing, plan_id: &str, billing: Billing, extra: i64) -> i64 {

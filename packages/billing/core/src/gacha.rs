@@ -2,9 +2,9 @@
 //! from a CSPRNG, so this module stays pure and testable with seeded input.
 //! Odds, pity and guarantees come from `packages/pricing/gacha.json`.
 
+use fnchain_shared_core::pricing::{Gacha, Pricing};
+use fnchain_shared_core::{ApiError, ApiResult, codes};
 use serde::{Deserialize, Serialize};
-use snapfzz_shared_core::pricing::{Gacha, Pricing};
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
 
 /// Draw counters of one account.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]

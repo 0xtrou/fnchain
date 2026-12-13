@@ -1,9 +1,9 @@
 //! D1 access for plan changes, Polar order ids and disputes
 //! (`migrations/0111_plan_change.sql`). Rows in, rows out; no business rules.
 
+use fnchain_shared_core::ApiResult;
+use fnchain_shared_edge::d1;
 use serde::Deserialize;
-use snapfzz_shared_core::ApiResult;
-use snapfzz_shared_edge::d1;
 use worker::D1Database;
 
 #[derive(Debug, Clone, Deserialize)]

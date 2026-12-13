@@ -12,20 +12,20 @@
 use crate::changes::{self, ChangeRow};
 use crate::store::{self, OrderRow, SubRow};
 use crate::{dev, fulfil, provider, push, state};
-use serde::Deserialize;
-use serde_json::{Value, json};
-use snapfzz_billing_core::entitlements::in_force;
-use snapfzz_billing_core::errors::{ALREADY_SUBSCRIBED, NO_SCHEDULED_CHANGE, UNKNOWN_PLAN};
-use snapfzz_billing_core::plan_change::{
+use fnchain_billing_core::entitlements::in_force;
+use fnchain_billing_core::errors::{ALREADY_SUBSCRIBED, NO_SCHEDULED_CHANGE, UNKNOWN_PLAN};
+use fnchain_billing_core::plan_change::{
     Direction, UpgradeQuote, Window, direction, upgrade_quote,
 };
-use snapfzz_billing_core::polar::{self, PaidOrder, SubscriptionUpdate};
-use snapfzz_billing_core::quote::Billing;
-use snapfzz_shared_core::credits::credits_str;
-use snapfzz_shared_core::pricing::Pricing;
-use snapfzz_shared_core::time::{add_months, rfc3339};
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
-use snapfzz_shared_edge as edge;
+use fnchain_billing_core::polar::{self, PaidOrder, SubscriptionUpdate};
+use fnchain_billing_core::quote::Billing;
+use fnchain_shared_core::credits::credits_str;
+use fnchain_shared_core::pricing::Pricing;
+use fnchain_shared_core::time::{add_months, rfc3339};
+use fnchain_shared_core::{ApiError, ApiResult, codes};
+use fnchain_shared_edge as edge;
+use serde::Deserialize;
+use serde_json::{Value, json};
 use worker::{D1Database, Env, Request};
 
 #[derive(Debug, Deserialize)]
@@ -163,7 +163,7 @@ fn product(env: &Env, sub: &SubRow, plan: &str, billing: Billing) -> ApiResult<O
         .map(Some)
         .ok_or_else(|| {
             ApiError::new(
-                &snapfzz_billing_core::errors::CHECKOUT_UNAVAILABLE,
+                &fnchain_billing_core::errors::CHECKOUT_UNAVAILABLE,
                 format!("No Polar product is set for {} {}.", plan, billing.as_str()),
             )
         })

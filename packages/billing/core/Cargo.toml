@@ -1,5 +1,5 @@
 [package]
-name = "snapfzz-billing-core"
+name = "fnchain-billing-core"
 description = "Billing logic: quotes, balance buckets and spend order, reservations, benefit effects, gacha, renewal and rollover, pay links, payment webhooks. Pure."
 edition.workspace = true
 version.workspace = true
@@ -8,7 +8,7 @@ publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-snapfzz-shared-core.workspace = true
+fnchain-shared-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

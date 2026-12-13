@@ -1,4 +1,4 @@
-name = "snapfzz-billing-account"
+name = "fnchain-billing-account"
 main = "build/worker/shim.mjs"
 compatibility_date = "2026-12-01"
 workers_dev = false
@@ -11,11 +11,11 @@ WEB_ORIGIN = "http://127.0.0.1:3000"
 
 [[d1_databases]]
 binding = "CORE"
-database_name = "snapfzz-core"
+database_name = "fnchain-core"
 database_id = "00000000-0000-0000-0000-00000000c0re"
 migrations_dir = "../../migrations"
 
-# AccountDO moved here from snapfzz-billing-billing with a Durable Object
+# AccountDO moved here from fnchain-billing-billing with a Durable Object
 # transfer (ADR-028, MEM-020); every object kept its id and SQLite storage.
 [exports.AccountDO]
 type = "durable-object"

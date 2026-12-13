@@ -1,6 +1,6 @@
-//! `snapfzz-billing-billing`: plans, checkout, payment webhooks, draws, the free
+//! `fnchain-billing-billing`: plans, checkout, payment webhooks, draws, the free
 //! jackpot, benefits, pay links and the admin API for Odoo. `AccountDO` runs in
-//! its own Worker, `snapfzz-billing-account` (ADR-028); this Worker binds it by
+//! its own Worker, `fnchain-billing-account` (ADR-028); this Worker binds it by
 //! `script_name`.
 //!
 //! One Worker serves the dashboard endpoints (`console-api.md` §4), the admin
@@ -26,10 +26,10 @@ mod store;
 mod tasks;
 mod webhooks;
 
+use fnchain_billing_core::view::pricing_view;
+use fnchain_shared_core::{ApiError, ApiResult, codes};
+use fnchain_shared_edge as edge;
 use serde_json::{Value, json};
-use snapfzz_billing_core::view::pricing_view;
-use snapfzz_shared_core::{ApiError, ApiResult, codes};
-use snapfzz_shared_edge as edge;
 use worker::{Context, Env, Method, Request, Response, ScheduleContext, ScheduledEvent, event};
 
 pub const DOMAIN: &str = "billing";
@@ -41,7 +41,7 @@ async fn fetch(mut req: Request, env: Env, ctx: Context) -> worker::Result<Respo
     let polar_webhook = req.method() == Method::Post && req.path() == "/v1/webhooks/polar";
     if !polar_webhook
         && let Some(res) =
-            snapfzz_security_edge::guard(&req, &env, &ctx, snapfzz_security_edge::Surface::Billing)
+            fnchain_security_edge::guard(&req, &env, &ctx, fnchain_security_edge::Surface::Billing)
                 .await
     {
         return Ok(res);
@@ -91,19 +91,24 @@ async fn route(
     rid: &str,
 ) -> ApiResult<Response> {
     let parts: Vec<&str> = path.trim_matches('/').split('/').collect();
+    if commercial(method, &parts) && !billing_enabled(env) {
+        return Err(ApiError::of(
+            &fnchain_billing_core::errors::BILLING_DISABLED,
+        ));
+    }
     match (method, parts.as_slice()) {
         (Method::Get, ["health"]) => ok(
             rid,
             200,
-            &json!({ "ok": true, "version": snapfzz_shared_core::VERSION }),
+            &json!({ "ok": true, "version": fnchain_shared_core::VERSION }),
         ),
         (Method::Get, ["v1", "pricing"]) => ok(
             rid,
             200,
-            &pricing_view(snapfzz_shared_core::pricing::Pricing::get(), edge::now_ms()),
+            &pricing_view(fnchain_shared_core::pricing::Pricing::get(), edge::now_ms()),
         ),
         // The free jackpot (DEC-070): public status, and spins from a website
-        // session or the Snapfzz CLI.
+        // session or the Fnchain CLI.
         (Method::Get, ["v1", "jackpot"]) => ok(rid, 200, &jackpot::status(req, env).await?),
         (Method::Post, ["v1", "jackpot", "spin"]) => ok(rid, 200, &jackpot::spin(req, env).await?),
         (Method::Get, ["v1", "pay", token]) => ok(rid, 200, &pay::info(env, token).await?),
@@ -129,14 +134,14 @@ async fn route(
 
         (Method::Get, ["internal", "tasks"]) => {
             edge::require_internal(req, env)?;
-            let list: Vec<Value> = snapfzz_billing_core::tasks::TASKS
+            let list: Vec<Value> = fnchain_billing_core::tasks::TASKS
                 .iter()
                 .map(|t| json!({ "task_id": t.id, "every_min": t.every_min }))
                 .collect();
             ok(
                 rid,
                 200,
-                &json!({ "tick_min": snapfzz_billing_core::tasks::TICK_MIN, "tasks": list }),
+                &json!({ "tick_min": fnchain_billing_core::tasks::TICK_MIN, "tasks": list }),
             )
         }
         (Method::Post, ["internal", "tasks", task_id]) => {
@@ -178,6 +183,26 @@ async fn route(
     }
 }
 
+/// Whether billing runs on this deployment. Off unless `BILLING_ENABLED = "1"` (ADR-054).
+pub fn billing_enabled(env: &Env) -> bool {
+    edge::var(env, "BILLING_ENABLED").is_some_and(|v| v == "1")
+}
+
+/// The routes that take money or hand out credits: refused while billing is off.
+fn commercial(method: &Method, parts: &[&str]) -> bool {
+    *method == Method::Post
+        && matches!(
+            parts,
+            ["v1", "billing", ..]
+                | ["v1", "benefits"]
+                | ["v1", "draws", ..]
+                | ["v1", "jackpot", "spin"]
+                | ["v1", "pay", _, "checkout"]
+                | ["v1", "webhooks", "polar"]
+                | ["v1", "admin", "payment-links"]
+        )
+}
+
 /// Forward a signed internal call to `AccountDO` (`/reserve`, `/commit`, ...).
 async fn passthrough(
     req: &mut Request,
@@ -210,7 +235,7 @@ async fn passthrough(
         .set("Content-Type", "application/json")
         .map_err(edge::internal("header"))?;
     headers
-        .set("X-Snapfzz-Account", &name)
+        .set("X-Fnchain-Account", &name)
         .map_err(edge::internal("header"))?;
     let mut init = worker::RequestInit::new();
     init.with_method(method).with_headers(headers);
